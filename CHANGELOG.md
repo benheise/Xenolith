@@ -3,6 +3,43 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-11-30: Daily watch
+
+No newly exploited flaw in a watchlist component, and CISA added nothing to KEV over the weekend.
+One CVE added to vCenter, with six rows (1,062 statements in all); no existing row changed.
+
+- **Added, vCenter:** CVE-2026-123903 from VMSA-2026-0011, the second authentication bypass in the
+  VMware Directory Service, reached over LDAP (CVSS 9.8, no workaround). It is its own incident
+  beside the exploited flaws. Earlier runs held it back because only one report claimed a proof
+  of concept; Rapid7's post of 25 November says Rapid7 confirmed that the public proof of concept
+  bypasses authentication, so vCenter Server carries demonstrated_preauth from that post. Rapid7
+  reports no attacks. Five vendor rows from the advisory (vCenter Server, Cloud Foundation,
+  vSphere Foundation, Telco Cloud Platform, Telco Cloud Infrastructure, all fixed; vCenter 8.0 U3m
+  from VMSA-2026-0009 already fixes it) and the Rapid7 row. EPSS 9.2%.
+- **KEV:** the cisagov/kev-data CSV has caught up with CISA's own feed (1,808 entries, newest
+  added 27 November). No tracked CVE entered KEV (393 of 448).
+- **Scores:** EPSS stays at 29 November; FIRST.org had not published 30 November scores when the
+  run started (00:24 UTC). Since the last daily watch's 27 November scores, no tracked CVE changed
+  band; the largest rise is SnakeYAML CVE-2022-1471, 54% to 62%.
+- **Still open, for a decision:**
+  - VMSA-2026-0011's ESX flaws CVE-2026-123910 and CVE-2026-123911 (code execution over the
+    network on ESX). ESX is not on the watchlist and no exploit is reported.
+  - Carried over: Ruby2Shell, EDK II CVE-2026-97631, phpAfterShell, Idunno.AntiCsrf, Apache
+    XML-RPC as a component, SAP NetWeaver as a vendor engine, and which PHP2Shell vendors to
+    reopen.
+- **No change:** Java4Shell: Atlassian's Data Center post (25 November update; the advisory is
+  still due 1 December), Fortinet's FG-IR-26-278 (27 November), Cisco (v1.4 of 23 November),
+  Citrix (20 November), Arista (rev 1.0), Splunk (25 November), both Hitachi Vantara alerts
+  (23 November), Trend Micro (20 November), Tenable, DigiCert, Elastic, Keycloak, KNIME, OvalEdge,
+  JetBrains, SonarSource and the other vendor pages behind Java4Shell rows. Check Point's sk185169
+  (24 September), Broadcom's VMSA-2026-0009.1, CONFSERVER-104610 and Rapid7's Axis report. Cisco,
+  Citrix, Arista, Check Point and Broadcom pages were rendered in the browser.
+- **Not read:** Esri, Mimecast and TuxCare (HTTP 403); Sophos (the server closed the connection).
+- **Skipped as secondary or out of scope:** the Linux nfsd flaw CVE-2026-99362 ("NFS2ROOT"), which
+  one aggregator lists as exploited with no primary source, and the kernel stays off the
+  watchlist; the Erlang/OTP TLS client flaw CVE-2026-124286 (skipped certificate checks, not
+  exploited).
+
 ## 2026-11-28: Daily watch
 
 No newly exploited flaw in a watchlist component. 33 rows updated and 2 added (1,056 statements in

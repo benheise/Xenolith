@@ -1,6 +1,37 @@
 {
- "built": "2026-11-29T15:53:37Z",
+ "built": "2026-11-30T00:31:49Z",
  "threats": [
+  {
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "cves": [
+    "CVE-2026-123903"
+   ],
+   "level": "demonstrated_preauth",
+   "date": "2026-11-25",
+   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
+   "flagged": [
+    {
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "demonstrated_preauth"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5,
+   "unfixed": 0,
+   "epss": 0.09228,
+   "scores": [
+    {
+     "v": "CVE-2026-123903",
+     "s": 9.8,
+     "e": 0.09228
+    }
+   ],
+   "cvss": 9.8
+  },
   {
    "c": "check-point-gaia",
    "component": "Check Point Gaia (Security Gateway and Management)",
@@ -565,40 +596,6 @@
     }
    ],
    "cvss": 9.3
-  },
-  {
-   "c": "cisco-asyncos",
-   "component": "Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager)",
-   "title": "Cisco Secure Email Gateway Relative Path Traversal",
-   "cves": [
-    "CVE-2026-76519"
-   ],
-   "level": "exploited",
-   "date": "2026-10-14",
-   "kev": "2026-10-14",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "cisco/secure-email-gateway",
-     "s": "Cisco",
-     "p": "Secure Email Gateway",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 2,
-   "unfixed": 0,
-   "epss": 0.02724,
-   "scores": [
-    {
-     "v": "CVE-2026-76519",
-     "s": 9.8,
-     "e": 0.02724,
-     "k": "2026-10-14"
-    }
-   ],
-   "cvss": 9.8
   }
  ],
  "epss_date": "2026-11-29",
@@ -677,7 +674,7 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21024,
+  "assertions": 21030,
   "products_with_data": 8903,
   "inventories": 446,
   "inventory_components": 320424,
@@ -4888,6 +4885,15 @@
      ]
     },
     {
+     "name": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-123903"
+     ],
+     "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround. Rapid7 has confirmed that a public proof of concept bypasses authentication; no attacks are reported yet. vCenter 8.0 U3m, released for VMSA-2026-0009, already fixes it; 9.1 needs 9.1.2 and 9.0 needs 9.0.2.0300.",
+     "trackers": []
+    },
+    {
      "name": "Earlier exploited flaws (CISA KEV)",
      "year": 2024,
      "cves": [
@@ -4924,12 +4930,12 @@
     }
    ],
    "kev": 13,
-   "assertions": 26,
+   "assertions": 32,
    "products": 5,
-   "contains": 26,
+   "contains": 32,
    "in_range": 0,
    "verdicts": {
-    "fixed": 26
+    "fixed": 32
    },
    "exploitation": {
     "exploited": 1
@@ -7611,7 +7617,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1190,
+   "assertions": 1196,
    "latest": "2026-11-27",
    "fv": "community",
    "dp": [

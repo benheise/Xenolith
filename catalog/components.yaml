@@ -1741,6 +1741,19 @@ components:
           it was exploited. No workarounds. vCenter 7.0 only gets fixes under an extended
           support contract.
         trackers: []
+      - name: vmdir LDAP authentication bypass (VMSA-2026-0011)
+        year: 2026
+        cves: [CVE-2026-123903]
+        # From VMSA-2026-0011 (24 November 2026) and its supplemental FAQ. Kept apart from the
+        # exploited flaws above: no exploitation is reported for this one.
+        note: >-
+          A second authentication bypass in the VMware Directory Service, published a week after
+          the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that
+          one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.
+          Rapid7 has confirmed that a public proof of concept bypasses authentication; no attacks
+          are reported yet. vCenter 8.0 U3m, released for VMSA-2026-0009, already fixes it; 9.1
+          needs 9.1.2 and 9.0 needs 9.0.2.0300.
+        trackers: []
       - name: Earlier exploited flaws (CISA KEV)
         year: 2024
         cves: [CVE-2020-3952, CVE-2021-21972, CVE-2021-21973, CVE-2021-21985,

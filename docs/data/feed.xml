@@ -5,8 +5,17 @@
   <subtitle>Flaws in widely embedded components and vendor engines with the newest sign of exploitation.</subtitle>
   <link rel="self" href="https://benheise.github.io/Xenolith/data/feed.xml"/>
   <link rel="alternate" href="https://benheise.github.io/Xenolith/"/>
-  <updated>2026-11-23T00:00:00Z</updated>
+  <updated>2026-11-25T00:00:00Z</updated>
   <author><name>Xenolith</name></author>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/vcenter/CVE-2026-123903</id>
+    <title>vmdir LDAP authentication bypass (VMSA-2026-0011)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-123903"/>
+    <published>2026-11-25T00:00:00Z</published>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <category term="demonstrated_preauth"/><category term="vcenter"/><category term="CVE-2026-123903"/>
+    <summary>Working exploit, no login needed: CVE-2026-123903 in VMware vCenter. EPSS 9.23%. A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround. Products named: VMware vCenter Server. 5 products have a vendor statement, 0 with no fix stated.</summary>
+  </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/check-point-gaia/CVE-2026-16232</id>
     <title>Check Point SmartConsole Improper Authentication</title>
@@ -132,14 +141,5 @@
     <updated>2026-10-14T00:00:00Z</updated>
     <category term="exploited"/><category term="pan-os"/><category term="CVE-2026-0300"/><category term="CVE-2026-0257"/><category term="CVE-2026-0322"/>
     <summary>Exploited in the wild: CVE-2026-0300, CVE-2026-0257, CVE-2026-0322 in Palo Alto Networks PAN-OS. In CISA KEV since 2026-05-06 and used in ransomware attacks. EPSS 13.39%. Three flaws in different services, all in CISA KEV, with exploitation or exploit attempts reported by Palo Alto Networks for each. CVE-2026-0300: buffer overflow in the User-ID Authentication Portal (captive portal), code execution as root with no login on PA-Series and VM-Series firewalls that hav… Products named: Palo Alto Networks PAN-OS. 5 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/cisco-asyncos/CVE-2026-76519</id>
-    <title>Cisco Secure Email Gateway Relative Path Traversal</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-76519"/>
-    <published>2026-10-14T00:00:00Z</published>
-    <updated>2026-10-14T00:00:00Z</updated>
-    <category term="exploited"/><category term="cisco-asyncos"/><category term="CVE-2026-76519"/>
-    <summary>Exploited in the wild: CVE-2026-76519 in Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager). In CISA KEV since 2026-10-14. EPSS 2.72%. Products named: Cisco Secure Email Gateway. 2 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
 </feed>
