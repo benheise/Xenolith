@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from datetime import date, timedelta
 
-VERSION = "1.0"
+VERSION = "1.1"
 
 # Points available to each part. They sum to 100.
 WEIGHTS = {"exploitation": 40, "recency": 25, "reach": 20, "severity": 15}
@@ -41,6 +41,7 @@ EVIDENCE_FLOOR = {
 # Recency.
 FRESH_DAYS = 14            # full points for a development this recent
 STALE_DAYS = 60            # no points from here on; a straight line in between
+LIST_DAYS = 90             # the Threats tab lists only flaws whose newest development is this recent
 EPSS_JUMP = 0.10           # a one-day EPSS rise of ten points or more counts as a development (flaws outside KEV only)
 
 # Reach.
@@ -153,6 +154,11 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
     return out
 
 
+def listable(development: str | None, today: str) -> bool:
+    """True when the newest development is recent enough for the Threats tab's top list."""
+    return bool(development) and (_day(today) - _day(development)).days <= LIST_DAYS
+
+
 def band(total: float) -> str:
     """The word shown beside a score."""
     return "Critical" if total >= 75 else "High" if total >= 55 else "Medium" if total >= 35 else "Low"
@@ -162,7 +168,7 @@ def method() -> dict:
     """The numbers the site's method page prints, so the page always matches this file."""
     return {
         "version": VERSION, "weights": WEIGHTS, "kev": KEV_POINTS, "ransomware": RANSOMWARE_POINTS,
-        "not_kev_max": NOT_KEV_MAX, "floors": EVIDENCE_FLOOR, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS,
+        "not_kev_max": NOT_KEV_MAX, "floors": EVIDENCE_FLOOR, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS, "list_days": LIST_DAYS,
         "epss_jump": EPSS_JUMP, "reach_products": [REACH_PRODUCT_POINTS, REACH_PRODUCT_FULL],
         "reach_open": [REACH_OPEN_POINTS, REACH_OPEN_FULL], "no_cvss_share": NO_CVSS_SHARE,
         "bands": [["Critical", 75], ["High", 55], ["Medium", 35], ["Low", 0]], "lev_window": LEV_WINDOW,

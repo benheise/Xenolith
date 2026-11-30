@@ -1,5 +1,5 @@
 {
- "built": "2026-11-30T03:11:59Z",
+ "built": "2026-11-30T03:25:16Z",
  "threats": [
   {
    "c": "php",
@@ -350,79 +350,6 @@
    "cvss": 9.3
   },
   {
-   "c": "log4j-core",
-   "component": "Apache Log4j 2 (log4j-core)",
-   "title": "Log4Shell",
-   "cves": [
-    "CVE-2021-44228",
-    "CVE-2021-45046",
-    "CVE-2021-45105",
-    "CVE-2021-44832"
-   ],
-   "level": "exploited",
-   "date": "2023-05-01",
-   "kev": "2021-12-10",
-   "kev_cves": 2,
-   "ransomware": true,
-   "note": "",
-   "flagged": [
-    {
-     "k": "vmware/horizon",
-     "s": "VMware",
-     "p": "Horizon",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5732,
-   "unfixed": 936,
-   "score": {
-    "t": 75,
-    "x": 40,
-    "r": 0.0,
-    "p": 20.0,
-    "s": 15.0,
-    "basis": "kev",
-    "dev": "2023-05-01",
-    "devk": "kev",
-    "v": "CVE-2021-44228",
-    "n": 5717,
-    "u": 889
-   },
-   "epss": 0.99999,
-   "scores": [
-    {
-     "v": "CVE-2021-45046",
-     "s": 9.0,
-     "e": 0.99978,
-     "k": "2023-05-01",
-     "t": 74
-    },
-    {
-     "v": "CVE-2021-44228",
-     "s": 10.0,
-     "e": 0.99999,
-     "k": "2021-12-10",
-     "t": 75
-    },
-    {
-     "v": "CVE-2021-45105",
-     "s": 5.9,
-     "e": 0.99999,
-     "t": 57,
-     "l": 1.0
-    },
-    {
-     "v": "CVE-2021-44832",
-     "s": 6.6,
-     "e": 0.97906,
-     "t": 48,
-     "l": 1.0
-    }
-   ],
-   "cvss": 10.0
-  },
-  {
    "c": "chromium",
    "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
    "title": "Google Chromium Use-After-Free",
@@ -663,48 +590,6 @@
    "cvss": 9.2
   },
   {
-   "c": "samba",
-   "component": "Samba",
-   "title": "SambaCry",
-   "cves": [
-    "CVE-2017-7494"
-   ],
-   "level": "exploited",
-   "date": "2023-03-30",
-   "kev": "2023-03-30",
-   "kev_cves": 1,
-   "ransomware": true,
-   "note": "Needs a share the attacker can write to. Exploited in the wild; in CISA KEV.",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 45,
-   "unfixed": 1,
-   "score": {
-    "t": 63,
-    "x": 40,
-    "r": 0.0,
-    "p": 7.9,
-    "s": 14.7,
-    "basis": "kev",
-    "dev": "2023-03-30",
-    "devk": "kev",
-    "v": "CVE-2017-7494",
-    "n": 45,
-    "u": 1
-   },
-   "epss": 0.99448,
-   "scores": [
-    {
-     "v": "CVE-2017-7494",
-     "s": 9.8,
-     "e": 0.99448,
-     "k": "2023-03-30",
-     "t": 63
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
    "c": "ivanti-connect-secure",
    "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
    "title": "Ivanti Connect Secure Missing Authentication for Critical Function",
@@ -751,6 +636,316 @@
     }
    ],
    "cvss": 7.0
+  },
+  {
+   "c": "ivanti-connect-secure",
+   "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
+   "title": "Ivanti Connect Secure Generation of Predictable Numbers or Identifiers",
+   "cves": [
+    "CVE-2026-118527"
+   ],
+   "level": "exploited",
+   "date": "2026-11-03",
+   "kev": "2026-10-30",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "ivanti/connect-secure",
+     "s": "Ivanti",
+     "p": "Connect Secure",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "t": 61,
+    "x": 35,
+    "r": 17.9,
+    "p": 1.2,
+    "s": 6.5,
+    "basis": "kev",
+    "dev": "2026-11-03",
+    "devk": "report",
+    "v": "CVE-2026-118527",
+    "n": 1,
+    "u": 0
+   },
+   "epss": 0.00835,
+   "scores": [
+    {
+     "v": "CVE-2026-118527",
+     "s": 4.3,
+     "e": 0.00835,
+     "k": "2026-10-30",
+     "t": 61
+    }
+   ],
+   "cvss": 4.3
+  },
+  {
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "cves": [
+    "CVE-2026-123903"
+   ],
+   "level": "demonstrated_preauth",
+   "date": "2026-11-25",
+   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
+   "flagged": [
+    {
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "demonstrated_preauth"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5,
+   "unfixed": 0,
+   "score": {
+    "like": 0.6,
+    "lev": 0.00102,
+    "t": 60,
+    "x": 16.8,
+    "r": 25.0,
+    "p": 3.1,
+    "s": 14.7,
+    "basis": "statement",
+    "dev": "2026-11-26",
+    "devk": "published",
+    "v": "CVE-2026-123903",
+    "n": 5,
+    "u": 0
+   },
+   "epss": 0.09228,
+   "scores": [
+    {
+     "v": "CVE-2026-123903",
+     "s": 9.8,
+     "e": 0.09228,
+     "t": 60,
+     "l": 0.00102
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "f5-tmm",
+   "component": "F5 Traffic Management Microkernel (TMM)",
+   "title": "BIG-IP APM OAuth heap overflow",
+   "cves": [
+    "CVE-2026-94127"
+   ],
+   "level": "exploited",
+   "date": "2026-10-15",
+   "kev": "2026-09-22",
+   "kev_cves": 1,
+   "note": "Heap overflow (CWE-122, 9.8) that runs code with no login when BIG-IP APM acts as an OAuth Authorization Server on a virtual server; APM used only as an OAuth client or resource server is not exposed.",
+   "flagged": [
+    {
+     "k": "f5/big-ip-apm",
+     "s": "F5",
+     "p": "BIG-IP APM",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 4,
+   "unfixed": 0,
+   "score": {
+    "t": 59,
+    "x": 35,
+    "r": 7.6,
+    "p": 2.8,
+    "s": 14.0,
+    "basis": "kev",
+    "dev": "2026-10-15",
+    "devk": "report",
+    "v": "CVE-2026-94127",
+    "n": 4,
+    "u": 0
+   },
+   "epss": 0.01293,
+   "scores": [
+    {
+     "v": "CVE-2026-94127",
+     "s": 9.3,
+     "e": 0.01293,
+     "k": "2026-09-22",
+     "t": 59
+    }
+   ],
+   "cvss": 9.3
+  },
+  {
+   "c": "cisco-asyncos",
+   "component": "Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager)",
+   "title": "Cisco Secure Email Gateway Relative Path Traversal",
+   "cves": [
+    "CVE-2026-76519"
+   ],
+   "level": "exploited",
+   "date": "2026-10-14",
+   "kev": "2026-10-14",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "cisco/secure-email-gateway",
+     "s": "Cisco",
+     "p": "Secure Email Gateway",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 2,
+   "unfixed": 0,
+   "score": {
+    "t": 59,
+    "x": 35,
+    "r": 7.1,
+    "p": 1.9,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2026-10-14",
+    "devk": "kev",
+    "v": "CVE-2026-76519",
+    "n": 2,
+    "u": 0
+   },
+   "epss": 0.02724,
+   "scores": [
+    {
+     "v": "CVE-2026-76519",
+     "s": 9.8,
+     "e": 0.02724,
+     "k": "2026-10-14",
+     "t": 59
+    }
+   ],
+   "cvss": 9.8
+  }
+ ],
+ "epss_date": "2026-11-29",
+ "earlier": [
+  {
+   "c": "log4j-core",
+   "component": "Apache Log4j 2 (log4j-core)",
+   "title": "Log4Shell",
+   "cves": [
+    "CVE-2021-44228",
+    "CVE-2021-45046",
+    "CVE-2021-45105",
+    "CVE-2021-44832"
+   ],
+   "level": "exploited",
+   "date": "2023-05-01",
+   "kev": "2021-12-10",
+   "kev_cves": 2,
+   "ransomware": true,
+   "note": "",
+   "flagged": [
+    {
+     "k": "vmware/horizon",
+     "s": "VMware",
+     "p": "Horizon",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5732,
+   "unfixed": 936,
+   "score": {
+    "t": 75,
+    "x": 40,
+    "r": 0.0,
+    "p": 20.0,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2023-05-01",
+    "devk": "kev",
+    "v": "CVE-2021-44228",
+    "n": 5717,
+    "u": 889
+   },
+   "epss": 0.99999,
+   "scores": [
+    {
+     "v": "CVE-2021-45046",
+     "s": 9.0,
+     "e": 0.99978,
+     "k": "2023-05-01",
+     "t": 74
+    },
+    {
+     "v": "CVE-2021-44228",
+     "s": 10.0,
+     "e": 0.99999,
+     "k": "2021-12-10",
+     "t": 75
+    },
+    {
+     "v": "CVE-2021-45105",
+     "s": 5.9,
+     "e": 0.99999,
+     "t": 57,
+     "l": 1.0
+    },
+    {
+     "v": "CVE-2021-44832",
+     "s": 6.6,
+     "e": 0.97906,
+     "t": 48,
+     "l": 1.0
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
+   "c": "samba",
+   "component": "Samba",
+   "title": "SambaCry",
+   "cves": [
+    "CVE-2017-7494"
+   ],
+   "level": "exploited",
+   "date": "2023-03-30",
+   "kev": "2023-03-30",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "Needs a share the attacker can write to. Exploited in the wild; in CISA KEV.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 45,
+   "unfixed": 1,
+   "score": {
+    "t": 63,
+    "x": 40,
+    "r": 0.0,
+    "p": 7.9,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2023-03-30",
+    "devk": "kev",
+    "v": "CVE-2017-7494",
+    "n": 45,
+    "u": 1
+   },
+   "epss": 0.99448,
+   "scores": [
+    {
+     "v": "CVE-2017-7494",
+     "s": 9.8,
+     "e": 0.99448,
+     "k": "2023-03-30",
+     "t": 63
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "apache-httpd",
@@ -850,10 +1045,7 @@
     }
    ],
    "cvss": 9.8
-  }
- ],
- "epss_date": "2026-11-29",
- "earlier": [
+  },
   {
    "c": "activemq",
    "component": "Apache ActiveMQ (Classic)",
@@ -939,54 +1131,6 @@
    "cvss": 9.8
   },
   {
-   "c": "ivanti-connect-secure",
-   "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
-   "title": "Ivanti Connect Secure Generation of Predictable Numbers or Identifiers",
-   "cves": [
-    "CVE-2026-118527"
-   ],
-   "level": "exploited",
-   "date": "2026-11-03",
-   "kev": "2026-10-30",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "ivanti/connect-secure",
-     "s": "Ivanti",
-     "p": "Connect Secure",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "t": 61,
-    "x": 35,
-    "r": 17.9,
-    "p": 1.2,
-    "s": 6.5,
-    "basis": "kev",
-    "dev": "2026-11-03",
-    "devk": "report",
-    "v": "CVE-2026-118527",
-    "n": 1,
-    "u": 0
-   },
-   "epss": 0.00835,
-   "scores": [
-    {
-     "v": "CVE-2026-118527",
-     "s": 4.3,
-     "e": 0.00835,
-     "k": "2026-10-30",
-     "t": 61
-    }
-   ],
-   "cvss": 4.3
-  },
-  {
    "c": "openjdk",
    "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
    "title": "Oracle Java SE Runtime Environment (JRE) Arbitrary Code Execution",
@@ -1066,54 +1210,6 @@
      "e": 0.98773,
      "k": "2022-03-28",
      "t": 60
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "vcenter",
-   "component": "VMware vCenter",
-   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
-   "cves": [
-    "CVE-2026-123903"
-   ],
-   "level": "demonstrated_preauth",
-   "date": "2026-11-25",
-   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
-   "flagged": [
-    {
-     "k": "vmware/vcenter-server",
-     "s": "VMware",
-     "p": "vCenter Server",
-     "x": "demonstrated_preauth"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5,
-   "unfixed": 0,
-   "score": {
-    "like": 0.6,
-    "lev": 0.00102,
-    "t": 60,
-    "x": 16.8,
-    "r": 25.0,
-    "p": 3.1,
-    "s": 14.7,
-    "basis": "statement",
-    "dev": "2026-11-26",
-    "devk": "published",
-    "v": "CVE-2026-123903",
-    "n": 5,
-    "u": 0
-   },
-   "epss": 0.09228,
-   "scores": [
-    {
-     "v": "CVE-2026-123903",
-     "s": 9.8,
-     "e": 0.09228,
-     "t": 60,
-     "l": 0.00102
     }
    ],
    "cvss": 9.8
@@ -1201,100 +1297,10 @@
     }
    ],
    "cvss": 9.8
-  },
-  {
-   "c": "manageengine",
-   "component": "Zoho ManageEngine shared platform",
-   "title": "Zoho ManageEngine Multiple Products Remote Code Execution",
-   "cves": [
-    "CVE-2022-47966"
-   ],
-   "level": "exploited",
-   "date": "2023-01-23",
-   "kev": "2023-01-23",
-   "kev_cves": 1,
-   "ransomware": true,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 15,
-   "unfixed": 0,
-   "score": {
-    "t": 60,
-    "x": 40,
-    "r": 0.0,
-    "p": 4.8,
-    "s": 14.7,
-    "basis": "kev",
-    "dev": "2023-01-23",
-    "devk": "kev",
-    "v": "CVE-2022-47966",
-    "n": 15,
-    "u": 0
-   },
-   "epss": 0.95351,
-   "scores": [
-    {
-     "v": "CVE-2022-47966",
-     "s": 9.8,
-     "e": 0.95351,
-     "k": "2023-01-23",
-     "t": 60
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "f5-tmm",
-   "component": "F5 Traffic Management Microkernel (TMM)",
-   "title": "BIG-IP APM OAuth heap overflow",
-   "cves": [
-    "CVE-2026-94127"
-   ],
-   "level": "exploited",
-   "date": "2026-10-15",
-   "kev": "2026-09-22",
-   "kev_cves": 1,
-   "note": "Heap overflow (CWE-122, 9.8) that runs code with no login when BIG-IP APM acts as an OAuth Authorization Server on a virtual server; APM used only as an OAuth client or resource server is not exposed.",
-   "flagged": [
-    {
-     "k": "f5/big-ip-apm",
-     "s": "F5",
-     "p": "BIG-IP APM",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 4,
-   "unfixed": 0,
-   "score": {
-    "t": 59,
-    "x": 35,
-    "r": 7.6,
-    "p": 2.8,
-    "s": 14.0,
-    "basis": "kev",
-    "dev": "2026-10-15",
-    "devk": "report",
-    "v": "CVE-2026-94127",
-    "n": 4,
-    "u": 0
-   },
-   "epss": 0.01293,
-   "scores": [
-    {
-     "v": "CVE-2026-94127",
-     "s": 9.3,
-     "e": 0.01293,
-     "k": "2026-09-22",
-     "t": 59
-    }
-   ],
-   "cvss": 9.3
   }
  ],
  "scoring": {
-  "version": "1.0",
+  "version": "1.1",
   "weights": {
    "exploitation": 40,
    "recency": 25,
@@ -1312,6 +1318,7 @@
   },
   "fresh_days": 14,
   "stale_days": 60,
+  "list_days": 90,
   "epss_jump": 0.1,
   "reach_products": [
    12,

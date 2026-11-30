@@ -52,10 +52,21 @@ class Score(unittest.TestCase):
     def test_rank_takes_top_15_by_score(self):
         cards = {f"CVE-2026-{i:04d}": {"n": i, "u": 0, "sc": scoring.score(today="2026-11-30", epss=i / 100, published="2026-11-29")} for i in range(1, 31)}
         items = [{"c": "x", "component": "X", "title": c, "cves": [c], "level": "attempted", "date": "2026-11-29", "products": 1, "unfixed": 0} for c in cards]
-        top, earlier = build_mod.rank_threats(items, [], cards)
+        top, earlier = build_mod.rank_threats(items, [], cards, today="2026-11-30")
         self.assertEqual((len(top), len(earlier)), (build_mod.THREATS_LIMIT, build_mod.EARLIER_LIMIT))
         self.assertEqual(top[0]["cves"], ["CVE-2026-0030"])
         self.assertGreaterEqual(min(t["score"]["t"] for t in top), max(t["score"]["t"] for t in earlier))
+
+    def test_old_flaws_stay_off_the_top_list(self):
+        old = scoring.score(today="2026-11-30", kev_added="2023-05-01", ransomware=True, cvss=10.0, products=5000, unfixed=500)
+        new = scoring.score(today="2026-11-30", epss=0.02, published="2026-09-01", cvss=5.0)        # day 90: still listed
+        self.assertGreater(old["t"], new["t"])
+        cards = {"CVE-2021-0001": {"n": 5000, "u": 500, "sc": old}, "CVE-2026-0001": {"n": 0, "u": 0, "sc": new}}
+        items = [{"c": "x", "component": "X", "title": c, "cves": [c], "level": "exploited", "date": "", "products": 1, "unfixed": 0} for c in cards]
+        top, earlier = build_mod.rank_threats(items, [], cards, today="2026-11-30")
+        self.assertEqual([t["cves"][0] for t in top], ["CVE-2026-0001"])
+        self.assertEqual([t["cves"][0] for t in earlier], ["CVE-2021-0001"])
+        self.assertFalse(scoring.listable("2026-08-31", "2026-11-30"))                              # day 91
 
 
 if __name__ == "__main__":

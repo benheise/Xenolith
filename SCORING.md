@@ -1,14 +1,15 @@
 # The Xenolith threat score
 
 Every flaw on the watchlist gets one score from 0 to 100. A higher score means the flaw deserves
-attention sooner. The Threats tab lists the 15 highest scores, and nothing else decides the order.
+attention sooner. The Threats tab lists the 15 highest scores among flaws with a development in the
+last 90 days.
 
 The method is one file, [`xenolith/scoring.py`](xenolith/scoring.py). The site's
 ["How the score works"](https://benheise.github.io/Xenolith/#score) page prints its numbers from
 that file's output, so this document, the page and the code describe the same thing. If you change
 a weight, change it in `scoring.py`, update the tables here, and bump `VERSION`.
 
-Method version: 1.0
+Method version: 1.1
 
 ## The four parts
 
@@ -92,7 +93,13 @@ The clock starts at the newest dated development:
 | More than 60 days | 0 |
 
 This is how a flaw ages off the top 15: it loses recency points until newer flaws pass it. In a
-quiet fortnight, older flaws with high exploitation and reach scores fill the remaining places.
+quiet fortnight, flaws from earlier in the quarter fill the remaining places.
+
+**The 90-day limit.** A flaw whose newest development is more than 90 days old leaves the Threats
+list whatever its score, so Log4Shell does not sit beside this month's flaws. It keeps its score,
+moves to "Next in line", and returns if something new happens, such as a KEV listing or a fresh
+exploitation report. If fewer than 15 flaws qualify, the list is shorter. The limit is `LIST_DAYS`
+in `scoring.py`.
 
 ## Reach (20)
 
@@ -116,9 +123,9 @@ then the wider reach.
 
 ## What the list shows
 
-- **Top 15:** the 15 highest scores.
-- **Next in line:** the next 10. These are flaws that aged off the top 15 and flaws with no
-  exploitation report yet.
+- **Top 15:** the 15 highest scores among flaws with a development in the last 90 days.
+- **Next in line:** the 10 highest scores outside that list: flaws passed by newer ones, flaws past
+  the 90-day limit, and flaws with no exploitation report yet.
 
 ## What the score does not know
 

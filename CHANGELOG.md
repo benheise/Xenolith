@@ -20,6 +20,9 @@ The Threats tab is now ranked by one score from 0 to 100, and every CVE on the w
   its breakdown, in every CVE table, and beside each incident on a component page. The feeds carry
   it too.
 - **Command:** `python -m xenolith score [CVE ...]` prints the ranking or one CVE's parts.
+- **90-day limit (method 1.1):** a flaw whose newest development is more than 90 days old leaves
+  the top 15 whatever its score and shows under "Next in line", so the tab holds this quarter's
+  flaws only.
 
 ## 2026-11-30: Daily watch
 

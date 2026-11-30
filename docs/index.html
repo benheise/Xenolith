@@ -855,7 +855,7 @@ function showScore() {
     <button class="back" id="back">← Back</button>
     <h1>How the threat score works</h1>
     <p>Every flaw on the watchlist gets one score from 0 to 100. A higher score means the flaw deserves attention sooner.
-      The Threats tab lists the ${META.threats.length} highest scores; nothing else decides the order.</p>
+      The Threats tab lists the ${META.threats.length} highest scores among flaws with a development in the last ${m.list_days} days.</p>
     <p>The score answers four questions and adds the answers up.</p>
     <table><thead><tr><th scope="col">Part</th><th scope="col">Question</th><th scope="col" class="n">Points</th></tr></thead><tbody>
       <tr><td>Exploitation</td><td>Is it being used in attacks, or likely to be?</td><td class="n">${w.exploitation}</td></tr>
@@ -895,8 +895,11 @@ function showScore() {
       <li>From day ${m.fresh_days} to day ${m.stale_days}: the points fall in a straight line to zero.</li>
       <li>Older than ${m.stale_days} days: no recency points.</li>
     </ul>
-    <p>This is how a flaw ages off the top ${META.threats.length}: it loses recency points until newer flaws pass it. In a quiet fortnight, older flaws with high
-      exploitation and reach scores fill the remaining places.</p>
+    <p>This is how a flaw ages off the top ${META.threats.length}: it loses recency points until newer flaws pass it. In a quiet fortnight, flaws from
+      earlier in the quarter fill the remaining places.</p>
+    <p><b>The ${m.list_days}-day limit.</b> A flaw whose newest development is more than ${m.list_days} days old leaves the Threats list whatever its score, so the
+      list stays current. It keeps its score, moves to "Next in line", and returns if something new happens, such as a KEV listing or a fresh exploitation report.
+      If fewer than 15 flaws qualify, the list is shorter.</p>
 
     <h2>Reach: up to ${w.reach} points</h2>
     <p>Reach counts products in the census, so it measures how much of an enterprise estate could carry the flaw.</p>
@@ -1089,14 +1092,14 @@ function showThreats() {
   }).join("");
   app.innerHTML = `
     <h1>The ${all.length} flaws that matter most right now</h1>
-    <p>Flaws in shared components and vendor engines, ranked by threat score. The score runs from 0 to 100 and rewards confirmed exploitation,
-      a development in the last ${m.fresh_days} days, wide reach across products, and severity.</p>
+    <p>Flaws in shared components and vendor engines with a development in the last ${m.list_days} days, ranked by threat score. The score runs
+      from 0 to 100 and rewards confirmed exploitation, a development in the last ${m.fresh_days} days, wide reach across products, and severity.</p>
     <p><a class="act" href="#score">How the score works</a></p>
     ${all.length ? `<ol class="tlist" style="margin-top:12px">${all.map(threatCard).join("")}</ol>` : `<p class="muted">No scored flaws in the current data.</p>`}
     <p class="small">Follow this list: <a href="data/feed.xml">Atom feed</a>, <a href="data/feed.json">JSON feed</a></p>
     ${earlier ? `<h2>Next in line</h2>
-      <p class="small muted">The next ${(META.earlier || []).length} scores below the top ${all.length}: flaws that aged off the list as their recency points ran down,
-        and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlier}</ol>` : ""}`;
+      <p class="small muted">The ${(META.earlier || []).length} highest scores outside the list above: flaws passed by newer ones, flaws whose last development is more
+        than ${m.list_days} days old, and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlier}</ol>` : ""}`;
   bindCards();
 }
 

@@ -193,8 +193,9 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
     return items[:limit], watching[:5]
 
 
-def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, dict]) -> tuple[list[dict], list[dict]]:
-    """Score every candidate and split them: the 15 highest scores, then the next ten.
+def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, dict], today: str | None = None) -> tuple[list[dict], list[dict]]:
+    """Score every candidate and split them: the 15 highest scores among flaws with a development
+    in the last 90 days, then the ten highest of everything else.
 
     An item takes the score of its highest-scoring CVE (see xenolith/scoring.py). Flaws with no
     exploitation report compete on the same score, so one with a high EPSS or LEV can outrank an
@@ -213,7 +214,10 @@ def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, d
         t["date"] = t["date"] or t["score"].get("dev", "")
     exact = lambda sc: round(sc["x"] + sc["r"] + sc["p"] + sc["s"], 1)     # the total before rounding to a whole number
     pool.sort(key=lambda t: (t["score"]["t"], exact(t["score"]), t["score"].get("dev", ""), t["products"]), reverse=True)
-    return pool[:THREATS_LIMIT], pool[THREATS_LIMIT:THREATS_LIMIT + EARLIER_LIMIT]
+    today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    top = [t for t in pool if scoring.listable(t["score"].get("dev"), today)][:THREATS_LIMIT]
+    rest = [t for t in pool if not any(t is x for x in top)]
+    return top, rest[:EARLIER_LIMIT]
 
 
 SITE_URL = "https://benheise.github.io/Xenolith/"
