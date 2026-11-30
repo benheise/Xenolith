@@ -24,6 +24,7 @@ from .sources.notices import iter_inventories
 from .sources.notices import DISTRO_SCAN
 from .versions import check as range_check
 from . import crosswalk
+from . import scoring
 from . import wanted as wanted_mod
 from .catalog import CATALOG
 
@@ -112,6 +113,7 @@ def _best(assertions: list[dict]) -> dict:
 # Incidents that only list KEV entries: the feed shows each of their CVEs as its own item.
 BULK_INCIDENTS = ("Exploited flaws (CISA KEV)", "Earlier exploited flaws (CISA KEV)", "Exploited flaws without version data (CISA KEV)")
 THREATS_LIMIT = 15
+EARLIER_LIMIT = 10
 
 
 def _clip(text: str, limit: int = 300) -> str:
@@ -123,7 +125,8 @@ def _clip(text: str, limit: int = 300) -> str:
     return text[: cut + 1] if cut > limit // 2 else text[: limit - 1].rstrip() + "…"
 
 
-def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, dict]) -> tuple[list[dict], list[dict]]:
+def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, dict], *, limit: int | None = THREATS_LIMIT,
+                  all_years: bool = False) -> tuple[list[dict], list[dict]]:
     """The front-page feed: watchlist flaws with an exploitation signal, newest signal first.
 
     A signal is a CISA KEV listing or a statement carrying an exploitation level (exploited,
@@ -156,7 +159,7 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
                 products = {k for c in group for k in stated.get((comp.id, c), ())}
                 unfixed = {k for c in group for k in open_products.get((comp.id, c), ())}
                 if not kev and not rows:
-                    if not bulk and inc.get("year") == this_year:
+                    if not bulk and (all_years or inc.get("year") == this_year):
                         watching.append({"c": comp.id, "component": comp.name, "title": inc.get("name", ""), "cves": group,
                                          "note": _clip(inc.get("note", ""), 220), "products": len(products), "unfixed": len(unfixed)})
                     continue
@@ -185,7 +188,32 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
                 })
     items.sort(key=lambda t: (t["date"], -rank[t["level"]], t["flagged_total"], t["products"]), reverse=True)
     watching.sort(key=lambda w: (w["unfixed"], w["products"]), reverse=True)
-    return items[:THREATS_LIMIT], watching[:5]
+    if limit is None:           # every candidate, for rank_threats to score
+        return items, watching
+    return items[:limit], watching[:5]
+
+
+def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, dict]) -> tuple[list[dict], list[dict]]:
+    """Score every candidate and split them: the 15 highest scores, then the next ten.
+
+    An item takes the score of its highest-scoring CVE (see xenolith/scoring.py). Flaws with no
+    exploitation report compete on the same score, so one with a high EPSS or LEV can outrank an
+    old KEV entry. Ties go to the newer development, then the wider reach.
+    """
+    pool = items + [{**w, "level": "none", "date": "", "flagged": [], "flagged_total": 0} for w in watching]
+    for t in pool:
+        scored = [(cve_cards[c]["sc"], c) for c in t["cves"] if "sc" in cve_cards.get(c, {})]
+        if not scored:
+            t["score"] = {"t": 0, "x": 0, "r": 0, "p": 0, "s": 0, "basis": "none"}
+            continue
+        sc, cve = max(scored, key=lambda p: (p[0]["t"], p[0]["x"] + p[0]["r"] + p[0]["p"] + p[0]["s"], p[0].get("dev", "")))
+        dev = max((s for s, _ in scored if s.get("dev")), key=lambda s: s["dev"], default=None)
+        t["score"] = {**sc, "v": cve, "n": cve_cards[cve]["n"], "u": cve_cards[cve]["u"],
+                      **({"dev": dev["dev"], "devk": dev["devk"]} if dev else {})}
+        t["date"] = t["date"] or t["score"].get("dev", "")
+    exact = lambda sc: round(sc["x"] + sc["r"] + sc["p"] + sc["s"], 1)     # the total before rounding to a whole number
+    pool.sort(key=lambda t: (t["score"]["t"], exact(t["score"]), t["score"].get("dev", ""), t["products"]), reverse=True)
+    return pool[:THREATS_LIMIT], pool[THREATS_LIMIT:THREATS_LIMIT + EARLIER_LIMIT]
 
 
 SITE_URL = "https://benheise.github.io/Xenolith/"
@@ -194,12 +222,15 @@ LEVEL_LABELS = {
     "attempted": "Exploit attempts seen",
     "demonstrated_preauth": "Working exploit, no login needed",
     "demonstrated_postauth": "Working exploit, login needed",
+    "none": "No exploitation report",
 }
 
 
 def threat_summary(t: dict) -> str:
     """One plain-text paragraph for a feed reader."""
     parts = [f"{LEVEL_LABELS.get(t['level'], t['level'])}: {', '.join(t['cves'])} in {t['component']}."]
+    if t.get("score"):
+        parts.insert(0, f"Threat score {t['score']['t']} of 100 ({scoring.band(t['score']['t'])}).")
     if t.get("kev"):
         parts.append(f"In CISA KEV since {t['kev']}{' and used in ransomware attacks' if t.get('ransomware') else ''}.")
     if t.get("epss") is not None:
@@ -223,17 +254,17 @@ def build_feeds(threats: list[dict], out_dir: Path) -> None:
     """
     from xml.sax.saxutils import escape, quoteattr
     stamp = lambda d: f"{d[:10]}T00:00:00Z"
-    newest = max((t["date"] for t in threats), default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    newest = max((t["date"] for t in threats if t["date"]), default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
     items = []
     for t in threats:
         url = SITE_URL + (f"#v={t['cves'][0]}" if len(t["cves"]) == 1 else f"#c={t['c']}")
         items.append({
             "id": f"tag:benheise.github.io,2026:xenolith/{t['c']}/{t['cves'][0]}",
-            "url": url, "title": t["title"] or t["cves"][0], "content_text": threat_summary(t),
-            "date_published": stamp(t.get("kev") or t["date"]), "date_modified": stamp(t["date"]),
+            "url": url, "title": f"{t['title'] or t['cves'][0]} (score {t['score']['t']})" if t.get("score") else t["title"] or t["cves"][0], "content_text": threat_summary(t),
+            "date_published": stamp(t.get("kev") or t["date"] or newest), "date_modified": stamp(t["date"] or newest),
             "tags": [t["level"], t["c"], *t["cves"]],
             "_xenolith": {k: t[k] for k in ("c", "component", "cves", "level", "date", "kev", "ransomware", "epss",
-                                            "flagged", "flagged_total", "products", "unfixed", "cvss", "scores") if k in t},
+                                            "flagged", "flagged_total", "products", "unfixed", "cvss", "scores", "score") if k in t},
         })
     feed = {
         "version": "https://jsonfeed.org/version/1.1",
@@ -478,7 +509,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             entry["fv"], entry["dp"] = source_prov[sid][0], list(source_prov[sid][1])
         sources_meta.append(entry)
 
-    threats, watching = build_threats(catalog, assertions, kev_cves)
+    threats, watching = build_threats(catalog, assertions, kev_cves, limit=None, all_years=True)
 
     # One record per watchlist CVE for the site's CVE card: EPSS, CVSS, KEV and the census's own signals.
     def _load(name: str) -> dict:
@@ -490,6 +521,9 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     by_cve_products: dict[tuple[str, str], set[str]] = defaultdict(set)
     by_cve_open: dict[tuple[str, str], set[str]] = defaultdict(set)
     by_cve_level: dict[tuple[str, str], str] = {}
+    by_cve_report: dict[tuple[str, str], str] = {}     # newest dated exploitation report
+    history = _load("epss_history.json")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for a in assertions:
         for cve, status in a["cves"].items():
             key = (a["component"], cve)
@@ -497,6 +531,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             if status in ("affected", "workaround"):
                 by_cve_open[key].add(a["product_key"])
             level = a.get("exploitation")
+            if level and "cisagov/kev-data" not in a["source_url"]:
+                by_cve_report[key] = max(by_cve_report.get(key, ""), a["updated"][:10])
             if level and (key not in by_cve_level or exploit_rank[level] < exploit_rank[by_cve_level[key]]):
                 by_cve_level[key] = level
     for comp in catalog.components.values():
@@ -517,8 +553,22 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     **({"x": by_cve_level[key]} if key in by_cve_level else {}),
                     "n": len(by_cve_products.get(key, ())), "u": len(by_cve_open.get(key, ())),
                 }
+                # The threat score. LEV is worked out only for flaws outside KEV: a KEV listing
+                # already says the flaw was exploited.
+                hist = history.get(cve) if not kev else None
+                lev_value = None
+                if hist:
+                    lev_value = scoring.lev({d: v for d, v in hist["h"].items() if v is not None}, hist["d0"], today)
+                cve_cards[cve]["sc"] = scoring.score(
+                    today=today, kev_added=kev["added"] if kev else None, ransomware=bool(kev and kev.get("ransomware")),
+                    level=by_cve_level.get(key), level_date=by_cve_report.get(key), epss=score[0] if score else None,
+                    lev_value=lev_value, epss_jump=(epss.get("jumps") or {}).get(cve), published=det.get("published"),
+                    cvss=det["cvss"]["score"] if det.get("cvss") else None,
+                    products=len(by_cve_products.get(key, ())), unfixed=len(by_cve_open.get(key, ())))
     (out_dir / "cves.json").write_text(json.dumps({"epss_date": epss.get("date", ""), "cves": cve_cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    for t in threats:   # the feed shows the highest EPSS score among an item's CVEs
+    scored_items = len(threats) + len(watching)
+    threats, earlier = rank_threats(threats, watching, cve_cards)
+    for t in threats + earlier:   # the feed shows the highest EPSS score among an item's CVEs
         best = max((cve_cards[c]["e"] for c in t["cves"] if "e" in cve_cards.get(c, {})), default=None)
         if best is not None:
             t["epss"] = best
@@ -526,7 +576,9 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         # group of CVEs without downloading cves.json. Worst first: KEV, then EPSS, then CVSS.
         scores = [{"v": c, **({"s": cve_cards[c]["cvss"]["score"]} if "cvss" in cve_cards.get(c, {}) else {}),
                    **({"e": cve_cards[c]["e"]} if "e" in cve_cards.get(c, {}) else {}),
-                   **({"k": cve_cards[c]["k"]} if "k" in cve_cards.get(c, {}) else {})} for c in t["cves"]]
+                   **({"k": cve_cards[c]["k"]} if "k" in cve_cards.get(c, {}) else {}),
+                   **({"t": cve_cards[c]["sc"]["t"]} if "sc" in cve_cards.get(c, {}) else {}),
+                   **({"l": cve_cards[c]["sc"]["lev"]} if "lev" in cve_cards.get(c, {}).get("sc", {}) else {})} for c in t["cves"]]
         scores.sort(key=lambda r: (r.get("k", ""), r.get("e", -1), r.get("s", -1)), reverse=True)
         t["scores"] = scores
         top = max((r["s"] for r in scores if "s" in r), default=None)
@@ -539,7 +591,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "threats": threats,
         "epss_date": epss.get("date", ""),
-        "watching": watching,
+        "earlier": earlier,
+        "scoring": scoring.method(),
         "exploitation_levels": list(EXPLOITATION),
         "counts": {
             "assertions": len(assertions),
@@ -551,6 +604,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             "spine_products": len(spine),
             "spine_only_shown": spine_only,
             "components": len(catalog.components),
+            "scored_items": scored_items,
             "wanted": wanted["counts"]["wanted"],
             "wanted_fulfilled": wanted["counts"]["fulfilled"],
         },

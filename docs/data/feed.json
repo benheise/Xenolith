@@ -6,157 +6,134 @@
  "description": "Flaws in widely embedded components and vendor engines with the newest sign of exploitation.",
  "items": [
   {
-   "id": "tag:benheise.github.io,2026:xenolith/vcenter/CVE-2026-123903",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123903",
-   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
-   "content_text": "Working exploit, no login needed: CVE-2026-123903 in VMware vCenter. EPSS 9.23%. A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround. Products named: VMware vCenter Server. 5 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-11-25T00:00:00Z",
-   "date_modified": "2026-11-25T00:00:00Z",
-   "tags": [
-    "demonstrated_preauth",
-    "vcenter",
-    "CVE-2026-123903"
-   ],
-   "_xenolith": {
-    "c": "vcenter",
-    "component": "VMware vCenter",
-    "cves": [
-     "CVE-2026-123903"
-    ],
-    "level": "demonstrated_preauth",
-    "date": "2026-11-25",
-    "epss": 0.09228,
-    "flagged": [
-     {
-      "k": "vmware/vcenter-server",
-      "s": "VMware",
-      "p": "vCenter Server",
-      "x": "demonstrated_preauth"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 5,
-    "unfixed": 0,
-    "cvss": 9.8,
-    "scores": [
-     {
-      "v": "CVE-2026-123903",
-      "s": 9.8,
-      "e": 0.09228
-     }
-    ]
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/check-point-gaia/CVE-2026-16232",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-16232",
-   "title": "Check Point SmartConsole Improper Authentication",
-   "content_text": "Exploited in the wild: CVE-2026-16232 in Check Point Gaia (Security Gateway and Management). In CISA KEV since 2026-07-22. EPSS 79.55%. Products named: Check Point Quantum Security Management. 2 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-07-22T00:00:00Z",
-   "date_modified": "2026-11-23T00:00:00Z",
+   "id": "tag:benheise.github.io,2026:xenolith/php/CVE-2026-109618",
+   "url": "https://benheise.github.io/Xenolith/#c=php",
+   "title": "PHP2Shell (score 91)",
+   "content_text": "Threat score 91 of 100 (Critical). Exploited in the wild: CVE-2026-109618, CVE-2026-109619 in PHP runtime. In CISA KEV since 2026-10-26. EPSS 45.08%. Products named: Check Point Quantum Security Gateway, Palo Alto Networks PAN-OS. 860 products have a vendor statement, 203 with no fix stated.",
+   "date_published": "2026-10-26T00:00:00Z",
+   "date_modified": "2026-11-12T00:00:00Z",
    "tags": [
     "exploited",
-    "check-point-gaia",
-    "CVE-2026-16232"
+    "php",
+    "CVE-2026-109618",
+    "CVE-2026-109619"
    ],
    "_xenolith": {
-    "c": "check-point-gaia",
-    "component": "Check Point Gaia (Security Gateway and Management)",
+    "c": "php",
+    "component": "PHP runtime",
     "cves": [
-     "CVE-2026-16232"
+     "CVE-2026-109618",
+     "CVE-2026-109619"
     ],
     "level": "exploited",
-    "date": "2026-11-23",
-    "kev": "2026-07-22",
-    "epss": 0.79552,
+    "date": "2026-11-12",
+    "kev": "2026-10-26",
+    "epss": 0.45083,
     "flagged": [
      {
-      "k": "check-point/quantum-security-management",
+      "k": "check-point/quantum-security-gateway",
       "s": "Check Point",
-      "p": "Quantum Security Management",
+      "p": "Quantum Security Gateway",
+      "x": "exploited"
+     },
+     {
+      "k": "palo-alto-networks/pan-os",
+      "s": "Palo Alto Networks",
+      "p": "PAN-OS",
       "x": "exploited"
      }
     ],
-    "flagged_total": 1,
-    "products": 2,
-    "unfixed": 0,
-    "cvss": 9.3,
+    "flagged_total": 2,
+    "products": 860,
+    "unfixed": 203,
+    "cvss": 9.2,
     "scores": [
      {
-      "v": "CVE-2026-16232",
-      "s": 9.3,
-      "e": 0.79552,
-      "k": "2026-07-22"
+      "v": "CVE-2026-109618",
+      "s": 9.2,
+      "e": 0.45083,
+      "k": "2026-10-26",
+      "t": 91
+     },
+     {
+      "v": "CVE-2026-109619",
+      "s": 9.2,
+      "e": 0.20754,
+      "k": "2026-10-26",
+      "t": 91
      }
-    ]
+    ],
+    "score": {
+     "t": 91,
+     "x": 35,
+     "r": 22.8,
+     "p": 19.7,
+     "s": 13.8,
+     "basis": "kev",
+     "dev": "2026-11-12",
+     "devk": "report",
+     "v": "CVE-2026-109618",
+     "n": 857,
+     "u": 203
+    }
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/vcenter/CVE-2026-123890",
-   "url": "https://benheise.github.io/Xenolith/#c=vcenter",
-   "title": "vCenter 2026 exploited flaws",
-   "content_text": "Exploited in the wild: CVE-2026-123890, CVE-2026-59310, CVE-2024-37079 in VMware vCenter. In CISA KEV since 2026-01-23 and used in ransomware attacks. EPSS 88.46%. Three flaws reachable by anyone with network access to vCenter, each 9.8 and in CISA KEV. CVE-2026-123890: authentication bypass in the VMware Directory Service (VMSA-2026-0009), used as a zero-day since early September 2026 according to Mandiant; in KEV since 2026-11-20, a day after publication. Products named: VMware vCenter Server. 5 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-01-23T00:00:00Z",
-   "date_modified": "2026-11-20T00:00:00Z",
+   "id": "tag:benheise.github.io,2026:xenolith/brotli/CVE-2026-111497",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111497",
+   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell) (score 80)",
+   "content_text": "Threat score 80 of 100 (Critical). Exploited in the wild: CVE-2026-111497 in Google Brotli (C library). In CISA KEV since 2026-10-27. EPSS 99.99%. 278 products have a vendor statement, 58 with no fix stated.",
+   "date_published": "2026-10-27T00:00:00Z",
+   "date_modified": "2026-10-27T00:00:00Z",
    "tags": [
     "exploited",
-    "vcenter",
-    "CVE-2026-123890",
-    "CVE-2026-59310",
-    "CVE-2024-37079"
+    "brotli",
+    "CVE-2026-111497"
    ],
    "_xenolith": {
-    "c": "vcenter",
-    "component": "VMware vCenter",
+    "c": "brotli",
+    "component": "Google Brotli (C library)",
     "cves": [
-     "CVE-2026-123890",
-     "CVE-2026-59310",
-     "CVE-2024-37079"
+     "CVE-2026-111497"
     ],
     "level": "exploited",
-    "date": "2026-11-20",
-    "kev": "2026-01-23",
-    "ransomware": true,
-    "epss": 0.88458,
-    "flagged": [
-     {
-      "k": "vmware/vcenter-server",
-      "s": "VMware",
-      "p": "vCenter Server",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 5,
-    "unfixed": 0,
-    "cvss": 9.8,
+    "date": "2026-10-27",
+    "kev": "2026-10-27",
+    "epss": 0.99987,
+    "flagged": [],
+    "flagged_total": 0,
+    "products": 278,
+    "unfixed": 58,
+    "cvss": 9.2,
     "scores": [
      {
-      "v": "CVE-2026-123890",
-      "s": 9.8,
-      "e": 0.05009,
-      "k": "2026-11-20"
-     },
-     {
-      "v": "CVE-2026-59310",
-      "s": 9.8,
-      "e": 0.88458,
-      "k": "2026-08-18"
-     },
-     {
-      "v": "CVE-2024-37079",
-      "s": 9.8,
-      "e": 0.02769,
-      "k": "2026-01-23"
+      "v": "CVE-2026-111497",
+      "s": 9.2,
+      "e": 0.99987,
+      "k": "2026-10-27",
+      "t": 80
      }
-    ]
+    ],
+    "score": {
+     "t": 80,
+     "x": 35,
+     "r": 14.1,
+     "p": 16.8,
+     "s": 13.8,
+     "basis": "kev",
+     "dev": "2026-10-27",
+     "devk": "kev",
+     "v": "CVE-2026-111497",
+     "n": 278,
+     "u": 58
+    }
    }
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/axis1/CVE-2026-90436",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-90436",
-   "title": "Axis 1.x SOAP fault class instantiation RCE",
-   "content_text": "Exploited in the wild: CVE-2026-90436 in Apache Axis 1.x (SOAP engine). In CISA KEV since 2026-11-18. EPSS 2.70%. Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026. Products named: Atlassian Confluence Data Center, N-able N-central. 3 products have a vendor statement, 1 with no fix stated.",
+   "title": "Axis 1.x SOAP fault class instantiation RCE (score 78)",
+   "content_text": "Threat score 78 of 100 (Critical). Exploited in the wild: CVE-2026-90436 in Apache Axis 1.x (SOAP engine). In CISA KEV since 2026-11-18. EPSS 2.70%. Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026. Products named: Atlassian Confluence Data Center, N-able N-central. 3 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-11-18T00:00:00Z",
    "date_modified": "2026-11-18T00:00:00Z",
    "tags": [
@@ -197,16 +174,107 @@
       "v": "CVE-2026-90436",
       "s": 9.8,
       "e": 0.02695,
-      "k": "2026-11-18"
+      "k": "2026-11-18",
+      "t": 78
      }
-    ]
+    ],
+    "score": {
+     "t": 78,
+     "x": 35,
+     "r": 25.0,
+     "p": 3.6,
+     "s": 14.7,
+     "basis": "kev",
+     "dev": "2026-11-18",
+     "devk": "kev",
+     "v": "CVE-2026-90436",
+     "n": 3,
+     "u": 1
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/vcenter/CVE-2026-123890",
+   "url": "https://benheise.github.io/Xenolith/#c=vcenter",
+   "title": "vCenter 2026 exploited flaws (score 78)",
+   "content_text": "Threat score 78 of 100 (Critical). Exploited in the wild: CVE-2026-123890, CVE-2026-59310, CVE-2024-37079 in VMware vCenter. In CISA KEV since 2026-01-23 and used in ransomware attacks. EPSS 88.46%. Three flaws reachable by anyone with network access to vCenter, each 9.8 and in CISA KEV. CVE-2026-123890: authentication bypass in the VMware Directory Service (VMSA-2026-0009), used as a zero-day since early September 2026 according to Mandiant; in KEV since 2026-11-20, a day after publication. Products named: VMware vCenter Server. 5 products have a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-01-23T00:00:00Z",
+   "date_modified": "2026-11-20T00:00:00Z",
+   "tags": [
+    "exploited",
+    "vcenter",
+    "CVE-2026-123890",
+    "CVE-2026-59310",
+    "CVE-2024-37079"
+   ],
+   "_xenolith": {
+    "c": "vcenter",
+    "component": "VMware vCenter",
+    "cves": [
+     "CVE-2026-123890",
+     "CVE-2026-59310",
+     "CVE-2024-37079"
+    ],
+    "level": "exploited",
+    "date": "2026-11-20",
+    "kev": "2026-01-23",
+    "ransomware": true,
+    "epss": 0.88458,
+    "flagged": [
+     {
+      "k": "vmware/vcenter-server",
+      "s": "VMware",
+      "p": "vCenter Server",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 5,
+    "unfixed": 0,
+    "cvss": 9.8,
+    "scores": [
+     {
+      "v": "CVE-2026-123890",
+      "s": 9.8,
+      "e": 0.05009,
+      "k": "2026-11-20",
+      "t": 78
+     },
+     {
+      "v": "CVE-2026-59310",
+      "s": 9.8,
+      "e": 0.88458,
+      "k": "2026-08-18",
+      "t": 58
+     },
+     {
+      "v": "CVE-2024-37079",
+      "s": 9.8,
+      "e": 0.02769,
+      "k": "2026-01-23",
+      "t": 52
+     }
+    ],
+    "score": {
+     "t": 78,
+     "x": 35,
+     "r": 25.0,
+     "p": 3.1,
+     "s": 14.7,
+     "basis": "kev",
+     "dev": "2026-11-20",
+     "devk": "kev",
+     "v": "CVE-2026-123890",
+     "n": 5,
+     "u": 0
+    }
    }
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/openjdk/CVE-2026-114938",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-114938",
-   "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow)",
-   "content_text": "Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 72.54%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 565 products have a vendor statement, 100 with no fix stated.",
+   "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow) (score 76)",
+   "content_text": "Threat score 76 of 100 (Critical). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 72.54%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 565 products have a vendor statement, 100 with no fix stated.",
    "date_published": "2026-11-17T00:00:00Z",
    "date_modified": "2026-11-17T00:00:00Z",
    "tags": [
@@ -269,16 +337,228 @@
      {
       "v": "CVE-2026-114938",
       "s": 8.1,
-      "e": 0.72539
+      "e": 0.72539,
+      "t": 76,
+      "l": 0.00318
      }
-    ]
+    ],
+    "score": {
+     "like": 0.7254,
+     "lev": 0.00318,
+     "t": 76,
+     "x": 20.3,
+     "r": 25.0,
+     "p": 19.0,
+     "s": 12.1,
+     "basis": "epss",
+     "dev": "2026-11-27",
+     "devk": "epss",
+     "v": "CVE-2026-114938",
+     "n": 565,
+     "u": 100
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/check-point-gaia/CVE-2026-16232",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-16232",
+   "title": "Check Point SmartConsole Improper Authentication (score 76)",
+   "content_text": "Threat score 76 of 100 (Critical). Exploited in the wild: CVE-2026-16232 in Check Point Gaia (Security Gateway and Management). In CISA KEV since 2026-07-22. EPSS 79.55%. Products named: Check Point Quantum Security Management. 2 products have a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-07-22T00:00:00Z",
+   "date_modified": "2026-11-23T00:00:00Z",
+   "tags": [
+    "exploited",
+    "check-point-gaia",
+    "CVE-2026-16232"
+   ],
+   "_xenolith": {
+    "c": "check-point-gaia",
+    "component": "Check Point Gaia (Security Gateway and Management)",
+    "cves": [
+     "CVE-2026-16232"
+    ],
+    "level": "exploited",
+    "date": "2026-11-23",
+    "kev": "2026-07-22",
+    "epss": 0.79552,
+    "flagged": [
+     {
+      "k": "check-point/quantum-security-management",
+      "s": "Check Point",
+      "p": "Quantum Security Management",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 2,
+    "unfixed": 0,
+    "cvss": 9.3,
+    "scores": [
+     {
+      "v": "CVE-2026-16232",
+      "s": 9.3,
+      "e": 0.79552,
+      "k": "2026-07-22",
+      "t": 76
+     }
+    ],
+    "score": {
+     "t": 76,
+     "x": 35,
+     "r": 25.0,
+     "p": 1.9,
+     "s": 14.0,
+     "basis": "kev",
+     "dev": "2026-11-23",
+     "devk": "report",
+     "v": "CVE-2026-16232",
+     "n": 2,
+     "u": 0
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/log4j-core/CVE-2021-44228",
+   "url": "https://benheise.github.io/Xenolith/#c=log4j-core",
+   "title": "Log4Shell (score 75)",
+   "content_text": "Threat score 75 of 100 (Critical). Exploited in the wild: CVE-2021-44228, CVE-2021-45046, CVE-2021-45105, CVE-2021-44832 in Apache Log4j 2 (log4j-core). In CISA KEV since 2021-12-10 and used in ransomware attacks. EPSS 100.00%. Products named: VMware Horizon. 5732 products have a vendor statement, 936 with no fix stated.",
+   "date_published": "2021-12-10T00:00:00Z",
+   "date_modified": "2023-05-01T00:00:00Z",
+   "tags": [
+    "exploited",
+    "log4j-core",
+    "CVE-2021-44228",
+    "CVE-2021-45046",
+    "CVE-2021-45105",
+    "CVE-2021-44832"
+   ],
+   "_xenolith": {
+    "c": "log4j-core",
+    "component": "Apache Log4j 2 (log4j-core)",
+    "cves": [
+     "CVE-2021-44228",
+     "CVE-2021-45046",
+     "CVE-2021-45105",
+     "CVE-2021-44832"
+    ],
+    "level": "exploited",
+    "date": "2023-05-01",
+    "kev": "2021-12-10",
+    "ransomware": true,
+    "epss": 0.99999,
+    "flagged": [
+     {
+      "k": "vmware/horizon",
+      "s": "VMware",
+      "p": "Horizon",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 5732,
+    "unfixed": 936,
+    "cvss": 10.0,
+    "scores": [
+     {
+      "v": "CVE-2021-45046",
+      "s": 9.0,
+      "e": 0.99978,
+      "k": "2023-05-01",
+      "t": 74
+     },
+     {
+      "v": "CVE-2021-44228",
+      "s": 10.0,
+      "e": 0.99999,
+      "k": "2021-12-10",
+      "t": 75
+     },
+     {
+      "v": "CVE-2021-45105",
+      "s": 5.9,
+      "e": 0.99999,
+      "t": 57,
+      "l": 1.0
+     },
+     {
+      "v": "CVE-2021-44832",
+      "s": 6.6,
+      "e": 0.97906,
+      "t": 48,
+      "l": 1.0
+     }
+    ],
+    "score": {
+     "t": 75,
+     "x": 40,
+     "r": 0.0,
+     "p": 20.0,
+     "s": 15.0,
+     "basis": "kev",
+     "dev": "2023-05-01",
+     "devk": "kev",
+     "v": "CVE-2021-44228",
+     "n": 5717,
+     "u": 889
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/chromium/CVE-2026-125350",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125350",
+   "title": "Google Chromium Use-After-Free (score 74)",
+   "content_text": "Threat score 74 of 100 (High). Exploited in the wild: CVE-2026-125350 in Chromium (browser engine: V8, Blink, Skia, ANGLE). In CISA KEV since 2026-11-10. EPSS 6.80%. 4 products have a vendor statement, 1 with no fix stated.",
+   "date_published": "2026-11-10T00:00:00Z",
+   "date_modified": "2026-11-10T00:00:00Z",
+   "tags": [
+    "exploited",
+    "chromium",
+    "CVE-2026-125350"
+   ],
+   "_xenolith": {
+    "c": "chromium",
+    "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
+    "cves": [
+     "CVE-2026-125350"
+    ],
+    "level": "exploited",
+    "date": "2026-11-10",
+    "kev": "2026-11-10",
+    "epss": 0.068,
+    "flagged": [],
+    "flagged_total": 0,
+    "products": 4,
+    "unfixed": 1,
+    "cvss": 8.8,
+    "scores": [
+     {
+      "v": "CVE-2026-125350",
+      "s": 8.8,
+      "e": 0.068,
+      "k": "2026-11-10",
+      "t": 74
+     }
+    ],
+    "score": {
+     "t": 74,
+     "x": 35,
+     "r": 21.7,
+     "p": 4.0,
+     "s": 13.2,
+     "basis": "kev",
+     "dev": "2026-11-10",
+     "devk": "kev",
+     "v": "CVE-2026-125350",
+     "n": 4,
+     "u": 1
+    }
    }
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/check-point-gaia/CVE-2026-123039",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123039",
-   "title": "Check Point Multiple Products Incorrect Permission Assignment for Critical Resource",
-   "content_text": "Exploited in the wild: CVE-2026-123039 in Check Point Gaia (Security Gateway and Management). In CISA KEV since 2026-11-13. EPSS 0.23%. Products named: Check Point Quantum Security Gateway. 6 products have a vendor statement, 0 with no fix stated.",
+   "title": "Check Point Multiple Products Incorrect Permission Assignment for Critical Resource (score 74)",
+   "content_text": "Threat score 74 of 100 (High). Exploited in the wild: CVE-2026-123039 in Check Point Gaia (Security Gateway and Management). In CISA KEV since 2026-11-13. EPSS 0.23%. Products named: Check Point Quantum Security Gateway. 6 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-11-13T00:00:00Z",
    "date_modified": "2026-11-13T00:00:00Z",
    "tags": [
@@ -313,199 +593,30 @@
       "v": "CVE-2026-123039",
       "s": 7.8,
       "e": 0.00232,
-      "k": "2026-11-13"
-     }
-    ]
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/php/CVE-2026-109618",
-   "url": "https://benheise.github.io/Xenolith/#c=php",
-   "title": "PHP2Shell",
-   "content_text": "Exploited in the wild: CVE-2026-109618, CVE-2026-109619 in PHP runtime. In CISA KEV since 2026-10-26. EPSS 45.08%. Products named: Check Point Quantum Security Gateway, Palo Alto Networks PAN-OS. 860 products have a vendor statement, 203 with no fix stated.",
-   "date_published": "2026-10-26T00:00:00Z",
-   "date_modified": "2026-11-12T00:00:00Z",
-   "tags": [
-    "exploited",
-    "php",
-    "CVE-2026-109618",
-    "CVE-2026-109619"
-   ],
-   "_xenolith": {
-    "c": "php",
-    "component": "PHP runtime",
-    "cves": [
-     "CVE-2026-109618",
-     "CVE-2026-109619"
-    ],
-    "level": "exploited",
-    "date": "2026-11-12",
-    "kev": "2026-10-26",
-    "epss": 0.45083,
-    "flagged": [
-     {
-      "k": "check-point/quantum-security-gateway",
-      "s": "Check Point",
-      "p": "Quantum Security Gateway",
-      "x": "exploited"
-     },
-     {
-      "k": "palo-alto-networks/pan-os",
-      "s": "Palo Alto Networks",
-      "p": "PAN-OS",
-      "x": "exploited"
+      "k": "2026-11-13",
+      "t": 74
      }
     ],
-    "flagged_total": 2,
-    "products": 860,
-    "unfixed": 203,
-    "cvss": 9.2,
-    "scores": [
-     {
-      "v": "CVE-2026-109618",
-      "s": 9.2,
-      "e": 0.45083,
-      "k": "2026-10-26"
-     },
-     {
-      "v": "CVE-2026-109619",
-      "s": 9.2,
-      "e": 0.20754,
-      "k": "2026-10-26"
-     }
-    ]
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/chromium/CVE-2026-125350",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125350",
-   "title": "Google Chromium Use-After-Free",
-   "content_text": "Exploited in the wild: CVE-2026-125350 in Chromium (browser engine: V8, Blink, Skia, ANGLE). In CISA KEV since 2026-11-10. EPSS 6.80%. 4 products have a vendor statement, 1 with no fix stated.",
-   "date_published": "2026-11-10T00:00:00Z",
-   "date_modified": "2026-11-10T00:00:00Z",
-   "tags": [
-    "exploited",
-    "chromium",
-    "CVE-2026-125350"
-   ],
-   "_xenolith": {
-    "c": "chromium",
-    "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
-    "cves": [
-     "CVE-2026-125350"
-    ],
-    "level": "exploited",
-    "date": "2026-11-10",
-    "kev": "2026-11-10",
-    "epss": 0.068,
-    "flagged": [],
-    "flagged_total": 0,
-    "products": 4,
-    "unfixed": 1,
-    "cvss": 8.8,
-    "scores": [
-     {
-      "v": "CVE-2026-125350",
-      "s": 8.8,
-      "e": 0.068,
-      "k": "2026-11-10"
-     }
-    ]
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/ivanti-connect-secure/CVE-2026-118527",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-118527",
-   "title": "Ivanti Connect Secure Generation of Predictable Numbers or Identifiers",
-   "content_text": "Exploited in the wild: CVE-2026-118527 in Ivanti Connect Secure, Policy Secure and ZTA gateways. In CISA KEV since 2026-10-30. EPSS 0.83%. Products named: Ivanti Connect Secure. 1 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-10-30T00:00:00Z",
-   "date_modified": "2026-11-03T00:00:00Z",
-   "tags": [
-    "exploited",
-    "ivanti-connect-secure",
-    "CVE-2026-118527"
-   ],
-   "_xenolith": {
-    "c": "ivanti-connect-secure",
-    "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
-    "cves": [
-     "CVE-2026-118527"
-    ],
-    "level": "exploited",
-    "date": "2026-11-03",
-    "kev": "2026-10-30",
-    "epss": 0.00835,
-    "flagged": [
-     {
-      "k": "ivanti/connect-secure",
-      "s": "Ivanti",
-      "p": "Connect Secure",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 1,
-    "unfixed": 0,
-    "cvss": 4.3,
-    "scores": [
-     {
-      "v": "CVE-2026-118527",
-      "s": 4.3,
-      "e": 0.00835,
-      "k": "2026-10-30"
-     }
-    ]
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/ivanti-connect-secure/CVE-2026-111357",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111357",
-   "title": "Ivanti Connect Secure Missing Authentication for Critical Function",
-   "content_text": "Exploited in the wild: CVE-2026-111357 in Ivanti Connect Secure, Policy Secure and ZTA gateways. In CISA KEV since 2026-10-30. EPSS 0.56%. Products named: Ivanti Connect Secure. 1 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-10-30T00:00:00Z",
-   "date_modified": "2026-10-30T00:00:00Z",
-   "tags": [
-    "exploited",
-    "ivanti-connect-secure",
-    "CVE-2026-111357"
-   ],
-   "_xenolith": {
-    "c": "ivanti-connect-secure",
-    "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
-    "cves": [
-     "CVE-2026-111357"
-    ],
-    "level": "exploited",
-    "date": "2026-10-30",
-    "kev": "2026-10-30",
-    "epss": 0.00559,
-    "flagged": [
-     {
-      "k": "ivanti/connect-secure",
-      "s": "Ivanti",
-      "p": "Connect Secure",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 1,
-    "unfixed": 0,
-    "cvss": 7.0,
-    "scores": [
-     {
-      "v": "CVE-2026-111357",
-      "s": 7.0,
-      "e": 0.00559,
-      "k": "2026-10-30"
-     }
-    ]
+    "score": {
+     "t": 74,
+     "x": 35,
+     "r": 23.4,
+     "p": 3.4,
+     "s": 11.7,
+     "basis": "kev",
+     "dev": "2026-11-13",
+     "devk": "kev",
+     "v": "CVE-2026-123039",
+     "n": 6,
+     "u": 0
+    }
    }
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/cisco-asa/CVE-2025-20333",
    "url": "https://benheise.github.io/Xenolith/#c=cisco-asa",
-   "title": "ASA and FTD remote access VPN exploited flaws",
-   "content_text": "Exploited in the wild: CVE-2025-20333, CVE-2025-20362, CVE-2026-20349, CVE-2026-76418 in Cisco Secure Firewall ASA (also inside FTD). In CISA KEV since 2025-09-25. EPSS 8.24%. Four flaws in the SSL remote access VPN web service shared by ASA and FTD, all in CISA KEV. CVE-2025-20333 (code execution as root for a VPN user, 9.9) and CVE-2025-20362 (reaching restricted URLs with no login) are chained; Cisco reported a new attack variant in November 2025 that reloads unpatche… Products named: Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software. 16 products have a vendor statement, 0 with no fix stated.",
+   "title": "ASA and FTD remote access VPN exploited flaws (score 68)",
+   "content_text": "Threat score 68 of 100 (High). Exploited in the wild: CVE-2025-20333, CVE-2025-20362, CVE-2026-20349, CVE-2026-76418 in Cisco Secure Firewall ASA (also inside FTD). In CISA KEV since 2025-09-25. EPSS 8.24%. Four flaws in the SSL remote access VPN web service shared by ASA and FTD, all in CISA KEV. CVE-2025-20333 (code execution as root for a VPN user, 9.9) and CVE-2025-20362 (reaching restricted URLs with no login) are chained; Cisco reported a new attack variant in November 2025 that reloads unpatche… Products named: Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software. 16 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2025-09-25T00:00:00Z",
    "date_modified": "2026-10-29T00:00:00Z",
    "tags": [
@@ -552,213 +663,362 @@
       "v": "CVE-2026-76418",
       "s": 8.6,
       "e": 0.00992,
-      "k": "2026-10-29"
+      "k": "2026-10-29",
+      "t": 68
      },
      {
       "v": "CVE-2026-20349",
       "s": 8.6,
       "e": 0.0101,
-      "k": "2026-08-11"
+      "k": "2026-08-11",
+      "t": 53
      },
      {
       "v": "CVE-2025-20362",
       "s": 6.5,
       "e": 0.08238,
-      "k": "2025-09-25"
+      "k": "2025-09-25",
+      "t": 50
      },
      {
       "v": "CVE-2025-20333",
       "s": 9.9,
       "e": 0.02319,
-      "k": "2025-09-25"
+      "k": "2025-09-25",
+      "t": 54
      }
-    ]
+    ],
+    "score": {
+     "t": 68,
+     "x": 35,
+     "r": 15.2,
+     "p": 4.9,
+     "s": 12.9,
+     "basis": "kev",
+     "dev": "2026-10-29",
+     "devk": "kev",
+     "v": "CVE-2026-76418",
+     "n": 16,
+     "u": 0
+    }
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/brotli/CVE-2026-111497",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111497",
-   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
-   "content_text": "Exploited in the wild: CVE-2026-111497 in Google Brotli (C library). In CISA KEV since 2026-10-27. EPSS 99.99%. 278 products have a vendor statement, 58 with no fix stated.",
-   "date_published": "2026-10-27T00:00:00Z",
-   "date_modified": "2026-10-27T00:00:00Z",
+   "id": "tag:benheise.github.io,2026:xenolith/nginx/CVE-2026-123007",
+   "url": "https://benheise.github.io/Xenolith/#c=nginx",
+   "title": "NGINX2Root (score 67)",
+   "content_text": "Threat score 67 of 100 (High). No exploitation report: CVE-2026-123007, CVE-2026-123634, CVE-2026-123633, CVE-2026-121810, CVE-2026-113425 in nginx. EPSS 46.13%. CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. 193 products have a vendor statement, 28 with no fix stated.",
+   "date_published": "2026-11-24T00:00:00Z",
+   "date_modified": "2026-11-24T00:00:00Z",
    "tags": [
-    "exploited",
-    "brotli",
-    "CVE-2026-111497"
+    "none",
+    "nginx",
+    "CVE-2026-123007",
+    "CVE-2026-123634",
+    "CVE-2026-123633",
+    "CVE-2026-121810",
+    "CVE-2026-113425"
    ],
    "_xenolith": {
-    "c": "brotli",
-    "component": "Google Brotli (C library)",
+    "c": "nginx",
+    "component": "nginx",
     "cves": [
-     "CVE-2026-111497"
+     "CVE-2026-123007",
+     "CVE-2026-123634",
+     "CVE-2026-123633",
+     "CVE-2026-121810",
+     "CVE-2026-113425"
     ],
-    "level": "exploited",
-    "date": "2026-10-27",
-    "kev": "2026-10-27",
-    "epss": 0.99987,
+    "level": "none",
+    "date": "2026-11-24",
+    "epss": 0.46134,
     "flagged": [],
     "flagged_total": 0,
-    "products": 278,
-    "unfixed": 58,
+    "products": 193,
+    "unfixed": 28,
     "cvss": 9.2,
     "scores": [
      {
-      "v": "CVE-2026-111497",
+      "v": "CVE-2026-123007",
       "s": 9.2,
-      "e": 0.99987,
-      "k": "2026-10-27"
+      "e": 0.46134,
+      "t": 67,
+      "l": 0.02543
+     },
+     {
+      "v": "CVE-2026-123633",
+      "s": 9.2,
+      "e": 0.22445,
+      "t": 59,
+      "l": 0.02613
+     },
+     {
+      "v": "CVE-2026-123634",
+      "s": 9.2,
+      "e": 0.18333,
+      "t": 56,
+      "l": 0.00636
+     },
+     {
+      "v": "CVE-2026-121810",
+      "s": 9.2,
+      "e": 0.1637,
+      "t": 55,
+      "l": 0.007
+     },
+     {
+      "v": "CVE-2026-113425",
+      "s": 9.2,
+      "e": 0.14872,
+      "t": 55,
+      "l": 0.00633
      }
-    ]
+    ],
+    "score": {
+     "like": 0.4613,
+     "lev": 0.02543,
+     "t": 67,
+     "x": 12.9,
+     "r": 25.0,
+     "p": 15.0,
+     "s": 13.8,
+     "basis": "epss",
+     "dev": "2026-11-24",
+     "devk": "epss",
+     "v": "CVE-2026-123007",
+     "n": 191,
+     "u": 28
+    }
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/fortios/CVE-2025-61624",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2025-61624",
-   "title": "Fortinet Multiple Products Path Traversal",
-   "content_text": "Exploited in the wild: CVE-2025-61624 in Fortinet FortiOS (shared code in FortiProxy, FortiSwitchManager and others). In CISA KEV since 2026-10-16. EPSS 0.83%. Products named: Fortinet FortiOS. 5 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-10-16T00:00:00Z",
-   "date_modified": "2026-10-16T00:00:00Z",
+   "id": "tag:benheise.github.io,2026:xenolith/samba/CVE-2017-7494",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2017-7494",
+   "title": "SambaCry (score 63)",
+   "content_text": "Threat score 63 of 100 (High). Exploited in the wild: CVE-2017-7494 in Samba. In CISA KEV since 2023-03-30 and used in ransomware attacks. EPSS 99.45%. Needs a share the attacker can write to. Exploited in the wild; in CISA KEV. 45 products have a vendor statement, 1 with no fix stated.",
+   "date_published": "2023-03-30T00:00:00Z",
+   "date_modified": "2023-03-30T00:00:00Z",
    "tags": [
     "exploited",
-    "fortios",
-    "CVE-2025-61624"
+    "samba",
+    "CVE-2017-7494"
    ],
    "_xenolith": {
-    "c": "fortios",
-    "component": "Fortinet FortiOS (shared code in FortiProxy, FortiSwitchManager and others)",
+    "c": "samba",
+    "component": "Samba",
     "cves": [
-     "CVE-2025-61624"
+     "CVE-2017-7494"
     ],
     "level": "exploited",
-    "date": "2026-10-16",
-    "kev": "2026-10-16",
-    "epss": 0.00826,
-    "flagged": [
-     {
-      "k": "fortinet/fortios",
-      "s": "Fortinet",
-      "p": "FortiOS",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 5,
-    "unfixed": 0,
-    "cvss": 5.4,
-    "scores": [
-     {
-      "v": "CVE-2025-61624",
-      "s": 5.4,
-      "e": 0.00826,
-      "k": "2026-10-16"
-     }
-    ]
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/f5-tmm/CVE-2026-94127",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-94127",
-   "title": "BIG-IP APM OAuth heap overflow",
-   "content_text": "Exploited in the wild: CVE-2026-94127 in F5 Traffic Management Microkernel (TMM). In CISA KEV since 2026-09-22. EPSS 1.29%. Heap overflow (CWE-122, 9.8) that runs code with no login when BIG-IP APM acts as an OAuth Authorization Server on a virtual server; APM used only as an OAuth client or resource server is not exposed. Products named: F5 BIG-IP APM. 4 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-09-22T00:00:00Z",
-   "date_modified": "2026-10-15T00:00:00Z",
-   "tags": [
-    "exploited",
-    "f5-tmm",
-    "CVE-2026-94127"
-   ],
-   "_xenolith": {
-    "c": "f5-tmm",
-    "component": "F5 Traffic Management Microkernel (TMM)",
-    "cves": [
-     "CVE-2026-94127"
-    ],
-    "level": "exploited",
-    "date": "2026-10-15",
-    "kev": "2026-09-22",
-    "epss": 0.01293,
-    "flagged": [
-     {
-      "k": "f5/big-ip-apm",
-      "s": "F5",
-      "p": "BIG-IP APM",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 4,
-    "unfixed": 0,
-    "cvss": 9.3,
-    "scores": [
-     {
-      "v": "CVE-2026-94127",
-      "s": 9.3,
-      "e": 0.01293,
-      "k": "2026-09-22"
-     }
-    ]
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/pan-os/CVE-2026-0300",
-   "url": "https://benheise.github.io/Xenolith/#c=pan-os",
-   "title": "PAN-OS 2026 exploited flaws",
-   "content_text": "Exploited in the wild: CVE-2026-0300, CVE-2026-0257, CVE-2026-0322 in Palo Alto Networks PAN-OS. In CISA KEV since 2026-05-06 and used in ransomware attacks. EPSS 13.39%. Three flaws in different services, all in CISA KEV, with exploitation or exploit attempts reported by Palo Alto Networks for each. CVE-2026-0300: buffer overflow in the User-ID Authentication Portal (captive portal), code execution as root with no login on PA-Series and VM-Series firewalls that hav… Products named: Palo Alto Networks PAN-OS. 5 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-05-06T00:00:00Z",
-   "date_modified": "2026-10-14T00:00:00Z",
-   "tags": [
-    "exploited",
-    "pan-os",
-    "CVE-2026-0300",
-    "CVE-2026-0257",
-    "CVE-2026-0322"
-   ],
-   "_xenolith": {
-    "c": "pan-os",
-    "component": "Palo Alto Networks PAN-OS",
-    "cves": [
-     "CVE-2026-0300",
-     "CVE-2026-0257",
-     "CVE-2026-0322"
-    ],
-    "level": "exploited",
-    "date": "2026-10-14",
-    "kev": "2026-05-06",
+    "date": "2023-03-30",
+    "kev": "2023-03-30",
     "ransomware": true,
-    "epss": 0.13394,
+    "epss": 0.99448,
+    "flagged": [],
+    "flagged_total": 0,
+    "products": 45,
+    "unfixed": 1,
+    "cvss": 9.8,
+    "scores": [
+     {
+      "v": "CVE-2017-7494",
+      "s": 9.8,
+      "e": 0.99448,
+      "k": "2023-03-30",
+      "t": 63
+     }
+    ],
+    "score": {
+     "t": 63,
+     "x": 40,
+     "r": 0.0,
+     "p": 7.9,
+     "s": 14.7,
+     "basis": "kev",
+     "dev": "2023-03-30",
+     "devk": "kev",
+     "v": "CVE-2017-7494",
+     "n": 45,
+     "u": 1
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/ivanti-connect-secure/CVE-2026-111357",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111357",
+   "title": "Ivanti Connect Secure Missing Authentication for Critical Function (score 62)",
+   "content_text": "Threat score 62 of 100 (High). Exploited in the wild: CVE-2026-111357 in Ivanti Connect Secure, Policy Secure and ZTA gateways. In CISA KEV since 2026-10-30. EPSS 0.56%. Products named: Ivanti Connect Secure. 1 products have a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-10-30T00:00:00Z",
+   "date_modified": "2026-10-30T00:00:00Z",
+   "tags": [
+    "exploited",
+    "ivanti-connect-secure",
+    "CVE-2026-111357"
+   ],
+   "_xenolith": {
+    "c": "ivanti-connect-secure",
+    "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
+    "cves": [
+     "CVE-2026-111357"
+    ],
+    "level": "exploited",
+    "date": "2026-10-30",
+    "kev": "2026-10-30",
+    "epss": 0.00559,
     "flagged": [
      {
-      "k": "palo-alto-networks/pan-os",
-      "s": "Palo Alto Networks",
-      "p": "PAN-OS",
+      "k": "ivanti/connect-secure",
+      "s": "Ivanti",
+      "p": "Connect Secure",
       "x": "exploited"
      }
     ],
     "flagged_total": 1,
-    "products": 5,
+    "products": 1,
     "unfixed": 0,
-    "cvss": 9.3,
+    "cvss": 7.0,
     "scores": [
      {
-      "v": "CVE-2026-0322",
-      "s": 8.6,
-      "e": 0.01969,
-      "k": "2026-10-14"
-     },
-     {
-      "v": "CVE-2026-0257",
-      "s": 7.8,
-      "e": 0.13394,
-      "k": "2026-05-29"
-     },
-     {
-      "v": "CVE-2026-0300",
-      "s": 9.3,
-      "e": 0.02167,
-      "k": "2026-05-06"
+      "v": "CVE-2026-111357",
+      "s": 7.0,
+      "e": 0.00559,
+      "k": "2026-10-30",
+      "t": 62
      }
-    ]
+    ],
+    "score": {
+     "t": 62,
+     "x": 35,
+     "r": 15.8,
+     "p": 1.2,
+     "s": 10.5,
+     "basis": "kev",
+     "dev": "2026-10-30",
+     "devk": "kev",
+     "v": "CVE-2026-111357",
+     "n": 1,
+     "u": 0
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/apache-httpd/CVE-2021-40438",
+   "url": "https://benheise.github.io/Xenolith/#c=apache-httpd",
+   "title": "mod_proxy request forgery and local root escalation (score 62)",
+   "content_text": "Threat score 62 of 100 (High). Exploited in the wild: CVE-2021-40438, CVE-2019-0211 in Apache HTTP Server. In CISA KEV since 2021-11-03 and used in ransomware attacks. EPSS 100.00%. Both in CISA KEV. CVE-2021-40438 lets a crafted request make mod_proxy forward to a server the attacker picks (used in ransomware attacks per KEV); it needs mod_proxy on. 53 products have a vendor statement, 3 with no fix stated.",
+   "date_published": "2021-11-03T00:00:00Z",
+   "date_modified": "2021-12-01T00:00:00Z",
+   "tags": [
+    "exploited",
+    "apache-httpd",
+    "CVE-2021-40438",
+    "CVE-2019-0211"
+   ],
+   "_xenolith": {
+    "c": "apache-httpd",
+    "component": "Apache HTTP Server",
+    "cves": [
+     "CVE-2021-40438",
+     "CVE-2019-0211"
+    ],
+    "level": "exploited",
+    "date": "2021-12-01",
+    "kev": "2021-11-03",
+    "ransomware": true,
+    "epss": 0.99999,
+    "flagged": [],
+    "flagged_total": 0,
+    "products": 53,
+    "unfixed": 3,
+    "cvss": 9.0,
+    "scores": [
+     {
+      "v": "CVE-2021-40438",
+      "s": 9.0,
+      "e": 0.99999,
+      "k": "2021-12-01",
+      "t": 62
+     },
+     {
+      "v": "CVE-2019-0211",
+      "s": 7.8,
+      "e": 0.65005,
+      "k": "2021-11-03",
+      "t": 53
+     }
+    ],
+    "score": {
+     "t": 62,
+     "x": 40,
+     "r": 0.0,
+     "p": 8.4,
+     "s": 13.5,
+     "basis": "kev",
+     "dev": "2021-12-01",
+     "devk": "kev",
+     "v": "CVE-2021-40438",
+     "n": 41,
+     "u": 2
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/gecko/CVE-2024-9680",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2024-9680",
+   "title": "Mozilla Firefox Use-After-Free (score 62)",
+   "content_text": "Threat score 62 of 100 (High). Exploited in the wild: CVE-2024-9680 in Mozilla Gecko (Firefox, Firefox ESR, Thunderbird). In CISA KEV since 2024-10-15 and used in ransomware attacks. EPSS 6.71%. Products named: Mozilla Firefox. 19 products have a vendor statement, 2 with no fix stated.",
+   "date_published": "2024-10-15T00:00:00Z",
+   "date_modified": "2024-10-15T00:00:00Z",
+   "tags": [
+    "exploited",
+    "gecko",
+    "CVE-2024-9680"
+   ],
+   "_xenolith": {
+    "c": "gecko",
+    "component": "Mozilla Gecko (Firefox, Firefox ESR, Thunderbird)",
+    "cves": [
+     "CVE-2024-9680"
+    ],
+    "level": "exploited",
+    "date": "2024-10-15",
+    "kev": "2024-10-15",
+    "ransomware": true,
+    "epss": 0.06709,
+    "flagged": [
+     {
+      "k": "mozilla/firefox",
+      "s": "Mozilla",
+      "p": "Firefox",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 19,
+    "unfixed": 2,
+    "cvss": 9.8,
+    "scores": [
+     {
+      "v": "CVE-2024-9680",
+      "s": 9.8,
+      "e": 0.06709,
+      "k": "2024-10-15",
+      "t": 62
+     }
+    ],
+    "score": {
+     "t": 62,
+     "x": 40,
+     "r": 0.0,
+     "p": 7.1,
+     "s": 14.7,
+     "basis": "kev",
+     "dev": "2024-10-15",
+     "devk": "kev",
+     "v": "CVE-2024-9680",
+     "n": 19,
+     "u": 2
+    }
    }
   }
  ]

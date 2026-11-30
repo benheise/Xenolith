@@ -1,119 +1,108 @@
 {
- "built": "2026-11-30T00:31:49Z",
+ "built": "2026-11-30T03:11:59Z",
  "threats": [
   {
-   "c": "vcenter",
-   "component": "VMware vCenter",
-   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "c": "php",
+   "component": "PHP runtime",
+   "title": "PHP2Shell",
    "cves": [
-    "CVE-2026-123903"
-   ],
-   "level": "demonstrated_preauth",
-   "date": "2026-11-25",
-   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
-   "flagged": [
-    {
-     "k": "vmware/vcenter-server",
-     "s": "VMware",
-     "p": "vCenter Server",
-     "x": "demonstrated_preauth"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5,
-   "unfixed": 0,
-   "epss": 0.09228,
-   "scores": [
-    {
-     "v": "CVE-2026-123903",
-     "s": 9.8,
-     "e": 0.09228
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "check-point-gaia",
-   "component": "Check Point Gaia (Security Gateway and Management)",
-   "title": "Check Point SmartConsole Improper Authentication",
-   "cves": [
-    "CVE-2026-16232"
+    "CVE-2026-109618",
+    "CVE-2026-109619"
    ],
    "level": "exploited",
-   "date": "2026-11-23",
-   "kev": "2026-07-22",
-   "kev_cves": 1,
+   "date": "2026-11-12",
+   "kev": "2026-10-26",
+   "kev_cves": 2,
    "note": "",
    "flagged": [
     {
-     "k": "check-point/quantum-security-management",
+     "k": "check-point/quantum-security-gateway",
      "s": "Check Point",
-     "p": "Quantum Security Management",
+     "p": "Quantum Security Gateway",
+     "x": "exploited"
+    },
+    {
+     "k": "palo-alto-networks/pan-os",
+     "s": "Palo Alto Networks",
+     "p": "PAN-OS",
      "x": "exploited"
     }
    ],
-   "flagged_total": 1,
-   "products": 2,
-   "unfixed": 0,
-   "epss": 0.79552,
+   "flagged_total": 2,
+   "products": 860,
+   "unfixed": 203,
+   "score": {
+    "t": 91,
+    "x": 35,
+    "r": 22.8,
+    "p": 19.7,
+    "s": 13.8,
+    "basis": "kev",
+    "dev": "2026-11-12",
+    "devk": "report",
+    "v": "CVE-2026-109618",
+    "n": 857,
+    "u": 203
+   },
+   "epss": 0.45083,
    "scores": [
     {
-     "v": "CVE-2026-16232",
-     "s": 9.3,
-     "e": 0.79552,
-     "k": "2026-07-22"
+     "v": "CVE-2026-109618",
+     "s": 9.2,
+     "e": 0.45083,
+     "k": "2026-10-26",
+     "t": 91
+    },
+    {
+     "v": "CVE-2026-109619",
+     "s": 9.2,
+     "e": 0.20754,
+     "k": "2026-10-26",
+     "t": 91
     }
    ],
-   "cvss": 9.3
+   "cvss": 9.2
   },
   {
-   "c": "vcenter",
-   "component": "VMware vCenter",
-   "title": "vCenter 2026 exploited flaws",
+   "c": "brotli",
+   "component": "Google Brotli (C library)",
+   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
    "cves": [
-    "CVE-2026-123890",
-    "CVE-2026-59310",
-    "CVE-2024-37079"
+    "CVE-2026-111497"
    ],
    "level": "exploited",
-   "date": "2026-11-20",
-   "kev": "2026-01-23",
-   "kev_cves": 3,
-   "ransomware": true,
-   "note": "Three flaws reachable by anyone with network access to vCenter, each 9.8 and in CISA KEV. CVE-2026-123890: authentication bypass in the VMware Directory Service (VMSA-2026-0009), used as a zero-day since early September 2026 according to Mandiant; in KEV since 2026-11-20, a day after publication.",
-   "flagged": [
-    {
-     "k": "vmware/vcenter-server",
-     "s": "VMware",
-     "p": "vCenter Server",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5,
-   "unfixed": 0,
-   "epss": 0.88458,
+   "date": "2026-10-27",
+   "kev": "2026-10-27",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 278,
+   "unfixed": 58,
+   "score": {
+    "t": 80,
+    "x": 35,
+    "r": 14.1,
+    "p": 16.8,
+    "s": 13.8,
+    "basis": "kev",
+    "dev": "2026-10-27",
+    "devk": "kev",
+    "v": "CVE-2026-111497",
+    "n": 278,
+    "u": 58
+   },
+   "epss": 0.99987,
    "scores": [
     {
-     "v": "CVE-2026-123890",
-     "s": 9.8,
-     "e": 0.05009,
-     "k": "2026-11-20"
-    },
-    {
-     "v": "CVE-2026-59310",
-     "s": 9.8,
-     "e": 0.88458,
-     "k": "2026-08-18"
-    },
-    {
-     "v": "CVE-2024-37079",
-     "s": 9.8,
-     "e": 0.02769,
-     "k": "2026-01-23"
+     "v": "CVE-2026-111497",
+     "s": 9.2,
+     "e": 0.99987,
+     "k": "2026-10-27",
+     "t": 80
     }
    ],
-   "cvss": 9.8
+   "cvss": 9.2
   },
   {
    "c": "axis1",
@@ -144,13 +133,92 @@
    "flagged_total": 2,
    "products": 3,
    "unfixed": 1,
+   "score": {
+    "t": 78,
+    "x": 35,
+    "r": 25.0,
+    "p": 3.6,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2026-11-18",
+    "devk": "kev",
+    "v": "CVE-2026-90436",
+    "n": 3,
+    "u": 1
+   },
    "epss": 0.02695,
    "scores": [
     {
      "v": "CVE-2026-90436",
      "s": 9.8,
      "e": 0.02695,
-     "k": "2026-11-18"
+     "k": "2026-11-18",
+     "t": 78
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vCenter 2026 exploited flaws",
+   "cves": [
+    "CVE-2026-123890",
+    "CVE-2026-59310",
+    "CVE-2024-37079"
+   ],
+   "level": "exploited",
+   "date": "2026-11-20",
+   "kev": "2026-01-23",
+   "kev_cves": 3,
+   "ransomware": true,
+   "note": "Three flaws reachable by anyone with network access to vCenter, each 9.8 and in CISA KEV. CVE-2026-123890: authentication bypass in the VMware Directory Service (VMSA-2026-0009), used as a zero-day since early September 2026 according to Mandiant; in KEV since 2026-11-20, a day after publication.",
+   "flagged": [
+    {
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5,
+   "unfixed": 0,
+   "score": {
+    "t": 78,
+    "x": 35,
+    "r": 25.0,
+    "p": 3.1,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2026-11-20",
+    "devk": "kev",
+    "v": "CVE-2026-123890",
+    "n": 5,
+    "u": 0
+   },
+   "epss": 0.88458,
+   "scores": [
+    {
+     "v": "CVE-2026-123890",
+     "s": 9.8,
+     "e": 0.05009,
+     "k": "2026-11-20",
+     "t": 78
+    },
+    {
+     "v": "CVE-2026-59310",
+     "s": 9.8,
+     "e": 0.88458,
+     "k": "2026-08-18",
+     "t": 58
+    },
+    {
+     "v": "CVE-2024-37079",
+     "s": 9.8,
+     "e": 0.02769,
+     "k": "2026-01-23",
+     "t": 52
     }
    ],
    "cvss": 9.8
@@ -206,15 +274,194 @@
    "flagged_total": 11,
    "products": 565,
    "unfixed": 100,
+   "score": {
+    "like": 0.7254,
+    "lev": 0.00318,
+    "t": 76,
+    "x": 20.3,
+    "r": 25.0,
+    "p": 19.0,
+    "s": 12.1,
+    "basis": "epss",
+    "dev": "2026-11-27",
+    "devk": "epss",
+    "v": "CVE-2026-114938",
+    "n": 565,
+    "u": 100
+   },
    "epss": 0.72539,
    "scores": [
     {
      "v": "CVE-2026-114938",
      "s": 8.1,
-     "e": 0.72539
+     "e": 0.72539,
+     "t": 76,
+     "l": 0.00318
     }
    ],
    "cvss": 8.1
+  },
+  {
+   "c": "check-point-gaia",
+   "component": "Check Point Gaia (Security Gateway and Management)",
+   "title": "Check Point SmartConsole Improper Authentication",
+   "cves": [
+    "CVE-2026-16232"
+   ],
+   "level": "exploited",
+   "date": "2026-11-23",
+   "kev": "2026-07-22",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "check-point/quantum-security-management",
+     "s": "Check Point",
+     "p": "Quantum Security Management",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 2,
+   "unfixed": 0,
+   "score": {
+    "t": 76,
+    "x": 35,
+    "r": 25.0,
+    "p": 1.9,
+    "s": 14.0,
+    "basis": "kev",
+    "dev": "2026-11-23",
+    "devk": "report",
+    "v": "CVE-2026-16232",
+    "n": 2,
+    "u": 0
+   },
+   "epss": 0.79552,
+   "scores": [
+    {
+     "v": "CVE-2026-16232",
+     "s": 9.3,
+     "e": 0.79552,
+     "k": "2026-07-22",
+     "t": 76
+    }
+   ],
+   "cvss": 9.3
+  },
+  {
+   "c": "log4j-core",
+   "component": "Apache Log4j 2 (log4j-core)",
+   "title": "Log4Shell",
+   "cves": [
+    "CVE-2021-44228",
+    "CVE-2021-45046",
+    "CVE-2021-45105",
+    "CVE-2021-44832"
+   ],
+   "level": "exploited",
+   "date": "2023-05-01",
+   "kev": "2021-12-10",
+   "kev_cves": 2,
+   "ransomware": true,
+   "note": "",
+   "flagged": [
+    {
+     "k": "vmware/horizon",
+     "s": "VMware",
+     "p": "Horizon",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5732,
+   "unfixed": 936,
+   "score": {
+    "t": 75,
+    "x": 40,
+    "r": 0.0,
+    "p": 20.0,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2023-05-01",
+    "devk": "kev",
+    "v": "CVE-2021-44228",
+    "n": 5717,
+    "u": 889
+   },
+   "epss": 0.99999,
+   "scores": [
+    {
+     "v": "CVE-2021-45046",
+     "s": 9.0,
+     "e": 0.99978,
+     "k": "2023-05-01",
+     "t": 74
+    },
+    {
+     "v": "CVE-2021-44228",
+     "s": 10.0,
+     "e": 0.99999,
+     "k": "2021-12-10",
+     "t": 75
+    },
+    {
+     "v": "CVE-2021-45105",
+     "s": 5.9,
+     "e": 0.99999,
+     "t": 57,
+     "l": 1.0
+    },
+    {
+     "v": "CVE-2021-44832",
+     "s": 6.6,
+     "e": 0.97906,
+     "t": 48,
+     "l": 1.0
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
+   "c": "chromium",
+   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
+   "title": "Google Chromium Use-After-Free",
+   "cves": [
+    "CVE-2026-125350"
+   ],
+   "level": "exploited",
+   "date": "2026-11-10",
+   "kev": "2026-11-10",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 4,
+   "unfixed": 1,
+   "score": {
+    "t": 74,
+    "x": 35,
+    "r": 21.7,
+    "p": 4.0,
+    "s": 13.2,
+    "basis": "kev",
+    "dev": "2026-11-10",
+    "devk": "kev",
+    "v": "CVE-2026-125350",
+    "n": 4,
+    "u": 1
+   },
+   "epss": 0.068,
+   "scores": [
+    {
+     "v": "CVE-2026-125350",
+     "s": 8.8,
+     "e": 0.068,
+     "k": "2026-11-10",
+     "t": 74
+    }
+   ],
+   "cvss": 8.8
   },
   {
    "c": "check-point-gaia",
@@ -239,158 +486,30 @@
    "flagged_total": 1,
    "products": 6,
    "unfixed": 0,
+   "score": {
+    "t": 74,
+    "x": 35,
+    "r": 23.4,
+    "p": 3.4,
+    "s": 11.7,
+    "basis": "kev",
+    "dev": "2026-11-13",
+    "devk": "kev",
+    "v": "CVE-2026-123039",
+    "n": 6,
+    "u": 0
+   },
    "epss": 0.00232,
    "scores": [
     {
      "v": "CVE-2026-123039",
      "s": 7.8,
      "e": 0.00232,
-     "k": "2026-11-13"
+     "k": "2026-11-13",
+     "t": 74
     }
    ],
    "cvss": 7.8
-  },
-  {
-   "c": "php",
-   "component": "PHP runtime",
-   "title": "PHP2Shell",
-   "cves": [
-    "CVE-2026-109618",
-    "CVE-2026-109619"
-   ],
-   "level": "exploited",
-   "date": "2026-11-12",
-   "kev": "2026-10-26",
-   "kev_cves": 2,
-   "note": "",
-   "flagged": [
-    {
-     "k": "check-point/quantum-security-gateway",
-     "s": "Check Point",
-     "p": "Quantum Security Gateway",
-     "x": "exploited"
-    },
-    {
-     "k": "palo-alto-networks/pan-os",
-     "s": "Palo Alto Networks",
-     "p": "PAN-OS",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 860,
-   "unfixed": 203,
-   "epss": 0.45083,
-   "scores": [
-    {
-     "v": "CVE-2026-109618",
-     "s": 9.2,
-     "e": 0.45083,
-     "k": "2026-10-26"
-    },
-    {
-     "v": "CVE-2026-109619",
-     "s": 9.2,
-     "e": 0.20754,
-     "k": "2026-10-26"
-    }
-   ],
-   "cvss": 9.2
-  },
-  {
-   "c": "chromium",
-   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
-   "title": "Google Chromium Use-After-Free",
-   "cves": [
-    "CVE-2026-125350"
-   ],
-   "level": "exploited",
-   "date": "2026-11-10",
-   "kev": "2026-11-10",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 4,
-   "unfixed": 1,
-   "epss": 0.068,
-   "scores": [
-    {
-     "v": "CVE-2026-125350",
-     "s": 8.8,
-     "e": 0.068,
-     "k": "2026-11-10"
-    }
-   ],
-   "cvss": 8.8
-  },
-  {
-   "c": "ivanti-connect-secure",
-   "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
-   "title": "Ivanti Connect Secure Generation of Predictable Numbers or Identifiers",
-   "cves": [
-    "CVE-2026-118527"
-   ],
-   "level": "exploited",
-   "date": "2026-11-03",
-   "kev": "2026-10-30",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "ivanti/connect-secure",
-     "s": "Ivanti",
-     "p": "Connect Secure",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "epss": 0.00835,
-   "scores": [
-    {
-     "v": "CVE-2026-118527",
-     "s": 4.3,
-     "e": 0.00835,
-     "k": "2026-10-30"
-    }
-   ],
-   "cvss": 4.3
-  },
-  {
-   "c": "ivanti-connect-secure",
-   "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
-   "title": "Ivanti Connect Secure Missing Authentication for Critical Function",
-   "cves": [
-    "CVE-2026-111357"
-   ],
-   "level": "exploited",
-   "date": "2026-10-30",
-   "kev": "2026-10-30",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "ivanti/connect-secure",
-     "s": "Ivanti",
-     "p": "Connect Secure",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "epss": 0.00559,
-   "scores": [
-    {
-     "v": "CVE-2026-111357",
-     "s": 7.0,
-     "e": 0.00559,
-     "k": "2026-10-30"
-    }
-   ],
-   "cvss": 7.0
   },
   {
    "c": "cisco-asa",
@@ -424,95 +543,706 @@
    "flagged_total": 2,
    "products": 16,
    "unfixed": 0,
+   "score": {
+    "t": 68,
+    "x": 35,
+    "r": 15.2,
+    "p": 4.9,
+    "s": 12.9,
+    "basis": "kev",
+    "dev": "2026-10-29",
+    "devk": "kev",
+    "v": "CVE-2026-76418",
+    "n": 16,
+    "u": 0
+   },
    "epss": 0.08238,
    "scores": [
     {
      "v": "CVE-2026-76418",
      "s": 8.6,
      "e": 0.00992,
-     "k": "2026-10-29"
+     "k": "2026-10-29",
+     "t": 68
     },
     {
      "v": "CVE-2026-20349",
      "s": 8.6,
      "e": 0.0101,
-     "k": "2026-08-11"
+     "k": "2026-08-11",
+     "t": 53
     },
     {
      "v": "CVE-2025-20362",
      "s": 6.5,
      "e": 0.08238,
-     "k": "2025-09-25"
+     "k": "2025-09-25",
+     "t": 50
     },
     {
      "v": "CVE-2025-20333",
      "s": 9.9,
      "e": 0.02319,
-     "k": "2025-09-25"
+     "k": "2025-09-25",
+     "t": 54
     }
    ],
    "cvss": 9.9
   },
   {
-   "c": "brotli",
-   "component": "Google Brotli (C library)",
-   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
+   "c": "nginx",
+   "component": "nginx",
+   "title": "NGINX2Root",
    "cves": [
-    "CVE-2026-111497"
+    "CVE-2026-123007",
+    "CVE-2026-123634",
+    "CVE-2026-123633",
+    "CVE-2026-121810",
+    "CVE-2026-113425"
    ],
-   "level": "exploited",
-   "date": "2026-10-27",
-   "kev": "2026-10-27",
-   "kev_cves": 1,
-   "note": "",
+   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
+   "products": 193,
+   "unfixed": 28,
+   "level": "none",
+   "date": "2026-11-24",
    "flagged": [],
    "flagged_total": 0,
-   "products": 278,
-   "unfixed": 58,
-   "epss": 0.99987,
+   "score": {
+    "like": 0.4613,
+    "lev": 0.02543,
+    "t": 67,
+    "x": 12.9,
+    "r": 25.0,
+    "p": 15.0,
+    "s": 13.8,
+    "basis": "epss",
+    "dev": "2026-11-24",
+    "devk": "epss",
+    "v": "CVE-2026-123007",
+    "n": 191,
+    "u": 28
+   },
+   "epss": 0.46134,
    "scores": [
     {
-     "v": "CVE-2026-111497",
+     "v": "CVE-2026-123007",
      "s": 9.2,
-     "e": 0.99987,
-     "k": "2026-10-27"
+     "e": 0.46134,
+     "t": 67,
+     "l": 0.02543
+    },
+    {
+     "v": "CVE-2026-123633",
+     "s": 9.2,
+     "e": 0.22445,
+     "t": 59,
+     "l": 0.02613
+    },
+    {
+     "v": "CVE-2026-123634",
+     "s": 9.2,
+     "e": 0.18333,
+     "t": 56,
+     "l": 0.00636
+    },
+    {
+     "v": "CVE-2026-121810",
+     "s": 9.2,
+     "e": 0.1637,
+     "t": 55,
+     "l": 0.007
+    },
+    {
+     "v": "CVE-2026-113425",
+     "s": 9.2,
+     "e": 0.14872,
+     "t": 55,
+     "l": 0.00633
     }
    ],
    "cvss": 9.2
   },
   {
-   "c": "fortios",
-   "component": "Fortinet FortiOS (shared code in FortiProxy, FortiSwitchManager and others)",
-   "title": "Fortinet Multiple Products Path Traversal",
+   "c": "samba",
+   "component": "Samba",
+   "title": "SambaCry",
    "cves": [
-    "CVE-2025-61624"
+    "CVE-2017-7494"
    ],
    "level": "exploited",
-   "date": "2026-10-16",
-   "kev": "2026-10-16",
+   "date": "2023-03-30",
+   "kev": "2023-03-30",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "Needs a share the attacker can write to. Exploited in the wild; in CISA KEV.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 45,
+   "unfixed": 1,
+   "score": {
+    "t": 63,
+    "x": 40,
+    "r": 0.0,
+    "p": 7.9,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2023-03-30",
+    "devk": "kev",
+    "v": "CVE-2017-7494",
+    "n": 45,
+    "u": 1
+   },
+   "epss": 0.99448,
+   "scores": [
+    {
+     "v": "CVE-2017-7494",
+     "s": 9.8,
+     "e": 0.99448,
+     "k": "2023-03-30",
+     "t": 63
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "ivanti-connect-secure",
+   "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
+   "title": "Ivanti Connect Secure Missing Authentication for Critical Function",
+   "cves": [
+    "CVE-2026-111357"
+   ],
+   "level": "exploited",
+   "date": "2026-10-30",
+   "kev": "2026-10-30",
    "kev_cves": 1,
    "note": "",
    "flagged": [
     {
-     "k": "fortinet/fortios",
-     "s": "Fortinet",
-     "p": "FortiOS",
+     "k": "ivanti/connect-secure",
+     "s": "Ivanti",
+     "p": "Connect Secure",
      "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "t": 62,
+    "x": 35,
+    "r": 15.8,
+    "p": 1.2,
+    "s": 10.5,
+    "basis": "kev",
+    "dev": "2026-10-30",
+    "devk": "kev",
+    "v": "CVE-2026-111357",
+    "n": 1,
+    "u": 0
+   },
+   "epss": 0.00559,
+   "scores": [
+    {
+     "v": "CVE-2026-111357",
+     "s": 7.0,
+     "e": 0.00559,
+     "k": "2026-10-30",
+     "t": 62
+    }
+   ],
+   "cvss": 7.0
+  },
+  {
+   "c": "apache-httpd",
+   "component": "Apache HTTP Server",
+   "title": "mod_proxy request forgery and local root escalation",
+   "cves": [
+    "CVE-2021-40438",
+    "CVE-2019-0211"
+   ],
+   "level": "exploited",
+   "date": "2021-12-01",
+   "kev": "2021-11-03",
+   "kev_cves": 2,
+   "ransomware": true,
+   "note": "Both in CISA KEV. CVE-2021-40438 lets a crafted request make mod_proxy forward to a server the attacker picks (used in ransomware attacks per KEV); it needs mod_proxy on.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 53,
+   "unfixed": 3,
+   "score": {
+    "t": 62,
+    "x": 40,
+    "r": 0.0,
+    "p": 8.4,
+    "s": 13.5,
+    "basis": "kev",
+    "dev": "2021-12-01",
+    "devk": "kev",
+    "v": "CVE-2021-40438",
+    "n": 41,
+    "u": 2
+   },
+   "epss": 0.99999,
+   "scores": [
+    {
+     "v": "CVE-2021-40438",
+     "s": 9.0,
+     "e": 0.99999,
+     "k": "2021-12-01",
+     "t": 62
+    },
+    {
+     "v": "CVE-2019-0211",
+     "s": 7.8,
+     "e": 0.65005,
+     "k": "2021-11-03",
+     "t": 53
+    }
+   ],
+   "cvss": 9.0
+  },
+  {
+   "c": "gecko",
+   "component": "Mozilla Gecko (Firefox, Firefox ESR, Thunderbird)",
+   "title": "Mozilla Firefox Use-After-Free",
+   "cves": [
+    "CVE-2024-9680"
+   ],
+   "level": "exploited",
+   "date": "2024-10-15",
+   "kev": "2024-10-15",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [
+    {
+     "k": "mozilla/firefox",
+     "s": "Mozilla",
+     "p": "Firefox",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 19,
+   "unfixed": 2,
+   "score": {
+    "t": 62,
+    "x": 40,
+    "r": 0.0,
+    "p": 7.1,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2024-10-15",
+    "devk": "kev",
+    "v": "CVE-2024-9680",
+    "n": 19,
+    "u": 2
+   },
+   "epss": 0.06709,
+   "scores": [
+    {
+     "v": "CVE-2024-9680",
+     "s": 9.8,
+     "e": 0.06709,
+     "k": "2024-10-15",
+     "t": 62
+    }
+   ],
+   "cvss": 9.8
+  }
+ ],
+ "epss_date": "2026-11-29",
+ "earlier": [
+  {
+   "c": "activemq",
+   "component": "Apache ActiveMQ (Classic)",
+   "title": "ActiveMQ OpenWire deserialization RCE",
+   "cves": [
+    "CVE-2023-46604"
+   ],
+   "level": "exploited",
+   "date": "2023-11-02",
+   "kev": "2023-11-02",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 16,
+   "unfixed": 2,
+   "score": {
+    "t": 62,
+    "x": 40,
+    "r": 0.0,
+    "p": 6.8,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2023-11-02",
+    "devk": "kev",
+    "v": "CVE-2023-46604",
+    "n": 16,
+    "u": 2
+   },
+   "epss": 0.89311,
+   "scores": [
+    {
+     "v": "CVE-2023-46604",
+     "s": 10.0,
+     "e": 0.89311,
+     "k": "2023-11-02",
+     "t": 62
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
+   "c": "openjdk",
+   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+   "title": "Oracle Java SE Runtime Environment (JRE) Arbitrary Code Execution",
+   "cves": [
+    "CVE-2012-0507"
+   ],
+   "level": "exploited",
+   "date": "2022-03-03",
+   "kev": "2022-03-03",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 23,
+   "unfixed": 1,
+   "score": {
+    "t": 61,
+    "x": 40,
+    "r": 0.0,
+    "p": 6.7,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2022-03-03",
+    "devk": "kev",
+    "v": "CVE-2012-0507",
+    "n": 23,
+    "u": 1
+   },
+   "epss": 0.98189,
+   "scores": [
+    {
+     "v": "CVE-2012-0507",
+     "s": 9.8,
+     "e": 0.98189,
+     "k": "2022-03-03",
+     "t": 61
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "ivanti-connect-secure",
+   "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
+   "title": "Ivanti Connect Secure Generation of Predictable Numbers or Identifiers",
+   "cves": [
+    "CVE-2026-118527"
+   ],
+   "level": "exploited",
+   "date": "2026-11-03",
+   "kev": "2026-10-30",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "ivanti/connect-secure",
+     "s": "Ivanti",
+     "p": "Connect Secure",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "t": 61,
+    "x": 35,
+    "r": 17.9,
+    "p": 1.2,
+    "s": 6.5,
+    "basis": "kev",
+    "dev": "2026-11-03",
+    "devk": "report",
+    "v": "CVE-2026-118527",
+    "n": 1,
+    "u": 0
+   },
+   "epss": 0.00835,
+   "scores": [
+    {
+     "v": "CVE-2026-118527",
+     "s": 4.3,
+     "e": 0.00835,
+     "k": "2026-10-30",
+     "t": 61
+    }
+   ],
+   "cvss": 4.3
+  },
+  {
+   "c": "openjdk",
+   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+   "title": "Oracle Java SE Runtime Environment (JRE) Arbitrary Code Execution",
+   "cves": [
+    "CVE-2012-4681"
+   ],
+   "level": "exploited",
+   "date": "2022-03-03",
+   "kev": "2022-03-03",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 13,
+   "unfixed": 1,
+   "score": {
+    "t": 60,
+    "x": 40,
+    "r": 0.0,
+    "p": 5.8,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2022-03-03",
+    "devk": "kev",
+    "v": "CVE-2012-4681",
+    "n": 13,
+    "u": 1
+   },
+   "epss": 0.98536,
+   "scores": [
+    {
+     "v": "CVE-2012-4681",
+     "s": 9.8,
+     "e": 0.98536,
+     "k": "2022-03-03",
+     "t": 60
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "openjdk",
+   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+   "title": "Oracle Java SE Unspecified",
+   "cves": [
+    "CVE-2013-2465"
+   ],
+   "level": "exploited",
+   "date": "2022-03-28",
+   "kev": "2022-03-28",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 24,
+   "unfixed": 0,
+   "score": {
+    "t": 60,
+    "x": 40,
+    "r": 0.0,
+    "p": 5.6,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2022-03-28",
+    "devk": "kev",
+    "v": "CVE-2013-2465",
+    "n": 24,
+    "u": 0
+   },
+   "epss": 0.98773,
+   "scores": [
+    {
+     "v": "CVE-2013-2465",
+     "s": 9.8,
+     "e": 0.98773,
+     "k": "2022-03-28",
+     "t": 60
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "cves": [
+    "CVE-2026-123903"
+   ],
+   "level": "demonstrated_preauth",
+   "date": "2026-11-25",
+   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
+   "flagged": [
+    {
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "demonstrated_preauth"
     }
    ],
    "flagged_total": 1,
    "products": 5,
    "unfixed": 0,
-   "epss": 0.00826,
+   "score": {
+    "like": 0.6,
+    "lev": 0.00102,
+    "t": 60,
+    "x": 16.8,
+    "r": 25.0,
+    "p": 3.1,
+    "s": 14.7,
+    "basis": "statement",
+    "dev": "2026-11-26",
+    "devk": "published",
+    "v": "CVE-2026-123903",
+    "n": 5,
+    "u": 0
+   },
+   "epss": 0.09228,
    "scores": [
     {
-     "v": "CVE-2025-61624",
-     "s": 5.4,
-     "e": 0.00826,
-     "k": "2026-10-16"
+     "v": "CVE-2026-123903",
+     "s": 9.8,
+     "e": 0.09228,
+     "t": 60,
+     "l": 0.00102
     }
    ],
-   "cvss": 5.4
+   "cvss": 9.8
+  },
+  {
+   "c": "openjdk",
+   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+   "title": "Oracle JRE Remote Code Execution",
+   "cves": [
+    "CVE-2013-0422"
+   ],
+   "level": "exploited",
+   "date": "2022-05-25",
+   "kev": "2022-05-25",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 16,
+   "unfixed": 0,
+   "score": {
+    "t": 60,
+    "x": 40,
+    "r": 0.0,
+    "p": 4.9,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2022-05-25",
+    "devk": "kev",
+    "v": "CVE-2013-0422",
+    "n": 16,
+    "u": 0
+   },
+   "epss": 0.9708,
+   "scores": [
+    {
+     "v": "CVE-2013-0422",
+     "s": 9.8,
+     "e": 0.9708,
+     "k": "2022-05-25",
+     "t": 60
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "openjdk",
+   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+   "title": "Oracle Java SE Runtime Environment (JRE) Arbitrary Code Execution",
+   "cves": [
+    "CVE-2012-1723"
+   ],
+   "level": "exploited",
+   "date": "2022-03-03",
+   "kev": "2022-03-03",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 16,
+   "unfixed": 0,
+   "score": {
+    "t": 60,
+    "x": 40,
+    "r": 0.0,
+    "p": 4.9,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2022-03-03",
+    "devk": "kev",
+    "v": "CVE-2012-1723",
+    "n": 16,
+    "u": 0
+   },
+   "epss": 0.93566,
+   "scores": [
+    {
+     "v": "CVE-2012-1723",
+     "s": 9.8,
+     "e": 0.93566,
+     "k": "2022-03-03",
+     "t": 60
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "manageengine",
+   "component": "Zoho ManageEngine shared platform",
+   "title": "Zoho ManageEngine Multiple Products Remote Code Execution",
+   "cves": [
+    "CVE-2022-47966"
+   ],
+   "level": "exploited",
+   "date": "2023-01-23",
+   "kev": "2023-01-23",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 15,
+   "unfixed": 0,
+   "score": {
+    "t": 60,
+    "x": 40,
+    "r": 0.0,
+    "p": 4.8,
+    "s": 14.7,
+    "basis": "kev",
+    "dev": "2023-01-23",
+    "devk": "kev",
+    "v": "CVE-2022-47966",
+    "n": 15,
+    "u": 0
+   },
+   "epss": 0.95351,
+   "scores": [
+    {
+     "v": "CVE-2022-47966",
+     "s": 9.8,
+     "e": 0.95351,
+     "k": "2023-01-23",
+     "t": 60
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "f5-tmm",
@@ -537,136 +1267,81 @@
    "flagged_total": 1,
    "products": 4,
    "unfixed": 0,
+   "score": {
+    "t": 59,
+    "x": 35,
+    "r": 7.6,
+    "p": 2.8,
+    "s": 14.0,
+    "basis": "kev",
+    "dev": "2026-10-15",
+    "devk": "report",
+    "v": "CVE-2026-94127",
+    "n": 4,
+    "u": 0
+   },
    "epss": 0.01293,
    "scores": [
     {
      "v": "CVE-2026-94127",
      "s": 9.3,
      "e": 0.01293,
-     "k": "2026-09-22"
-    }
-   ],
-   "cvss": 9.3
-  },
-  {
-   "c": "pan-os",
-   "component": "Palo Alto Networks PAN-OS",
-   "title": "PAN-OS 2026 exploited flaws",
-   "cves": [
-    "CVE-2026-0300",
-    "CVE-2026-0257",
-    "CVE-2026-0322"
-   ],
-   "level": "exploited",
-   "date": "2026-10-14",
-   "kev": "2026-05-06",
-   "kev_cves": 3,
-   "ransomware": true,
-   "note": "Three flaws in different services, all in CISA KEV, with exploitation or exploit attempts reported by Palo Alto Networks for each. CVE-2026-0300: buffer overflow in the User-ID Authentication Portal (captive portal), code execution as root with no login on PA-Series and VM-Series firewalls that hav…",
-   "flagged": [
-    {
-     "k": "palo-alto-networks/pan-os",
-     "s": "Palo Alto Networks",
-     "p": "PAN-OS",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5,
-   "unfixed": 0,
-   "epss": 0.13394,
-   "scores": [
-    {
-     "v": "CVE-2026-0322",
-     "s": 8.6,
-     "e": 0.01969,
-     "k": "2026-10-14"
-    },
-    {
-     "v": "CVE-2026-0257",
-     "s": 7.8,
-     "e": 0.13394,
-     "k": "2026-05-29"
-    },
-    {
-     "v": "CVE-2026-0300",
-     "s": 9.3,
-     "e": 0.02167,
-     "k": "2026-05-06"
+     "k": "2026-09-22",
+     "t": 59
     }
    ],
    "cvss": 9.3
   }
  ],
- "epss_date": "2026-11-29",
- "watching": [
-  {
-   "c": "openssl",
-   "component": "OpenSSL",
-   "title": "CMS AuthEnvelopedData stack overflow",
-   "cves": [
-    "CVE-2025-15467"
-   ],
-   "note": "Reachable without a key where the product parses untrusted CMS or PKCS#7 data (S/MIME, for example). Fixed in the January 2026 OpenSSL releases.",
-   "products": 345,
-   "unfixed": 122
+ "scoring": {
+  "version": "1.0",
+  "weights": {
+   "exploitation": 40,
+   "recency": 25,
+   "reach": 20,
+   "severity": 15
   },
-  {
-   "c": "nginx",
-   "component": "nginx",
-   "title": "NGINX2Root",
-   "cves": [
-    "CVE-2026-123007",
-    "CVE-2026-123634",
-    "CVE-2026-123633",
-    "CVE-2026-121810",
-    "CVE-2026-113425"
-   ],
-   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
-   "products": 193,
-   "unfixed": 28
+  "kev": 35,
+  "ransomware": 5,
+  "not_kev_max": 28,
+  "floors": {
+   "exploited": 0.95,
+   "attempted": 0.8,
+   "demonstrated_preauth": 0.6,
+   "demonstrated_postauth": 0.4
   },
-  {
-   "c": "tomcat",
-   "component": "Apache Tomcat",
-   "title": "May 2026 HTTP/2, DIGEST and security-constraint fixes",
-   "cves": [
-    "CVE-2026-41293",
-    "CVE-2026-43512",
-    "CVE-2026-43515"
+  "fresh_days": 14,
+  "stale_days": 60,
+  "epss_jump": 0.1,
+  "reach_products": [
+   12,
+   1000
+  ],
+  "reach_open": [
+   8,
+   100
+  ],
+  "no_cvss_share": 0.5,
+  "bands": [
+   [
+    "Critical",
+    75
    ],
-   "note": "Scored critical by CVSS, though Apache rates them low to moderate. Exploits are public, and the fixes set off advisories from Atlassian, Ubuntu and others. Tomcat 8.5 is affected and gets no fix.",
-   "products": 34,
-   "unfixed": 13
-  },
-  {
-   "c": "squid",
-   "component": "Squid caching proxy",
-   "title": "Squidbleed (FTP directory listing over-read)",
-   "cves": [
-    "CVE-2026-47729"
+   [
+    "High",
+    55
    ],
-   "note": "",
-   "products": 6,
-   "unfixed": 5
-  },
-  {
-   "c": "f5-tmm",
-   "component": "F5 Traffic Management Microkernel (TMM)",
-   "title": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
-   "cves": [
-    "CVE-2026-116953",
-    "CVE-2026-120285",
-    "CVE-2026-120292",
-    "CVE-2026-120722",
-    "CVE-2026-121805",
-    "CVE-2026-123637"
+   [
+    "Medium",
+    35
    ],
-   "note": "Six stack overflows (CWE-121) in the data plane, each 9.8 on CVSS 3.1: a request with no login can crash TMM and may run code.",
-   "products": 15,
-   "unfixed": 0
-  }
- ],
+   [
+    "Low",
+    0
+   ]
+  ],
+  "lev_window": 30
+ },
  "exploitation_levels": [
   "exploited",
   "attempted",
@@ -683,6 +1358,7 @@
   "spine_products": 16485,
   "spine_only_shown": 4753,
   "components": 91,
+  "scored_items": 400,
   "wanted": 82,
   "wanted_fulfilled": 7
  },

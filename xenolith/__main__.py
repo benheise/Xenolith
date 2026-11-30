@@ -220,6 +220,56 @@ def cmd_epss(args) -> int:
     det = epss.fetch_details(cves, cache)
     path.write_text(json.dumps(det, indent=0, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"epss: {len(scores['scores'])} of {len(cves)} watchlist CVEs scored ({scores['date']}); record details for {len(det)}")
+    # For the threat score: the day of any recent EPSS jump, and the EPSS history LEV needs for
+    # the CVEs that are not in CISA KEV. Either can fail without losing today's scores.
+    from . import scoring
+    from datetime import datetime, timezone
+    today = scores["date"] or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        scores["jumps"] = epss.fetch_jumps(cves, scoring.EPSS_JUMP)
+        (spine / "epss.json").write_text(json.dumps(scores, separators=(",", ":")) + "\n", encoding="utf-8")
+    except Exception as e:
+        print(f"epss: recent-jump fetch failed ({e}); recency will use the other dates")
+    kev_path = spine / "kev_watchlist.json"
+    kev = json.loads(kev_path.read_text(encoding="utf-8"))["cves"] if kev_path.exists() else {}
+    hpath = spine / "epss_history.json"
+    hist = json.loads(hpath.read_text(encoding="utf-8")) if hpath.exists() else {}
+    try:
+        open_cves = [c for c in cves if c not in kev]
+        fresh = epss.fetch_history(open_cves, {c: d.get("published", "") for c, d in det.items()}, hist, today)
+        hist.update(fresh)
+        hpath.write_text(json.dumps(dict(sorted(hist.items())), separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"epss: history for LEV kept for {len(fresh)} of {len(open_cves)} CVEs outside KEV")
+    except Exception as e:
+        print(f"epss: history fetch failed ({e}); LEV uses the stored history")
+    return 0
+
+
+def cmd_score(args) -> int:
+    """Print the threat score of one or more CVEs with its parts, or the current ranking."""
+    from . import scoring
+    data = json.loads((DOCS_DATA / "cves.json").read_text(encoding="utf-8"))["cves"]
+    meta = json.loads((DOCS_DATA / "meta.json").read_text(encoding="utf-8"))
+    if not args.cve:
+        for label, rows in (("Top 15", meta["threats"]), ("Earlier and lower-scored", meta.get("earlier", []))):
+            print(label)
+            for i, t in enumerate(rows, 1):
+                sc = t["score"]
+                print(f"  {i:2d}  {sc['t']:3d}  x{sc['x']:5.1f} r{sc['r']:5.1f} p{sc['p']:5.1f} s{sc['s']:5.1f}  {sc.get('dev', '          ')}  {t['title'][:60]}")
+        return 0
+    for cve in (c.upper() for c in args.cve):
+        r = data.get(cve)
+        if not r or "sc" not in r:
+            print(f"{cve}: not on the watchlist. Add it to a component's incidents in catalog/components.yaml, then run epss, kev and build.")
+            continue
+        sc = r["sc"]
+        w = scoring.WEIGHTS
+        print(f"{cve}  {r.get('i', '')}\n  Threat score {sc['t']} ({scoring.band(sc['t'])})")
+        print(f"  Exploitation {sc['x']:5.1f} of {w['exploitation']}   basis: {sc['basis']}"
+              + (f", likelihood {sc['like']:.2f}" if "like" in sc else "") + (f", LEV {sc['lev']:.3f}" if "lev" in sc else ""))
+        print(f"  Recency      {sc['r']:5.1f} of {w['recency']}   newest development: {sc.get('dev', 'none')} ({sc.get('devk', '-')})")
+        print(f"  Reach        {sc['p']:5.1f} of {w['reach']}   {r['n']} products with a statement, {r['u']} with no fix stated")
+        print(f"  Severity     {sc['s']:5.1f} of {w['severity']}   CVSS {r['cvss']['score'] if 'cvss' in r else 'none in the record'}")
     return 0
 
 
@@ -300,6 +350,9 @@ def main(argv: list[str] | None = None) -> int:
     k.set_defaults(fn=cmd_kev)
     e = sub.add_parser("epss", help="fetch EPSS scores and CVE record details for watchlist CVEs")
     e.set_defaults(fn=cmd_epss)
+    sc = sub.add_parser("score", help="show the threat score of a CVE and its parts, or the current ranking")
+    sc.add_argument("cve", nargs="*", help="CVE IDs; none prints the ranking")
+    sc.set_defaults(fn=cmd_score)
     s = sub.add_parser("spine", help="build the product spine from cvelistV5 and CISA KEV")
     s.add_argument("--cves", help="path to an extracted cvelistV5 'cves' directory (omit for KEV-only)")
     s.add_argument("--kev", help="local KEV CSV (default: download from cisagov/kev-data)")

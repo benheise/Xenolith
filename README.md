@@ -80,6 +80,12 @@ CVE records + CISA KEV ──► data/spine/products.ndjson       (product regis
 
 Tracker rows are only as current as the tracker (the Log4j trackers were archived in 2022–2023). Always confirm against the vendor's own advisory before acting.
 
+## Threat score
+
+Every watchlist CVE gets a score from 0 to 100 built from exploitation (CISA KEV, sourced reports,
+EPSS and LEV), recency, reach across census products, and CVSS severity. The Threats tab is the 15
+highest scores. The method, its limits and the commands are in [SCORING.md](SCORING.md).
+
 ## Running it locally
 
 Requires Python 3.11+, PyYAML and pypdf.

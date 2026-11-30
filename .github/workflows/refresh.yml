@@ -72,7 +72,7 @@ jobs:
             echo "Not a full-registry day; keeping data/spine/products.ndjson"
           fi
 
-      - name: Fetch EPSS scores and CVE details for watchlist CVEs
+      - name: Fetch EPSS scores, EPSS history for LEV, and CVE details for watchlist CVEs
         run: python -m xenolith epss || echo "EPSS fetch failed; keeping data/spine/epss.json"
 
       - name: Check watchlist CVEs against CISA KEV

@@ -68,3 +68,113 @@ def fetch_details(cves: list[str], cache: dict[str, dict]) -> dict[str, dict]:
             if d:
                 cache[cve] = d
     return {c: cache[c] for c in sorted(cache) if c in set(cves)}
+
+
+# ---------------------------------------------------------------- EPSS history, for LEV and recency
+
+EPSS_ARCHIVE = "https://epss.empiricalsecurity.com/epss_scores-{date}.csv.gz"   # FIRST's daily files
+EPSS_START = "2021-04-14"   # the first day EPSS published scores
+EPSS_ALL = "2022-02-04"     # EPSS v2: the first day every published CVE had a score
+
+
+def _api_on(cves: list[str], day: str) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for i in range(0, len(cves), BATCH):
+        try:
+            data = fetch.get_json(f"{EPSS_API}?cve={','.join(cves[i:i + BATCH])}&date={day}&limit={BATCH}", timeout=60)
+        except fetch.FetchError:
+            continue            # the API answers 422 for a day it holds nothing on; the daily file is tried next
+        for row in data.get("data", []):
+            out[row["cve"].upper()] = round(float(row["epss"]), 5)
+    return out
+
+
+def _archive_on(cves: list[str], day: str) -> dict[str, float]:
+    """The same day from the daily file, for the days the API has a gap."""
+    import gzip
+    want, out = set(cves), {}
+    try:
+        text = gzip.decompress(fetch.get(EPSS_ARCHIVE.format(date=day), timeout=120)).decode("utf-8", errors="replace")
+    except Exception:
+        return out
+    for line in text.splitlines():
+        cve, _, rest = line.partition(",")
+        if cve in want:
+            try:
+                out[cve] = round(float(rest.split(",")[0]), 5)
+            except ValueError:
+                pass
+    return out
+
+
+def scores_on(cves: list[str], day: str) -> dict[str, float]:
+    got = _api_on(cves, day)
+    missing = [c for c in cves if c not in got]
+    if missing:
+        got.update(_archive_on(missing, day))
+    return got
+
+
+def fetch_history(cves: list[str], published: dict[str, str], cache: dict[str, dict], today: str) -> dict[str, dict]:
+    """Keep, for each CVE, the EPSS score on the first day of every 30-day window since it was first scored.
+
+    cache: {cve: {"d0": first scored day, "h": {day: score or None}}}. Only missing days are fetched,
+    so after the first run this costs a request on the days a CVE starts a new window. None marks a
+    day FIRST published no score for the CVE, so it is not asked for again.
+    """
+    from collections import defaultdict
+    from datetime import date, timedelta
+    from .. import scoring
+
+    # First scored day: try the publication day and the ten days after it.
+    todo = [c for c in cves if not cache.get(c, {}).get("d0")]
+    for offset in range(0, 12):
+        by_day: dict[str, list[str]] = defaultdict(list)
+        for c in todo:
+            start = max(published.get(c) or EPSS_START, EPSS_START)
+            day = (date.fromisoformat(start) + timedelta(days=offset)).isoformat()
+            if offset == 11:        # an older CVE the first EPSS model did not cover
+                if start >= EPSS_ALL:
+                    continue
+                day = EPSS_ALL
+            if day <= today:
+                by_day[day].append(c)
+        for day, group in by_day.items():
+            for c, v in scores_on(group, day).items():
+                cache[c] = {"d0": day, "h": {day: v}}
+        todo = [c for c in todo if not cache.get(c, {}).get("d0")]
+        if not todo:
+            break
+
+    need: dict[str, list[str]] = defaultdict(list)
+    for c in cves:
+        rec = cache.get(c)
+        if not rec or not rec.get("d0"):
+            continue
+        for day in scoring.lev_dates(rec["d0"], today):
+            if day not in rec["h"]:
+                need[day].append(c)
+    settled = (date.fromisoformat(today) - timedelta(days=2)).isoformat()
+    for day, group in sorted(need.items()):
+        got = scores_on(group, day)
+        for c in group:
+            if c in got:
+                cache[c]["h"][day] = got[c]
+            elif day <= settled:
+                cache[c]["h"][day] = None
+    return {c: {"d0": cache[c]["d0"], "h": dict(sorted(cache[c]["h"].items()))} for c in sorted(cves) if cache.get(c, {}).get("d0")}
+
+
+def fetch_jumps(cves: list[str], threshold: float) -> dict[str, str]:
+    """{cve: the newest day in the last 30 on which its EPSS score rose by `threshold` or more}."""
+    out: dict[str, str] = {}
+    for i in range(0, len(cves), BATCH):
+        data = fetch.get_json(f"{EPSS_API}?cve={','.join(cves[i:i + BATCH])}&scope=time-series&limit={BATCH}", timeout=90)
+        for row in data.get("data", []):
+            series = [(row.get("date", ""), float(row["epss"]))] + [(p["date"], float(p["epss"])) for p in row.get("time-series", [])]
+            series.sort(reverse=True)
+            for (day, now), (_, before) in zip(series, series[1:]):
+                if now - before >= threshold:
+                    out[row["cve"].upper()] = day
+                    break
+    return dict(sorted(out.items()))

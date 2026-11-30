@@ -3,6 +3,24 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-11-30: Threat score
+
+The Threats tab is now ranked by one score from 0 to 100, and every CVE on the watchlist carries it.
+
+- **Score:** exploitation (40), recency (25), reach (20) and severity (15). The method is
+  `xenolith/scoring.py`, described in [SCORING.md](SCORING.md) and on the site's "How the score
+  works" page, which replaces the old "How this list is built" note.
+- **LEV:** flaws not in CISA KEV get a LEV value (NIST CSWP 41) from their EPSS history, kept in
+  `data/spine/epss_history.json` by `python -m xenolith epss`. LEV, EPSS or a sourced report,
+  whichever is highest, sets their exploitation points, capped below a KEV listing.
+- **Top 15:** the list is the 15 highest scores, with no "show more". Flaws lose recency points
+  from day 14 to day 60 and move down to "Next in line" (was "Not exploited yet, worth watching"),
+  which shows the next 10 scores.
+- **Where the score shows:** beside each rank on the Threats tab, as a tile on each CVE card with
+  its breakdown, in every CVE table, and beside each incident on a component page. The feeds carry
+  it too.
+- **Command:** `python -m xenolith score [CVE ...]` prints the ranking or one CVE's parts.
+
 ## 2026-11-30: Daily watch
 
 No newly exploited flaw in a watchlist component, and CISA added nothing to KEV over the weekend.
