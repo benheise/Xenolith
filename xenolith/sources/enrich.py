@@ -9,6 +9,7 @@
     Exploit-DB                          which CVEs have a public exploit entry
     ENISA EUVD                          the EU's exploited-vulnerabilities list (CISA KEV plus EU CSIRT entries)
     MITRE CWE                           weakness names
+    CIRCL Vulnerability-Lookup          sighting counts, for the CVEs on the Threats tab only
 
 Every source is optional: when one cannot be fetched, the values from the last good run are kept
 and the source is marked with the day it was last reached. Nothing here retries through a refusal.
@@ -33,6 +34,9 @@ NUCLEI = "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/ma
 EXPLOITDB = "https://gitlab.com/exploit-database/exploitdb/-/raw/main/files_exploits.csv"
 EUVD_KEV = "https://euvdservices.enisa.europa.eu/api/kev/dump"
 CWE_CSV = "https://cwe.mitre.org/data/csv/1000.csv.zip"
+CIRCL_SIGHTINGS = "https://vulnerability.circl.lu/api/sighting/?vuln_id={cve}&per_page=1"
+CIRCL_PAUSE = 3.5                  # seconds between requests: CIRCL's published limit is 20 a minute for anonymous clients
+CIRCL_MAX = 30                     # CVEs looked up per run. CIRCL asks clients not to enumerate the API.
 
 SSVC_VERSIONS = {"2.0.3"}          # the CISA Coordinator tree this code knows how to read
 SSVC_VALUES = {"e": {"none", "poc", "active"}, "a": {"yes", "no"}, "i": {"partial", "total"}}
@@ -192,13 +196,52 @@ def euvd(cves: set[str]) -> dict[str, dict]:
     return out
 
 
+def _sighting_source(source: str) -> str:
+    s = source.lower()
+    if "shadowserver" in s:
+        return "Shadowserver honeypots"
+    if "known-exploited-vulnerabilities-catalog" in s:
+        return "a known-exploited catalogue"
+    if "exploit-db" in s:
+        return "Exploit-DB"
+    if s.startswith("http"):
+        return s.split("/")[2]
+    return source.split("/")[0].strip()[:30] or "an unnamed source"
+
+
+def sightings(cves: list[str], today: str) -> dict[str, dict]:
+    """Sighting counts from CIRCL's Vulnerability-Lookup for a short list of CVEs.
+
+    {cve: {"n": all sightings, "x": typed "exploited", "x30": of those, in the last 30 days,
+           "last": day of the newest "exploited" sighting, "src": where it came from, "checked": today}}
+    Only counts are kept. The sightings themselves (posts, honeypot records) stay with CIRCL.
+    """
+    import time
+    from datetime import timedelta
+    since = (date.fromisoformat(today) - timedelta(days=30)).isoformat()
+    out: dict[str, dict] = {}
+    for cve in cves[:CIRCL_MAX]:
+        base = CIRCL_SIGHTINGS.format(cve=cve)
+        row = {"checked": today}
+        for key, extra in (("n", ""), ("x", "&type=exploited"), ("x30", f"&type=exploited&date_from={since}")):
+            data = fetch.get_json(base + extra, timeout=40, retries=0)
+            row[key] = int(data.get("metadata", {}).get("count", 0))
+            if key == "x" and data.get("data"):
+                newest = data["data"][0]
+                row["last"] = (newest.get("creation_timestamp") or "")[:10]
+                row["src"] = _sighting_source(newest.get("source") or "")
+            time.sleep(CIRCL_PAUSE)
+        out[cve] = row
+    return out
+
+
 def cwe_names() -> dict[str, str]:
     z = zipfile.ZipFile(io.BytesIO(fetch.get(CWE_CSV, timeout=120)))
     text = z.read(z.namelist()[0]).decode("utf-8", errors="replace")
     return {f"CWE-{r['CWE-ID']}": r["Name"] for r in csv.DictReader(io.StringIO(text)) if (r.get("CWE-ID") or "").isdigit()}
 
 
-def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | None = None) -> dict:
+def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | None = None, watch: list[str] | None = None) -> dict:
     """Build the enrichment file. `previous` is the last run's file; whatever cannot be refreshed is carried over."""
     want = set(cves)
     prev = previous.get("cves", {})
@@ -257,6 +300,13 @@ def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | 
     for c, v in exploit.items():
         out[c]["x"] = v
     part("euvd", "euvd", lambda: euvd(want))
+    if watch:        # sightings, for the CVEs currently listed on the Threats tab; a week-old count is dropped
+        def _sightings():
+            got = sightings([c for c in watch if c in want], today)
+            keep = {c: prev[c]["sight"] for c in cves if "sight" in prev.get(c, {})
+                    and (date.fromisoformat(today) - date.fromisoformat(prev[c]["sight"]["checked"])).days < 7}
+            return {**keep, **got}
+        part("circl", "sight", _sightings)
 
     names = dict(previous.get("cwe_names", {}))
     used = {w for v in out.values() for w in v.get("cwe", [])}

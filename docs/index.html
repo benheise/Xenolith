@@ -632,6 +632,8 @@ async function showComponent(id, filterKey, text) {
     <button class="back" id="back">← All components</button>
     <h1>${esc(c.name)}</h1>
     <div class="small muted">Upstream: ${link(c.upstream)}${c.purl ? ` · <span class="kbd">${esc(c.purl)}</span>` : ""}</div>
+    ${c.products ? `<div class="small"><a href="data/vex/${encodeURIComponent(c.id)}.cdx.json" download>Download these statements as VEX (CycloneDX 1.6)</a>
+      <span class="muted">compiled by the census from vendor statements, not issued by the vendors</span></div>` : ""}
     ${incidents}
     <div class="stats">
       <div class="stat"><b>${fmt(c.products)}</b><span>products with statements</span></div>
@@ -947,6 +949,11 @@ function showScore() {
       <li><b>Deadlines</b> are shown, never scored. The census cannot know whether your asset is internet-facing, so it shows both deadlines.</li>
     </ul>
 
+    <h2>SSVC decision and sightings</h2>
+    <p>Cards also show two things that are never scored. The <b>SSVC decision</b> is CISA's tree applied to CISA's three answers, given for each level of mission and
+      well-being impact, because that level depends on your organisation. <b>Sightings</b> are counts from CIRCL's Vulnerability-Lookup for the flaws on this tab:
+      unverified reports from honeypots, catalogues and social media.</p>
+
     <h2>Public exploit code</h2>
     <p>Cards flag a Metasploit module, a Nuclei template or an Exploit-DB entry. These flags do not add points: EPSS already counts public exploit code,
       so scoring them again would count the same evidence twice. They break ties. Links to unvetted proof-of-concept repositories are left out on purpose.</p>
@@ -1009,6 +1016,14 @@ function cisaBlock(r) {
       ${s.a === "no" ? `<p class="small">FedRAMP's vulnerability rules tell cloud providers to assume a flaw is automatable unless they have evidence otherwise
         (${link("https://www.fedramp.gov/notices/0014/", "NTC-0014")}), so a provider may need the shorter, automatable deadline.</p>` : ""}
     </details>` : ""}
+    ${r.tree ? `<div style="margin-top:8px"><b>SSVC decision (CISA's tree).</b> ${r.tree[0] === r.tree[2] ? `<span class="dl">${r.tree[0]}</span> whatever the mission impact`
+      : `<span class="dl">${r.tree[0]}</span> if mission and well-being impact is low · <span class="dl">${r.tree[1]}</span> if medium · <span class="dl">${r.tree[2]}</span> if high`}</div>
+    <details><summary>What do these decisions mean?</summary>
+      <p class="small">CISA's SSVC tree gives one of four decisions: <b>Track</b> (fix on the normal schedule), <b>Track*</b> (the same, watched closely),
+        <b>Attend</b> (act sooner than normal; supervisors should know) and <b>Act</b> (act as fast as possible; leadership should know).
+        The decision needs a fourth answer that only you can give: how much the affected system matters to your mission and to public well-being.
+        The census shows the decision for each possible answer.${r.k && s.e !== "active" ? " The CVE is in KEV, so it is read as actively exploited." : ""}
+        ${link("https://www.cisa.gov/ssvc", "CISA's SSVC guide")}.</p></details>` : ""}
     ${notes.map(n => `<p class="notice small">${n}</p>`).join("")}
     <p class="small muted">Source: CISA Vulnrichment, in the ${link(`https://www.cve.org/CVERecord?id=${r.id}`, "CVE record")}. An assessment is a point-in-time judgement
       and may not be revisited until something changes.</p></section>`;
@@ -1021,6 +1036,9 @@ function exploitRows(r, row) {
   if (x.nuclei) parts.push(gh("projectdiscovery/nuclei-templates", `main/${x.nuclei}`, "Nuclei detection template"));
   (x.edb || []).forEach(id => parts.push(link(`https://www.exploit-db.com/exploits/${id}`, `Exploit-DB ${id}`)));
   if (parts.length) row("Public exploit code", `${parts.join(" · ")}<div class="small muted">Exploit code exists. That is not evidence of attacks.</div>`);
+  if (r.sight && r.sight.n) row("Sightings (CIRCL)", `${link(`https://vulnerability.circl.lu/vuln/${r.id}#sightings`, `${fmt(r.sight.n)} sightings`)}`
+    + (r.sight.x ? `, ${fmt(r.sight.x)} of them marked as exploitation${r.sight.x30 ? ` (${fmt(r.sight.x30)} in the last 30 days)` : ""}; newest ${dateEl(r.sight.last)} from ${esc(r.sight.src)}` : ", none marked as exploitation")
+    + `<div class="small muted">Counts from CIRCL's Vulnerability-Lookup. Sightings are unverified reports from honeypots, catalogues and social media; honeypot hits are attempts, not compromises.</div>`);
   if (r.euvd) row("EU exploited list", `${link(`https://euvd.enisa.europa.eu/vulnerability/${r.euvd.id}`, esc(r.euvd.id))}, listed ${dateEl(r.euvd.added)} <span class="small muted">by an EU source, not as a copy of CISA KEV</span>`);
   if (r.cwe) row("Weakness", r.cwe.map(([id, name]) => `${link(`https://cwe.mitre.org/data/definitions/${id.slice(4)}.html`, esc(id))}${name ? ` ${esc(name)}` : ""}`).join("<br>"));
   if (r.kx && r.kx.due) row("KEV due date", `${dateEl(r.kx.due)} <span class="small muted">set by CISA for federal agencies</span>${r.kx.ft ? ` <span class="flag hot">Forensic triage</span>` : ""}`);

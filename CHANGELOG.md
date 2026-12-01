@@ -53,6 +53,21 @@ from the vendors' own pages (1,062 statements in all); no rows added.
   code, not reported exploited), and Juniper Session Smart Conductor CVE-2026-103406 (one product;
   only an aggregator calls it exploited, so that claim was skipped as secondary).
 
+## 2026-12-01: SSVC decision, sightings, VEX export, change feed, backtest
+
+- **SSVC decision:** each assessed CVE shows CISA's tree outcome (Track, Track*, Attend, Act) for
+  low, medium and high mission and well-being impact.
+- **Sightings:** counts from CIRCL's Vulnerability-Lookup for the CVEs on the Threats tab, with the
+  number marked as exploitation and how many in the last 30 days. Counts only, linked to CIRCL.
+- **VEX export:** every component's vendor statements as a CycloneDX 1.6 VEX file under
+  `docs/data/vex/`, linked from the component page. Compiled by the census, not issued by vendors.
+- **Feeds:** each logged change (KEV listing, new CISA assessment, deadline change, new exploit
+  entry) is now a feed entry.
+- **Backtest of score 1.2:** before a KEV listing, CISA's Exploitation answer was "none" for 54 of
+  63 watchlist CVEs, and the new severity mix predicted a listing no better than CVSS alone.
+  Details in SCORING.md.
+- **BOD 26-04 table:** checked against CISA's own "Remediation Timelines" graphic; all 16 rows match.
+
 ## 2026-12-01: CISA assessment, federal deadlines, exploit flags, change history
 
 - **CISA assessment on every card:** the three SSVC answers CISA publishes through Vulnrichment

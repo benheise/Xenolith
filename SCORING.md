@@ -188,6 +188,7 @@ hand.
 | `data/spine/enrich.json` | per CVE: CISA SSVC, the Vulnrichment repository's copy, KEV due date and forensic triage, exploit entries, EU listing, CWE; and when each source was last reached |
 | `data/history/changes.jsonl` | append-only log of what changed for each CVE |
 | `docs/data/cves.csv` | one row per CVE with every score and flag |
+| `docs/data/vex/<component>.cdx.json` | the component's vendor statements as CycloneDX 1.6 VEX |
 | `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev`, newest development `dev` |
 | `docs/data/meta.json` | `threats` (top 15), `earlier` (next 10), `scoring` (the weights the site prints) |
 
@@ -198,9 +199,31 @@ Method 1.2 (1 December 2026) changed severity and added the CISA and EU exploita
 places, and splitting the six CISA points 2/4 or 4/2 instead of 3/3 gave the same 15 entries.
 CISA had assessed 439 of the 448 watchlist CVEs (all 393 in KEV, 46 of 55 outside it).
 
-Not tested: a backtest on historical data. CISA's current assessments reflect what is known now,
-so a fair backtest needs each assessment as it stood on each past day, rebuilt from the
-Vulnrichment repository's history. `scoring.score(method="1.1")` still computes the old method.
+**Backtest (1 December 2026).** For the 113 watchlist CVEs added to KEV since July 2024, the
+assessment CISA had published before the listing was rebuilt from the Vulnrichment repository's
+history. 63 had one; 50 were first assessed on or after the day they were listed.
+
+- CISA's Exploitation answer before listing was "none" for 54 of the 63, "public proof of
+  concept" for 8 and "active" for 1. Today all 63 say "active". This is why Exploitation is
+  shown and not scored: it follows a KEV listing more than it predicts one.
+- Automatable and Technical Impact changed afterwards for 6 of the 63.
+- The severity change itself does not predict a KEV listing any better. Using only what was known
+  before listing, a to-be-listed CVE out-scored a never-listed watchlist CVE on severity 51.6% of
+  the time under 1.1 and 48.7% under 1.2. Both are a coin toss, and the samples are small (63 and 46).
+
+So 1.2's severity is not justified by prediction. It is kept because it lines severity up with the
+two answers that set federal deadlines, and it barely moves the ranking. `scoring.score(method="1.1")`
+still computes the old method, and switching back is one constant (`VERSION`).
+
+## Also on each card, never scored
+
+- **SSVC decision.** `xenolith/ssvc_tree.py` holds CISA's 36-row tree. The card shows the decision
+  (Track, Track*, Attend, Act) for each level of mission and well-being impact, because that level
+  depends on the reader's organisation. A KEV-listed CVE is read as actively exploited.
+- **Sightings.** Counts from CIRCL's Vulnerability-Lookup for the CVEs on the Threats tab only
+  (about 75 requests a day, under CIRCL's published limit of 20 a minute). Sightings are
+  unverified reports; honeypot hits are attempts. CIRCL states no licence for sightings, so only
+  counts are shown, with a link back.
 
 EPSS history comes from the FIRST.org API, with FIRST's daily score files as the fallback for days
 the API has no answer for.

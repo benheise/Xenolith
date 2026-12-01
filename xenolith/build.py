@@ -27,6 +27,7 @@ from . import bod
 from . import crosswalk
 from . import history as changelog
 from . import scoring
+from . import ssvc_tree
 from . import wanted as wanted_mod
 from .catalog import CATALOG
 
@@ -233,6 +234,84 @@ def _write_exports(out_dir: Path, cve_cards: dict[str, dict]) -> None:
     (out_dir / "cves.csv").write_text(buf.getvalue(), encoding="utf-8")
 
 
+# How a census verdict reads as a CycloneDX VEX analysis.
+VEX_STATE = {
+    "affected": {"state": "exploitable"},
+    "workaround": {"state": "exploitable", "response": ["workaround_available"]},
+    "fixed": {"state": "resolved", "response": ["update"]},
+    "not_affected": {"state": "not_affected"},
+    "absent": {"state": "not_affected", "justification": "code_not_present"},
+    "under_investigation": {"state": "in_triage"},
+    "runtime_dependent": {"state": "in_triage"},
+}
+
+
+def write_vex(out_dir: Path, catalog: Catalog, assertions: list[dict], today: str) -> int:
+    """One CycloneDX 1.6 VEX document per component: docs/data/vex/<component>.cdx.json.
+
+    Each vulnerability entry groups the products that share a CVE, a verdict and a source, and
+    links the vendor statement it was read from. These are the census's reading of vendor
+    statements, not documents the vendors issued: the metadata says so.
+    """
+    import uuid
+    vex_dir = out_dir / "vex"
+    vex_dir.mkdir(parents=True, exist_ok=True)
+    by_comp: dict[str, list[dict]] = defaultdict(list)
+    for a in assertions:
+        by_comp[a["component"]].append(a)
+    written = 0
+    for comp in catalog.components.values():
+        rows = by_comp.get(comp.id, [])
+        products: dict[str, dict] = {}
+        groups: dict[tuple, dict] = {}
+        for a in rows:
+            for cve, verdict in a["cves"].items():
+                analysis = VEX_STATE.get(verdict)
+                if not analysis:
+                    continue
+                ref = f"product:{a['product_key']}"
+                products.setdefault(ref, {"type": "application", "bom-ref": ref, "name": a["product"],
+                                          **({"supplier": {"name": a["supplier"]}} if a.get("supplier") else {})})
+                g = groups.setdefault((cve, verdict, a["source_url"]), {"updated": a["updated"], "refs": [], "versions": {}})
+                g["updated"] = max(g["updated"], a["updated"])
+                if ref not in g["refs"]:
+                    g["refs"].append(ref)
+                    if a.get("version"):
+                        g["versions"][a["product"]] = a["version"]
+        if not groups:
+            continue
+        vulns = []
+        for (cve, verdict, url), g in sorted(groups.items()):
+            detail = f"Census reading of the statement at {url} (statement dated {g['updated']}): {verdict.replace('_', ' ')}."
+            if verdict == "runtime_dependent":
+                detail += " Whether the product is affected depends on the runtime the customer supplies."
+            if g["versions"]:
+                detail += " Versions: " + "; ".join(f"{p}: {v}" for p, v in sorted(g["versions"].items())[:12]) + "."
+            vulns.append({
+                "id": cve, "source": {"name": "CVE", "url": f"https://www.cve.org/CVERecord?id={cve}"},
+                "analysis": {**VEX_STATE[verdict], "detail": detail, "lastUpdated": f"{g['updated'][:10]}T00:00:00Z"},
+                "advisories": [{"url": url}] if url.startswith("http") else [],
+                "affects": [{"ref": r} for r in sorted(g["refs"])],
+            })
+        # Dated by its newest statement, so the file changes only when a statement does.
+        newest = max(g["updated"][:10] for g in groups.values())
+        doc = {
+            "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+            "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, SITE_URL + 'vex/' + comp.id + '/' + newest + '/' + str(len(vulns)))}",
+            "metadata": {
+                "timestamp": f"{newest}T00:00:00Z",
+                "tools": {"components": [{"type": "application", "name": "xenolith", "externalReferences": [{"type": "vcs", "url": "https://github.com/benheise/Xenolith"}]}]},
+                "component": {"type": "library", "bom-ref": f"component:{comp.id}", "name": comp.name},
+                "properties": [{"name": "xenolith:notice", "value": "Compiled by the Xenolith census from public vendor statements. Not issued by the vendors. Check the linked statement before acting."}],
+            },
+            "components": [products[k] for k in sorted(products)],
+            "vulnerabilities": vulns,
+        }
+        (vex_dir / f"{comp.id}.cdx.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        written += 1
+    return written
+
+
 def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, dict], today: str | None = None) -> tuple[list[dict], list[dict]]:
     """Score every candidate and split them: the 15 highest scores among flaws with a development
     in the last 90 days, then the ten highest of everything else.
@@ -302,7 +381,7 @@ def threat_summary(t: dict) -> str:
     return " ".join(parts)
 
 
-def build_feeds(threats: list[dict], out_dir: Path) -> None:
+def build_feeds(threats: list[dict], out_dir: Path, changes: list[dict] | None = None) -> None:
     """Write the threat list as JSON Feed 1.1 (feed.json) and Atom (feed.xml).
 
     An item's id is fixed by its component and first CVE, and its date is the newest
@@ -321,6 +400,15 @@ def build_feeds(threats: list[dict], out_dir: Path) -> None:
             "tags": [t["level"], t["c"], *t["cves"]],
             "_xenolith": {k: t[k] for k in ("c", "component", "cves", "level", "date", "kev", "ransomware", "epss",
                                             "flagged", "flagged_total", "products", "unfixed", "cvss", "scores", "score", "cisa") if k in t},
+        })
+    # One entry per logged change (a KEV listing, a new CISA assessment, a deadline change ...).
+    for e in (changes or []):
+        items.append({
+            "id": f"tag:benheise.github.io,2026:xenolith/change/{e['date']}/{e['cve']}/{e['kind']}/{abs(hash_text(e['text'])) % 10**8}",
+            "url": SITE_URL + f"#v={e['cve']}", "title": f"{e['cve']}: {e['text']}",
+            "content_text": f"{e['cve']} ({e.get('i', '')}): {e['text']}.",
+            "date_published": stamp(e["date"]), "date_modified": stamp(e["date"]),
+            "tags": ["change", e["kind"], e["cve"]],
         })
     feed = {
         "version": "https://jsonfeed.org/version/1.1",
@@ -354,6 +442,12 @@ def build_feeds(threats: list[dict], out_dir: Path) -> None:
 
 
 INDEX_SHARDS = 256
+
+
+def hash_text(text: str) -> int:
+    """A stable number for a string (Python's own hash changes between runs)."""
+    import zlib
+    return zlib.crc32(text.encode("utf-8"))
 
 
 def name_shard(name: str) -> int:
@@ -627,6 +721,10 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     if not vr.get("missing") and vr and any(vr.get(k) != sv[k] for k in ("e", "a", "i")):
                         card["ssvc"]["vr"] = {k: vr[k] for k in ("e", "a", "i", "ts")}     # the repository copy differs
                     card["bod"] = bod.deadlines(bool(kev), sv["a"], sv["i"])
+                    # KEV outranks a stale "none" or "poc": a listed CVE is read as actively exploited.
+                    card["tree"] = ssvc_tree.outcomes({**sv, "e": "active"} if kev else sv)
+                if en.get("sight"):
+                    card["sight"] = {k: v for k, v in en["sight"].items() if k != "checked"}
                 if en.get("kev"):
                     card["kx"] = en["kev"]
                 if en.get("cwe"):
@@ -659,6 +757,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             cve_cards[cve]["h"] = entries
     old_path.write_text(json.dumps({"epss_date": epss.get("date", ""), "method": scoring.VERSION, "cves": cve_cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     _write_exports(out_dir, cve_cards)
+    write_vex(out_dir, catalog, assertions, today)
     scored_items = len(threats) + len(watching)
     threats, earlier = rank_threats(threats, watching, cve_cards)
     for t in threats + earlier:   # the feed shows the highest EPSS score among an item's CVEs
@@ -678,7 +777,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         if top is not None:
             t["cvss"] = top
 
-    build_feeds(threats, out_dir)
+    recent_changes = [{**e, "i": cve_cards[e["cve"]]["i"]} for e in log[::-1] if e["cve"] in cve_cards]
+    build_feeds(threats, out_dir, recent_changes[:30])
 
     meta = {
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -686,7 +786,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         "epss_date": epss.get("date", ""),
         "earlier": earlier,
         "scoring": scoring.method(),
-        "changes": [{**e, "i": cve_cards[e["cve"]]["i"]} for e in log[::-1] if e["cve"] in cve_cards][:changelog.RECENT],
+        "changes": recent_changes[:changelog.RECENT],
         "enrich": {"fetched": enrich.get("fetched", ""), "kev": enrich.get("kev", {}), "sources": enrich.get("sources", {})},
         "exploitation_levels": list(EXPLOITATION),
         "counts": {

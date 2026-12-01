@@ -255,7 +255,13 @@ def cmd_enrich(args) -> int:
     previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     records = enrich.fetch_records(cves)
-    out = enrich.run(cves, previous, today, records)
+    # CIRCL sightings are looked up only for the CVEs the published Threats tab lists.
+    watch: list[str] = []
+    meta_path = DOCS_DATA / "meta.json"
+    if meta_path.exists() and not args.no_sightings:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        watch = [t["score"]["v"] for t in meta.get("threats", []) + meta.get("earlier", []) if t.get("score", {}).get("v")]
+    out = enrich.run(cves, previous, today, records, watch=watch)
     path.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     # The same records refresh the CVE details, so a changed CVSS score or description is picked up.
     dpath = spine / "cve_details.json"
@@ -381,6 +387,7 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("epss", help="fetch EPSS scores and CVE record details for watchlist CVEs")
     e.set_defaults(fn=cmd_epss)
     en = sub.add_parser("enrich", help="fetch CISA SSVC, KEV detail, exploit availability, EU exploited list and CWE names")
+    en.add_argument("--no-sightings", action="store_true", help="skip the CIRCL sightings lookup (about five minutes)")
     en.set_defaults(fn=cmd_enrich)
     sc = sub.add_parser("score", help="show the threat score of a CVE and its parts, or the current ranking")
     sc.add_argument("cve", nargs="*", help="CVE IDs; none prints the ranking")

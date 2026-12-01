@@ -128,5 +128,56 @@ class ChangeLog(unittest.TestCase):
             self.assertNotIn("score", {e["kind"] for e in quiet if e["cve"] == "CVE-2"})                             # a method change is not an event
 
 
+class Tree(unittest.TestCase):
+    def test_cisa_coordinator_tree(self):
+        from collections import Counter
+        from xenolith import ssvc_tree
+        self.assertEqual(len(ssvc_tree.TREE), 12)                                      # 12 combinations x 3 mission levels = 36 rows
+        self.assertEqual(Counter(d for row in ssvc_tree.TREE.values() for d in row), {"Track": 18, "Attend": 10, "Track*": 4, "Act": 4})
+        self.assertEqual(ssvc_tree.outcomes({"e": "active", "a": "yes", "i": "total"}), ["Attend", "Act", "Act"])
+        self.assertEqual(ssvc_tree.outcomes({"e": "none", "a": "no", "i": "partial"}), ["Track", "Track", "Track"])
+        self.assertTrue(all("Act" not in row for (e, _, _), row in ssvc_tree.TREE.items() if e != "active"))   # Act needs active exploitation
+        self.assertIsNone(ssvc_tree.outcomes(None))
+
+
+class Vex(unittest.TestCase):
+    def test_statements_become_cyclonedx_vex(self):
+        from types import SimpleNamespace
+        from xenolith import build
+        cat = SimpleNamespace(components={"lib": SimpleNamespace(id="lib", name="Lib")})
+        rows = [{"component": "lib", "product_key": "acme/app", "product": "App", "supplier": "Acme", "cves": {"CVE-2026-1": "fixed", "CVE-2026-2": "unknown"},
+                 "source_url": "https://acme.example/adv", "updated": "2026-11-20", "version": "fixed: 2.1"},
+                {"component": "lib", "product_key": "acme/box", "product": "Box", "supplier": "Acme", "cves": {"CVE-2026-1": "fixed"},
+                 "source_url": "https://acme.example/adv", "updated": "2026-11-22"},
+                {"component": "lib", "product_key": "beta/tool", "product": "Tool", "cves": {"CVE-2026-1": "absent"}, "source_url": "https://beta.example/x", "updated": "2026-11-21"}]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(build.write_vex(Path(d), cat, rows, "2026-12-01"), 1)
+            doc = json.loads((Path(d) / "vex" / "lib.cdx.json").read_text(encoding="utf-8"))
+        self.assertEqual((doc["bomFormat"], doc["specVersion"]), ("CycloneDX", "1.6"))
+        self.assertEqual([c["bom-ref"] for c in doc["components"]], ["product:acme/app", "product:acme/box", "product:beta/tool"])
+        fixed, absent = sorted(doc["vulnerabilities"], key=lambda v: v["analysis"]["state"], reverse=True)
+        self.assertEqual((fixed["analysis"]["state"], [a["ref"] for a in fixed["affects"]]), ("resolved", ["product:acme/app", "product:acme/box"]))
+        self.assertEqual(fixed["analysis"]["lastUpdated"], "2026-11-22T00:00:00Z")
+        self.assertEqual((absent["analysis"]["state"], absent["analysis"]["justification"]), ("not_affected", "code_not_present"))
+        self.assertEqual(len(doc["vulnerabilities"]), 2)                                 # "unknown" is not a VEX statement
+
+
+class Sightings(unittest.TestCase):
+    def test_counts_only_and_source_labels(self):
+        pages = {"": {"metadata": {"count": 50}, "data": [{}]},
+                 "&type=exploited": {"metadata": {"count": 7}, "data": [{"creation_timestamp": "2026-11-29T00:00:00+00:00", "source": "The Shadowserver (honeypot/exploited-vulnerabilities) - (2026-11-29)", "content": "text that is not kept"}]},
+                 "&type=exploited&date_from=2026-10-31": {"metadata": {"count": 2}, "data": []}}
+        real, pause = enrich.fetch.get_json, enrich.CIRCL_PAUSE
+        enrich.fetch.get_json = lambda url, **k: pages[url.split("per_page=1")[1]]
+        enrich.CIRCL_PAUSE = 0
+        try:
+            got = enrich.sightings(["CVE-2026-1"], "2026-11-30")
+        finally:
+            enrich.fetch.get_json, enrich.CIRCL_PAUSE = real, pause
+        self.assertEqual(got, {"CVE-2026-1": {"checked": "2026-11-30", "n": 50, "x": 7, "last": "2026-11-29", "src": "Shadowserver honeypots", "x30": 2}})
+        self.assertEqual(enrich._sighting_source("https://bsky.app/profile/x"), "bsky.app")
+        self.assertEqual(enrich._sighting_source("Telegram/abc"), "Telegram")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,8 @@ control. CISA publishes the last three per CVE (KEV, and the Automatable and Tec
 decision points in Vulnrichment). Exposure is a fact about the reader's own asset, so this module
 never picks one deadline: it returns the pair, exposed and not exposed.
 
+The 16 rows were checked on 1 December 2026 against CISA's "Remediation Timelines" graphic.
+
 The directive binds U.S. federal civilian agencies; its timelines apply from 7 December 2026.
 Check the directive itself before relying on a deadline:
 https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk
