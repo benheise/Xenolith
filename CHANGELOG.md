@@ -53,6 +53,26 @@ from the vendors' own pages (1,062 statements in all); no rows added.
   code, not reported exploited), and Juniper Session Smart Conductor CVE-2026-103406 (one product;
   only an aggregator calls it exploited, so that claim was skipped as secondary).
 
+## 2026-12-01: CISA assessment, federal deadlines, exploit flags, change history
+
+- **CISA assessment on every card:** the three SSVC answers CISA publishes through Vulnrichment
+  (exploitation, automatable, technical impact) with the date assessed, read from the CVE record
+  and compared weekly with CISA's Vulnrichment repository. 439 of 448 watchlist CVEs have one.
+- **Federal deadline (BOD 26-04):** each assessed CVE shows the directive's deadline for an
+  internet-facing asset and for an internal one, with forensic triage where required.
+- **KEV detail:** due date, required action and the forensic-triage flag, from the KEV JSON.
+- **Public exploit code:** Metasploit modules, Nuclei templates and Exploit-DB entries, as flags.
+- **EU exploited list:** ENISA's list, shown when an EU source lists a CVE that CISA KEV does not.
+- **Weakness and links:** CWE names, and patch, advisory and exploit links tagged in the CVE record.
+- **Threat score 1.2:** severity is now CVSS (9) plus CISA's automatable (3) and total-control (3)
+  answers; a CISA or EU assertion of exploitation outside KEV earns the full non-KEV points; ties
+  go to forensic triage, then the shorter deadline, then public exploit code. See SCORING.md.
+- **What changed:** each build logs changes per CVE to `data/history/changes.jsonl`; cards and the
+  Threats tab show the newest.
+- **All scored CVEs:** a filterable list (KEV, forensic triage, 3-day deadline, automatable, total
+  control, public exploit code, no fix) and `docs/data/cves.csv`.
+- **Command:** `python -m xenolith enrich`, run daily after `kev`.
+
 ## 2026-11-30: Threat score
 
 The Threats tab is now ranked by one score from 0 to 100, and every CVE on the watchlist carries it.

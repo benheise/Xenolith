@@ -10,7 +10,7 @@ A score has four parts that add up:
     exploitation  how sure we are that the flaw is being, or will be, used in attacks
     recency       how new the latest development is
     reach         how many census products carry the flaw, and how many have no fix
-    severity      the CVSS base score
+    severity      the CVSS base score, plus CISA's Automatable and Technical Impact answers
 
 Run `python -m xenolith score CVE-2026-114938` to see one CVE's parts.
 """
@@ -20,7 +20,8 @@ from __future__ import annotations
 import math
 from datetime import date, timedelta
 
-VERSION = "1.1"
+VERSION = "1.2"            # the method the site ranks by
+SHADOW = None              # a candidate method to compute beside it for comparison ("1.3"), or None
 
 # Points available to each part. They sum to 100.
 WEIGHTS = {"exploitation": 40, "recency": 25, "reach": 20, "severity": 15}
@@ -52,6 +53,11 @@ REACH_OPEN_FULL = 100
 
 # Severity.
 NO_CVSS_SHARE = 0.5        # share of the severity points when the CVE record has no CVSS score
+# Method 1.2: when CISA has assessed the CVE (SSVC), severity is CVSS plus CISA's two BOD 26-04 answers.
+SEVERITY_CVSS = 9          # CVSS base / 10 x this
+SEVERITY_AUTOMATABLE = 3   # CISA: an adversary can automate exploitation
+SEVERITY_TOTAL = 3         # CISA: exploitation gives total control
+LISTED_FLOOR = 1.0         # method 1.2: CISA SSVC says "active", or an EU exploited-list entry, for a flaw not in KEV
 
 LEV_WINDOW = 30            # days, as in NIST CSWP 41
 
@@ -111,7 +117,8 @@ def recency_points(development: str | None, today: str) -> float:
 def score(*, today: str, kev_added: str | None = None, ransomware: bool = False, level: str | None = None,
           level_date: str | None = None, epss: float | None = None, lev_value: float | None = None,
           epss_jump: str | None = None, published: str | None = None, cvss: float | None = None,
-          products: int = 0, unfixed: int = 0) -> dict:
+          products: int = 0, unfixed: int = 0, method: str = VERSION, ssvc: dict | None = None,
+          listed: str | None = None) -> dict:
     """Score one CVE. Returns the total, the four parts and the facts behind them.
 
     {"t": total, "x": exploitation, "r": recency, "p": reach, "s": severity,
@@ -125,6 +132,13 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
         basis = "kev"
     else:
         options = {"statement": EVIDENCE_FLOOR.get(level or "", 0.0), "epss": epss or 0.0, "lev": lev_value or 0.0}
+        if method >= "1.2":
+            # An analyst's assertion of exploitation outside KEV: CISA's own SSVC assessment,
+            # or a listing on the EU exploited-vulnerabilities list (`listed` is its date).
+            if (ssvc or {}).get("e") == "active":
+                options["ssvc"] = LISTED_FLOOR
+            if listed:
+                options["euvd"] = LISTED_FLOOR
         basis = max(options, key=lambda k: options[k])
         like = options[basis]
         if like <= 0:
@@ -136,6 +150,9 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
 
     # Recency: the newest dated development
     events = {"kev": kev_added, "report": level_date if level else None, "epss": None if kev_added else epss_jump, "published": published}
+    if method >= "1.2" and not kev_added:
+        events["euvd"] = listed
+        events["ssvc"] = ssvc.get("ts") if (ssvc or {}).get("e") == "active" else None
     events = {k: v for k, v in events.items() if v and v[:10] <= today}
     devk = max(events, key=lambda k: events[k]) if events else None
     dev = events[devk][:10] if devk else None
@@ -145,7 +162,12 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
     p = REACH_PRODUCT_POINTS * _log_share(products, REACH_PRODUCT_FULL) + REACH_OPEN_POINTS * _log_share(unfixed, REACH_OPEN_FULL)
 
     # Severity
-    s = WEIGHTS["severity"] * (cvss / 10.0 if cvss is not None else NO_CVSS_SHARE)
+    share = cvss / 10.0 if cvss is not None else NO_CVSS_SHARE
+    if method >= "1.2" and ssvc:
+        s = SEVERITY_CVSS * share + (SEVERITY_AUTOMATABLE if ssvc.get("a") == "yes" else 0) + (SEVERITY_TOTAL if ssvc.get("i") == "total" else 0)
+        out["sev"] = "ssvc"
+    else:
+        s = WEIGHTS["severity"] * share
 
     parts = {"x": round(x, 1), "r": round(r, 1), "p": round(p, 1), "s": round(s, 1)}
     out.update({"t": round(sum(parts.values())), **parts, "basis": basis})
@@ -167,7 +189,7 @@ def band(total: float) -> str:
 def method() -> dict:
     """The numbers the site's method page prints, so the page always matches this file."""
     return {
-        "version": VERSION, "weights": WEIGHTS, "kev": KEV_POINTS, "ransomware": RANSOMWARE_POINTS,
+        "version": VERSION, "shadow": SHADOW, "weights": WEIGHTS, "severity_split": [SEVERITY_CVSS, SEVERITY_AUTOMATABLE, SEVERITY_TOTAL], "kev": KEV_POINTS, "ransomware": RANSOMWARE_POINTS,
         "not_kev_max": NOT_KEV_MAX, "floors": EVIDENCE_FLOOR, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS, "list_days": LIST_DAYS,
         "epss_jump": EPSS_JUMP, "reach_products": [REACH_PRODUCT_POINTS, REACH_PRODUCT_FULL],
         "reach_open": [REACH_OPEN_POINTS, REACH_OPEN_FULL], "no_cvss_share": NO_CVSS_SHARE,

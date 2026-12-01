@@ -83,7 +83,9 @@ Tracker rows are only as current as the tracker (the Log4j trackers were archive
 ## Threat score
 
 Every watchlist CVE gets a score from 0 to 100 built from exploitation (CISA KEV, sourced reports,
-EPSS and LEV), recency, reach across census products, and CVSS severity. The Threats tab is the 15
+EPSS and LEV), recency, reach across census products, and severity (CVSS plus CISA's automatable
+and technical-impact answers). Each CVE card also shows CISA's SSVC assessment, the BOD 26-04
+deadline pair, public exploit code and a change history. The Threats tab is the 15
 highest scores. The method, its limits and the commands are in [SCORING.md](SCORING.md).
 
 ## Running it locally

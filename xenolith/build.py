@@ -23,7 +23,9 @@ from .model import EXPLOITATION, dedupe, product_key, read_ndjson
 from .sources.notices import iter_inventories
 from .sources.notices import DISTRO_SCAN
 from .versions import check as range_check
+from . import bod
 from . import crosswalk
+from . import history as changelog
 from . import scoring
 from . import wanted as wanted_mod
 from .catalog import CATALOG
@@ -193,6 +195,44 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
     return items[:limit], watching[:5]
 
 
+EXPORT_COLUMNS = ["cve", "component", "incident", "threat_score", "band", "cvss", "epss", "epss_percentile", "lev", "kev_added",
+                  "kev_due", "ransomware", "forensic_triage", "ssvc_exploitation", "ssvc_automatable", "ssvc_technical_impact",
+                  "ssvc_assessed", "bod2604_exposed_days", "bod2604_exposed_forensic_triage", "bod2604_internal_days",
+                  "metasploit", "nuclei", "exploit_db", "cwe", "products_with_statement", "products_no_fix_stated", "newest_development"]
+
+
+def export_rows(cve_cards: dict[str, dict]) -> list[dict]:
+    """One flat row per watchlist CVE, highest threat score first. bod2604 days of 0 mean "next system upgrade"."""
+    rows = []
+    for cve, r in cve_cards.items():
+        sc, sv, kx, bd, xp = r.get("sc", {}), r.get("ssvc", {}), r.get("kx", {}), r.get("bod") or {}, r.get("xp", {})
+        yes = lambda v: "yes" if v else "no"
+        rows.append({
+            "cve": cve, "component": r["c"], "incident": r.get("i", ""), "threat_score": sc.get("t", ""),
+            "band": scoring.band(sc["t"]) if "t" in sc else "", "cvss": (r.get("cvss") or {}).get("score", ""),
+            "epss": r.get("e", ""), "epss_percentile": r.get("pc", ""), "lev": sc.get("lev", ""), "kev_added": r.get("k", ""),
+            "kev_due": kx.get("due", ""), "ransomware": yes(r.get("rw")) if r.get("k") else "", "forensic_triage": yes(kx.get("ft")) if r.get("k") else "",
+            "ssvc_exploitation": sv.get("e", ""), "ssvc_automatable": sv.get("a", ""), "ssvc_technical_impact": sv.get("i", ""),
+            "ssvc_assessed": sv.get("ts", ""), "bod2604_exposed_days": bd["x"][0] if bd else "",
+            "bod2604_exposed_forensic_triage": yes(bd["x"][1]) if bd else "", "bod2604_internal_days": bd["n"][0] if bd else "",
+            "metasploit": yes("msf" in xp), "nuclei": yes("nuclei" in xp), "exploit_db": yes("edb" in xp),
+            "cwe": " ".join(w for w, _ in r.get("cwe", [])), "products_with_statement": r.get("n", 0), "products_no_fix_stated": r.get("u", 0),
+            "newest_development": sc.get("dev", ""),
+        })
+    rows.sort(key=lambda x: (-(x["threat_score"] or 0), x["cve"]))
+    return rows
+
+
+def _write_exports(out_dir: Path, cve_cards: dict[str, dict]) -> None:
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=EXPORT_COLUMNS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(export_rows(cve_cards))
+    (out_dir / "cves.csv").write_text(buf.getvalue(), encoding="utf-8")
+
+
 def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, dict], today: str | None = None) -> tuple[list[dict], list[dict]]:
     """Score every candidate and split them: the 15 highest scores among flaws with a development
     in the last 90 days, then the ten highest of everything else.
@@ -212,8 +252,20 @@ def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, d
         t["score"] = {**sc, "v": cve, "n": cve_cards[cve]["n"], "u": cve_cards[cve]["u"],
                       **({"dev": dev["dev"], "devk": dev["devk"]} if dev else {})}
         t["date"] = t["date"] or t["score"].get("dev", "")
-    exact = lambda sc: round(sc["x"] + sc["r"] + sc["p"] + sc["s"], 1)     # the total before rounding to a whole number
-    pool.sort(key=lambda t: (t["score"]["t"], exact(t["score"]), t["score"].get("dev", ""), t["products"]), reverse=True)
+        card = cve_cards[cve]
+        t["cisa"] = {**({"ssvc": {k: card["ssvc"][k] for k in ("e", "a", "i")}} if "ssvc" in card else {}),
+                     **({"bod": card["bod"]} if card.get("bod") else {}),
+                     **({"ft": True} if any(cve_cards[c].get("kx", {}).get("ft") for c in t["cves"] if c in cve_cards) else {}),
+                     **({"xp": True} if any("xp" in cve_cards[c] for c in t["cves"] if c in cve_cards) else {})}
+    # Equal scores: forensic triage first, then the shorter BOD 26-04 deadline for an exposed asset,
+    # then public exploit code, then the higher EPSS, then the newer development.
+    def tie(t: dict) -> tuple:
+        cz = t.get("cisa", {})
+        days = (cz.get("bod") or {}).get("x", [999])[0] or 999
+        epss_top = max((cve_cards[c].get("e") or 0 for c in t["cves"] if c in cve_cards), default=0)
+        sc = t["score"]
+        return (bool(cz.get("ft")), -days, bool(cz.get("xp")), epss_top, round(sc["x"] + sc["r"] + sc["p"] + sc["s"], 1), sc.get("dev", ""))
+    pool.sort(key=lambda t: (t["score"]["t"], *tie(t)), reverse=True)
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     top = [t for t in pool if scoring.listable(t["score"].get("dev"), today)][:THREATS_LIMIT]
     rest = [t for t in pool if not any(t is x for x in top)]
@@ -268,7 +320,7 @@ def build_feeds(threats: list[dict], out_dir: Path) -> None:
             "date_published": stamp(t.get("kev") or t["date"] or newest), "date_modified": stamp(t["date"] or newest),
             "tags": [t["level"], t["c"], *t["cves"]],
             "_xenolith": {k: t[k] for k in ("c", "component", "cves", "level", "date", "kev", "ransomware", "epss",
-                                            "flagged", "flagged_total", "products", "unfixed", "cvss", "scores", "score") if k in t},
+                                            "flagged", "flagged_total", "products", "unfixed", "cvss", "scores", "score", "cisa") if k in t},
         })
     feed = {
         "version": "https://jsonfeed.org/version/1.1",
@@ -527,6 +579,9 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     by_cve_level: dict[tuple[str, str], str] = {}
     by_cve_report: dict[tuple[str, str], str] = {}     # newest dated exploitation report
     history = _load("epss_history.json")
+    enrich = _load("enrich.json")
+    enriched = enrich.get("cves", {})
+    cwe_names = enrich.get("cwe_names", {})
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for a in assertions:
         for cve, status in a["cves"].items():
@@ -563,13 +618,47 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                 lev_value = None
                 if hist:
                     lev_value = scoring.lev({d: v for d, v in hist["h"].items() if v is not None}, hist["d0"], today)
-                cve_cards[cve]["sc"] = scoring.score(
+                en = enriched.get(cve, {})
+                card = cve_cards[cve]
+                sv = en.get("ssvc")
+                if sv:
+                    card["ssvc"] = {k: sv[k] for k in ("e", "a", "i", "ts")}
+                    vr = en.get("vr") or {}
+                    if not vr.get("missing") and vr and any(vr.get(k) != sv[k] for k in ("e", "a", "i")):
+                        card["ssvc"]["vr"] = {k: vr[k] for k in ("e", "a", "i", "ts")}     # the repository copy differs
+                    card["bod"] = bod.deadlines(bool(kev), sv["a"], sv["i"])
+                if en.get("kev"):
+                    card["kx"] = en["kev"]
+                if en.get("cwe"):
+                    card["cwe"] = [[w, cwe_names.get(w, "")] for w in en["cwe"][:4]]
+                for src, dst in (("x", "xp"), ("refs", "refs")):
+                    if en.get(src):
+                        card[dst] = en[src]
+                # On the EU exploited list through an EU source, not just as a copy of CISA KEV.
+                eu = en.get("euvd") or {}
+                eu_own = eu.get("added") if any(s != "cisa_kev" for s in eu.get("src", [])) else None
+                if eu_own:
+                    card["euvd"] = {"id": eu["id"], "added": eu["added"]}
+                common = dict(
                     today=today, kev_added=kev["added"] if kev else None, ransomware=bool(kev and kev.get("ransomware")),
                     level=by_cve_level.get(key), level_date=by_cve_report.get(key), epss=score[0] if score else None,
                     lev_value=lev_value, epss_jump=(epss.get("jumps") or {}).get(cve), published=det.get("published"),
                     cvss=det["cvss"]["score"] if det.get("cvss") else None,
-                    products=len(by_cve_products.get(key, ())), unfixed=len(by_cve_open.get(key, ())))
-    (out_dir / "cves.json").write_text(json.dumps({"epss_date": epss.get("date", ""), "cves": cve_cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+                    products=len(by_cve_products.get(key, ())), unfixed=len(by_cve_open.get(key, ())),
+                    ssvc=sv, listed=eu_own if not kev else None)
+                card["sc"] = scoring.score(**common)
+                if scoring.SHADOW:
+                    card["sc2"] = scoring.score(**common, method=scoring.SHADOW)["t"]
+    # What changed since the published cards: appended to the log, newest shown on each card.
+    old_path = out_dir / "cves.json"
+    published = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
+    log = changelog.update(data_dir / "history" / "changes.jsonl", published.get("cves"), cve_cards, today,
+                         same_method=published.get("method") == scoring.VERSION)
+    for cve, entries in changelog.per_cve(log).items():
+        if cve in cve_cards:
+            cve_cards[cve]["h"] = entries
+    old_path.write_text(json.dumps({"epss_date": epss.get("date", ""), "method": scoring.VERSION, "cves": cve_cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    _write_exports(out_dir, cve_cards)
     scored_items = len(threats) + len(watching)
     threats, earlier = rank_threats(threats, watching, cve_cards)
     for t in threats + earlier:   # the feed shows the highest EPSS score among an item's CVEs
@@ -597,6 +686,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         "epss_date": epss.get("date", ""),
         "earlier": earlier,
         "scoring": scoring.method(),
+        "changes": [{**e, "i": cve_cards[e["cve"]]["i"]} for e in log[::-1] if e["cve"] in cve_cards][:changelog.RECENT],
+        "enrich": {"fetched": enrich.get("fetched", ""), "kev": enrich.get("kev", {}), "sources": enrich.get("sources", {})},
         "exploitation_levels": list(EXPLOITATION),
         "counts": {
             "assertions": len(assertions),
@@ -609,6 +700,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             "spine_only_shown": spine_only,
             "components": len(catalog.components),
             "scored_items": scored_items,
+            "scored_cves": len(cve_cards),
             "wanted": wanted["counts"]["wanted"],
             "wanted_fulfilled": wanted["counts"]["fulfilled"],
         },

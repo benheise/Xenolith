@@ -1,5 +1,5 @@
 {
- "built": "2026-12-01T00:31:42Z",
+ "built": "2026-12-01T02:06:54Z",
  "threats": [
   {
    "c": "php",
@@ -32,17 +32,37 @@
    "products": 861,
    "unfixed": 204,
    "score": {
-    "t": 91,
+    "sev": "ssvc",
+    "t": 88,
     "x": 35,
     "r": 22.3,
     "p": 19.7,
-    "s": 13.8,
+    "s": 11.3,
     "basis": "kev",
     "dev": "2026-11-12",
     "devk": "report",
     "v": "CVE-2026-109618",
     "n": 858,
     "u": 204
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true,
+    "xp": true
    },
    "epss": 0.45083,
    "scores": [
@@ -51,58 +71,102 @@
      "s": 9.2,
      "e": 0.45083,
      "k": "2026-10-26",
-     "t": 91
+     "t": 88
     },
     {
      "v": "CVE-2026-109619",
      "s": 9.2,
      "e": 0.20754,
      "k": "2026-10-26",
-     "t": 91
+     "t": 88
     }
    ],
    "cvss": 9.2
   },
   {
-   "c": "brotli",
-   "component": "Google Brotli (C library)",
-   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vCenter 2026 exploited flaws",
    "cves": [
-    "CVE-2026-111497"
+    "CVE-2026-123890",
+    "CVE-2026-59310",
+    "CVE-2024-37079"
    ],
    "level": "exploited",
-   "date": "2026-10-27",
-   "kev": "2026-10-27",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 280,
-   "unfixed": 57,
-   "score": {
-    "t": 79,
-    "x": 35,
-    "r": 13.6,
-    "p": 16.8,
-    "s": 13.8,
-    "basis": "kev",
-    "dev": "2026-10-27",
-    "devk": "kev",
-    "v": "CVE-2026-111497",
-    "n": 280,
-    "u": 57
-   },
-   "epss": 0.99987,
-   "scores": [
+   "date": "2026-11-20",
+   "kev": "2026-01-23",
+   "kev_cves": 3,
+   "ransomware": true,
+   "note": "Three flaws reachable by anyone with network access to vCenter, each 9.8 and in CISA KEV. CVE-2026-123890: authentication bypass in the VMware Directory Service (VMSA-2026-0009), used as a zero-day since early September 2026 according to Mandiant; in KEV since 2026-11-20, a day after publication.",
+   "flagged": [
     {
-     "v": "CVE-2026-111497",
-     "s": 9.2,
-     "e": 0.99987,
-     "k": "2026-10-27",
-     "t": 79
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "exploited"
     }
    ],
-   "cvss": 9.2
+   "flagged_total": 1,
+   "products": 5,
+   "unfixed": 0,
+   "score": {
+    "sev": "ssvc",
+    "t": 78,
+    "x": 35,
+    "r": 25.0,
+    "p": 3.1,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-11-20",
+    "devk": "kev",
+    "v": "CVE-2026-123890",
+    "n": 5,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.88458,
+   "scores": [
+    {
+     "v": "CVE-2026-123890",
+     "s": 9.8,
+     "e": 0.05009,
+     "k": "2026-11-20",
+     "t": 78
+    },
+    {
+     "v": "CVE-2026-59310",
+     "s": 9.8,
+     "e": 0.88458,
+     "k": "2026-08-18",
+     "t": 58
+    },
+    {
+     "v": "CVE-2024-37079",
+     "s": 9.8,
+     "e": 0.02769,
+     "k": "2026-01-23",
+     "t": 52
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "axis1",
@@ -134,17 +198,37 @@
    "products": 3,
    "unfixed": 1,
    "score": {
+    "sev": "ssvc",
     "t": 78,
     "x": 35,
     "r": 25.0,
     "p": 3.6,
-    "s": 14.7,
+    "s": 14.8,
     "basis": "kev",
     "dev": "2026-11-18",
     "devk": "kev",
     "v": "CVE-2026-90436",
     "n": 3,
     "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
    },
    "epss": 0.06551,
    "scores": [
@@ -159,69 +243,131 @@
    "cvss": 9.8
   },
   {
-   "c": "vcenter",
-   "component": "VMware vCenter",
-   "title": "vCenter 2026 exploited flaws",
+   "c": "brotli",
+   "component": "Google Brotli (C library)",
+   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
    "cves": [
-    "CVE-2026-123890",
-    "CVE-2026-59310",
-    "CVE-2024-37079"
+    "CVE-2026-111497"
    ],
    "level": "exploited",
-   "date": "2026-11-20",
-   "kev": "2026-01-23",
-   "kev_cves": 3,
-   "ransomware": true,
-   "note": "Three flaws reachable by anyone with network access to vCenter, each 9.8 and in CISA KEV. CVE-2026-123890: authentication bypass in the VMware Directory Service (VMSA-2026-0009), used as a zero-day since early September 2026 according to Mandiant; in KEV since 2026-11-20, a day after publication.",
+   "date": "2026-10-27",
+   "kev": "2026-10-27",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 280,
+   "unfixed": 57,
+   "score": {
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35,
+    "r": 13.6,
+    "p": 16.8,
+    "s": 11.3,
+    "basis": "kev",
+    "dev": "2026-10-27",
+    "devk": "kev",
+    "v": "CVE-2026-111497",
+    "n": 280,
+    "u": 57
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    }
+   },
+   "epss": 0.99987,
+   "scores": [
+    {
+     "v": "CVE-2026-111497",
+     "s": 9.2,
+     "e": 0.99987,
+     "k": "2026-10-27",
+     "t": 77
+    }
+   ],
+   "cvss": 9.2
+  },
+  {
+   "c": "check-point-gaia",
+   "component": "Check Point Gaia (Security Gateway and Management)",
+   "title": "Check Point SmartConsole Improper Authentication",
+   "cves": [
+    "CVE-2026-16232"
+   ],
+   "level": "exploited",
+   "date": "2026-11-23",
+   "kev": "2026-07-22",
+   "kev_cves": 1,
+   "note": "",
    "flagged": [
     {
-     "k": "vmware/vcenter-server",
-     "s": "VMware",
-     "p": "vCenter Server",
+     "k": "check-point/quantum-security-management",
+     "s": "Check Point",
+     "p": "Quantum Security Management",
      "x": "exploited"
     }
    ],
    "flagged_total": 1,
-   "products": 5,
+   "products": 2,
    "unfixed": 0,
    "score": {
-    "t": 78,
+    "sev": "ssvc",
+    "t": 76,
     "x": 35,
     "r": 25.0,
-    "p": 3.1,
-    "s": 14.7,
+    "p": 1.9,
+    "s": 14.4,
     "basis": "kev",
-    "dev": "2026-11-20",
-    "devk": "kev",
-    "v": "CVE-2026-123890",
-    "n": 5,
+    "dev": "2026-11-23",
+    "devk": "report",
+    "v": "CVE-2026-16232",
+    "n": 2,
     "u": 0
    },
-   "epss": 0.88458,
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.79552,
    "scores": [
     {
-     "v": "CVE-2026-123890",
-     "s": 9.8,
-     "e": 0.05009,
-     "k": "2026-11-20",
-     "t": 78
-    },
-    {
-     "v": "CVE-2026-59310",
-     "s": 9.8,
-     "e": 0.88458,
-     "k": "2026-08-18",
-     "t": 58
-    },
-    {
-     "v": "CVE-2024-37079",
-     "s": 9.8,
-     "e": 0.02769,
-     "k": "2026-01-23",
-     "t": 52
+     "v": "CVE-2026-16232",
+     "s": 9.3,
+     "e": 0.79552,
+     "k": "2026-07-22",
+     "t": 76
     }
    ],
-   "cvss": 9.8
+   "cvss": 9.3
   },
   {
    "c": "openjdk",
@@ -277,11 +423,12 @@
    "score": {
     "like": 0.7254,
     "lev": 0.00343,
-    "t": 76,
+    "sev": "ssvc",
+    "t": 75,
     "x": 20.3,
     "r": 25.0,
     "p": 19.0,
-    "s": 12.1,
+    "s": 10.3,
     "basis": "epss",
     "dev": "2026-11-27",
     "devk": "epss",
@@ -289,106 +436,34 @@
     "n": 565,
     "u": 98
    },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      14,
+      false
+     ],
+     "n": [
+      0,
+      false
+     ]
+    }
+   },
    "epss": 0.72539,
    "scores": [
     {
      "v": "CVE-2026-114938",
      "s": 8.1,
      "e": 0.72539,
-     "t": 76,
+     "t": 75,
      "l": 0.00343
     }
    ],
    "cvss": 8.1
-  },
-  {
-   "c": "check-point-gaia",
-   "component": "Check Point Gaia (Security Gateway and Management)",
-   "title": "Check Point SmartConsole Improper Authentication",
-   "cves": [
-    "CVE-2026-16232"
-   ],
-   "level": "exploited",
-   "date": "2026-11-23",
-   "kev": "2026-07-22",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "check-point/quantum-security-management",
-     "s": "Check Point",
-     "p": "Quantum Security Management",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 2,
-   "unfixed": 0,
-   "score": {
-    "t": 76,
-    "x": 35,
-    "r": 25.0,
-    "p": 1.9,
-    "s": 14.0,
-    "basis": "kev",
-    "dev": "2026-11-23",
-    "devk": "report",
-    "v": "CVE-2026-16232",
-    "n": 2,
-    "u": 0
-   },
-   "epss": 0.79552,
-   "scores": [
-    {
-     "v": "CVE-2026-16232",
-     "s": 9.3,
-     "e": 0.79552,
-     "k": "2026-07-22",
-     "t": 76
-    }
-   ],
-   "cvss": 9.3
-  },
-  {
-   "c": "chromium",
-   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
-   "title": "Google Chromium Use-After-Free",
-   "cves": [
-    "CVE-2026-125350"
-   ],
-   "level": "exploited",
-   "date": "2026-11-10",
-   "kev": "2026-11-10",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 4,
-   "unfixed": 1,
-   "score": {
-    "t": 73,
-    "x": 35,
-    "r": 21.2,
-    "p": 4.0,
-    "s": 13.2,
-    "basis": "kev",
-    "dev": "2026-11-10",
-    "devk": "kev",
-    "v": "CVE-2026-125350",
-    "n": 4,
-    "u": 1
-   },
-   "epss": 0.068,
-   "scores": [
-    {
-     "v": "CVE-2026-125350",
-     "s": 8.8,
-     "e": 0.068,
-     "k": "2026-11-10",
-     "t": 73
-    }
-   ],
-   "cvss": 8.8
   },
   {
    "c": "check-point-gaia",
@@ -414,17 +489,36 @@
    "products": 6,
    "unfixed": 0,
    "score": {
-    "t": 73,
+    "sev": "ssvc",
+    "t": 71,
     "x": 35,
     "r": 22.8,
     "p": 3.4,
-    "s": 11.7,
+    "s": 10.0,
     "basis": "kev",
     "dev": "2026-11-13",
     "devk": "kev",
     "v": "CVE-2026-123039",
     "n": 6,
     "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true
    },
    "epss": 0.00232,
    "scores": [
@@ -433,10 +527,69 @@
      "s": 7.8,
      "e": 0.00232,
      "k": "2026-11-13",
-     "t": 73
+     "t": 71
     }
    ],
    "cvss": 7.8
+  },
+  {
+   "c": "chromium",
+   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
+   "title": "Google Chromium Use-After-Free",
+   "cves": [
+    "CVE-2026-125350"
+   ],
+   "level": "exploited",
+   "date": "2026-11-10",
+   "kev": "2026-11-10",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 4,
+   "unfixed": 1,
+   "score": {
+    "sev": "ssvc",
+    "t": 71,
+    "x": 35,
+    "r": 21.2,
+    "p": 4.0,
+    "s": 10.9,
+    "basis": "kev",
+    "dev": "2026-11-10",
+    "devk": "kev",
+    "v": "CVE-2026-125350",
+    "n": 4,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    }
+   },
+   "epss": 0.068,
+   "scores": [
+    {
+     "v": "CVE-2026-125350",
+     "s": 8.8,
+     "e": 0.068,
+     "k": "2026-11-10",
+     "t": 71
+    }
+   ],
+   "cvss": 8.8
   },
   {
    "c": "cisco-asa",
@@ -471,17 +624,36 @@
    "products": 16,
    "unfixed": 0,
    "score": {
-    "t": 68,
+    "sev": "ssvc",
+    "t": 65,
     "x": 35,
     "r": 14.7,
     "p": 4.9,
-    "s": 12.9,
+    "s": 10.7,
     "basis": "kev",
     "dev": "2026-10-29",
     "devk": "kev",
     "v": "CVE-2026-76418",
     "n": 16,
     "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
    },
    "epss": 0.08238,
    "scores": [
@@ -490,28 +662,28 @@
      "s": 8.6,
      "e": 0.00992,
      "k": "2026-10-29",
-     "t": 68
+     "t": 65
     },
     {
      "v": "CVE-2026-20349",
      "s": 8.6,
      "e": 0.0101,
      "k": "2026-08-11",
-     "t": 53
+     "t": 51
     },
     {
      "v": "CVE-2025-20362",
      "s": 6.5,
      "e": 0.08238,
      "k": "2025-09-25",
-     "t": 50
+     "t": 49
     },
     {
      "v": "CVE-2025-20333",
      "s": 9.9,
      "e": 0.02319,
      "k": "2025-09-25",
-     "t": 54
+     "t": 52
     }
    ],
    "cvss": 9.9
@@ -537,11 +709,12 @@
    "score": {
     "like": 0.4613,
     "lev": 0.02755,
-    "t": 66,
+    "sev": "ssvc",
+    "t": 64,
     "x": 12.9,
     "r": 25.0,
     "p": 14.7,
-    "s": 13.8,
+    "s": 11.3,
     "basis": "epss",
     "dev": "2026-11-24",
     "devk": "epss",
@@ -549,41 +722,58 @@
     "n": 191,
     "u": 24
    },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      14,
+      false
+     ],
+     "n": [
+      0,
+      false
+     ]
+    }
+   },
    "epss": 0.46134,
    "scores": [
     {
      "v": "CVE-2026-123007",
      "s": 9.2,
      "e": 0.46134,
-     "t": 66,
+     "t": 64,
      "l": 0.02755
     },
     {
      "v": "CVE-2026-123633",
      "s": 9.2,
      "e": 0.22445,
-     "t": 59,
+     "t": 57,
      "l": 0.02831
     },
     {
      "v": "CVE-2026-123634",
      "s": 9.2,
      "e": 0.18333,
-     "t": 56,
+     "t": 54,
      "l": 0.00689
     },
     {
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.1637,
-     "t": 55,
+     "t": 53,
      "l": 0.00759
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.14872,
-     "t": 55,
+     "t": 53,
      "l": 0.00686
     }
    ],
@@ -613,17 +803,36 @@
    "products": 1,
    "unfixed": 0,
    "score": {
-    "t": 62,
+    "sev": "ssvc",
+    "t": 61,
     "x": 35,
     "r": 15.2,
     "p": 1.2,
-    "s": 10.5,
+    "s": 9.3,
     "basis": "kev",
     "dev": "2026-10-30",
     "devk": "kev",
     "v": "CVE-2026-111357",
     "n": 1,
     "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true
    },
    "epss": 0.00559,
    "scores": [
@@ -632,58 +841,10 @@
      "s": 7.0,
      "e": 0.00559,
      "k": "2026-10-30",
-     "t": 62
+     "t": 61
     }
    ],
    "cvss": 7.0
-  },
-  {
-   "c": "ivanti-connect-secure",
-   "component": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
-   "title": "Ivanti Connect Secure Generation of Predictable Numbers or Identifiers",
-   "cves": [
-    "CVE-2026-118527"
-   ],
-   "level": "exploited",
-   "date": "2026-11-03",
-   "kev": "2026-10-30",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "ivanti/connect-secure",
-     "s": "Ivanti",
-     "p": "Connect Secure",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "t": 60,
-    "x": 35,
-    "r": 17.4,
-    "p": 1.2,
-    "s": 6.5,
-    "basis": "kev",
-    "dev": "2026-11-03",
-    "devk": "report",
-    "v": "CVE-2026-118527",
-    "n": 1,
-    "u": 0
-   },
-   "epss": 0.00835,
-   "scores": [
-    {
-     "v": "CVE-2026-118527",
-     "s": 4.3,
-     "e": 0.00835,
-     "k": "2026-10-30",
-     "t": 60
-    }
-   ],
-   "cvss": 4.3
   },
   {
    "c": "vcenter",
@@ -721,6 +882,9 @@
     "n": 5,
     "u": 0
    },
+   "cisa": {
+    "xp": true
+   },
    "epss": 0.09228,
    "scores": [
     {
@@ -757,17 +921,36 @@
    "products": 4,
    "unfixed": 0,
    "score": {
+    "sev": "ssvc",
     "t": 59,
     "x": 35,
     "r": 7.1,
     "p": 2.8,
-    "s": 14.0,
+    "s": 14.4,
     "basis": "kev",
     "dev": "2026-10-15",
     "devk": "report",
     "v": "CVE-2026-94127",
     "n": 4,
     "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
    },
    "epss": 0.01293,
    "scores": [
@@ -805,17 +988,37 @@
    "products": 2,
    "unfixed": 0,
    "score": {
+    "sev": "ssvc",
     "t": 58,
     "x": 35,
     "r": 6.5,
     "p": 1.9,
-    "s": 14.7,
+    "s": 14.8,
     "basis": "kev",
     "dev": "2026-10-14",
     "devk": "kev",
     "v": "CVE-2026-76519",
     "n": 2,
     "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
    },
    "epss": 0.02724,
    "scores": [
@@ -828,6 +1031,66 @@
     }
    ],
    "cvss": 9.8
+  },
+  {
+   "c": "bind",
+   "component": "ISC BIND",
+   "title": "ISC BIND Data Processing Errors",
+   "cves": [
+    "CVE-2015-5477"
+   ],
+   "level": "exploited",
+   "date": "2026-10-08",
+   "kev": "2026-10-08",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 28,
+   "unfixed": 1,
+   "score": {
+    "sev": "ssvc",
+    "t": 58,
+    "x": 35,
+    "r": 3.3,
+    "p": 7.1,
+    "s": 12.8,
+    "basis": "kev",
+    "dev": "2026-10-08",
+    "devk": "kev",
+    "v": "CVE-2015-5477",
+    "n": 28,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.99584,
+   "scores": [
+    {
+     "v": "CVE-2015-5477",
+     "s": 7.5,
+     "e": 0.99584,
+     "k": "2026-10-08",
+     "t": 58
+    }
+   ],
+   "cvss": 7.5
   }
  ],
  "epss_date": "2026-11-30",
@@ -860,6 +1123,7 @@
    "products": 5732,
    "unfixed": 936,
    "score": {
+    "sev": "ssvc",
     "t": 75,
     "x": 40,
     "r": 0.0,
@@ -872,6 +1136,24 @@
     "n": 5717,
     "u": 889
    },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
+   },
    "epss": 0.99999,
    "scores": [
     {
@@ -879,7 +1161,7 @@
      "s": 9.0,
      "e": 0.99978,
      "k": "2023-05-01",
-     "t": 74
+     "t": 71
     },
     {
      "v": "CVE-2021-44228",
@@ -892,14 +1174,14 @@
      "v": "CVE-2021-45105",
      "s": 5.9,
      "e": 0.99999,
-     "t": 57,
+     "t": 53,
      "l": 1.0
     },
     {
      "v": "CVE-2021-44832",
      "s": 6.6,
      "e": 0.97906,
-     "t": 48,
+     "t": 47,
      "l": 1.0
     }
    ],
@@ -923,17 +1205,36 @@
    "products": 45,
    "unfixed": 1,
    "score": {
+    "sev": "ssvc",
     "t": 63,
     "x": 40,
     "r": 0.0,
     "p": 7.9,
-    "s": 14.7,
+    "s": 14.8,
     "basis": "kev",
     "dev": "2023-03-30",
     "devk": "kev",
     "v": "CVE-2017-7494",
     "n": 45,
     "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
    },
    "epss": 0.99448,
    "scores": [
@@ -966,17 +1267,36 @@
    "products": 53,
    "unfixed": 3,
    "score": {
+    "sev": "ssvc",
     "t": 62,
     "x": 40,
     "r": 0.0,
     "p": 8.4,
-    "s": 13.5,
+    "s": 14.1,
     "basis": "kev",
     "dev": "2021-12-01",
     "devk": "kev",
     "v": "CVE-2021-40438",
     "n": 41,
     "u": 2
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
    },
    "epss": 0.99999,
    "scores": [
@@ -992,10 +1312,132 @@
      "s": 7.8,
      "e": 0.65005,
      "k": "2021-11-03",
-     "t": 53
+     "t": 51
     }
    ],
    "cvss": 9.0
+  },
+  {
+   "c": "openjdk",
+   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+   "title": "Oracle Java SE Runtime Environment (JRE) Arbitrary Code Execution",
+   "cves": [
+    "CVE-2012-0507"
+   ],
+   "level": "exploited",
+   "date": "2022-03-03",
+   "kev": "2022-03-03",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 23,
+   "unfixed": 1,
+   "score": {
+    "sev": "ssvc",
+    "t": 62,
+    "x": 40,
+    "r": 0.0,
+    "p": 6.7,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2022-03-03",
+    "devk": "kev",
+    "v": "CVE-2012-0507",
+    "n": 23,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.98189,
+   "scores": [
+    {
+     "v": "CVE-2012-0507",
+     "s": 9.8,
+     "e": 0.98189,
+     "k": "2022-03-03",
+     "t": 62
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "activemq",
+   "component": "Apache ActiveMQ (Classic)",
+   "title": "ActiveMQ OpenWire deserialization RCE",
+   "cves": [
+    "CVE-2023-46604"
+   ],
+   "level": "exploited",
+   "date": "2023-11-02",
+   "kev": "2023-11-02",
+   "kev_cves": 1,
+   "ransomware": true,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 16,
+   "unfixed": 2,
+   "score": {
+    "sev": "ssvc",
+    "t": 62,
+    "x": 40,
+    "r": 0.0,
+    "p": 6.8,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2023-11-02",
+    "devk": "kev",
+    "v": "CVE-2023-46604",
+    "n": 16,
+    "u": 2
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.89311,
+   "scores": [
+    {
+     "v": "CVE-2023-46604",
+     "s": 10.0,
+     "e": 0.89311,
+     "k": "2023-11-02",
+     "t": 62
+    }
+   ],
+   "cvss": 10.0
   },
   {
    "c": "gecko",
@@ -1022,17 +1464,35 @@
    "products": 19,
    "unfixed": 2,
    "score": {
+    "sev": "ssvc",
     "t": 62,
     "x": 40,
     "r": 0.0,
     "p": 7.1,
-    "s": 14.7,
+    "s": 14.8,
     "basis": "kev",
     "dev": "2024-10-15",
     "devk": "kev",
     "v": "CVE-2024-9680",
     "n": 19,
     "u": 2
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    }
    },
    "epss": 0.06709,
    "scores": [
@@ -1042,90 +1502,6 @@
      "e": 0.06709,
      "k": "2024-10-15",
      "t": 62
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "activemq",
-   "component": "Apache ActiveMQ (Classic)",
-   "title": "ActiveMQ OpenWire deserialization RCE",
-   "cves": [
-    "CVE-2023-46604"
-   ],
-   "level": "exploited",
-   "date": "2023-11-02",
-   "kev": "2023-11-02",
-   "kev_cves": 1,
-   "ransomware": true,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 16,
-   "unfixed": 2,
-   "score": {
-    "t": 62,
-    "x": 40,
-    "r": 0.0,
-    "p": 6.8,
-    "s": 15.0,
-    "basis": "kev",
-    "dev": "2023-11-02",
-    "devk": "kev",
-    "v": "CVE-2023-46604",
-    "n": 16,
-    "u": 2
-   },
-   "epss": 0.89311,
-   "scores": [
-    {
-     "v": "CVE-2023-46604",
-     "s": 10.0,
-     "e": 0.89311,
-     "k": "2023-11-02",
-     "t": 62
-    }
-   ],
-   "cvss": 10.0
-  },
-  {
-   "c": "openjdk",
-   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
-   "title": "Oracle Java SE Runtime Environment (JRE) Arbitrary Code Execution",
-   "cves": [
-    "CVE-2012-0507"
-   ],
-   "level": "exploited",
-   "date": "2022-03-03",
-   "kev": "2022-03-03",
-   "kev_cves": 1,
-   "ransomware": true,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 23,
-   "unfixed": 1,
-   "score": {
-    "t": 61,
-    "x": 40,
-    "r": 0.0,
-    "p": 6.7,
-    "s": 14.7,
-    "basis": "kev",
-    "dev": "2022-03-03",
-    "devk": "kev",
-    "v": "CVE-2012-0507",
-    "n": 23,
-    "u": 1
-   },
-   "epss": 0.98189,
-   "scores": [
-    {
-     "v": "CVE-2012-0507",
-     "s": 9.8,
-     "e": 0.98189,
-     "k": "2022-03-03",
-     "t": 61
     }
    ],
    "cvss": 9.8
@@ -1148,17 +1524,36 @@
    "products": 13,
    "unfixed": 1,
    "score": {
-    "t": 60,
+    "sev": "ssvc",
+    "t": 61,
     "x": 40,
     "r": 0.0,
     "p": 5.8,
-    "s": 14.7,
+    "s": 14.8,
     "basis": "kev",
     "dev": "2022-03-03",
     "devk": "kev",
     "v": "CVE-2012-4681",
     "n": 13,
     "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
    },
    "epss": 0.98536,
    "scores": [
@@ -1167,7 +1562,7 @@
      "s": 9.8,
      "e": 0.98536,
      "k": "2022-03-03",
-     "t": 60
+     "t": 61
     }
    ],
    "cvss": 9.8
@@ -1190,17 +1585,36 @@
    "products": 24,
    "unfixed": 0,
    "score": {
+    "sev": "ssvc",
     "t": 60,
     "x": 40,
     "r": 0.0,
     "p": 5.6,
-    "s": 14.7,
+    "s": 14.8,
     "basis": "kev",
     "dev": "2022-03-28",
     "devk": "kev",
     "v": "CVE-2013-2465",
     "n": 24,
     "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
    },
    "epss": 0.98773,
    "scores": [
@@ -1232,17 +1646,36 @@
    "products": 16,
    "unfixed": 0,
    "score": {
+    "sev": "ssvc",
     "t": 60,
     "x": 40,
     "r": 0.0,
     "p": 4.9,
-    "s": 14.7,
+    "s": 14.8,
     "basis": "kev",
     "dev": "2022-05-25",
     "devk": "kev",
     "v": "CVE-2013-0422",
     "n": 16,
     "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
    },
    "epss": 0.9708,
    "scores": [
@@ -1257,42 +1690,61 @@
    "cvss": 9.8
   },
   {
-   "c": "openjdk",
-   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
-   "title": "Oracle Java SE Runtime Environment (JRE) Arbitrary Code Execution",
+   "c": "manageengine",
+   "component": "Zoho ManageEngine shared platform",
+   "title": "Zoho ManageEngine Multiple Products Remote Code Execution",
    "cves": [
-    "CVE-2012-1723"
+    "CVE-2022-47966"
    ],
    "level": "exploited",
-   "date": "2022-03-03",
-   "kev": "2022-03-03",
+   "date": "2023-01-23",
+   "kev": "2023-01-23",
    "kev_cves": 1,
    "ransomware": true,
    "note": "",
    "flagged": [],
    "flagged_total": 0,
-   "products": 16,
+   "products": 15,
    "unfixed": 0,
    "score": {
+    "sev": "ssvc",
     "t": 60,
     "x": 40,
     "r": 0.0,
-    "p": 4.9,
-    "s": 14.7,
+    "p": 4.8,
+    "s": 14.8,
     "basis": "kev",
-    "dev": "2022-03-03",
+    "dev": "2023-01-23",
     "devk": "kev",
-    "v": "CVE-2012-1723",
-    "n": 16,
+    "v": "CVE-2022-47966",
+    "n": 15,
     "u": 0
    },
-   "epss": 0.93566,
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.95351,
    "scores": [
     {
-     "v": "CVE-2012-1723",
+     "v": "CVE-2022-47966",
      "s": 9.8,
-     "e": 0.93566,
-     "k": "2022-03-03",
+     "e": 0.95351,
+     "k": "2023-01-23",
      "t": 60
     }
    ],
@@ -1300,13 +1752,19 @@
   }
  ],
  "scoring": {
-  "version": "1.1",
+  "version": "1.2",
+  "shadow": null,
   "weights": {
    "exploitation": 40,
    "recency": 25,
    "reach": 20,
    "severity": 15
   },
+  "severity_split": [
+   9,
+   3,
+   3
+  ],
   "kev": 35,
   "ransomware": 5,
   "not_kev_max": 28,
@@ -1349,6 +1807,40 @@
   ],
   "lev_window": 30
  },
+ "changes": [],
+ "enrich": {
+  "fetched": "2026-12-01",
+  "kev": {
+   "version": "2026.11.27",
+   "count": 1808
+  },
+  "sources": {
+   "cve": {
+    "ok": "2026-12-01"
+   },
+   "cwe": {
+    "ok": "2026-12-01"
+   },
+   "edb": {
+    "ok": "2026-12-01"
+   },
+   "euvd": {
+    "ok": "2026-12-01"
+   },
+   "kev": {
+    "ok": "2026-12-01"
+   },
+   "msf": {
+    "ok": "2026-12-01"
+   },
+   "nuclei": {
+    "ok": "2026-12-01"
+   },
+   "vulnrichment": {
+    "ok": "2026-12-01"
+   }
+  }
+ },
  "exploitation_levels": [
   "exploited",
   "attempted",
@@ -1366,6 +1858,7 @@
   "spine_only_shown": 4753,
   "components": 91,
   "scored_items": 400,
+  "scored_cves": 448,
   "wanted": 82,
   "wanted_fulfilled": 7
  },

@@ -9,7 +9,7 @@ The method is one file, [`xenolith/scoring.py`](xenolith/scoring.py). The site's
 that file's output, so this document, the page and the code describe the same thing. If you change
 a weight, change it in `scoring.py`, update the tables here, and bump `VERSION`.
 
-Method version: 1.1
+Method version: 1.2
 
 ## The four parts
 
@@ -18,7 +18,7 @@ Method version: 1.1
 | Exploitation | Is it being used in attacks, or likely to be? | 40 |
 | Recency | How new is the latest development? | 25 |
 | Reach | How many products carry it, and how many have no fix? | 20 |
-| Severity | How bad is it if it lands? | 15 |
+| Severity | How bad is it if it lands, and how easily? | 15 |
 | **Total** | | **100** |
 
 | Band | Score |
@@ -48,6 +48,9 @@ highest of three numbers:
 
 2. **EPSS.** FIRST.org's forecast of the chance of exploitation in the next 30 days.
 3. **LEV.** An estimate of the chance the flaw has already been exploited (below).
+
+One more case: a flaw outside KEV that CISA's own assessment marks as actively exploited, or that
+an EU source puts on ENISA's exploited-vulnerabilities list, gets a likelihood of 1.0 (28 points).
 
 ## LEV, for flaws not in KEV
 
@@ -113,13 +116,38 @@ Both use a logarithmic scale: points = maximum × log(1 + products) ÷ log(1 + t
 
 ## Severity (15)
 
-The CVSS base score from the CVE record ÷ 10 × 15. A record with no CVSS score gets 7.5.
+Severity combines CVSS with two answers CISA publishes for each CVE it assesses (the SSVC decision
+points in its Vulnrichment programme). They are the same two answers that set federal deadlines
+under BOD 26-04.
+
+| Input | Points |
+| --- | --- |
+| CVSS base score ÷ 10 × 9 | up to 9 |
+| CISA says an adversary can automate exploitation | 3 |
+| CISA says exploitation gives total control | 3 |
+
+When CISA has not assessed the CVE, severity is CVSS ÷ 10 × 15, so a missing assessment neither
+helps nor hurts. A record with no CVSS score counts as CVSS 5.0.
+
+## What is shown but not scored
+
+- **CISA's Exploitation answer** (none, public proof of concept, active). KEV is the stronger
+  signal and already earns the points; the answer is a point-in-time judgement that can go stale.
+  The card says so when it disagrees with KEV.
+- **BOD 26-04 deadlines.** `xenolith/bod.py` holds the directive's 16-row table. The census cannot
+  know whether a reader's asset is internet-facing, so each card shows both deadlines. No default
+  is applied when CISA has not assessed the CVE.
+- **Public exploit code** (Metasploit, Nuclei, Exploit-DB). EPSS already counts public exploit
+  code, so scoring it again would count the same evidence twice. It breaks ties.
 
 ## Groups of CVEs
 
 Some entries cover several CVEs from one incident. Each CVE is scored on its own and the entry
-takes its highest score. Ties go to the higher total before rounding, then the newer development,
-then the wider reach.
+takes its highest score.
+
+Equal scores are ordered by: forensic triage required, then the shorter BOD 26-04 deadline for an
+internet-facing asset, then public exploit code, then the higher EPSS score, then the higher total
+before rounding, then the newer development.
 
 ## What the list shows
 
@@ -139,13 +167,14 @@ The daily workflow runs these in order; the same commands work in a clone.
 
     python -m xenolith epss     # today's EPSS, recent EPSS jumps, and the EPSS history LEV needs
     python -m xenolith kev      # which watchlist CVEs are in CISA KEV
+    python -m xenolith enrich   # CISA SSVC, KEV detail, exploit availability, EU exploited list, CWE names
     python -m xenolith build    # scores every CVE, ranks the entries, writes docs/data
 
     python -m xenolith score                    # the current top 15 and next 10, with each part
     python -m xenolith score CVE-2026-114938    # one CVE's parts and what set them
 
 **Scoring a new vulnerability.** Add its CVE to an incident under the component in
-`catalog/components.yaml`, then run the three commands above. The first run fetches its EPSS
+`catalog/components.yaml`, then run the four commands above. The first run fetches its EPSS
 history (one request per 30-day window); later runs fetch only new windows. Nothing is scored by
 hand.
 
@@ -156,8 +185,22 @@ hand.
 | `data/spine/epss.json` | today's EPSS scores, and `jumps`: the day of each recent jump |
 | `data/spine/epss_history.json` | per CVE outside KEV: first scored day and the EPSS score at each window start |
 | `data/spine/kev_watchlist.json` | KEV listing dates and ransomware flags |
+| `data/spine/enrich.json` | per CVE: CISA SSVC, the Vulnrichment repository's copy, KEV due date and forensic triage, exploit entries, EU listing, CWE; and when each source was last reached |
+| `data/history/changes.jsonl` | append-only log of what changed for each CVE |
+| `docs/data/cves.csv` | one row per CVE with every score and flag |
 | `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev`, newest development `dev` |
 | `docs/data/meta.json` | `threats` (top 15), `earlier` (next 10), `scoring` (the weights the site prints) |
+
+## Why 1.2, and what was tested
+
+Method 1.2 (1 December 2026) changed severity and added the CISA and EU exploitation case. Against
+1.1 on that day's data: 14 of the top 15 entries were the same, no entry moved more than two
+places, and splitting the six CISA points 2/4 or 4/2 instead of 3/3 gave the same 15 entries.
+CISA had assessed 439 of the 448 watchlist CVEs (all 393 in KEV, 46 of 55 outside it).
+
+Not tested: a backtest on historical data. CISA's current assessments reflect what is known now,
+so a fair backtest needs each assessment as it stood on each past day, rebuilt from the
+Vulnrichment repository's history. `scoring.score(method="1.1")` still computes the old method.
 
 EPSS history comes from the FIRST.org API, with FIRST's daily score files as the fallback for days
 the API has no answer for.

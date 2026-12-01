@@ -155,6 +155,16 @@
   .sparts .why { color: var(--muted); } .sparts .sum { border-top: 1px solid var(--line); padding-top: 3px; font-weight: 700; }
   .elist { list-style: none; margin: 8px 0 0; padding: 0; } .elist li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); }
   .elist li > div { min-width: 0; } .elist .tscore { flex: none; min-width: 82px; justify-content: center; margin-top: 2px; }
+  .cisa { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .cisa h2 { margin: 0 0 6px; font-size: 16px; } .cisa dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 8px; }
+  .cisa dt { color: var(--muted); } .cisa dd { margin: 0; } .cisa .mk { display: inline-block; width: 1.2em; font-weight: 700; }
+  .cisa .dl { font-weight: 600; } .cisa p { margin: 6px 0 0; } .cisa details { margin-top: 6px; }
+  .flag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--edge); font-size: 13px; white-space: nowrap; }
+  .flag.hot { border-color: var(--affected); color: var(--affected); font-weight: 600; }
+  .atab { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; }
+  .atab th, .atab td { text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  .atab th { font-weight: 600; font-size: 13px; color: var(--muted); } .atab .n { text-align: right; width: 52px; }
+  .atab th:last-child, .atab td:last-child { width: 118px; padding-right: 0; } .atab .flag { margin-top: 3px; }
   .method table { border-collapse: collapse; width: 100%; max-width: 640px; margin: 8px 0 4px; font-size: 15px; }
   .method th, .method td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
   .method th { font-weight: 600; } .method td.n, .method th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -373,7 +383,7 @@ async function component(id) {
 // ---------------------------------------------------------------- routing
 function parseHash() {
   const h = new URLSearchParams(location.hash.replace(/^#/, ""));
-  return { c: h.get("c"), p: h.get("p"), q: h.get("q"), w: h.get("w"), v: h.get("v"), why: h.has("why"), score: h.has("score"), census: h.has("census"), f: h.get("f") || "all", t: h.get("t") || "" };
+  return { c: h.get("c"), p: h.get("p"), q: h.get("q"), w: h.get("w"), v: h.get("v"), why: h.has("why"), score: h.has("score"), all: h.has("all") ? (h.get("all") || "") : null, census: h.has("census"), f: h.get("f") || "all", t: h.get("t") || "" };
 }
 function setTab(name) {
   document.querySelectorAll(".tabs a").forEach(a => {
@@ -395,14 +405,14 @@ const HOME_TITLE = document.title;
 async function route() {
   if (!META) return;
   const seq = ++routeSeq;
-  const { c, p, q, w, v, why, score, census, f, t } = parseHash();
-  const view = v ? `v:${v}` : c ? `c:${c}` : p ? `p:${p}` : q ? "q" : w ? "wanted" : why ? "why" : score ? "score" : census ? "home" : "threats";
+  const { c, p, q, w, v, why, score, all, census, f, t } = parseHash();
+  const view = v ? `v:${v}` : c ? `c:${c}` : p ? `p:${p}` : q ? "q" : w ? "wanted" : why ? "why" : score ? "score" : all != null ? "all" : census ? "home" : "threats";
   const changed = view !== lastView;
   if (changed) { window.scrollTo(0, 0); lastView = view; }
   // A CVE card keeps the tab it was opened from; everything else belongs to one tab.
-  if (!v) lastTab = view === "why" ? "why" : view === "threats" || view === "score" ? "threats" : "census";
+  if (!v) lastTab = view === "why" ? "why" : view === "threats" || view === "score" || view === "all" ? "threats" : "census";
   setTab(lastTab);
-  if (view !== "threats" && view !== "score" && !v) {
+  if (view !== "threats" && view !== "score" && view !== "all" && !v) {
     if (!PRODUCTS.length) statusEl.textContent = "Loading the census…";
     try { await productsReady; }
     catch (e) { statusEl.textContent = "Could not load the product list. Check your connection and reload."; return; }
@@ -412,6 +422,7 @@ async function route() {
   if (view === "why") await showWhy();
   else if (view === "threats") await showThreats();
   else if (view === "score") showScore();
+  else if (view === "all") await showAll(all);
   else if (v) await showCve(v.toUpperCase());
   else if (c && META.components.some(x => x.id === c)) await showComponent(c, f, t);
   else if (p) await showProduct(p);
@@ -825,7 +836,8 @@ function scoreChip(t, small) {
   return `<a class="tscore ${b.toLowerCase()}${small ? " sm" : ""}" href="#score" title="Threat score ${t} of 100, ${b}. How the score works"><b>${t}</b><span>${b}</span></a>`;
 }
 const LEVEL_WORDS = { exploited: "a vendor or responder reports attacks", attempted: "exploit attempts seen", demonstrated_preauth: "working exploit shown, no login needed", demonstrated_postauth: "working exploit shown, login needed" };
-const DEV_WORDS = { kev: "added to CISA KEV", report: "newest exploitation report", epss: "EPSS score jumped", published: "CVE published" };
+const DEV_WORDS = { kev: "added to CISA KEV", report: "newest exploitation report", epss: "EPSS score jumped", published: "CVE published",
+  euvd: "listed on the EU exploited list", ssvc: "CISA assessed it as exploited" };
 function scoreParts(sc, r = {}) {
   if (!sc || sc.t == null) return "";
   const m = META.scoring, w = m.weights;
@@ -833,11 +845,16 @@ function scoreParts(sc, r = {}) {
     : sc.basis === "statement" ? `Not in KEV; ${LEVEL_WORDS[r.x] || "exploitation report"} (likelihood ${sc.like.toFixed(2)})`
     : sc.basis === "epss" ? `Not in KEV; EPSS ${epssPct(sc.like)} is the highest likelihood`
     : sc.basis === "lev" ? `Not in KEV; LEV ${(sc.lev * 100).toFixed(1)}% is the highest likelihood`
+    : sc.basis === "ssvc" ? "Not in KEV; CISA's assessment says it is exploited in the wild"
+    : sc.basis === "euvd" ? "Not in KEV; on the EU exploited-vulnerabilities list"
     : "Not in KEV, no report, no EPSS score";
   const dev = sc.dev ? `${DEV_WORDS[sc.devk]} ${dateEl(sc.dev)}` : "no dated development";
   if (r.n == null && sc.n != null) r = { ...r, n: sc.n, u: sc.u };
   const reach = r.n != null ? `${fmt(r.n)} product${r.n === 1 ? "" : "s"} with a vendor statement, ${fmt(r.u || 0)} with no fix stated` : "products with a vendor statement, and those with no fix";
-  const sev = r.cvss ? `CVSS ${r.cvss.score.toFixed(1)}` : r.s != null ? `CVSS ${r.s.toFixed(1)}` : sc.s === w.severity * m.no_cvss_share ? "no CVSS score in the CVE record" : "CVSS base score";
+  const cv = r.cvss ? r.cvss.score : r.s;
+  const sv = r.ssvc || (r.cisa || {}).ssvc;
+  const sev = (cv != null ? `CVSS ${cv.toFixed(1)}` : "no CVSS score in the CVE record")
+    + (sc.sev === "ssvc" && sv ? `; CISA: ${sv.a === "yes" ? "automatable" : "not automatable"}, ${sv.i} control` : sc.sev === "ssvc" ? "; plus CISA's automatable and impact answers" : "; no CISA assessment, so CVSS alone");
   const line = (name, got, max, why) => `<div>${name}</div><div class="pt"><b>${got}</b> of ${max}</div><div class="why">${why}</div>`;
   return `<div class="sparts">
     ${line("Exploitation", sc.x, w.exploitation, basis)}
@@ -861,7 +878,7 @@ function showScore() {
       <tr><td>Exploitation</td><td>Is it being used in attacks, or likely to be?</td><td class="n">${w.exploitation}</td></tr>
       <tr><td>Recency</td><td>How new is the latest development?</td><td class="n">${w.recency}</td></tr>
       <tr><td>Reach</td><td>How many products carry it, and how many have no fix?</td><td class="n">${w.reach}</td></tr>
-      <tr><td>Severity</td><td>How bad is it if it lands?</td><td class="n">${w.severity}</td></tr>
+      <tr><td>Severity</td><td>How bad is it if it lands, and how easily?</td><td class="n">${w.severity}</td></tr>
       <tr><th scope="row">Total</th><td></td><td class="n"><b>100</b></td></tr></tbody></table>
     <table><thead><tr><th scope="col">Band</th><th scope="col" class="n">Score</th></tr></thead><tbody>${bands}</tbody></table>
 
@@ -910,15 +927,39 @@ function showScore() {
     <p>Both use a logarithmic scale, so going from 1 product to 10 counts as much as going from 10 to 100. Points = maximum × log(1 + products) ÷ log(1 + the full-marks number).</p>
 
     <h2>Severity: up to ${w.severity} points</h2>
-    <p>The CVSS base score from the CVE record, divided by 10 and multiplied by ${w.severity}. A CVSS 9.8 earns ${(0.98 * w.severity).toFixed(1)} points.
-      A record with no CVSS score gets ${(m.no_cvss_share * w.severity).toFixed(1)}.</p>
+    <p>Severity combines the CVSS base score with two answers CISA publishes for each CVE it assesses. They are the same two answers that set federal
+      deadlines under BOD 26-04, and CVSS alone does not capture them.</p>
+    <table><thead><tr><th scope="col">Input</th><th scope="col" class="n">Points</th></tr></thead><tbody>
+      <tr><td>CVSS base score ÷ 10 × ${m.severity_split[0]}</td><td class="n">up to ${m.severity_split[0]}</td></tr>
+      <tr><td>CISA says an adversary can automate exploitation</td><td class="n">${m.severity_split[1]}</td></tr>
+      <tr><td>CISA says exploitation gives total control</td><td class="n">${m.severity_split[2]}</td></tr></tbody></table>
+    <p>When CISA has not assessed the CVE, severity is the CVSS base score ÷ 10 × ${w.severity}, so a missing assessment neither helps nor hurts.
+      A record with no CVSS score counts as CVSS 5.0.</p>
+
+    <h2>CISA's assessment and federal deadlines</h2>
+    <p>CISA assesses CVEs with three questions (the SSVC decision points) and publishes the answers in the CVE record through its Vulnrichment programme:
+      is it being exploited (none, public proof of concept, active), can exploitation be automated, and does it give total or partial control.
+      Each CVE card shows the answers, the date CISA made them, and the deadline pair BOD 26-04 derives from them.</p>
+    <ul>
+      <li><b>Automatable and impact</b> feed the severity points above.</li>
+      <li><b>Exploitation</b> is shown but mostly not scored. A KEV listing is the stronger signal and already earns the points. The one exception: a flaw
+        outside KEV that CISA assesses as actively exploited, or that an EU source puts on the EU exploited-vulnerabilities list, gets the full ${m.not_kev_max} points.</li>
+      <li><b>Deadlines</b> are shown, never scored. The census cannot know whether your asset is internet-facing, so it shows both deadlines.</li>
+    </ul>
+
+    <h2>Public exploit code</h2>
+    <p>Cards flag a Metasploit module, a Nuclei template or an Exploit-DB entry. These flags do not add points: EPSS already counts public exploit code,
+      so scoring them again would count the same evidence twice. They break ties. Links to unvetted proof-of-concept repositories are left out on purpose.</p>
 
     <h2>Groups of CVEs</h2>
-    <p>Some entries cover several CVEs from one incident. Each CVE is scored on its own and the entry takes its highest score. Ties go to the newer development, then the wider reach.</p>
+    <p>Some entries cover several CVEs from one incident. Each CVE is scored on its own and the entry takes its highest score.</p>
+    <h2>Ties</h2>
+    <p>Equal scores are ordered by: forensic triage required, then the shorter federal deadline for an internet-facing asset, then public exploit code,
+      then the higher EPSS score, then the newer development.</p>
 
     ${top ? `<h2>Worked example: ${esc(top.title)}</h2>
     <p>The current number 1, from its highest-scoring CVE, ${cveLink(top.score.v)}.</p>
-    ${scoreParts(top.score, { x: top.level, n: null, s: (top.scores.find(r => r.v === top.score.v) || {}).s })}` : ""}
+    ${scoreParts(top.score, { x: top.level, n: null, s: (top.scores.find(r => r.v === top.score.v) || {}).s, cisa: top.cisa })}` : ""}
 
     <h2>What the score does not know</h2>
     <ul>
@@ -934,6 +975,94 @@ function showScore() {
       Scores are recalculated on every daily build from that day's EPSS and KEV data. To see one CVE's parts from a clone of the repository:</p>
     <p class="hash">python -m xenolith score CVE-2026-114938</p></div>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
+}
+
+// ---------------------------------------------------------------- CISA assessment and federal deadlines
+// SSVC values come from CISA's Vulnrichment container in the CVE record. Each gets a mark and
+// words, so nothing depends on colour.
+const SSVC_WORDS = {
+  e: { active: ["●", "Exploited in the wild"], poc: ["◐", "Public proof of concept"], none: ["○", "No known exploitation"] },
+  a: { yes: ["●", "Yes: attackers can automate it end to end"], no: ["○", "No: needs manual, per-target work"] },
+  i: { total: ["●", "Total control of the affected component"], partial: ["◐", "Partial control"] },
+};
+function bodText(d) { return d[0] === 0 ? "next system upgrade" : `${d[0]} days${d[1] ? " and forensic triage" : ""}`; }
+function bodLine(b) { return `Internet-facing: <span class="dl">${bodText(b.x)}</span> · Internal: <span class="dl">${bodText(b.n)}</span>`; }
+function cisaBlock(r) {
+  const s = r.ssvc;
+  if (!s) return `<section class="cisa"><h2>CISA assessment</h2><p class="small muted">CISA has not published an SSVC assessment for this CVE yet,
+    so no federal deadline is shown. Nothing is assumed in its place.</p></section>`;
+  const line = (k, label) => `<dt>${label}</dt><dd><span class="mk" aria-hidden="true">${SSVC_WORDS[k][s[k]][0]}</span>${SSVC_WORDS[k][s[k]][1]}</dd>`;
+  const notes = [];
+  if (r.k && s.e !== "active") notes.push(`CISA's assessment of ${dateEl(s.ts)} says “${SSVC_WORDS.e[s.e][1].toLowerCase()}”, but the CVE was added to KEV on ${dateEl(r.k)}. KEV takes precedence.`);
+  if (s.vr) notes.push(`Sources differ: the CVE record says “${SSVC_WORDS.e[s.e][1].toLowerCase()}, automatable ${s.a}, ${s.i} impact” (${dateEl(s.ts)}); CISA's Vulnrichment repository says
+    “${SSVC_WORDS.e[s.vr.e][1].toLowerCase()}, automatable ${s.vr.a}, ${s.vr.i} impact” (${dateEl(s.vr.ts)}). The CVE record is shown.`);
+  if (r.kx && r.kx.ft) notes.push(`CISA's KEV entry requires forensic triage for this CVE.`);
+  return `<section class="cisa">
+    <h2>CISA assessment <span class="small muted" style="font-weight:400">SSVC, assessed ${dateEl(s.ts)}</span></h2>
+    <dl>${line("e", "Exploitation")}${line("a", "Automatable")}${line("i", "Impact")}</dl>
+    ${r.bod ? `<div><b>Federal deadline (BOD 26-04).</b> ${bodLine(r.bod)}</div>
+    <details><summary>Why this deadline?</summary>
+      <p class="small">CISA's Binding Operational Directive 26-04 sets a deadline from four answers: is the asset publicly exposed, is the CVE in KEV
+        (${r.k ? "yes" : "no"}), can an adversary automate exploitation (${s.a}), and does exploitation give total or partial control (${s.i}).
+        The census cannot know whether your asset is exposed, so both deadlines are shown. The directive binds U.S. federal civilian agencies and its
+        timelines apply from 7 December 2026; days are calendar days. ${link("https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk", "Read the directive")}.</p>
+      ${s.a === "no" ? `<p class="small">FedRAMP's vulnerability rules tell cloud providers to assume a flaw is automatable unless they have evidence otherwise
+        (${link("https://www.fedramp.gov/notices/0014/", "NTC-0014")}), so a provider may need the shorter, automatable deadline.</p>` : ""}
+    </details>` : ""}
+    ${notes.map(n => `<p class="notice small">${n}</p>`).join("")}
+    <p class="small muted">Source: CISA Vulnrichment, in the ${link(`https://www.cve.org/CVERecord?id=${r.id}`, "CVE record")}. An assessment is a point-in-time judgement
+      and may not be revisited until something changes.</p></section>`;
+}
+function exploitRows(r, row) {
+  const x = r.xp || {};
+  const parts = [];
+  const gh = (repo, path, text) => link(`https://github.com/${repo}/blob/${path}`, text);
+  (x.msf || []).forEach(m => parts.push(gh("rapid7/metasploit-framework", `master/${m.p}`, `Metasploit ${m.t === "exploit" ? "exploit" : "auxiliary"} module`)));
+  if (x.nuclei) parts.push(gh("projectdiscovery/nuclei-templates", `main/${x.nuclei}`, "Nuclei detection template"));
+  (x.edb || []).forEach(id => parts.push(link(`https://www.exploit-db.com/exploits/${id}`, `Exploit-DB ${id}`)));
+  if (parts.length) row("Public exploit code", `${parts.join(" · ")}<div class="small muted">Exploit code exists. That is not evidence of attacks.</div>`);
+  if (r.euvd) row("EU exploited list", `${link(`https://euvd.enisa.europa.eu/vulnerability/${r.euvd.id}`, esc(r.euvd.id))}, listed ${dateEl(r.euvd.added)} <span class="small muted">by an EU source, not as a copy of CISA KEV</span>`);
+  if (r.cwe) row("Weakness", r.cwe.map(([id, name]) => `${link(`https://cwe.mitre.org/data/definitions/${id.slice(4)}.html`, esc(id))}${name ? ` ${esc(name)}` : ""}`).join("<br>"));
+  if (r.kx && r.kx.due) row("KEV due date", `${dateEl(r.kx.due)} <span class="small muted">set by CISA for federal agencies</span>${r.kx.ft ? ` <span class="flag hot">Forensic triage</span>` : ""}`);
+  if (r.kx && r.kx.action) row("KEV required action", `<span class="small">${esc(r.kx.action)}</span>`);
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+  const refs = r.refs || {};
+  for (const [k, label] of [["patch", "Patch"], ["advisory", "Vendor advisory"], ["exploit", "Exploit write-up"]])
+    if (refs[k]) row(label, refs[k].map(u => link(u, esc(host(u)))).join(" · ") + ` <span class="small muted">from the CVE record</span>`);
+}
+
+// ---------------------------------------------------------------- every scored CVE, with filters
+const ALL_FILTERS = [
+  ["kev", "In CISA KEV", r => !!r.k], ["nokev", "Not in KEV", r => !r.k], ["ft", "Forensic triage", r => r.kx && r.kx.ft],
+  ["d3", "3-day deadline if exposed", r => r.bod && r.bod.x[0] === 3], ["auto", "Automatable", r => r.ssvc && r.ssvc.a === "yes"],
+  ["total", "Total control", r => r.ssvc && r.ssvc.i === "total"], ["xp", "Public exploit code", r => !!r.xp],
+  ["open", "Products with no fix", r => r.u > 0], ["noassess", "No CISA assessment", r => !r.ssvc],
+];
+let allShown = 50;
+async function showAll(sel) {
+  let data;
+  try { data = await cves(); } catch (e) { app.innerHTML = `<p class="muted">Could not load CVE data (${esc(e.message)}).</p>`; return; }
+  const on = new Set((sel || "").split(",").filter(Boolean));
+  const tests = ALL_FILTERS.filter(f => on.has(f[0]));
+  const rows = Object.entries(data.cves).map(([id, r]) => ({ id, ...r })).filter(r => tests.every(f => f[2](r)))
+    .sort((a, b) => ((b.sc || {}).t ?? -1) - ((a.sc || {}).t ?? -1) || a.id.localeCompare(b.id));
+  statusEl.textContent = `${fmt(rows.length)} of ${fmt(Object.keys(data.cves).length)} scored CVEs`;
+  const chip = f => { const next = new Set(on); next.has(f[0]) ? next.delete(f[0]) : next.add(f[0]);
+    return `<a class="flag${on.has(f[0]) ? " hot" : ""}" role="button" aria-pressed="${on.has(f[0])}" href="#all=${[...next].join(",")}" style="padding:5px 12px;margin:0 6px 8px 0;text-decoration:none">${on.has(f[0]) ? "✓ " : ""}${f[1]}</a>`; };
+  const body = rows.slice(0, allShown).map(r => `<tr><td>${cveLink(r.id)}<div class="small muted">${esc(r.i)}</div>
+      <div class="small">${r.k ? `<span class="flag hot">KEV</span> ` : ""}${r.kx && r.kx.ft ? `<span class="flag hot">Forensic triage</span> ` : ""}${r.xp ? `<span class="flag">Public exploit</span> ` : ""}</div></td>
+    <td class="n"><b>${r.sc ? r.sc.t : "n/a"}</b></td>
+    <td class="small">${r.bod ? `${bodText(r.bod.x)}<div class="muted">internal: ${bodText(r.bod.n)}</div>` : `<span class="muted">not assessed</span>`}</td></tr>`).join("");
+  app.innerHTML = `<button class="back" id="back">← Back</button>
+    <h1>All scored CVEs</h1>
+    <p class="small muted">Every CVE on the watchlist, highest <a href="#score">threat score</a> first. Pick filters to narrow the list; they combine.</p>
+    <div>${ALL_FILTERS.map(chip).join("")}</div>
+    <p class="small"><a href="data/cves.csv" download>Download all as CSV</a> · <a href="data/cves.json">JSON</a></p>
+    ${rows.length ? `<table class="atab"><caption class="sr-only">Scored CVEs</caption>
+      <thead><tr><th scope="col">CVE</th><th scope="col" class="n">Score</th><th scope="col">Federal deadline if exposed</th></tr></thead><tbody>${body}</tbody></table>
+      ${rows.length > allShown ? `<p><button class="more" id="more-all">Show ${Math.min(50, rows.length - allShown)} more</button></p>` : ""}` : `<p class="muted">No CVE matches every filter.</p>`}`;
+  $("#back").addEventListener("click", () => go({}));
+  const more = $("#more-all"); if (more) more.addEventListener("click", () => { allShown += 50; showAll(sel); });
 }
 
 // ---------------------------------------------------------------- CVE card
@@ -974,6 +1103,8 @@ async function showCve(id) {
        a KEV listing is evidence that attacks have happened. When the two disagree, go with KEV.</div>` : "";
   // The three scores sit side by side so they can be read against each other: how bad if it
   // lands (CVSS), how likely (EPSS), and whether it already has (KEV).
+  r.id = id;
+  exploitRows(r, row);
   const tile = (label, value, sub, hot) => `<div class="tile${hot ? " hot" : ""}"><div class="lab">${label}</div><div class="val">${value}</div><div class="sub">${sub}</div></div>`;
   const sc = r.sc || {};
   if (sc.lev != null) row("LEV", `${(sc.lev * 100).toFixed(1)}% <span class="small muted">estimated chance it has already been exploited (NIST CSWP 41). A ranking aid, not a finding.</span>`);
@@ -982,7 +1113,7 @@ async function showCve(id) {
     tile("CVSS severity", r.cvss ? r.cvss.score.toFixed(1) : "n/a", r.cvss ? `${esc(r.cvss.severity || sevWord(r.cvss.score))}, v${esc(r.cvss.version)}` : "none in the CVE record", r.cvss && r.cvss.score >= 9),
     tile("EPSS likelihood", r.e != null ? `${epssPct(r.e)} ${epssTag(r.e)}` : "n/a",
       r.e != null ? `<span class="ebar ${band}" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>${r.pc != null ? `higher than ${(r.pc * 100).toFixed(0)}% of CVEs` : "chance of exploitation in 30 days"}` : "not scored yet", r.e != null && r.e >= 0.1),
-    tile("CISA KEV", r.k ? "Listed" : "No", r.k ? `since ${dateEl(r.k)}${r.rw ? ", ransomware use known" : ""}` : "not in the catalog", !!r.k),
+    tile("CISA KEV", r.k ? "Listed" : "No", r.k ? `since ${dateEl(r.k)}${r.rw ? ", ransomware use known" : ""}${r.kx && r.kx.ft ? ", forensic triage required" : ""}` : "not in the catalog", !!r.k),
   ].join("");
   app.innerHTML = `${back}
     <div class="card cvecard">
@@ -990,15 +1121,18 @@ async function showCve(id) {
       <div class="small muted">${esc(r.i)}</div>
       <div class="tiles">${tiles}</div>
       ${mismatch}
+      ${cisaBlock(r)}
       ${sc.t != null ? `<details><summary>How this score of ${sc.t} adds up</summary>${scoreParts(sc, r)}</details>` : ""}
       ${r.d ? `<p class="desc">${esc(r.d)}</p>` : ""}
       <div class="kv">${rows.join("")}</div>
+      ${r.h ? `<h2 style="font-size:16px;margin:16px 0 4px">What changed</h2><ul class="small" style="margin:0;padding-left:18px">${r.h.map(([d, t]) => `<li>${dateEl(d)}: ${esc(t)}</li>`).join("")}</ul>` : ""}
     </div>
     <p class="small">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}
       ${r.k ? ` · ${link(`https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=${id}`, "CISA KEV entry")}` : ""}
       · ${link(`https://api.first.org/data/v1/epss?cve=${id}`, "EPSS (FIRST.org)")}</p>
     <p class="small muted">EPSS is FIRST.org's estimate of the chance of exploitation in the next 30 days, refreshed daily: under 1% is low,
-      1 to 10% medium, 10 to 50% high, 50% and over critical. The description and CVSS score are from the CVE record.
+      1 to 10% medium, 10 to 50% high, 50% and over critical. The description, CVSS score, weakness and tagged links are from the CVE record.
+      Exploit entries come from the Metasploit, Nuclei and Exploit-DB indexes.
       The threat score combines exploitation, recency, reach and severity: <a href="#score">how the score works</a>.</p>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
 }
@@ -1060,6 +1194,7 @@ function threatCard(t, i) {
   const scores = t.scores || t.cves.map(v => ({ v }));
   const one = t.cves.length === 1;
   const top = scores.find(r => r.v === sc.v) || {};
+  const cz = t.cisa || {};
   // Collapsed, a card says where it ranks, its score, what it is and how new. The score sits
   // beside the rank because the score is what set the rank.
   return `<li class="card threat">
@@ -1067,10 +1202,12 @@ function threatCard(t, i) {
     <div class="grow">
       <div class="row"><h2><a href="#c=${encodeURIComponent(t.c)}">${esc(t.title)}</a></h2>
         <div class="small when">${rel ? `<b>${rel}</b>` : dateEl(sc.dev || t.date)}</div></div>
-      <div class="tline">${t.level === "none" ? `<span class="badge">No exploitation report</span>` : exploitBadge(t.level)} <span class="small muted">${esc(t.component)}</span></div>
+      <div class="tline">${t.level === "none" ? `<span class="badge">No exploitation report</span>` : exploitBadge(t.level)} <span class="small muted">${esc(t.component)}</span>${cz.ft ? ` <span class="flag hot">Forensic triage</span>` : ""}${cz.xp ? ` <span class="flag">Public exploit</span>` : ""}</div>
       ${cveMetrics(scores, t.ransomware ? `<span class="hot">Ransomware<b>Known use</b></span>` : "")}
       <details${i === 0 ? " open" : ""}><summary>${one ? esc(t.cves[0]) : `${t.cves.length} CVEs`}, score breakdown and affected products<span class="sr-only">: ${esc(t.title)}</span></summary>
-        ${scoreParts(sc, { x: t.level, s: top.s })}
+        ${scoreParts(sc, { x: t.level, s: top.s, cisa: cz })}
+        ${cz.ssvc ? `<div class="meta"><b>CISA assessment</b> of ${cveLink(sc.v)}: ${SSVC_WORDS.e[cz.ssvc.e][1].toLowerCase()}; automatable: ${cz.ssvc.a}; ${cz.ssvc.i} control.
+          ${cz.bod ? `<br><b>Federal deadline (BOD 26-04).</b> ${bodLine(cz.bod)}` : ""}</div>` : ""}
         <div class="meta">${esc(THREAT_WHY[t.level] || "")}${t.note ? ` ${esc(t.note)}` : ""}</div>
         ${cveTable(scores, t.title)}
         ${flagged ? `<div class="meta"><b>${named}:</b> ${flagged}${more}</div>` : ""}
@@ -1096,10 +1233,13 @@ function showThreats() {
       from 0 to 100 and rewards confirmed exploitation, a development in the last ${m.fresh_days} days, wide reach across products, and severity.</p>
     <p><a class="act" href="#score">How the score works</a></p>
     ${all.length ? `<ol class="tlist" style="margin-top:12px">${all.map(threatCard).join("")}</ol>` : `<p class="muted">No scored flaws in the current data.</p>`}
-    <p class="small">Follow this list: <a href="data/feed.xml">Atom feed</a>, <a href="data/feed.json">JSON feed</a></p>
+    <p class="small">Follow this list: <a href="data/feed.xml">Atom feed</a>, <a href="data/feed.json">JSON feed</a> ·
+      <a href="#all">Browse and filter all ${fmt(META.counts.scored_cves || 0)} scored CVEs</a> · <a href="data/cves.csv" download>Download CSV</a></p>
     ${earlier ? `<h2>Next in line</h2>
       <p class="small muted">The ${(META.earlier || []).length} highest scores outside the list above: flaws passed by newer ones, flaws whose last development is more
-        than ${m.list_days} days old, and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlier}</ol>` : ""}`;
+        than ${m.list_days} days old, and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlier}</ol>` : ""}
+    ${(META.changes || []).length ? `<h2>What changed</h2><ul class="small" style="padding-left:18px">${META.changes.map(e =>
+      `<li>${dateEl(e.date)}: ${cveLink(e.cve)} <span class="muted">${esc(e.i)}</span>: ${esc(e.text)}</li>`).join("")}</ul>` : ""}`;
   bindCards();
 }
 

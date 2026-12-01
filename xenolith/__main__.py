@@ -245,6 +245,36 @@ def cmd_epss(args) -> int:
     return 0
 
 
+def cmd_enrich(args) -> int:
+    """Fetch CISA's SSVC assessment, KEV detail, exploit availability, the EU exploited list and CWE names."""
+    from datetime import datetime, timezone
+    from .sources import enrich, epss
+    cves = sorted(catalog_mod.load().cve_to_component)
+    spine = DATA / "spine"
+    path = spine / "enrich.json"
+    previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    records = enrich.fetch_records(cves)
+    out = enrich.run(cves, previous, today, records)
+    path.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    # The same records refresh the CVE details, so a changed CVSS score or description is picked up.
+    dpath = spine / "cve_details.json"
+    det = json.loads(dpath.read_text(encoding="utf-8")) if dpath.exists() else {}
+    for c, rec in records.items():
+        try:
+            det[c] = epss.details(rec)
+        except Exception:
+            pass
+    dpath.write_text(json.dumps({c: det[c] for c in sorted(det) if c in set(cves)}, indent=0, ensure_ascii=False) + "\n", encoding="utf-8")
+    rows = out["cves"].values()
+    print(f"enrich: {len(records)} of {len(cves)} CVE records; SSVC for {sum('ssvc' in r for r in rows)}, "
+          f"exploit entries for {sum('x' in r for r in rows)}, EU exploited list {sum('euvd' in r for r in rows)}")
+    for name, st in out["sources"].items():
+        if st.get("failed") == today:
+            print(f"enrich: {name} not reached today ({st.get('error', '')}); last good {st.get('ok', 'never')}")
+    return 0
+
+
 def cmd_score(args) -> int:
     """Print the threat score of one or more CVEs with its parts, or the current ranking."""
     from . import scoring
@@ -350,6 +380,8 @@ def main(argv: list[str] | None = None) -> int:
     k.set_defaults(fn=cmd_kev)
     e = sub.add_parser("epss", help="fetch EPSS scores and CVE record details for watchlist CVEs")
     e.set_defaults(fn=cmd_epss)
+    en = sub.add_parser("enrich", help="fetch CISA SSVC, KEV detail, exploit availability, EU exploited list and CWE names")
+    en.set_defaults(fn=cmd_enrich)
     sc = sub.add_parser("score", help="show the threat score of a CVE and its parts, or the current ranking")
     sc.add_argument("cve", nargs="*", help="CVE IDs; none prints the ranking")
     sc.set_defaults(fn=cmd_score)

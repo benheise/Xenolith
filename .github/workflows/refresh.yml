@@ -78,6 +78,9 @@ jobs:
       - name: Check watchlist CVEs against CISA KEV
         run: python -m xenolith kev || echo "KEV fetch failed; keeping data/spine/kev_watchlist.json"
 
+      - name: Fetch CISA SSVC, KEV detail, exploit availability, EU exploited list and CWE names
+        run: python -m xenolith enrich || echo "Enrichment failed; keeping data/spine/enrich.json"
+
       - name: Build site data
         run: python -m xenolith build
 

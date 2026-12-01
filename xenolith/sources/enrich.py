@@ -1,0 +1,271 @@
+"""Enrichment for the watchlist CVEs, from free public sources that need no login.
+
+    CVE record (CVEProject/cvelistV5)   CISA's SSVC assessment (the CISA-ADP "Vulnrichment" container),
+                                        CWE, and references tagged exploit / patch / vendor-advisory
+    cisagov/vulnrichment                the same SSVC assessment, as a cross-check (the two can drift)
+    cisagov/kev-data (JSON)             due date, required action and forensic-triage flag for KEV entries
+    rapid7/metasploit-framework         which CVEs have a Metasploit module
+    projectdiscovery/nuclei-templates   which CVEs have a Nuclei detection template
+    Exploit-DB                          which CVEs have a public exploit entry
+    ENISA EUVD                          the EU's exploited-vulnerabilities list (CISA KEV plus EU CSIRT entries)
+    MITRE CWE                           weakness names
+
+Every source is optional: when one cannot be fetched, the values from the last good run are kept
+and the source is marked with the day it was last reached. Nothing here retries through a refusal.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+from .. import fetch
+
+CVE_RAW = "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/{year}/{bucket}/{cve}.json"
+VULNRICHMENT_RAW = "https://raw.githubusercontent.com/cisagov/vulnrichment/develop/{year}/{bucket}/{cve}.json"
+KEV_JSON = "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json"
+METASPLOIT = "https://raw.githubusercontent.com/rapid7/metasploit-framework/master/db/modules_metadata_base.json"
+NUCLEI = "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/cves.json"
+EXPLOITDB = "https://gitlab.com/exploit-database/exploitdb/-/raw/main/files_exploits.csv"
+EUVD_KEV = "https://euvdservices.enisa.europa.eu/api/kev/dump"
+CWE_CSV = "https://cwe.mitre.org/data/csv/1000.csv.zip"
+
+SSVC_VERSIONS = {"2.0.3"}          # the CISA Coordinator tree this code knows how to read
+SSVC_VALUES = {"e": {"none", "poc", "active"}, "a": {"yes", "no"}, "i": {"partial", "total"}}
+SSVC_KEYS = {"exploitation": "e", "automatable": "a", "technical impact": "i", "technicalimpact": "i"}
+RECHECK_DAYS = 7                   # how often the Vulnrichment repository copy is compared
+REF_TAGS = {"exploit": "exploit", "patch": "patch", "vendor-advisory": "advisory"}
+REF_LIMIT = 3
+
+
+def _url(template: str, cve: str) -> str:
+    year, num = cve.split("-")[1:]
+    return template.format(year=year, bucket=num[:-3] + "xxx", cve=cve)
+
+
+def _cisa(record: dict) -> dict | None:
+    """The CISA-ADP container, found by its publisher name. The container's title is never used."""
+    for adp in record.get("containers", {}).get("adp", []):
+        if (adp.get("providerMetadata") or {}).get("shortName") == "CISA-ADP":
+            return adp
+    return None
+
+
+def ssvc(record: dict) -> dict | None:
+    """CISA's SSVC decision points from a CVE record: {"e": none|poc|active, "a": yes|no, "i": partial|total, "v", "ts"}.
+
+    None when CISA has not assessed the CVE, or when the block is a version or shape this code
+    does not know: an unreadable assessment is shown as "not assessed", never guessed.
+    """
+    adp = _cisa(record)
+    for m in (adp or {}).get("metrics", []):
+        other = m.get("other") or {}
+        if other.get("type") != "ssvc":
+            continue
+        content = other.get("content") or {}
+        if content.get("version") not in SSVC_VERSIONS:
+            return None
+        out = {}
+        for opt in content.get("options", []):
+            for k, v in opt.items():
+                key = SSVC_KEYS.get(str(k).lower())
+                if key and str(v).lower() in SSVC_VALUES[key]:
+                    out[key] = str(v).lower()
+        if len(out) != 3:
+            return None
+        return {**out, "v": content["version"], "ts": (content.get("timestamp") or "")[:10]}
+    return None
+
+
+def cwes(record: dict) -> list[str]:
+    """CWE IDs: the CNA's own first, then CISA's. Order kept, duplicates dropped."""
+    out: list[str] = []
+    containers = [record.get("containers", {}).get("cna", {})] + ([c] if (c := _cisa(record)) else [])
+    for c in containers:
+        for pt in c.get("problemTypes", []):
+            for d in pt.get("descriptions", []):
+                cid = (d.get("cweId") or "").upper()
+                if cid.startswith("CWE-") and cid[4:].isdigit() and cid not in out:
+                    out.append(cid)
+    return out
+
+
+def references(record: dict) -> dict[str, list[str]]:
+    """Up to three links each for the tags exploit, patch and vendor-advisory, from the CNA and CVE Program containers."""
+    out: dict[str, list[str]] = {}
+    cont = record.get("containers", {})
+    for c in [cont.get("cna", {})] + [a for a in cont.get("adp", []) if (a.get("providerMetadata") or {}).get("shortName") == "CVE"]:
+        for ref in c.get("references", []):
+            url = ref.get("url") or ""
+            if not url.startswith("https://"):
+                continue
+            for tag in ref.get("tags") or []:
+                kind = REF_TAGS.get(tag)
+                if kind and url not in out.setdefault(kind, []) and len(out[kind]) < REF_LIMIT:
+                    out[kind].append(url)
+    return {k: v for k, v in out.items() if v}
+
+
+def _get_record(template: str, cve: str) -> dict | None:
+    try:
+        return json.loads(fetch.get_text(_url(template, cve), timeout=40))
+    except Exception:
+        return None
+
+
+def fetch_records(cves: list[str]) -> dict[str, dict]:
+    """Today's CVE records, for the parts this module and the CVE details read."""
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return {c: r for c, r in zip(cves, pool.map(lambda c: _get_record(CVE_RAW, c), cves)) if r}
+
+
+def cross_check(cves: list[str], previous: dict[str, dict], today: str) -> dict[str, dict]:
+    """The SSVC values in cisagov/vulnrichment, re-read weekly: {cve: {"e","a","i","ts","checked"} or {"missing": True, "checked"}}."""
+    def due(c: str) -> bool:
+        seen = (previous.get(c) or {}).get("checked")
+        return not seen or (date.fromisoformat(today) - date.fromisoformat(seen)).days >= RECHECK_DAYS
+    todo = [c for c in cves if due(c)]
+    out = {c: previous[c] for c in cves if c in previous}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for c, rec in zip(todo, pool.map(lambda c: _get_record(VULNRICHMENT_RAW, c), todo)):
+            s = ssvc(rec) if rec else None
+            out[c] = {**({k: s[k] for k in ("e", "a", "i", "ts")} if s else {"missing": True}), "checked": today}
+    return out
+
+
+def kev_fields(cves: set[str]) -> tuple[dict[str, dict], dict]:
+    data = fetch.get_json(KEV_JSON, timeout=120)
+    out = {}
+    for v in data.get("vulnerabilities", []):
+        cve = (v.get("cveID") or "").upper()
+        if cve in cves:
+            out[cve] = {"due": v.get("dueDate", ""), "action": " ".join((v.get("requiredAction") or "").split()),
+                        **({"ft": True} if (v.get("forensicTriage") or "").lower() == "yes" else {})}
+    return out, {"version": data.get("catalogVersion", ""), "count": data.get("count", 0)}
+
+
+def metasploit(cves: set[str]) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for mod in fetch.get_json(METASPLOIT, timeout=180).values():
+        if mod.get("type") not in ("exploit", "auxiliary"):
+            continue
+        for ref in mod.get("references", []):
+            cve = ref.upper()
+            if cve in cves:
+                out.setdefault(cve, []).append({"t": mod["type"], "p": (mod.get("path") or "").lstrip("/")})
+    return {c: sorted(v, key=lambda m: (m["t"] != "exploit", m["p"]))[:REF_LIMIT] for c, v in out.items()}
+
+
+def nuclei(cves: set[str]) -> dict[str, str]:
+    out = {}
+    for line in fetch.get_text(NUCLEI, timeout=120).splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        cve = (row.get("ID") or "").upper()
+        if cve in cves and row.get("file_path"):
+            out[cve] = row["file_path"]
+    return out
+
+
+def exploitdb(cves: set[str]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for row in csv.DictReader(io.StringIO(fetch.get_text(EXPLOITDB, timeout=180))):
+        for code in (row.get("codes") or "").split(";"):
+            cve = code.strip().upper()
+            if cve in cves and row.get("id", "").isdigit():
+                out.setdefault(cve, []).append(row["id"])
+    return {c: sorted(v, key=int, reverse=True)[:REF_LIMIT] for c, v in out.items()}
+
+
+def euvd(cves: set[str]) -> dict[str, dict]:
+    out = {}
+    for row in fetch.get_json(EUVD_KEV, timeout=120):
+        cve = (row.get("cveId") or "").upper()
+        if cve in cves:
+            out[cve] = {"id": row.get("euvdId", ""), "added": (row.get("dateAdded") or "")[:10], "src": sorted(row.get("sources") or [])}
+    return out
+
+
+def cwe_names() -> dict[str, str]:
+    z = zipfile.ZipFile(io.BytesIO(fetch.get(CWE_CSV, timeout=120)))
+    text = z.read(z.namelist()[0]).decode("utf-8", errors="replace")
+    return {f"CWE-{r['CWE-ID']}": r["Name"] for r in csv.DictReader(io.StringIO(text)) if (r.get("CWE-ID") or "").isdigit()}
+
+
+def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | None = None) -> dict:
+    """Build the enrichment file. `previous` is the last run's file; whatever cannot be refreshed is carried over."""
+    want = set(cves)
+    prev = previous.get("cves", {})
+    sources = dict(previous.get("sources", {}))
+    out: dict[str, dict] = {c: {} for c in cves}
+
+    def part(name: str, key: str, getter):
+        """Run one source. On failure keep each CVE's previous value and leave the source's last-good day alone."""
+        try:
+            got = getter()
+            sources[name] = {"ok": today}
+        except Exception as e:
+            got = {c: prev[c][key] for c in cves if key in prev.get(c, {})}
+            sources[name] = {**sources.get(name, {}), "failed": today, "error": str(e)[:120]}
+        for c, v in got.items():
+            if c in out and v:
+                out[c][key] = v
+
+    # CVE records: SSVC, CWE, tagged references
+    records = records if records is not None else fetch_records(cves)
+    if len(records) >= len(cves) * 0.9:
+        sources["cve"] = {"ok": today}
+    else:
+        sources["cve"] = {**sources.get("cve", {}), "failed": today, "error": f"{len(records)} of {len(cves)} records fetched"}
+    for c in cves:
+        rec = records.get(c)
+        if not rec:                                   # keep yesterday's reading of this record
+            for key in ("ssvc", "cwe", "refs", "updated"):
+                if key in prev.get(c, {}):
+                    out[c][key] = prev[c][key]
+            continue
+        for key, val in (("ssvc", ssvc(rec)), ("cwe", cwes(rec)), ("refs", references(rec)),
+                         ("updated", (rec.get("cveMetadata", {}).get("dateUpdated") or "")[:10])):
+            if val:
+                out[c][key] = val
+
+    part("vulnrichment", "vr", lambda: cross_check(cves, {c: prev[c]["vr"] for c in cves if "vr" in prev.get(c, {})}, today))
+    meta = dict(previous.get("kev", {}))
+
+    def _kev():
+        nonlocal meta
+        got, meta = kev_fields(want)
+        return got
+    part("kev", "kev", _kev)
+    exploit: dict[str, dict] = {}
+    for name, getter in (("msf", lambda: metasploit(want)), ("nuclei", lambda: nuclei(want)), ("edb", lambda: exploitdb(want))):
+        try:
+            for c, v in getter().items():
+                exploit.setdefault(c, {})[name] = v
+            sources[name] = {"ok": today}
+        except Exception as e:
+            for c in cves:
+                if name in prev.get(c, {}).get("x", {}):
+                    exploit.setdefault(c, {})[name] = prev[c]["x"][name]
+            sources[name] = {**sources.get(name, {}), "failed": today, "error": str(e)[:120]}
+    for c, v in exploit.items():
+        out[c]["x"] = v
+    part("euvd", "euvd", lambda: euvd(want))
+
+    names = dict(previous.get("cwe_names", {}))
+    used = {w for v in out.values() for w in v.get("cwe", [])}
+    try:
+        all_names = cwe_names()
+        names = {w: all_names[w] for w in sorted(used) if w in all_names}
+        sources["cwe"] = {"ok": today}
+    except Exception as e:
+        sources["cwe"] = {**sources.get("cwe", {}), "failed": today, "error": str(e)[:120]}
+
+    return {"fetched": today, "kev": meta, "sources": dict(sorted(sources.items())), "cwe_names": names,
+            "cves": {c: out[c] for c in sorted(out)}}
