@@ -53,6 +53,24 @@ from the vendors' own pages (1,062 statements in all); no rows added.
   code, not reported exploited), and Juniper Session Smart Conductor CVE-2026-103406 (one product;
   only an aggregator calls it exploited, so that claim was skipped as secondary).
 
+## 2026-12-01: "Why it matters" tab and conference deck, version 2.0
+
+A red-team review of the argument, and of how practitioners and vendors receive it, narrowed the
+claims. The tab, the deck (`docs/presentations/`, now 22 slides) and its PDF carry the same changes.
+
+- **Claim narrowed:** transparency shortens the response. It does not prevent a supply-chain
+  compromise (SolarWinds, xz), and it only works when the record is accurate and used. "Three
+  failures, one root cause" and "transparency is a competitive edge" are gone.
+- **Objections answered:** attacker roadmap, SBOM quality, SolarWinds, IP, low use, and presence
+  versus exposure, each with what is true in it.
+- **Current rules:** CISA's 2026 minimum elements (final, 29 July 2026), the EU CRA reporting duty
+  in force since 11 September 2026, and BOD 26-04.
+- **Fresh evidence:** two weeks of Java4Shell statements from the census (565 products, 59
+  suppliers, 78 still under investigation on day 14).
+- **Limits stated:** the scanner's test corpus was chosen where makers publish ground truth, and a
+  documentation mismatch is not a vulnerability.
+- **The ask:** start with affected / not affected statements, then SBOMs.
+
 ## 2026-12-01: SSVC decision, sightings, VEX export, change feed, backtest
 
 - **SSVC decision:** each assessed CVE shows CISA's tree outcome (Track, Track*, Attend, Act) for
