@@ -27,7 +27,7 @@
     --accent: #2f6f6a; --accent-ink: #ffffff; --chip: #eeeeea; --edge: #7f858b;
     color-scheme: light dark;
     --affected: #b42318; --workaround: #b54708; --fixed: #067647; --investigating: #8a6a00;
-    --runtime: #175cd3; --present: #6941c6; --neutral: #667085;
+    --series: #0b8f7f; --runtime: #175cd3; --present: #6941c6; --neutral: #667085;
     --radius: 10px;
   }
   @media (prefers-color-scheme: dark) {
@@ -35,7 +35,7 @@
       --bg: #121416; --panel: #1b1e21; --ink: #e8e9ea; --muted: #a0a6ad; --line: #2c3035;
       --accent: #5fb3ab; --accent-ink: #0d1f1d; --chip: #262a2e; --edge: #6f767d;
       --affected: #f97066; --workaround: #fdb022; --fixed: #47cd89; --investigating: #e5c454;
-      --runtime: #84adff; --present: #b692f6; --neutral: #98a2b3;
+      --series: #1fa896; --runtime: #84adff; --present: #b692f6; --neutral: #98a2b3;
     }
   }
   * { box-sizing: border-box; }
@@ -188,6 +188,23 @@
   .ebar { display: inline-block; width: 44px; height: 6px; border-radius: 3px; background: var(--chip); margin-left: 8px; vertical-align: middle; overflow: hidden; }
   .ebar i { display: block; height: 100%; min-width: 2px; background: var(--neutral); }
   .ebar.high i, .ebar.critical i { background: var(--affected); } .ebar.medium i { background: var(--workaround); }
+  .epss { margin: 14px 0 6px; } .epss h2 { font-size: 16px; margin: 0 0 2px; }
+  .edelta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+  .edelta div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0; }
+  .edelta .lab { color: var(--muted); font-size: 13px; } .edelta b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; } .edelta .sub { color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) { .edelta { gap: 6px; } .edelta div { padding: 6px 7px; } .edelta b { font-size: 14px; white-space: nowrap; } }
+  .echart { position: relative; } .echart svg { display: block; width: 100%; touch-action: pan-y; border-radius: 6px; }
+  .echart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .echart .eline { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .echart .edot { fill: var(--series); stroke: var(--panel); stroke-width: 2; } .echart .ebarx { fill: var(--series); }
+  .echart .egrid { stroke: var(--line); stroke-width: 1; } .echart .ezero { stroke: var(--edge); stroke-width: 1; }
+  .echart .ecross { stroke: var(--edge); stroke-width: 1; } .echart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .echart .ecap { fill: var(--muted); font-size: 12px; }
+  .etip { position: absolute; top: 4px; pointer-events: none; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+    padding: 6px 9px; font-size: 13px; line-height: 1.35; box-shadow: 0 2px 10px rgba(0,0,0,.18); white-space: nowrap; }
+  .etip b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; } .etip .muted { color: var(--muted); }
+  .etable { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .etable th, .etable td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+  .etable th:first-child, .etable td:first-child { text-align: left; }
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 4px; }
   @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
   .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
@@ -1089,6 +1106,91 @@ function epssBand(e) { return e >= 0.5 ? "critical" : e >= 0.1 ? "high" : e >= 0
 const EPSS_HELP = "EPSS band: under 1% low, 1 to 10% medium, 10 to 50% high, 50% and over critical";
 function epssTag(e) { const b = epssBand(e); return `<span class="etag ${b}" title="${EPSS_HELP}">${b[0].toUpperCase() + b.slice(1)}</span>`; }
 function ordinal(pc) { const n = (pc * 100).toFixed(1); return `${n}th`; }
+// EPSS trend: the daily scores kept for each CVE (up to 90 days), loaded only when a card is opened.
+let seriesData;
+function epssSeries() { return seriesData || (seriesData = loadJSON("data/epss_series.json")); }
+function ptsText(d) { const p = Math.abs(d * 100); return (p >= 10 ? p.toFixed(1) : p >= 0.1 ? p.toFixed(2) : p.toFixed(3)) + " pts"; }
+// A change in plain words: direction, size in percentage points, and the relative change.
+function epssDelta(now, before) {
+  if (now == null || before == null) return { head: "n/a", sub: "no score that old" };
+  const d = now - before;
+  if (Math.abs(d) < 5e-6) return { head: "No change", sub: `still ${epssPct(now)}` };
+  const rel = before > 0 ? Math.abs(d / before * 100) : null;
+  return { head: `${d > 0 ? "▲ +" : "▼ −"}${ptsText(d)}`,
+    sub: `${rel == null ? "" : `${d > 0 ? "+" : "−"}${rel >= 100 ? rel.toFixed(0) : rel.toFixed(1)}%, `}from ${epssPct(before)}` };
+}
+function dayNum(d) { return Date.parse(d + "T00:00:00Z") / 864e5; }
+function shortDay(d) { return new Date(d + "T00:00:00Z").toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }); }
+function epssSection(host, dates, row, wide) {
+  const pts = dates.map((d, i) => ({ d, v: row[i] })).filter(p => p.v != null);
+  if (pts.length < 2) { host.innerHTML = `<h2>EPSS trend</h2><p class="small muted">Not enough daily scores yet to draw a trend.</p>`; return; }
+  pts.forEach((p, i) => { p.n = dayNum(p.d); p.c = i ? p.v - pts[i - 1].v : null; });
+  const last = pts[pts.length - 1];
+  const ago = n => { const hit = pts.filter(p => p.n <= last.n - n); return hit.length && pts[0].n <= last.n - n ? hit[hit.length - 1].v : null; };
+  const cells = [[1, "1 day"], [7, "7 days"], [30, "30 days"]].map(([n, lab]) => { const t = epssDelta(last.v, ago(n)); return `<div><span class="lab">${lab}</span><b>${t.head}</b><span class="sub">${t.sub}</span></div>`; }).join("");
+  const moved = pts.filter(p => p.c && Math.abs(p.c) >= 5e-6).length;
+  host.innerHTML = `<h2>EPSS trend</h2>
+    <p class="small muted" style="margin:0">Daily score from ${shortDay(pts[0].d)} to ${shortDay(last.d)}. ${moved ? `It changed on ${moved} of ${pts.length - 1} days.` : `It did not change on any of the ${pts.length - 1} days.`} A point (pt) is one percentage point of exploitation chance.</p>
+    <div class="edelta">${cells}</div>
+    <div class="echart"></div>
+    ${pts.filter(p => wide[p.d] && p.c && Math.abs(p.c) >= 0.01).map(p => `<p class="small muted" style="margin:4px 0">On ${shortDay(p.d)} the scores of ${wide[p.d]} watchlist CVEs moved together. A change that day reflects a rescoring across EPSS more than news about this CVE.</p>`).join("")}
+    <details><summary>Daily values as a table</summary><table class="etable"><thead><tr><th>Day</th><th>EPSS</th><th>Change</th><th>Relative</th></tr></thead><tbody>${
+      pts.slice().reverse().map((p, i, a) => { const b = a[i + 1]; const d = p.c; const none = d == null || Math.abs(d) < 5e-6;
+        return `<tr><td>${p.d}</td><td>${epssPct(p.v)}</td><td>${d == null ? "" : none ? "0" : `${d > 0 ? "▲ +" : "▼ −"}${ptsText(d)}`}</td><td>${none || !b || !(b.v > 0) ? "" : `${d > 0 ? "+" : "−"}${Math.abs(d / b.v * 100).toFixed(1)}%`}</td></tr>`; }).join("")
+    }</tbody></table></details>`;
+  const box = host.querySelector(".echart");
+  const draw = () => {
+    const W = Math.max(260, Math.round(box.clientWidth)), L = 46, R = 14, T = 20, H1 = 130, GAP = 40, H2 = 56, B = 22, flat = !moved, H = flat ? T + H1 + B : T + H1 + GAP + H2 + B;
+    const maxPct = Math.max(...pts.map(p => p.v)) * 100;
+    const top = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].find(t => t >= maxPct) / 100;
+    const span = Math.max(1, last.n - pts[0].n);
+    const x = p => L + (p.n - pts[0].n) / span * (W - L - R), y = v => T + H1 - v / top * H1;
+    const cmax = Math.max(...pts.map(p => Math.abs(p.c || 0)), 1e-5), y0 = T + H1 + GAP + H2 / 2, yc = c => y0 - c / cmax * (H2 / 2 - 2);
+    const bw = Math.max(2, Math.min(8, (W - L - R) / span - 2));
+    const tick = v => { const p = v * 100; return (p >= 1 || p === 0 ? p.toFixed(0) : p.toFixed(p >= 0.1 ? 1 : 2)) + "%"; };
+    const xl = [pts[0], pts[Math.floor(pts.length / 2)], last];
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" tabindex="0" role="img" aria-label="EPSS score by day, ${pts[0].d} to ${last.d}. Latest ${epssPct(last.v)}. Use the left and right arrow keys to read each day; the table below lists every value.">
+      <text class="ecap" x="0" y="11">Score (chance of exploitation in 30 days)</text>
+      ${[0, top / 2, top].map(v => `<line class="${v ? "egrid" : "ezero"}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`).join("")}
+      <path class="eline" d="${pts.map((p, i) => `${i ? "L" : "M"}${x(p).toFixed(1)} ${y(p.v).toFixed(1)}`).join("")}"/>
+      <circle class="edot" cx="${x(last)}" cy="${y(last.v)}" r="5"/>
+      ${flat ? "" : `      <text class="ecap" x="0" y="${T + H1 + GAP - 14}">Change from the day before (points)</text>
+      <line class="ezero" x1="${L}" x2="${W - R}" y1="${y0}" y2="${y0}"/>
+      <text x="${L - 6}" y="${yc(cmax) + 6}" text-anchor="end">+${(cmax * 100).toFixed(cmax >= 0.1 ? 0 : cmax >= 0.001 ? 1 : 3)}</text>
+      <text x="${L - 6}" y="${y0 + 4}" text-anchor="end">0</text>
+      <text x="${L - 6}" y="${yc(-cmax) + 2}" text-anchor="end">−${(cmax * 100).toFixed(cmax >= 0.1 ? 0 : cmax >= 0.001 ? 1 : 3)}</text>
+      ${pts.filter(p => p.c && Math.abs(p.c) >= 5e-6).map(p => { const h = Math.max(2, Math.abs(yc(p.c) - y0)); return `<rect class="ebarx" x="${(x(p) - bw / 2).toFixed(1)}" y="${(p.c > 0 ? y0 - h : y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2, bw / 2)}"/>`; }).join("")}`}
+      ${xl.map((p, i) => `<text x="${x(p)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === 2 ? "end" : "middle"}">${shortDay(p.d)}</text>`).join("")}
+      <g class="hover" style="display:none"><line class="ecross" y1="${T}" y2="${H - B}"/><circle class="edot" r="5"/></g>
+    </svg><div class="etip" style="display:none"></div>`;
+    const svg = box.querySelector("svg"), hov = svg.querySelector(".hover"), tip = box.querySelector(".etip");
+    let at = -1;
+    const show = i => {
+      at = Math.max(0, Math.min(pts.length - 1, i));
+      const p = pts[at], px = x(p), t = at ? epssDelta(p.v, pts[at - 1].v) : null;
+      hov.style.display = ""; hov.querySelector("line").setAttribute("x1", px); hov.querySelector("line").setAttribute("x2", px);
+      hov.querySelector("circle").setAttribute("cx", px); hov.querySelector("circle").setAttribute("cy", y(p.v));
+      tip.textContent = "";
+      const b = document.createElement("b"); b.textContent = epssPct(p.v);
+      const d1 = document.createElement("div"); d1.className = "muted"; d1.textContent = shortDay(p.d);
+      const d2 = document.createElement("div"); d2.textContent = t ? (t.head === "No change" ? "No change from the day before" : `${t.head} in a day (${t.sub})`) : "First day kept";
+      const d3 = wide[p.d] ? document.createElement("div") : null; if (d3) { d3.className = "muted"; d3.textContent = `${wide[p.d]} CVEs moved this day`; }
+      tip.append(b, d1, d2); if (d3) tip.append(d3); tip.style.display = "";
+      const scale = svg.getBoundingClientRect().width / W, tw = tip.offsetWidth, left = px * scale + 10;
+      tip.style.left = `${Math.max(0, left + tw > box.clientWidth ? px * scale - tw - 10 : left)}px`;
+      tip.style.top = `${(y(p.v) < T + H1 / 2 ? T + H1 / 2 + 8 : T) * scale}px`;
+    };
+    const hide = () => { hov.style.display = "none"; tip.style.display = "none"; at = -1; };
+    const nearest = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W; let best = 0; pts.forEach((p, i) => { if (Math.abs(x(p) - px) < Math.abs(x(pts[best]) - px)) best = i; }); show(best); };
+    svg.addEventListener("pointermove", nearest); svg.addEventListener("pointerdown", nearest);
+    svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hide(); });
+    svg.addEventListener("focus", () => { if (at < 0) show(pts.length - 1); }); svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show((at < 0 ? pts.length - 1 : at) + (e.key === "ArrowLeft" ? -1 : 1)); } else if (e.key === "Escape") hide(); });
+  };
+  draw();
+  let w = box.clientWidth;
+  new ResizeObserver(() => { if (box.isConnected && Math.abs(box.clientWidth - w) > 4) { w = box.clientWidth; draw(); } }).observe(box);
+}
 async function showCve(id) {
   statusEl.textContent = `Loading ${id}…`;
   let data;
@@ -1130,7 +1232,7 @@ async function showCve(id) {
     tile(`<a href="#score">Threat score</a>`, sc.t != null ? sc.t : "n/a", sc.t != null ? `${scoreBand(sc.t)}, out of 100` : "not scored", sc.t >= 75),
     tile("CVSS severity", r.cvss ? r.cvss.score.toFixed(1) : "n/a", r.cvss ? `${esc(r.cvss.severity || sevWord(r.cvss.score))}, v${esc(r.cvss.version)}` : "none in the CVE record", r.cvss && r.cvss.score >= 9),
     tile("EPSS likelihood", r.e != null ? `${epssPct(r.e)} ${epssTag(r.e)}` : "n/a",
-      r.e != null ? `<span class="ebar ${band}" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>${r.pc != null ? `higher than ${(r.pc * 100).toFixed(0)}% of CVEs` : "chance of exploitation in 30 days"}` : "not scored yet", r.e != null && r.e >= 0.1),
+      r.e != null ? `<span class="ebar ${band}" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>${r.pc != null ? `higher than ${(r.pc * 100).toFixed(0)}% of CVEs` : "chance of exploitation in 30 days"}${r.ev && r.ev[0] != null ? `<br>${Math.abs(r.ev[0]) < 5e-6 ? "no change in a day" : `${r.ev[0] > 0 ? "▲ up" : "▼ down"} ${ptsText(r.ev[0])} in a day`}` : ""}` : "not scored yet", r.e != null && r.e >= 0.1),
     tile("CISA KEV", r.k ? "Listed" : "No", r.k ? `since ${dateEl(r.k)}${r.rw ? ", ransomware use known" : ""}${r.kx && r.kx.ft ? ", forensic triage required" : ""}` : "not in the catalog", !!r.k),
   ].join("");
   app.innerHTML = `${back}
@@ -1140,6 +1242,7 @@ async function showCve(id) {
       <div class="tiles">${tiles}</div>
       ${mismatch}
       ${cisaBlock(r)}
+      ${r.e != null ? `<div class="epss" id="epsstrend"></div>` : ""}
       ${sc.t != null ? `<details><summary>How this score of ${sc.t} adds up</summary>${scoreParts(sc, r)}</details>` : ""}
       ${r.d ? `<p class="desc">${esc(r.d)}</p>` : ""}
       <div class="kv">${rows.join("")}</div>
@@ -1153,6 +1256,8 @@ async function showCve(id) {
       Exploit entries come from the Metasploit, Nuclei and Exploit-DB indexes.
       The threat score combines exploitation, recency, reach and severity: <a href="#score">how the score works</a>.</p>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
+  const trend = $("#epsstrend");
+  if (trend) epssSeries().then(d => { if (trend.isConnected && d.s[id]) epssSection(trend, d.dates, d.s[id], d.wide || {}); }).catch(() => {});
 }
 
 // ---------------------------------------------------------------- scored CVE lists

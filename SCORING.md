@@ -183,10 +183,12 @@ hand.
 | File | Holds |
 | --- | --- |
 | `data/spine/epss.json` | today's EPSS scores, and `jumps`: the day of each recent jump |
+| `data/spine/epss_daily.json` | the daily EPSS score of every watchlist CVE for the newest 90 days, one CVE per line; `python -m xenolith epss` adds each day |
 | `data/spine/epss_history.json` | per CVE outside KEV: first scored day and the EPSS score at each window start |
 | `data/spine/kev_watchlist.json` | KEV listing dates and ransomware flags |
 | `data/spine/enrich.json` | per CVE: CISA SSVC, the Vulnrichment repository's copy, KEV due date and forensic triage, exploit entries, EU listing, CWE; and when each source was last reached |
 | `data/history/changes.jsonl` | append-only log of what changed for each CVE |
+| `docs/data/epss_series.json` | the same daily scores for the site's trend chart, plus `wide`: days on which a quarter or more of the CVEs moved by a point or more |
 | `docs/data/cves.csv` | one row per CVE with every score and flag |
 | `docs/data/vex/<component>.cdx.json` | the component's vendor statements as CycloneDX 1.6 VEX |
 | `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev`, newest development `dev` |

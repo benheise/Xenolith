@@ -226,8 +226,14 @@ def cmd_epss(args) -> int:
     from datetime import datetime, timezone
     today = scores["date"] or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     try:
-        scores["jumps"] = epss.fetch_jumps(cves, scoring.EPSS_JUMP)
+        series = epss.fetch_series(cves)
+        scores["jumps"] = epss.jumps_from(series, scoring.EPSS_JUMP)
         (spine / "epss.json").write_text(json.dumps(scores, separators=(",", ":")) + "\n", encoding="utf-8")
+        # The same daily scores feed the trend chart on each card: a rolling store, newest days kept.
+        dpath = spine / "epss_daily.json"
+        daily = epss.merge_daily(json.loads(dpath.read_text(encoding="utf-8")) if dpath.exists() else {}, series)
+        dpath.write_text(epss.dump_daily(daily), encoding="utf-8")
+        print(f"epss: daily scores kept for {len(daily['s'])} CVEs over {len(daily['dates'])} days")
     except Exception as e:
         print(f"epss: recent-jump fetch failed ({e}); recency will use the other dates")
     kev_path = spine / "kev_watchlist.json"

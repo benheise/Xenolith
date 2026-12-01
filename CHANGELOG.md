@@ -3,6 +3,19 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-01: EPSS trend on every CVE card
+
+- **Trend chart.** Each CVE card now charts its daily EPSS score, with a second panel for the
+  change from the day before. Three figures above the chart give the change over 1, 7 and 30
+  days, in percentage points and as a relative change. Hover, tap or use the arrow keys to read
+  any day; a table lists every value.
+- **Stored history.** `python -m xenolith epss` keeps the daily scores in
+  `data/spine/epss_daily.json`: 30 days to start, growing to a rolling 90. The build publishes
+  them as `docs/data/epss_series.json`.
+- **Rescoring days are flagged.** When a quarter or more of the watchlist CVEs move by a point
+  or more on one day, the card says so: such a change reflects EPSS as a whole, not one CVE.
+- **Export.** `cves.csv` gains `epss_change_1d`, `epss_change_7d` and `epss_change_30d`.
+
 ## 2026-12-01: Daily watch
 
 No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. 25 rows updated

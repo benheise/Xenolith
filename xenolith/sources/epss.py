@@ -165,16 +165,96 @@ def fetch_history(cves: list[str], published: dict[str, str], cache: dict[str, d
     return {c: {"d0": cache[c]["d0"], "h": dict(sorted(cache[c]["h"].items()))} for c in sorted(cves) if cache.get(c, {}).get("d0")}
 
 
-def fetch_jumps(cves: list[str], threshold: float) -> dict[str, str]:
-    """{cve: the newest day in the last 30 on which its EPSS score rose by `threshold` or more}."""
-    out: dict[str, str] = {}
+SERIES_DAYS = 90     # days of daily scores kept per CVE for the trend chart
+
+
+def fetch_series(cves: list[str]) -> dict[str, dict[str, float]]:
+    """{cve: {day: score}} for about the last 30 days, from FIRST's time-series scope."""
+    out: dict[str, dict[str, float]] = {}
     for i in range(0, len(cves), BATCH):
         data = fetch.get_json(f"{EPSS_API}?cve={','.join(cves[i:i + BATCH])}&scope=time-series&limit={BATCH}", timeout=90)
         for row in data.get("data", []):
-            series = [(row.get("date", ""), float(row["epss"]))] + [(p["date"], float(p["epss"])) for p in row.get("time-series", [])]
-            series.sort(reverse=True)
-            for (day, now), (_, before) in zip(series, series[1:]):
-                if now - before >= threshold:
-                    out[row["cve"].upper()] = day
-                    break
+            days = {p["date"]: float(p["epss"]) for p in row.get("time-series", []) if p.get("date")}
+            if row.get("date"):
+                days[row["date"]] = float(row["epss"])
+            out[row["cve"].upper()] = dict(sorted(days.items()))
     return dict(sorted(out.items()))
+
+
+def jumps_from(series: dict[str, dict[str, float]], threshold: float) -> dict[str, str]:
+    """{cve: the newest day on which its EPSS score rose by `threshold` or more over the day before}."""
+    out: dict[str, str] = {}
+    for cve, days in series.items():
+        seq = sorted(days.items(), reverse=True)
+        for (day, now), (_, before) in zip(seq, seq[1:]):
+            if now - before >= threshold:
+                out[cve] = day
+                break
+    return dict(sorted(out.items()))
+
+
+def fetch_jumps(cves: list[str], threshold: float) -> dict[str, str]:
+    """{cve: the newest day in the last 30 on which its EPSS score rose by `threshold` or more}."""
+    return jumps_from(fetch_series(cves), threshold)
+
+
+def merge_daily(store: dict, series: dict[str, dict[str, float]], keep: int = SERIES_DAYS) -> dict:
+    """Fold freshly fetched daily scores into the rolling store and trim it to the newest `keep` days.
+
+    The store is {"dates": [day, ...], "s": {cve: [score or None, one per day]}}. A day already
+    stored keeps its value unless the fetch has one too; a CVE the fetch missed keeps what it had.
+    """
+    flat: dict[str, dict[str, float]] = {}
+    for cve, row in (store.get("s") or {}).items():
+        flat[cve] = {d: v for d, v in zip(store.get("dates") or [], row) if v is not None}
+    for cve, days in series.items():
+        flat.setdefault(cve, {}).update(days)
+    dates = sorted({d for days in flat.values() for d in days})[-keep:]
+    return {"dates": dates,
+            "s": {cve: [round(days[d], 5) if d in days else None for d in dates]
+                  for cve, days in sorted(flat.items()) if any(d in days for d in dates)}}
+
+
+def dump_daily(store: dict) -> str:
+    """One CVE per line, so a day's commit shows as small line changes."""
+    rows = ",\n".join(f"{json.dumps(c)}:{json.dumps(r, separators=(',', ':'))}" for c, r in store["s"].items())
+    extra = "".join(f'{json.dumps(k)}:{json.dumps(v, separators=(",", ":"))},\n' for k, v in store.items() if k not in ("dates", "s"))
+    return '{"dates":' + json.dumps(store["dates"], separators=(",", ":")) + ',\n' + extra + '"s":{\n' + rows + "\n}}\n"
+
+
+def changes(dates: list[str], row: list, spans: tuple[int, ...] = (1, 7, 30)) -> list:
+    """The newest score minus the score `span` days before it, for each span; None where no score that old is kept.
+
+    The earlier score is the one on that day, or the nearest day before it that has one.
+    """
+    from datetime import date, timedelta
+    have = [(d, v) for d, v in zip(dates, row) if v is not None]
+    if not have:
+        return [None] * len(spans)
+    last_day, last = have[-1]
+    out = []
+    for span in spans:
+        cut = (date.fromisoformat(last_day) - timedelta(days=span)).isoformat()
+        before = [v for d, v in have[:-1] if d <= cut]
+        out.append(round(last - before[-1], 5) if before and dates[0] <= cut else None)
+    return out
+
+
+WIDE_MOVE = 0.01     # a CVE "moved" on a day when its score changed by a point or more
+WIDE_SHARE = 0.25    # a day is model-wide when this share of the stored CVEs moved on it
+
+
+def wide_days(store: dict) -> dict[str, int]:
+    """{day: CVEs that moved} for days on which a quarter or more of the stored CVEs moved at once.
+
+    A move on such a day reflects a rescoring across EPSS, not news about one vulnerability.
+    """
+    dates, rows = store.get("dates") or [], list((store.get("s") or {}).values())
+    out: dict[str, int] = {}
+    for i in range(1, len(dates)):
+        pairs = [(r[i - 1], r[i]) for r in rows if r[i] is not None and r[i - 1] is not None]
+        moved = sum(1 for a, b in pairs if abs(b - a) >= WIDE_MOVE)
+        if pairs and moved / len(pairs) >= WIDE_SHARE:
+            out[dates[i]] = moved
+    return out
+

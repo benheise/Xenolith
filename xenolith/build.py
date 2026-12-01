@@ -196,7 +196,7 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
     return items[:limit], watching[:5]
 
 
-EXPORT_COLUMNS = ["cve", "component", "incident", "threat_score", "band", "cvss", "epss", "epss_percentile", "lev", "kev_added",
+EXPORT_COLUMNS = ["cve", "component", "incident", "threat_score", "band", "cvss", "epss", "epss_percentile", "epss_change_1d", "epss_change_7d", "epss_change_30d", "lev", "kev_added",
                   "kev_due", "ransomware", "forensic_triage", "ssvc_exploitation", "ssvc_automatable", "ssvc_technical_impact",
                   "ssvc_assessed", "bod2604_exposed_days", "bod2604_exposed_forensic_triage", "bod2604_internal_days",
                   "metasploit", "nuclei", "exploit_db", "cwe", "products_with_statement", "products_no_fix_stated", "newest_development"]
@@ -211,7 +211,8 @@ def export_rows(cve_cards: dict[str, dict]) -> list[dict]:
         rows.append({
             "cve": cve, "component": r["c"], "incident": r.get("i", ""), "threat_score": sc.get("t", ""),
             "band": scoring.band(sc["t"]) if "t" in sc else "", "cvss": (r.get("cvss") or {}).get("score", ""),
-            "epss": r.get("e", ""), "epss_percentile": r.get("pc", ""), "lev": sc.get("lev", ""), "kev_added": r.get("k", ""),
+            "epss": r.get("e", ""), "epss_percentile": r.get("pc", ""),
+            **{f"epss_change_{n}d": "" if v is None else v for n, v in zip((1, 7, 30), r.get("ev") or [None] * 3)}, "lev": sc.get("lev", ""), "kev_added": r.get("k", ""),
             "kev_due": kx.get("due", ""), "ransomware": yes(r.get("rw")) if r.get("k") else "", "forensic_triage": yes(kx.get("ft")) if r.get("k") else "",
             "ssvc_exploitation": sv.get("e", ""), "ssvc_automatable": sv.get("a", ""), "ssvc_technical_impact": sv.get("i", ""),
             "ssvc_assessed": sv.get("ts", ""), "bod2604_exposed_days": bd["x"][0] if bd else "",
@@ -673,6 +674,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     by_cve_level: dict[tuple[str, str], str] = {}
     by_cve_report: dict[tuple[str, str], str] = {}     # newest dated exploitation report
     history = _load("epss_history.json")
+    daily = _load("epss_daily.json")
     enrich = _load("enrich.json")
     enriched = enrich.get("cves", {})
     cwe_names = enrich.get("cwe_names", {})
@@ -747,6 +749,16 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                 card["sc"] = scoring.score(**common)
                 if scoring.SHADOW:
                     card["sc2"] = scoring.score(**common, method=scoring.SHADOW)["t"]
+    # Daily EPSS scores for the trend chart on each card, and each card's change over 1, 7 and 30 days.
+    from .sources import epss as epss_source
+    if daily.get("dates"):
+        for cve, row in daily["s"].items():
+            if cve in cve_cards and "e" in cve_cards[cve]:
+                ev = epss_source.changes(daily["dates"], row)
+                if any(v is not None for v in ev):
+                    cve_cards[cve]["ev"] = ev
+        (out_dir / "epss_series.json").write_text(epss_source.dump_daily(
+            {"dates": daily["dates"], "wide": epss_source.wide_days(daily), "s": {c: r for c, r in daily["s"].items() if c in cve_cards}}), encoding="utf-8")
     # What changed since the published cards: appended to the log, newest shown on each card.
     old_path = out_dir / "cves.json"
     published = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
