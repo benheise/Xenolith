@@ -1380,7 +1380,8 @@ function queueSection(queue) {
 // ---------------------------------------------------------------- "Why it matters" tab
 // The same facts as the conference deck in presentations/ (v1.0, 8 November 2026), with the same source numbering.
 const DECK = { pptx: "presentations/xenolith-sbom-transparency.pptx", pdf: "presentations/xenolith-sbom-transparency.pdf",
-  version: "2.0", date: "1 December 2026" };
+  version: "2.0", date: "1 December 2026",
+  prac: { pptx: "presentations/xenolith-practitioner.pptx", pdf: "presentations/xenolith-practitioner.pdf", version: "1.0" } };
 const WHY_SRC = [
   ["CyberScoop (T. Starks), “CISA warns ‘most serious’ Log4j vulnerability likely to affect hundreds of millions of devices,” 13 Dec 2021", "https://www.cyberscoop.com/log4j-cisa-easterly-most-serious/"],
   ["Cyber Safety Review Board, “Review of the December 2021 Log4j Event,” 11 Jul 2022", "https://www.cisa.gov/sites/default/files/publications/CSRB-Report-on-Log4-July-11-2022_508.pdf"],
@@ -1426,7 +1427,7 @@ const XENOLITH_ART = `<svg class="art" viewBox="0 0 430 500" role="img" aria-lab
 
 function showWhy() {
   const k = META.counts;
-  statusEl.textContent = `The case for the census · the same facts as the conference deck, v${DECK.version}, ${DECK.date}`;
+  statusEl.textContent = `For practitioners and for decision-makers · the same facts as the two decks, ${DECK.date}`;
   const timeline = [
     ["2014", "Heartbleed", "OpenSSL", `About 17% of trusted HTTPS sites were exposed ${ct(5)}; nearly 200,000 devices were still vulnerable in January 2017 ${ct(6)}.`],
     ["2017", "Equifax", "Apache Struts", `The fix was out on 7 March; attackers were inside from 13 May. Data on more than 145 million people was taken ${ct(3, 4)}.`],
@@ -1449,9 +1450,17 @@ function showWhy() {
         <p class="kicker">Why it matters</p>
         <h1>Do you know what’s inside?</h1>
         <p class="lede">Every major incident starts with the same question: <b>which of the products we already run have the vulnerable component inside?</b>
-        This page sets out why that is still so hard to answer, what knowing would and would not change, who already publishes, the fair objections, and what the census does about it.</p>
-        <p class="small muted">Also a conference talk: <a href="${DECK.pptx}" download>PowerPoint</a> · <a href="${DECK.pdf}" target="_blank" rel="noopener">PDF</a>
-        (22 slides with speaker notes, v${DECK.version}, ${DECK.date}). Bracketed numbers link to each source.</p>
+        This page is written for two readers, and each has a place to start.</p>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:12px">
+          <div class="card"><h3>You answer the question</h3>
+            <p class="small">Analysts, engineers and vulnerability management leads. What to do this week, with no budget and no approval.</p>
+            <p class="small"><a class="act" href="#why" data-jump="why-practitioner">Start with the practitioner’s guide</a></p></div>
+          <div class="card"><h3>You set the rules, buy or sell the product</h3>
+            <p class="small">Vendors, buyers, regulators and security leaders. Why this keeps happening, what the rules do, and who already publishes.</p>
+            <p class="small"><a class="act" href="#why" data-jump="why-question">Start with the case for transparency</a></p></div>
+        </div>
+        <p class="small muted">Two talks carry the same material. Practitioner edition, 14 slides: <a href="${DECK.prac.pptx}" download>PowerPoint</a> · <a href="${DECK.prac.pdf}" target="_blank" rel="noopener">PDF</a>.
+        Full case, 22 slides: <a href="${DECK.pptx}" download>PowerPoint</a> · <a href="${DECK.pdf}" target="_blank" rel="noopener">PDF</a>. Bracketed numbers link to each source.</p>
       </div>
       ${XENOLITH_ART}
     </div>
@@ -1469,8 +1478,46 @@ function showWhy() {
       <div class="callout"><b>The ask:</b> start with what costs least. Publish machine-readable “affected / not affected” statements, then SBOMs, and let anyone check them.</div>
     </section>
 
+    <section aria-labelledby="why-practitioner">
+      <p class="kicker">For the people who answer the question</p><h2 id="why-practitioner" tabindex="-1">Are we affected? Answer on day one</h2>
+      <p class="small">Federal deadlines for the worst exploited flaws now start at three days ${ct(27)}. None of that time is for finding out where the component is.
+        A scanner sees installed packages it knows; it does not see a library compiled into a vendor appliance. For those, the vendor’s statement is the answer, and many are already public.</p>
+      <h3 style="margin:18px 0 8px">Day one, two ways</h3>
+      <div class="cols2">
+        <div class="card"><h3><span class="yes">By lookup</span></h3>
+          <p class="small">Search the component or the CVE. Read each vendor’s verdict, the fixed version and the federal deadline, and open the vendor’s own page. For products with a published statement, that is minutes.</p></div>
+        <div class="card"><h3><span class="no">By ticket</span></h3>
+          <p class="small">Open a case with every vendor and wait. Two weeks into Java4Shell, one product in seven with a statement still had no verdict ${ct(24)}.</p></div>
+      </div>
+      <h3 style="margin:18px 0 8px">Start this week, with no approval</h3>
+      <div class="grid grid3">
+        <div class="card"><div class="kicker">Today, one hour</div><ul class="small">
+          <li><a href="#" id="why-search-2">Look up</a> your 20 most important products</li>
+          <li>Note which have statements and which have none</li>
+          <li>Subscribe to the <a href="data/feed.xml">feed</a></li></ul></div>
+        <div class="card"><div class="kicker">This week</div><ul class="small">
+          <li>Load the <a href="data/cves.csv" download>CSV</a> into your vulnerability tool as a reference list</li>
+          <li>Check open KEV items against the <a href="#all=kev,d3">federal deadline</a> shown on each card</li>
+          <li>Send the no-statement list to the vendor owners</li></ul></div>
+        <div class="card"><div class="kicker">This quarter</div><ul class="small">
+          <li>Add “publish affected / not affected statements” to the next renewal</li>
+          <li>Time the next “are we affected?” and compare</li>
+          <li>Scan one appliance image and <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contribute the result</a></li></ul></div>
+      </div>
+      <h3 style="margin:18px 0 8px">The case for your manager</h3>
+      <div class="grid grid3">
+        <div class="card"><h3>What it costs</h3><p class="small">Nothing to start. The data is public and the tools are open source. The trial is two hours of one analyst.</p></div>
+        <div class="card"><h3>What it reduces</h3><p class="small">Time lost finding where a component is, while 3-day and 14-day remediation clocks are running.</p></div>
+        <div class="card"><h3>How we will know</h3><p class="small">Time from an alert to a product-by-product answer, on the next incident, against the last one.</p></div>
+      </div>
+      <div class="callout"><b>The ask:</b> two hours to trial it on our top 20 products, and one line in the next vendor renewal.</div>
+      <p class="small muted">What it will not tell you: whether your deployment is exposed, anything about vendors who publish nothing, or flaws outside shared components.
+        Use it to decide what to check first, then confirm with the vendor’s advisory. The same material as slides:
+        <a href="${DECK.prac.pptx}" download>PowerPoint</a> · <a href="${DECK.prac.pdf}" target="_blank" rel="noopener">PDF</a>.</p>
+    </section>
+
     <section aria-labelledby="why-question">
-      <p class="kicker">The question</p><h2 id="why-question">Every incident asks the same question</h2>
+      <p class="kicker">The case for transparency</p><h2 id="why-question" tabindex="-1">Every incident asks the same question</h2>
       <div class="grid grid3">
         <div class="card fact risk"><b>No inventory</b><div class="small">Equifax had no inventory showing where its own applications used Apache Struts when the 2017 fix landed.</div>
           <div class="src">U.S. Senate PSI, 2019 ${ct(3)}</div></div>
@@ -1685,7 +1732,12 @@ function showWhy() {
       Corrections: <a href="${REPO}/issues" target="_blank" rel="noopener">open an issue</a>.</p>
     </section>
   </article>`;
-  $("#why-search").addEventListener("click", e => { e.preventDefault(); go({ census: 1 }); input.focus(); });
+  for (const id of ["#why-search", "#why-search-2"]) $(id).addEventListener("click", e => { e.preventDefault(); go({ census: 1 }); input.focus(); });
+  // In-page jumps: the hash belongs to the router, so these scroll and move focus by hand.
+  app.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault(); const t = document.getElementById(a.dataset.jump);
+    t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); t.focus({ preventScroll: true });
+  }));
 }
 
 function renderFooter() {

@@ -1,5 +1,14 @@
 # Presentations
 
+Two decks carry the same evidence for two audiences.
+
+| Deck | For | Files |
+|---|---|---|
+| **Are We Affected? Answer on Day One** (practitioner edition, v1.0, 14 slides, about 20 minutes) | Analysts, engineers and vulnerability management leads: what to do this week, the objections they will hear at work, and one slide to take to a manager | [`xenolith-practitioner.pptx`](xenolith-practitioner.pptx) · [`xenolith-practitioner.pdf`](xenolith-practitioner.pdf) |
+| **Do You Know What's Inside?** (v2.0, 22 slides, about 40 minutes) | Vendors, buyers, regulators and security leaders: the history, the rules, who publishes and the policy asks | [`xenolith-sbom-transparency.pptx`](xenolith-sbom-transparency.pptx) · [`xenolith-sbom-transparency.pdf`](xenolith-sbom-transparency.pdf) |
+
+The rest of this page describes the full deck.
+
 | | |
 |---|---|
 | **Title** | Do You Know What's Inside? Why software transparency has to become the industry default, and an open census that starts now |

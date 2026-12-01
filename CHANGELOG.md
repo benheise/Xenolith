@@ -53,6 +53,15 @@ from the vendors' own pages (1,062 statements in all); no rows added.
   code, not reported exploited), and Juniper Session Smart Conductor CVE-2026-103406 (one product;
   only an aggregator calls it exploited, so that claim was skipped as secondary).
 
+## 2026-12-01: Practitioner edition of the deck, and a two-audience "Why it matters" tab
+
+- **New deck:** "Are We Affected? Answer on Day One" (`docs/presentations/xenolith-practitioner.*`,
+  14 slides) for the people who answer the question: the three-day deadline, day one by lookup
+  versus by ticket, what one lookup shows, limits, objections heard at work, three steps for this
+  week, and a slide to take to a manager.
+- **Tab:** opens with a choice of two starting points, and adds a practitioner's guide ahead of
+  the case for transparency. Both decks are linked.
+
 ## 2026-12-01: "Why it matters" tab and conference deck, version 2.0
 
 A red-team review of the argument, and of how practitioners and vendors receive it, narrowed the
