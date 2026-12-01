@@ -225,5 +225,25 @@ still computes the old method, and switching back is one constant (`VERSION`).
   unverified reports; honeypot hits are attempts. CIRCL states no licence for sightings, so only
   counts are shown, with a link back.
 
+## Enrichment sources and their terms
+
+Checked 1 December 2026. Every source is free and needs no login.
+
+| Source | Used for | Terms |
+| --- | --- | --- |
+| CVE records (CVEProject/cvelistV5) | CISA's SSVC assessment, CWE, tagged links, CVSS | CVE Program terms of use |
+| cisagov/vulnrichment | cross-check of the SSVC assessment | CC0 |
+| cisagov/kev-data | KEV listing, due date, required action, forensic triage | U.S. government work |
+| FIRST.org EPSS | scores and history | free to use, credit FIRST |
+| rapid7/metasploit-framework | module index | BSD-3-Clause |
+| projectdiscovery/nuclei-templates | template index | MIT |
+| Exploit-DB | entry index (IDs only) | GPL-2.0 |
+| ENISA EUVD | whether an EU source lists a CVE as exploited, with ID and date | ENISA's legal notice allows reproduction when the source is acknowledged; each card names and links EUVD |
+| MITRE CWE | weakness names | MITRE's CWE terms of use |
+| CIRCL Vulnerability-Lookup | sighting counts for the Threats-tab CVEs | no licence stated for sightings; API policy of 20 requests a minute, identify the client, do not enumerate. Counts only, linked back |
+
+The change log was seeded on 1 December 2026 from the cards published since 21 November
+(`tools/backfill_history.py`); entries before that date cover EPSS bands and exploitation reports only.
+
 EPSS history comes from the FIRST.org API, with FIRST's daily score files as the fallback for days
 the API has no answer for.
