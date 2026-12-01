@@ -3,6 +3,56 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-01: Daily watch
+
+No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. 25 rows updated
+from the vendors' own pages (1,062 statements in all); no rows added.
+
+- **Status changes, NGINX2Root:**
+  - Barracuda (updated 30 November): Evo Security and MSP Maestro move from under investigation
+    to not affected, and SecureEdge from mitigation available to not affected. CloudGen Access
+    moves from under investigation to mitigation available (workaround). Incident Response and
+    Impersonation Protection, "Remediated" on 25 November, are now listed as not affected.
+  - Synology SA-26:20 (revisions of 24 to 26 November, missed by earlier runs): DSM 7.1 to 7.4,
+    BeeStation OS 1.5 and APM 1.0 to 2.0 move from workaround to fixed. DSM Enterprise 1.0 is
+    still in progress.
+  - Debian 12 (bookworm) moves to fixed in 1.22.1-9+deb12u11 (DLA-4918-1).
+- **Status changes, Java4Shell:**
+  - Fortinet FG-IR-26-278 (updated 30 November): FortiClient EMS moves from under investigation to
+    not impacted; 46 products are still under investigation.
+  - Splunk SVD-2026-1102 (updated 30 November): AppDynamics On-Premises EUM Server (26.7.3) and
+    AppDynamics Private Synthetic Agent (26.11.0, pre-built Docker images) are now fixed. Splunk
+    Cloud Platform stays unaffected; Splunk says its Java update there is done.
+  - Cisco's advisory v1.5 (30 November) adds planned fix releases: Smart PHY 27.1 (March 2027),
+    Secure Workload 4.1 (February 2027), Crosswork Workflow Manager 3.0 (December 2026), Ultra
+    Cloud Core SMI 2027.01.1 (January 2027), Intersight Virtual Appliance 1.1.9 (new bug
+    CSCwx94266) and Optical Network Planner 27.2.1. It dates Cisco IQ 1.3.2 to December 2027 as
+    printed, and Finesse, UCCE Cloud Connect and Unified Intelligence Center 15.0(1)SU3 to January
+    2027. Optical Networking Controller's bug ID is corrected to CSCwx86810. All stay affected.
+- **KEV:** the cisagov/kev-data CSV is unchanged (1,808 entries, newest added 27 November).
+  CISA's own feed (1,810, released 30 November) adds TYPO3 CMS CVE-2026-125160 and Rejetto HFS
+  CVE-2026-61500. TYPO3 CMS appears in one stored inventory (Extreme Networks ExtremeGuest 6.0.0),
+  one short of the two the watchlist needs, and no inventory lists Rejetto HFS; neither is added.
+  393 of 448 tracked CVEs are in KEV.
+- **Scores:** EPSS stays at 30 November (fetched by the refresh workflow that evening); FIRST.org
+  had not published 1 December scores when the run started (00:24 UTC). Since the last daily
+  watch's 29 November scores, Chromium CVE-2026-11645 moves from low to medium (0.97% to 1.08%);
+  the largest rise is Axis 1.x CVE-2026-90436, 2.7% to 6.6%. No CVE crossed 10% or 50%.
+- **Still open, for a decision (carried over):** VMSA-2026-0011's ESX flaws CVE-2026-123910 and
+  CVE-2026-123911, Ruby2Shell, EDK II CVE-2026-97631, phpAfterShell, Idunno.AntiCsrf, Apache
+  XML-RPC as a component, SAP NetWeaver as a vendor engine, and which PHP2Shell vendors to reopen.
+- **No change:** Atlassian's Data Center post (25 November update; the advisory is due by end of
+  day Pacific on 1 December, after this run), FG-IR-26-279 (26 November), JetBrains, Trend Micro
+  (20 November), Hitachi Vantara's main alert (23 November), Quarkus (25 November, builder images
+  still on the workaround), DigiCert, Elastic, Keycloak, KNIME, SonarSource, CloverDX and
+  OvalEdge.
+- **Not read:** Arista (HTTP 406), and Citrix and F5 K000163926, which need a browser this run did
+  not have. Axis 1.x, vCenter and Check Point rows are all fixed and were not reopened.
+- **Considered and left out:** Apache Tomcat CVE-2026-133325 (cluster TLS-PSK over TLS 1.3 in
+  three releases; no exploit or name), Chrome CVE-2026-134401 (critical, in Chrome's Variations
+  code, not reported exploited), and Juniper Session Smart Conductor CVE-2026-103406 (one product;
+  only an aggregator calls it exploited, so that claim was skipped as secondary).
+
 ## 2026-11-30: Threat score
 
 The Threats tab is now ranked by one score from 0 to 100, and every CVE on the watchlist carries it.
