@@ -3,6 +3,52 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-02: Daily watch
+
+No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. Nine rows
+updated and four added from the vendors' own pages (1,066 statements in all).
+
+- **Java4Shell, Atlassian's advisory is out (1 December).** The Bamboo, Bitbucket, Confluence,
+  Jira and Jira Service Management Data Center rows now cite Atlassian's Critical Security
+  Advisory instead of its community post, with the bundled-JDK releases it lists as affected
+  beside the fixed ones. All stay fixed; Confluence 11.x still waits for 11.1.0, which the
+  advisory dates 1 December. Crowd is not in the advisory, so its row stays on the post.
+- **Java4Shell, Palo Alto Networks (updated 1 December):** its review is complete. On-premises
+  products not listed are unaffected and the SaaS fixes are rolled out. The four Idira rows stay
+  fixed; notes and dates updated.
+- **Java4Shell, Sophos advisory v6 (27 November), new row:** Sophos Firewall v23.0 GA runs an
+  affected Java in its web admin console. A hotfix of 25 November disables the affected code and
+  installs itself by default; the Java update comes in v23.0 MR1 (workaround). v22.0 and earlier
+  carry no affected Java.
+- **NGINX2Root, Sophos advisory v5 (23 November), new rows:** Sophos Central and Sophos DNS
+  Protection fixed (Sophos-hosted), Taegis Agent Backend absent.
+- **KEV:** unchanged since the last run. The cisagov/kev-data CSV and CISA's own feed (released 30
+  November) both have 1,810 entries; TYPO3 CMS and Rejetto HFS, the newest, were reviewed last run.
+  393 of 448 tracked CVEs are in KEV.
+- **Scores:** the site's change log for 30 November and 1 December shows only Chromium
+  CVE-2026-11645 moving from low to medium EPSS (1.1%); no CVE crossed 10% or 50%. The top 15 keeps
+  the same members; PHP2Shell stays first (88), and Check Point's SmartConsole flaw moves above
+  Brotli as Brotli's last development ages.
+- **Still open, for a decision (carried over):** VMSA-2026-0011's ESX flaws CVE-2026-123910 and
+  CVE-2026-123911, Ruby2Shell, EDK II CVE-2026-97631, phpAfterShell, Idunno.AntiCsrf, Apache
+  XML-RPC as a component, SAP NetWeaver as a vendor engine, and which PHP2Shell vendors to reopen.
+  Also NGINX Rift CVE-2026-42945 (May 2026): the 19 November entry left it out because it is not in
+  KEV, but news reports from May describe it as exploited. This run did not trace those reports to
+  a primary source; its last development is older than 90 days, so it would not reach the top 15.
+- **No change:** Cisco (v1.5, 30 November), Fortinet FG-IR-26-278 (30 November) and FG-IR-26-279
+  (26 November), Splunk (30 November), Barracuda's NGINX (30 November) and Java (18 November) pages,
+  Synology SA-26:20 (26 November), Debian, Citrix (20 November), Google GCP-2026-082 (23 November),
+  both Hitachi Vantara alerts (23 November), SonarSource, Quarkus and CloverDX (25 November),
+  PaperCut and Dynatrace (24 November), OvalEdge, Trend Micro, DigiCert, Okta, Elastic, KNIME,
+  Keycloak, JetBrains, Exalate, Kafka, Broadcom's EEM article and ManageEngine's UEMS post. Citrix,
+  Broadcom and ManageEngine pages were rendered in the browser. Ping Identity and JFrog still have
+  no product statement on Java4Shell.
+- **Not read:** Arista (HTTP 406), F5 K000163926 (renders empty). Mimecast and Esri were not
+  retried. Axis 1.x, vCenter and Check Point rows are all fixed and were not reopened.
+- **Considered and left out:** WP Rocket CVE-2026-125812 (a WordPress plugin, exploited, but a
+  single product in no stored inventory), Movable Type CVE-2026-125615 (single product) and N-able
+  N-central CVE-2026-125958 (single product; Rapid7's disclosure reports no exploitation).
+
 ## 2026-12-01: EPSS trend on every CVE card
 
 - **Trend chart.** Each CVE card now charts its daily EPSS score, with a second panel for the

@@ -67,7 +67,7 @@
      "sev": "ssvc",
      "t": 88,
      "x": 35,
-     "r": 22.3,
+     "r": 21.7,
      "p": 19.7,
      "s": 11.3,
      "basis": "kev",
@@ -280,75 +280,6 @@
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/brotli/CVE-2026-111497",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111497",
-   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell) (score 77)",
-   "content_text": "Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-111497 in Google Brotli (C library). In CISA KEV since 2026-10-27. EPSS 99.99%. 280 products have a vendor statement, 57 with no fix stated.",
-   "date_published": "2026-10-27T00:00:00Z",
-   "date_modified": "2026-10-27T00:00:00Z",
-   "tags": [
-    "exploited",
-    "brotli",
-    "CVE-2026-111497"
-   ],
-   "_xenolith": {
-    "c": "brotli",
-    "component": "Google Brotli (C library)",
-    "cves": [
-     "CVE-2026-111497"
-    ],
-    "level": "exploited",
-    "date": "2026-10-27",
-    "kev": "2026-10-27",
-    "epss": 0.99987,
-    "flagged": [],
-    "flagged_total": 0,
-    "products": 280,
-    "unfixed": 57,
-    "cvss": 9.2,
-    "scores": [
-     {
-      "v": "CVE-2026-111497",
-      "s": 9.2,
-      "e": 0.99987,
-      "k": "2026-10-27",
-      "t": 77
-     }
-    ],
-    "score": {
-     "sev": "ssvc",
-     "t": 77,
-     "x": 35,
-     "r": 13.6,
-     "p": 16.8,
-     "s": 11.3,
-     "basis": "kev",
-     "dev": "2026-10-27",
-     "devk": "kev",
-     "v": "CVE-2026-111497",
-     "n": 280,
-     "u": 57
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "no",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       14,
-       false
-      ]
-     }
-    }
-   }
-  },
-  {
    "id": "tag:benheise.github.io,2026:xenolith/check-point-gaia/CVE-2026-16232",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-16232",
    "title": "Check Point SmartConsole Improper Authentication (score 76)",
@@ -427,10 +358,79 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/brotli/CVE-2026-111497",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111497",
+   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell) (score 76)",
+   "content_text": "Threat score 76 of 100 (Critical). Exploited in the wild: CVE-2026-111497 in Google Brotli (C library). In CISA KEV since 2026-10-27. EPSS 99.99%. 280 products have a vendor statement, 57 with no fix stated.",
+   "date_published": "2026-10-27T00:00:00Z",
+   "date_modified": "2026-10-27T00:00:00Z",
+   "tags": [
+    "exploited",
+    "brotli",
+    "CVE-2026-111497"
+   ],
+   "_xenolith": {
+    "c": "brotli",
+    "component": "Google Brotli (C library)",
+    "cves": [
+     "CVE-2026-111497"
+    ],
+    "level": "exploited",
+    "date": "2026-10-27",
+    "kev": "2026-10-27",
+    "epss": 0.99987,
+    "flagged": [],
+    "flagged_total": 0,
+    "products": 280,
+    "unfixed": 57,
+    "cvss": 9.2,
+    "scores": [
+     {
+      "v": "CVE-2026-111497",
+      "s": 9.2,
+      "e": 0.99987,
+      "k": "2026-10-27",
+      "t": 76
+     }
+    ],
+    "score": {
+     "sev": "ssvc",
+     "t": 76,
+     "x": 35,
+     "r": 13.0,
+     "p": 16.8,
+     "s": 11.3,
+     "basis": "kev",
+     "dev": "2026-10-27",
+     "devk": "kev",
+     "v": "CVE-2026-111497",
+     "n": 280,
+     "u": 57
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "no",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       14,
+       false
+      ]
+     }
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/openjdk/CVE-2026-114938",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-114938",
    "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow) (score 75)",
-   "content_text": "Threat score 75 of 100 (Critical). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 72.54%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 565 products have a vendor statement, 98 with no fix stated.",
+   "content_text": "Threat score 75 of 100 (Critical). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 72.54%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 566 products have a vendor statement, 99 with no fix stated.",
    "date_published": "2026-11-17T00:00:00Z",
    "date_modified": "2026-11-17T00:00:00Z",
    "tags": [
@@ -486,8 +486,8 @@
      }
     ],
     "flagged_total": 11,
-    "products": 565,
-    "unfixed": 98,
+    "products": 566,
+    "unfixed": 99,
     "cvss": 8.1,
     "scores": [
      {
@@ -495,12 +495,12 @@
       "s": 8.1,
       "e": 0.72539,
       "t": 75,
-      "l": 0.00343
+      "l": 0.00367
      }
     ],
     "score": {
      "like": 0.7254,
-     "lev": 0.00343,
+     "lev": 0.00367,
      "sev": "ssvc",
      "t": 75,
      "x": 20.3,
@@ -511,8 +511,8 @@
      "dev": "2026-11-27",
      "devk": "epss",
      "v": "CVE-2026-114938",
-     "n": 565,
-     "u": 98
+     "n": 566,
+     "u": 99
     },
     "cisa": {
      "ssvc": {
@@ -580,7 +580,7 @@
      "sev": "ssvc",
      "t": 71,
      "x": 35,
-     "r": 22.8,
+     "r": 22.3,
      "p": 3.4,
      "s": 10.0,
      "basis": "kev",
@@ -650,7 +650,7 @@
      "sev": "ssvc",
      "t": 71,
      "x": 35,
-     "r": 21.2,
+     "r": 20.7,
      "p": 4.0,
      "s": 10.9,
      "basis": "kev",
@@ -759,7 +759,7 @@
      "sev": "ssvc",
      "t": 65,
      "x": 35,
-     "r": 14.7,
+     "r": 14.1,
      "p": 4.9,
      "s": 10.7,
      "basis": "kev",
@@ -793,7 +793,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/nginx/CVE-2026-123007",
    "url": "https://benheise.github.io/Xenolith/#c=nginx",
    "title": "NGINX2Root (score 64)",
-   "content_text": "Threat score 64 of 100 (High). No exploitation report: CVE-2026-123007, CVE-2026-123634, CVE-2026-123633, CVE-2026-121810, CVE-2026-113425 in nginx. EPSS 46.13%. CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. 193 products have a vendor statement, 24 with no fix stated.",
+   "content_text": "Threat score 64 of 100 (High). No exploitation report: CVE-2026-123007, CVE-2026-123634, CVE-2026-123633, CVE-2026-121810, CVE-2026-113425 in nginx. EPSS 46.13%. CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. 196 products have a vendor statement, 24 with no fix stated.",
    "date_published": "2026-11-24T00:00:00Z",
    "date_modified": "2026-11-24T00:00:00Z",
    "tags": [
@@ -820,7 +820,7 @@
     "epss": 0.46134,
     "flagged": [],
     "flagged_total": 0,
-    "products": 193,
+    "products": 196,
     "unfixed": 24,
     "cvss": 9.2,
     "scores": [
@@ -829,40 +829,40 @@
       "s": 9.2,
       "e": 0.46134,
       "t": 64,
-      "l": 0.02755
+      "l": 0.02967
      },
      {
       "v": "CVE-2026-123633",
       "s": 9.2,
       "e": 0.22445,
       "t": 57,
-      "l": 0.02831
+      "l": 0.03048
      },
      {
       "v": "CVE-2026-123634",
       "s": 9.2,
       "e": 0.18333,
       "t": 54,
-      "l": 0.00689
+      "l": 0.00742
      },
      {
       "v": "CVE-2026-121810",
       "s": 9.2,
       "e": 0.1637,
       "t": 53,
-      "l": 0.00759
+      "l": 0.00817
      },
      {
       "v": "CVE-2026-113425",
       "s": 9.2,
       "e": 0.14872,
       "t": 53,
-      "l": 0.00686
+      "l": 0.00738
      }
     ],
     "score": {
      "like": 0.4613,
-     "lev": 0.02755,
+     "lev": 0.02967,
      "sev": "ssvc",
      "t": 64,
      "x": 12.9,
@@ -873,7 +873,7 @@
      "dev": "2026-11-24",
      "devk": "epss",
      "v": "CVE-2026-123007",
-     "n": 191,
+     "n": 194,
      "u": 24
     },
     "cisa": {
@@ -898,8 +898,8 @@
   {
    "id": "tag:benheise.github.io,2026:xenolith/ivanti-connect-secure/CVE-2026-111357",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111357",
-   "title": "Ivanti Connect Secure Missing Authentication for Critical Function (score 61)",
-   "content_text": "Threat score 61 of 100 (High). Exploited in the wild: CVE-2026-111357 in Ivanti Connect Secure, Policy Secure and ZTA gateways. In CISA KEV since 2026-10-30. EPSS 0.56%. Products named: Ivanti Connect Secure. 1 products have a vendor statement, 0 with no fix stated.",
+   "title": "Ivanti Connect Secure Missing Authentication for Critical Function (score 60)",
+   "content_text": "Threat score 60 of 100 (High). Exploited in the wild: CVE-2026-111357 in Ivanti Connect Secure, Policy Secure and ZTA gateways. In CISA KEV since 2026-10-30. EPSS 0.56%. Products named: Ivanti Connect Secure. 1 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-10-30T00:00:00Z",
    "date_modified": "2026-10-30T00:00:00Z",
    "tags": [
@@ -935,14 +935,14 @@
       "s": 7.0,
       "e": 0.00559,
       "k": "2026-10-30",
-      "t": 61
+      "t": 60
      }
     ],
     "score": {
      "sev": "ssvc",
-     "t": 61,
+     "t": 60,
      "x": 35,
-     "r": 15.2,
+     "r": 14.7,
      "p": 1.2,
      "s": 9.3,
      "basis": "kev",
@@ -1011,12 +1011,12 @@
       "s": 9.8,
       "e": 0.09228,
       "t": 60,
-      "l": 0.00123
+      "l": 0.00143
      }
     ],
     "score": {
      "like": 0.6,
-     "lev": 0.00123,
+     "lev": 0.00143,
      "t": 60,
      "x": 16.8,
      "r": 25.0,
@@ -1081,7 +1081,7 @@
      "sev": "ssvc",
      "t": 59,
      "x": 35,
-     "r": 7.1,
+     "r": 6.5,
      "p": 2.8,
      "s": 14.4,
      "basis": "kev",
@@ -1158,7 +1158,7 @@
      "sev": "ssvc",
      "t": 58,
      "x": 35,
-     "r": 6.5,
+     "r": 6.0,
      "p": 1.9,
      "s": 14.8,
      "basis": "kev",
@@ -1229,7 +1229,7 @@
      "sev": "ssvc",
      "t": 58,
      "x": 35,
-     "r": 3.3,
+     "r": 2.7,
      "p": 7.1,
      "s": 12.8,
      "basis": "kev",
