@@ -3,6 +3,67 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-03: Daily watch
+
+No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. Cisco's Java4Shell
+advisory is now final: five rows updated and two added (1,068 statements in all). The 1 December
+EPSS release pushed nine older flaws into the top 15; that is left for a decision.
+
+- **Java4Shell, Cisco advisory v1.6 (2 December, final).** Cisco says its investigation is complete
+  and that any product the advisory does not list was found not affected.
+  - Splunk AppDynamics On-Premises Virtual Appliance (26.7.2 or later) and Enterprise Console
+    (26.7.4) move from affected to fixed, as Splunk's SVD-2026-1102 already said.
+  - HyperFlex HX Data Platform gets bug CSCwx86796 and a patch planned for January 2027. Cisco IQ
+    Virtual Appliance's 1.3.2 fix is now dated December 2026 (v1.5 printed December 2027). Both
+    stay affected.
+  - NextFusion Platform moves from unknown to not affected: it has been missing from the list since
+    v1.3, and v1.6 says products it does not list were found not affected.
+  - New rows: Private 5G (affected, fix planned in 11.95.0 with no date) and Splunk AppDynamics
+    Agents (fixed; SVD-2026-1102 gives the release for each agent).
+- **KEV:** unchanged. The cisagov/kev-data CSV and CISA's own feed (released 30 November) both have
+  1,810 entries. 393 of 448 tracked CVEs are in KEV.
+- **Scores, the 1 December EPSS release.** The model is the same (v2026.06.15), but 3,239 CVEs
+  across the whole feed rose by 10 points or more that day, and the number at 50% or above went
+  from 3,430 to 4,482. The 2 December scores are steady. On the watchlist, 128 of 448 CVEs rose by
+  10 points or more and none fell; the site's trend charts flag the day as a rescoring. The score
+  counts such a rise as a new development for flaws outside KEV, so nine flaws from 2022 to 2025
+  entered the top 15 with full recency points: OpenSSL CVE-2025-15467 (second, 85), Expat
+  CVE-2022-25236, SnakeYAML, Net-SNMP, regreSSHion, curl's SOCKS5 overflow, rsync, the XZ Utils
+  backdoor and OpenSSL's punycode overflows. They displaced Check Point CVE-2026-123039, Chromium
+  CVE-2026-125350, ASA and FTD, NGINX2Root, Ivanti Connect Secure, the vCenter vmdir flaw, BIG-IP
+  APM, Cisco Secure Email Gateway and ISC BIND, and keep full recency until 15 December unless the
+  method changes. PHP2Shell stays first (87); Java4Shell is twelfth (74).
+- **Change log, 2 December:** 118 EPSS band changes, 45 of them into the critical band (50% or
+  more), such as NetScaler CVE-2026-88771 (83%) and CVE-2026-88772 (77%), Axis 1.x CVE-2026-90436
+  (60%) and Chromium CVE-2026-85046 (60%). Outside KEV, eight CVEs crossed 50% (among them OpenSSL
+  CVE-2025-15467, XZ Utils, Struts CVE-2024-53677 and Tika CVE-2025-66516) and six crossed 10%,
+  including the vCenter vmdir flaw CVE-2026-123903 (21%). New exploit entries: a Metasploit module
+  for Struts CVE-2024-53677 and a Nuclei template for NetScaler CVE-2026-19490. No KEV listing,
+  CISA assessment change or deadline change.
+- **Exploitation search (last 48 hours):** nothing new in a watchlist component. Singapore's CSA
+  (2 December) reports Drupal core CVE-2026-132165 and CVE-2026-136716 exploited; Drupal is still
+  in no stored inventory. Skipped as secondary or unnamed: Feedly's "exploited in the wild" tag on
+  OpenSSL CVE-2025-15467 (an aggregator with no named source), news of CloudSEK's React2Keys
+  campaign through React2Shell CVE-2025-55182 (already in KEV; it names Next.js hosts, not a
+  product), and WhatsApp's iOS warning (no CVE; news ties it to the older Coruna and DarkSword
+  kits). No exploitation report was found for CVE-2026-123903.
+- **Still open, for a decision:** whether a day on which EPSS rescores the whole feed should count
+  as a development in the score (new). Carried over: VMSA-2026-0011's ESX flaws CVE-2026-123910 and
+  CVE-2026-123911, Ruby2Shell, EDK II CVE-2026-97631, phpAfterShell, Idunno.AntiCsrf, Apache
+  XML-RPC as a component, SAP NetWeaver as a vendor engine, which PHP2Shell vendors to reopen, and
+  NGINX Rift CVE-2026-42945.
+- **No change:** Fortinet FG-IR-26-278 (30 November) and FG-IR-26-279 (26 November), Hitachi
+  Vantara (23 November), Splunk (30 November), Atlassian's advisory (still lists Confluence 11.1.0
+  as coming 1 December), Citrix CTX697367 (20 November, rendered), Google GCP-2026-082 (23
+  November), Synology SA-26:20 (26 November; DSM Enterprise 1.0 still in progress), Barracuda's
+  NGINX page (30 November), Broadcom VMSA-2026-0009.1 and VMSA-2026-0011, Check Point sk185169,
+  Trend Micro (20 November; Deep Discovery Inspector's patch is due 4 December), JetBrains, KNIME,
+  Keycloak, Quarkus, SonarSource, CloverDX, DigiCert, Elastic, OvalEdge, Tenable, Exalate, Kafka
+  and Broadcom's EEM article. The nine older flaws that entered the top 15 were not reopened: their
+  newest development is the EPSS shift, not vendor news.
+- **Not read:** Sophos (empty reply from the server), Mimecast (HTTP 403), Arista (HTTP 406) and F5
+  K000163926 (renders empty).
+
 ## 2026-12-02: Daily watch
 
 No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. Nine rows
