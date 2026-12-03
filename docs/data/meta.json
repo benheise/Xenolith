@@ -1,5 +1,5 @@
 {
- "built": "2026-12-03T00:35:38Z",
+ "built": "2026-12-03T08:19:45Z",
  "threats": [
   {
    "c": "php",
@@ -383,7 +383,7 @@
    "note": "",
    "flagged": [],
    "flagged_total": 0,
-   "products": 279,
+   "products": 283,
    "unfixed": 55,
    "score": {
     "sev": "ssvc",
@@ -396,7 +396,7 @@
     "dev": "2026-10-27",
     "devk": "kev",
     "v": "CVE-2026-111497",
-    "n": 279,
+    "n": 283,
     "u": 55
    },
    "cisa": {
@@ -790,8 +790,8 @@
     }
    ],
    "flagged_total": 11,
-   "products": 568,
-   "unfixed": 95,
+   "products": 569,
+   "unfixed": 94,
    "score": {
     "like": 0.7254,
     "lev": 0.00391,
@@ -805,8 +805,8 @@
     "dev": "2026-11-27",
     "devk": "epss",
     "v": "CVE-2026-114938",
-    "n": 568,
-    "u": 95
+    "n": 569,
+    "u": 94
    },
    "cisa": {
     "ssvc": {
@@ -1023,7 +1023,7 @@
    "cvss": 7.5
   }
  ],
- "epss_date": "2026-12-01",
+ "epss_date": "2026-12-02",
  "earlier": [
   {
    "c": "log4j-core",
@@ -1314,7 +1314,7 @@
    "products": 30,
    "unfixed": 0,
    "level": "none",
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "flagged": [],
    "flagged_total": 0,
    "score": {
@@ -1327,7 +1327,7 @@
     "p": 5.2,
     "s": 11.5,
     "basis": "lev",
-    "dev": "2026-12-01",
+    "dev": "2026-12-02",
     "devk": "epss",
     "v": "CVE-2024-53677",
     "n": 19,
@@ -1351,19 +1351,19 @@
     },
     "xp": true
    },
-   "epss": 0.80819,
+   "epss": 0.8457,
    "scores": [
+    {
+     "v": "CVE-2024-53677",
+     "s": 9.5,
+     "e": 0.8457,
+     "t": 70,
+     "l": 1.0
+    },
     {
      "v": "CVE-2023-50164",
      "e": 0.80819,
      "t": 69,
-     "l": 1.0
-    },
-    {
-     "v": "CVE-2024-53677",
-     "s": 9.5,
-     "e": 0.70387,
-     "t": 70,
      "l": 1.0
     }
    ],
@@ -1578,8 +1578,8 @@
     "CVE-2026-113425"
    ],
    "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
-   "products": 198,
-   "unfixed": 24,
+   "products": 202,
+   "unfixed": 23,
    "level": "none",
    "date": "2026-11-24",
    "flagged": [],
@@ -1591,14 +1591,14 @@
     "t": 64,
     "x": 12.9,
     "r": 25.0,
-    "p": 14.8,
+    "p": 14.7,
     "s": 11.3,
     "basis": "epss",
     "dev": "2026-11-24",
     "devk": "epss",
     "v": "CVE-2026-123007",
-    "n": 196,
-    "u": 24
+    "n": 200,
+    "u": 23
    },
    "cisa": {
     "ssvc": {
@@ -1644,14 +1644,14 @@
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.1637,
-     "t": 53,
+     "t": 52,
      "l": 0.00875
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.14872,
-     "t": 53,
+     "t": 52,
      "l": 0.00791
     }
    ],
@@ -1784,6 +1784,20 @@
  "changes": [
   {
    "date": "2026-12-03",
+   "cve": "CVE-2026-76504",
+   "kind": "exploit",
+   "text": "Metasploit module published",
+   "i": "Earlier exploited flaws (CISA KEV)"
+  },
+  {
+   "date": "2026-12-03",
+   "cve": "CVE-2026-19490",
+   "kind": "epss",
+   "text": "EPSS band: high → critical (74.2%)",
+   "i": "NetScaler 2026 exploited flaws"
+  },
+  {
+   "date": "2026-12-03",
    "cve": "CVE-2026-0322",
    "kind": "score",
    "text": "Threat score band: High → Medium (54)",
@@ -1851,55 +1865,41 @@
    "kind": "epss",
    "text": "EPSS band: medium → high (44.1%)",
    "i": "Earlier exploited flaws (CISA KEV)"
-  },
-  {
-   "date": "2026-12-02",
-   "cve": "CVE-2026-76461",
-   "kind": "epss",
-   "text": "EPSS band: medium → high (40.2%)",
-   "i": "Earlier exploited flaws (CISA KEV)"
-  },
-  {
-   "date": "2026-12-02",
-   "cve": "CVE-2026-76418",
-   "kind": "epss",
-   "text": "EPSS band: low → medium (9.0%)",
-   "i": "ASA and FTD remote access VPN exploited flaws"
   }
  ],
  "enrich": {
-  "fetched": "2026-12-02",
+  "fetched": "2026-12-03",
   "kev": {
    "version": "2026.11.30",
    "count": 1810
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    },
    "cve": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    },
    "cwe": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    },
    "edb": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    },
    "euvd": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    },
    "kev": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    },
    "msf": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    },
    "nuclei": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    },
    "vulnrichment": {
-    "ok": "2026-12-02"
+    "ok": "2026-12-03"
    }
   }
  },
@@ -1910,10 +1910,10 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21088,
-  "products_with_data": 8910,
-  "inventories": 453,
-  "inventory_components": 326584,
+  "assertions": 21156,
+  "products_with_data": 8918,
+  "inventories": 458,
+  "inventory_components": 335952,
   "cpe_linked_clusters": 23,
   "cpe_linked_entries": 25,
   "spine_products": 16485,
@@ -2138,13 +2138,13 @@
     }
    ],
    "kev": 1,
-   "assertions": 422,
-   "products": 306,
-   "contains": 352,
-   "in_range": 41,
+   "assertions": 428,
+   "products": 310,
+   "contains": 358,
+   "in_range": 42,
    "verdicts": {
-    "present": 67,
-    "fixed": 192,
+    "present": 68,
+    "fixed": 197,
     "not_affected": 37,
     "workaround": 78,
     "absent": 33,
@@ -2324,9 +2324,9 @@
     }
    ],
    "kev": 2,
-   "assertions": 7414,
+   "assertions": 7417,
    "products": 6148,
-   "contains": 2596,
+   "contains": 2599,
    "in_range": 11,
    "verdicts": {
     "not_affected": 4258,
@@ -2335,7 +2335,7 @@
     "fixed": 1357,
     "under_investigation": 159,
     "workaround": 250,
-    "present": 63
+    "present": 66
    },
    "exploitation": {
     "exploited": 1
@@ -2421,12 +2421,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 120,
+   "assertions": 121,
    "products": 44,
-   "contains": 113,
+   "contains": 114,
    "in_range": 1,
    "verdicts": {
-    "present": 113,
+    "present": 114,
     "not_affected": 7
    },
    "exploitation": {}
@@ -2464,13 +2464,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 162,
+   "assertions": 163,
    "products": 71,
-   "contains": 150,
+   "contains": 151,
    "in_range": 23,
    "verdicts": {
     "workaround": 15,
-    "present": 114,
+    "present": 115,
     "not_affected": 12,
     "fixed": 21
    },
@@ -2557,12 +2557,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 217,
+   "assertions": 218,
    "products": 90,
-   "contains": 209,
-   "in_range": 26,
+   "contains": 210,
+   "in_range": 27,
    "verdicts": {
-    "present": 153,
+    "present": 154,
     "fixed": 45,
     "not_affected": 4,
     "workaround": 11,
@@ -2668,14 +2668,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 947,
+   "assertions": 948,
    "products": 478,
-   "contains": 616,
+   "contains": 617,
    "in_range": 79,
    "verdicts": {
     "workaround": 263,
     "fixed": 127,
-    "present": 224,
+    "present": 225,
     "not_affected": 82,
     "under_investigation": 1,
     "affected": 2,
@@ -2723,12 +2723,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 99,
+   "assertions": 102,
    "products": 64,
-   "contains": 99,
-   "in_range": 23,
+   "contains": 102,
+   "in_range": 24,
    "verdicts": {
-    "present": 68,
+    "present": 71,
     "fixed": 26,
     "workaround": 5
    },
@@ -2766,12 +2766,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 119,
+   "assertions": 122,
    "products": 74,
-   "contains": 107,
+   "contains": 110,
    "in_range": 5,
    "verdicts": {
-    "present": 82,
+    "present": 85,
     "fixed": 20,
     "not_affected": 12,
     "workaround": 5
@@ -2814,12 +2814,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 157,
+   "assertions": 158,
    "products": 65,
-   "contains": 155,
-   "in_range": 21,
+   "contains": 156,
+   "in_range": 22,
    "verdicts": {
-    "present": 126,
+    "present": 127,
     "fixed": 19,
     "not_affected": 2,
     "workaround": 10
@@ -2928,14 +2928,14 @@
     }
    ],
    "kev": 13,
-   "assertions": 979,
-   "products": 662,
-   "contains": 640,
+   "assertions": 980,
+   "products": 663,
+   "contains": 641,
    "in_range": 50,
    "verdicts": {
-    "fixed": 420,
+    "fixed": 422,
     "runtime_dependent": 22,
-    "workaround": 49,
+    "workaround": 48,
     "not_affected": 209,
     "under_investigation": 78,
     "affected": 51,
@@ -3050,17 +3050,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 349,
-   "products": 211,
-   "contains": 215,
-   "in_range": 51,
+   "assertions": 364,
+   "products": 215,
+   "contains": 230,
+   "in_range": 52,
    "verdicts": {
-    "fixed": 124,
-    "workaround": 23,
+    "fixed": 143,
+    "workaround": 19,
     "under_investigation": 37,
     "not_affected": 86,
-    "present": 58,
-    "affected": 10,
+    "present": 59,
+    "affected": 9,
     "absent": 11
    },
    "exploitation": {}
@@ -3327,13 +3327,13 @@
     }
    ],
    "kev": 6,
-   "assertions": 309,
+   "assertions": 313,
    "products": 130,
-   "contains": 260,
-   "in_range": 37,
+   "contains": 264,
+   "in_range": 38,
    "verdicts": {
     "fixed": 169,
-    "present": 56,
+    "present": 60,
     "workaround": 27,
     "absent": 11,
     "not_affected": 38,
@@ -3453,12 +3453,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 257,
-   "products": 176,
-   "contains": 237,
+   "assertions": 259,
+   "products": 178,
+   "contains": 239,
    "in_range": 63,
    "verdicts": {
-    "present": 147,
+    "present": 149,
     "workaround": 15,
     "fixed": 75,
     "not_affected": 20
@@ -4135,13 +4135,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 231,
+   "assertions": 232,
    "products": 111,
-   "contains": 231,
-   "in_range": 107,
+   "contains": 232,
+   "in_range": 108,
    "verdicts": {
     "workaround": 5,
-    "present": 170,
+    "present": 171,
     "fixed": 53,
     "affected": 3
    },
@@ -4207,13 +4207,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 265,
+   "assertions": 266,
    "products": 97,
-   "contains": 258,
+   "contains": 259,
    "in_range": 72,
    "verdicts": {
     "workaround": 9,
-    "present": 116,
+    "present": 117,
     "fixed": 129,
     "affected": 4,
     "not_affected": 7
@@ -4333,12 +4333,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 31,
-   "products": 21,
-   "contains": 28,
+   "assertions": 30,
+   "products": 20,
+   "contains": 27,
    "in_range": 4,
    "verdicts": {
-    "present": 23,
+    "present": 22,
     "workaround": 4,
     "not_affected": 3,
     "fixed": 1
@@ -4377,12 +4377,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 76,
+   "assertions": 77,
    "products": 34,
-   "contains": 71,
-   "in_range": 3,
+   "contains": 72,
+   "in_range": 2,
    "verdicts": {
-    "present": 66,
+    "present": 67,
     "fixed": 4,
     "affected": 1,
     "not_affected": 5
@@ -4574,12 +4574,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 159,
+   "assertions": 162,
    "products": 100,
-   "contains": 151,
+   "contains": 154,
    "in_range": 34,
    "verdicts": {
-    "present": 107,
+    "present": 110,
     "affected": 18,
     "not_affected": 8,
     "fixed": 26
@@ -4650,12 +4650,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 196,
-   "products": 131,
-   "contains": 192,
+   "assertions": 200,
+   "products": 132,
+   "contains": 196,
    "in_range": 41,
    "verdicts": {
-    "present": 123,
+    "present": 127,
     "fixed": 47,
     "workaround": 12,
     "affected": 10,
@@ -4699,12 +4699,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 168,
+   "assertions": 171,
    "products": 120,
-   "contains": 165,
+   "contains": 168,
    "in_range": 29,
    "verdicts": {
-    "present": 95,
+    "present": 98,
     "fixed": 64,
     "affected": 6,
     "not_affected": 3
@@ -4792,12 +4792,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 56,
-   "products": 45,
-   "contains": 51,
+   "assertions": 55,
+   "products": 44,
+   "contains": 50,
    "in_range": 17,
    "verdicts": {
-    "present": 26,
+    "present": 25,
     "affected": 13,
     "not_affected": 5,
     "fixed": 12
@@ -4988,12 +4988,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 52,
+   "assertions": 55,
    "products": 32,
-   "contains": 41,
+   "contains": 44,
    "in_range": 13,
    "verdicts": {
-    "present": 41,
+    "present": 44,
     "not_affected": 11
    },
    "exploitation": {}
@@ -5108,12 +5108,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 184,
+   "assertions": 187,
    "products": 146,
-   "contains": 175,
-   "in_range": 40,
+   "contains": 178,
+   "in_range": 43,
    "verdicts": {
-    "present": 66,
+    "present": 69,
     "fixed": 75,
     "affected": 14,
     "workaround": 20,
@@ -5206,12 +5206,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 49,
+   "assertions": 52,
    "products": 37,
-   "contains": 41,
-   "in_range": 6,
+   "contains": 44,
+   "in_range": 7,
    "verdicts": {
-    "present": 29,
+    "present": 32,
     "not_affected": 8,
     "fixed": 2,
     "affected": 10
@@ -7312,12 +7312,12 @@
     }
    ],
    "kev": 2,
-   "assertions": 55,
+   "assertions": 58,
    "products": 21,
-   "contains": 51,
+   "contains": 54,
    "in_range": 1,
    "verdicts": {
-    "present": 43,
+    "present": 46,
     "fixed": 8,
     "not_affected": 4
    },
@@ -7599,13 +7599,13 @@
     }
    ],
    "kev": 1,
-   "assertions": 28,
+   "assertions": 29,
    "products": 24,
-   "contains": 26,
+   "contains": 27,
    "in_range": 0,
    "verdicts": {
     "fixed": 13,
-    "present": 8,
+    "present": 9,
     "not_affected": 2,
     "workaround": 5
    },
@@ -7723,12 +7723,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 44,
+   "assertions": 45,
    "products": 33,
-   "contains": 43,
+   "contains": 44,
    "in_range": 0,
    "verdicts": {
-    "present": 15,
+    "present": 16,
     "fixed": 27,
     "workaround": 1,
     "absent": 1
@@ -8085,12 +8085,12 @@
     }
    ],
    "kev": 2,
-   "assertions": 2,
+   "assertions": 3,
    "products": 2,
-   "contains": 2,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "present": 2
+    "present": 3
    },
    "exploitation": {}
   },
@@ -8812,15 +8812,15 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 5372,
-   "latest": "2026-12-01",
+   "assertions": 5392,
+   "latest": "2026-12-03",
    "publishers": {
-    "Red Hat Product Security": 3306,
+    "Red Hat Product Security": 3324,
     "Siemens ProductCERT": 904,
     "CISA": 681,
     "Cisco": 238,
     "Microsoft Security Response Center": 104,
-    "ABB PSIRT": 71,
+    "ABB PSIRT": 73,
     "Schneider Electric CPCERT": 41,
     "SICK PSIRT": 22,
     "Open-Xchange GmbH": 2,
@@ -8839,8 +8839,8 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 3076,
-   "latest": "2026-12-02",
+   "assertions": 3124,
+   "latest": "2026-12-03",
    "fv": "auto-discovered",
    "dp": [
     "https://docs.paloaltonetworks.com/oss-listings"
