@@ -3,6 +3,57 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-04: Daily watch
+
+No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. Java4Shell
+statements from Tenable, Hitachi Vantara and Fortinet changed: ten rows updated and four added
+(1,072 statements in all). The top 15 keeps the same members; PHP2Shell stays first (87).
+
+- **Java4Shell, Tenable (FAQ updated 2 December).** Tenable says it has patched every affected
+  product. Tenable Enclave Security moves from affected to fixed: TNS-2026-42 (1.10) and
+  TNS-2026-41 (stand-alone patches for 1.7.1, 1.8.2 and 1.9.2) were revised on 2 December to bundle
+  OpenJDK 17.0.21.1. Tenable OT, now called Tenable One OT Exposure, moves from affected to fixed
+  with no version named. New rows, all fixed: Tenable One and Tenable One Vulnerability Management
+  (Tenable-hosted), Tenable Patch Management and Tenable Core (latest release).
+- **Java4Shell, Hitachi Vantara (both alerts updated 3 December).** The VSP E and VSP G/F series
+  move from under investigation to affected, narrowly: arrays on the Vantara-supplied management
+  PC are not affected, but a customer-provided PC with one of the listed Intel Core CPUs on the
+  named microcode may be, and a microcode fix is due by the end of December. Both VSP 5000 rows and
+  VSP One Block 85 and 20 move to not affected. Ops Center Protector stays not affected and now
+  cites the Ops Center alert, which says it does not use Java. The alert also lists Brocade SANnav
+  as affected and points to Broadcom's advisory, which returned HTTP 403; no row was added.
+- **Java4Shell, Fortinet FG-IR-26-278 (updated 2 December).** FortiAnalyzer 3750G leaves the
+  under-investigation list and, like the VM64, is listed only as a product on which exploitation is
+  not practically feasible: moved to not affected. The other 45 products under investigation are
+  unchanged.
+- **KEV:** the cisagov/kev-data CSV still has 1,810 entries; CISA's own feed (3 December) has
+  1,811. The new one, Acronis Backup CVE-2026-87887 (an information leak in the Acronis Backup
+  plugins for cPanel & WHM and Plesk), is a single product and was left out. 393 of 448 tracked
+  CVEs are in KEV.
+- **Change log, 2 and 3 December:** NetScaler CVE-2026-19490 moved into the critical EPSS band
+  (74%), a Metasploit module appeared for CVE-2026-76504 (already in KEV), and PAN-OS
+  CVE-2026-0322 fell from a high to a medium threat score. No KEV listing, CISA assessment change
+  or deadline change.
+- **Exploitation search (last 48 hours):** nothing new in a watchlist component. Mitel says
+  MiCollab and MiVoice Business SVI flaws are exploited (MISA-2026-0015, relayed by the Canadian
+  Cyber Centre on 3 December): single products, left out. Skipped: WP Rocket CVE-2026-125812
+  (WordPress plugin, considered last run), JetBrains TeamCity CVE-2026-136858 (single product, no
+  exploitation reported) and GreyNoise's Java4Shell dashboard (attempts from 10 IPs, no product
+  named, no successful exploitation; unchanged since the last review).
+- **Still open, for a decision (carried over):** whether a day on which EPSS rescores the whole
+  feed should count as a development in the score; VMSA-2026-0011's ESX flaws CVE-2026-123910 and
+  CVE-2026-123911, Ruby2Shell, EDK II CVE-2026-97631, phpAfterShell, Idunno.AntiCsrf, Apache
+  XML-RPC as a component, SAP NetWeaver as a vendor engine, which PHP2Shell vendors to reopen, and
+  NGINX Rift CVE-2026-42945.
+- **No change:** Atlassian's advisory (still dates Confluence 11.1.0 to 1 December), Cisco v1.6
+  (final), Palo Alto (1 December), Splunk SVD-2026-1102 (30 November), Citrix CTX697367 (20
+  November, rendered), Google GCP-2026-082 (23 November), Trend Micro KA-0025110 (Deep Discovery
+  Inspector's patch still due 4 December), Keycloak, Quarkus, CloverDX, SonarSource, KNIME,
+  Exalate, OvalEdge, DigiCert, Elastic, Kafka, JetBrains, Broadcom's EEM article, Broadcom
+  VMSA-2026-0009.1 and VMSA-2026-0011 (rendered) and Check Point sk185169 (rendered).
+- **Not read:** Sophos (empty reply from the server), Arista (HTTP 406), Mimecast (HTTP 403),
+  Broadcom's Brocade SANnav advisories (HTTP 403).
+
 ## 2026-12-03: Daily watch
 
 No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. Cisco's Java4Shell
