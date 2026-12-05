@@ -3,6 +3,63 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-05: Exploited open-source servers, WordPress core, and a candidates list
+
+Wiz and other threat feeds report exploited "2Shell" flaws the census didn't track. Of the family,
+React2Shell, PHP2Shell, Node2Shell (Brotli), Java4Shell and NGINX2Root were already on the
+watchlist. Two exploited ones were missing: wp2shell (WordPress core CVE-2026-63030 and
+CVE-2026-60137, in CISA KEV since 21 July) and Cacti's 4HTTP2SHELL (GHSA-5x85-g4vc-gq53, exploited
+since 27 November according to watchTowr, no CVE yet). Ruby2Shell and phpAfterShell still have no
+reported exploitation, and USB2Shell is a Linux kernel bug.
+
+Why they were missed:
+
+- **The watchlist rule.** "Shared" meant listed in two stored vendor inventories, or a vendor's
+  own engine. The 463 inventories come from appliance and enterprise vendors, and none lists
+  WordPress or Cacti, so CONTRIBUTING.md kept them off on purpose, along with Drupal, Roundcube
+  and Exim.
+- **The KEV coverage report** ranked untracked products by all-time KEV entries and split KEV's
+  spellings of one product ("WordPress | Core", "WordPress | WordPress Core"), so WordPress's
+  four 2026 entries never reached the list Windows and Flash fill.
+- **No memory between daily runs.** A run judged each flaw once. Cacti was set aside on 28
+  November as "no CVE, not exploited"; watchTowr reported exploitation the next day, and nothing
+  brought it back.
+- **CVE-only keys.** KEV, EPSS, the score and the exploitation levels are all keyed on CVE IDs,
+  so a flaw exploited before it has a CVE can't be recorded.
+
+What changed:
+
+- **A third kind of watchlist entry: widely deployed open-source servers** (CONTRIBUTING.md). It
+  covers software organisations run themselves and that hosting panels, container catalogs and
+  NAS app stores repackage, even when no stored inventory lists it. The bar is exploitation in
+  the wild (KEV, or a vendor, national CERT or incident responder naming the software); a name or
+  a public exploit alone isn't enough.
+- **WordPress core added** (`wordpress`), with its four KEV flaws: wp2shell (CVE-2026-63030 and
+  CVE-2026-60137), the page-template file inclusion CVE-2026-87902 (ranges from WordPress's 7.1.2
+  release page, since the CVE record only says "before 7.1.2" and the fix was backported to every
+  branch from 4.7) and the core-upgrade staging race CVE-2026-119977. 397 of 452 tracked CVEs are
+  now in KEV. EPSS, KEV and the CISA assessments were fetched once for the new CVEs.
+- **`catalog/candidates.yaml`**: 15 flaws considered and not added, each with its reason and what
+  would change it. Cacti's 4HTTP2SHELL waits there for a CVE (status `waiting-for-cve`). Also
+  listed: Ruby2Shell and phpAfterShell (not exploited); Drupal, Roundcube, GeoServer, Exim and
+  TYPO3 (follow-ups under the new category); and the judgement calls carried over from the daily
+  watches (Idunno.AntiCsrf, Apache XML-RPC, SAP NetWeaver, NGINX Rift, EDK II, VMSA-2026-0011's
+  ESX flaws). USB2Shell is recorded as out of scope. `community --check` validates the file and
+  rejects a candidate whose CVE is already on the watchlist.
+- **`kev --coverage`** now counts KEV's spellings of one product together. A new section lists
+  the products with untracked KEV entries from the last 180 days (`--recent DAYS`) and marks CVEs
+  that are already candidates.
+- Tests for the candidates file, the coverage grouping and the WordPress ranges and names.
+
+Still open:
+
+- **The score's reach points count census products that carry a flaw.** No stored inventory
+  lists WordPress, so its flaws get 0 of 20 there: CVE-2026-119977 scores 60 (KEV since 3
+  November) and wp2shell 50 (its last development, in July, is outside the 90-day window). None
+  reaches the Threats tab. Whether open-source servers should get reach points some other way is
+  a scoring decision.
+- Cacti, once a CVE is assigned; the five follow-ups, most recent first.
+
 ## 2026-12-05: Daily watch
 
 No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. Citrix moved

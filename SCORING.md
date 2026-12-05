@@ -158,7 +158,7 @@ before rounding, then the newer development.
 ## What the score does not know
 
 - Your environment: whether you run the product, whether it faces the internet, what controls sit in front of it.
-- Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products are scored.
+- Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products, and exploited flaws in widely deployed open-source servers such as WordPress, are scored. A flaw exploited before it has a CVE (Cacti's 4HTTP2SHELL, for one) can't be scored until it gets one; it waits in `catalog/candidates.yaml`.
 - Unreported attacks. KEV, vendor statements and EPSS all lag real activity.
 
 ## Running it

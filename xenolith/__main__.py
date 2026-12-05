@@ -134,6 +134,8 @@ def cmd_community(args) -> int:
     errors += sbom_errors
     errors += wanted_mod.validate(wanted_mod.load(ROOT / "catalog" / "wanted.yaml"), set(cat.components))
     errors += wanted_mod.validate_queue(wanted_mod.load(ROOT / "catalog" / "research_queue.yaml"))
+    from . import candidates as candidates_mod
+    errors += candidates_mod.validate(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"), set(cat.cve_to_component))
     for e in errors:
         print(f"::error::{e}")
     if errors:
@@ -157,19 +159,30 @@ def _write_watchlist_kev(kev: list[dict]) -> int:
     return len(found)
 
 
-def kev_coverage(kev: list[dict]) -> dict:
+def kev_coverage(kev: list[dict], *, tracked: set[str] | None = None, products: dict | None = None,
+                 candidates: dict[str, tuple[str, str]] | None = None, recent_days: int = 180,
+                 today: str | None = None) -> dict:
     """How much of CISA KEV the census covers, three ways: the CVE is on the watchlist, the
     product is in the registry, the product has composition data (statements or a notices
-    inventory). The watchlist tracks shared components, so the first number is small by design."""
-    from collections import Counter
+    inventory). The watchlist tracks shared components, so the first number is small by design.
+
+    Untracked entries are grouped by product identity, so KEV's own spellings of one product
+    ("WordPress | Core" and "WordPress | WordPress Core") count together. The recent list ranks
+    the products with untracked entries added in the last `recent_days`: an all-time ranking
+    buries a server with four new exploited flaws this year under Windows and Flash."""
+    from collections import Counter, defaultdict
+    from datetime import date, timedelta
     from .identity import product_key
-    tracked = set(catalog_mod.load().cve_to_component)
-    products = {p["k"]: p for p in json.loads((DOCS_DATA / "products.json").read_text(encoding="utf-8"))} \
-        if (DOCS_DATA / "products.json").exists() else {}
+    if tracked is None:
+        tracked = set(catalog_mod.load().cve_to_component)
+    if products is None:
+        products = {p["k"]: p for p in json.loads((DOCS_DATA / "products.json").read_text(encoding="utf-8"))} \
+            if (DOCS_DATA / "products.json").exists() else {}
+    candidates = candidates or {}
+    cutoff = (date.fromisoformat(today) if today else date.today()) - timedelta(days=recent_days)
     pairs = Counter((r.get("vendorProject", ""), r.get("product", "")) for r in kev)
     in_registry = with_data = 0
     missing: list[tuple[str, str, int]] = []
-    untracked = Counter()
     for (vendor, product), count in pairs.items():
         p = products.get(product_key(vendor, product))
         if p:
@@ -178,14 +191,33 @@ def kev_coverage(kev: list[dict]) -> dict:
                 with_data += 1
         else:
             missing.append((vendor, product, count))
+    groups: dict[str, dict] = defaultdict(lambda: {"labels": Counter(), "all": 0, "recent": []})
     for r in kev:
-        if (r.get("cveID") or "").upper() not in tracked:
-            untracked[(r.get("vendorProject", ""), r.get("product", ""))] += 1
+        cve = (r.get("cveID") or "").upper()
+        if cve in tracked:
+            continue
+        vendor, product = " ".join(r.get("vendorProject", "").split()), " ".join(r.get("product", "").split())
+        g = groups[product_key(vendor, product)]
+        g["labels"][f"{vendor} | {product}"] += 1
+        g["all"] += 1
+        added = r.get("dateAdded") or ""
+        if added and added >= cutoff.isoformat():
+            g["recent"].append({"cve": cve, "added": added, "candidate": candidates.get(cve)})
+
+    def label(g: dict) -> str:
+        return " / ".join(lbl for lbl, _ in g["labels"].most_common())
+
+    top = sorted(groups.values(), key=lambda g: (-g["all"], label(g)))[:40]
+    recent = sorted((g for g in groups.values() if g["recent"]),
+                    key=lambda g: (-len(g["recent"]), -int(max(e["added"] for e in g["recent"]).replace("-", "")), label(g)))
     return {
         "kev_cves": len(kev), "tracked_cves": sum(1 for r in kev if (r.get("cveID") or "").upper() in tracked),
         "kev_products": len(pairs), "products_in_registry": in_registry, "products_with_composition_data": with_data,
         "products_missing": sorted(missing, key=lambda m: -m[2])[:25],
-        "top_untracked": untracked.most_common(40),
+        "top_untracked": [(label(g), g["all"]) for g in top],
+        "recent_days": recent_days,
+        "recent_untracked": [{"product": label(g), "entries": sorted(g["recent"], key=lambda e: e["added"], reverse=True)}
+                             for g in recent],
     }
 
 
@@ -193,14 +225,28 @@ def cmd_kev(args) -> int:
     """Check every watchlist CVE against CISA KEV (a small daily fetch, unlike the full spine)."""
     kev = cvelist.load_kev(Path(args.kev) if args.kev else None)
     if args.coverage:
-        c = kev_coverage(kev)
+        from . import candidates as candidates_mod
+        cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
+        c = kev_coverage(kev, candidates=cands, recent_days=args.recent)
         pct = lambda a, b: f"{a} of {b} ({100 * a / b:.1f}%)" if b else "0"
         print(f"KEV CVEs on the watchlist:           {pct(c['tracked_cves'], c['kev_cves'])}")
         print(f"KEV products in the registry:        {pct(c['products_in_registry'], c['kev_products'])}")
         print(f"KEV products with composition data:  {pct(c['products_with_composition_data'], c['kev_products'])}")
         print("Largest KEV products not on the watchlist (entries):")
-        for (vendor, product), count in c["top_untracked"]:
-            print(f"  {count:4d}  {vendor} | {product}")
+        for product, count in c["top_untracked"]:
+            print(f"  {count:4d}  {product}")
+        print(f"KEV products with entries added in the last {c['recent_days']} days that are not on the watchlist:")
+        print("  (a product here with several entries may be a shared component or open-source server to add;")
+        print("   [candidate: status] marks a CVE already in catalog/candidates.yaml)")
+        mark = lambda e: f"  [candidate {e['candidate'][0]}: {e['candidate'][1]}]" if e["candidate"] else ""
+        for g in c["recent_untracked"]:
+            if len(g["entries"]) == 1:
+                e = g["entries"][0]
+                print(f"     1  {g['product']}  ({e['added']} {e['cve']}){mark(e)}")
+                continue
+            print(f"  {len(g['entries']):4d}  {g['product']}")
+            for e in g["entries"]:
+                print(f"          {e['added']}  {e['cve']}{mark(e)}")
         return 0
     n = _write_watchlist_kev(kev)
     print(f"kev: {n} watchlist CVEs are in CISA KEV")
@@ -389,6 +435,8 @@ def main(argv: list[str] | None = None) -> int:
     k = sub.add_parser("kev", help="check watchlist CVEs against CISA KEV")
     k.add_argument("--kev", help="path to a downloaded KEV CSV (default: fetch it)")
     k.add_argument("--coverage", action="store_true", help="report how much of KEV the census covers; writes nothing")
+    k.add_argument("--recent", type=int, default=180, metavar="DAYS",
+                   help="with --coverage: list untracked KEV products with entries added in the last DAYS days (default 180)")
     k.set_defaults(fn=cmd_kev)
     e = sub.add_parser("epss", help="fetch EPSS scores and CVE record details for watchlist CVEs")
     e.set_defaults(fn=cmd_epss)
