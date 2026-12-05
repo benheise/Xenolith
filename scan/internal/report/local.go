@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/benheise/Xenolith/scan/internal/detect"
+	"github.com/benheise/Xenolith/scan/internal/fingerprint"
 )
 
 // Local-only sections of report.html. None of this goes into the submission.
@@ -61,6 +62,167 @@ func orNone(v string) string {
 	return v
 }
 
-// hintSections renders the exposure hints the detection layer collects (filled in
-// by a later pass: which binaries load a component, hardening of the executables).
-func hintSections(s *Scan) string { return "" }
+// hintSections renders the exposure hints the detection layer collected: which
+// programs load each component's library, which of those a service starts, and how
+// the programs were hardened. Static facts only; nothing here says code is reachable.
+func hintSections(s *Scan) string {
+	if len(s.Files) == 0 {
+		return ""
+	}
+	return loadedBySection(s) + hardeningSection(s)
+}
+
+// serviceFor returns the unit or init script that starts the program at location,
+// matching the absolute path the definition names against the end of the location.
+func serviceFor(s *Scan, location string) string {
+	for exe, unit := range s.Services {
+		if strings.HasSuffix(location, exe) {
+			return unit
+		}
+	}
+	return ""
+}
+
+func shortList(items []string, max int) string {
+	sort.Strings(items)
+	if len(items) > max {
+		return strings.Join(items[:max], ", ") + fmt.Sprintf(" (+%d)", len(items)-max)
+	}
+	return strings.Join(items, ", ")
+}
+
+func baseName(location string) string {
+	if i := strings.LastIndexAny(location, "/!"); i >= 0 {
+		return location[i+1:]
+	}
+	return location
+}
+
+func loadedBySection(s *Scan) string {
+	byLoc := map[string]fingerprint.FileInfo{}
+	users := map[string][]fingerprint.FileInfo{} // soname -> programs and libraries that load it
+	for _, f := range s.Files {
+		byLoc[f.Location] = f
+		for _, n := range f.Needed {
+			users[n] = append(users[n], f)
+		}
+	}
+	var b strings.Builder
+	rows := 0
+	for _, c := range s.Components {
+		for _, loc := range c.Locations {
+			f, ok := byLoc[loc]
+			if !ok {
+				continue
+			}
+			var loaders, services []string
+			how := "built into the program"
+			if f.Soname != "" {
+				how = "shared library " + f.Soname
+				for _, u := range users[f.Soname] {
+					loaders = append(loaders, baseName(u.Location))
+					if unit := serviceFor(s, u.Location); unit != "" {
+						services = append(services, baseName(u.Location)+" ("+baseName(unit)+")")
+					}
+				}
+			} else if unit := serviceFor(s, f.Location); unit != "" {
+				services = append(services, baseName(f.Location)+" ("+baseName(unit)+")")
+			}
+			if rows == 0 {
+				b.WriteString(`<h2>Where components load (local only)</h2><p class="note">For each component found in an ELF file: ` +
+					`the programs and libraries that name it as a dependency, and which of those a systemd unit or init script starts. ` +
+					`A starting point for triage: a library loaded by a network service matters sooner than one no program loads. ` +
+					`Dependencies opened at run time with dlopen are not listed.</p>`)
+				b.WriteString("<table><tr><th>Component</th><th>Version</th><th>File</th><th>How</th><th>Loaded by</th><th>Started by a service</th></tr>")
+			}
+			rows++
+			fmt.Fprintf(&b, "<tr><td>%s</td><td>%s</td><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s</td></tr>",
+				html.EscapeString(c.Name), html.EscapeString(orNone(c.Version)), html.EscapeString(loc), html.EscapeString(how),
+				html.EscapeString(orDash(shortList(loaders, 8))), html.EscapeString(orDash(shortList(services, 8))))
+		}
+	}
+	if rows > 0 {
+		b.WriteString("</table>")
+	}
+	return b.String()
+}
+
+func orDash(v string) string {
+	if v == "" {
+		return "-"
+	}
+	return v
+}
+
+func hardeningSection(s *Scan) string {
+	var progs []fingerprint.FileInfo
+	for _, f := range s.Files {
+		if f.Exec {
+			progs = append(progs, f)
+		}
+	}
+	if len(progs) == 0 {
+		return ""
+	}
+	count := func(ok func(fingerprint.FileInfo) bool) int {
+		n := 0
+		for _, f := range progs {
+			if ok(f) {
+				n++
+			}
+		}
+		return n
+	}
+	var b strings.Builder
+	b.WriteString(`<h2>Program hardening (local only)</h2><p class="note">Compiler and linker protections on the ELF programs in this artifact, ` +
+		`read from their headers the way checksec does. Fortify is counted only where a program imports a checked function.</p>`)
+	fmt.Fprintf(&b, "<table><tr><th>Protection</th><th>Programs with it</th></tr>")
+	for _, row := range []struct {
+		name string
+		ok   func(fingerprint.FileInfo) bool
+	}{
+		{"Position-independent (PIE)", func(f fingerprint.FileInfo) bool { return f.PIE }},
+		{"Full RELRO", func(f fingerprint.FileInfo) bool { return f.RELRO == "full" }},
+		{"Non-executable stack (NX)", func(f fingerprint.FileInfo) bool { return f.NX }},
+		{"Stack canary", func(f fingerprint.FileInfo) bool { return f.Canary }},
+		{"Fortify source", func(f fingerprint.FileInfo) bool { return f.Fortify }},
+		{"Statically linked", func(f fingerprint.FileInfo) bool { return f.Static }},
+	} {
+		fmt.Fprintf(&b, "<tr><td>%s</td><td>%d of %d</td></tr>", row.name, count(row.ok), len(progs))
+	}
+	b.WriteString("</table>")
+	var weak []string
+	for _, f := range progs {
+		unit := serviceFor(s, f.Location)
+		if unit == "" {
+			continue
+		}
+		var miss []string
+		if !f.PIE {
+			miss = append(miss, "PIE")
+		}
+		if !f.NX {
+			miss = append(miss, "NX")
+		}
+		if f.RELRO != "full" {
+			miss = append(miss, "full RELRO")
+		}
+		if !f.Canary {
+			miss = append(miss, "canary")
+		}
+		if len(miss) > 0 {
+			weak = append(weak, fmt.Sprintf("<tr><td><code>%s</code></td><td>%s</td><td>%s</td></tr>",
+				html.EscapeString(f.Location), html.EscapeString(baseName(unit)), html.EscapeString(strings.Join(miss, ", "))))
+		}
+	}
+	if len(weak) > 0 {
+		sort.Strings(weak)
+		b.WriteString("<p>Programs a service starts that lack a protection:</p><table><tr><th>Program</th><th>Service</th><th>Missing</th></tr>")
+		if len(weak) > 40 {
+			weak = append(weak[:40], fmt.Sprintf("<tr><td colspan=\"3\">(+%d more)</td></tr>", len(weak)-40))
+		}
+		b.WriteString(strings.Join(weak, ""))
+		b.WriteString("</table>")
+	}
+	return b.String()
+}

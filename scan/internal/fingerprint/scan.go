@@ -35,6 +35,7 @@ type Scanner struct {
 	Pack     *Pack
 	Findings []Finding
 	Skipped  []string
+	Files    []FileInfo // loader facts and hardening of every ELF file (local report only)
 	wanted   [][]byte
 	stripped [][]byte // literals that let probes run on files without symbols
 	// MaxBinaryBytes caps how much of an executable or blob is read for string rules.
@@ -125,6 +126,7 @@ func New(p *Pack) *Scanner {
 				add(w, false)
 			}
 			add(sbatMarker, false)
+			add(rustCrateLit, true)
 		}
 		if len(pats) > 0 {
 			ix.m = newMatcher(pats)
@@ -426,6 +428,17 @@ func (s *Scanner) binary(data []byte, class, location string) {
 	}
 	if class == InExec && h.has(ix.lookup(sbatMarker)) && bytes.HasPrefix(data, []byte("MZ")) {
 		s.sbat(data, location)
+	}
+	if class == InExec {
+		if id := ix.lookup(rustCrateLit); h.has(id) && isRustBinary(data) {
+			s.addRustCrates(data, h.ends[id], location)
+		}
+		if bytes.HasPrefix(data, []byte{0x7f, 'E', 'L', 'F'}) {
+			if f, err := elf.NewFile(bytes.NewReader(data)); err == nil {
+				s.Files = append(s.Files, elfFacts(f, location))
+				f.Close()
+			}
+		}
 	}
 	if class != InExec || !(ix.anyOf(h, s.wanted) || ix.anyOf(h, s.stripped)) {
 		return

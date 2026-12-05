@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/benheise/Xenolith/scan/internal/detect"
+	"github.com/benheise/Xenolith/scan/internal/fingerprint"
 	"github.com/benheise/Xenolith/scan/internal/identity"
 )
 
@@ -24,31 +25,33 @@ const SubmitThreshold = 0.7
 
 // Scan is everything a run produced, saved as findings.json.
 type Scan struct {
-	Tool           string             `json:"tool"`
-	ToolVersion    string             `json:"tool_version"`
-	Started        string             `json:"started"`
-	Artifact       string             `json:"artifact"`        // file name only
-	ArtifactSHA256 string             `json:"artifact_sha256"` // empty for directories and images
-	ArtifactKind   string             `json:"artifact_kind"`   // file, directory, image
-	Identity       identity.Guess     `json:"identity"`
-	Supplier       string             `json:"supplier"`
-	Product        string             `json:"product"`
-	Version        string             `json:"version"`
-	ProductType    string             `json:"product_type"`
-	CPE            string             `json:"cpe,omitempty"`
-	RegistryKey    string             `json:"registry_key,omitempty"`
-	Attest         bool               `json:"attest"`
-	SourceURL      string             `json:"source_url,omitempty"`
-	Engines        []detect.Engine    `json:"engines"`
-	Components     []detect.Component `json:"components"`
-	NotInspected   []string           `json:"not_inspected"`
-	Containers     []string           `json:"containers"`
-	Formats        map[string]int     `json:"formats"`
-	Helpers        map[string]string  `json:"helpers"`
-	Distro         string             `json:"distro,omitempty"`
-	Spec           string             `json:"cyclonedx_version,omitempty"` // 1.6 (default) or 1.7
-	Log            []string           `json:"log"`
-	Duration       string             `json:"duration"`
+	Tool           string                 `json:"tool"`
+	ToolVersion    string                 `json:"tool_version"`
+	Started        string                 `json:"started"`
+	Artifact       string                 `json:"artifact"`        // file name only
+	ArtifactSHA256 string                 `json:"artifact_sha256"` // empty for directories and images
+	ArtifactKind   string                 `json:"artifact_kind"`   // file, directory, image
+	Identity       identity.Guess         `json:"identity"`
+	Supplier       string                 `json:"supplier"`
+	Product        string                 `json:"product"`
+	Version        string                 `json:"version"`
+	ProductType    string                 `json:"product_type"`
+	CPE            string                 `json:"cpe,omitempty"`
+	RegistryKey    string                 `json:"registry_key,omitempty"`
+	Attest         bool                   `json:"attest"`
+	SourceURL      string                 `json:"source_url,omitempty"`
+	Engines        []detect.Engine        `json:"engines"`
+	Components     []detect.Component     `json:"components"`
+	NotInspected   []string               `json:"not_inspected"`
+	Containers     []string               `json:"containers"`
+	Formats        map[string]int         `json:"formats"`
+	Helpers        map[string]string      `json:"helpers"`
+	Distro         string                 `json:"distro,omitempty"`
+	Spec           string                 `json:"cyclonedx_version,omitempty"` // 1.6 (default) or 1.7
+	Files          []fingerprint.FileInfo `json:"files,omitempty"`             // local only: loader facts and hardening
+	Services       map[string]string      `json:"services,omitempty"`          // local only: program -> unit or init script
+	Log            []string               `json:"log"`
+	Duration       string                 `json:"duration"`
 }
 
 // Included reports whether a component goes into the submission.

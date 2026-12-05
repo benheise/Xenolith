@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/benheise/Xenolith/scan/internal/detect"
+	"github.com/benheise/Xenolith/scan/internal/fingerprint"
 )
 
 func TestSubmissionShape(t *testing.T) {
@@ -98,5 +99,37 @@ func TestStandardsOutputs(t *testing.T) {
 	}
 	if strings.Contains(doc, "/secret/path") {
 		t.Error("SPDX output carries a file path")
+	}
+}
+
+func TestHintSections(t *testing.T) {
+	s := &Scan{
+		Components: []detect.Component{
+			{Name: "openssl", Version: "3.0.13", Locations: []string{"fw!/usr/lib/libcrypto.so.3"}},
+			{Name: "dropbear", Version: "2022.83", Locations: []string{"fw!/usr/sbin/dropbear"}},
+		},
+		Files: []fingerprint.FileInfo{
+			{Location: "fw!/usr/lib/libcrypto.so.3", Soname: "libcrypto.so.3", NX: true, RELRO: "full"},
+			{Location: "fw!/usr/sbin/uhttpd", Exec: true, Needed: []string{"libcrypto.so.3", "libc.so"}, PIE: true, NX: true, RELRO: "full", Canary: true},
+			{Location: "fw!/usr/bin/openssl", Exec: true, Needed: []string{"libcrypto.so.3"}, NX: true, RELRO: "partial"},
+			{Location: "fw!/usr/sbin/dropbear", Exec: true, NX: true, RELRO: "none"},
+		},
+		Services: map[string]string{"/usr/sbin/uhttpd": "fw!/etc/init.d/uhttpd", "/usr/sbin/dropbear": "fw!/etc/init.d/dropbear"},
+	}
+	out := hintSections(s)
+	for _, want := range []string{
+		"Where components load", "shared library libcrypto.so.3", "openssl, uhttpd", "uhttpd (uhttpd)",
+		"built into the program", "dropbear (dropbear)",
+		"Program hardening", "<td>Position-independent (PIE)</td><td>1 of 3</td>", "PIE, full RELRO, canary",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("hints missing %q", want)
+		}
+	}
+	if strings.Contains(out, "<code>fw!/usr/sbin/uhttpd</code><td>") {
+		t.Error("a fully hardened service should not be listed as weak")
+	}
+	if hintSections(&Scan{}) != "" {
+		t.Error("no file facts should render nothing")
 	}
 }

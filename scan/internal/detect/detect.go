@@ -59,6 +59,10 @@ type Report struct {
 	Log          []string          `json:"log"`
 	Duration     string            `json:"duration"`
 	SyftPackages int               `json:"syft_packages"`
+	// Local-only facts for the report's exposure hints: every ELF file's loader
+	// facts and hardening, and which programs a service definition starts.
+	Files    []fingerprint.FileInfo `json:"files,omitempty"`
+	Services map[string]string      `json:"services,omitempty"` // executable path -> unit or init script
 }
 
 // Options configure a detection run.
@@ -115,6 +119,13 @@ func Run(ctx context.Context, res *unpack.Result, opts Options) (*Report, error)
 		all = append(all, fromFingerprint(g))
 	}
 	rep.Skipped = append(rep.Skipped, fs.Skipped...)
+	rep.Files = fs.Files
+	rep.Services = map[string]string{}
+	for _, tree := range res.Trees {
+		for exe, unit := range findServices(tree, res.Locate) {
+			rep.Services[exe] = unit
+		}
+	}
 	opts.Log(fmt.Sprintf("fingerprints: %d findings", len(fs.Findings)))
 
 	var noticeFiles int

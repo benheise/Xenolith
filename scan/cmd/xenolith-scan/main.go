@@ -348,6 +348,7 @@ func scanOne(artifact, out string, f scanFlags, pack *fingerprint.Pack) error {
 	scan.NotInspected = append(scan.NotInspected, rep.Skipped...)
 	sort.Strings(scan.NotInspected)
 	scan.Engines, scan.Components, scan.Distro = rep.Engines, rep.Components, rep.Distro
+	scan.Files, scan.Services = rep.Files, rep.Services
 	scan.Identity = guess
 
 	// Product identity: flags win, then the prefilled guess, confirmed interactively.

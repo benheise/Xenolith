@@ -3,6 +3,37 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-05: xenolith-scan 0.2–0.4: 139 fingerprints checked on real builds, firmware formats, SPDX 3
+
+**Scanner** (releases `scan/v0.2.0`, `scan/v0.3.0`, `scan/v0.4.0`; details in
+`design/xenolith-scan.md`, *Phases 5 to 10*)
+- **Fingerprint pack v2, 50 → 139 components.** About 90 detect-only libraries were added
+  (BusyBox, dropbear, dnsmasq, mbedTLS, wolfSSL, json-c, jansson, systemd, U-Boot, GRUB,
+  OpenBLAS, libxml2, libxslt, Cyrus SASL, front-end JavaScript libraries and more). Each
+  rule names the upstream source it reads and carries samples that must and must not match.
+  All literals are found in one pass per file. The Exim and Ruby fingerprints link to the
+  watchlist entries added today.
+- **Fingerprint factory.** `xenolith-factory validate` checks every rule against Debian,
+  Alpine, OpenWrt and npm builds of many versions and architectures: 751 of 788 builds found at
+  their upstream version, 16 presence-only, none wrong, 21 missed
+  (`catalog/fingerprint_checks.json`). A negative corpus of 154 packages yields nothing. A
+  manual GitHub workflow refreshes both files through a pull request.
+- **More architectures.** Version probes now decode ARM and Thumb-2, MIPS (including
+  MIPS16e), PowerPC and RISC-V, plus Mach-O binaries and OpenWrt's stripped executables.
+  OpenWrt images with the package database removed give 47 of 47 components at the right
+  version.
+- **Firmware and application formats opened without helpers:** Linux kernel images, uImage
+  and FIT, Android sparse/boot/super/payload.bin, UEFI firmware volumes, Intel HEX and
+  S-records, xar/pkg with pbzx, makeself/.run, PyInstaller one-file executables and .NET
+  single-file bundles. Helpers run in a bubblewrap sandbox when it is installed.
+- **Standards.** CycloneDX 1.7 by flag (1.6 stays the default), SPDX 3.0.1 JSON-LD next to
+  every submission, official-schema validation and an sbomqs floor in CI, and Sigstore
+  attestation in the GitHub Action.
+- **Local report.** A cryptography-library section, which programs load each component and
+  which services start them, and program hardening. These stay out of submissions.
+- **Corpus:** 32 artifacts, 567 of 600 listed components found, 560 of 562 at the maker's
+  version, 100 % precision on adjudicated findings.
+
 ## 2026-12-05: Watchlist candidates added
 
 At Ben's request, every flaw in `catalog/candidates.yaml` went onto the watchlist, except USB2Shell

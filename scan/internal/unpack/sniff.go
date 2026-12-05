@@ -93,10 +93,15 @@ func sniff(p, location string, size int64) (kind, detail string) {
 		if upxPacked(head) {
 			return "upx", ""
 		}
-		return "", ""
+		return sniffAppBundle(f, size), ""
+	case isThinMachO(head):
+		return sniffAppBundle(f, size), ""
 	case bytes.HasPrefix(head, []byte("MZ")):
 		if upxPacked(head) {
 			return "upx", ""
+		}
+		if k := sniffAppBundle(f, size); k != "" {
+			return k, ""
 		}
 		if strings.HasSuffix(base, ".exe") {
 			if k, d := sniffInstaller(f, size); k != "" {
@@ -166,6 +171,14 @@ func sniff(p, location string, size int64) (kind, detail string) {
 		}
 	}
 	return "", ""
+}
+
+func isThinMachO(head []byte) bool {
+	if len(head) < 4 {
+		return false
+	}
+	m := binary.LittleEndian.Uint32(head)
+	return m == 0xfeedface || m == 0xfeedfacf || m == 0xcefaedfe || m == 0xcffaedfe
 }
 
 // sniffInstaller looks for NSIS and Inno Setup markers in an .exe: the first and

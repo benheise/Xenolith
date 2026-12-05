@@ -175,6 +175,19 @@ components:
       - {regex: '(?:^|/)org/apache/commons/text/StringSubstitutor\.class$', confidence: 0.6}
       - {regex: '(?:^|/)commons-text-(?P<v>\d+\.\d+(?:\.\d+)*)\.jar$', confidence: 0.5}
 
+  javax-inject:
+    group: javax.inject
+    name: javax.inject
+    purl: pkg:maven/javax.inject/javax.inject@{version}
+    watchlist: false
+    source: "javax.inject-1.jar (JSR-330) is 6 class files and a manifest: no pom.properties, no version in the manifest"
+    checked: ["Zipkin server 2.23.8 and 2.23.16 executable jars (corpus)"]
+    paths:
+      - {regex: '(?:^|/)META-INF/maven/javax\.inject/javax\.inject/pom\.properties$', version: pom, confidence: 0.9}
+      # Spring Boot and other fat jars keep the jar's own file name: the only version there
+      # is, so a lead (file name only), kept out of the submission unless review keeps it.
+      - {regex: '(?:^|/)javax\.inject-(?P<v>\d+(?:\.\d+)*)\.jar$', confidence: 0.5}
+
   spring-framework:
     group: org.springframework
     name: spring-beans

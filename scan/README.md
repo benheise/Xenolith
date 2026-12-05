@@ -4,10 +4,12 @@ What third-party components are inside a commercial product? Point this at the a
 customers receive (an installer, a firmware image, an appliance disk image, an archive, a
 container image) and get two things back:
 
-- `submission.cdx.json`: a minimal CycloneDX 1.6 SBOM that passes Xenolith's
-  `python -m xenolith community --check`: product identity, artifact hash, the component
-  list with how each one was found and how sure the tool is. No file paths, no evidence
-  strings. Safe for a public pull request.
+- `submission.cdx.json`: a minimal CycloneDX 1.6 SBOM (`--cyclonedx 1.7` for 1.7) that
+  passes Xenolith's `python -m xenolith community --check`: product identity, artifact
+  hash, the component list with how each one was found and how sure the tool is, the
+  product-to-component dependency record and a post-build lifecycle. No file paths, no
+  evidence strings. Safe for a public pull request. `submission.spdx.json` carries the
+  same list as SPDX 3.0.1 JSON-LD.
 - `report.html`: everything, for your eyes: where each component was found, the string
   or symbol that identified it, and `not-inspected.txt`, the list of what the tool could
   not open (encrypted partitions, formats without a helper). A scan shows what is
@@ -35,22 +37,37 @@ Contributor workflow: [CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)
 1. **Unpack**, recursively and statically, into a private temporary tree: zip/jar, tar,
    gzip, bzip2, xz, zstd, lzma, 7z, ar/deb, rpm, cpio, squashfs, ISO 9660, ext4, raw disk
    images (MBR/GPT), AppImage, Electron asar, and squashfs carved out of firmware blobs
-   (router `.chk`/`.trx` images); with optional helpers found on `PATH`: 7-Zip (MSI,
-   CAB, NSIS, InstallShield, xar/pkg, DMG, VMDK, qcow2, VHD; MSI files get their
-   installed paths back from the MSI tables), innoextract (Inno Setup), unblob
-   (firmware blobs, UBI, JFFS2, cramfs). Nothing from the artifact
-   is executed, mounted or emulated. Depth, byte and file limits bound the extraction;
-   traversal names, links and device files are refused.
+   (router `.chk`/`.trx` images). Also built in, for firmware and appliances: Linux kernel
+   images (bzImage, zImage, with the initramfs), U-Boot uImage and FIT images, Android
+   sparse, boot, super and OTA `payload.bin` images, UEFI firmware volumes, Intel HEX and
+   S-records, xar/pkg with pbzx payloads, and makeself/`.run` archives; and for
+   applications: PyInstaller one-file executables and .NET single-file bundles (the
+   bundled libraries, `dist-info` metadata and `.deps.json` come out and are scanned).
+   UPX-packed executables and high-entropy (likely encrypted) firmware are labelled in
+   `not-inspected.txt`, not opened. Optional helpers found on `PATH`: 7-Zip (MSI, CAB,
+   NSIS, InstallShield, DMG, VMDK, qcow2, VHD; MSI files get their installed paths back
+   from the MSI tables), innoextract (Inno Setup), unblob (firmware blobs, UBI, JFFS2,
+   cramfs). Helpers run inside bubblewrap when it is installed (read-only host, no
+   network; `XENOLITH_SANDBOX=off` turns it off). Nothing from the artifact is executed,
+   mounted or emulated. Depth, byte and file limits bound the extraction; traversal
+   names, links and device files are refused.
 2. **Detect** with three layers and merge the evidence per component:
    - [Syft](https://github.com/anchore/syft) (embedded as a library): package databases
      (dpkg, rpm, apk...), language manifests, Go/Rust/.NET/Java binaries, version-string
      classifiers for common native binaries.
    - the Xenolith **fingerprint pack** (`catalog/fingerprints.yaml`, pinned into the
-     binary, `--fingerprints` for a newer one): version strings, static data markers,
-     defined ELF symbols and PE exports, and what version functions return (a constant
-     or a literal; x86, x86-64, AArch64), for the watchlist components and for common
-     libraries the census does not track (zlib, SQLite, libpng, Electron, Chromium,
-     Node.js and others, marked `watchlist: false`). This is what finds a statically
+     binary, `--fingerprints` for a newer one; 139 components): version strings, static
+     data markers, defined ELF symbols, PE exports and Mach-O symbols, and what version
+     functions return (a constant or a literal) on x86, x86-64, AArch64, ARM and Thumb-2,
+     MIPS (o32, n64 and MIPS16e), PowerPC (32- and 64-bit) and RISC-V, for the watchlist
+     components and for common libraries the census does not track (zlib, SQLite,
+     libpng, BusyBox, dropbear, mbedTLS, wolfSSL, json-c, systemd, U-Boot, Electron,
+     Chromium, Node.js, front-end JavaScript libraries and others, marked
+     `watchlist: false`). Binaries stripped of their section headers (OpenWrt's
+     `sstrip`) are read through their dynamic segment, and Rust programs give up the
+     crates they were built from through the source paths in their panic messages.
+     Every literal in the pack is found in one pass per file, and a rule's regular
+     expression runs only around a hit. This is what finds a statically
      linked Brotli or OpenSSL with no package metadata, and a Java runtime a product
      bundles: HotSpot's `libjvm.so` / `jvm.dll` carries its build string ("OpenJDK
      64-Bit Server VM (17.0.15+6) for linux-amd64 JRE (17.0.15+6)"), reported as
@@ -74,7 +91,12 @@ Contributor workflow: [CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)
    for CI, prompts otherwise.
 4. **Emit** the submission and the local report. Findings below 0.7 confidence stay in
    the report unless `review` keeps them. Xenolith reads the confidence and makes
-   statements only from findings at or above that line.
+   statements only from findings at or above that line. The local report also lists the
+   libraries that implement cryptography (a starting point for a cryptographic bill of
+   materials), which programs load each component's library and which of those a
+   systemd unit or init script starts, and the hardening of the programs (PIE, RELRO,
+   NX, stack canary, fortify). Those are triage hints for your eyes, never part of a
+   submission, and they say nothing about whether vulnerable code is reachable.
 
 | Evidence | Confidence |
 |---|---|
@@ -92,16 +114,46 @@ dependencies declared in the `pom.xml` of a bundled library are ignored (counted
 `not-inspected.txt`), a declared dependency without a resolved version drops to 0.5, and
 an in-tree kernel module with no version of its own drops to 0.6.
 
+## Checking fingerprints against real builds
+
+Each fingerprint in pack v2 records where its pattern comes from in the upstream source
+(`source`), synthetic samples that must and must not match (`tests`, run by the Go and
+Python test suites), and the builds it was checked on (`checked`). `xenolith-factory`
+does the checking:
+
+```
+go run ./cmd/xenolith-factory validate [-only zlib,curl]   # distro packages of every version and architecture
+go run ./cmd/xenolith-factory negative                     # packages that must not match anything
+go run ./cmd/xenolith-factory propose <file>...            # candidate version strings from builds you have
+```
+
+`validate` downloads the packages named in `catalog/factory.yaml` from Debian, Alpine,
+OpenWrt and npm (signed indexes, each file checked against its index hash), unpacks
+them, runs the pack, and compares what it finds with the package's upstream version;
+results go to `catalog/fingerprint_checks.json` (751 builds found at the right version,
+16 presence-only, 0 wrong, 21 missed in the December 2026 run). `negative` runs the pack
+over 154 packages that contain none of its components and records anything it reports
+in `catalog/fingerprint_negative.json` (nothing at present). Only derived results are
+committed, never the packages. The *Fingerprint factory* GitHub workflow runs both on
+demand and opens a pull request with the refreshed files; the network is used there and
+nowhere in a scan.
+
 ## Evaluation
 
-`scan/corpus/manifest.yaml` lists 24 public artifacts (Debian packages, Python wheels,
-npm and Maven packages, an OpenWrt image, Splunk's Universal Forwarder, Visual Studio
-Code, Wireshark's Windows installers, Elasticsearch) with ground truth the maker published.
-The Windows installers need 7-Zip on `PATH`.
+`scan/corpus/manifest.yaml` lists 32 public artifacts (Debian packages, Python wheels
+for Linux and macOS, npm and Maven packages, OpenWrt images for x86-64, MIPS and ARM
+routers, Splunk's Universal Forwarder, Visual Studio Code, Wireshark's Windows
+installers, Elasticsearch, a Temurin JRE) with ground truth the maker published. The
+Windows installers need 7-Zip on `PATH`. Five OpenWrt entries are scanned with the
+package database removed (`hide`), so they measure what the binaries alone give away.
 `xenolith-scan eval` downloads them, checks the hashes, scans and prints recall, version
-accuracy and watchlist recall per artifact; `eval.json` has the missed, wrong-version and
-unlisted lists. Current results and the defects the corpus found are in the
-[design doc](../design/xenolith-scan.md#real-artifact-proofs-november-2026).
+accuracy and watchlist recall per artifact, and precision over the findings whose
+presence has been checked by hand (`adjudicated` in the manifest); `eval.json` has the
+missed, wrong-version and unlisted lists and `components.json` the per-component tally.
+December 2026: 567 of 600 listed components found, 560 of 562 versions right (both are
+Wireshark's c-ares, where the shipped DLL and the build script disagree), and 100 %
+precision on the 567 adjudicated findings. Results and the defects the corpus found are in
+the [design doc](../design/xenolith-scan.md#phases-5-to-10-december-2026).
 
 ## Building
 
@@ -115,7 +167,10 @@ make test
 Releases are built by `.github/workflows/release-scan.yml` on tags `scan/vX.Y.Z`:
 linux, macOS and Windows on amd64 and arm64 plus linux arm/riscv64/ppc64le/s390x, signed
 with Sigstore cosign (keyless), with checksums, SLSA build provenance and the tool's own SBOM.
-Vendors can run the same binary in CI with the composite action in [`action/`](action/).
+Vendors can run the same binary in CI with the composite action in [`action/`](action/),
+which can also sign the scan with a Sigstore attestation (`attest-scan: true`).
+CI validates every submission against the official CycloneDX 1.6 and 1.7 and SPDX 3.0.1
+schemas and holds a minimum sbomqs quality score.
 
 ## Privacy and safety
 
@@ -124,6 +179,7 @@ Vendors can run the same binary in CI with the composite action in [`action/`](a
 - The submission carries the artifact's SHA-256 and file name, never its path, and never
   host paths, user names or build directories from the machine that ran the scan.
 - Helpers run with a timeout, an empty environment and the extraction directory as
-  their working directory. Encrypted content is listed as not inspected; the tool holds
+  their working directory, inside a bubblewrap sandbox (read-only host, no network,
+  only the extraction directory writable) when `bwrap` is installed. Encrypted content is listed as not inspected; the tool holds
   no keys and attempts no decryption.
 - Get permission before scanning and before submitting: see the contributor workflow.

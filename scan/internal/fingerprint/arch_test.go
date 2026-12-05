@@ -1,6 +1,7 @@
 package fingerprint
 
 import (
+	"bytes"
 	"encoding/binary"
 	"testing"
 )
@@ -194,5 +195,23 @@ func TestI386PICProbe(t *testing.T) {
 	c := codeCtx{arch: "x86", order: le, read: m.read}
 	if a, ok := c.returnAddress(0x1000); !ok || a != 0x1005+0x200+0x40 {
 		t.Fatalf("i386 pic: %x %v", a, ok)
+	}
+}
+
+func TestRustCratePaths(t *testing.T) {
+	data := []byte("rust_panic\x00/home/u/.cargo/registry/src/index.crates.io-6f17d22bba15001f/serde_json-1.0.108/src/de.rs\x00" +
+		"/cargo/registry/src/github.com-1ecc6299db9ec823/windows-sys-0.48.0/src/lib.rs\x00")
+	var ends []int
+	for i := 0; ; {
+		j := bytes.Index(data[i:], rustCrateLit)
+		if j < 0 {
+			break
+		}
+		ends = append(ends, i+j+len(rustCrateLit))
+		i += j + 1
+	}
+	got := rustCrates(data, ends)
+	if len(got) != 2 || got[0] != [2]string{"serde_json", "1.0.108"} || got[1] != [2]string{"windows-sys", "0.48.0"} {
+		t.Fatalf("crates: %v", got)
 	}
 }
