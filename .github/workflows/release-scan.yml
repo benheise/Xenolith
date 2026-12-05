@@ -60,6 +60,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      # GoReleaser's "make sync" hook runs the catalog exporters (PyYAML)
+      - run: pip install -r requirements.txt
+
       - uses: sigstore/cosign-installer@v3
 
       - uses: anchore/sbom-action/download-syft@v0
