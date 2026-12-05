@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/benheise/Xenolith/scan/internal/unpack"
@@ -34,6 +35,9 @@ JSON
 `
 
 func TestBlintLayer(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in blint is a shell script")
+	}
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "blint")
 	if err := os.WriteFile(bin, []byte(fakeBlint), 0o755); err != nil {
