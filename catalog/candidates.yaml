@@ -7,7 +7,9 @@
 #
 # This is a to-do list, not data: the site doesn't show it. `python -m xenolith community --check`
 # validates it, and `python -m xenolith kev --coverage` marks KEV entries whose CVE is listed here.
-# When a candidate is added to the watchlist, delete its entry here in the same change.
+# When a candidate is added to the watchlist, delete its entry here in the same change. On 5
+# December 2026 every candidate then listed was added except this one, which has no CVE yet, and
+# USB2Shell (a Linux kernel bug), which was dropped.
 #
 # Fields:
 #   id         slug, unique
@@ -33,238 +35,17 @@ candidates:
     why: >-
       Unauthenticated code execution through the guest account in Cacti 1.2.31 and earlier.
       watchTowr reports exploitation it captured on 27 November (its FAQ, updated 29 November);
-      Orca counts about 1,800 attempts since that day. Cacti is in no stored inventory, but it
-      qualifies as an open-source server with exploited flaws. No CVE is assigned yet, and 1.2.32
-      with the fix is not released (the patches were merged upstream on 27 November).
+      Orca counts about 1,800 attempts since that day. Cacti itself is on the watchlist (added 5
+      December with its KEV-listed CVE-2022-46169). No CVE is assigned yet (Horizon3 tracks it as
+      H3-2026-0093), and 1.2.32 with the fix is not released (the patches were merged upstream on
+      27 November).
     recheck: >-
       Each day: a CVE on the GitHub advisory or in the CVE list, and the 1.2.32 release. Once a CVE
-      exists, add a `cacti` entry with this incident and the KEV-listed CVE-2022-46169, ranges from
-      the CVE records.
+      exists, add it as an incident under `cacti` (already on the watchlist with CVE-2022-46169),
+      ranges from the CVE record, and delete this entry.
     since: 2026-11-28
     checked: 2026-12-05
     sources:
       - https://www.rescana.com/post/cacti-4http2shell-ghsa-5x85-g4vc-gq53-exploited-disable-guest-access-and-patch-now
       - https://orca.security/resources/research/cacti-4http2shell-zero-day-unauthenticated-rce/
-
-  # Named, in a shared component, but nobody reports exploitation.
-  - id: ruby2shell
-    name: Ruby2Shell
-    cves: [CVE-2026-132825]
-    component: ruby
-    status: not-exploited
-    why: >-
-      One-byte heap overflow in Ruby's case conversion, one of seven Ruby memory bugs fixed on 18
-      November (3.3.14, 3.4.13, 4.0.10). Ruby is in eight stored inventories (GitLab and Apple
-      among them), but the CVE record scores it 7.4, it needs text in a legacy encoding, and the
-      Ruby team's code-execution proofs are private. watchTowr (updated 3 December), Orca and
-      SecPod report no exploitation. CrowdSec's tracker has a timeline line saying it saw
-      exploitation, but its own analysis says it saw no significant activity. Many gem names
-      start with "ruby", so name matching needs care.
-    recheck: >-
-      A named source reporting exploitation, a public code-execution exploit, or a vendor advisory
-      wave (GitLab already shipped 19.6.1, 19.5.8 and 19.4.10).
-    since: 2026-11-19
-    checked: 2026-12-05
-    sources:
-      - https://watchtowr.com/intelligence/ruby-cve-2026-132825-faq/
-      - https://orca.security/resources/blog/ruby2shell-ruby-heap-overflow-rce/
-      - https://tracker.crowdsec.net/cves/CVE-2026-132825
-
-  - id: phpaftershell
-    name: phpAfterShell
-    cves: [CVE-2026-126714]
-    component: php
-    status: not-exploited
-    why: >-
-      Session-file corruption in PHP's default files session handler, fixed in 8.2.36, 8.3.37,
-      8.4.28 and 8.5.13 (19 November). Code execution needs a gadget chain in the application or a
-      second bug the researchers withheld. Wiz, Check Point and Cloudflare report no exploitation
-      (Precursor's live post, 23 November); HKCERT's claim of public exploit code is unconfirmed.
-      F5 lists the BIG-IP Configuration utility as affected (K000164320, no fix yet) and NetApp
-      has ONTAP 9 under investigation.
-    recheck: >-
-      A named source reporting exploitation or a public working exploit; then add it as a PHP
-      incident. A wider vendor wave (F5, NetApp and others) also qualifies.
-    since: 2026-11-19
-    checked: 2026-12-05
-    sources:
-      - https://www.precursorsecurity.com/blog/phpaftershell-critical-php-rce-vulnerabilities
-      - https://phoenix.security/phpaftershell-cve-2026-126714-php-session-rce-patch-first/
-
-  - id: vmware-esx-vmsa-2026-0011
-    name: "ESX code execution flaws (VMSA-2026-0011)"
-    cves: [CVE-2026-123910, CVE-2026-123911]
-    component: vmware-esx
-    status: not-exploited
-    why: >-
-      Code execution over the network on ESX, published with the vCenter vmdir flaw on 24
-      November. ESX is not on the watchlist (it would be a vendor engine) and no exploit is
-      reported.
-    recheck: Exploitation or a public exploit; then decide whether to add ESX as a vendor engine.
-    since: 2026-11-28
-    checked: 2026-12-05
-    sources:
-      - https://support.broadcom.com/web/ecx/security-advisory
-
-  # Qualify under the open-source server category added on 5 December; not added in the same
-  # change to keep it reviewable. Add the most recent first, with ranges from the CVE records.
-  - id: drupal-core
-    name: Drupal core
-    cves: [CVE-2026-136716, CVE-2026-132165, CVE-2026-9082, CVE-2020-13671, CVE-2019-6340,
-           CVE-2018-7602, CVE-2018-7600]
-    component: drupal
-    status: follow-up
-    why: >-
-      Seven KEV entries, three of them added in 2026 (the latest on 27 November, which Singapore's
-      CSA also reported as exploited). No stored inventory lists Drupal, which kept it off under
-      the old rule.
-    recheck: Add a `drupal` entry; the 2026 flaws are inside the Threats tab's 90-day window.
-    since: 2026-11-25
-    checked: 2026-12-05
-    sources:
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-
-  - id: roundcube
-    name: Roundcube Webmail
-    cves: [CVE-2025-68461, CVE-2025-49113, CVE-2024-42009, CVE-2024-37383, CVE-2023-43770,
-           CVE-2023-5631, CVE-2021-44026, CVE-2020-35730, CVE-2020-13965, CVE-2020-12641,
-           CVE-2017-16651]
-    component: roundcube
-    status: follow-up
-    why: >-
-      Eleven KEV entries (two added in February 2026). Named in CONTRIBUTING.md as the example of a
-      server kept off for lack of inventories.
-    recheck: Add a `roundcube` entry.
-    since: 2026-12-05
-    checked: 2026-12-05
-    sources:
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-
-  - id: geoserver
-    name: OSGeo GeoServer
-    cves: [CVE-2026-129243, CVE-2026-120705, CVE-2025-58360, CVE-2024-36401]
-    component: geoserver
-    status: follow-up
-    why: Four KEV entries, two added on 27 November 2026. No stored inventory lists GeoServer.
-    recheck: Add a `geoserver` entry; the November flaws are inside the 90-day window.
-    since: 2026-11-28
-    checked: 2026-12-05
-    sources:
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-
-  - id: exim
-    name: Exim
-    cves: [CVE-2019-16928, CVE-2019-10149, CVE-2018-6789, CVE-2010-4345, CVE-2010-4344]
-    component: exim
-    status: follow-up
-    why: Five KEV entries, the newest from 2019. Named in CONTRIBUTING.md with Roundcube and Drupal.
-    recheck: Add an `exim` entry; low priority, nothing recent.
-    since: 2026-12-05
-    checked: 2026-12-05
-    sources:
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-
-  - id: typo3
-    name: TYPO3 CMS
-    cves: [CVE-2026-125160]
-    component: typo3
-    status: follow-up
-    why: >-
-      One KEV entry (30 November 2026), an information disclosure. TYPO3 is in one stored
-      inventory (Extreme Networks ExtremeGuest 6.0.0).
-    recheck: Check the CVE's severity and network reach; the category asks for a critical or high bug.
-    since: 2026-12-01
-    checked: 2026-12-05
-    sources:
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-
-  # Judgement calls carried over from earlier daily watches.
-  - id: idunno-anticsrf
-    name: Idunno.AntiCsrf
-    cves: [CVE-2026-131914]
-    component: idunno-anticsrf
-    status: needs-decision
-    why: >-
-      An abandoned ASP.NET anti-CSRF module (last release 2008) that Mandiant saw exploited
-      (MNDT-2026-0048); in KEV since 24 November. CISA notes it may sit inside other products, but
-      no stored inventory lists it and no vendor has named a product that ships it.
-    recheck: A vendor naming a product that ships it, or an inventory that lists it.
-    since: 2026-11-25
-    checked: 2026-12-05
-    sources:
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-
-  - id: apache-xmlrpc
-    name: Apache XML-RPC as a component
-    cves: []
-    component: apache-xmlrpc
-    status: needs-decision
-    why: >-
-      Apache Roller's KEV flaw CVE-2026-129448 (20 November) turns on the library's
-      enabledForExtensions setting, and three stored inventories list the library or a fork
-      (Extreme Networks, WatchGuard, JetBrains). The KEV CVE belongs to Roller, though, and the
-      library's own CVEs need the embedding product to enable the same setting.
-    recheck: A vendor advisory wave about the library itself, or a library CVE with exploitation.
-    since: 2026-11-21
-    checked: 2026-12-05
-    sources:
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-
-  - id: sap-netweaver
-    name: SAP NetWeaver as a vendor engine
-    cves: []
-    component: sap-netweaver
-    status: needs-decision
-    why: >-
-      Eleven KEV entries (the latest CVE-2025-42884, 20 November 2026), but SAP's security notes
-      sit behind the support login, so per-product statements cannot be read.
-    recheck: A public SAP source that names products per flaw.
-    since: 2026-11-21
-    checked: 2026-12-05
-    sources:
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-
-  - id: nginx-rift
-    name: NGINX Rift
-    cves: [CVE-2026-42945]
-    component: nginx
-    status: needs-decision
-    why: >-
-      Left out on 19 November because it is not in KEV, but news reports from May 2026 describe it
-      as exploited. Those reports have not been traced to a primary source. Its last development is
-      older than 90 days, so it would not reach the top 15 anyway.
-    recheck: Trace the May exploitation reports to a vendor, CERT or incident responder.
-    since: 2026-11-19
-    checked: 2026-12-05
-    sources:
-      - https://nginx.org/en/security_advisories.html
-
-  - id: edk2-network-boot
-    name: EDK II network boot flaw
-    cves: [CVE-2026-97631]
-    component: edk2
-    status: needs-decision
-    why: >-
-      Several firmware vendors have advisories and EDK II is in two stored inventories (NetApp
-      ONTAP, Extreme ONE OS), but the CVE record has no version data and fixes ship as each
-      vendor's BIOS builds, so a version check would mean little. Not exploited.
-    recheck: Exploitation; then decide whether an unranged incident is worth adding.
-    since: 2026-11-28
-    checked: 2026-12-05
-    sources:
-      - https://www.cve.org/CVERecord?id=CVE-2026-97631
-
-  # Excluded by a stated limit; kept so the next run doesn't research them again.
-  - id: usb2shell
-    name: USB2Shell
-    cves: [CVE-2026-98232]
-    status: out-of-scope
-    why: >-
-      A Linux kernel SCSI bug (scsi_cdl_enable) reached by plugging in a malicious USB device. The
-      kernel stays off the watchlist (fixes ship as backports, so a version check means nothing),
-      and it needs physical access.
-    recheck: Nothing; the kernel limit applies.
-    since: 2026-12-05
-    checked: 2026-12-05
-    sources:
-      - https://www.it-connect.tech/usb2shell-cve-2026-98232-a-trapped-usb-drive-is-enough-to-get-root-on-linux/
+      - https://horizon3.ai/attack-research/vulnerabilities/h3-2026-0093-4http2shell/

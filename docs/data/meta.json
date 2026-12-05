@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05T03:29:55Z",
+ "built": "2026-12-05T04:01:59Z",
  "threats": [
   {
    "c": "php",
@@ -505,6 +505,74 @@
    "cvss": 8.3
   },
   {
+   "c": "drupal",
+   "component": "Drupal core",
+   "title": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
+   "cves": [
+    "CVE-2026-132165",
+    "CVE-2026-136716"
+   ],
+   "level": "exploited",
+   "date": "2026-11-27",
+   "kev": "2026-11-24",
+   "kev_cves": 2,
+   "note": "Both rated highly critical by Drupal, in CISA KEV since 24 and 27 November 2026, and reported exploited by Singapore's CSA. CVE-2026-132165 (SA-CORE-2026-017): a missing authentication check lets an attacker use install.php to try to reinstall Drupal on a live site, leading to code execution.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 0,
+   "unfixed": 0,
+   "score": {
+    "sev": "ssvc",
+    "t": 75,
+    "x": 35,
+    "r": 25.0,
+    "p": 0.0,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-11-27",
+    "devk": "kev",
+    "v": "CVE-2026-136716",
+    "n": 0,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.14952,
+   "scores": [
+    {
+     "v": "CVE-2026-136716",
+     "s": 9.8,
+     "e": 0.05559,
+     "k": "2026-11-27",
+     "t": 75
+    },
+    {
+     "v": "CVE-2026-132165",
+     "s": 8.1,
+     "e": 0.14952,
+     "k": "2026-11-24",
+     "t": 70
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
    "c": "brotli",
    "component": "Google Brotli (C library)",
    "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
@@ -562,6 +630,66 @@
     }
    ],
    "cvss": 9.2
+  },
+  {
+   "c": "idunno-anticsrf",
+   "component": "Idunno.AntiCsrf (ASP.NET module)",
+   "title": "Cookie validation deserialization",
+   "cves": [
+    "CVE-2026-131914"
+   ],
+   "level": "exploited",
+   "date": "2026-11-24",
+   "kev": "2026-11-24",
+   "kev_cves": 1,
+   "note": "An abandoned ASP.NET anti-CSRF module (last release 0.9.1 beta, 2008) that deserializes untrusted data while comparing the cookie with the form field, so an unauthenticated request can run code. Mandiant saw it exploited (MNDT-2026-0048), and it has been in CISA KEV since 24 November 2026.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 0,
+   "unfixed": 0,
+   "score": {
+    "sev": "ssvc",
+    "t": 74,
+    "x": 35,
+    "r": 25.0,
+    "p": 0.0,
+    "s": 14.4,
+    "basis": "kev",
+    "dev": "2026-11-24",
+    "devk": "kev",
+    "v": "CVE-2026-131914",
+    "n": 0,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.04238,
+   "scores": [
+    {
+     "v": "CVE-2026-131914",
+     "s": 9.3,
+     "e": 0.04238,
+     "k": "2026-11-24",
+     "t": 74
+    }
+   ],
+   "cvss": 9.3
   },
   {
    "c": "net-snmp",
@@ -895,6 +1023,101 @@
     }
    ],
    "cvss": 9.8
+  }
+ ],
+ "epss_date": "2026-12-04",
+ "earlier": [
+  {
+   "c": "log4j-core",
+   "component": "Apache Log4j 2 (log4j-core)",
+   "title": "Log4Shell",
+   "cves": [
+    "CVE-2021-44228",
+    "CVE-2021-45046",
+    "CVE-2021-45105",
+    "CVE-2021-44832"
+   ],
+   "level": "exploited",
+   "date": "2023-05-01",
+   "kev": "2021-12-10",
+   "kev_cves": 2,
+   "ransomware": true,
+   "note": "",
+   "flagged": [
+    {
+     "k": "vmware/horizon",
+     "s": "VMware",
+     "p": "Horizon",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5732,
+   "unfixed": 936,
+   "score": {
+    "sev": "ssvc",
+    "t": 75,
+    "x": 40,
+    "r": 0.0,
+    "p": 20.0,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2023-05-01",
+    "devk": "kev",
+    "v": "CVE-2021-44228",
+    "n": 5717,
+    "u": 889
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.99999,
+   "scores": [
+    {
+     "v": "CVE-2021-45046",
+     "s": 9.0,
+     "e": 0.99978,
+     "k": "2023-05-01",
+     "t": 71
+    },
+    {
+     "v": "CVE-2021-44228",
+     "s": 10.0,
+     "e": 0.99999,
+     "k": "2021-12-10",
+     "t": 75
+    },
+    {
+     "v": "CVE-2021-45105",
+     "s": 5.9,
+     "e": 0.99999,
+     "t": 53,
+     "l": 1.0
+    },
+    {
+     "v": "CVE-2021-44832",
+     "s": 6.6,
+     "e": 0.97906,
+     "t": 47,
+     "l": 1.0
+    }
+   ],
+   "cvss": 10.0
   },
   {
    "c": "xz",
@@ -1021,101 +1244,6 @@
     }
    ],
    "cvss": 7.5
-  }
- ],
- "epss_date": "2026-12-04",
- "earlier": [
-  {
-   "c": "log4j-core",
-   "component": "Apache Log4j 2 (log4j-core)",
-   "title": "Log4Shell",
-   "cves": [
-    "CVE-2021-44228",
-    "CVE-2021-45046",
-    "CVE-2021-45105",
-    "CVE-2021-44832"
-   ],
-   "level": "exploited",
-   "date": "2023-05-01",
-   "kev": "2021-12-10",
-   "kev_cves": 2,
-   "ransomware": true,
-   "note": "",
-   "flagged": [
-    {
-     "k": "vmware/horizon",
-     "s": "VMware",
-     "p": "Horizon",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5732,
-   "unfixed": 936,
-   "score": {
-    "sev": "ssvc",
-    "t": 75,
-    "x": 40,
-    "r": 0.0,
-    "p": 20.0,
-    "s": 15.0,
-    "basis": "kev",
-    "dev": "2023-05-01",
-    "devk": "kev",
-    "v": "CVE-2021-44228",
-    "n": 5717,
-    "u": 889
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.99999,
-   "scores": [
-    {
-     "v": "CVE-2021-45046",
-     "s": 9.0,
-     "e": 0.99978,
-     "k": "2023-05-01",
-     "t": 71
-    },
-    {
-     "v": "CVE-2021-44228",
-     "s": 10.0,
-     "e": 0.99999,
-     "k": "2021-12-10",
-     "t": 75
-    },
-    {
-     "v": "CVE-2021-45105",
-     "s": 5.9,
-     "e": 0.99999,
-     "t": 53,
-     "l": 1.0
-    },
-    {
-     "v": "CVE-2021-44832",
-     "s": 6.6,
-     "e": 0.97906,
-     "t": 47,
-     "l": 1.0
-    }
-   ],
-   "cvss": 10.0
   },
   {
    "c": "zlib",
@@ -1175,6 +1303,74 @@
     }
    ],
    "cvss": 9.8
+  },
+  {
+   "c": "geoserver",
+   "component": "GeoServer",
+   "title": "November 2026 WFS flaws",
+   "cves": [
+    "CVE-2026-129243",
+    "CVE-2026-120705"
+   ],
+   "level": "exploited",
+   "date": "2026-11-27",
+   "kev": "2026-11-27",
+   "kev_cves": 2,
+   "note": "Both reachable without logging in and both in CISA KEV since 2026-11-27. CVE-2026-129243: a prefixed service name (service=x/WFS) slips past service security, so anonymous users can create and delete WFS stored queries.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 0,
+   "unfixed": 0,
+   "score": {
+    "sev": "ssvc",
+    "t": 71,
+    "x": 35,
+    "r": 25.0,
+    "p": 0.0,
+    "s": 10.9,
+    "basis": "kev",
+    "dev": "2026-11-30",
+    "devk": "published",
+    "v": "CVE-2026-129243",
+    "n": 0,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.71195,
+   "scores": [
+    {
+     "v": "CVE-2026-129243",
+     "s": 8.8,
+     "e": 0.71195,
+     "k": "2026-11-27",
+     "t": 71
+    },
+    {
+     "v": "CVE-2026-120705",
+     "s": 8.6,
+     "e": 0.22743,
+     "k": "2026-11-27",
+     "t": 71
+    }
+   ],
+   "cvss": 8.8
   },
   {
    "c": "struts2",
@@ -1410,283 +1606,63 @@
    ]
   },
   {
-   "c": "tika",
-   "component": "Apache Tika",
-   "title": "XFA-in-PDF XML external entity injection",
+   "c": "sap-netweaver",
+   "component": "SAP NetWeaver Application Server",
+   "title": "SAP NetWeaver Improper Neutralization of Special Elements in Data Query Logic",
    "cves": [
-    "CVE-2025-66516"
-   ],
-   "note": "Rated 10.0. Triggered by parsing a crafted PDF; the fix is in tika-core, so updating only the PDF parser module is not enough.",
-   "products": 7,
-   "unfixed": 0,
-   "level": "none",
-   "date": "2026-12-01",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "like": 0.9999,
-    "lev": 0.99991,
-    "sev": "ssvc",
-    "t": 67,
-    "x": 28.0,
-    "r": 25.0,
-    "p": 3.6,
-    "s": 10.6,
-    "basis": "lev",
-    "dev": "2026-12-01",
-    "devk": "epss",
-    "v": "CVE-2025-66516",
-    "n": 7,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "poc",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      0,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.89024,
-   "scores": [
-    {
-     "v": "CVE-2025-66516",
-     "s": 8.4,
-     "e": 0.89024,
-     "t": 67,
-     "l": 0.99991
-    }
-   ],
-   "cvss": 8.4
-  },
-  {
-   "c": "nginx",
-   "component": "nginx",
-   "title": "NGINX2Root",
-   "cves": [
-    "CVE-2026-123007",
-    "CVE-2026-123634",
-    "CVE-2026-123633",
-    "CVE-2026-121810",
-    "CVE-2026-113425"
-   ],
-   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
-   "products": 203,
-   "unfixed": 23,
-   "level": "none",
-   "date": "2026-11-24",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "like": 0.4598,
-    "lev": 0.03603,
-    "sev": "ssvc",
-    "t": 64,
-    "x": 12.9,
-    "r": 25.0,
-    "p": 14.7,
-    "s": 11.3,
-    "basis": "epss",
-    "dev": "2026-11-24",
-    "devk": "epss",
-    "v": "CVE-2026-123007",
-    "n": 201,
-    "u": 23
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      0,
-      false
-     ]
-    }
-   },
-   "epss": 0.45977,
-   "scores": [
-    {
-     "v": "CVE-2026-123007",
-     "s": 9.2,
-     "e": 0.45977,
-     "t": 64,
-     "l": 0.03603
-    },
-    {
-     "v": "CVE-2026-123633",
-     "s": 9.2,
-     "e": 0.22445,
-     "t": 57,
-     "l": 0.03701
-    },
-    {
-     "v": "CVE-2026-123634",
-     "s": 9.2,
-     "e": 0.18333,
-     "t": 54,
-     "l": 0.00902
-    },
-    {
-     "v": "CVE-2026-121810",
-     "s": 9.2,
-     "e": 0.1637,
-     "t": 52,
-     "l": 0.00992
-    },
-    {
-     "v": "CVE-2026-113425",
-     "s": 9.2,
-     "e": 0.14872,
-     "t": 52,
-     "l": 0.00896
-    }
-   ],
-   "cvss": 9.2
-  },
-  {
-   "c": "ghostscript",
-   "component": "Ghostscript",
-   "title": "Pipe-device and format-string sandbox escapes",
-   "cves": [
-    "CVE-2023-36664",
-    "CVE-2024-29510"
-   ],
-   "note": "Code execution from a crafted PostScript, EPS or PDF file, which matters where the product converts or prints untrusted documents. Public exploits exist for both.",
-   "products": 21,
-   "unfixed": 3,
-   "level": "none",
-   "date": "2026-12-01",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "like": 0.9566,
-    "lev": 0.95661,
-    "sev": "ssvc",
-    "t": 64,
-    "x": 26.8,
-    "r": 25.0,
-    "p": 6.2,
-    "s": 5.7,
-    "basis": "lev",
-    "dev": "2026-12-01",
-    "devk": "epss",
-    "v": "CVE-2024-29510",
-    "n": 8,
-    "u": 3
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "poc",
-     "a": "no",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      60,
-      false
-     ],
-     "n": [
-      0,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.27699,
-   "scores": [
-    {
-     "v": "CVE-2024-29510",
-     "s": 6.3,
-     "e": 0.27699,
-     "t": 64,
-     "l": 0.95661
-    },
-    {
-     "v": "CVE-2023-36664",
-     "e": 0.0385,
-     "t": 32,
-     "l": 0.66889
-    }
-   ],
-   "cvss": 6.3
-  },
-  {
-   "c": "samba",
-   "component": "Samba",
-   "title": "SambaCry",
-   "cves": [
-    "CVE-2017-7494"
+    "CVE-2025-42884"
    ],
    "level": "exploited",
-   "date": "2023-03-30",
-   "kev": "2023-03-30",
+   "date": "2026-11-20",
+   "kev": "2026-11-20",
    "kev_cves": 1,
-   "ransomware": true,
-   "note": "Needs a share the attacker can write to. Exploited in the wild; in CISA KEV.",
+   "note": "",
    "flagged": [],
    "flagged_total": 0,
-   "products": 45,
-   "unfixed": 1,
+   "products": 0,
+   "unfixed": 0,
    "score": {
     "sev": "ssvc",
-    "t": 63,
-    "x": 40,
-    "r": 0.0,
-    "p": 7.9,
-    "s": 14.8,
+    "t": 68,
+    "x": 35,
+    "r": 24.5,
+    "p": 0.0,
+    "s": 8.9,
     "basis": "kev",
-    "dev": "2023-03-30",
+    "dev": "2026-11-20",
     "devk": "kev",
-    "v": "CVE-2017-7494",
-    "n": 45,
-    "u": 1
+    "v": "CVE-2025-42884",
+    "n": 0,
+    "u": 0
    },
    "cisa": {
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "partial"
     },
     "bod": {
      "x": [
       3,
-      true
+      false
      ],
      "n": [
-      3,
-      true
+      14,
+      false
      ]
-    },
-    "xp": true
+    }
    },
-   "epss": 0.99448,
+   "epss": 0.01102,
    "scores": [
     {
-     "v": "CVE-2017-7494",
-     "s": 9.8,
-     "e": 0.99448,
-     "k": "2023-03-30",
-     "t": 63
+     "v": "CVE-2025-42884",
+     "s": 6.5,
+     "e": 0.01102,
+     "k": "2026-11-20",
+     "t": 68
     }
    ],
-   "cvss": 9.8
+   "cvss": 6.5
   }
  ],
  "scoring": {
@@ -1874,7 +1850,7 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21214,
+  "assertions": 21259,
   "products_with_data": 8923,
   "inventories": 463,
   "inventory_components": 337400,
@@ -1882,9 +1858,9 @@
   "cpe_linked_entries": 25,
   "spine_products": 16485,
   "spine_only_shown": 4753,
-  "components": 92,
-  "scored_items": 403,
-  "scored_cves": 452,
+  "components": 104,
+  "scored_items": 446,
+  "scored_cves": 509,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -1942,6 +1918,40 @@
       "CVE-2026-109618": "2026-10-26",
       "CVE-2026-109619": "2026-10-26"
      }
+    },
+    {
+     "name": "phpAfterShell",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126714"
+     ],
+     "note": "The default files session handler rewrites a session file without clearing it, so an interrupted write can leave a mix of new and old data that is later unserialized as objects. An attacker who can shape session data (session upload progress, for one) and interrupt a write can inject objects; code execution needs a suitable gadget chain in the application, or a second bug the researchers withheld. No exploitation is reported. F5 lists the BIG-IP Configuration utility as affected (K000164320). Fixed on 19 November 2026; 8.1 and older get no fix.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-126714"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "8.2.36"
+        },
+        {
+         "introduced": "8.3.0",
+         "fixed": "8.3.37"
+        },
+        {
+         "introduced": "8.4.0",
+         "fixed": "8.4.28"
+        },
+        {
+         "introduced": "8.5.0",
+         "fixed": "8.5.13"
+        }
+       ]
+      }
+     ],
+     "trackers": []
     },
     {
      "name": "PHP-CGI argument injection on Windows",
@@ -2037,7 +2047,7 @@
    "assertions": 1079,
    "products": 923,
    "contains": 537,
-   "in_range": 10,
+   "in_range": 81,
    "verdicts": {
     "fixed": 243,
     "workaround": 8,
@@ -3006,6 +3016,28 @@
         {
          "introduced": "1.31.0",
          "fixed": "1.31.9"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
+     "name": "NGINX Rift (rewrite module heap overflow)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-42945"
+     ],
+     "note": "Unauthenticated heap overflow in ngx_http_rewrite_module when a rewrite directive is followed by rewrite, if or set and uses an unnamed regex capture ($1) with a replacement containing \"?\". Usually it crashes the worker; code execution needs ASLR off or a way around it. News reports from May 2026 describe it as exploited, but no vendor, CERT or incident responder has said so, and it is not in CISA KEV. NGINX Plus is fixed in R36 P4 and R32 P6.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-42945"
+       ],
+       "ranges": [
+        {
+         "introduced": "0.6.27",
+         "fixed": "1.30.1"
         }
        ]
       }
@@ -8726,6 +8758,311 @@
    "exploitation": {}
   },
   {
+   "id": "ruby",
+   "name": "Ruby (CRuby interpreter)",
+   "upstream": "https://www.ruby-lang.org/en/security/",
+   "purl": "pkg:github/ruby/ruby",
+   "cpe": "cpe:2.3:a:ruby-lang:ruby",
+   "aliases": [
+    "cruby",
+    "ruby interpreter",
+    "Ruby2Shell"
+   ],
+   "incidents": [
+    {
+     "name": "Ruby2Shell",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-132825"
+     ],
+     "note": "One-byte heap overflow when Ruby converts the case of text in some legacy encodings (ISO-8859-1 or Windows-1252, for example), one of seven memory bugs fixed on 18 November 2026. Rated 7.4; reachable where an application changes the case of attacker-supplied text in such an encoding. Ruby's team knows of private code-execution proofs; no exploitation is reported. GitLab shipped fixed builds in 19.6.1, 19.5.8 and 19.4.10. Ruby 3.2 and older get no fix.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-132825"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "3.3.14"
+        },
+        {
+         "introduced": "3.4.0",
+         "fixed": "3.4.13"
+        },
+        {
+         "introduced": "4.0.0",
+         "fixed": "4.0.10"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 26,
+   "products": 9,
+   "contains": 26,
+   "in_range": 15,
+   "verdicts": {
+    "present": 26
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "apache-xmlrpc",
+   "name": "Apache XML-RPC (ws-xmlrpc)",
+   "upstream": "https://ws.apache.org/xmlrpc/",
+   "purl": "pkg:maven/org.apache.xmlrpc/xmlrpc-common",
+   "cpe": "cpe:2.3:a:apache:xml-rpc",
+   "aliases": [
+    "ws-xmlrpc",
+    "xmlrpc-client",
+    "xmlrpc-common"
+   ],
+   "incidents": [
+    {
+     "name": "Extensions deserialization and XXE",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-17570",
+      "CVE-2016-5003",
+      "CVE-2016-5002"
+     ],
+     "note": "The library is no longer maintained, so none of these has a fix. CVE-2016-5003: with enabledForExtensions on, a server runs a serialized Java object sent in an <ex:serializable> element. CVE-2016-5002: XML external entities, so a crafted request can make the server fetch URLs or read files. CVE-2019-17570: a malicious server can run code on a client that talks to it. Apache Roller's KEV-listed CVE-2026-129448 (20 November 2026) is fixed by turning off this library's enabledForExtensions setting; that CVE stays with Roller, a single product.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2019-17570"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "last_affected": "3.1.3"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2016-5003",
+        "CVE-2016-5002"
+       ],
+       "ranges": [
+        {
+         "introduced": "3.0",
+         "last_affected": "3.1.3"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 9,
+   "products": 4,
+   "contains": 9,
+   "in_range": 5,
+   "verdicts": {
+    "present": 9
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "edk2",
+   "name": "EDK II (TianoCore UEFI firmware)",
+   "upstream": "https://github.com/tianocore/edk2",
+   "purl": "pkg:github/tianocore/edk2",
+   "cpe": "cpe:2.3:a:tianocore:edk2",
+   "aliases": [
+    "edk ii",
+    "tianocore edk2"
+   ],
+   "incidents": [
+    {
+     "name": "PXE network boot code execution",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-97631"
+     ],
+     "note": "Out-of-bounds write in the EDK II PXE network boot driver: someone on the network at boot time can run code before the operating system loads (CVSS 4.0 9.5). The CVE record says every release up to edk2-stable202608, but firmware vendors ship the fix in their own BIOS and UEFI builds, so the EDK II version a product lists doesn't show whether it is fixed; no product is flagged by version. Not exploited.",
+     "unranged": true,
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 9,
+   "products": 7,
+   "contains": 9,
+   "in_range": 0,
+   "verdicts": {
+    "present": 9
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "idunno-anticsrf",
+   "name": "Idunno.AntiCsrf (ASP.NET module)",
+   "upstream": "https://www.cve.org/CVERecord?id=CVE-2026-131914",
+   "purl": "pkg:nuget/Idunno.AntiCsrf",
+   "cpe": "",
+   "aliases": [
+    "codeplex anticsrf"
+   ],
+   "incidents": [
+    {
+     "name": "Cookie validation deserialization",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-131914"
+     ],
+     "note": "An abandoned ASP.NET anti-CSRF module (last release 0.9.1 beta, 2008) that deserializes untrusted data while comparing the cookie with the form field, so an unauthenticated request can run code. Mandiant saw it exploited (MNDT-2026-0048), and it has been in CISA KEV since 24 November 2026. CISA notes it may sit inside other products; no stored inventory lists it yet. No fix exists.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-131914"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "last_affected": "0.9.1.0"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2026-131914": "2026-11-24"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
+   "exploitation": {}
+  },
+  {
+   "id": "vmware-esx",
+   "name": "VMware ESX (ESXi)",
+   "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
+   "purl": "pkg:generic/vmware-esxi",
+   "cpe": "cpe:2.3:o:vmware:esxi",
+   "aliases": [
+    "esxi",
+    "vmware esxi"
+   ],
+   "incidents": [
+    {
+     "name": "I/O filter service flaws (VMSA-2026-0011)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-123910",
+      "CVE-2026-123911"
+     ],
+     "note": "A heap out-of-bounds write (CVE-2026-123910) and a use-after-free (CVE-2026-123911) in the ESX I/O filter service, each rated 9.8, published in VMSA-2026-0011 with the vCenter vmdir flaw. Fixed in ESXi 8.0 U3m, 9.0.2.0200 and 9.1.2; Cloud Foundation 5.x needs 5.2.5, and Telco Cloud Platform 5.0 and 5.1 are listed as affected. No exploitation is reported.",
+     "trackers": []
+    },
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2019-5544",
+      "CVE-2020-3992",
+      "CVE-2024-37085",
+      "CVE-2025-22224",
+      "CVE-2025-22225",
+      "CVE-2025-22226",
+      "CVE-2026-41709"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited in ESX (2019 to 2026). KEV flags CVE-2019-5544, CVE-2020-3992, CVE-2024-37085 and CVE-2025-22225 as used in ransomware attacks. The newest, CVE-2026-41709 (added 28 October 2026), lets a malicious administrator act without being logged.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-5544": "2021-11-03",
+      "CVE-2020-3992": "2021-11-03",
+      "CVE-2024-37085": "2024-07-30",
+      "CVE-2025-22224": "2025-03-04",
+      "CVE-2025-22225": "2025-03-04",
+      "CVE-2025-22226": "2025-03-04",
+      "CVE-2026-41709": "2026-10-28"
+     },
+     "kev_ransomware": [
+      "CVE-2019-5544",
+      "CVE-2020-3992",
+      "CVE-2024-37085",
+      "CVE-2025-22225"
+     ]
+    }
+   ],
+   "kev": 7,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
+   "exploitation": {}
+  },
+  {
+   "id": "sap-netweaver",
+   "name": "SAP NetWeaver Application Server",
+   "upstream": "https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html",
+   "purl": "pkg:generic/sap-netweaver",
+   "cpe": "cpe:2.3:a:sap:netweaver",
+   "aliases": [
+    "netweaver",
+    "sap as java",
+    "sap as abap"
+   ],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2010-5326",
+      "CVE-2016-2386",
+      "CVE-2016-2388",
+      "CVE-2016-3976",
+      "CVE-2016-9563",
+      "CVE-2017-12637",
+      "CVE-2020-6287",
+      "CVE-2021-38163",
+      "CVE-2025-31324",
+      "CVE-2025-42999",
+      "CVE-2025-42884"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited in NetWeaver (flaws from 2010 to 2025, the latest added on 20 November 2026). KEV flags CVE-2025-31324 and CVE-2025-42999, the 2025 Visual Composer upload and deserialization pair, as used in ransomware attacks. SAP's security notes need a support login, so per-product statements can't be read from them.",
+     "trackers": [],
+     "kev": {
+      "CVE-2010-5326": "2021-11-03",
+      "CVE-2016-2386": "2022-06-09",
+      "CVE-2016-2388": "2022-06-09",
+      "CVE-2016-3976": "2021-11-03",
+      "CVE-2016-9563": "2021-11-03",
+      "CVE-2017-12637": "2025-03-19",
+      "CVE-2020-6287": "2021-11-03",
+      "CVE-2021-38163": "2022-06-09",
+      "CVE-2025-31324": "2025-04-29",
+      "CVE-2025-42999": "2025-05-15",
+      "CVE-2025-42884": "2026-11-20"
+     },
+     "kev_ransomware": [
+      "CVE-2025-31324",
+      "CVE-2025-42999"
+     ]
+    }
+   ],
+   "kev": 11,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
+   "exploitation": {}
+  },
+  {
    "id": "wordpress",
    "name": "WordPress core",
    "upstream": "https://wordpress.org/news/category/security/",
@@ -9036,6 +9373,794 @@
    "in_range": 0,
    "verdicts": {},
    "exploitation": {}
+  },
+  {
+   "id": "cacti",
+   "name": "Cacti",
+   "upstream": "https://github.com/Cacti/cacti/security/advisories",
+   "purl": "pkg:github/cacti/cacti",
+   "cpe": "cpe:2.3:a:cacti:cacti",
+   "aliases": [],
+   "incidents": [
+    {
+     "name": "Unauthenticated command injection in remote_agent.php",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-46169"
+     ],
+     "note": "remote_agent.php authorises callers by an address read from headers the caller sets, so an unauthenticated request can run commands when a monitored device uses a certain data source. In CISA KEV since 2023-02-16. Fixed in 1.2.23. The newer 4HTTP2SHELL zero day (GHSA-5x85-g4vc-gq53: Cacti 1.2.31 and earlier with guest access, exploited since 27 November 2026 according to watchTowr, fix due in 1.2.32) has no CVE yet; it waits in candidates.yaml.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2022-46169"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.2.23"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2022-46169": "2023-02-16"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
+   "exploitation": {}
+  },
+  {
+   "id": "drupal",
+   "name": "Drupal core",
+   "upstream": "https://www.drupal.org/security",
+   "purl": "pkg:composer/drupal/core",
+   "cpe": "cpe:2.3:a:drupal:drupal",
+   "aliases": [
+    "drupal core",
+    "drupalgeddon"
+   ],
+   "incidents": [
+    {
+     "name": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-132165",
+      "CVE-2026-136716"
+     ],
+     "note": "Both rated highly critical by Drupal, in CISA KEV since 24 and 27 November 2026, and reported exploited by Singapore's CSA. CVE-2026-132165 (SA-CORE-2026-017): a missing authentication check lets an attacker use install.php to try to reinstall Drupal on a live site, leading to code execution. CVE-2026-136716 (SA-CORE-2026-019): an access bypass. Fixed in 10.6.23, 11.3.23 and 11.4.14 (the first flaw already in 10.6.22, 11.3.22 and 11.4.13).",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-132165"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "10.6.22"
+        },
+        {
+         "introduced": "11.0.0",
+         "fixed": "11.3.22"
+        },
+        {
+         "introduced": "11.4.0",
+         "fixed": "11.4.13"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-136716"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "10.6.23"
+        },
+        {
+         "introduced": "11.0.0",
+         "fixed": "11.3.23"
+        },
+        {
+         "introduced": "11.4.0",
+         "fixed": "11.4.14"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2026-132165": "2026-11-24",
+      "CVE-2026-136716": "2026-11-27"
+     }
+    },
+    {
+     "name": "SQL injection (SA-CORE-2026-004)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-9082"
+     ],
+     "note": "Highly critical SQL injection in Drupal core 8.9 and later. In CISA KEV since 2026-05-22. Fixed in 10.4.10, 10.5.10, 10.6.9, 11.1.10, 11.2.12 and 11.3.10.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-9082"
+       ],
+       "ranges": [
+        {
+         "introduced": "8.9.0",
+         "fixed": "10.4.10"
+        },
+        {
+         "introduced": "10.5.0",
+         "fixed": "10.5.10"
+        },
+        {
+         "introduced": "10.6.0",
+         "fixed": "10.6.9"
+        },
+        {
+         "introduced": "11.0.0",
+         "fixed": "11.1.10"
+        },
+        {
+         "introduced": "11.2.0",
+         "fixed": "11.2.12"
+        },
+        {
+         "introduced": "11.3.0",
+         "fixed": "11.3.10"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2026-9082": "2026-05-22"
+     }
+    },
+    {
+     "name": "Drupalgeddon 2 and other earlier exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2018-7600",
+      "CVE-2018-7602",
+      "CVE-2019-6340",
+      "CVE-2020-13671"
+     ],
+     "note": "All in CISA KEV. CVE-2018-7600 (Drupalgeddon 2): unauthenticated code execution in Drupal 7 and 8 with default modules; CVE-2018-7602 is a follow-on code execution flaw in the same subsystems. CVE-2019-6340: code execution through the REST module on 8.5 and 8.6. CVE-2020-13671: uploaded files with crafted names can run as PHP on some hosting setups. Ranges come from the CVE descriptions where the records' structured data is incomplete; Drupal 8.0 to 8.7 lines that got no fix are not listed for CVE-2020-13671.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2018-7600"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "7.58"
+        },
+        {
+         "introduced": "8.0.0",
+         "fixed": "8.3.9"
+        },
+        {
+         "introduced": "8.4.0",
+         "fixed": "8.4.6"
+        },
+        {
+         "introduced": "8.5.0",
+         "fixed": "8.5.1"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2018-7602"
+       ],
+       "ranges": [
+        {
+         "introduced": "7.0",
+         "fixed": "7.59"
+        },
+        {
+         "introduced": "8.0.0",
+         "fixed": "8.4.8"
+        },
+        {
+         "introduced": "8.5.0",
+         "fixed": "8.5.3"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2019-6340"
+       ],
+       "ranges": [
+        {
+         "introduced": "8.5.0",
+         "fixed": "8.5.11"
+        },
+        {
+         "introduced": "8.6.0",
+         "fixed": "8.6.10"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2020-13671"
+       ],
+       "ranges": [
+        {
+         "introduced": "7.0",
+         "fixed": "7.74"
+        },
+        {
+         "introduced": "8.8.0",
+         "fixed": "8.8.11"
+        },
+        {
+         "introduced": "8.9.0",
+         "fixed": "8.9.9"
+        },
+        {
+         "introduced": "9.0.0",
+         "fixed": "9.0.8"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2018-7600": "2021-11-03",
+      "CVE-2018-7602": "2022-04-13",
+      "CVE-2019-6340": "2022-03-25",
+      "CVE-2020-13671": "2022-01-18"
+     },
+     "kev_ransomware": [
+      "CVE-2018-7600",
+      "CVE-2018-7602"
+     ]
+    }
+   ],
+   "kev": 7,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
+   "exploitation": {}
+  },
+  {
+   "id": "roundcube",
+   "name": "Roundcube Webmail",
+   "upstream": "https://roundcube.net/news",
+   "purl": "pkg:composer/roundcube/roundcubemail",
+   "cpe": "cpe:2.3:a:roundcube:webmail",
+   "aliases": [
+    "roundcubemail"
+   ],
+   "incidents": [
+    {
+     "name": "Post-authentication code execution (settings upload)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-49113"
+     ],
+     "note": "A logged-in user can run code on the server: the _from parameter of the settings upload handler isn't validated and leads to PHP object deserialization. Rated 9.9. In CISA KEV since 2026-02-20. Fixed in 1.5.10 and 1.6.11.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-49113"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.5.10"
+        },
+        {
+         "introduced": "1.6.0",
+         "fixed": "1.6.11"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2025-49113": "2026-02-20"
+     }
+    },
+    {
+     "name": "Exploited cross-site scripting through crafted email",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-68461",
+      "CVE-2024-42009",
+      "CVE-2024-37383",
+      "CVE-2023-43770",
+      "CVE-2023-5631",
+      "CVE-2020-35730",
+      "CVE-2020-13965"
+     ],
+     "note": "Each lets a crafted email or attachment run script in the reader's webmail session when it is opened, so the attacker can read and send the victim's mail. All in CISA KEV (added 2023 to 2026). Ranges come from the CVE descriptions where the records' structured data is missing.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-68461"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.5.12"
+        },
+        {
+         "introduced": "1.6.0",
+         "fixed": "1.6.12"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2024-42009"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "last_affected": "1.5.7"
+        },
+        {
+         "introduced": "1.6.0",
+         "last_affected": "1.6.7"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2024-37383"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.5.7"
+        },
+        {
+         "introduced": "1.6.0",
+         "fixed": "1.6.7"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2023-43770"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.4.14"
+        },
+        {
+         "introduced": "1.5.0",
+         "fixed": "1.5.4"
+        },
+        {
+         "introduced": "1.6.0",
+         "fixed": "1.6.3"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2023-5631"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.4.15"
+        },
+        {
+         "introduced": "1.5.0",
+         "fixed": "1.5.5"
+        },
+        {
+         "introduced": "1.6.0",
+         "fixed": "1.6.4"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2020-35730"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.2.13"
+        },
+        {
+         "introduced": "1.3.0",
+         "fixed": "1.3.16"
+        },
+        {
+         "introduced": "1.4.0",
+         "fixed": "1.4.10"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2020-13965"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.3.12"
+        },
+        {
+         "introduced": "1.4.0",
+         "fixed": "1.4.5"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2025-68461": "2026-02-20",
+      "CVE-2024-42009": "2025-06-09",
+      "CVE-2024-37383": "2024-10-24",
+      "CVE-2023-43770": "2024-02-12",
+      "CVE-2023-5631": "2023-10-26",
+      "CVE-2020-35730": "2023-06-22",
+      "CVE-2020-13965": "2024-06-26"
+     }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-44026",
+      "CVE-2020-12641",
+      "CVE-2017-16651"
+     ],
+     "note": "All in CISA KEV. CVE-2021-44026: SQL injection through the search parameters. CVE-2020-12641: command injection through the im_convert_path and im_identify_path settings. CVE-2017-16651: a logged-in user can read any file on the server, exploited in the wild in November 2017. Ranges come from the CVE descriptions.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2021-44026"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.3.17"
+        },
+        {
+         "introduced": "1.4.0",
+         "fixed": "1.4.12"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2020-12641"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.4.4"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2017-16651"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.1.10"
+        },
+        {
+         "introduced": "1.2.0",
+         "fixed": "1.2.7"
+        },
+        {
+         "introduced": "1.3.0",
+         "fixed": "1.3.3"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2021-44026": "2023-06-22",
+      "CVE-2020-12641": "2023-06-22",
+      "CVE-2017-16651": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 11,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
+   "exploitation": {}
+  },
+  {
+   "id": "geoserver",
+   "name": "GeoServer",
+   "upstream": "https://geoserver.org/announcements/",
+   "purl": "pkg:maven/org.geoserver/gs-main",
+   "cpe": "cpe:2.3:a:geoserver:geoserver",
+   "aliases": [
+    "osgeo geoserver"
+   ],
+   "incidents": [
+    {
+     "name": "November 2026 WFS flaws",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-129243",
+      "CVE-2026-120705"
+     ],
+     "note": "Both reachable without logging in and both in CISA KEV since 2026-11-27. CVE-2026-129243: a prefixed service name (service=x/WFS) slips past service security, so anonymous users can create and delete WFS stored queries. CVE-2026-120705: the built-in GetFeatureById stored query inserts the caller's ID into XML unescaped, so anyone can inject XML, including xi:include. Fixed in 2.27.7, 2.28.6 and 3.0.2 (CVE-2026-120705 also needs GeoTools 33.7, 34.6 or 35.2).",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-129243",
+        "CVE-2026-120705"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "2.27.7"
+        },
+        {
+         "introduced": "2.28.0",
+         "fixed": "2.28.6"
+        },
+        {
+         "introduced": "3.0.0",
+         "fixed": "3.0.2"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2026-129243": "2026-11-27",
+      "CVE-2026-120705": "2026-11-27"
+     }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-58360",
+      "CVE-2024-36401"
+     ],
+     "note": "Both unauthenticated and in CISA KEV. CVE-2024-36401: code execution through property-name expressions in OGC requests on a default install (in KEV since July 2024). CVE-2025-58360: XML external entities through WMS GetMap.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-58360"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "2.25.6"
+        },
+        {
+         "introduced": "2.26.0",
+         "fixed": "2.26.2"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2024-36401"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "2.22.6"
+        },
+        {
+         "introduced": "2.23.0",
+         "fixed": "2.23.6"
+        },
+        {
+         "introduced": "2.24.0",
+         "fixed": "2.24.4"
+        },
+        {
+         "introduced": "2.25.0",
+         "fixed": "2.25.2"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2025-58360": "2025-12-11",
+      "CVE-2024-36401": "2024-07-15"
+     }
+    }
+   ],
+   "kev": 4,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
+   "exploitation": {}
+  },
+  {
+   "id": "exim",
+   "name": "Exim",
+   "upstream": "https://www.exim.org/static/doc/security/",
+   "purl": "pkg:generic/exim",
+   "cpe": "cpe:2.3:a:exim:exim",
+   "aliases": [
+    "exim4",
+    "exim mta"
+   ],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-16928",
+      "CVE-2019-10149",
+      "CVE-2018-6789",
+      "CVE-2010-4344",
+      "CVE-2010-4345"
+     ],
+     "note": "All in CISA KEV. CVE-2019-10149 (\"Return of the WIZard\"): commands run through a crafted recipient address in 4.87 to 4.91. CVE-2019-16928 and CVE-2018-6789: remote heap overflows. CVE-2010-4344 (remote heap overflow) and CVE-2010-4345 (local privilege escalation) were chained for remote root in 2010. Ranges come from the CVE descriptions. Linux distributions backport fixes into older version numbers, so a flagged distribution build needs checking against its own advisory.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2019-16928"
+       ],
+       "ranges": [
+        {
+         "introduced": "4.92",
+         "last_affected": "4.92.2"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2019-10149"
+       ],
+       "ranges": [
+        {
+         "introduced": "4.87",
+         "last_affected": "4.91"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2018-6789"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "4.90.1"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2010-4344"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "4.70"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2010-4345"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "last_affected": "4.72"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2019-16928": "2022-03-03",
+      "CVE-2019-10149": "2022-01-10",
+      "CVE-2018-6789": "2021-11-03",
+      "CVE-2010-4344": "2022-03-25",
+      "CVE-2010-4345": "2022-03-25"
+     },
+     "kev_ransomware": [
+      "CVE-2018-6789"
+     ]
+    }
+   ],
+   "kev": 5,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
+   "exploitation": {}
+  },
+  {
+   "id": "typo3",
+   "name": "TYPO3 CMS",
+   "upstream": "https://typo3.org/help/security-advisories",
+   "purl": "pkg:composer/typo3/cms-core",
+   "cpe": "cpe:2.3:a:typo3:typo3",
+   "aliases": [],
+   "incidents": [
+    {
+     "name": "Form upload path disclosure",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-125160"
+     ],
+     "note": "When storing a file uploaded through a form failed, TYPO3 showed the raw error to the visitor, revealing the form's unguessable upload folder. An attacker can then find the public URL of files they upload, which leads to cross-site scripting if the form accepts HTML and the server doesn't apply TYPO3's recommended Content-Security-Policy. Rated 6.3, but TYPO3 says it is actively exploited, and it has been in CISA KEV since 2026-11-30. Fixed in 10.4.63, 11.5.57, 12.4.52, 13.4.40 and 14.3.12.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-125160"
+       ],
+       "ranges": [
+        {
+         "introduced": "10.0.0",
+         "fixed": "10.4.63"
+        },
+        {
+         "introduced": "11.0.0",
+         "fixed": "11.5.57"
+        },
+        {
+         "introduced": "12.0.0",
+         "fixed": "12.4.52"
+        },
+        {
+         "introduced": "13.0.0",
+         "fixed": "13.4.40"
+        },
+        {
+         "introduced": "14.0.0",
+         "fixed": "14.3.12"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2026-125160": "2026-11-30"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "present": 1
+   },
+   "exploitation": {}
   }
  ],
  "sources": [
@@ -9115,7 +10240,7 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 3161,
+   "assertions": 3206,
    "latest": "2026-12-04",
    "fv": "auto-discovered",
    "dp": [

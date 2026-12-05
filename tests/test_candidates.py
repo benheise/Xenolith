@@ -103,5 +103,67 @@ class WordPressRangesTest(unittest.TestCase):
             self.assertNotEqual(cat.match_component(name), "wordpress", name)
 
 
+class AddedCandidatesTest(unittest.TestCase):
+    """The candidates added on 5 December 2026: names match cleanly and ranges follow the records."""
+
+    def setUp(self):
+        self.cat = catalog.load()
+
+    def hits(self, cid, version):
+        return range_check([version], self.cat.components[cid].affected)
+
+    def test_names(self):
+        m = self.cat.match_component
+        for name in ("ruby", "Ruby", "ruby3.1", "libruby2.7"):
+            self.assertEqual(m(name), "ruby", name)
+        for name in ("ruby-saml", "concurrent-ruby", "rubyzip", "JRuby Parser 0.5.4", "mri", "rubygems"):
+            self.assertNotEqual(m(name), "ruby", name)
+        for name, ver in (("Apache XML-RPC Client Library", "3.1.2"), ("Apache xmlrpc", ""),
+                          ("xmlrpc-client", "3.1.3"), ("org.apache.xmlrpc:xmlrpc-common", "3.1.3")):
+            self.assertEqual(m(name, ver), "apache-xmlrpc", name)
+        for name, ver in (("XmlRPC", "2.0.1"), ("github.com/kolo/xmlrpc", ""), ("libxmlrpc", ""),
+                          ("xmlrpc-epi toolkit", ""), ("xmlrpc-client", "1.2.0")):
+            self.assertNotEqual(m(name, ver), "apache-xmlrpc", name)
+        for name in ("tianocore/edk2", "edk2", "EDK II", "tianocore/edk2edk2-stable202108", "EDK II UDK2010.SR1"):
+            self.assertEqual(m(name), "edk2", name)
+        for name in ("TianoCore edk", "jljusten/edk2"):
+            self.assertNotEqual(m(name), "edk2", name)
+        for name, cid in (("Drupal", "drupal"), ("drupal/core", "drupal"), ("roundcubemail", "roundcube"),
+                          ("GeoServer", "geoserver"), ("exim4-daemon-heavy", "exim"), ("TYPO3 CMS", "typo3"),
+                          ("cacti", "cacti"), ("Idunno.AntiCsrf", "idunno-anticsrf")):
+            self.assertEqual(m(name), cid, name)
+
+    def test_ranges(self):
+        self.assertIn("CVE-2026-132825", self.hits("ruby", "3.3.13")["cves"])
+        self.assertEqual(self.hits("ruby", "3.3.14")["status"], "outside")
+        self.assertIn("CVE-2026-126714", self.hits("php", "8.3.36")["cves"])
+        self.assertNotIn("CVE-2026-126714", self.hits("php", "8.3.37")["cves"])
+        self.assertIn("CVE-2026-42945", self.hits("nginx", "1.30.0")["cves"])
+        self.assertNotIn("CVE-2026-42945", self.hits("nginx", "1.31.2")["cves"])
+        d = self.hits("drupal", "11.4.13")["cves"]
+        self.assertIn("CVE-2026-136716", d)
+        self.assertNotIn("CVE-2026-132165", d)
+        self.assertIn("CVE-2018-7600", self.hits("drupal", "7.57")["cves"])
+        self.assertIn("CVE-2025-49113", self.hits("roundcube", "1.6.10")["cves"])
+        self.assertIn("CVE-2024-42009", self.hits("roundcube", "1.6.7")["cves"])
+        self.assertNotIn("CVE-2024-42009", self.hits("roundcube", "1.6.8")["cves"])
+        self.assertIn("CVE-2026-129243", self.hits("geoserver", "2.27.6")["cves"])
+        self.assertEqual(self.hits("geoserver", "3.0.2")["status"], "outside")
+        self.assertIn("CVE-2019-10149", self.hits("exim", "4.91")["cves"])
+        self.assertNotIn("CVE-2019-10149", self.hits("exim", "4.92.3")["cves"])
+        self.assertIn("CVE-2026-125160", self.hits("typo3", "13.4.39")["cves"])
+        self.assertEqual(self.hits("typo3", "8.7.1")["status"], "outside")
+        self.assertIn("CVE-2022-46169", self.hits("cacti", "1.2.22")["cves"])
+        self.assertIn("CVE-2026-131914", self.hits("idunno-anticsrf", "0.9.1.0")["cves"])
+        self.assertIn("CVE-2019-17570", self.hits("apache-xmlrpc", "3.1.2")["cves"])
+        self.assertEqual(self.hits("edk2", "202405")["status"], "unknown")   # unranged: no flag by version
+
+    def test_engines_have_no_ranges(self):
+        for cid in ("vmware-esx", "sap-netweaver"):
+            comp = self.cat.components[cid]
+            self.assertEqual(comp.notices_names, [])
+            self.assertEqual(comp.affected, [])
+
+
 if __name__ == "__main__":
     unittest.main()

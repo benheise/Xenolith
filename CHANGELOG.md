@@ -3,6 +3,34 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-05: Watchlist candidates added
+
+At Ben's request, every flaw in `catalog/candidates.yaml` went onto the watchlist, except USB2Shell
+(a Linux kernel bug), which was dropped. Twelve new entries and two new incidents add 57 CVEs:
+104 components, 509 tracked CVEs, 445 of them in CISA KEV. Version ranges come from the CVE
+records, or from their descriptions where an older record has no structured version data.
+
+- **Open-source servers** (all with KEV-listed flaws): `drupal` (7 CVEs, including
+  SA-CORE-2026-017 and -019 from November and Drupalgeddon 2), `roundcube` (11), `geoserver` (4,
+  two added to KEV on 27 November), `exim` (5), `typo3` (CVE-2026-125160) and `cacti`
+  (CVE-2022-46169).
+- **Shared components:** `ruby` (Ruby2Shell, CVE-2026-132825; in Apple, GitLab, Red Hat, Extreme
+  Networks, NetApp and Palo Alto inventories; gem names such as ruby-saml and JRuby aren't
+  matched), `apache-xmlrpc` (3.x only: CVE-2019-17570, CVE-2016-5003 and CVE-2016-5002, no fix;
+  Roller's KEV flaw stays with Roller), `edk2` (CVE-2026-97631, `unranged` because vendors ship the
+  fix in their own firmware builds) and `idunno-anticsrf` (CVE-2026-131914, in KEV; kept although
+  no inventory lists it yet).
+- **Vendor engines:** `vmware-esx` (VMSA-2026-0011's CVE-2026-123910 and CVE-2026-123911, plus
+  seven KEV entries) and `sap-netweaver` (eleven KEV entries; SAP's notes need a login).
+- **New incidents:** phpAfterShell (CVE-2026-126714) under `php`, and NGINX Rift (CVE-2026-42945)
+  under `nginx`. A PHP range test now expects 8.3.36 to be flagged for phpAfterShell only.
+- **Still a candidate:** Cacti's 4HTTP2SHELL (GHSA-5x85-g4vc-gq53, Horizon3's H3-2026-0093) has no
+  CVE yet; it goes in under `cacti` once it does.
+- **Scores:** EPSS, KEV and the CISA assessments were fetched once for the new CVEs. Drupal's
+  November flaws enter the top 15 at 8th (75) and Idunno.AntiCsrf at 10th (74), both with no reach
+  points; the XZ Utils backdoor and OpenSSL's punycode overflows drop out. GeoServer's November WFS
+  flaws (71) and SAP NetWeaver's newest KEV flaw (68) are next in line. PHP2Shell stays first (86).
+
 ## 2026-12-05: Exploited open-source servers, WordPress core, and a candidates list
 
 Wiz and other threat feeds report exploited "2Shell" flaws the census didn't track. Of the family,

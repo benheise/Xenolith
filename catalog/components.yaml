@@ -42,6 +42,25 @@ components:
               - {introduced: '8.5.0', fixed: '8.5.12'}
         trackers:
           - https://github.com/NCSC-NL/php2shell
+      - name: phpAfterShell
+        year: 2026
+        cves: [CVE-2026-126714]
+        note: >-
+          The default files session handler rewrites a session file without clearing it, so an
+          interrupted write can leave a mix of new and old data that is later unserialized as
+          objects. An attacker who can shape session data (session upload progress, for one) and
+          interrupt a write can inject objects; code execution needs a suitable gadget chain in the
+          application, or a second bug the researchers withheld. No exploitation is reported. F5
+          lists the BIG-IP Configuration utility as affected (K000164320). Fixed on 19 November
+          2026; 8.1 and older get no fix.
+        affected:   # CVE record (PHP Group): "before 8.2.36", so older branches are included
+          - cves: [CVE-2026-126714]
+            ranges:
+              - {introduced: '0', fixed: '8.2.36'}
+              - {introduced: '8.3.0', fixed: '8.3.37'}
+              - {introduced: '8.4.0', fixed: '8.4.28'}
+              - {introduced: '8.5.0', fixed: '8.5.13'}
+        trackers: []
       - name: PHP-CGI argument injection on Windows
         year: 2024
         cves: [CVE-2024-4577]
@@ -481,6 +500,21 @@ components:
             ranges:
               - {introduced: '0.5.33', fixed: '1.30.7'}
               - {introduced: '1.31.0', fixed: '1.31.9'}
+        trackers: []
+      - name: NGINX Rift (rewrite module heap overflow)
+        year: 2026
+        cves: [CVE-2026-42945]
+        note: >-
+          Unauthenticated heap overflow in ngx_http_rewrite_module when a rewrite directive is
+          followed by rewrite, if or set and uses an unnamed regex capture ($1) with a replacement
+          containing "?". Usually it crashes the worker; code execution needs ASLR off or a way
+          around it. News reports from May 2026 describe it as exploited, but no vendor, CERT or
+          incident responder has said so, and it is not in CISA KEV. NGINX Plus is fixed in R36 P4
+          and R32 P6.
+        affected:   # CVE record (F5): 0.6.27 up to 1.30.1; the 1.31 mainline is not affected
+          - cves: [CVE-2026-42945]
+            ranges:
+              - {introduced: '0.6.27', fixed: '1.30.1'}
         trackers: []
 
   - id: tomcat
@@ -2628,6 +2662,172 @@ components:
         note: Every CVE here is one CISA lists as exploited in this product family (2020 to 2022).
         trackers: []
 
+  # Added 5 December 2026 from catalog/candidates.yaml at Ben's request.
+  # Gem names often start with "ruby" (ruby-saml, rubyzip, concurrent-ruby), so only the
+  # interpreter's own package names match; JRuby is a separate implementation and isn't matched.
+  - id: ruby
+    name: Ruby (CRuby interpreter)
+    upstream: https://www.ruby-lang.org/en/security/
+    purl: pkg:github/ruby/ruby
+    cpe: cpe:2.3:a:ruby-lang:ruby
+    aliases: [cruby, ruby interpreter, Ruby2Shell]
+    notices_names:
+      - '^ruby$'
+      - '^(?:lib)?ruby\d+(?:\.\d+)*$'
+      - '^ruby[-_ ](?:interpreter|runtime|lang|language|libs?)$'
+    incidents:
+      - name: Ruby2Shell
+        year: 2026
+        cves: [CVE-2026-132825]
+        note: >-
+          One-byte heap overflow when Ruby converts the case of text in some legacy encodings
+          (ISO-8859-1 or Windows-1252, for example), one of seven memory bugs fixed on 18 November
+          2026. Rated 7.4; reachable where an application changes the case of attacker-supplied
+          text in such an encoding. Ruby's team knows of private code-execution proofs; no
+          exploitation is reported. GitLab shipped fixed builds in 19.6.1, 19.5.8 and 19.4.10. Ruby
+          3.2 and older get no fix.
+        affected:   # CVE record (MITRE)
+          - cves: [CVE-2026-132825]
+            ranges:
+              - {introduced: '0', fixed: '3.3.14'}
+              - {introduced: '3.4.0', fixed: '3.4.13'}
+              - {introduced: '4.0.0', fixed: '4.0.10'}
+        trackers: []
+
+  # Apache XML-RPC 2.x (a single "xmlrpc" jar, which JetBrains and Atlassian ship) has neither
+  # the 3.x extensions nor the 3.x parser, so only 3.x names match.
+  - id: apache-xmlrpc
+    name: Apache XML-RPC (ws-xmlrpc)
+    upstream: https://ws.apache.org/xmlrpc/
+    purl: pkg:maven/org.apache.xmlrpc/xmlrpc-common
+    cpe: cpe:2.3:a:apache:xml-rpc
+    aliases: [ws-xmlrpc, xmlrpc-client, xmlrpc-common]
+    notices_names:
+      - '^apache[-_ ]xml-?rpc(?:[-_ ](?:client|common|server)(?:[-_ ]library)?)?$'
+      - '^org\.apache\.xmlrpc:xmlrpc-(?:client|common|server)$'
+      - {pattern: '^xmlrpc-(?:client|common|server)$', version: '^3\.'}
+      - '^ws-xmlrpc$'
+    incidents:
+      - name: Extensions deserialization and XXE
+        year: 2019
+        cves: [CVE-2019-17570, CVE-2016-5003, CVE-2016-5002]
+        note: >-
+          The library is no longer maintained, so none of these has a fix. CVE-2016-5003: with
+          enabledForExtensions on, a server runs a serialized Java object sent in an
+          <ex:serializable> element. CVE-2016-5002: XML external entities, so a crafted request
+          can make the server fetch URLs or read files. CVE-2019-17570: a malicious server can run
+          code on a client that talks to it. Apache Roller's KEV-listed CVE-2026-129448 (20
+          November 2026) is fixed by turning off this library's enabledForExtensions setting; that
+          CVE stays with Roller, a single product.
+        affected:
+          - cves: [CVE-2019-17570]   # CVE record: all versions; 3.1.3 is the last release
+            ranges:
+              - {introduced: '0', last_affected: '3.1.3'}
+          - cves: [CVE-2016-5003, CVE-2016-5002]   # CVE records name 3.1.3; the extensions exist throughout 3.x
+            ranges:
+              - {introduced: '3.0', last_affected: '3.1.3'}
+        trackers: []
+
+  - id: edk2
+    name: EDK II (TianoCore UEFI firmware)
+    upstream: https://github.com/tianocore/edk2
+    purl: pkg:github/tianocore/edk2
+    cpe: cpe:2.3:a:tianocore:edk2
+    aliases: [edk ii, tianocore edk2]
+    notices_names:
+      - '^(?:tianocore/)?edk2(?:edk2-stable\d+)?$'
+      - '^edk ?ii(?: udk\d+(?:\.sr\d+)?)?$'
+    incidents:
+      - name: PXE network boot code execution
+        year: 2026
+        cves: [CVE-2026-97631]
+        note: >-
+          Out-of-bounds write in the EDK II PXE network boot driver: someone on the network at boot
+          time can run code before the operating system loads (CVSS 4.0 9.5). The CVE record says
+          every release up to edk2-stable202608, but firmware vendors ship the fix in their own
+          BIOS and UEFI builds, so the EDK II version a product lists doesn't show whether it is
+          fixed; no product is flagged by version. Not exploited.
+        unranged: true
+        trackers: []
+
+  # Kept on Ben's call: no stored inventory lists it yet and it isn't a server, but it is
+  # exploited and CISA says it may sit inside other products.
+  - id: idunno-anticsrf
+    name: Idunno.AntiCsrf (ASP.NET module)
+    upstream: https://www.cve.org/CVERecord?id=CVE-2026-131914
+    purl: pkg:nuget/Idunno.AntiCsrf
+    aliases: [codeplex anticsrf]
+    notices_names:
+      - '^idunno\.anticsrf$'
+    incidents:
+      - name: Cookie validation deserialization
+        year: 2026
+        cves: [CVE-2026-131914]
+        note: >-
+          An abandoned ASP.NET anti-CSRF module (last release 0.9.1 beta, 2008) that deserializes
+          untrusted data while comparing the cookie with the form field, so an unauthenticated
+          request can run code. Mandiant saw it exploited (MNDT-2026-0048), and it has been in
+          CISA KEV since 24 November 2026. CISA notes it may sit inside other products; no stored
+          inventory lists it yet. No fix exists.
+        affected:   # CVE record (Mandiant): through 0.9.1 beta
+          - cves: [CVE-2026-131914]
+            ranges:
+              - {introduced: '0', last_affected: '0.9.1.0'}
+        trackers: []
+
+  # ESX runs on its own and inside VMware Cloud Foundation and Telco Cloud Platform; Broadcom's
+  # advisories list each. Versions are build strings, so the versions go in each statement.
+  - id: vmware-esx
+    name: VMware ESX (ESXi)
+    upstream: https://support.broadcom.com/web/ecx/security-advisory
+    purl: pkg:generic/vmware-esxi
+    cpe: cpe:2.3:o:vmware:esxi
+    aliases: [esxi, vmware esxi]
+    notices_names: []
+    incidents:
+      - name: I/O filter service flaws (VMSA-2026-0011)
+        year: 2026
+        cves: [CVE-2026-123910, CVE-2026-123911]
+        note: >-
+          A heap out-of-bounds write (CVE-2026-123910) and a use-after-free (CVE-2026-123911) in
+          the ESX I/O filter service, each rated 9.8, published in VMSA-2026-0011 with the vCenter
+          vmdir flaw. Fixed in ESXi 8.0 U3m, 9.0.2.0200 and 9.1.2; Cloud Foundation 5.x needs
+          5.2.5, and Telco Cloud Platform 5.0 and 5.1 are listed as affected. No exploitation is
+          reported.
+        trackers: []
+      - name: Exploited flaws (CISA KEV)
+        year: 2026
+        cves: [CVE-2019-5544, CVE-2020-3992, CVE-2024-37085, CVE-2025-22224, CVE-2025-22225,
+               CVE-2025-22226, CVE-2026-41709]
+        note: >-
+          Every CVE here is one CISA lists as exploited in ESX (2019 to 2026). KEV flags
+          CVE-2019-5544, CVE-2020-3992, CVE-2024-37085 and CVE-2025-22225 as used in ransomware
+          attacks. The newest, CVE-2026-41709 (added 28 October 2026), lets a malicious
+          administrator act without being logged.
+        trackers: []
+
+  # NetWeaver (AS ABAP and AS Java) is the platform under S/4HANA, Enterprise Portal, Solution
+  # Manager and Process Integration. SAP's security notes sit behind the support login.
+  - id: sap-netweaver
+    name: SAP NetWeaver Application Server
+    upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
+    purl: pkg:generic/sap-netweaver
+    cpe: cpe:2.3:a:sap:netweaver
+    aliases: [netweaver, sap as java, sap as abap]
+    notices_names: []
+    incidents:
+      - name: Exploited flaws (CISA KEV)
+        year: 2026
+        cves: [CVE-2010-5326, CVE-2016-2386, CVE-2016-2388, CVE-2016-3976, CVE-2016-9563,
+               CVE-2017-12637, CVE-2020-6287, CVE-2021-38163, CVE-2025-31324, CVE-2025-42999,
+               CVE-2025-42884]
+        note: >-
+          Every CVE here is one CISA lists as exploited in NetWeaver (flaws from 2010 to 2025, the
+          latest added on 20 November 2026). KEV flags CVE-2025-31324 and CVE-2025-42999, the 2025
+          Visual Composer upload and deserialization pair, as used in ransomware attacks. SAP's
+          security notes need a support login, so per-product statements can't be read from them.
+        trackers: []
+
   # Widely deployed open-source servers (the third kind of watchlist entry, see CONTRIBUTING.md):
   # self-hosted by many organisations and repackaged by hosting panels, container catalogs and
   # NAS app stores, but listed in no stored vendor inventory. They qualify only with exploitation
@@ -2735,4 +2935,312 @@ components:
               - {introduced: '6.9.0', last_affected: '6.9.10'}
               - {introduced: '7.0.0', last_affected: '7.0.7'}
               - {introduced: '7.1.0', last_affected: '7.1.3'}
+        trackers: []
+
+  - id: cacti
+    name: Cacti
+    upstream: https://github.com/Cacti/cacti/security/advisories
+    purl: pkg:github/cacti/cacti
+    cpe: cpe:2.3:a:cacti:cacti
+    notices_names:
+      - '^cacti$'
+    incidents:
+      - name: Unauthenticated command injection in remote_agent.php
+        year: 2022
+        cves: [CVE-2022-46169]
+        note: >-
+          remote_agent.php authorises callers by an address read from headers the caller sets,
+          so an unauthenticated request can run commands when a monitored device uses a certain
+          data source. In CISA KEV since 2023-02-16. Fixed in 1.2.23. The newer 4HTTP2SHELL zero
+          day (GHSA-5x85-g4vc-gq53: Cacti 1.2.31 and earlier with guest access, exploited since 27
+          November 2026 according to watchTowr, fix due in 1.2.32) has no CVE yet; it waits in
+          candidates.yaml.
+        affected:   # CVE record (GitHub): before 1.2.23
+          - cves: [CVE-2022-46169]
+            ranges:
+              - {introduced: '0', fixed: '1.2.23'}
+        trackers: []
+
+  - id: drupal
+    name: Drupal core
+    upstream: https://www.drupal.org/security
+    purl: pkg:composer/drupal/core
+    cpe: cpe:2.3:a:drupal:drupal
+    aliases: [drupal core, drupalgeddon]
+    notices_names:
+      - '^drupal(?:[-_ ]core)?$'
+      - '^drupal/(?:core|drupal)$'
+    incidents:
+      - name: November 2026 highly critical flaws (SA-CORE-2026-017 and -019)
+        year: 2026
+        cves: [CVE-2026-132165, CVE-2026-136716]
+        note: >-
+          Both rated highly critical by Drupal, in CISA KEV since 24 and 27 November 2026, and
+          reported exploited by Singapore's CSA. CVE-2026-132165 (SA-CORE-2026-017): a missing
+          authentication check lets an attacker use install.php to try to reinstall Drupal on a
+          live site, leading to code execution. CVE-2026-136716 (SA-CORE-2026-019): an access
+          bypass. Fixed in 10.6.23, 11.3.23 and 11.4.14 (the first flaw already in 10.6.22, 11.3.22
+          and 11.4.13).
+        affected:   # CVE records (Drupal)
+          - cves: [CVE-2026-132165]
+            ranges:
+              - {introduced: '0', fixed: '10.6.22'}
+              - {introduced: '11.0.0', fixed: '11.3.22'}
+              - {introduced: '11.4.0', fixed: '11.4.13'}
+          - cves: [CVE-2026-136716]
+            ranges:
+              - {introduced: '0', fixed: '10.6.23'}
+              - {introduced: '11.0.0', fixed: '11.3.23'}
+              - {introduced: '11.4.0', fixed: '11.4.14'}
+        trackers: []
+      - name: SQL injection (SA-CORE-2026-004)
+        year: 2026
+        cves: [CVE-2026-9082]
+        note: >-
+          Highly critical SQL injection in Drupal core 8.9 and later. In CISA KEV since
+          2026-05-22. Fixed in 10.4.10, 10.5.10, 10.6.9, 11.1.10, 11.2.12 and 11.3.10.
+        affected:   # CVE record (Drupal)
+          - cves: [CVE-2026-9082]
+            ranges:
+              - {introduced: '8.9.0', fixed: '10.4.10'}
+              - {introduced: '10.5.0', fixed: '10.5.10'}
+              - {introduced: '10.6.0', fixed: '10.6.9'}
+              - {introduced: '11.0.0', fixed: '11.1.10'}
+              - {introduced: '11.2.0', fixed: '11.2.12'}
+              - {introduced: '11.3.0', fixed: '11.3.10'}
+        trackers: []
+      - name: Drupalgeddon 2 and other earlier exploited flaws (CISA KEV)
+        year: 2020
+        cves: [CVE-2018-7600, CVE-2018-7602, CVE-2019-6340, CVE-2020-13671]
+        note: >-
+          All in CISA KEV. CVE-2018-7600 (Drupalgeddon 2): unauthenticated code execution in
+          Drupal 7 and 8 with default modules; CVE-2018-7602 is a follow-on code execution flaw in
+          the same subsystems. CVE-2019-6340: code execution through the REST module on 8.5 and
+          8.6. CVE-2020-13671: uploaded files with crafted names can run as PHP on some hosting
+          setups. Ranges come from the CVE descriptions where the records' structured data is
+          incomplete; Drupal 8.0 to 8.7 lines that got no fix are not listed for CVE-2020-13671.
+        affected:
+          - cves: [CVE-2018-7600]
+            ranges:
+              - {introduced: '0', fixed: '7.58'}
+              - {introduced: '8.0.0', fixed: '8.3.9'}
+              - {introduced: '8.4.0', fixed: '8.4.6'}
+              - {introduced: '8.5.0', fixed: '8.5.1'}
+          - cves: [CVE-2018-7602]
+            ranges:
+              - {introduced: '7.0', fixed: '7.59'}
+              - {introduced: '8.0.0', fixed: '8.4.8'}
+              - {introduced: '8.5.0', fixed: '8.5.3'}
+          - cves: [CVE-2019-6340]
+            ranges:
+              - {introduced: '8.5.0', fixed: '8.5.11'}
+              - {introduced: '8.6.0', fixed: '8.6.10'}
+          - cves: [CVE-2020-13671]
+            ranges:
+              - {introduced: '7.0', fixed: '7.74'}
+              - {introduced: '8.8.0', fixed: '8.8.11'}
+              - {introduced: '8.9.0', fixed: '8.9.9'}
+              - {introduced: '9.0.0', fixed: '9.0.8'}
+        trackers: []
+
+  - id: roundcube
+    name: Roundcube Webmail
+    upstream: https://roundcube.net/news
+    purl: pkg:composer/roundcube/roundcubemail
+    cpe: cpe:2.3:a:roundcube:webmail
+    aliases: [roundcubemail]
+    notices_names:
+      - '^roundcube(?:[-_ ]?mail|[-_ ]webmail)?$'
+      - '^roundcube/roundcubemail$'
+    incidents:
+      - name: Post-authentication code execution (settings upload)
+        year: 2025
+        cves: [CVE-2025-49113]
+        note: >-
+          A logged-in user can run code on the server: the _from parameter of the settings upload
+          handler isn't validated and leads to PHP object deserialization. Rated 9.9. In CISA KEV
+          since 2026-02-20. Fixed in 1.5.10 and 1.6.11.
+        affected:   # CVE record (MITRE)
+          - cves: [CVE-2025-49113]
+            ranges:
+              - {introduced: '0', fixed: '1.5.10'}
+              - {introduced: '1.6.0', fixed: '1.6.11'}
+        trackers: []
+      - name: Exploited cross-site scripting through crafted email
+        year: 2025
+        cves: [CVE-2025-68461, CVE-2024-42009, CVE-2024-37383, CVE-2023-43770, CVE-2023-5631,
+               CVE-2020-35730, CVE-2020-13965]
+        note: >-
+          Each lets a crafted email or attachment run script in the reader's webmail session when
+          it is opened, so the attacker can read and send the victim's mail. All in CISA KEV (added
+          2023 to 2026). Ranges come from the CVE descriptions where the records' structured data
+          is missing.
+        affected:
+          - cves: [CVE-2025-68461]
+            ranges:
+              - {introduced: '0', fixed: '1.5.12'}
+              - {introduced: '1.6.0', fixed: '1.6.12'}
+          - cves: [CVE-2024-42009]
+            ranges:
+              - {introduced: '0', last_affected: '1.5.7'}
+              - {introduced: '1.6.0', last_affected: '1.6.7'}
+          - cves: [CVE-2024-37383]
+            ranges:
+              - {introduced: '0', fixed: '1.5.7'}
+              - {introduced: '1.6.0', fixed: '1.6.7'}
+          - cves: [CVE-2023-43770]
+            ranges:
+              - {introduced: '0', fixed: '1.4.14'}
+              - {introduced: '1.5.0', fixed: '1.5.4'}
+              - {introduced: '1.6.0', fixed: '1.6.3'}
+          - cves: [CVE-2023-5631]
+            ranges:
+              - {introduced: '0', fixed: '1.4.15'}
+              - {introduced: '1.5.0', fixed: '1.5.5'}
+              - {introduced: '1.6.0', fixed: '1.6.4'}
+          - cves: [CVE-2020-35730]
+            ranges:
+              - {introduced: '0', fixed: '1.2.13'}
+              - {introduced: '1.3.0', fixed: '1.3.16'}
+              - {introduced: '1.4.0', fixed: '1.4.10'}
+          - cves: [CVE-2020-13965]
+            ranges:
+              - {introduced: '0', fixed: '1.3.12'}
+              - {introduced: '1.4.0', fixed: '1.4.5'}
+        trackers: []
+      - name: Earlier exploited flaws (CISA KEV)
+        year: 2021
+        cves: [CVE-2021-44026, CVE-2020-12641, CVE-2017-16651]
+        note: >-
+          All in CISA KEV. CVE-2021-44026: SQL injection through the search parameters.
+          CVE-2020-12641: command injection through the im_convert_path and im_identify_path
+          settings. CVE-2017-16651: a logged-in user can read any file on the server, exploited in
+          the wild in November 2017. Ranges come from the CVE descriptions.
+        affected:
+          - cves: [CVE-2021-44026]
+            ranges:
+              - {introduced: '0', fixed: '1.3.17'}
+              - {introduced: '1.4.0', fixed: '1.4.12'}
+          - cves: [CVE-2020-12641]
+            ranges:
+              - {introduced: '0', fixed: '1.4.4'}
+          - cves: [CVE-2017-16651]
+            ranges:
+              - {introduced: '0', fixed: '1.1.10'}
+              - {introduced: '1.2.0', fixed: '1.2.7'}
+              - {introduced: '1.3.0', fixed: '1.3.3'}
+        trackers: []
+
+  - id: geoserver
+    name: GeoServer
+    upstream: https://geoserver.org/announcements/
+    purl: pkg:maven/org.geoserver/gs-main
+    cpe: cpe:2.3:a:geoserver:geoserver
+    aliases: [osgeo geoserver]
+    notices_names:
+      - '^(?:osgeo[-_ ])?geoserver$'
+      - '^org\.geoserver:gs-(?:main|ows|wfs|wfs-core|wms|wcs|web-app|web-core)$'
+    incidents:
+      - name: November 2026 WFS flaws
+        year: 2026
+        cves: [CVE-2026-129243, CVE-2026-120705]
+        note: >-
+          Both reachable without logging in and both in CISA KEV since 2026-11-27.
+          CVE-2026-129243: a prefixed service name (service=x/WFS) slips past service security,
+          so anonymous users can create and delete WFS stored queries. CVE-2026-120705: the
+          built-in GetFeatureById stored query inserts the caller's ID into XML unescaped, so
+          anyone can inject XML, including xi:include. Fixed in 2.27.7, 2.28.6 and 3.0.2
+          (CVE-2026-120705 also needs GeoTools 33.7, 34.6 or 35.2).
+        affected:   # CVE records (GitHub); GeoServer versions only
+          - cves: [CVE-2026-129243, CVE-2026-120705]
+            ranges:
+              - {introduced: '0', fixed: '2.27.7'}
+              - {introduced: '2.28.0', fixed: '2.28.6'}
+              - {introduced: '3.0.0', fixed: '3.0.2'}
+        trackers: []
+      - name: Earlier exploited flaws (CISA KEV)
+        year: 2025
+        cves: [CVE-2025-58360, CVE-2024-36401]
+        note: >-
+          Both unauthenticated and in CISA KEV. CVE-2024-36401: code execution through
+          property-name expressions in OGC requests on a default install (in KEV since July
+          2024). CVE-2025-58360: XML external entities through WMS GetMap.
+        affected:   # CVE records (GitHub)
+          - cves: [CVE-2025-58360]
+            ranges:
+              - {introduced: '0', fixed: '2.25.6'}
+              - {introduced: '2.26.0', fixed: '2.26.2'}
+          - cves: [CVE-2024-36401]
+            ranges:
+              - {introduced: '0', fixed: '2.22.6'}
+              - {introduced: '2.23.0', fixed: '2.23.6'}
+              - {introduced: '2.24.0', fixed: '2.24.4'}
+              - {introduced: '2.25.0', fixed: '2.25.2'}
+        trackers: []
+
+  - id: exim
+    name: Exim
+    upstream: https://www.exim.org/static/doc/security/
+    purl: pkg:generic/exim
+    cpe: cpe:2.3:a:exim:exim
+    aliases: [exim4, exim mta]
+    notices_names:
+      - '^exim4?$'
+      - '^exim4?[-_ ](?:base|config|daemon(?:[-_ ](?:heavy|light))?)$'
+    incidents:
+      - name: Exploited flaws (CISA KEV)
+        year: 2019
+        cves: [CVE-2019-16928, CVE-2019-10149, CVE-2018-6789, CVE-2010-4344, CVE-2010-4345]
+        note: >-
+          All in CISA KEV. CVE-2019-10149 ("Return of the WIZard"): commands run through a
+          crafted recipient address in 4.87 to 4.91. CVE-2019-16928 and CVE-2018-6789: remote heap
+          overflows. CVE-2010-4344 (remote heap overflow) and CVE-2010-4345 (local privilege
+          escalation) were chained for remote root in 2010. Ranges come from the CVE descriptions.
+          Linux distributions backport fixes into older version numbers, so a flagged distribution
+          build needs checking against its own advisory.
+        affected:
+          - cves: [CVE-2019-16928]
+            ranges:
+              - {introduced: '4.92', last_affected: '4.92.2'}
+          - cves: [CVE-2019-10149]
+            ranges:
+              - {introduced: '4.87', last_affected: '4.91'}
+          - cves: [CVE-2018-6789]
+            ranges:
+              - {introduced: '0', fixed: '4.90.1'}
+          - cves: [CVE-2010-4344]
+            ranges:
+              - {introduced: '0', fixed: '4.70'}
+          - cves: [CVE-2010-4345]
+            ranges:
+              - {introduced: '0', last_affected: '4.72'}
+        trackers: []
+
+  - id: typo3
+    name: TYPO3 CMS
+    upstream: https://typo3.org/help/security-advisories
+    purl: pkg:composer/typo3/cms-core
+    cpe: cpe:2.3:a:typo3:typo3
+    notices_names:
+      - '^typo3(?:[-_ ]cms)?$'
+      - '^typo3/cms(?:-core)?$'
+    incidents:
+      - name: Form upload path disclosure
+        year: 2026
+        cves: [CVE-2026-125160]
+        note: >-
+          When storing a file uploaded through a form failed, TYPO3 showed the raw error to the
+          visitor, revealing the form's unguessable upload folder. An attacker can then find the
+          public URL of files they upload, which leads to cross-site scripting if the form accepts
+          HTML and the server doesn't apply TYPO3's recommended Content-Security-Policy. Rated 6.3,
+          but TYPO3 says it is actively exploited, and it has been in CISA KEV since 2026-11-30.
+          Fixed in 10.4.63, 11.5.57, 12.4.52, 13.4.40 and 14.3.12.
+        affected:   # CVE record (TYPO3)
+          - cves: [CVE-2026-125160]
+            ranges:
+              - {introduced: '10.0.0', fixed: '10.4.63'}
+              - {introduced: '11.0.0', fixed: '11.5.57'}
+              - {introduced: '12.0.0', fixed: '12.4.52'}
+              - {introduced: '13.0.0', fixed: '13.4.40'}
+              - {introduced: '14.0.0', fixed: '14.3.12'}
         trackers: []
