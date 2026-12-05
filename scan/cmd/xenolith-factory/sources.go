@@ -497,6 +497,8 @@ var (
 	openwrtRel  = regexp.MustCompile(`-r?\d+(?:\.\d+)?$`) // 1.0.2-2.1, 5.9.5-13.2
 	gitSnapshot = regexp.MustCompile(`\.git-.*$`)         // 2.4.9.git-2021-01-04: a snapshot of 2.4.9
 	tildeSuffix = regexp.MustCompile(`[~+].*$`)
+	// pre-releases: Alpine and OpenWrt write 0.9_rc5 for upstream's 0.9-rc5
+	preRelease = regexp.MustCompile(`_((?:rc|alpha|beta|pre)\d*)`)
 )
 
 // upstream turns a package version into the upstream version it packages.
@@ -512,12 +514,14 @@ func upstream(source, v string) string {
 		v = tildeSuffix.ReplaceAllString(v, "")
 	case "alpine":
 		v = alpineRel.ReplaceAllString(v, "")
+		v = preRelease.ReplaceAllString(v, "-$1")
 		v = strings.Replace(v, "_p", "p", 1)
 		if i := strings.Index(v, "_"); i > 0 {
 			v = v[:i]
 		}
 	case "openwrt":
 		v = openwrtRel.ReplaceAllString(v, "")
+		v = preRelease.ReplaceAllString(v, "-$1")
 		v = gitSnapshot.ReplaceAllString(v, "")
 		v = tildeSuffix.ReplaceAllString(v, "")
 		v = strings.Replace(v, "_p", "p", 1) // 9.9_p2, 4.2.8_p18

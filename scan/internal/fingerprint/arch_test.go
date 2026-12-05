@@ -215,3 +215,60 @@ func TestRustCratePaths(t *testing.T) {
 		t.Fatalf("crates: %v", got)
 	}
 }
+
+func TestDecodeStores(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		code []byte
+		want string
+	}{
+		// libilbc 2.0.2 (Wireshark's libilbc-2.dll): movw $0x32,0x4(%rcx); movl $0x2e302e32,(%rcx); ret
+		{"win64", []byte{0x66, 0xc7, 0x41, 0x04, 0x32, 0x00, 0xc7, 0x01, 0x32, 0x2e, 0x30, 0x2e, 0xc3}, "2.0.2"},
+		// SysV with endbr64 and a byte store: movl $0x2e322e33,(%rdi); movw $0x2e31,4(%rdi); movb $0,6(%rdi)... "3.2.1"
+		{"sysv", []byte{0xf3, 0x0f, 0x1e, 0xfa, 0xc7, 0x07, 0x33, 0x2e, 0x32, 0x2e, 0x66, 0xc7, 0x47, 0x04, 0x31, 0x00, 0xc3}, "3.2.1"},
+		// 32-bit cdecl: mov eax,[esp+4]; movl $0x2e302e31,(%eax); movw $0x30,4(%eax); ret
+		{"cdecl", []byte{0x8b, 0x44, 0x24, 0x04, 0xc7, 0x00, 0x31, 0x2e, 0x30, 0x2e, 0x66, 0xc7, 0x40, 0x04, 0x30, 0x00, 0xc3}, "1.0.0"},
+		// two base registers: rejected
+		{"mixed", []byte{0xc7, 0x01, 0x32, 0x2e, 0x30, 0x2e, 0x66, 0xc7, 0x42, 0x04, 0x32, 0x00, 0xc3}, ""},
+		// a call before ret: rejected
+		{"call", []byte{0xe8, 0, 0, 0, 0, 0xc3}, ""},
+	} {
+		if got := versionIn(decodeStores(tc.code)); got != tc.want {
+			t.Errorf("%s: %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestFirstRIPLea(t *testing.T) {
+	// nghttp3_version (Wireshark's nghttp3.dll): xor edx,edx; lea rax,[rip+0xf8d7]; cmp ecx,0xe00; cmovg rax,rdx; ret
+	code := []byte{0x33, 0xd2, 0x48, 0x8d, 0x05, 0xd7, 0xf8, 0x00, 0x00, 0x81, 0xf9, 0x00, 0x0e, 0x00, 0x00, 0x48, 0x0f, 0x4f, 0xc2, 0xc3}
+	if a, ok := firstRIPLea(code, 0x10c60); !ok || a != 0x10c60+2+7+0xf8d7 {
+		t.Fatalf("%x %v", a, ok)
+	}
+}
+
+func TestVcpkgPorts(t *testing.T) {
+	data := []byte("x\x00C:\\vcpkg\\buildtrees\\nghttp3\\src\\v0.14.0-0d7978b4ef.clean\\lib\\nghttp3_conv.c\x00" +
+		"C:\\vcpkg\\buildtrees\\speexdsp\\src\\1.2.1-6efcf61068.clean\\libspeexdsp\\jitter.c\x00" +
+		"C:\\vcpkg\\buildtrees\\glib\\src\\glib-2-0931cd8d4d.clean\\glib\\gmain.c\x00" +
+		"/home/u/vcpkg/buildtrees/openssl/src/openssl-3.0.8-1a2b3c4d5e.clean/crypto/mem.c\x00")
+	var ends []int
+	for i := 0; ; {
+		j := bytes.Index(data[i:], vcpkgLit)
+		if j < 0 {
+			break
+		}
+		ends = append(ends, i+j+len(vcpkgLit))
+		i += j + 1
+	}
+	got := vcpkgPorts(data, ends)
+	want := [][2]string{{"nghttp3", "0.14.0"}, {"openssl", "3.0.8"}, {"speexdsp", "1.2.1"}}
+	if len(got) != len(want) {
+		t.Fatalf("got %v", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("got %v, want %v", got[i], want[i])
+		}
+	}
+}

@@ -184,9 +184,11 @@ components:
     checked: ["Zipkin server 2.23.8 and 2.23.16 executable jars (corpus)"]
     paths:
       - {regex: '(?:^|/)META-INF/maven/javax\.inject/javax\.inject/pom\.properties$', version: pom, confidence: 0.9}
-      # Spring Boot and other fat jars keep the jar's own file name: the only version there
-      # is, so a lead (file name only), kept out of the submission unless review keeps it.
+      # The jar's own file name is the only version there is: a lead (file name only) in
+      # general, but 0.7 inside a Spring Boot executable jar, whose BOOT-INF/lib names
+      # are written by the build from the Maven coordinates.
       - {regex: '(?:^|/)javax\.inject-(?P<v>\d+(?:\.\d+)*)\.jar$', confidence: 0.5}
+      - {regex: '(?:^|/)BOOT-INF/lib/javax\.inject-(?P<v>\d+(?:\.\d+)*)\.jar$', confidence: 0.7}
 
   spring-framework:
     group: org.springframework
@@ -689,10 +691,17 @@ components:
       - contains: "Usage: %s [-c] [-v] [-h]"
         regex: '\x00(?P<v>1\.\d+\.\d+)\x00{1,16}Usage: %s \[-c\] \[-v\] \[-h\]'
         window: 64
+      # iptables-xml.c: its long options ("verbose", "combine", "help") end right
+      # before XTABLES_VERSION on the Debian arm64 and armhf builds
+      - contains: "\x00verbose\x00combine\x00help\x00"
+        regex: '\x00verbose\x00combine\x00help\x00{1,16}(?P<v>1\.\d+\.\d+)\x00'
+        window: 64
+        requires_any: ["</iptables-rules>"]
     tests:
       - {text: "\x001.8.9 (nf_tables)\x00", version: "1.8.9"}
       - {text: "\x001.8.8 (legacy)\x00", version: "1.8.8"}
       - {text: "help\x001.8.7\x00Usage: %s [-c] [-v] [-h]\n", version: "1.8.7"}
+      - {text: "</iptables-rules>\x00\x00verbose\x00combine\x00help\x00\x00\x00\x001.8.7\x00\x00\x00filter\x00", version: "1.8.7"}
 
   ppp:
     name: ppp
@@ -748,9 +757,17 @@ components:
     checked: [factory]
     strings:
       - contains: "\x00avahi "
-        regex: '\x00avahi (?P<v>0\.\d+(?:\.\d+)?)\x00'
+        regex: '\x00avahi (?P<v>0\.\d+(?:\.\d+)?(?:-rc\d+)?)\x00'
+      # avahi-daemon/main.c: "%s " PACKAGE_VERSION " starting up." (the program name
+      # filled in at run time)
+      - contains: " starting up.\x00"
+        regex: '(?:\x00|STATUS=)%s (?P<v>0\.\d+(?:\.\d+)?(?:-rc\d+)?) starting up\.\x00'
+        window: 64
+        requires_any: ["avahi"]
     tests:
       - {text: "\x00avahi 0.8\x00", version: "0.8"}
+      - {text: "avahi-daemon\x00\x00/\x00\x00\x00%s 0.9-rc5 starting up.\x00%s: starting up\x00", version: "0.9-rc5"}
+      - {text: "avahi-daemon\x00RLIMIT_MEMLOCK\x00STATUS=%s 0.8 starting up.\x00%s: starting up\x00", version: "0.8"}
 
   chrony:
     name: chrony
@@ -795,8 +812,17 @@ components:
       - contains: "%s version 4."
         regex: '%s version (?P<v>4\.\d+\.\d+)'
         requires_any: ["tcpdump", "pcap_"]
+      # 4.9.x prints "%s version %s" with the generated version.c's `char version[]`,
+      # which lands in .data among unrelated values; in the 4.9.3 builds checked it is
+      # the only bare x.y.z string in the program
+      - contains: "%s version %s\n"
+        regex: '\x00(?P<v>4\.9\.\d+)\x00'
+        window: -1
+        requires_any: ["[-aAbdDefhHIJKlLnNOpqStu"]
+        confidence: 0.8
     tests:
       - {text: "tcpdump\x00%s version 4.99.1\n", version: "4.99.1"}
+      - {text: "Usage: %s [-aAbdDefhHIJKlLnNOpqStu\x00%s version %s\n\x00SMI-library: %s\n\x00\x02\x00\x00\x00%s: WARNING: \x004.9.3\x00\x86KG\x00", version: "4.9.3"}
 
   lldpd:
     name: lldpd
@@ -889,10 +915,18 @@ components:
     name: systemd-boot
     purl: pkg:generic/systemd@{version}
     watchlist: false
-    source: "SBAT record in sd-boot and sd-stub (component_name systemd-boot)"
+    source: "SBAT record in sd-boot and sd-stub (component_name systemd-boot); the LoaderInfo marker string (src/boot/efi/boot.c, stub.c) with GIT_VERSION"
     checked: [factory]
     sbat: [systemd-boot]
-    tests: []
+    # systemd 252 named its SBAT component "systemd" with the major version only; the
+    # LoaderInfo string carries the full version (distribution revision after "-")
+    strings:
+      - contains: "#### LoaderInfo: systemd-"
+        regex: '#### LoaderInfo: systemd-(?:boot|stub) (?P<v>\d{3}(?:\.\d{1,3})?)(?:[-~+ ][^#\x00]*)? ####'
+        in: [exec, blob]
+    tests:
+      - {text: "\x00#### LoaderInfo: systemd-boot 252.39-1~deb12u2 ####\x00", version: "252.39"}
+      - {text: "\x00#### LoaderInfo: systemd-stub 256.5 ####\x00", version: "256.5"}
 
   # ---- network services and web servers
 
@@ -974,8 +1008,20 @@ components:
         regex: '\x00(?P<v>\d\.\d+\.\d+)\x00{1,16}mosquitto_\w+ version %s running on libmosquitto'
         window: 64
         confidence: 0.8
+      # the broker's usage text (src/mosquitto.c print_usage) and mosquitto_ctrl's
+      # module list keep the version literal right in front of them in other builds
+      - contains: "mosquitto version %s\n\n"
+        regex: '\x00(?P<v>\d\.\d+\.\d+)\x00{1,16}mosquitto version %s\n\n'
+        window: 64
+        confidence: 0.8
+      - contains: "\nModules available: dynsec"
+        regex: '\x00(?P<v>\d\.\d+\.\d+)\x00{1,16}\nModules available: dynsec'
+        window: 64
+        confidence: 0.8
     tests:
       - {text: "\x002.0.14\x00mosquitto version %s starting\x00", version: "2.0.14"}
+      - {text: "remapping.\x002.0.11\x00mosquitto version %s\n\n\x00 -h : display this help.", version: "2.0.11"}
+      - {text: "supported.\n\x002.0.21\x00\nModules available: dynsec\x00", version: "2.0.21"}
 
   exim:
     name: exim
@@ -1123,6 +1169,15 @@ components:
         regex: '\x00(?P<v>1\.\d+(?:\.\d+)?)\x00{1,16}Wget/%s\x00'
         window: 64
         confidence: 0.8
+    # The version literal has no fixed neighbour in most builds, but the generated
+    # src/version.c defines version_string, compilation_string and link_string side by
+    # side: the pointer next to the pointer to the compile command line ("gcc ...
+    # -DSYSTEM_WGETRC=...") points to the version.
+    pointers:
+      - anchor: "-DSYSTEM_WGETRC="
+        regex: '^(?P<v>1\.\d{1,2}(?:\.\d{1,2})?)$'
+        confidence: 0.8
+        note: "version.c: version_string sits next to compilation_string"
     tests:
       - {text: "CONNECT\x001.21.4\x00Wget/%s\x00", version: "1.21.4"}
 
@@ -1233,6 +1288,10 @@ components:
         regex: '\x00(?P<v>2\d{4})(?:-GIT[\w.-]*)?\x00'
         decode: decimal_10000
         confidence: 0.8
+    # Where the linker merges the literal into the tail of another string (Debian's
+    # x86-64 builds), the exported pointer still points at it.
+    probes:
+      - {symbol: xmlParserVersion, pointer: true, decode: decimal_10000}
     tests:
       - {text: "xmlParserVersion\x00Memory allocation failed\n\x0021108\x00", version: "2.11.8"}
 
@@ -1270,11 +1329,12 @@ components:
     checked: [factory]
     strings:
       - contains: "nothing to repeat"
-        regex: '(?<![\w.])(?P<v>8\.\d{2}) 20\d\d-\d\d-\d\d\x00'
+        regex: '(?<![\d.])(?P<v>8\.\d{2}) 20\d\d-\d\d-\d\d\x00'
         requires_any: ["pcre_"]
     tests:
       - {text: "pcre_compile\x00nothing to repeat\x00\x008.45 2021-06-15\x00", version: "8.45"}
       - {text: "pcre_compile\x00nothing to repeat\x00\xfe\xff8.39 2016-06-14\x00", version: "8.39"}
+      - {text: "pcre_compile\x00nothing to repeat\x00\x07!Db8.45 2021-06-15\x00", version: "8.45"}
 
   libyaml:
     name: libyaml
@@ -1500,6 +1560,176 @@ components:
       - {text: "OpenBLAS 0.3.20 DYNAMIC_ARCH NO_AFFINITY ", version: "0.3.20"}
       - {text: "OpenBLAS 0.3.23.dev  USE64BITINT DYNAMIC_ARCH ", version: "0.3.23.dev"}
 
+  openldap:
+    name: openldap
+    purl: pkg:generic/openldap@{version}
+    watchlist: false
+    source: "libraries/libldap/options.c features[]: {LDAP_FEATURE_INFO_VERSION, \"X_OPENLDAP\", LDAP_API_FEATURE_X_OPENLDAP}, the last being LDAP_VENDOR_VERSION (20603 for 2.6.3); 2.4 builds also keep \"$OpenLDAP: libldap 2.4.x\""
+    checked: [factory, "psycopg2-binary 2.9.9 libldap (corpus)"]
+    strings:
+      - contains: "$OpenLDAP: libldap"
+        regex: '\$OpenLDAP: libldap(?:_r)? (?P<v>2\.\d+\.\d+)'
+    pointers:
+      - anchor: "X_OPENLDAP\x00"
+        field: int32
+        decode: decimal_10000
+        regex: '^(?P<v>2\.\d+\.\d+)$'
+        confidence: 0.8
+        note: "the X_OPENLDAP API feature entry carries LDAP_VENDOR_VERSION"
+    tests:
+      - {text: "@(#) $OpenLDAP: libldap_r 2.4.57+dfsg-3 (Jan 28 2021) $\n", version: "2.4.57"}
+      - {text: "@(#) $OpenSSH: something 2.4.57 $\n", none: true}
+
+  libxcb:
+    name: libxcb
+    purl: pkg:generic/libxcb@{version}
+    watchlist: false
+    source: "libxcb has no version string or version function; its exported connection API is the evidence (presence only)"
+    checked: [factory, "Pillow 10.0.x manylinux and macOS wheels (corpus)"]
+    symbols: [xcb_connect, xcb_get_setup, xcb_generate_id]
+
+  giflib:
+    name: giflib
+    purl: pkg:generic/giflib@{version}
+    watchlist: false
+    source: "dgif_lib.c DGifOpen/DGifSlurp and gif_err.c GifErrorString() texts; the version (GIFLIB_MAJOR/MINOR/RELEASE) is only in the header (presence only)"
+    checked: [factory, "Temurin JRE 17.0.15 libsplashscreen.so (corpus)"]
+    symbols: [DGifOpen, DGifSlurp]
+    markers:
+      - {bytes: "No screen descriptor detected\x00", note: "GIFLIB error text (gif_err.c)"}
+    tests:
+      - {text: "Data is not in GIF format\x00No screen descriptor detected\x00No Image Descriptor detected\x00", version: ""}
+
+  libjpeg:
+    name: libjpeg
+    purl: pkg:generic/libjpeg@{version}
+    watchlist: false
+    source: "IJG jversion.h JVERSION (\"6b  27-Mar-1998\", \"9e  16-Jan-2022\"), emitted in the jerror.h message table (JMSG_VERSION); libjpeg-turbo keeps the same text for its API level and is told apart by its copyright"
+    checked: ["Temurin JRE 17.0.15 libjavajpeg.so and libsplashscreen.so (corpus); kept quiet on Pillow's libjpeg-turbo"]
+    strings:
+      - contains: "Write to XMS failed"
+        regex: '\x00(?P<v>[6-9][a-z]?)  \d{1,2}-[A-Z][a-z]{2}-(?:19|20)\d\d\x00'
+        window: -1
+        unless_any: ["D. R. Commander", "libjpeg-turbo"]
+    tests:
+      - {text: "Read from XMS failed\x00Write to XMS failed\x006b  27-Mar-1998\x00Define Huffman Table 0x%02x\x00", version: "6b"}
+      - {text: "Write to XMS failed\x008d  15-Jan-2012\x00Copyright (C) 2009-2023 D. R. Commander\n", none: true}
+
+  bcg729:
+    name: bcg729
+    purl: pkg:generic/bcg729@{version}
+    watchlist: false
+    source: "bcg729 (Belledonne G.729) exports initBcg729EncoderChannel/initBcg729DecoderChannel; no version string (presence only)"
+    checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
+    symbols: [initBcg729EncoderChannel, initBcg729DecoderChannel]
+
+  libilbc:
+    name: libilbc
+    purl: pkg:generic/libilbc@{version}
+    watchlist: false
+    source: "libilbc's WebRtcIlbcfix_version(char *) copies the package version into the caller's buffer (inlined as immediate stores by optimising compilers)"
+    checked: ["Wireshark 4.4.19 Windows installers (corpus)"]
+    symbols: [WebRtcIlbcfix_EncoderCreate, WebRtcIlbcfix_DecoderCreate]
+    probes:
+      - {symbol: WebRtcIlbcfix_version, decode: stores}
+
+  libmaxminddb:
+    name: libmaxminddb
+    purl: pkg:generic/libmaxminddb@{version}
+    watchlist: false
+    source: "maxminddb.c MMDB_lib_version() { return PACKAGE_VERSION; }"
+    checked: [factory, "Wireshark 4.4.19 mmdbresolve.exe (corpus)"]
+    probes:
+      - {symbol: MMDB_lib_version, decode: string, stripped_requires: ["The MaxMind DB file is in a format this library can't handle"]}
+
+  minizip-ng:
+    name: minizip-ng
+    purl: pkg:generic/minizip-ng@{version}
+    watchlist: false
+    source: "Wireshark's compiled-with list names \"Minizip-ng %s\"; the library itself keeps no version text (MZ_VERSION is not referenced in the code)"
+    checked: ["Wireshark 4.4.19 Windows installers (corpus)"]
+    markers:
+      - {bytes: "\x00Minizip-ng %s\x00", note: "the program reports being built with minizip-ng"}
+    tests:
+      - {text: "Qt %s\x00\x00\x00\x00Minizip-ng %s\x00\x00QtMultimedia\x00", version: ""}
+
+  nghttp3:
+    name: nghttp3
+    purl: pkg:generic/nghttp3@{version}
+    watchlist: false
+    source: "lib/nghttp3_version.c nghttp3_version() returns &{NGHTTP3_VERSION_AGE, NGHTTP3_VERSION_NUM (0xMMmmpp), NGHTTP3_VERSION}"
+    checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
+    probes:
+      - {symbol: nghttp3_version, decode: info_hex}
+    strings:
+      # lib/Makefile.am links nghttp3_version.c right before nghttp3_balloc.c, so with
+      # assertions on, NGHTTP3_VERSION sits in front of the next file's __FILE__
+      - contains: "nghttp3_balloc.c\x00"
+        regex: '(?<![\d.])(?P<v>\d+\.\d+\.\d+)\x00{1,16}(?:[\w./-]*/)?nghttp3_balloc\.c\x00'
+        window: 128
+        confidence: 0.8
+      # the source directory in assertion paths (nghttp3-1.5.0/lib/nghttp3_http.c)
+      - contains: "/lib/nghttp3_"
+        regex: 'nghttp3-(?P<v>\d+\.\d+\.\d+)/lib/nghttp3_\w+\.c\x00'
+        confidence: 0.7
+    tests:
+      - {text: "\x01\x01\x01\x010.8.0\x00\x00\x00nghttp3_balloc.c\x00", version: "0.8.0"}
+      - {text: "trailers\x00\x00\x00\x001.5.0\x00\x00\x00nghttp3-1.5.0/lib/nghttp3_balloc.c\x00", version: "1.5.0"}
+
+  opencore-amr:
+    name: opencore-amr
+    purl: pkg:generic/opencore-amr@{version}
+    watchlist: false
+    source: "opencore-amr's AMR-NB interface exports Decoder_Interface_init/Encoder_Interface_init; no version string (presence only)"
+    checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
+    symbols: [Decoder_Interface_init, Encoder_Interface_init]
+
+  sbc:
+    name: sbc
+    purl: pkg:generic/sbc@{version}
+    watchlist: false
+    source: "BlueZ libsbc exports sbc_init/sbc_encode/sbc_decode; no version string (presence only)"
+    checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
+    symbols: [sbc_init, sbc_encode, sbc_decode]
+
+  snappy:
+    name: snappy
+    purl: pkg:generic/snappy@{version}
+    watchlist: false
+    source: "snappy-c.h exports snappy_compress/snappy_uncompress; no version string (presence only)"
+    checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
+    symbols: [snappy_compress, snappy_uncompress]
+
+  spandsp:
+    name: spandsp
+    purl: pkg:generic/spandsp@{version}
+    watchlist: false
+    source: "at_interpreter.c answers +GMI/+GMM/+GMR with \"www.soft-switch.org\", PACKAGE and VERSION"
+    checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
+    strings:
+      - contains: "www.soft-switch.org"
+        regex: 'www\.soft-switch\.org\x00{1,16}spandsp\x00{1,16}(?P<v>\d+\.\d+\.\d+)\x00'
+        window: 64
+      # other builds keep the revision next to the +GCAP answer
+      - contains: "+GCAP:+FCLASS"
+        regex: '\+GCAP:\+FCLASS\x00{1,16}(?P<v>\d+\.\d+\.\d+)\x00'
+        window: 64
+      - contains: "+GCAP:+FCLASS"
+        regex: '\x00(?P<v>\d+\.\d+\.\d+)\x00{1,16}\+GCAP:\+FCLASS\x00'
+        window: 64
+    tests:
+      - {text: "+FIT:\x00(0-255),(0-1)\x00www.soft-switch.org\x00spandsp\x000.0.6\x00115200\x00", version: "0.0.6"}
+      - {text: "(0-7),(0-4),(0-9)\x00+GCAP:+FCLASS\x000.0.6\x000,1,1.0\x00", version: "0.0.6"}
+      - {text: "+ES:\x00\x00\x00\x0042\x00\x00\x00\x00\x00\x000.0.6\x00\x00\x00+GCAP:+FCLASS\x00", version: "0.0.6"}
+
+  speexdsp:
+    name: speexdsp
+    purl: pkg:generic/speexdsp@{version}
+    watchlist: false
+    source: "libspeexdsp exports speex_preprocess_state_init/speex_resampler_init; no version string (presence only; vcpkg builds name the version in their build path)"
+    checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
+    symbols: [speex_preprocess_state_init, speex_resampler_init]
+
   7zip:
     name: 7-zip
     purl: pkg:generic/7-zip@{version}
@@ -1585,7 +1815,13 @@ components:
         regex: "var VERSION = '(?P<v>4\\.\\d+\\.\\d+)'"
         requires_any: ["lodash"]
         in: [script]
+      # the minified build keeps VERSION as a renamed local next to LARGE_ARRAY_SIZE
+      # (200) and CORE_ERROR_TEXT, and assigns .VERSION from the variable
+      - contains: "Unsupported core-js use"
+        regex: '="(?P<v>4\.\d+\.\d+)",\w{1,3}=200,\w{1,3}="Unsupported core-js use'
+        in: [script]
     tests:
+      - {in: script, text: "return n.match(Fr)||[]}var X,nn=\"4.17.21\",tn=200,rn=\"Unsupported core-js use. Try https://npms.io/search?q=ponyfill.\"", version: "4.17.21"}
       - {in: script, text: " * Lodash lodash.com/license\n}),An.VERSION=\"4.17.15\",r(", version: "4.17.15"}
 
   moment:
@@ -1724,8 +1960,16 @@ components:
       - contains: "rendererPackageName: 'react-dom'"
         regex: "version: '?(?P<v>1[5-9]\\.\\d+\\.\\d+)'?,\\s*rendererPackageName: 'react-dom'"
         in: [script]
+      # The UMD builds of 18.2.0 were promoted from a "next" build and still say
+      # version:"18.2.0-next-9e3b772b8-20220608"; the reconciler version injected a
+      # few hundred bytes earlier is the release's
+      - contains: "reconcilerVersion:\""
+        regex: 'reconcilerVersion:"(?P<v>1[6-9]\.\d+\.\d+(?:-[\w.-]+)?)"\}[\s\S]{0,600}?rendererPackageName:"react-dom"'
+        window: 1024
+        in: [script]
     tests:
       - {in: script, text: "findFiberByHostInstance:Fb,bundleType:0,version:\"18.2.0\",rendererPackageName:\"react-dom\"}", version: "18.2.0"}
+      - {in: script, text: "getCurrentFiber:null,reconcilerVersion:\"18.2.0\"};if(x)a=1;Q.findDOMNode=f;(function(){return{bundleType:0,version:\"18.2.0-next-9e3b772b8-20220608\",\nrendererPackageName:\"react-dom\"}})", version: "18.2.0"}
 
   backbone:
     name: backbone

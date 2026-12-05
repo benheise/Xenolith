@@ -535,6 +535,8 @@ class Scanner:
         for fp in self.fps:
             version = ""
             for probe in fp.probes:
+                if probe.get("pointer") or probe["decode"] in ("stores", "info_hex"):
+                    continue                            # pointer, inline-store and info-struct probes: Go scanner only
                 addr = defined.get(probe["symbol"].encode())
                 if not addr:
                     continue

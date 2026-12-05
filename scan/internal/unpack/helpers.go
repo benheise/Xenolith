@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -33,7 +34,30 @@ func findHelpers(mode string) map[string]string {
 			}
 		}
 	}
+	if bw := found["bwrap"]; bw != "" && !sandboxWorks(bw) {
+		// installed, but this host does not allow it new namespaces (a container
+		// without privileges, a kernel that restricts unprivileged user namespaces)
+		found["bwrap"] = ""
+		SandboxUnusable = bw
+	}
 	return found
+}
+
+// SandboxUnusable is the bubblewrap that was found but could not run here.
+var SandboxUnusable string
+
+var sandboxChecked = map[string]bool{}
+
+func sandboxWorks(bw string) bool {
+	if ok, done := sandboxChecked[bw]; done {
+		return ok
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	err := exec.CommandContext(ctx, bw, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+		"--unshare-all", "--die-with-parent", "--new-session", "true").Run()
+	sandboxChecked[bw] = err == nil
+	return err == nil
 }
 
 const helperTimeout = 20 * time.Minute
@@ -63,7 +87,7 @@ func (r *Result) extractWithHelper(helper, kind, p, dir, location string, depth 
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), helperTimeout)
 	defer cancel()
-	cmd := r.helperCommand(ctx, dir, bin, args...)
+	cmd := r.helperCommand(ctx, dir, []string{abs}, bin, args...)
 	out, runErr := cmd.CombinedOutput()
 	if kind == "msi" && runErr == nil {
 		r.renameMSI(bin, dir, location)
@@ -192,7 +216,7 @@ func (r *Result) renameMSI(bin, dir, location string) {
 			continue
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), helperTimeout)
-		cmd := r.helperCommand(ctx, tmp, bin, "x", "-y", "-p", "-bd", "-bso0", "-bsp0", "-o"+tmp, cab)
+		cmd := r.helperCommand(ctx, tmp, []string{cab}, bin, "x", "-y", "-p", "-bd", "-bso0", "-bsp0", "-o"+tmp, cab)
 		runErr := cmd.Run()
 		cancel()
 		if runErr != nil {
@@ -240,16 +264,27 @@ func (r *Result) renameMSI(bin, dir, location string) {
 // filesystem read-only, only its output directory writable, a private /tmp, no
 // network and new namespaces for everything else, ended with the scan. Without
 // bubblewrap it runs directly, as before, with an empty environment.
-func (r *Result) helperCommand(ctx context.Context, workdir, bin string, args ...string) *exec.Cmd {
+func (r *Result) helperCommand(ctx context.Context, workdir string, ro []string, bin string, args ...string) *exec.Cmd {
 	env := []string{"PATH=" + os.Getenv("PATH"), "HOME=" + workdir, "LC_ALL=C"}
 	if bw := r.Helpers["bwrap"]; bw != "" && os.Getenv("XENOLITH_SANDBOX") != "off" {
-		full := append([]string{
-			"--ro-bind", "/", "/",
-			"--bind", workdir, workdir,
-			"--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+		// Order matters: the private /tmp goes on first, then the inputs (read-only)
+		// and the output directory are bound back on top of it, since extraction
+		// trees and downloads usually live under /tmp.
+		full := []string{"--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"}
+		if strings.HasPrefix(bin, "/tmp/") { // a tool installed under /tmp (a scratch venv) stays visible
+			root := filepath.Dir(bin)
+			if filepath.Base(root) == "bin" {
+				root = filepath.Dir(root)
+			}
+			ro = append(ro, root)
+		}
+		for _, p := range ro {
+			full = append(full, "--ro-bind", p, p)
+		}
+		full = append(full, "--bind", workdir, workdir,
 			"--unshare-all", "--die-with-parent", "--new-session",
-			"--chdir", workdir, "--", bin}, args...)
-		cmd := exec.CommandContext(ctx, bw, full...)
+			"--chdir", workdir, "--", bin)
+		cmd := exec.CommandContext(ctx, bw, append(full, args...)...)
 		cmd.Env = env
 		return cmd
 	}
@@ -257,4 +292,12 @@ func (r *Result) helperCommand(ctx context.Context, workdir, bin string, args ..
 	cmd.Dir = workdir
 	cmd.Env = env
 	return cmd
+}
+
+// HelperCommand runs an external program the way the unpacking helpers run: in the
+// bubblewrap sandbox when it is available (read-only host, no network, only workdir
+// writable), with an empty environment apart from PATH and HOME=workdir.
+// ro lists paths the program reads (bound read-only into the sandbox).
+func (r *Result) HelperCommand(ctx context.Context, workdir string, ro []string, bin string, args ...string) *exec.Cmd {
+	return r.helperCommand(ctx, workdir, ro, bin, args...)
 }

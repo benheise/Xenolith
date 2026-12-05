@@ -73,7 +73,7 @@ type evalResult struct {
 	Error           string   `json:"error,omitempty"`
 }
 
-func runEval(manifest, out string) error {
+func runEval(manifest, out string, blint bool) error {
 	b, err := os.ReadFile(manifest)
 	if err != nil {
 		return err
@@ -107,7 +107,7 @@ func runEval(manifest, out string) error {
 	var results []evalResult
 	fmt.Printf("%-40s %7s %6s %7s %8s %10s %6s\n", "artifact", "listed", "found", "recall", "version", "watchlist", "extra")
 	for _, e := range c.Artifacts {
-		r := evalOne(e, out, pack, watchNames)
+		r := evalOne(e, out, pack, watchNames, blint)
 		results = append(results, r)
 		if r.Error != "" {
 			fmt.Printf("%-40s error: %s\n", trunc(r.Artifact, 40), r.Error)
@@ -131,7 +131,7 @@ func runEval(manifest, out string) error {
 	return nil
 }
 
-func evalOne(e corpusEntry, out string, pack *fingerprint.Pack, watch map[string]bool) evalResult {
+func evalOne(e corpusEntry, out string, pack *fingerprint.Pack, watch map[string]bool, blint bool) evalResult {
 	r := evalResult{Artifact: filepath.Base(e.Artifact)}
 	if e.Label != "" {
 		r.Artifact += " [" + e.Label + "]"
@@ -159,7 +159,7 @@ func evalOne(e corpusEntry, out string, pack *fingerprint.Pack, watch map[string
 		}
 	}
 	dir := filepath.Join(out, registry.Slug(filepath.Base(e.Artifact)+e.Label))
-	flags := scanFlags{supplier: e.Supplier, product: e.Product, version: e.Version, helpers: "auto", maxDepth: 10, yes: true, quiet: true, noSummary: true, hide: e.Hide}
+	flags := scanFlags{supplier: e.Supplier, product: e.Product, version: e.Version, helpers: "auto", maxDepth: 10, yes: true, quiet: true, noSummary: true, hide: e.Hide, blint: blint}
 	if err := scanOne(local, dir, flags, pack); err != nil {
 		r.Error = "scan: " + err.Error()
 		return r

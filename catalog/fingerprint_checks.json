@@ -206,18 +206,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "armhf",
-    "package": "apache2-bin",
-    "package_version": "2.4.62-1~deb11u1",
-    "expected": "2.4.62",
-    "found": [
-     "2.4.62"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "apache2-bin",
@@ -225,6 +213,18 @@
     "expected": "2.4.71",
     "found": [
      "2.4.71"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "apache",
+    "package_version": "2.4.52-1",
+    "expected": "2.4.52",
+    "found": [
+     "2.4.52"
     ],
     "result": "found"
    },
@@ -332,8 +332,11 @@
     "arch": "mips_24kc",
     "package": "avahi-nodbus-daemon",
     "package_version": "0.9_rc5-r1",
-    "expected": "0.9_rc5",
-    "result": "missed"
+    "expected": "0.9-rc5",
+    "found": [
+     "0.9-rc5"
+    ],
+    "result": "found"
    }
   ],
   "backbone": [
@@ -458,6 +461,104 @@
      "5.2.37"
     ],
     "result": "found"
+   }
+  ],
+  "bcg729": [
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "mips64el",
+    "package": "libbcg729-0",
+    "package_version": "1.1.1-2",
+    "expected": "1.1.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "ppc64el",
+    "package": "libbcg729-0",
+    "package_version": "1.1.1-2",
+    "expected": "1.1.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libbcg729-0",
+    "package_version": "1.1.1-2",
+    "expected": "1.1.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "arm64",
+    "package": "libbcg729-0",
+    "package_version": "1.1.1-2",
+    "expected": "1.1.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "armhf",
+    "package": "libbcg729-0",
+    "package_version": "1.1.1-2",
+    "expected": "1.1.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "i386",
+    "package": "libbcg729-0",
+    "package_version": "1.1.1-2",
+    "expected": "1.1.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "trixie",
+    "arch": "amd64",
+    "package": "libbcg729-0",
+    "package_version": "1.1.1-3+deb13u1",
+    "expected": "1.1.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "trixie",
+    "arch": "arm64",
+    "package": "libbcg729-0",
+    "package_version": "1.1.1-3+deb13u1",
+    "expected": "1.1.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
    }
   ],
   "berkeley-db": [
@@ -810,18 +911,6 @@
    },
    {
     "source": "debian",
-    "dist": "bookworm",
-    "arch": "mips64el",
-    "package": "busybox",
-    "package_version": "1:1.35.0-4+deb12u1+b1",
-    "expected": "1.35.0",
-    "found": [
-     "1.35.0"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "bullseye",
     "arch": "amd64",
     "package": "busybox",
@@ -879,80 +968,18 @@
      "1.37.0"
     ],
     "result": "found"
-   }
-  ],
-  "c-ares": [
-   {
-    "source": "alpine",
-    "dist": "v3.16",
-    "arch": "x86_64",
-    "package": "c-ares",
-    "package_version": "1.19.1-r1",
-    "expected": "1.19.1",
-    "result": "missed"
-   },
-   {
-    "source": "alpine",
-    "dist": "v3.19",
-    "arch": "x86_64",
-    "package": "c-ares",
-    "package_version": "1.27.0-r0",
-    "expected": "1.27.0",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bookworm",
-    "arch": "amd64",
-    "package": "libc-ares2",
-    "package_version": "1.18.1-3",
-    "expected": "1.18.1",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bullseye",
-    "arch": "amd64",
-    "package": "libc-ares2",
-    "package_version": "1.17.1-1+deb11u3",
-    "expected": "1.17.1",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bullseye",
-    "arch": "arm64",
-    "package": "libc-ares2",
-    "package_version": "1.17.1-1+deb11u3",
-    "expected": "1.17.1",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bullseye",
-    "arch": "armhf",
-    "package": "libc-ares2",
-    "package_version": "1.17.1-1+deb11u3",
-    "expected": "1.17.1",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "trixie",
-    "arch": "amd64",
-    "package": "libc-ares2",
-    "package_version": "1.34.9-1~deb13u1",
-    "expected": "1.34.9",
-    "result": "missed"
    },
    {
     "source": "openwrt",
-    "dist": "24.10.4",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
-    "package": "libcares",
-    "package_version": "1.34.6-r1",
-    "expected": "1.34.6",
-    "result": "missed"
+    "package": "busybox",
+    "package_version": "1.33.2-2",
+    "expected": "1.33.2",
+    "found": [
+     "1.33.2"
+    ],
+    "result": "found"
    }
   ],
   "chartjs": [
@@ -1056,18 +1083,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "armhf",
-    "package": "chrony",
-    "package_version": "4.0-8+deb11u2",
-    "expected": "4.0",
-    "found": [
-     "4.0"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "chrony",
@@ -1075,6 +1090,18 @@
     "expected": "4.6.1",
     "found": [
      "4.6.1"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "chrony",
+    "package_version": "4.1-2",
+    "expected": "4.1",
+    "found": [
+     "4.1"
     ],
     "result": "found"
    },
@@ -1156,18 +1183,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "arm64",
-    "package": "libcurl4",
-    "package_version": "7.74.0-1.3+deb11u13",
-    "expected": "7.74.0",
-    "found": [
-     "7.74.0"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "libcurl4t64",
@@ -1175,6 +1190,18 @@
     "expected": "8.14.1",
     "found": [
      "8.14.1"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libcurl4",
+    "package_version": "7.83.1-4.1",
+    "expected": "7.83.1",
+    "found": [
+     "7.83.1"
     ],
     "result": "found"
    },
@@ -1376,18 +1403,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "i386",
-    "package": "libdbus-1-3",
-    "package_version": "1.12.28-0+deb11u1",
-    "expected": "1.12.28",
-    "found": [
-     "1.12.28"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "libdbus-1-3",
@@ -1395,6 +1410,18 @@
     "expected": "1.16.2",
     "found": [
      "1.16.2"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libdbus",
+    "package_version": "1.13.12-1",
+    "expected": "1.13.12",
+    "found": [
+     "1.13.12"
     ],
     "result": "found"
    },
@@ -1486,7 +1513,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "dhcpcd",
     "package_version": "7.2.2-1",
@@ -1806,18 +1833,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "i386",
-    "package": "e2fsprogs",
-    "package_version": "1.46.2-2",
-    "expected": "1.46.2",
-    "found": [
-     "1.46.2"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "e2fsprogs",
@@ -1825,6 +1840,18 @@
     "expected": "1.47.2",
     "found": [
      "1.47.2"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "e2fsprogs",
+    "package_version": "1.45.6-2",
+    "expected": "1.45.6",
+    "found": [
+     "1.45.6"
     ],
     "result": "found"
    },
@@ -2192,6 +2219,18 @@
    },
    {
     "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libffmpeg-full",
+    "package_version": "4.3.5-1",
+    "expected": "4.3.5",
+    "found": [
+     "4.3.5"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
     "dist": "22.03.7",
     "arch": "mips_24kc",
     "package": "libffmpeg-full",
@@ -2199,18 +2238,6 @@
     "expected": "5.1.3",
     "found": [
      "5.1.3"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "openwrt",
-    "dist": "24.10.4",
-    "arch": "mips_24kc",
-    "package": "libffmpeg-full",
-    "package_version": "6.1.4-r1",
-    "expected": "6.1.4",
-    "found": [
-     "6.1.4"
     ],
     "result": "found"
    }
@@ -2388,24 +2415,21 @@
    },
    {
     "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "frr",
+    "package_version": "7.5-4",
+    "expected": "7.5",
+    "result": "empty"
+   },
+   {
+    "source": "openwrt",
     "dist": "22.03.7",
     "arch": "mips_24kc",
     "package": "frr",
     "package_version": "8.2.0-1",
     "expected": "8.2.0",
     "result": "empty"
-   },
-   {
-    "source": "openwrt",
-    "dist": "23.05.5",
-    "arch": "mips_24kc",
-    "package": "frr",
-    "package_version": "10.2.1-2",
-    "expected": "10.2.1",
-    "found": [
-     "10.2.1"
-    ],
-    "result": "found"
    }
   ],
   "ghostscript": [
@@ -2509,6 +2533,104 @@
     "result": "presence"
    }
   ],
+  "giflib": [
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "amd64",
+    "package": "libgif7",
+    "package_version": "5.2.1-2.5+deb12u1",
+    "expected": "5.2.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "mips64el",
+    "package": "libgif7",
+    "package_version": "5.2.1-2.5+deb12u1",
+    "expected": "5.2.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "ppc64el",
+    "package": "libgif7",
+    "package_version": "5.2.1-2.5+deb12u1",
+    "expected": "5.2.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libgif7",
+    "package_version": "5.1.9-2",
+    "expected": "5.1.9",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "arm64",
+    "package": "libgif7",
+    "package_version": "5.1.9-2",
+    "expected": "5.1.9",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "armhf",
+    "package": "libgif7",
+    "package_version": "5.1.9-2",
+    "expected": "5.1.9",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "i386",
+    "package": "libgif7",
+    "package_version": "5.1.9-2",
+    "expected": "5.1.9",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "trixie",
+    "arch": "amd64",
+    "package": "libgif7",
+    "package_version": "5.2.2-1+deb13u1",
+    "expected": "5.2.2",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   }
+  ],
   "gnupg": [
    {
     "source": "alpine",
@@ -2584,7 +2706,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "gnupg2",
     "package_version": "2.2.23-2",
@@ -2764,6 +2886,18 @@
    },
    {
     "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "haproxy",
+    "package_version": "2.2.29-1",
+    "expected": "2.2.29",
+    "found": [
+     "2.2.29"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
     "dist": "23.05.5",
     "arch": "mips_24kc",
     "package": "haproxy",
@@ -2771,18 +2905,6 @@
     "expected": "2.8.9",
     "found": [
      "2.8.9"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "openwrt",
-    "dist": "24.10.4",
-    "arch": "mips_24kc",
-    "package": "haproxy",
-    "package_version": "3.0.25-r1",
-    "expected": "3.0.25",
-    "found": [
-     "3.0.25"
     ],
     "result": "found"
    }
@@ -2885,82 +3007,6 @@
     "result": "found"
    }
   ],
-  "iproute2": [
-   {
-    "source": "alpine",
-    "dist": "v3.16",
-    "arch": "x86_64",
-    "package": "iproute2",
-    "package_version": "5.17.0-r0",
-    "expected": "5.17.0",
-    "result": "missed"
-   },
-   {
-    "source": "alpine",
-    "dist": "v3.19",
-    "arch": "x86_64",
-    "package": "iproute2",
-    "package_version": "6.6.0-r0",
-    "expected": "6.6.0",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bookworm",
-    "arch": "amd64",
-    "package": "iproute2",
-    "package_version": "6.1.0-3",
-    "expected": "6.1.0",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bullseye",
-    "arch": "amd64",
-    "package": "iproute2",
-    "package_version": "5.10.0-4",
-    "expected": "5.10.0",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "trixie",
-    "arch": "amd64",
-    "package": "iproute2",
-    "package_version": "6.15.0-1",
-    "expected": "6.15.0",
-    "result": "missed"
-   },
-   {
-    "source": "openwrt",
-    "dist": "22.03.7",
-    "arch": "mips_24kc",
-    "package": "ip-full",
-    "package_version": "5.15.0-4",
-    "expected": "5.15.0",
-    "result": "error",
-    "error": "https://downloads.openwrt.org/releases/22.03.7/packages/mips_24kc/base/ip-full_5.15.0-4_mips_24kc.ipk: HTTP 503"
-   },
-   {
-    "source": "openwrt",
-    "dist": "23.05.5",
-    "arch": "mips_24kc",
-    "package": "ip-full",
-    "package_version": "6.3.0-1",
-    "expected": "6.3.0",
-    "result": "error",
-    "error": "https://downloads.openwrt.org/releases/23.05.5/packages/mips_24kc/base/ip-full_6.3.0-1_mips_24kc.ipk: HTTP 503"
-   },
-   {
-    "source": "openwrt",
-    "dist": "24.10.4",
-    "arch": "mips_24kc",
-    "package": "ip-full",
-    "package_version": "6.11.0-r1",
-    "expected": "6.11.0",
-    "result": "missed"
-   }
-  ],
   "iptables": [
    {
     "source": "alpine",
@@ -3017,7 +3063,10 @@
     "package": "iptables",
     "package_version": "1.8.7-1",
     "expected": "1.8.7",
-    "result": "missed"
+    "found": [
+     "1.8.7"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -3026,7 +3075,10 @@
     "package": "iptables",
     "package_version": "1.8.7-1",
     "expected": "1.8.7",
-    "result": "missed"
+    "found": [
+     "1.8.7"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -3188,7 +3240,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "jansson4",
     "package_version": "2.13.1-2",
@@ -3200,7 +3252,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mipsel_24kc",
     "package": "jansson4",
     "package_version": "2.13.1-2",
@@ -3212,7 +3264,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "arm_cortex-a7_neon-vfpv4",
     "package": "jansson4",
     "package_version": "2.13.1-2",
@@ -3458,7 +3510,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "libjson-c5",
     "package_version": "0.15-2",
@@ -3470,7 +3522,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mipsel_24kc",
     "package": "libjson-c5",
     "package_version": "0.15-2",
@@ -3654,7 +3706,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "libevent2-7",
     "package_version": "2.1.12-1",
@@ -3666,7 +3718,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mipsel_24kc",
     "package": "libevent2-7",
     "package_version": "2.1.12-1",
@@ -3771,6 +3823,104 @@
     "expected": "1.10.2",
     "found": [
      "1.10.2"
+    ],
+    "result": "found"
+   }
+  ],
+  "libmaxminddb": [
+   {
+    "source": "alpine",
+    "dist": "v3.16",
+    "arch": "x86_64",
+    "package": "libmaxminddb-libs",
+    "package_version": "1.6.0-r1",
+    "expected": "1.6.0",
+    "found": [
+     "1.6.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "alpine",
+    "dist": "v3.22",
+    "arch": "x86_64",
+    "package": "libmaxminddb-libs",
+    "package_version": "1.9.1-r0",
+    "expected": "1.9.1",
+    "found": [
+     "1.9.1"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "amd64",
+    "package": "libmaxminddb0",
+    "package_version": "1.7.1-1",
+    "expected": "1.7.1",
+    "found": [
+     "1.7.1"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libmaxminddb0",
+    "package_version": "1.5.2-1",
+    "expected": "1.5.2",
+    "found": [
+     "1.5.2"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "arm64",
+    "package": "libmaxminddb0",
+    "package_version": "1.5.2-1",
+    "expected": "1.5.2",
+    "found": [
+     "1.5.2"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "trixie",
+    "arch": "amd64",
+    "package": "libmaxminddb0",
+    "package_version": "1.12.2-1",
+    "expected": "1.12.2",
+    "found": [
+     "1.12.2"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libmaxminddb",
+    "package_version": "1.5.0-2",
+    "expected": "1.5.0",
+    "found": [
+     "1.5.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "24.10.4",
+    "arch": "mips_24kc",
+    "package": "libmaxminddb",
+    "package_version": "1.11.0-r2",
+    "expected": "1.11.0",
+    "found": [
+     "1.11.0"
     ],
     "result": "found"
    }
@@ -3922,25 +4072,25 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "libmicrohttpd-ssl",
-    "package_version": "0.9.75-2",
-    "expected": "0.9.75",
+    "package_version": "0.9.71-1",
+    "expected": "0.9.71",
     "found": [
-     "0.9.75"
+     "0.9.71"
     ],
     "result": "found"
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mipsel_24kc",
     "package": "libmicrohttpd-ssl",
-    "package_version": "0.9.75-2",
-    "expected": "0.9.75",
+    "package_version": "0.9.71-1",
+    "expected": "0.9.71",
     "found": [
-     "0.9.75"
+     "0.9.71"
     ],
     "result": "found"
    }
@@ -4020,18 +4170,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "armhf",
-    "package": "libpcap0.8",
-    "package_version": "1.10.0-2",
-    "expected": "1.10.0",
-    "found": [
-     "1.10.0"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "libpcap0.8t64",
@@ -4039,6 +4177,18 @@
     "expected": "1.10.5",
     "found": [
      "1.10.5"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libpcap1",
+    "package_version": "1.9.1-3.1",
+    "expected": "1.9.1",
+    "found": [
+     "1.9.1"
     ],
     "result": "found"
    }
@@ -4472,7 +4622,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "libsodium",
     "package_version": "1.0.18-4",
@@ -4484,7 +4634,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mipsel_24kc",
     "package": "libsodium",
     "package_version": "1.0.18-4",
@@ -4496,7 +4646,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "arm_cortex-a7_neon-vfpv4",
     "package": "libsodium",
     "package_version": "1.0.18-4",
@@ -4900,18 +5050,6 @@
    },
    {
     "source": "alpine",
-    "dist": "v3.16",
-    "arch": "armv7",
-    "package": "libwebp",
-    "package_version": "1.2.3-r2",
-    "expected": "1.2.3",
-    "found": [
-     "1.2.3"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "alpine",
     "dist": "v3.19",
     "arch": "x86_64",
     "package": "libwebp",
@@ -5020,6 +5158,18 @@
    },
    {
     "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libwebp",
+    "package_version": "1.1.0-2",
+    "expected": "1.1.0",
+    "found": [
+     "1.1.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
     "dist": "22.03.7",
     "arch": "mips_24kc",
     "package": "libwebp",
@@ -5043,80 +5193,102 @@
     "result": "found"
    }
   ],
-  "libwebsockets": [
-   {
-    "source": "alpine",
-    "dist": "v3.16",
-    "arch": "x86_64",
-    "package": "libwebsockets",
-    "package_version": "4.3.1-r0",
-    "expected": "4.3.1",
-    "result": "missed"
-   },
+  "libxcb": [
    {
     "source": "alpine",
     "dist": "v3.19",
     "arch": "x86_64",
-    "package": "libwebsockets",
-    "package_version": "4.3.3-r0",
-    "expected": "4.3.3",
-    "result": "missed"
+    "package": "libxcb",
+    "package_version": "1.16-r0",
+    "expected": "1.16",
+    "found": [
+     ""
+    ],
+    "result": "presence"
    },
    {
     "source": "debian",
     "dist": "bookworm",
     "arch": "amd64",
-    "package": "libwebsockets17",
-    "package_version": "4.1.6-3",
-    "expected": "4.1.6",
-    "result": "missed"
+    "package": "libxcb1",
+    "package_version": "1.15-1",
+    "expected": "1.15",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "mips64el",
+    "package": "libxcb1",
+    "package_version": "1.15-1",
+    "expected": "1.15",
+    "found": [
+     ""
+    ],
+    "result": "presence"
    },
    {
     "source": "debian",
     "dist": "bullseye",
     "arch": "amd64",
-    "package": "libwebsockets16",
-    "package_version": "4.0.20-2",
-    "expected": "4.0.20",
-    "result": "missed"
+    "package": "libxcb1",
+    "package_version": "1.14-3",
+    "expected": "1.14",
+    "found": [
+     ""
+    ],
+    "result": "presence"
    },
    {
     "source": "debian",
     "dist": "bullseye",
     "arch": "arm64",
-    "package": "libwebsockets16",
-    "package_version": "4.0.20-2",
-    "expected": "4.0.20",
-    "result": "missed"
+    "package": "libxcb1",
+    "package_version": "1.14-3",
+    "expected": "1.14",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "armhf",
+    "package": "libxcb1",
+    "package_version": "1.14-3",
+    "expected": "1.14",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "i386",
+    "package": "libxcb1",
+    "package_version": "1.14-3",
+    "expected": "1.14",
+    "found": [
+     ""
+    ],
+    "result": "presence"
    },
    {
     "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
-    "package": "libwebsockets19t64",
-    "package_version": "4.3.5-1+deb13u3",
-    "expected": "4.3.5",
-    "result": "missed"
-   },
-   {
-    "source": "openwrt",
-    "dist": "22.03.7",
-    "arch": "mips_24kc",
-    "package": "libwebsockets-full",
-    "package_version": "4.2.1-2",
-    "expected": "4.2.1",
-    "result": "error",
-    "error": "https://downloads.openwrt.org/releases/22.03.7/packages/mips_24kc/packages/libwebsockets-full_4.2.1-2_mips_24kc.ipk: HTTP 503"
-   },
-   {
-    "source": "openwrt",
-    "dist": "23.05.5",
-    "arch": "mips_24kc",
-    "package": "libwebsockets-full",
-    "package_version": "4.3.2-2",
-    "expected": "4.3.2",
-    "result": "error",
-    "error": "https://downloads.openwrt.org/releases/23.05.5/packages/mips_24kc/packages/libwebsockets-full_4.3.2-2_mips_24kc.ipk: HTTP 503"
+    "package": "libxcb1",
+    "package_version": "1.17.0-2+b1",
+    "expected": "1.17.0",
+    "found": [
+     ""
+    ],
+    "result": "presence"
    }
   ],
   "libxml2": [
@@ -5151,7 +5323,10 @@
     "package": "libxml2",
     "package_version": "2.9.14+dfsg-1.3~deb12u6",
     "expected": "2.9.14",
-    "result": "missed"
+    "found": [
+     "2.9.14"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -5160,7 +5335,10 @@
     "package": "libxml2",
     "package_version": "2.9.10+dfsg-6.7+deb11u4",
     "expected": "2.9.10",
-    "result": "missed"
+    "found": [
+     "2.9.10"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -5444,7 +5622,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "libyaml",
     "package_version": "0.2.5-1",
@@ -5456,7 +5634,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mipsel_24kc",
     "package": "libyaml",
     "package_version": "0.2.5-1",
@@ -5468,7 +5646,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "arm_cortex-a7_neon-vfpv4",
     "package": "libyaml",
     "package_version": "0.2.5-1",
@@ -5712,18 +5890,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "armhf",
-    "package": "lighttpd",
-    "package_version": "1.4.59-1+deb11u2",
-    "expected": "1.4.59",
-    "found": [
-     "1.4.59"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "lighttpd",
@@ -5731,6 +5897,18 @@
     "expected": "1.4.79",
     "found": [
      "1.4.79"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "lighttpd",
+    "package_version": "1.4.70-1",
+    "expected": "1.4.70",
+    "found": [
+     "1.4.70"
     ],
     "result": "found"
    },
@@ -5810,18 +5988,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "arm64",
-    "package": "lldpd",
-    "package_version": "1.0.11-1+deb11u2",
-    "expected": "1.0.11",
-    "found": [
-     "1.0.11"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "lldpd",
@@ -5829,6 +5995,18 @@
     "expected": "1.0.18",
     "found": [
      "1.0.18"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "lldpd",
+    "package_version": "1.0.7-1",
+    "expected": "1.0.7",
+    "found": [
+     "1.0.7"
     ],
     "result": "found"
    },
@@ -6032,10 +6210,10 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "luajit",
-    "package_version": "2.1.0-beta3-7",
+    "package_version": "2.1.0-beta3-8",
     "expected": "2.1.0",
     "found": [
      "2.1.0"
@@ -6044,10 +6222,10 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mipsel_24kc",
     "package": "luajit",
-    "package_version": "2.1.0-beta3-7",
+    "package_version": "2.1.0-beta3-8",
     "expected": "2.1.0",
     "found": [
      "2.1.0"
@@ -6056,10 +6234,10 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "arm_cortex-a7_neon-vfpv4",
     "package": "luajit",
-    "package_version": "2.1.0-beta3-7",
+    "package_version": "2.1.0-beta3-8",
     "expected": "2.1.0",
     "found": [
      "2.1.0"
@@ -6214,7 +6392,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "liblz4-1",
     "package_version": "1.9.3-1",
@@ -6226,7 +6404,7 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mipsel_24kc",
     "package": "liblz4-1",
     "package_version": "1.9.3-1",
@@ -6300,18 +6478,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "arm64",
-    "package": "libmbedcrypto3",
-    "package_version": "2.16.9-0.1",
-    "expected": "2.16.9",
-    "found": [
-     "2.16.9"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "libmbedcrypto16",
@@ -6319,6 +6485,18 @@
     "expected": "3.6.6",
     "found": [
      "3.6.6"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libmbedtls12",
+    "package_version": "2.16.12-1",
+    "expected": "2.16.12",
+    "found": [
+     "2.16.12"
     ],
     "result": "found"
    },
@@ -6488,7 +6666,10 @@
     "package": "mosquitto",
     "package_version": "2.0.11-1+deb11u1",
     "expected": "2.0.11",
-    "result": "missed"
+    "found": [
+     "2.0.11"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -6516,21 +6697,27 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "i386",
-    "package": "mosquitto",
-    "package_version": "2.0.11-1+deb11u1",
-    "expected": "2.0.11",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "mosquitto",
     "package_version": "2.0.21-1",
     "expected": "2.0.21",
-    "result": "missed"
+    "found": [
+     "2.0.21"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "mosquitto-nossl",
+    "package_version": "2.0.15-1",
+    "expected": "2.0.15",
+    "found": [
+     "2.0.15"
+    ],
+    "result": "found"
    },
    {
     "source": "openwrt",
@@ -6539,85 +6726,10 @@
     "package": "mosquitto-nossl",
     "package_version": "2.0.23-r1",
     "expected": "2.0.23",
-    "result": "missed"
-   }
-  ],
-  "ncurses": [
-   {
-    "source": "alpine",
-    "dist": "v3.16",
-    "arch": "x86_64",
-    "package": "ncurses-libs",
-    "package_version": "6.3_p20220521-r1",
-    "expected": "6.3",
     "found": [
-     "6.3"
+     "2.0.23"
     ],
     "result": "found"
-   },
-   {
-    "source": "alpine",
-    "dist": "v3.19",
-    "arch": "x86_64",
-    "package": "ncurses-libs",
-    "package_version": "6.4_p20231125-r0",
-    "expected": "6.4",
-    "result": "missed"
-   },
-   {
-    "source": "alpine",
-    "dist": "v3.22",
-    "arch": "x86_64",
-    "package": "ncurses-libs",
-    "package_version": "6.5_p20250503-r0",
-    "expected": "6.5",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bookworm",
-    "arch": "amd64",
-    "package": "libncursesw6",
-    "package_version": "6.4-4",
-    "expected": "6.4",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bullseye",
-    "arch": "amd64",
-    "package": "libncursesw6",
-    "package_version": "6.2+20201114-2+deb11u2",
-    "expected": "6.2",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bullseye",
-    "arch": "arm64",
-    "package": "libncursesw6",
-    "package_version": "6.2+20201114-2+deb11u2",
-    "expected": "6.2",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "trixie",
-    "arch": "amd64",
-    "package": "libncursesw6",
-    "package_version": "6.5+20250216-2",
-    "expected": "6.5",
-    "result": "missed"
-   },
-   {
-    "source": "openwrt",
-    "dist": "22.03.7",
-    "arch": "mips_24kc",
-    "package": "libncurses6",
-    "package_version": "6.3-2",
-    "expected": "6.3",
-    "result": "error",
-    "error": "https://downloads.openwrt.org/releases/22.03.7/packages/mips_24kc/base/libncurses6_6.3-2_mips_24kc.ipk: HTTP 503"
    }
   ],
   "nftables": [
@@ -6671,18 +6783,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "arm64",
-    "package": "nftables",
-    "package_version": "0.9.8-3.1+deb11u2",
-    "expected": "0.9.8",
-    "found": [
-     "0.9.8"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "nftables",
@@ -6690,6 +6790,18 @@
     "expected": "1.1.3",
     "found": [
      "1.1.3"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "nftables-json",
+    "package_version": "0.9.6-2",
+    "expected": "0.9.6",
+    "found": [
+     "0.9.6"
     ],
     "result": "found"
    },
@@ -6714,6 +6826,104 @@
     "expected": "1.1.1",
     "found": [
      "1.1.1"
+    ],
+    "result": "found"
+   }
+  ],
+  "nghttp3": [
+   {
+    "source": "alpine",
+    "dist": "v3.16",
+    "arch": "x86_64",
+    "package": "nghttp3",
+    "package_version": "0.4.1-r0",
+    "expected": "0.4.1",
+    "found": [
+     "0.4.1"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "alpine",
+    "dist": "v3.19",
+    "arch": "x86_64",
+    "package": "nghttp3",
+    "package_version": "1.1.0-r0",
+    "expected": "1.1.0",
+    "found": [
+     "1.1.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "alpine",
+    "dist": "v3.22",
+    "arch": "x86_64",
+    "package": "nghttp3",
+    "package_version": "1.9.0-r0",
+    "expected": "1.9.0",
+    "found": [
+     "1.9.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "amd64",
+    "package": "libnghttp3-3",
+    "package_version": "0.8.0-2",
+    "expected": "0.8.0",
+    "found": [
+     "0.8.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "arm64",
+    "package": "libnghttp3-3",
+    "package_version": "0.8.0-2",
+    "expected": "0.8.0",
+    "found": [
+     "0.8.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "armhf",
+    "package": "libnghttp3-3",
+    "package_version": "0.8.0-2",
+    "expected": "0.8.0",
+    "found": [
+     "0.8.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "trixie",
+    "arch": "amd64",
+    "package": "libnghttp3-9",
+    "package_version": "1.8.0-1",
+    "expected": "1.8.0",
+    "found": [
+     "1.8.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "24.10.4",
+    "arch": "mips_24kc",
+    "package": "libnghttp3",
+    "package_version": "1.5.0-r1",
+    "expected": "1.5.0",
+    "found": [
+     "1.5.0"
     ],
     "result": "found"
    }
@@ -6790,24 +7000,24 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "i386",
-    "package": "nginx-core",
-    "package_version": "1.18.0-6.1+deb11u3",
-    "expected": "1.18.0",
-    "found": [
-     "1.18.0"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "nginx-core",
     "package_version": "1.26.3-3+deb13u10",
     "expected": "1.26.3",
     "result": "empty"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "nginx-ssl",
+    "package_version": "1.19.6-2",
+    "expected": "1.19.6",
+    "found": [
+     "1.19.6"
+    ],
+    "result": "found"
    },
    {
     "source": "openwrt",
@@ -7122,6 +7332,202 @@
     "result": "found"
    }
   ],
+  "opencore-amr": [
+   {
+    "source": "alpine",
+    "dist": "v3.16",
+    "arch": "x86_64",
+    "package": "opencore-amr",
+    "package_version": "0.1.5-r0",
+    "expected": "0.1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "amd64",
+    "package": "libopencore-amrnb0",
+    "package_version": "0.1.6-1",
+    "expected": "0.1.6",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "mips64el",
+    "package": "libopencore-amrnb0",
+    "package_version": "0.1.6-1",
+    "expected": "0.1.6",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "ppc64el",
+    "package": "libopencore-amrnb0",
+    "package_version": "0.1.6-1",
+    "expected": "0.1.6",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libopencore-amrnb0",
+    "package_version": "0.1.5-1",
+    "expected": "0.1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "arm64",
+    "package": "libopencore-amrnb0",
+    "package_version": "0.1.5-1",
+    "expected": "0.1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "armhf",
+    "package": "libopencore-amrnb0",
+    "package_version": "0.1.5-1",
+    "expected": "0.1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "i386",
+    "package": "libopencore-amrnb0",
+    "package_version": "0.1.5-1",
+    "expected": "0.1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   }
+  ],
+  "openldap": [
+   {
+    "source": "alpine",
+    "dist": "v3.16",
+    "arch": "x86_64",
+    "package": "libldap",
+    "package_version": "2.6.3-r3",
+    "expected": "2.6.3",
+    "found": [
+     "2.6.3"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "alpine",
+    "dist": "v3.19",
+    "arch": "x86_64",
+    "package": "libldap",
+    "package_version": "2.6.6-r1",
+    "expected": "2.6.6",
+    "found": [
+     "2.6.6"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "alpine",
+    "dist": "v3.22",
+    "arch": "x86_64",
+    "package": "libldap",
+    "package_version": "2.6.8-r0",
+    "expected": "2.6.8",
+    "found": [
+     "2.6.8"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "amd64",
+    "package": "libldap-2.5-0",
+    "package_version": "2.5.13+dfsg-5",
+    "expected": "2.5.13",
+    "found": [
+     "2.5.13"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libldap-2.4-2",
+    "package_version": "2.4.57+dfsg-3+deb11u1",
+    "expected": "2.4.57",
+    "found": [
+     "2.4.57"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "trixie",
+    "arch": "amd64",
+    "package": "libldap2",
+    "package_version": "2.6.10+dfsg-1",
+    "expected": "2.6.10",
+    "found": [
+     "2.6.10"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libopenldap",
+    "package_version": "2.4.58-1",
+    "expected": "2.4.58",
+    "found": [
+     "2.4.58"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "22.03.7",
+    "arch": "mips_24kc",
+    "package": "libopenldap",
+    "package_version": "2.6.0-4",
+    "expected": "2.6.0",
+    "found": [
+     "2.6.0"
+    ],
+    "result": "found"
+   }
+  ],
   "openssh": [
    {
     "source": "alpine",
@@ -7295,6 +7701,18 @@
    },
    {
     "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libopenssl1.1",
+    "package_version": "1.1.1t-2",
+    "expected": "1.1.1t",
+    "found": [
+     "1.1.1t"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
     "dist": "23.05.5",
     "arch": "mips_24kc",
     "package": "libopenssl3",
@@ -7302,18 +7720,6 @@
     "expected": "3.0.16",
     "found": [
      "3.0.16"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "openwrt",
-    "dist": "24.10.4",
-    "arch": "mips_24kc",
-    "package": "libopenssl3",
-    "package_version": "3.0.22-r1",
-    "expected": "3.0.22",
-    "found": [
-     "3.0.22"
     ],
     "result": "found"
    }
@@ -7392,14 +7798,14 @@
     "result": "found"
    },
    {
-    "source": "debian",
-    "dist": "bullseye",
-    "arch": "armhf",
-    "package": "openvpn",
-    "package_version": "2.5.1-3",
-    "expected": "2.5.1",
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "openvpn-openssl",
+    "package_version": "2.5.3-4",
+    "expected": "2.5.3",
     "found": [
-     "2.5.1"
+     "2.5.3"
     ],
     "result": "found"
    },
@@ -7428,15 +7834,6 @@
      "8.45"
     ],
     "result": "found"
-   },
-   {
-    "source": "alpine",
-    "dist": "v3.16",
-    "arch": "aarch64",
-    "package": "pcre",
-    "package_version": "8.45-r2",
-    "expected": "8.45",
-    "result": "missed"
    },
    {
     "source": "debian",
@@ -7507,6 +7904,18 @@
     "expected": "8.39",
     "found": [
      "8.39"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libpcre",
+    "package_version": "8.44-3",
+    "expected": "8.44",
+    "found": [
+     "8.44"
     ],
     "result": "found"
    }
@@ -7760,18 +8169,6 @@
    },
    {
     "source": "debian",
-    "dist": "bookworm",
-    "arch": "mips64el",
-    "package": "ppp",
-    "package_version": "2.4.9-1+1.1+b1",
-    "expected": "2.4.9",
-    "found": [
-     "2.4.9"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "bullseye",
     "arch": "amd64",
     "package": "ppp",
@@ -7827,6 +8224,18 @@
     "expected": "2.5.2",
     "found": [
      "2.5.2"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "ppp",
+    "package_version": "2.4.8.git-2020-10-03-3",
+    "expected": "2.4.8",
+    "found": [
+     "2.4.8"
     ],
     "result": "found"
    },
@@ -7973,7 +8382,10 @@
     "package": "react-dom",
     "package_version": "18.2.0",
     "expected": "18.2.0",
-    "result": "missed"
+    "found": [
+     "18.2.0"
+    ],
+    "result": "found"
    }
   ],
   "rsync": [
@@ -8172,6 +8584,104 @@
     "result": "found"
    }
   ],
+  "sbc": [
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "amd64",
+    "package": "libsbc1",
+    "package_version": "2.0-1",
+    "expected": "2.0",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "mips64el",
+    "package": "libsbc1",
+    "package_version": "2.0-1",
+    "expected": "2.0",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "ppc64el",
+    "package": "libsbc1",
+    "package_version": "2.0-1",
+    "expected": "2.0",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libsbc1",
+    "package_version": "1.5-3",
+    "expected": "1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "arm64",
+    "package": "libsbc1",
+    "package_version": "1.5-3",
+    "expected": "1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "armhf",
+    "package": "libsbc1",
+    "package_version": "1.5-3",
+    "expected": "1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "i386",
+    "package": "libsbc1",
+    "package_version": "1.5-3",
+    "expected": "1.5",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "trixie",
+    "arch": "amd64",
+    "package": "libsbc1",
+    "package_version": "2.1-1",
+    "expected": "2.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   }
+  ],
   "shim": [
    {
     "source": "debian",
@@ -8210,23 +8720,305 @@
     "result": "found"
    }
   ],
-  "sqlite": [
+  "snappy": [
+   {
+    "source": "alpine",
+    "dist": "v3.19",
+    "arch": "x86_64",
+    "package": "snappy",
+    "package_version": "1.1.10-r2",
+    "expected": "1.1.10",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "amd64",
+    "package": "libsnappy1v5",
+    "package_version": "1.1.9-3",
+    "expected": "1.1.9",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "mips64el",
+    "package": "libsnappy1v5",
+    "package_version": "1.1.9-3",
+    "expected": "1.1.9",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libsnappy1v5",
+    "package_version": "1.1.8-1",
+    "expected": "1.1.8",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "arm64",
+    "package": "libsnappy1v5",
+    "package_version": "1.1.8-1",
+    "expected": "1.1.8",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "armhf",
+    "package": "libsnappy1v5",
+    "package_version": "1.1.8-1",
+    "expected": "1.1.8",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "i386",
+    "package": "libsnappy1v5",
+    "package_version": "1.1.8-1",
+    "expected": "1.1.8",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "trixie",
+    "arch": "amd64",
+    "package": "libsnappy1v5",
+    "package_version": "1.2.2-1",
+    "expected": "1.2.2",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   }
+  ],
+  "spandsp": [
    {
     "source": "alpine",
     "dist": "v3.16",
-    "arch": "aarch64",
-    "package": "sqlite-libs",
-    "package_version": "3.40.1-r1",
-    "expected": "3.40.1",
+    "arch": "x86_64",
+    "package": "spandsp",
+    "package_version": "0.0.6-r1",
+    "expected": "0.0.6",
     "found": [
-     "3.40.1"
+     "0.0.6"
     ],
     "result": "found"
    },
    {
     "source": "alpine",
     "dist": "v3.16",
-    "arch": "armv7",
+    "arch": "aarch64",
+    "package": "spandsp",
+    "package_version": "0.0.6-r1",
+    "expected": "0.0.6",
+    "found": [
+     "0.0.6"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "mips64el",
+    "package": "libspandsp2",
+    "package_version": "0.0.6+dfsg-2+b1",
+    "expected": "0.0.6",
+    "found": [
+     "0.0.6"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "ppc64el",
+    "package": "libspandsp2",
+    "package_version": "0.0.6+dfsg-2+b1",
+    "expected": "0.0.6",
+    "found": [
+     "0.0.6"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libspandsp2",
+    "package_version": "0.0.6+dfsg-2",
+    "expected": "0.0.6",
+    "found": [
+     "0.0.6"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "arm64",
+    "package": "libspandsp2",
+    "package_version": "0.0.6+dfsg-2",
+    "expected": "0.0.6",
+    "found": [
+     "0.0.6"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "armhf",
+    "package": "libspandsp2",
+    "package_version": "0.0.6+dfsg-2",
+    "expected": "0.0.6",
+    "found": [
+     "0.0.6"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "i386",
+    "package": "libspandsp2",
+    "package_version": "0.0.6+dfsg-2",
+    "expected": "0.0.6",
+    "found": [
+     "0.0.6"
+    ],
+    "result": "found"
+   }
+  ],
+  "speexdsp": [
+   {
+    "source": "alpine",
+    "dist": "v3.16",
+    "arch": "x86_64",
+    "package": "speexdsp",
+    "package_version": "1.2.0-r0",
+    "expected": "1.2.0",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "amd64",
+    "package": "libspeexdsp1",
+    "package_version": "1.2.1-1",
+    "expected": "1.2.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "mips64el",
+    "package": "libspeexdsp1",
+    "package_version": "1.2.1-1",
+    "expected": "1.2.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bookworm",
+    "arch": "ppc64el",
+    "package": "libspeexdsp1",
+    "package_version": "1.2.1-1",
+    "expected": "1.2.1",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "amd64",
+    "package": "libspeexdsp1",
+    "package_version": "1.2~rc1.2-1.1",
+    "expected": "1.2",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "arm64",
+    "package": "libspeexdsp1",
+    "package_version": "1.2~rc1.2-1.1",
+    "expected": "1.2",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "armhf",
+    "package": "libspeexdsp1",
+    "package_version": "1.2~rc1.2-1.1",
+    "expected": "1.2",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   },
+   {
+    "source": "debian",
+    "dist": "bullseye",
+    "arch": "i386",
+    "package": "libspeexdsp1",
+    "package_version": "1.2~rc1.2-1.1",
+    "expected": "1.2",
+    "found": [
+     ""
+    ],
+    "result": "presence"
+   }
+  ],
+  "sqlite": [
+   {
+    "source": "alpine",
+    "dist": "v3.16",
+    "arch": "aarch64",
     "package": "sqlite-libs",
     "package_version": "3.40.1-r1",
     "expected": "3.40.1",
@@ -8357,6 +9149,18 @@
    },
    {
     "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libsqlite3-0",
+    "package_version": "3400000-1",
+    "expected": "3.40.0",
+    "found": [
+     "3.40.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
     "dist": "22.03.7",
     "arch": "mips_24kc",
     "package": "libsqlite3-0",
@@ -8455,6 +9259,18 @@
    },
    {
     "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "squid",
+    "package_version": "4.17-1",
+    "expected": "4.17",
+    "found": [
+     "4.17"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
     "dist": "22.03.7",
     "arch": "mips_24kc",
     "package": "squid",
@@ -8462,18 +9278,6 @@
     "expected": "6.7",
     "found": [
      "6.7"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "openwrt",
-    "dist": "24.10.4",
-    "arch": "mips_24kc",
-    "package": "squid",
-    "package_version": "7.1-r1",
-    "expected": "7.1",
-    "found": [
-     "7.1"
     ],
     "result": "found"
    }
@@ -8541,18 +9345,6 @@
    },
    {
     "source": "debian",
-    "dist": "bullseye",
-    "arch": "arm64",
-    "package": "strongswan-charon",
-    "package_version": "5.9.1-1+deb11u4",
-    "expected": "5.9.1",
-    "found": [
-     "5.9.1"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "debian",
     "dist": "trixie",
     "arch": "amd64",
     "package": "strongswan-charon",
@@ -8560,6 +9352,18 @@
     "expected": "6.0.1",
     "found": [
      "6.0.1"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "strongswan-charon",
+    "package_version": "5.9.2-3",
+    "expected": "5.9.2",
+    "found": [
+     "5.9.2"
     ],
     "result": "found"
    },
@@ -8721,7 +9525,10 @@
     "found": [
      "247.3"
     ],
-    "result": "found"
+    "result": "found",
+    "also_found": [
+     "systemd-boot@247.3"
+    ]
    },
    {
     "source": "debian",
@@ -8733,7 +9540,10 @@
     "found": [
      "247.3"
     ],
-    "result": "found"
+    "result": "found",
+    "also_found": [
+     "systemd-boot@247.3"
+    ]
    },
    {
     "source": "debian",
@@ -8745,7 +9555,10 @@
     "found": [
      "247.3"
     ],
-    "result": "found"
+    "result": "found",
+    "also_found": [
+     "systemd-boot@247.3"
+    ]
    },
    {
     "source": "debian",
@@ -8757,7 +9570,10 @@
     "found": [
      "247.3"
     ],
-    "result": "found"
+    "result": "found",
+    "also_found": [
+     "systemd-boot@247.3"
+    ]
    },
    {
     "source": "debian",
@@ -8780,7 +9596,10 @@
     "package": "systemd-boot-efi",
     "package_version": "252.39-1~deb12u2",
     "expected": "252.39",
-    "result": "missed"
+    "found": [
+     "252.39"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -8789,7 +9608,10 @@
     "package": "systemd-boot-efi",
     "package_version": "252.39-1~deb12u2",
     "expected": "252.39",
-    "result": "missed"
+    "found": [
+     "252.39"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -8891,12 +9713,15 @@
    },
    {
     "source": "openwrt",
-    "dist": "22.03.7",
+    "dist": "21.02.7",
     "arch": "mips_24kc",
     "package": "tcpdump",
     "package_version": "4.9.3-4",
     "expected": "4.9.3",
-    "result": "missed"
+    "found": [
+     "4.9.3"
+    ],
+    "result": "found"
    }
   ],
   "tinymce": [
@@ -9294,7 +10119,10 @@
     "package": "wget",
     "package_version": "1.21.3-1+deb12u1",
     "expected": "1.21.3",
-    "result": "missed"
+    "found": [
+     "1.21.3"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -9303,7 +10131,10 @@
     "package": "wget",
     "package_version": "1.21-1+deb11u1",
     "expected": "1.21",
-    "result": "missed"
+    "found": [
+     "1.21"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -9312,7 +10143,10 @@
     "package": "wget",
     "package_version": "1.21-1+deb11u1",
     "expected": "1.21",
-    "result": "missed"
+    "found": [
+     "1.21"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -9321,16 +10155,10 @@
     "package": "wget",
     "package_version": "1.21-1+deb11u1",
     "expected": "1.21",
-    "result": "missed"
-   },
-   {
-    "source": "debian",
-    "dist": "bullseye",
-    "arch": "i386",
-    "package": "wget",
-    "package_version": "1.21-1+deb11u1",
-    "expected": "1.21",
-    "result": "missed"
+    "found": [
+     "1.21"
+    ],
+    "result": "found"
    },
    {
     "source": "debian",
@@ -9339,7 +10167,22 @@
     "package": "wget",
     "package_version": "1.25.0-2",
     "expected": "1.25.0",
-    "result": "missed"
+    "found": [
+     "1.25.0"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "wget-ssl",
+    "package_version": "1.21.1-1",
+    "expected": "1.21.1",
+    "found": [
+     "1.21.1"
+    ],
+    "result": "found"
    },
    {
     "source": "openwrt",
@@ -9348,7 +10191,10 @@
     "package": "wget-ssl",
     "package_version": "1.24.5-r2",
     "expected": "1.24.5",
-    "result": "missed"
+    "found": [
+     "1.24.5"
+    ],
+    "result": "found"
    }
   ],
   "wolfssl": [
@@ -9356,18 +10202,6 @@
     "source": "alpine",
     "dist": "v3.19",
     "arch": "x86_64",
-    "package": "wolfssl",
-    "package_version": "5.6.6-r1",
-    "expected": "5.6.6",
-    "found": [
-     "5.6.6"
-    ],
-    "result": "found"
-   },
-   {
-    "source": "alpine",
-    "dist": "v3.19",
-    "arch": "aarch64",
     "package": "wolfssl",
     "package_version": "5.6.6-r1",
     "expected": "5.6.6",
@@ -9481,6 +10315,18 @@
     "expected": "5.7.2",
     "found": [
      "5.7.2"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libwolfssl5.5.3.99a5b54a",
+    "package_version": "5.5.3-stable-1",
+    "expected": "5.5.3",
+    "found": [
+     "5.5.3"
     ],
     "result": "found"
    },
@@ -9949,18 +10795,6 @@
     "result": "found"
    },
    {
-    "source": "alpine",
-    "dist": "v3.22",
-    "arch": "riscv64",
-    "package": "zstd-libs",
-    "package_version": "1.6.0-r1",
-    "expected": "1.6.0",
-    "found": [
-     "1.6.0"
-    ],
-    "result": "found"
-   },
-   {
     "source": "debian",
     "dist": "bookworm",
     "arch": "amd64",
@@ -10053,6 +10887,18 @@
     "expected": "1.5.7",
     "found": [
      "1.5.7"
+    ],
+    "result": "found"
+   },
+   {
+    "source": "openwrt",
+    "dist": "21.02.7",
+    "arch": "mips_24kc",
+    "package": "libzstd",
+    "package_version": "1.4.9-1",
+    "expected": "1.4.9",
+    "found": [
+     "1.4.9"
     ],
     "result": "found"
    }

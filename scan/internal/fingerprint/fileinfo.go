@@ -108,3 +108,37 @@ func (s *Scanner) addRustCrates(data []byte, ends []int, location string) {
 func isRustBinary(data []byte) bool {
 	return bytes.Contains(data, []byte("rust_panic")) || bytes.Contains(data, []byte("/rustc/"))
 }
+
+// ---------------------------------------------------------------- vcpkg build paths
+
+var vcpkgLit = []byte("buildtrees")
+
+// vcpkgPath matches the source directory vcpkg extracts a port into, which the
+// library's assert() and __FILE__ uses compile into the binary:
+// C:\vcpkg\buildtrees\nghttp3\src\v0.14.0-0d7978b4ef.clean\lib\nghttp3_conn.c
+// The directory is named after the source archive's tag or version and a hash of
+// the port's patches; ports that track a commit (glib's "glib-2-…") carry no version.
+var vcpkgPath = regexp.MustCompile(`buildtrees[\\/]([a-z0-9][a-z0-9.+-]{0,63})[\\/]src[\\/](?:v|[A-Za-z][\w.+]*?[-_])?(\d+(?:\.\d+){1,3})-[0-9a-f]{10}\.clean[\\/]`)
+
+func vcpkgPorts(data []byte, ends []int) [][2]string {
+	seen := map[[2]string]bool{}
+	for _, w := range windows(ends, len(vcpkgLit), 200, len(data)) {
+		for _, m := range vcpkgPath.FindAllSubmatch(data[w[0]:w[1]], -1) {
+			seen[[2]string{string(m[1]), string(m[2])}] = true
+		}
+	}
+	out := make([][2]string, 0, len(seen))
+	for k := range seen {
+		out = append(out, k)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i][0]+out[i][1] < out[j][0]+out[j][1] })
+	return out
+}
+
+func (s *Scanner) addVcpkgPorts(data []byte, ends []int, location string) {
+	for _, c := range vcpkgPorts(data, ends) {
+		fp := &Fingerprint{ID: "vcpkg:" + c[0], Name: c[0], PURL: "pkg:generic/" + c[0] + "@{version}"}
+		s.add(fp, c[0], c[1], "binary-analysis", 0.7, location, "buildtrees/"+c[0]+"/src/…"+c[1]+"-….clean/",
+			"vcpkg build path compiled into the binary: the port's source directory names its version")
+	}
+}

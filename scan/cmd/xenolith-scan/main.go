@@ -92,10 +92,12 @@ func usage() {
       --yes                           accept the prefilled identity without asking
       --attest                        you are permitted to share this component list
       --include-low                   put findings below 0.7 confidence in the submission too
+      --blint                         deep mode: also run blint (on PATH) for Android apps, Go, Rust and .NET binaries
+      --cyclonedx 1.6|1.7             CycloneDX version of the submission (default 1.6)
   xenolith-scan review <dir>         keep or drop low-confidence findings (--keep 1,4 --drop 2, or interactive)
   xenolith-scan submit <dir>         --attest [--dry-run]; opens the pull request with gh or prints the upload path
   xenolith-scan diff <a> <b>         compare two submissions or scan directories (--json)
-  xenolith-scan eval <manifest>      scan a corpus manifest and measure recall against known inventories
+  xenolith-scan eval <manifest>      scan a corpus manifest and measure recall against known inventories (--blint: deep mode too)
   xenolith-scan helpers              show which optional unpackers are installed
   xenolith-scan version
 
@@ -134,6 +136,7 @@ type scanFlags struct {
 	parallelism                                                              int
 	hide                                                                     []string // eval only: unpacked paths to delete before detection
 	cyclonedx                                                                string   // 1.6 or 1.7
+	blint                                                                    bool     // deep mode: also run blint
 }
 
 func cmdScan(args []string) error {
@@ -153,6 +156,7 @@ func cmdScan(args []string) error {
 	fs.BoolVar(&f.yes, "yes", false, "accept the prefilled identity")
 	fs.BoolVar(&f.attest, "attest", false, "you may share this component list")
 	fs.StringVar(&f.cyclonedx, "cyclonedx", "1.6", "CycloneDX version of the submission: 1.6 or 1.7")
+	fs.BoolVar(&f.blint, "blint", false, "deep mode: also run blint (on PATH) over the unpacked files: Android apps, Go, Rust and .NET binaries")
 	fs.BoolVar(&f.includeLow, "include-low", false, "include low-confidence findings in the submission")
 	fs.BoolVar(&f.quiet, "quiet", false, "less progress output")
 	fs.IntVar(&f.parallelism, "parallelism", 0, "cataloger parallelism (0 = Syft default)")
@@ -271,6 +275,11 @@ func scanOne(artifact, out string, f scanFlags, pack *fingerprint.Pack) error {
 	scan := &report.Scan{Tool: tool, ToolVersion: Version, Started: started.UTC().Format(time.RFC3339), Attest: f.attest, SourceURL: f.sourceURL, Spec: f.cyclonedx}
 	ctx := context.Background()
 	opts := detect.Options{Pack: pack, SyftVersion: syftVersion(), ToolVersion: Version, Log: logf, Parallelism: f.parallelism}
+	if f.blint {
+		if opts.Blint = detect.FindBlint(); opts.Blint == "" {
+			return fmt.Errorf("--blint: blint is not on PATH (pip install blint)")
+		}
+	}
 
 	var rep *detect.Report
 	var guess identity.Guess
@@ -334,6 +343,9 @@ func scanOne(artifact, out string, f scanFlags, pack *fingerprint.Pack) error {
 		scan.Formats, scan.Helpers = res.Formats, res.Helpers
 		for _, c := range res.Containers {
 			scan.Containers = append(scan.Containers, fmt.Sprintf("%s (%s, %d files)", c.Location, c.Format, c.Files))
+		}
+		if unpack.SandboxUnusable != "" {
+			logf("bubblewrap (" + unpack.SandboxUnusable + ") cannot create namespaces on this host: helpers ran without the sandbox")
 		}
 		if len(f.hide) > 0 {
 			logf(fmt.Sprintf("hidden for evaluation: %d files", hidePaths(res, f.hide)))
@@ -843,6 +855,8 @@ func cmdHelpers() error {
 	for n := range found {
 		names = append(names, n)
 	}
+	found["blint"] = detect.FindBlint() // not an unpacker: the optional deep-mode engine
+	names = append(names, "blint")
 	sort.Strings(names)
 	for _, n := range names {
 		p := found[n]
@@ -851,7 +865,12 @@ func cmdHelpers() error {
 			"innoextract": "Inno Setup installers",
 			"unblob":      "firmware blobs, UBI/UBIFS, JFFS2, cramfs and other embedded filesystems",
 			"bwrap":       "sandbox for the helpers above: read-only host, no network (XENOLITH_SANDBOX=off to disable)",
+			"blint":       "deep mode with --blint: Android apps (per-library .version files), Go, Rust and .NET binaries",
 		}[n]
+		if n == "bwrap" && p == "" && unpack.SandboxUnusable != "" {
+			fmt.Printf("  %-12s %s found but cannot create namespaces here; helpers run without it   (%s)\n", n, unpack.SandboxUnusable, role)
+			continue
+		}
 		if p == "" {
 			fmt.Printf("  %-12s not installed   (%s)\n", n, role)
 		} else {
@@ -860,7 +879,8 @@ func cmdHelpers() error {
 	}
 	fmt.Println("\nBuilt in: zip/jar, tar, gzip, bzip2, xz, zstd, lzma, 7z, ar/deb, rpm, cpio, squashfs, ISO 9660, ext4, raw disk images (MBR/GPT), AppImage, Electron asar, " +
 		"Linux kernel images (bzImage, zImage), U-Boot uImage and FIT images, Android sparse, boot, super and OTA payload.bin images, Intel HEX and S-records, " +
-		"xar/pkg with pbzx payloads, makeself and .run archives, container images (via Syft). Labelled, not opened: UPX-packed executables, encrypted firmware (by entropy).")
+		"xar/pkg with pbzx payloads, makeself and .run archives, UEFI firmware volumes, PyInstaller executables, .NET single-file bundles, " +
+		"Node.js single executable applications, container images (via Syft). Labelled, not opened: UPX-packed executables, encrypted firmware (by entropy).")
 	return nil
 }
 
@@ -875,6 +895,7 @@ func cmdEval(args []string) error {
 	fs := flag.NewFlagSet("eval", flag.ContinueOnError)
 	var out string
 	fs.StringVar(&out, "out", "xenolith-eval", "where scan outputs go")
+	blint := fs.Bool("blint", false, "also run blint (deep mode) on every artifact")
 	pos, err := parseInterleaved(fs, args)
 	if err != nil {
 		return err
@@ -882,7 +903,7 @@ func cmdEval(args []string) error {
 	if len(pos) != 1 {
 		return fmt.Errorf("eval: give the corpus manifest (YAML or JSON)")
 	}
-	return runEval(pos[0], out)
+	return runEval(pos[0], out, *blint)
 }
 
 // hidePaths deletes unpacked files whose logical location contains one of the

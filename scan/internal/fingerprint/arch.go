@@ -1,6 +1,7 @@
 package fingerprint
 
 import (
+	"bytes"
 	"debug/elf"
 	"encoding/binary"
 )
@@ -24,6 +25,9 @@ type codeCtx struct {
 	// entry, for 64-bit big-endian PowerPC (ELFv1), maps a function descriptor in
 	// .opd to the code address and TOC pointer.
 	opd func(addr uint64) (entry, toc uint64, ok bool)
+	// ptr reads the pointer stored at a data address (ELF: in place or from a
+	// relative relocation); nil where not supported.
+	ptr func(addr uint64) (uint64, bool)
 }
 
 const maxProbeInsns = 16
@@ -620,6 +624,13 @@ func (c codeCtx) riscv(addr uint64) (uint64, bool) {
 func elfCode(f *elf.File) codeCtx {
 	c := codeCtx{order: f.ByteOrder, ptr64: f.Class == elf.ELFCLASS64,
 		read: func(addr uint64, n int) []byte { return readAt(f, addr, n) }}
+	var pp *elfPointers
+	c.ptr = func(addr uint64) (uint64, bool) {
+		if pp == nil {
+			pp = newELFPointers(f, 512<<20)
+		}
+		return pp.at(addr)
+	}
 	switch f.Machine {
 	case elf.EM_X86_64, elf.EM_386:
 		c.arch = "x86"
@@ -651,4 +662,126 @@ func elfCode(f *elf.File) codeCtx {
 		c.arch = "riscv"
 	}
 	return c
+}
+
+// decodeStores reads a version function that copies its answer into the caller's
+// buffer with immediate stores (an inlined strcpy): x86-64 `mov word [rcx+4], 0x32;
+// mov dword [rcx], 0x2e302e32; ret` is libilbc's WebRtcIlbcfix_version() writing
+// "2.0.2". It accepts only immediate stores through one base register, optionally
+// after loading that register from the stack (32-bit cdecl), followed by ret, and
+// returns the bytes the stores leave in the buffer.
+func decodeStores(code []byte) []byte {
+	buf := make([]byte, 32)
+	end, base, stores := 0, -1, 0
+	i := 0
+	if len(code) >= 4 && code[0] == 0xf3 && code[1] == 0x0f && code[2] == 0x1e && (code[3] == 0xfa || code[3] == 0xfb) {
+		i = 4 // endbr64 / endbr32
+	}
+	// 32-bit: mov reg, [esp+disp8] (the buffer argument)
+	if i+4 <= len(code) && code[i] == 0x8b && code[i+1]&0xc7 == 0x44 && code[i+2] == 0x24 {
+		base = int(code[i+1]>>3) & 7
+		i += 4
+	}
+	for n := 0; n < 12 && i < len(code); n++ {
+		if code[i] == 0xc3 {
+			if stores == 0 {
+				return nil
+			}
+			return buf[:end]
+		}
+		size := 4
+		if code[i] == 0x66 {
+			size = 2
+			i++
+		}
+		rex := byte(0)
+		if i < len(code) && code[i]&0xf0 == 0x40 {
+			rex = code[i]
+			i++
+		}
+		if rex&0x08 != 0 {
+			size = 8 // movq: imm32 sign-extended to 64 bits
+		}
+		if i+2 > len(code) || (code[i] != 0xc7 && code[i] != 0xc6) {
+			return nil
+		}
+		if code[i] == 0xc6 {
+			size = 1
+		}
+		modrm := code[i+1]
+		mod, reg, rm := modrm>>6, (modrm>>3)&7, int(modrm&7)
+		i += 2
+		if reg != 0 || mod == 3 || (mod == 0 && rm == 5) {
+			return nil // not a store to memory, or RIP-relative
+		}
+		if rm == 4 { // SIB: accept base-only addressing (no index)
+			if i >= len(code) || (code[i]>>3)&7 != 4 {
+				return nil
+			}
+			rm = int(code[i] & 7)
+			i++
+		}
+		if rex&0x01 != 0 {
+			rm += 8
+		}
+		disp := 0
+		switch mod {
+		case 1:
+			if i >= len(code) {
+				return nil
+			}
+			disp = int(int8(code[i]))
+			i++
+		case 2:
+			if i+4 > len(code) {
+				return nil
+			}
+			disp = int(int32(binary.LittleEndian.Uint32(code[i:])))
+			i += 4
+		}
+		if base >= 0 && rm != base {
+			return nil
+		}
+		base = rm
+		immLen := size
+		if size == 8 {
+			immLen = 4
+		}
+		if i+immLen > len(code) || disp < 0 || disp+size > len(buf) {
+			return nil
+		}
+		imm := code[i : i+immLen]
+		i += immLen
+		copy(buf[disp:], imm)
+		if size == 8 { // sign extension of the 32-bit immediate
+			fill := byte(0)
+			if imm[3]&0x80 != 0 {
+				fill = 0xff
+			}
+			for k := 4; k < 8; k++ {
+				buf[disp+k] = fill
+			}
+		}
+		end = max(end, disp+size)
+		stores++
+	}
+	return nil
+}
+
+// firstRIPLea finds the first `lea rax, [rip+disp32]` in a short x86-64 function
+// that returns (a ret within the bytes read) and returns its target.
+func firstRIPLea(code []byte, addr uint64) (uint64, bool) {
+	if bytes.IndexByte(code, 0xc3) < 0 {
+		return 0, false
+	}
+	for i := 0; i+7 <= len(code); i++ {
+		if code[i] == 0x48 && code[i+1] == 0x8d && code[i+2] == 0x05 {
+			disp := int32(binary.LittleEndian.Uint32(code[i+3:]))
+			return uint64(int64(addr) + int64(i) + 7 + int64(disp)), true
+		}
+		if code[i] == 0xc3 {
+			break
+		}
+	}
+	return 0, false
 }

@@ -17,11 +17,12 @@ container image) and get two things back:
 
 ```
 xenolith-scan scan acme-fw-7.2.9.bin               # unpack, detect, write ./xenolith-out/
+xenolith-scan scan acme-app.apk --blint            # deep mode: blint as a fourth layer
 xenolith-scan review xenolith-out                  # keep or drop low-confidence findings (--source-url to add the download link)
 xenolith-scan submit xenolith-out --attest         # open the pull request (gh) or print the upload path
 xenolith-scan diff old-scan/ new-scan/             # what changed between two versions
 xenolith-scan eval scan/corpus/manifest.yaml       # recall and version accuracy on the evaluation corpus
-xenolith-scan helpers                              # which optional unpackers are installed
+xenolith-scan helpers                              # which optional unpackers (and blint) are installed
 ```
 
 When it runs in a terminal, `scan` asks where the file can be downloaded (skip with Enter, or
@@ -41,22 +42,26 @@ Contributor workflow: [CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)
    images (bzImage, zImage, with the initramfs), U-Boot uImage and FIT images, Android
    sparse, boot, super and OTA `payload.bin` images, UEFI firmware volumes, Intel HEX and
    S-records, xar/pkg with pbzx payloads, and makeself/`.run` archives; and for
-   applications: PyInstaller one-file executables and .NET single-file bundles (the
-   bundled libraries, `dist-info` metadata and `.deps.json` come out and are scanned).
+   applications: PyInstaller one-file executables, .NET single-file bundles and Node.js
+   single executable applications (the bundled libraries, `dist-info` metadata,
+   `.deps.json`, the application's main script and its assets come out and are
+   scanned).
    UPX-packed executables and high-entropy (likely encrypted) firmware are labelled in
    `not-inspected.txt`, not opened. Optional helpers found on `PATH`: 7-Zip (MSI, CAB,
    NSIS, InstallShield, DMG, VMDK, qcow2, VHD; MSI files get their installed paths back
    from the MSI tables), innoextract (Inno Setup), unblob (firmware blobs, UBI, JFFS2,
-   cramfs). Helpers run inside bubblewrap when it is installed (read-only host, no
-   network; `XENOLITH_SANDBOX=off` turns it off). Nothing from the artifact is executed,
+   cramfs). Helpers run inside bubblewrap when it is installed and usable (read-only
+   host, private `/tmp`, no network; `XENOLITH_SANDBOX=off` turns it off; a host that
+   refuses it new namespaces gets a note in the log). Nothing from the artifact is executed,
    mounted or emulated. Depth, byte and file limits bound the extraction; traversal
    names, links and device files are refused.
-2. **Detect** with three layers and merge the evidence per component:
+2. **Detect** with three layers (four with `--blint`) and merge the evidence per
+   component:
    - [Syft](https://github.com/anchore/syft) (embedded as a library): package databases
      (dpkg, rpm, apk...), language manifests, Go/Rust/.NET/Java binaries, version-string
      classifiers for common native binaries.
    - the Xenolith **fingerprint pack** (`catalog/fingerprints.yaml`, pinned into the
-     binary, `--fingerprints` for a newer one; 139 components): version strings, static
+     binary, `--fingerprints` for a newer one; 153 components): version strings, static
      data markers, defined ELF symbols, PE exports and Mach-O symbols, and what version
      functions return (a constant or a literal) on x86, x86-64, AArch64, ARM and Thumb-2,
      MIPS (o32, n64 and MIPS16e), PowerPC (32- and 64-bit) and RISC-V, for the watchlist
@@ -64,8 +69,15 @@ Contributor workflow: [CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)
      libpng, BusyBox, dropbear, mbedTLS, wolfSSL, json-c, systemd, U-Boot, Electron,
      Chromium, Node.js, front-end JavaScript libraries and others, marked
      `watchlist: false`). Binaries stripped of their section headers (OpenWrt's
-     `sstrip`) are read through their dynamic segment, and Rust programs give up the
-     crates they were built from through the source paths in their panic messages.
+     `sstrip`) are read through their dynamic segment. Where a version has no fixed
+     neighbour, the pack follows data pointers: the string an exported pointer
+     variable points to (libxml2's `xmlParserVersion`), the pointer next to a pointer
+     to a recognisable string (wget's `version_string` beside its compile command), or
+     the integer stored next to one (OpenLDAP's feature table). It also reads version
+     functions that copy their answer into the caller's buffer with immediate stores,
+     and ones that return an info struct (nghttp2/nghttp3). Rust programs give up the
+     crates they were built from through the source paths in their panic messages,
+     and vcpkg builds through the port source directories in their assertion paths.
      Every literal in the pack is found in one pass per file, and a rule's regular
      expression runs only around a hit. This is what finds a statically
      linked Brotli or OpenSSL with no package metadata, and a Java runtime a product
@@ -76,6 +88,14 @@ Contributor workflow: [CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)
    - **notices files inside the product** (THIRD-PARTY-NOTICES, LICENSES.chromium.html,
      embedded CycloneDX/SPDX files). A name such a file gives without a version is kept
      as a lead (0.6): credits files also list what the product was built with.
+   - with `--blint`, [blint](https://github.com/owasp-dep-scan/blint) (`pip install
+     blint`, found on `PATH`) runs once over the unpacked files in the same sandbox as
+     the helpers. It adds what binaries say about their own dependencies that the other
+     layers miss, above all Android apps (every AndroidX and other library's
+     `.version` file: NewPipe's APK gives 100 libraries with blint, none without) and
+     Go, Rust and .NET binaries. What blint read from build metadata counts 0.8; its
+     guesses stay leads. blint's symbol database (blintdb, a downloaded dataset) is
+     never used.
 
    Every finding is then **linked to the census watchlist by name**, with the same
    patterns the census uses when it reads a submission (`catalog/components.yaml`,
@@ -102,11 +122,15 @@ Contributor workflow: [CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)
 |---|---|
 | Installed-package database, embedded build info, exact version string | 0.9 |
 | Version probe (constant returned by a version function), Syft binary classifier | 0.8 |
+| Version read through a data pointer, a buffer-writing or info-struct version function | 0.8 |
+| blint, from build metadata (Android `.version` files, Go/Rust/.NET build info) | 0.8 |
+| Build path in the binary (vcpkg port directory, Rust crate source path) | 0.7 |
 | Notices file shipped in the product | 0.75 |
 | Name in a notices file with no version (a lead only) | 0.6 |
 | Declared manifest (lock file) not confirmed by an installed copy | 0.7 |
 | Defined symbols (presence, no version) | 0.7 |
 | Static data marker, class file present | 0.6 |
+| File name written by the build (Spring Boot `BOOT-INF/lib`) | 0.7 |
 | File name only | 0.5 |
 
 Some things Syft reports are not evidence of what ships and are handled accordingly: the
@@ -130,8 +154,10 @@ go run ./cmd/xenolith-factory propose <file>...            # candidate version s
 `validate` downloads the packages named in `catalog/factory.yaml` from Debian, Alpine,
 OpenWrt and npm (signed indexes, each file checked against its index hash), unpacks
 them, runs the pack, and compares what it finds with the package's upstream version;
-results go to `catalog/fingerprint_checks.json` (751 builds found at the right version,
-16 presence-only, 0 wrong, 21 missed in the December 2026 run). `negative` runs the pack
+results go to `catalog/fingerprint_checks.json`. The latest run covers 113 components
+on 875 builds (OpenWrt back to 21.02): 803 found at the right version, 72 found where
+the binaries carry no version (libxcb, giflib, snappy and the like), none at a wrong
+version and none missed. `negative` runs the pack
 over 154 packages that contain none of its components and records anything it reports
 in `catalog/fingerprint_negative.json` (nothing at present). Only derived results are
 committed, never the packages. The *Fingerprint factory* GitHub workflow runs both on
@@ -150,10 +176,12 @@ package database removed (`hide`), so they measure what the binaries alone give 
 accuracy and watchlist recall per artifact, and precision over the findings whose
 presence has been checked by hand (`adjudicated` in the manifest); `eval.json` has the
 missed, wrong-version and unlisted lists and `components.json` the per-component tally.
-December 2026: 567 of 600 listed components found, 560 of 562 versions right (both are
-Wireshark's c-ares, where the shipped DLL and the build script disagree), and 100 %
-precision on the 567 adjudicated findings. Results and the defects the corpus found are in
-the [design doc](../design/xenolith-scan.md#phases-5-to-10-december-2026).
+December 2026 (0.5.0): 593 of 600 listed components found, 568 of 574 versions right,
+and 100 % precision on the 593 adjudicated findings. The six wrong versions are where the
+maker's build script and the shipped DLL disagree (Wireshark's c-ares, nghttp3 and
+speexdsp), and the seven misses are components the artifact does not carry. Results and
+the defects the corpus found are in the
+[design doc](../design/xenolith-scan.md#closing-the-gaps-050-december-2026).
 
 ## Building
 

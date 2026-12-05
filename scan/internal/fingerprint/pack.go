@@ -39,6 +39,7 @@ type Fingerprint struct {
 	Probes    []Probe
 	Markers   []Marker
 	Paths     []PathRule
+	Pointers  []PointerRule
 	// SBAT lists the component names this entry reads from the .sbat section of UEFI
 	// executables (shim, GRUB, systemd-boot): a CSV the producer writes for Secure
 	// Boot revocation, with the upstream version in its fifth field.
@@ -105,6 +106,10 @@ type Probe struct {
 	// symbol is gone (a stripped, statically linked copy) and one of these is in the
 	// file, the probe looks for the one function whose shape is `return "x.y.z";`.
 	Stripped []string `yaml:"stripped_requires"`
+	// Pointer: the symbol is a data object holding a pointer to the version string
+	// (libxml2's xmlParserVersion); Decode then applies to that string ("string" or
+	// "decimal_10000"). ELF only.
+	Pointer bool `yaml:"pointer"`
 }
 
 // Marker is a byte sequence only the component's own code contains.
@@ -144,14 +149,15 @@ type rawPack struct {
 }
 
 type rawEntry struct {
-	Name    string      `yaml:"name"`
-	Group   string      `yaml:"group"`
-	PURL    string      `yaml:"purl"`
-	Strings []rawString `yaml:"strings"`
-	Symbols []string    `yaml:"symbols"`
-	Probes  []Probe     `yaml:"probes"`
-	Markers []rawMarker `yaml:"markers"`
-	Paths   []rawPath   `yaml:"paths"`
+	Name     string       `yaml:"name"`
+	Group    string       `yaml:"group"`
+	PURL     string       `yaml:"purl"`
+	Strings  []rawString  `yaml:"strings"`
+	Symbols  []string     `yaml:"symbols"`
+	Probes   []Probe      `yaml:"probes"`
+	Markers  []rawMarker  `yaml:"markers"`
+	Paths    []rawPath    `yaml:"paths"`
+	Pointers []rawPointer `yaml:"pointers"`
 	// Watchlist is a pointer so that a missing key means true.
 	Watchlist *bool      `yaml:"watchlist"`
 	SBAT      []string   `yaml:"sbat"`
@@ -305,6 +311,34 @@ func Load(data []byte) (*Pack, error) {
 				}
 			}
 			fp.Paths = append(fp.Paths, rule)
+		}
+		for _, pr := range e.Pointers {
+			re, err := compile(pr.Regex)
+			if err != nil {
+				return nil, fmt.Errorf("fingerprints: %s: pointer: %w", id, err)
+			}
+			if pr.Anchor == "" || re.SubexpIndex("v") < 0 {
+				return nil, fmt.Errorf("fingerprints: %s: a pointer rule needs an anchor and a (?P<v>...) group", id)
+			}
+			if pr.Field != "" && pr.Field != "int32" {
+				return nil, fmt.Errorf("fingerprints: %s: pointer field %q (int32 or none)", id, pr.Field)
+			}
+			if pr.Decode != "" && pr.Decode != "decimal_10000" {
+				return nil, fmt.Errorf("fingerprints: %s: pointer decode %q (decimal_10000 or none)", id, pr.Decode)
+			}
+			rule := PointerRule{Anchor: []byte(pr.Anchor), Regex: re, Confidence: pr.Confidence, Note: pr.Note, Field: pr.Field, Decode: pr.Decode}
+			if rule.Confidence == 0 {
+				rule.Confidence = 0.8
+			}
+			fp.Pointers = append(fp.Pointers, rule)
+		}
+		for _, pr := range fp.Probes {
+			if pr.Decode == "stores" || pr.Decode == "info_hex" {
+				continue
+			}
+			if pr.Pointer && pr.Decode != "string" && pr.Decode != "decimal_10000" {
+				return nil, fmt.Errorf("fingerprints: %s: a pointer probe decodes a string (string or decimal_10000)", id)
+			}
 		}
 		pack.Components = append(pack.Components, fp)
 	}

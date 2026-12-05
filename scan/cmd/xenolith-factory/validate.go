@@ -69,6 +69,13 @@ func cmdValidate(args []string) error {
 			file.Checks = map[string][]Check{}
 		}
 	}
+	// results for components no longer in the configuration are dropped, so the
+	// file only ever describes rules that exist
+	for id := range file.Checks {
+		if cfg.Components[id] == nil {
+			delete(file.Checks, id)
+		}
+	}
 	file.Generated = time.Now().UTC().Format("2006-01-02")
 	file.Pack = pack.Version
 	total := map[string]int{}

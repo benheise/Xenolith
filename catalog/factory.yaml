@@ -24,7 +24,7 @@ sources:
     arches: [x86_64, aarch64, armv7, riscv64]
   openwrt:
     mirror: https://archive.openwrt.org/releases  # the official archive; downloads.openwrt.org answered 503 for weeks of runs
-    releases: [22.03.7, 23.05.5, 24.10.4]
+    releases: [21.02.7, 22.03.7, 23.05.5, 24.10.4]
     feeds: [base, packages]
     arches: [mips_24kc, mipsel_24kc, arm_cortex-a7_neon-vfpv4, aarch64_cortex-a53, x86_64]
   npm:
@@ -127,6 +127,19 @@ components:
   openblas: {debian: [libopenblas0-pthread], alpine: [openblas]}
   7zip:     {debian: [p7zip-full, 7zip], alpine: [7zip, p7zip]}
   libzip:   {debian: [libzip4, libzip4t64, libzip5], alpine: [libzip], openwrt: [libzip-openssl], max_builds: 14}
+
+  # ---- added for the corpus misses (December 2026)
+  openldap:     {debian: [libldap2, libldap-2.5-0, libldap-2.4-2], alpine: [libldap], openwrt: [libopenldap]}
+  libxcb:       {debian: [libxcb1], alpine: [libxcb], openwrt: [libxcb], unversioned: true}
+  giflib:       {debian: [libgif7], alpine: [giflib], openwrt: [giflib], unversioned: true}
+  libmaxminddb: {debian: [libmaxminddb0], alpine: [libmaxminddb-libs, libmaxminddb], openwrt: [libmaxminddb]}
+  nghttp3:      {debian: [libnghttp3-9, libnghttp3-3], alpine: [nghttp3], openwrt: [libnghttp3]}
+  opencore-amr: {debian: [libopencore-amrnb0], alpine: [opencore-amr], unversioned: true}
+  sbc:          {debian: [libsbc1], alpine: [sbc], openwrt: [sbc], unversioned: true}
+  snappy:       {debian: [libsnappy1v5], alpine: [snappy], unversioned: true}
+  spandsp:      {debian: [libspandsp2t64, libspandsp2], alpine: [spandsp], openwrt: [libspandsp3, libspandsp]}
+  speexdsp:     {debian: [libspeexdsp1], alpine: [speexdsp], openwrt: [libspeexdsp], unversioned: true}
+  bcg729:       {debian: [libbcg729-0], alpine: [bcg729], openwrt: [bcg729], unversioned: true}
 
   # ---- JavaScript libraries, hand-written rules checked against the npm builds
   jquery:     {npm: [{package: jquery, versions: [1.12.4, 2.2.4, 3.4.1, 3.7.1], files: 'dist/jquery(\.min)?\.js$'}]}

@@ -94,6 +94,8 @@ func (r *Result) extract(kind, detail, p, dir, location string, depth int) (int,
 		return r.extractPyInstaller(p, dir, location, depth)
 	case "dotnetbundle":
 		return r.extractDotnetBundle(p, dir, location, depth)
+	case "nodesea":
+		return r.extractSEA(p, dir, location, depth)
 	case "upx":
 		return 0, errors.New("packed with UPX; the compressed code is not unpacked (nothing is run), so only the stub was scanned")
 	case "xar":

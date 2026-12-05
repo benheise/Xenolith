@@ -331,5 +331,11 @@ func sniffAppBundle(f *os.File, size int64) string {
 	if _, ok := findDotnetBundle(f, size); ok {
 		return "dotnetbundle"
 	}
+	head := make([]byte, 64)
+	if _, err := f.ReadAt(head, 0); err == nil {
+		if _, ok := seaRegion(f, size, head); ok {
+			return "nodesea"
+		}
+	}
 	return ""
 }

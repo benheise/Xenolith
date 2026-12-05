@@ -36,3 +36,21 @@ func TestFindServices(t *testing.T) {
 		}
 	}
 }
+
+func TestSameLibrary(t *testing.T) {
+	for _, tc := range []struct {
+		file, comp string
+		want       bool
+	}{
+		{"libilbc-2", "libilbc", true},
+		{"libopencore-amrnb-0", "opencore-amr", true},
+		{"libbcg729", "bcg729", true},
+		{"libsbc-1", "sbc", true},
+		{"libwireshark", "zlib", false},
+		{"libz", "zlib", false},
+	} {
+		if got := sameLibrary(tc.file, tc.comp); got != tc.want {
+			t.Errorf("sameLibrary(%q, %q) = %v", tc.file, tc.comp, got)
+		}
+	}
+}

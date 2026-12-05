@@ -3,6 +3,32 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-05: xenolith-scan 0.5: factory and corpus misses closed, Node.js SEA, blint deep mode
+
+**Scanner** (release `scan/v0.5.0`; details in `design/xenolith-scan.md`, *Closing the gaps*)
+- **Factory: no misses left.** All 21 misses of the 0.4.0 run are closed and OpenWrt 21.02
+  joined the sources: 113 components on 875 builds, 803 found at the upstream version, 72 where
+  the binary carries no version, none wrong, none missed. New evidence types read a version
+  wherever the linker put it: data-pointer rules (wget's `version_string` beside its compile
+  line, OpenLDAP's API feature table), pointer probes through exported pointers (libxml2's
+  `xmlParserVersion`), version functions that write into the caller's buffer or return an info
+  struct, and vcpkg's `buildtrees\<port>\src\<version>-….clean` paths.
+- **14 more components, 153 in all:** OpenLDAP, libxcb, GIFLIB, IJG libjpeg, bcg729, libilbc,
+  libmaxminddb, minizip-ng, nghttp3, opencore-amr, sbc, snappy, spandsp and speexdsp.
+- **Corpus: 593 of 600 listed components found** (565 for 0.4.0), 568 of 574 at the maker's
+  version, 100 % precision on adjudicated findings. Wireshark's nghttp3 and speexdsp DLLs
+  disagree with its build script, as c-ares already did; the seven misses are components the
+  artifacts don't carry.
+- **Node.js single executable applications:** the SEA blob is found in ELF notes, Mach-O
+  sections and PE resources; the main script and assets are scanned like other files.
+- **`--blint`** runs OWASP blint 4.x (when installed, without its symbol database) in the
+  helper sandbox and merges what it reads from build metadata. On an Android APK it adds
+  about 100 libraries the other layers miss.
+- **Fixes.** With bubblewrap installed, 0.2.0 to 0.4.0 could not run any helper (the sandbox
+  hid its own working directory); fixed and tested against a real bubblewrap. `javax.inject`
+  inside Spring Boot's `BOOT-INF/lib` now counts at 0.7, which corrects the 0.4.0 figure of
+  567 found to 565.
+
 ## 2026-12-05: xenolith-scan 0.2–0.4: 139 fingerprints checked on real builds, firmware formats, SPDX 3
 
 **Scanner** (releases `scan/v0.2.0`, `scan/v0.3.0`, `scan/v0.4.0`; details in

@@ -117,6 +117,11 @@ func New(p *Pack) *Scanner {
 					add(mk.Bytes, false)
 				}
 			}
+			if class == InExec {
+				for _, pr := range fp.Pointers {
+					add(pr.Anchor, true)
+				}
+			}
 		}
 		if class == InExec {
 			for _, w := range s.wanted {
@@ -127,6 +132,7 @@ func New(p *Pack) *Scanner {
 			}
 			add(sbatMarker, false)
 			add(rustCrateLit, true)
+			add(vcpkgLit, true)
 		}
 		if len(pats) > 0 {
 			ix.m = newMatcher(pats)
@@ -433,9 +439,13 @@ func (s *Scanner) binary(data []byte, class, location string) {
 		if id := ix.lookup(rustCrateLit); h.has(id) && isRustBinary(data) {
 			s.addRustCrates(data, h.ends[id], location)
 		}
+		if id := ix.lookup(vcpkgLit); h.has(id) {
+			s.addVcpkgPorts(data, h.ends[id], location)
+		}
 		if bytes.HasPrefix(data, []byte{0x7f, 'E', 'L', 'F'}) {
 			if f, err := elf.NewFile(bytes.NewReader(data)); err == nil {
 				s.Files = append(s.Files, elfFacts(f, location))
+				s.pointerRules(f, data, h, ix, location)
 				f.Close()
 			}
 		}
@@ -473,7 +483,8 @@ func (s *Scanner) binary(data []byte, class, location string) {
 		for name, rva := range img.exports {
 			defined[name] = uint64(rva)
 		}
-		cc := codeCtx{arch: img.arch, order: binary.LittleEndian, read: func(addr uint64, n int) []byte { return img.read(uint32(addr), n) }}
+		cc := codeCtx{arch: img.arch, order: binary.LittleEndian, read: func(addr uint64, n int) []byte { return img.read(uint32(addr), n) },
+			ptr64: img.f.Machine == pe.IMAGE_FILE_MACHINE_AMD64 || img.f.Machine == pe.IMAGE_FILE_MACHINE_ARM64}
 		images = append(images, image{defined, cc, "exports", img.execRanges()})
 	default:
 		for _, sl := range machoSlices(data, s.wanted) {
@@ -499,6 +510,63 @@ func (s *Scanner) probes(defined map[string]uint64, cc codeCtx, verb string, exe
 						s.add(fp, fp.Name, v, "binary-analysis", 0.7, location,
 							fmt.Sprintf(`a function at 0x%x returns "%s"`, at, v),
 							"no symbols: the version function was found by its shape (the only one in the file) next to "+fp.Name+"'s own strings")
+					}
+				}
+				continue
+			}
+			if probe.Pointer {
+				if cc.ptr == nil {
+					continue
+				}
+				target, ok := cc.ptr(addr)
+				if !ok || target == 0 {
+					continue
+				}
+				raw := cc.read(target, 65)
+				if i := bytes.IndexByte(raw, 0); i >= 0 {
+					raw = raw[:i]
+				}
+				v := versionIn(raw)
+				if probe.Decode == "decimal_10000" {
+					v = decimal10000(string(raw))
+				}
+				if versionShape.MatchString(v) {
+					version = v
+					s.add(fp, fp.Name, v, "binary-analysis", 0.8, location, probe.Symbol+` points to "`+printable(raw)+`"`, "")
+					break
+				}
+				continue
+			}
+			if probe.Decode == "stores" {
+				if cc.arch == "x86" {
+					raw := decodeStores(cc.read(addr, 64))
+					if v := versionIn(raw); versionShape.MatchString(v) {
+						version = v
+						s.add(fp, fp.Name, v, "binary-analysis", 0.8, location, probe.Symbol+`() writes "`+v+`"`, "")
+						break
+					}
+				}
+				continue
+			}
+			if probe.Decode == "info_hex" {
+				// nghttp2_version(), nghttp3_version(): return &(struct){int age; int
+				// version_num; const char *version_str}, version_num being 0xMMmmpp
+				target, ok := cc.returnAddress(addr)
+				if !ok && cc.arch == "x86" && cc.ptr64 {
+					// `xor edx, edx; lea rax, [rip+info]; cmp ecx, NUM; cmovg rax, rdx; ret`:
+					// the function checks the caller's least_version first
+					target, ok = firstRIPLea(cc.read(addr, 32), addr)
+				}
+				if !ok {
+					continue
+				}
+				if b := cc.read(target, 8); len(b) == 8 {
+					num := cc.order.Uint32(b[4:])
+					if v := decodeVersion("webp_hex", num); num != 0 && num < 1<<24 && versionShape.MatchString(v) {
+						version = v
+						s.add(fp, fp.Name, v, "binary-analysis", 0.8, location,
+							fmt.Sprintf("%s() returns an info struct with version_num 0x%06x", probe.Symbol, num), "")
+						break
 					}
 				}
 				continue

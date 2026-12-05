@@ -126,3 +126,17 @@ jobs:
           # artifact hash, tools, a timestamp and the product-to-component record. Supplier
           # and licence fields stay empty because a binary scan cannot know them.
           python3 -c "import sys; s=float('$score'); sys.exit(0 if s >= 5.5 else 1)"
+
+      - name: blint deep mode (real blint, in the bubblewrap sandbox)
+        working-directory: scan
+        run: |
+          sudo apt-get install -y -q bubblewrap
+          pip install blint==4.1.1
+          mkdir -p deep && cp xenolith-scan deep/tool && tar czf deep.tgz deep
+          ./xenolith-scan scan deep.tgz --blint --supplier Acme --product Deep --version 1.0 --yes --out deep-out
+          python3 -c "
+          import json; s = json.load(open('deep-out/findings.json'))
+          engines = {e['name'] for e in s['engines']}
+          mods = [c for c in s['components'] if 'blint' in c['found_by']]
+          assert 'blint' in engines and mods, (engines, s['not_inspected'][:3])
+          print('blint ok:', len(mods), 'components, e.g.', mods[0]['name'], mods[0]['version'])"

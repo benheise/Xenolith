@@ -19,6 +19,8 @@ func TestUpstreamVersion(t *testing.T) {
 		{"openwrt", "2.28.9-r1", "2.28.9"},
 		{"openwrt", "4.2.8_p18-r1", "4.2.8p18"},
 		{"openwrt", "1.1.37-2", "1.1.37"},
+		{"openwrt", "0.9_rc5-r1", "0.9-rc5"},
+		{"alpine", "0.9_rc2-r0", "0.9-rc2"},
 	} {
 		if got := upstream(tc.source, tc.pkg); got != tc.want {
 			t.Errorf("upstream(%s, %s) = %q, want %q", tc.source, tc.pkg, got, tc.want)

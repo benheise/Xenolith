@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -72,6 +73,7 @@ type Options struct {
 	ToolVersion string
 	Log         func(string)
 	Parallelism int
+	Blint       string // path to blint: run it over the trees (deep mode); "" = off
 }
 
 // Run runs Syft, the fingerprint pack and the notices-file parser over every tree.
@@ -154,6 +156,16 @@ func Run(ctx context.Context, res *unpack.Result, opts Options) (*Report, error)
 	}
 	if noticeFiles > 0 {
 		opts.Log(fmt.Sprintf("notices files inside the product: %d", noticeFiles))
+	}
+
+	if opts.Blint != "" {
+		comps, eng, err := runBlint(ctx, res, opts.Blint, opts.Log)
+		if err != nil {
+			rep.Skipped = append(rep.Skipped, "blint deep mode: "+err.Error())
+		} else {
+			rep.Engines = append(rep.Engines, *eng)
+			all = append(all, comps...)
+		}
 	}
 
 	rep.Components = merge(all)
@@ -523,15 +535,24 @@ func merge(all []Component) []Component {
 			}
 		}
 	}
+	// An unversioned binary named only from its file name (libilbc-2.dll, a 0.6 lead)
+	// folds into the fingerprint finding in that file that carries the same name.
 	for _, k := range order {
 		c := byKey[k]
-		if dropped[k] || len(c.Locations) != 1 || c.Version == "" || hasPrefixed(c.FoundBy, "xenolith-fingerprint") ||
+		if dropped[k] || len(c.Locations) != 1 || hasPrefixed(c.FoundBy, "xenolith-fingerprint") ||
 			!(hasPrefixed(c.FoundBy, "syft:pe-binary") || hasPrefixed(c.FoundBy, "syft:elf-binary")) {
 			continue
 		}
 		for _, fk := range byLoc[c.Locations[0]] {
 			f := byKey[fk]
-			if fk == k || trimZero(f.Version) != trimZero(c.Version) {
+			if fk == k {
+				continue
+			}
+			if c.Version == "" {
+				if !sameLibrary(c.Name, f.Name) {
+					continue
+				}
+			} else if trimZero(f.Version) != trimZero(c.Version) {
 				continue
 			}
 			for _, x := range c.FoundBy {
@@ -597,4 +618,35 @@ func appendUnique(list []string, v string) []string {
 		}
 	}
 	return append(list, v)
+}
+
+var libSuffix = regexp.MustCompile(`[-_.]?\d+$`)
+
+// sameLibrary compares a name taken from a file name (libopencore-amrnb-0) with a
+// component name (opencore-amr): without a "lib" prefix, a trailing ABI number and
+// punctuation, one contains the other.
+func sameLibrary(fileName, component string) bool {
+	key := func(s string) string {
+		s = strings.ToLower(s)
+		for {
+			t := libSuffix.ReplaceAllString(s, "")
+			if t == s {
+				break
+			}
+			s = t
+		}
+		s = strings.TrimPrefix(s, "lib")
+		var b strings.Builder
+		for _, r := range s {
+			if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+				b.WriteRune(r)
+			}
+		}
+		return b.String()
+	}
+	a, b := key(fileName), key(component)
+	if len(a) < 3 || len(b) < 3 {
+		return false
+	}
+	return a == b || strings.Contains(a, b) || strings.Contains(b, a)
 }

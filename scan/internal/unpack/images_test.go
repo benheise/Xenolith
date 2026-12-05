@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -403,15 +404,15 @@ func cpioNewc(t *testing.T, files map[string]string) []byte {
 
 func TestHelperSandbox(t *testing.T) {
 	r := &Result{Helpers: map[string]string{"bwrap": "/usr/bin/bwrap"}}
-	cmd := r.helperCommand(t.Context(), "/tmp/work", "/usr/bin/7z", "x", "a.cab")
+	cmd := r.helperCommand(t.Context(), "/tmp/work", []string{"/tmp/in/a.cab"}, "/usr/bin/7z", "x", "a.cab")
 	got := strings.Join(cmd.Args, " ")
-	for _, want := range []string{"--ro-bind / /", "--bind /tmp/work /tmp/work", "--unshare-all", "-- /usr/bin/7z x a.cab"} {
+	for _, want := range []string{"--ro-bind / /", "--tmpfs /tmp --ro-bind /tmp/in/a.cab /tmp/in/a.cab --bind /tmp/work /tmp/work", "--unshare-all", "-- /usr/bin/7z x a.cab"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("sandbox args %q lack %q", got, want)
 		}
 	}
 	t.Setenv("XENOLITH_SANDBOX", "off")
-	if cmd := r.helperCommand(t.Context(), "/tmp/work", "/usr/bin/7z"); cmd.Path != "/usr/bin/7z" {
+	if cmd := r.helperCommand(t.Context(), "/tmp/work", nil, "/usr/bin/7z"); cmd.Path != "/usr/bin/7z" {
 		t.Errorf("sandbox off: %s", cmd.Path)
 	}
 }
@@ -472,3 +473,26 @@ func TestUEFIVolume(t *testing.T) {
 }
 
 func lzmaWriter(w *bytes.Buffer) (*lzma.Writer, error) { return lzma.NewWriter(w) }
+
+// TestHelperSandboxRuns runs a real program through bubblewrap, when it is
+// installed, with its input and output under /tmp (where extraction trees live).
+func TestHelperSandboxRuns(t *testing.T) {
+	bw, err := exec.LookPath("bwrap")
+	if err != nil {
+		t.Skip("bubblewrap not installed")
+	}
+	if exec.Command(bw, "--ro-bind", "/", "/", "--unshare-all", "true").Run() != nil {
+		t.Skip("bubblewrap cannot create namespaces here")
+	}
+	in := filepath.Join(t.TempDir(), "in.txt")
+	os.WriteFile(in, []byte("hello"), 0o644)
+	work := t.TempDir()
+	r := &Result{Helpers: map[string]string{"bwrap": bw}}
+	cmd := r.helperCommand(t.Context(), work, []string{in}, "/bin/sh", "-c", "cp "+in+" out.txt")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("sandboxed helper failed: %v %s", err, out)
+	}
+	if b, err := os.ReadFile(filepath.Join(work, "out.txt")); err != nil || string(b) != "hello" {
+		t.Fatalf("output %q %v", b, err)
+	}
+}
