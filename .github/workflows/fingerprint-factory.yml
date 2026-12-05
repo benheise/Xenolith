@@ -1,0 +1,96 @@
+# Fingerprint factory: checks the fingerprint pack against real builds of every
+# component (Debian, Alpine and OpenWrt binary packages, npm tarballs) and against a
+# negative corpus of unrelated packages, then opens a pull request with the results.
+#
+# Run by hand (Actions > Fingerprint factory > Run workflow) after changing
+# catalog/fingerprints.yaml or catalog/factory.yaml. The network is used here, at
+# pack-build time; xenolith-scan itself never goes online during a scan. Only derived
+# results are committed (catalog/fingerprint_checks.json,
+# catalog/fingerprint_negative.json); downloaded packages stay in the runner's cache.
+name: Fingerprint factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Component ids, comma-separated (empty: every component)"
+        required: false
+        default: ""
+      negative:
+        description: "Also run the negative corpus"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: fingerprint-factory
+  cancel-in-progress: false
+
+jobs:
+  factory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      XENOLITH_FACTORY_CACHE: ${{ github.workspace }}/.factory-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: scan/go.mod
+          cache-dependency-path: scan/go.sum
+
+      - name: Restore the download cache
+        uses: actions/cache@v4
+        with:
+          path: .factory-cache
+          key: factory-${{ hashFiles('catalog/factory.yaml') }}-${{ github.run_id }}
+          restore-keys: factory-
+
+      - name: Validate the pack against real builds
+        working-directory: scan
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          make sync
+          go run ./cmd/xenolith-factory validate -only "$ONLY" | tee "$RUNNER_TEMP/validate.txt"
+
+      - name: Run the negative corpus
+        if: ${{ inputs.negative }}
+        working-directory: scan
+        run: go run ./cmd/xenolith-factory negative | tee "$RUNNER_TEMP/negative.txt"
+
+      - name: Open a pull request with the results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add catalog/fingerprint_checks.json catalog/fingerprint_negative.json
+          if git diff --cached --quiet; then
+            echo "No change in the results."
+            exit 0
+          fi
+          branch="factory/run-${{ github.run_id }}"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fingerprint factory results (run ${{ github.run_id }})"
+          git push origin "$branch"
+          {
+            echo "Results of the fingerprint factory for \`${{ inputs.only || 'every component' }}\`."
+            echo
+            echo '```'
+            grep -E "^total:|^  [a-z0-9_]+ +found|^by architecture" -A0 "$RUNNER_TEMP/validate.txt" || true
+            tail -n 25 "$RUNNER_TEMP/validate.txt"
+            echo '```'
+            if [ -f "$RUNNER_TEMP/negative.txt" ]; then
+              echo
+              echo '```'
+              head -n 40 "$RUNNER_TEMP/negative.txt"
+              echo '```'
+            fi
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --title "Fingerprint factory results (run ${{ github.run_id }})" \
+            --body-file "$RUNNER_TEMP/body.md" --base "${{ github.ref_name }}" --head "$branch"

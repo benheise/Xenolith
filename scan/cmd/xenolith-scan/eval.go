@@ -30,6 +30,19 @@ type corpusEntry struct {
 	Version   string `yaml:"version" json:"version"`
 	Inventory string `yaml:"inventory" json:"inventory"` // Xenolith inventory JSON: {"components":[{"name","version"}]}
 	Note      string `yaml:"note" json:"note"`
+	// Hide: unpacked paths deleted before detection (package databases), so the
+	// entry measures binary identification alone. The same artifact can appear
+	// twice, with and without.
+	Hide []string `yaml:"hide" json:"hide,omitempty"`
+	// Label distinguishes two entries for the same artifact in the results.
+	Label string `yaml:"label" json:"label,omitempty"`
+	// Adjudicated: components the scanner reports that the inventory does not list,
+	// checked by hand. present: really in the artifact (a gap in the maker's list);
+	// absent: false positives. Precision counts only what has been adjudicated.
+	Adjudicated struct {
+		Present []string `yaml:"present" json:"present,omitempty"`
+		Absent  []string `yaml:"absent" json:"absent,omitempty"`
+	} `yaml:"adjudicated" json:"adjudicated,omitempty"`
 }
 
 type corpus struct {
@@ -44,11 +57,17 @@ type evalResult struct {
 	FoundVersion    int      `json:"found_with_same_version"`
 	VersionAccuracy float64  `json:"version_accuracy"`
 	WrongVersion    []string `json:"wrong_version,omitempty"`
+	FoundNoVersion  []string `json:"found_without_version,omitempty"`
 	Recall          float64  `json:"recall"`
 	WatchInventory  int      `json:"watchlist_in_inventory"`
 	WatchFound      int      `json:"watchlist_found"`
 	WatchRecall     float64  `json:"watchlist_recall"`
 	Extra           int      `json:"found_but_not_listed"`
+	ExtraPresent    int      `json:"extra_adjudicated_present"`
+	FalsePositive   []string `json:"false_positives,omitempty"`
+	Unadjudicated   int      `json:"extra_unadjudicated"`
+	Precision       float64  `json:"precision_adjudicated"`
+	perComponent    map[string]*componentTally
 	Missed          []string `json:"missed"`
 	ExtraHighConf   []string `json:"found_but_not_listed_components"`
 	Error           string   `json:"error,omitempty"`
@@ -100,6 +119,9 @@ func runEval(manifest, out string) error {
 		}
 		fmt.Printf("%-40s %7d %6d %6.0f%% %8s %6d/%-3d %6d\n", trunc(r.Artifact, 40), r.Inventory, r.Found, r.Recall*100, ver, r.WatchFound, r.WatchInventory, r.Extra)
 	}
+	if err := writeTotals(results, out); err != nil {
+		return err
+	}
 	summaryPath := filepath.Join(out, "eval.json")
 	jb, _ := json.MarshalIndent(results, "", "  ")
 	if err := os.WriteFile(summaryPath, append(jb, '\n'), 0o644); err != nil {
@@ -111,6 +133,9 @@ func runEval(manifest, out string) error {
 
 func evalOne(e corpusEntry, out string, pack *fingerprint.Pack, watch map[string]bool) evalResult {
 	r := evalResult{Artifact: filepath.Base(e.Artifact)}
+	if e.Label != "" {
+		r.Artifact += " [" + e.Label + "]"
+	}
 	local := e.Artifact
 	if strings.HasPrefix(e.Artifact, "https://") {
 		dl := filepath.Join(out, "downloads", filepath.Base(e.Artifact))
@@ -133,8 +158,8 @@ func evalOne(e corpusEntry, out string, pack *fingerprint.Pack, watch map[string
 			return r
 		}
 	}
-	dir := filepath.Join(out, registry.Slug(filepath.Base(e.Artifact)))
-	flags := scanFlags{supplier: e.Supplier, product: e.Product, version: e.Version, helpers: "auto", maxDepth: 10, yes: true, quiet: true, noSummary: true}
+	dir := filepath.Join(out, registry.Slug(filepath.Base(e.Artifact)+e.Label))
+	flags := scanFlags{supplier: e.Supplier, product: e.Product, version: e.Version, helpers: "auto", maxDepth: 10, yes: true, quiet: true, noSummary: true, hide: e.Hide}
 	if err := scanOne(local, dir, flags, pack); err != nil {
 		r.Error = "scan: " + err.Error()
 		return r
@@ -203,11 +228,14 @@ func evalOne(e corpusEntry, out string, pack *fingerprint.Pack, watch map[string
 				}
 			}
 		}
+		r.tally(c.Name).Listed++
 		if len(cands) == 0 {
 			r.Missed = append(r.Missed, c.Name+" "+c.Version)
+			r.tally(c.Name).Missed++
 			continue
 		}
 		r.Found++
+		r.tally(c.Name).Found++
 		var seen []string
 		ok := false
 		for _, o := range cands {
@@ -218,20 +246,53 @@ func evalOne(e corpusEntry, out string, pack *fingerprint.Pack, watch map[string
 		if isWatch {
 			r.WatchFound++
 		}
+		allBlank := true
+		for _, v := range seen {
+			allBlank = allBlank && v == ""
+		}
+		if c.Version != "" && allBlank && !ok {
+			// found without a version (presence from symbols or markers): not a wrong
+			// version, and not a version match either
+			r.FoundNoVersion = append(r.FoundNoVersion, c.Name+" "+c.Version)
+			continue
+		}
 		if c.Version != "" {
 			r.Versioned++
 			if ok {
 				r.FoundVersion++
+				r.tally(c.Name).SameVersion++
 			} else {
+				r.tally(c.Name).WrongVersion++
 				r.WrongVersion = append(r.WrongVersion, fmt.Sprintf("%s %s (scanner: %s)", c.Name, c.Version, orDash(strings.Join(seen, "; "))))
 			}
 		}
+	}
+	adj := func(list []string, k string) bool {
+		for _, a := range list {
+			if norm(a) == norm(k) || norm(a) == norm(k[strings.LastIndex(k, ":")+1:]) {
+				return true
+			}
+		}
+		return false
 	}
 	for k, v := range found {
 		if !matched[k] {
 			r.Extra++
 			r.ExtraHighConf = append(r.ExtraHighConf, strings.TrimSpace(k+" "+v))
+			switch {
+			case adj(e.Adjudicated.Present, k):
+				r.ExtraPresent++
+			case adj(e.Adjudicated.Absent, k):
+				r.FalsePositive = append(r.FalsePositive, strings.TrimSpace(k+" "+v))
+			default:
+				r.Unadjudicated++
+			}
+			r.tally(k).Extra++
 		}
+	}
+	sort.Strings(r.FalsePositive)
+	if tp := r.Found + r.ExtraPresent; tp+len(r.FalsePositive) > 0 {
+		r.Precision = float64(tp) / float64(tp+len(r.FalsePositive))
 	}
 	sort.Strings(r.ExtraHighConf)
 	if r.Inventory > 0 {
@@ -311,4 +372,74 @@ func download(url, dst string) error {
 	defer f.Close()
 	_, err = io.Copy(f, resp.Body)
 	return err
+}
+
+// componentTally is one row of the per-component confusion table eval writes to
+// components.json: across the whole corpus, how often a component was listed, found,
+// found at the listed version, reported at another version, missed, and reported
+// without being listed.
+type componentTally struct {
+	Listed       int `json:"listed"`
+	Found        int `json:"found"`
+	SameVersion  int `json:"same_version"`
+	WrongVersion int `json:"wrong_version"`
+	Missed       int `json:"missed"`
+	Extra        int `json:"found_not_listed"`
+}
+
+func (r *evalResult) tally(name string) *componentTally {
+	if r.perComponent == nil {
+		r.perComponent = map[string]*componentTally{}
+	}
+	k := norm(name[strings.LastIndex(name, ":")+1:])
+	t := r.perComponent[k]
+	if t == nil {
+		t = &componentTally{}
+		r.perComponent[k] = t
+	}
+	return t
+}
+
+// writeTotals prints the corpus-wide line and writes components.json.
+func writeTotals(results []evalResult, out string) error {
+	var listed, found, versioned, same, wrong, tp, fp, unadj int
+	all := map[string]*componentTally{}
+	for _, r := range results {
+		if r.Error != "" {
+			continue
+		}
+		listed += r.Inventory
+		found += r.Found
+		versioned += r.Versioned
+		same += r.FoundVersion
+		wrong += len(r.WrongVersion)
+		tp += r.Found + r.ExtraPresent
+		fp += len(r.FalsePositive)
+		unadj += r.Unadjudicated
+		for k, t := range r.perComponent {
+			a := all[k]
+			if a == nil {
+				a = &componentTally{}
+				all[k] = a
+			}
+			a.Listed += t.Listed
+			a.Found += t.Found
+			a.SameVersion += t.SameVersion
+			a.WrongVersion += t.WrongVersion
+			a.Missed += t.Missed
+			a.Extra += t.Extra
+		}
+	}
+	pct := func(a, b int) float64 {
+		if b == 0 {
+			return 0
+		}
+		return 100 * float64(a) / float64(b)
+	}
+	fmt.Printf("\ncorpus: %d of %d listed components found (%.1f%%), %d of %d at the listed version (%.1f%%), %d wrong versions\n",
+		found, listed, pct(found, listed), same, versioned, pct(same, versioned), wrong)
+	fmt.Printf("precision on adjudicated findings: %.1f%% (%d true, %d false); %d findings not yet adjudicated\n",
+		pct(tp, tp+fp), tp, fp, unadj)
+	jb, _ := json.MarshalIndent(all, "", " ")
+	return os.WriteFile(filepath.Join(out, "components.json"), append(jb, '\n'), 0o644)
 }

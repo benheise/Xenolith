@@ -68,7 +68,36 @@ func (r *Result) extract(kind, detail, p, dir, location string, depth int) (int,
 		return r.extractAsar(p, dir, location, depth)
 	case "firmware":
 		return r.extractFirmware(p, dir, location, depth)
-	case "cab", "msi", "xar", "vmdk", "qcow2", "vhd", "vhdx", "dmg", "nsis", "installshield", "inno",
+	case "kernel":
+		return r.extractKernel(p, dir, location, depth)
+	case "uefi":
+		return r.extractUEFI(p, dir, location, depth)
+	case "uimage":
+		return r.extractUImage(p, dir, location, depth)
+	case "fit":
+		return r.extractFIT(p, dir, location, depth)
+	case "androidboot":
+		return r.extractAndroidBoot(p, dir, location, depth)
+	case "androidsparse":
+		return r.extractAndroidSparse(p, dir, location, depth)
+	case "androidsuper":
+		return r.extractAndroidSuper(p, dir, location, depth)
+	case "otapayload":
+		return r.extractPayloadBin(p, dir, location, depth)
+	case "pbzx":
+		return r.extractPbzx(p, dir, location, depth)
+	case "ihex", "srec":
+		return r.extractHexRecords(kind, p, dir, location, depth)
+	case "shellarchive":
+		return r.extractShellArchive(p, dir, location, depth)
+	case "upx":
+		return 0, errors.New("packed with UPX; the compressed code is not unpacked (nothing is run), so only the stub was scanned")
+	case "xar":
+		if n, err := r.extractXar(p, dir, location, depth); n > 0 || r.Helpers["7z"] == "" {
+			return n, err
+		}
+		return r.extractWithHelper("7z", kind, p, dir, location, depth)
+	case "cab", "msi", "vmdk", "qcow2", "vhd", "vhdx", "dmg", "nsis", "installshield", "inno",
 		"ubi", "jffs2", "cramfs":
 		return r.extractWithHelper(detail, kind, p, dir, location, depth)
 	}

@@ -3,6 +3,7 @@ package unpack
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"math/bits"
@@ -105,6 +106,13 @@ func (r *Result) extractFirmware(p, dir, location string, depth int) (int, error
 	offsets := findSquashfs(f, st.Size())
 	f.Close()
 	total := 0
+	if hasFirmwareVolume(p) { // a BIOS or BMC flash image
+		if n, err := r.extractUEFI(p, dir, location, depth); n > 0 {
+			total += n
+		} else if err != nil {
+			r.skip(location, "UEFI: "+err.Error())
+		}
+	}
 	for _, off := range offsets {
 		sub := filepath.Join(dir, fmt.Sprintf("squashfs-0x%x", off))
 		loc := fmt.Sprintf("%s!/squashfs@0x%x", location, off)
@@ -122,6 +130,11 @@ func (r *Result) extractFirmware(p, dir, location string, depth int) (int, error
 		}
 	}
 	if total == 0 {
+		if e, ok := entropyProfile(p); ok && e > 7.95 && errors.Is(helperErr, errHelperMissing) {
+			return 0, fmt.Errorf("no filesystem found; entropy %.2f bits/byte throughout the first blocks, so the image is most likely encrypted or compressed by an unknown method (not attempted); unblob was not available to try further", e)
+		} else if ok && e > 7.95 {
+			return 0, fmt.Errorf("%v; entropy %.2f bits/byte: most likely encrypted (not attempted)", helperErr, e)
+		}
 		return 0, helperErr
 	}
 	if r.Helpers["unblob"] == "" {

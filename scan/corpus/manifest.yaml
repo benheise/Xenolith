@@ -209,3 +209,76 @@ artifacts:
     version: "8.15.0"
     inventory: scan/corpus/truth/elasticsearch-8.15.0.json
     note: "Elastic License / SSPL distribution with a bundled JDK. 1,148 dependencies declared in bundled libraries' pom.xml files are ignored."
+
+  # ---- firmware sub-corpus (December 2026): OpenWrt images with the package database
+  # hidden, so recall measures identification from binaries alone, across MIPS (both
+  # byte orders), 32-bit ARM, AArch64 and x86-64. Ground truth: tools/openwrt_truth.py.
+  - artifact: https://archive.openwrt.org/releases/23.05.5/targets/ath79/generic/openwrt-23.05.5-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin
+    found_at: https://archive.openwrt.org/releases/23.05.5/targets/ath79/generic/
+    sha256: 4e22524a1a59090d8f316ad48b13a61ab46f748d9b6215ec0926f9747369fcd5
+    supplier: OpenWrt
+    product: "OpenWrt TP-Link Archer C7 v2 (ath79, MIPS 24Kc big-endian)"
+    version: "23.05.5"
+    inventory: scan/corpus/truth/openwrt-23.05.5-ath79-archer-c7-v2-binaries.json
+    hide: ["/usr/lib/opkg/"]
+    label: binaries
+    note: "U-Boot uImage (LZMA kernel) followed by a squashfs root. The opkg database is hidden, so every component has to be identified from its binaries; truth from tools/openwrt_truth.py --binaries."
+  - artifact: https://archive.openwrt.org/releases/23.05.5/targets/ramips/mt7621/openwrt-23.05.5-ramips-mt7621-ubnt_edgerouter-x-squashfs-sysupgrade.bin
+    found_at: https://archive.openwrt.org/releases/23.05.5/targets/ramips/mt7621/
+    sha256: 72e6aab18e5ad70cf2e8184d52450dcea20c65ced829790c928bd48ba4bb7724
+    supplier: OpenWrt
+    product: "OpenWrt Ubiquiti EdgeRouter X (ramips mt7621, MIPS 24Kc little-endian)"
+    version: "23.05.5"
+    inventory: scan/corpus/truth/openwrt-23.05.5-ramips-edgerouter-x-binaries.json
+    hide: ["/usr/lib/opkg/"]
+    label: binaries
+    note: "sysupgrade tar holding a uImage kernel and a squashfs root. The opkg database is hidden, so every component has to be identified from its binaries; truth from tools/openwrt_truth.py --binaries."
+  - artifact: https://archive.openwrt.org/releases/23.05.5/targets/ipq40xx/generic/openwrt-23.05.5-ipq40xx-generic-glinet_gl-b1300-squashfs-sysupgrade.bin
+    found_at: https://archive.openwrt.org/releases/23.05.5/targets/ipq40xx/generic/
+    sha256: 7232f9a11b27e1c878e8522574f728806ac6c5b53c91c4cf66ad45e107333762
+    supplier: OpenWrt
+    product: "OpenWrt GL.iNet GL-B1300 (ipq40xx, ARM Cortex-A7)"
+    version: "23.05.5"
+    inventory: scan/corpus/truth/openwrt-23.05.5-ipq40xx-gl-b1300-binaries.json
+    hide: ["/usr/lib/opkg/"]
+    label: binaries
+    note: "sysupgrade tar holding a FIT kernel image and a squashfs root. The opkg database is hidden, so every component has to be identified from its binaries; truth from tools/openwrt_truth.py --binaries."
+  - artifact: https://archive.openwrt.org/releases/23.05.5/targets/mediatek/filogic/openwrt-23.05.5-mediatek-filogic-bananapi_bpi-r3-squashfs-sysupgrade.itb
+    found_at: https://archive.openwrt.org/releases/23.05.5/targets/mediatek/filogic/
+    sha256: 0f44eaf9bdcfd761b6e855f5c38112abf72646762cff5128dd88344807953d4e
+    supplier: OpenWrt
+    product: "OpenWrt Banana Pi BPI-R3 (mediatek filogic, AArch64)"
+    version: "23.05.5"
+    inventory: scan/corpus/truth/openwrt-23.05.5-filogic-bpi-r3-binaries.json
+    hide: ["/usr/lib/opkg/"]
+    label: binaries
+    note: "FIT image (.itb) holding the kernel and the squashfs root. The opkg database is hidden, so every component has to be identified from its binaries; truth from tools/openwrt_truth.py --binaries."
+  - artifact: https://downloads.openwrt.org/releases/23.05.5/targets/x86/64/openwrt-23.05.5-x86-64-generic-squashfs-combined.img.gz
+    found_at: https://downloads.openwrt.org/releases/23.05.5/targets/x86/64/
+    sha256: 788a786a7c2692cce1ac8922b71c4030958cb8ddd7f6b507fbba79c757a04fdf
+    supplier: OpenWrt
+    product: OpenWrt x86/64 combined image
+    version: "23.05.5"
+    inventory: scan/corpus/truth/openwrt-23.05.5-x86-64-binaries.json
+    hide: ["/usr/lib/opkg/"]
+    label: binaries
+    note: "The same image as above with the opkg database hidden."
+
+  # ---- Mach-O (December 2026): Pillow's macOS wheels bundle the same pinned libraries
+  # as its Linux wheels, as dylibs; the probes read their exported version functions.
+  - artifact: https://files.pythonhosted.org/packages/6e/f6/fbae883f0a33b0ba2d6a5008515735371f103077afc551c0005d0bd3264b/Pillow-10.0.1-cp311-cp311-macosx_10_10_x86_64.whl
+    found_at: https://pypi.org/project/Pillow/10.0.1/#files
+    sha256: fd2a5403a75b54661182b75ec6132437a181209b901446ee5724b589af8edef1
+    supplier: Python Pillow
+    product: Pillow (Python package, macOS x86-64)
+    version: "10.0.1"
+    inventory: scan/corpus/truth/pillow-10.0.1.json
+    note: "Mach-O dylibs under PIL/.dylibs; brotli, liblzma, libwebp, lcms2, harfbuzz and OpenJPEG come from version-function probes."
+  - artifact: https://files.pythonhosted.org/packages/e4/93/9226cc667ed8785333969c03deb2a36af2f3757284d3a2cf2ebd70331c32/Pillow-10.0.1-cp311-cp311-macosx_11_0_arm64.whl
+    found_at: https://pypi.org/project/Pillow/10.0.1/#files
+    sha256: 2d7e91b4379f7a76b31c2dda84ab9e20c6220488e50f7822e59dac36b0cd92b1
+    supplier: Python Pillow
+    product: Pillow (Python package, macOS arm64)
+    version: "10.0.1"
+    inventory: scan/corpus/truth/pillow-10.0.1.json
+    note: "As above, arm64."

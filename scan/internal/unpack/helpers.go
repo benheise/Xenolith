@@ -16,6 +16,7 @@ var helperNames = map[string][]string{
 	"7z":          {"7zz", "7z", "7za"},
 	"innoextract": {"innoextract"},
 	"unblob":      {"unblob"},
+	"bwrap":       {"bwrap"}, // not an unpacker: the sandbox the others run in
 }
 
 func findHelpers(mode string) map[string]string {
@@ -62,9 +63,7 @@ func (r *Result) extractWithHelper(helper, kind, p, dir, location string, depth 
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), helperTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, args...)
-	cmd.Dir = dir
-	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + dir, "LC_ALL=C"}
+	cmd := r.helperCommand(ctx, dir, bin, args...)
 	out, runErr := cmd.CombinedOutput()
 	if kind == "msi" && runErr == nil {
 		r.renameMSI(bin, dir, location)
@@ -193,9 +192,7 @@ func (r *Result) renameMSI(bin, dir, location string) {
 			continue
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), helperTimeout)
-		cmd := exec.CommandContext(ctx, bin, "x", "-y", "-p", "-bd", "-bso0", "-bsp0", "-o"+tmp, cab)
-		cmd.Dir = tmp
-		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + tmp, "LC_ALL=C"}
+		cmd := r.helperCommand(ctx, tmp, bin, "x", "-y", "-p", "-bd", "-bso0", "-bsp0", "-o"+tmp, cab)
 		runErr := cmd.Run()
 		cancel()
 		if runErr != nil {
@@ -236,4 +233,28 @@ func (r *Result) renameMSI(bin, dir, location string) {
 	for _, s := range streams {
 		_ = os.Remove(s)
 	}
+}
+
+// helperCommand builds the command for an external unpacker. When bubblewrap is
+// installed (and XENOLITH_SANDBOX is not "off") the helper runs inside it: the host
+// filesystem read-only, only its output directory writable, a private /tmp, no
+// network and new namespaces for everything else, ended with the scan. Without
+// bubblewrap it runs directly, as before, with an empty environment.
+func (r *Result) helperCommand(ctx context.Context, workdir, bin string, args ...string) *exec.Cmd {
+	env := []string{"PATH=" + os.Getenv("PATH"), "HOME=" + workdir, "LC_ALL=C"}
+	if bw := r.Helpers["bwrap"]; bw != "" && os.Getenv("XENOLITH_SANDBOX") != "off" {
+		full := append([]string{
+			"--ro-bind", "/", "/",
+			"--bind", workdir, workdir,
+			"--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+			"--unshare-all", "--die-with-parent", "--new-session",
+			"--chdir", workdir, "--", bin}, args...)
+		cmd := exec.CommandContext(ctx, bw, full...)
+		cmd.Env = env
+		return cmd
+	}
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Dir = workdir
+	cmd.Env = env
+	return cmd
 }

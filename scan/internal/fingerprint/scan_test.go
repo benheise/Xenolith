@@ -263,7 +263,7 @@ func FuzzBinary(f *testing.F) {
 	f.Add([]byte("MZ\x00OpenSSL 3.0.13 30 Jan 2024 OPENSSLDIR:"))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		s := New(pack)
-		s.binary(data, "fuzz") // the unrecovered path: any panic fails the fuzz run
+		s.binary(data, InExec, "fuzz") // the unrecovered path: any panic fails the fuzz run
 	})
 }
 

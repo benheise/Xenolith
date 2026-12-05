@@ -132,6 +132,7 @@ type scanFlags struct {
 	maxBytes                                                                 string
 	keep, yes, attest, includeLow, quiet, noSummary                          bool
 	parallelism                                                              int
+	hide                                                                     []string // eval only: unpacked paths to delete before detection
 }
 
 func cmdScan(args []string) error {
@@ -328,6 +329,9 @@ func scanOne(artifact, out string, f scanFlags, pack *fingerprint.Pack) error {
 		scan.Formats, scan.Helpers = res.Formats, res.Helpers
 		for _, c := range res.Containers {
 			scan.Containers = append(scan.Containers, fmt.Sprintf("%s (%s, %d files)", c.Location, c.Format, c.Files))
+		}
+		if len(f.hide) > 0 {
+			logf(fmt.Sprintf("hidden for evaluation: %d files", hidePaths(res, f.hide)))
 		}
 		logf("detecting")
 		rep, err = detect.Run(ctx, res, opts)
@@ -840,6 +844,7 @@ func cmdHelpers() error {
 			"7z":          "MSI, CAB, NSIS, InstallShield, xar/pkg, DMG, VMDK, qcow2, VHD(X)",
 			"innoextract": "Inno Setup installers",
 			"unblob":      "firmware blobs, UBI/UBIFS, JFFS2, cramfs and other embedded filesystems",
+			"bwrap":       "sandbox for the helpers above: read-only host, no network (XENOLITH_SANDBOX=off to disable)",
 		}[n]
 		if p == "" {
 			fmt.Printf("  %-12s not installed   (%s)\n", n, role)
@@ -847,7 +852,9 @@ func cmdHelpers() error {
 			fmt.Printf("  %-12s %s   (%s)\n", n, p, role)
 		}
 	}
-	fmt.Println("\nBuilt in: zip/jar, tar, gzip, bzip2, xz, zstd, lzma, 7z, ar/deb, rpm, cpio, squashfs, ISO 9660, ext4, raw disk images (MBR/GPT), AppImage, Electron asar, container images (via Syft).")
+	fmt.Println("\nBuilt in: zip/jar, tar, gzip, bzip2, xz, zstd, lzma, 7z, ar/deb, rpm, cpio, squashfs, ISO 9660, ext4, raw disk images (MBR/GPT), AppImage, Electron asar, " +
+		"Linux kernel images (bzImage, zImage), U-Boot uImage and FIT images, Android sparse, boot, super and OTA payload.bin images, Intel HEX and S-records, " +
+		"xar/pkg with pbzx payloads, makeself and .run archives, container images (via Syft). Labelled, not opened: UPX-packed executables, encrypted firmware (by entropy).")
 	return nil
 }
 
@@ -870,4 +877,27 @@ func cmdEval(args []string) error {
 		return fmt.Errorf("eval: give the corpus manifest (YAML or JSON)")
 	}
 	return runEval(pos[0], out)
+}
+
+// hidePaths deletes unpacked files whose logical location contains one of the
+// patterns. The evaluation uses it to take package databases out of a firmware
+// image, so recall measures what the binaries alone give away.
+func hidePaths(res *unpack.Result, patterns []string) int {
+	n := 0
+	_ = filepath.WalkDir(res.Root, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		loc := res.Locate(p)
+		for _, pat := range patterns {
+			if strings.Contains(loc, pat) {
+				if os.Remove(p) == nil {
+					n++
+				}
+				break
+			}
+		}
+		return nil
+	})
+	return n
 }

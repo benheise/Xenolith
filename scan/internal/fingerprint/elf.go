@@ -37,8 +37,12 @@ func definedSymbols(f *elf.File, wanted [][]byte) (map[string]uint64, error) {
 	if syms, err := f.Symbols(); err == nil {
 		add(syms)
 	}
-	if len(out) == 0 {
-		return out, nil
+	if len(out) == 0 && f.Section(".dynsym") == nil {
+		maxLen := 0
+		for _, w := range wanted {
+			maxLen = max(maxLen, len(w))
+		}
+		return programDynamicSymbols(f, want, maxLen), nil
 	}
 	return out, nil
 }
@@ -143,6 +147,8 @@ func decodeVersion(how string, v uint32) string {
 	switch how {
 	case "brotli_hex":
 		return fmt.Sprintf("%d.%d.%d", v>>24, (v>>12)&0xFFF, v&0xFFF)
+	case "mbedtls_hex": // MBEDTLS_VERSION_NUMBER 0x03060600 = 3.6.6
+		return fmt.Sprintf("%d.%d.%d", v>>24, (v>>16)&0xFF, (v>>8)&0xFF)
 	case "webp_hex":
 		return fmt.Sprintf("%d.%d.%d", v>>16, (v>>8)&0xFF, v&0xFF)
 	case "lzma_number":
@@ -230,4 +236,146 @@ func versionIn(b []byte) string {
 		return ""
 	}
 	return string(dottedVersion.Find(b))
+}
+
+// programDynamicSymbols reads the dynamic symbol table through the program headers
+// (PT_DYNAMIC), for files whose section headers were removed: OpenWrt and other
+// firmware builds run sstrip, which leaves debug/elf without .dynsym although the
+// loader's tables are intact. The symbol count comes from DT_HASH, DT_GNU_HASH or
+// MIPS's DT_MIPS_SYMTABNO.
+func programDynamicSymbols(f *elf.File, want map[string]bool, maxLen int) map[string]uint64 {
+	out := map[string]uint64{}
+	var dyn *elf.Prog
+	for _, p := range f.Progs {
+		if p.Type == elf.PT_DYNAMIC {
+			dyn = p
+			break
+		}
+	}
+	if dyn == nil || dyn.Filesz == 0 || dyn.Filesz > 1<<20 {
+		return out
+	}
+	raw := make([]byte, dyn.Filesz)
+	if _, err := dyn.ReadAt(raw, 0); err != nil {
+		return out
+	}
+	is64, bo := f.Class == elf.ELFCLASS64, f.ByteOrder
+	entSize := 8
+	if is64 {
+		entSize = 16
+	}
+	tags := map[int64]uint64{}
+	for i := 0; i+entSize <= len(raw); i += entSize {
+		var tag int64
+		var val uint64
+		if is64 {
+			tag, val = int64(bo.Uint64(raw[i:])), bo.Uint64(raw[i+8:])
+		} else {
+			tag, val = int64(int32(bo.Uint32(raw[i:]))), uint64(bo.Uint32(raw[i+4:]))
+		}
+		if tag == 0 {
+			break
+		}
+		if _, ok := tags[tag]; !ok {
+			tags[tag] = val
+		}
+	}
+	symtab, strtab := tags[6], tags[5]
+	if symtab == 0 || strtab == 0 {
+		return out
+	}
+	syment := uint64(16)
+	if is64 {
+		syment = 24
+	}
+	if v := tags[11]; v != 0 {
+		syment = v
+	}
+	n := uint64(0)
+	switch {
+	case tags[0x70000011] != 0: // DT_MIPS_SYMTABNO
+		n = tags[0x70000011]
+	case tags[4] != 0: // DT_HASH: nbucket, nchain
+		if b := readAt(f, tags[4], 8); len(b) == 8 {
+			n = uint64(bo.Uint32(b[4:]))
+		}
+	case tags[0x6ffffef5] != 0: // DT_GNU_HASH
+		n = gnuHashCount(f, tags[0x6ffffef5], is64)
+	}
+	if n == 0 || n > 1<<18 {
+		return out
+	}
+	for i := uint64(1); i < n; i++ {
+		b := readAt(f, symtab+i*syment, int(syment))
+		if uint64(len(b)) < syment {
+			break
+		}
+		var name uint32
+		var value uint64
+		var shndx uint16
+		if is64 {
+			name, shndx, value = bo.Uint32(b), bo.Uint16(b[6:]), bo.Uint64(b[8:])
+		} else {
+			name, value, shndx = bo.Uint32(b), uint64(bo.Uint32(b[4:])), bo.Uint16(b[14:])
+		}
+		if shndx == 0 || value == 0 {
+			continue
+		}
+		s := readAt(f, strtab+uint64(name), maxLen+1)
+		if j := bytes.IndexByte(s, 0); j >= 0 {
+			s = s[:j]
+		} else {
+			continue
+		}
+		if want[string(s)] {
+			if _, ok := out[string(s)]; !ok {
+				out[string(s)] = value
+			}
+		}
+	}
+	return out
+}
+
+// gnuHashCount derives the number of dynamic symbols from a GNU hash table: the
+// highest symbol index any bucket chain reaches, plus one.
+func gnuHashCount(f *elf.File, addr uint64, is64 bool) uint64 {
+	bo := f.ByteOrder
+	h := readAt(f, addr, 16)
+	if len(h) < 16 {
+		return 0
+	}
+	nbuckets, symoffset, bloomSize := uint64(bo.Uint32(h)), uint64(bo.Uint32(h[4:])), uint64(bo.Uint32(h[8:]))
+	if nbuckets == 0 || nbuckets > 1<<20 || bloomSize > 1<<20 {
+		return 0
+	}
+	word := uint64(4)
+	if is64 {
+		word = 8
+	}
+	buckets := addr + 16 + bloomSize*word
+	b := readAt(f, buckets, int(nbuckets*4))
+	if uint64(len(b)) < nbuckets*4 {
+		return 0
+	}
+	last := uint64(0)
+	for i := uint64(0); i < nbuckets; i++ {
+		if v := uint64(bo.Uint32(b[i*4:])); v > last {
+			last = v
+		}
+	}
+	if last < symoffset {
+		return symoffset
+	}
+	chains := buckets + nbuckets*4
+	for steps := 0; steps < 1<<18; steps++ {
+		c := readAt(f, chains+(last-symoffset)*4, 4)
+		if len(c) < 4 {
+			return 0
+		}
+		if bo.Uint32(c)&1 == 1 {
+			return last + 1
+		}
+		last++
+	}
+	return 0
 }

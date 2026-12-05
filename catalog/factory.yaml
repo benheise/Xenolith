@@ -1,0 +1,155 @@
+# Where xenolith-factory finds real builds of each fingerprint-pack component.
+#
+#   cd scan && go run ./cmd/xenolith-factory validate [-only id,id]
+#
+# validate downloads the listed binary packages (at most max_builds per component,
+# distinct upstream versions first, then distinct architectures), unpacks them with
+# the scanner's own unpacker, runs the pack and writes catalog/fingerprint_checks.json.
+# The network is used here, at pack-build time, never by xenolith-scan itself. Only
+# derived results are committed; packages stay in the download cache.
+#
+# Per component: package names per source (a name missing from a dist is skipped),
+# version: rewrites of the packaged upstream version into the form the rule reports,
+# unversioned: true when the rules only detect presence.
+
+sources:
+  debian:
+    mirror: https://deb.debian.org/debian
+    suites: [bullseye, bookworm, trixie]
+    arches: [amd64, arm64, armhf, i386, mips64el, ppc64el]
+  alpine:
+    mirror: https://dl-cdn.alpinelinux.org/alpine
+    branches: [v3.16, v3.19, v3.22]
+    repos: [main, community]
+    arches: [x86_64, aarch64, armv7, riscv64]
+  openwrt:
+    mirror: https://archive.openwrt.org/releases  # the official archive; downloads.openwrt.org answered 503 for weeks of runs
+    releases: [22.03.7, 23.05.5, 24.10.4]
+    feeds: [base, packages]
+    arches: [mips_24kc, mipsel_24kc, arm_cortex-a7_neon-vfpv4, aarch64_cortex-a53, x86_64]
+  npm:
+    registry: https://registry.npmjs.org
+
+max_builds: 8
+
+components:
+  # ---- already in the pack (checked so a rule change cannot regress them)
+  zlib:     {debian: [zlib1g], alpine: [zlib], openwrt: [zlib]}
+  curl:     {debian: [libcurl4, libcurl4t64], alpine: [libcurl], openwrt: [libcurl4]}
+  openssl:  {debian: [libssl1.1, libssl3, libssl3t64], alpine: [libcrypto1.1, libcrypto3], openwrt: [libopenssl1.1, libopenssl3]}
+  openssh:  {debian: [openssh-server], alpine: [openssh-server], openwrt: [openssh-server], accept: {'1:10.0p1-7+deb13u4': '10.0p2'}}  # Debian trixie's build reports OpenSSH_10.0p2
+  xz:       {debian: [liblzma5], alpine: [xz-libs], openwrt: [liblzma], max_builds: 14}
+  sqlite:   {debian: [libsqlite3-0], alpine: [sqlite-libs], openwrt: [libsqlite3-0], version: [{regex: '^3(\d\d)0(\d)00$', to: '3.${1}.${2}'}, {regex: '^3(\d\d)(\d\d)00$', to: '3.${1}.${2}'}], max_builds: 14}
+  expat:    {debian: [libexpat1], alpine: [libexpat, expat], openwrt: [libexpat]}
+  dnsmasq:  {debian: [dnsmasq-base], alpine: [dnsmasq], openwrt: [dnsmasq]}
+  sudo:     {debian: [sudo], alpine: [sudo], openwrt: [sudo]}
+  rsync:    {debian: [rsync], alpine: [rsync], openwrt: [rsync]}
+  lz4:      {debian: [liblz4-1], alpine: [lz4-libs], openwrt: [liblz4-1], max_builds: 14}
+  zstd:     {debian: [libzstd1], alpine: [zstd-libs], openwrt: [libzstd], max_builds: 14}
+  brotli:   {debian: [libbrotli1], alpine: [brotli-libs], openwrt: [libbrotli], max_builds: 14}
+  libwebp:  {debian: [libwebp6, libwebp7], alpine: [libwebp], openwrt: [libwebp], max_builds: 14}
+  libpng:   {debian: [libpng16-16, libpng16-16t64], alpine: [libpng], openwrt: [libpng]}
+
+  # ---- firmware and embedded userland
+  busybox:  {debian: [busybox], alpine: [busybox], openwrt: [busybox]}
+  dropbear: {debian: [dropbear-bin], alpine: [dropbear], openwrt: [dropbear]}
+  libpcap:  {debian: [libpcap0.8, libpcap0.8t64], alpine: [libpcap], openwrt: [libpcap1]}
+  iptables: {debian: [iptables], alpine: [iptables], openwrt: [xtables-legacy, iptables-zz-legacy, iptables-legacy, libxtables12]}
+  ppp:      {debian: [ppp], alpine: [ppp-daemon, ppp], openwrt: [ppp]}
+  wpa_supplicant: {debian: [wpasupplicant], alpine: [wpa_supplicant], version: [{regex: '^(\d+\.\d+)\.0$', to: '${1}'}]}
+  miniupnpd: {debian: [miniupnpd, miniupnpd-iptables], alpine: [miniupnpd], openwrt: [miniupnpd-iptables, miniupnpd-nftables, miniupnpd]}
+  avahi:    {debian: [avahi-daemon], alpine: [avahi], openwrt: [avahi-nodbus-daemon, avahi-dbus-daemon]}
+  ntp:      {debian: [ntp], alpine: [], openwrt: [ntpd]}
+  chrony:   {debian: [chrony], alpine: [chrony], openwrt: [chrony]}
+  dhcpcd:   {debian: [dhcpcd-base, dhcpcd5], alpine: [dhcpcd], openwrt: [dhcpcd]}
+  tcpdump:  {debian: [tcpdump], alpine: [tcpdump], openwrt: [tcpdump]}
+  lldpd:    {debian: [lldpd], alpine: [lldpd], openwrt: [lldpd]}
+  e2fsprogs: {debian: [e2fsprogs], alpine: [e2fsprogs], openwrt: [e2fsprogs]}
+  bash:     {debian: [bash], alpine: [bash], openwrt: [bash], prefix: true}
+  nftables: {debian: [nftables, libnftables1], alpine: [nftables, libnftables], openwrt: [nftables-json, nftables-nojson]}
+  systemd:  {debian: [libsystemd-shared, systemd], alpine: []}
+  u-boot:   {debian: [u-boot-qemu], max_builds: 3}
+  grub:     {debian: [grub-efi-amd64-signed, grub-efi-arm64-signed], max_builds: 4, package_version: [{regex: '^1\+([\d.]+)\+.*$', to: '${1}-1'}]}
+  shim:     {debian: [shim-signed], max_builds: 3, package_version: [{regex: '^.*\+(\d+\.\d+)-[^+]*$', to: '${1}-1'}]}
+  systemd-boot: {debian: [systemd-boot-efi], max_builds: 3}
+
+  # ---- network services and web servers
+  lighttpd: {debian: [lighttpd], alpine: [lighttpd], openwrt: [lighttpd]}
+  nginx:    {debian: [nginx-core, nginx], alpine: [nginx], openwrt: [nginx-ssl, nginx], max_builds: 10}
+  apache-httpd: {debian: [apache2-bin], alpine: [apache2], openwrt: [apache]}
+  haproxy:  {debian: [haproxy], alpine: [haproxy], openwrt: [haproxy]}
+  squid:    {debian: [squid], alpine: [squid], openwrt: [squid]}
+  mosquitto: {debian: [mosquitto], alpine: [mosquitto], openwrt: [mosquitto-nossl, mosquitto-ssl]}
+  exim:     {debian: [exim4-daemon-light], alpine: [exim]}
+  postfix:  {debian: [postfix], alpine: [postfix]}
+  vsftpd:   {debian: [vsftpd], alpine: [vsftpd], openwrt: [vsftpd]}
+  proftpd:  {debian: [proftpd-core, proftpd-basic], alpine: [proftpd], version: [{regex: '(\d)\.([a-z])$', to: '${1}${2}'}]}
+  openvpn:  {debian: [openvpn], alpine: [openvpn], openwrt: [openvpn-openssl, openvpn-mbedtls]}
+  strongswan: {debian: [strongswan-charon, charon-systemd], alpine: [strongswan], openwrt: [strongswan-charon]}
+  unbound:  {debian: [libunbound8], alpine: [unbound-libs], openwrt: [libunbound], max_builds: 12}
+  frr:      {debian: [frr], alpine: [frr], openwrt: [frr]}
+  libmicrohttpd: {debian: [libmicrohttpd12, libmicrohttpd12t64], alpine: [libmicrohttpd], openwrt: [libmicrohttpd-ssl, libmicrohttpd-no-ssl], max_builds: 14}
+  wget:     {debian: [wget], alpine: [wget], openwrt: [wget-ssl]}
+  libssh2:  {debian: [libssh2-1, libssh2-1t64], alpine: [libssh2], openwrt: [libssh2-1]}
+  cyrus-sasl: {debian: [libsasl2-2], alpine: [libsasl], openwrt: [libsasl2]}
+
+  # ---- crypto and TLS
+  mbedtls:  {debian: [libmbedcrypto3, libmbedcrypto7, libmbedcrypto7t64, libmbedcrypto16], alpine: [mbedtls], openwrt: [libmbedtls12, libmbedtls21, libmbedtls]}
+  wolfssl:  {debian: ["libwolfssl*"], alpine: [wolfssl], openwrt: ["libwolfssl*"], max_builds: 14, version: [{regex: '-stable$', to: ''}]}
+  libressl: {alpine: [libressl4.1-libcrypto, libressl3.8-libcrypto, libressl3.5-libcrypto]}
+  libgcrypt: {debian: [libgcrypt20], alpine: [libgcrypt], openwrt: [libgcrypt], accept: {'1.8.7-6': '1.8.8'}}  # Debian bullseye's 1.8.7-6 calls itself 1.8.8
+  nss:      {debian: [libnss3, libnss3t64], alpine: [nss]}
+  libsodium: {debian: [libsodium23], alpine: [libsodium], openwrt: [libsodium], max_builds: 14}
+  gnupg:    {debian: [gpg], alpine: [gpg, gnupg], openwrt: [gnupg2]}
+
+  # ---- parsing, media and general libraries
+  libxml2:  {debian: [libxml2, libxml2-16], alpine: [libxml2], openwrt: [libxml2]}
+  libxslt:  {debian: [libxslt1.1], alpine: [libxslt], openwrt: [libxslt], accept: {'1.1.37-2': '1.1.35'}}  # OpenWrt 23.05's 1.1.37-2 ships libxslt.so.1.1.35
+  pcre2:    {debian: [libpcre2-8-0], alpine: [pcre2], openwrt: [libpcre2]}
+  pcre:     {debian: [libpcre3], alpine: [pcre], openwrt: [libpcre]}
+  libyaml:  {debian: [libyaml-0-2], alpine: [yaml], openwrt: [libyaml], max_builds: 14}
+  json-c:   {debian: [libjson-c5], alpine: [json-c], openwrt: [libjson-c5], max_builds: 14}
+  jansson:  {debian: [libjansson4], alpine: [jansson], openwrt: [jansson4], max_builds: 14}
+  libevent: {debian: [libevent-2.1-7, libevent-2.1-7t64], alpine: [libevent], openwrt: [libevent2-7], version: [{regex: '-stable$', to: ''}], max_builds: 14}
+  libuv:    {debian: [libuv1, libuv1t64], alpine: [libuv], openwrt: [libuv1], max_builds: 14}
+  dbus:     {debian: [libdbus-1-3], alpine: [dbus-libs], openwrt: [libdbus]}
+  ffmpeg:   {debian: [libavcodec58, libavcodec59, libavcodec61], alpine: [ffmpeg-libavcodec, ffmpeg-libs], openwrt: [libffmpeg-full]}
+  imagemagick: {debian: [libmagickcore-6.q16-6, libmagickcore-6.q16-7, libmagickcore-7.q16-10], alpine: [imagemagick-libs], version: [{regex: '^(\d+\.\d+\.\d+)\.(\d+)$', to: '${1}-${2}'}]}
+  ghostscript: {debian: [libgs9, libgs10], alpine: [libgs, ghostscript], unversioned: true}
+  libvpx:   {debian: [libvpx6, libvpx7, libvpx9], alpine: [libvpx], openwrt: [libvpx]}
+  libsndfile: {debian: [libsndfile1], alpine: [libsndfile]}
+  freetype: {debian: [libfreetype6, libfreetype6t64], alpine: [freetype], openwrt: [libfreetype], unversioned: true}
+  berkeley-db: {debian: [libdb5.3, libdb5.3t64], alpine: [db]}
+  lmdb:     {debian: [liblmdb0], alpine: [lmdb], openwrt: [liblmdb]}
+  luajit:   {debian: [libluajit-5.1-2], openwrt: [luajit], version: [{regex: '-beta\d+$', to: ''}]}  # Alpine packages dated snapshots the binary does not name
+  ruby:     {debian: [libruby2.7, libruby3.1, libruby3.3], alpine: [ruby-libs]}
+  erlang-otp: {debian: [erlang-base], alpine: [erlang], max_builds: 4}
+  openblas: {debian: [libopenblas0-pthread], alpine: [openblas]}
+  7zip:     {debian: [p7zip-full, 7zip], alpine: [7zip, p7zip]}
+  libzip:   {debian: [libzip4, libzip4t64, libzip5], alpine: [libzip], openwrt: [libzip-openssl], max_builds: 14}
+
+  # ---- JavaScript libraries, hand-written rules checked against the npm builds
+  jquery:     {npm: [{package: jquery, versions: [1.12.4, 2.2.4, 3.4.1, 3.7.1], files: 'dist/jquery(\.min)?\.js$'}]}
+  jquery-ui:  {npm: [{package: jquery-ui, versions: [1.12.1, 1.13.2, 1.14.1], files: 'ui/widget\.js$|jquery-ui(\.min)?\.js$'}]}
+  bootstrap:  {npm: [{package: bootstrap, versions: [3.4.1, 4.6.2, 5.3.3], files: 'dist/js/bootstrap(\.bundle)?(\.min)?\.js$'}]}
+  angularjs:  {npm: [{package: angular, versions: [1.5.8, 1.7.9, 1.8.3], files: 'angular(\.min)?\.js$'}]}
+  lodash:     {npm: [{package: lodash, versions: [4.17.15, 4.17.21], files: 'lodash(\.min)?\.js$'}]}
+  moment:     {npm: [{package: moment, versions: [2.24.0, 2.29.4, 2.30.1], files: '(min/)?moment(\.min)?\.js$'}]}
+  handlebars: {npm: [{package: handlebars, versions: [4.0.12, 4.7.8], files: 'dist/handlebars(\.min)?\.js$'}]}
+  dompurify:  {npm: [{package: dompurify, versions: [2.4.7, 3.0.9, 3.2.4], files: 'dist/purify(\.min)?\.js$'}]}
+  vue:        {npm: [{package: vue, versions: [2.6.14, 2.7.16, 3.4.21], files: 'dist/vue(\.global|\.runtime)?(\.prod|\.min)?\.js$'}]}
+  underscore: {npm: [{package: underscore, versions: [1.9.1, 1.13.6], files: 'underscore(-min)?\.js$'}]}
+  knockout:   {npm: [{package: knockout, versions: [3.4.2, 3.5.1], files: 'build/output/knockout-latest(\.debug)?\.js$'}]}
+  pdfjs:      {npm: [{package: pdfjs-dist, versions: [2.16.105, 3.11.174, 4.2.67], files: 'build/pdf(\.min)?\.m?js$'}]}
+  react-dom:  {npm: [{package: react-dom, versions: [16.14.0, 17.0.2, 18.2.0], files: 'umd/react-dom\.production\.min\.js$'}]}
+  backbone:   {npm: [{package: backbone, versions: [1.4.1, 1.6.0], files: 'backbone(-min)?\.js$'}]}
+  chartjs:    {npm: [{package: chart.js, versions: [2.9.4, 3.9.1, 4.4.1], files: 'dist/[Cc]hart(\.umd)?(\.min)?\.js$'}]}
+  tinymce:    {npm: [{package: tinymce, versions: [5.10.9, 6.8.3], files: 'tinymce(\.min)?\.js$'}]}
+  ckeditor4:  {npm: [{package: ckeditor4, versions: [4.16.2, 4.22.1], files: '^.*ckeditor\.js$'}]}
+
+negative:
+  # packages that contain none of the pack's components (checked by hand), for the
+  # false-positive count: xenolith-factory negative
+  # (cmake bundles its own curl, lua5.4 is Lua and udev is built from systemd: the
+  # first negative run found them, so they are not in this list)
+  debian: [hello, jq, tree, less, nano, file, units, bc, dc, ed, lynx, mc, htop, figlet, cowsay, sl, pv, ncdu, moreutils, parallel, gawk, mawk, sed, grep, findutils, diffutils, patch, make, m4, bison, flex, gperf, autoconf, libtool-bin, pkgconf, strace, ltrace, lsof, psmisc, procps, sysstat, iotop, tmux, screen, zsh, fish, dash, mksh, tcsh, vim-tiny, joe, ne, zile, mg, aspell, hunspell, enchant-2, dos2unix, recode, colordiff, wdiff, sharutils, cpio, pax, lzop, arj, unzip, zip, cabextract, ccache, distcc, ninja-build, meson, scons, nasm, yasm, tcc, binutils, elfutils, patchelf, chrpath, dwz, debugedit, fakeroot, apt, dpkg, debconf, adduser, passwd, login, mount, kmod, eject, hdparm, smartmontools, nvme-cli, lvm2, mdadm, cryptsetup-bin, parted, gdisk, dosfstools, mtools, xfsprogs, btrfs-progs, squashfs-tools, genisoimage, xorriso, syslinux-utils, grub-common, ethtool, iputils-ping, traceroute, mtr-tiny, netcat-openbsd, socat, nmap, iperf3, whois, dnsutils, ldnsutils, ndisc6, arping, bridge-utils, vlan, ifupdown, isc-dhcp-common, ca-certificates, tzdata, locales, man-db, groff-base, info, texinfo, graphviz, gnuplot-nox, imagemagick-6-common, fonts-dejavu-core, sqlite3, redis-tools, postgresql-client-15, mariadb-client, git-man, subversion, mercurial, fossil, bzr, cvs, rcs, quilt, devscripts, lintian, reportbug, python3-minimal, perl-base, tcl8.6, guile-3.0, gforth, gnucobol, gfortran-12, ruby3.1]

@@ -34,10 +34,28 @@
 #                    their versions) that are not on the census watchlist, so they carry
 #                    no xenolith:component link. Default true.
 #
+# Pack v2 (December 2026) adds, per rule or component:
+#   in               file classes a string rule or marker applies to: exec (ELF, PE and
+#                    Mach-O; the default), blob (any other non-text file: raw firmware,
+#                    boot loaders, decompressed kernels) and script (.js, .mjs, .cjs)
+#   window           bytes read on each side of the contains literal. The scanner finds
+#                    every literal of the pack in one pass and runs a rule's regex only
+#                    around those places when the regex's own text holds the literal;
+#                    set window to read a version that sits next to it instead (a
+#                    neighbouring string in the same function), or -1 for the whole file
+#   sbat             component names read from the .sbat section of UEFI executables
+#   source           where the rules came from (written by hand from the component's
+#                    own source and builds; other projects' signature lists, several of
+#                    them GPL, were used only as checklists of what to cover)
+#   checked          real builds the rules were checked against; "factory" means
+#                    catalog/fingerprint_checks.json, written by xenolith-factory
+#   tests            synthetic samples ({text, version} or {text, none: true}, with
+#                    in: when not exec) that the Go tests run against every rule
+#
 # Confidence guide: 0.9 package metadata or exact version string; 0.8 version
 # probe; 0.7 defined symbols; 0.6 class or marker presence; 0.5 file name only.
 
-version: 1
+version: 2
 
 components:
   openssl:
@@ -69,6 +87,10 @@ components:
       - contains: "curl/"
         regex: '(?<![\w./-])curl/(?P<v>\d+\.\d+\.\d+)'
         requires_any: ["curl_easy_"]
+      # dict.c sends "CLIENT libcurl <version>"; it survives where GCC builds the
+      # "libcurl/<version>" text from immediates (Debian bullseye's libcurl 7.74.0 on x86)
+      - contains: "CLIENT libcurl "
+        regex: 'CLIENT libcurl (?P<v>\d+\.\d+\.\d+)'
       # curl 8 assembles "libcurl/<version>" at run time, so a static copy may keep only
       # curl_version_info()'s bare version string, which version.c's rodata places among
       # the feature names (Splunk UF 9.2.1's splunkd: "alt-svc\08.5.0\0AsynchDNS")
@@ -214,7 +236,7 @@ components:
     strings:
       # the copyright banners deflate.c and inflate.c keep (Splunk UF's libz 1.2.11)
       - contains: " Copyright 1995-"
-        regex: '(?:de|in)flate (?P<v>1\.\d+\.\d+(?:\.\d+)?) Copyright 1995-\d{4}'
+        regex: '(?:de|in)flate (?P<v>1\.\d+(?:\.\d+){0,2}) Copyright 1995-\d{4}'
         unless_any: [" zlib-ng "]     # zlib-ng keeps the zlib banner of the API it mirrors
 
   zlib-ng:
@@ -497,6 +519,11 @@ components:
       - contains: "dnsmasq-"
         regex: 'dnsmasq-(?P<v>\d+\.\d+(?:\.\d+)?(?:[a-z]+\d*)?)\x00'
         requires_any: ["Simon Kelley", "version.bind"]
+      # builds without the "dnsmasq-<version>" text (OpenWrt) keep the version next to
+      # the copyright line and the --version banner
+      - contains: "Dnsmasq version %s"
+        regex: 'Simon Kelley\x00{1,16}(?P<v>2\.\d+(?:\.\d+)?(?:[a-z]+\d*)?)\x00{1,16}Dnsmasq version %s'
+        window: 128
 
   samba:
     name: samba
@@ -532,3 +559,1217 @@ components:
       - contains: "NET-SNMP version: %s"
         regex: '\x00(?P<v>5\.\d{1,2}(?:\.\d{1,2}){1,2})\x00'
         confidence: 0.8
+
+  # =====================================================================================
+  # Pack v2 additions (December 2026). Rules written from each component's own source
+  # and checked against distribution builds with xenolith-factory (checked: factory, see
+  # catalog/fingerprint_checks.json). watchlist: false unless the census tracks it.
+  # =====================================================================================
+
+  # ---- firmware and embedded userland
+
+  busybox:
+    name: busybox
+    purl: pkg:generic/busybox@{version}
+    watchlist: false
+    source: "libbb/messages.c BANNER: \"BusyBox \" BB_VER \" (\" BB_EXTRA_VERSION \")\""
+    checked: [factory]
+    strings:
+      - contains: "BusyBox v"
+        regex: 'BusyBox v(?P<v>\d+\.\d+\.\d+)'
+    tests:
+      - {text: "BusyBox v1.36.1 (2025-11-23 14:50:10 UTC)", version: "1.36.1"}
+      - {text: "busybox v1.36.1", none: true}
+
+  dropbear:
+    name: dropbear
+    purl: pkg:generic/dropbear@{version}
+    watchlist: false
+    source: "sysoptions.h LOCAL_IDENT \"SSH-2.0-dropbear_\" DROPBEAR_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "SSH-2.0-dropbear_"
+        regex: 'SSH-2\.0-dropbear_(?P<v>20\d\d\.\d+)'
+      # OpenWrt removes the version from the banner; the version literal stays next to
+      # the --version text of the client, server or multi-call binary
+      - contains: "Dropbear SSH "
+        regex: '(?<![\d.])(?P<v>20\d\d\.\d+)\x00{1,16}Dropbear SSH (?:client|server|multi-purpose) v%s'
+        window: 64
+    tests:
+      - {text: "SSH-2.0-dropbear_2022.82", version: "2022.82"}
+      - {text: "\x00\x00 \x00\x00\x00\x002022.82\x00Dropbear SSH client v%s https://matt.ucc.asn.au/dropbear/dropbear.html", version: "2022.82"}
+
+  linux:
+    name: linux
+    purl: pkg:generic/linux@{version}
+    watchlist: false
+    source: "init/version.c linux_banner; Debian and Ubuntu append the upstream version after their ABI release name; .modinfo vermagic in modules"
+    checked: ["OpenWrt 23.05.5 x86/64 combined image (kernel 5.15.167)", "OpenWrt 23.05.5 ath79 and ramips sysupgrade images (corpus)"]
+    strings:
+      # a release name that is the upstream version itself (vanilla, OpenWrt, Yocto,
+      # Raspberry Pi "6.6.30-v8+"); distribution ABI names such as 6.1.0-18-amd64 are
+      # not upstream versions and are read from the distribution's own suffix below
+      - contains: "Linux version "
+        regex: 'Linux version (?P<v>\d+\.\d+\.\d+)(?:-[A-Za-z][\w.+-]*|\+)? \('
+        in: [exec, blob]
+      - contains: "Linux version "
+        regex: 'Linux version \d+\.\d+\.\d+-\d+-[\w-]+ \([^\x00]{0,300}? Debian (?P<v>\d+\.\d+\.\d+)-'
+        in: [exec, blob]
+      - contains: "Linux version "
+        regex: 'Linux version \d+\.\d+\.\d+-\d+-\w+ \([^\x00]{0,300}?\(Ubuntu [\d.-]+-\w+ (?P<v>\d+\.\d+\.\d+)\)'
+        in: [exec, blob]
+      # a module built for a release that is the upstream version
+      - contains: "vermagic="
+        regex: '\x00vermagic=(?P<v>\d+\.\d+\.\d+) '
+        confidence: 0.8
+    tests:
+      - {in: blob, text: "Linux version 5.15.167 (builder@buildhost) (x86_64-openwrt-linux-musl-gcc (OpenWrt GCC 12.3.0 r24106-10cc5fcd00) 12.3.0) #0 SMP Mon Sep 23 12:34:46 2024", version: "5.15.167"}
+      - {in: blob, text: "Linux version 6.1.0-18-amd64 (debian-kernel@lists.debian.org) (gcc-12 (Debian 12.2.0-14) 12.2.0) #1 SMP PREEMPT_DYNAMIC Debian 6.1.76-1 (2024-02-01)", version: "6.1.76"}
+      - {in: blob, text: "Linux version 6.6.30-v8+ (dom@buildbot) (aarch64-linux-gnu-gcc-8 (Ubuntu/Linaro 8.4.0-3ubuntu1) 8.4.0) #1761 SMP PREEMPT", version: "6.6.30"}
+      - {in: blob, text: "Linux version 5.15.0-91-generic (buildd@lcy02-amd64-045) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0) #101-Ubuntu SMP Tue Nov 14 13:30:08 UTC 2023 (Ubuntu 5.15.0-91.101-generic 5.15.131)", version: "5.15.131"}
+      - {text: "\x00vermagic=5.15.167 SMP mod_unload MIPS32_R2 32BIT ", version: "5.15.167"}
+      - {text: "\x00vermagic=6.1.0-18-amd64 SMP preempt mod_unload modversions ", none: true}
+
+  u-boot:
+    name: u-boot
+    purl: pkg:generic/u-boot@{version}
+    watchlist: false
+    source: "include/version.h U_BOOT_VERSION_STRING \"U-Boot \" PLAIN_VERSION \" (\" U_BOOT_DATE ..."
+    checked: [factory]
+    strings:
+      - contains: "U-Boot 20"
+        regex: 'U-Boot (?P<v>20\d\d\.\d\d(?:\.\d+)?)(?:[-+~][\w.+~-]*)? \(\w{3} [ \d]\d \d{4}'
+        in: [exec, blob]
+    tests:
+      - {in: blob, text: "U-Boot 2023.01+dfsg-2+deb12u3 (Jun 22 2026 - 08:38:07 +0000)", version: "2023.01"}
+      - {in: blob, text: "U-Boot 2020.04-rc5 (Mar  1 2020 - 10:11:12 +0000)", version: "2020.04"}
+      - {in: blob, text: "U-Boot 2023.01 or later is required", none: true}
+
+  libpcap:
+    name: libpcap
+    purl: pkg:generic/libpcap@{version}
+    watchlist: false
+    source: "pcap.c pcap_lib_version(): PCAP_VERSION_STRING \"libpcap version \" PACKAGE_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "libpcap version "
+        regex: 'libpcap version (?P<v>\d+\.\d+\.\d+)'
+        # arping keeps a table of "libpcap version 1.x" strings; require text only
+        # libpcap's own code has (found by the factory's negative corpus)
+        requires_any: ["That device is not up", "can't mmap rx ring", "TPACKET"]
+    tests:
+      - {text: "libpcap version 1.10.1 (with TPACKET_V3)", version: "1.10.1"}
+      - {text: "arping: receiving\x00libpcap version 1.7\x00libpcap version 1.9.0\x00", none: true}
+      - {text: "libpcap version %s", none: true}
+
+  iptables:
+    name: iptables
+    purl: pkg:generic/iptables@{version}
+    watchlist: false
+    source: "iptables/xtables-multi.c and xshared.c print XTABLES_VERSION with the backend name"
+    checked: [factory]
+    strings:
+      - contains: " (nf_tables)"
+        regex: '\x00(?P<v>1\.\d+\.\d+) \(nf_tables\)\x00'
+      - contains: " (legacy)"
+        regex: '\x00(?P<v>1\.\d+\.\d+) \(legacy\)\x00'
+      - contains: "Usage: %s [-c] [-v] [-h]"
+        regex: '\x00(?P<v>1\.\d+\.\d+)\x00{1,16}Usage: %s \[-c\] \[-v\] \[-h\]'
+        window: 64
+    tests:
+      - {text: "\x001.8.9 (nf_tables)\x00", version: "1.8.9"}
+      - {text: "\x001.8.8 (legacy)\x00", version: "1.8.8"}
+      - {text: "help\x001.8.7\x00Usage: %s [-c] [-v] [-h]\n", version: "1.8.7"}
+
+  ppp:
+    name: ppp
+    purl: pkg:generic/ppp@{version}
+    watchlist: false
+    source: "pppd/pathnames.h PPP_PLUGIN_DIR (the plugin directory is versioned)"
+    checked: [factory]
+    strings:
+      - contains: "/pppd/"
+        regex: '/pppd/(?P<v>2\.\d+\.\d+)\x00'
+    tests:
+      - {text: "/usr/lib/pppd/2.4.9\x00", version: "2.4.9"}
+
+  wpa_supplicant:
+    name: wpa_supplicant
+    purl: pkg:generic/wpa_supplicant@{version}
+    watchlist: false
+    source: "wpa_supplicant/main.c usage(): \"wpa_supplicant v%s\" with VERSION_STR; the version literal sits next to it"
+    checked: [factory]
+    strings:
+      - contains: "wpa_supplicant v%s"
+        regex: '\x00(?P<v>2\.\d+(?:\.\d+)?)(?:-devel)?\x00{1,16}(?:wpa_supplicant|eapol_test) v%s'
+        window: 64
+        confidence: 0.8
+      # Some builds (Debian ppc64el) place VERSION_STR with the ctrl_iface GET fields
+      # instead: ctrl_iface.c answers "version" then "max_command_len".
+      - contains: "\x00max_command_len\x00"
+        regex: '\x00version\x00(?P<v>2\.\d+(?:\.\d+)?)(?:-devel)?\x00{1,16}max_command_len\x00'
+        requires_any: ["wpa_supplicant v%s"]
+        confidence: 0.8
+    tests:
+      - {text: "\x002.11\x00wpa_supplicant v%s\x00", version: "2.11"}
+      - {text: "version\x002.10\x00\x00\x00\x00max_command_len\x00 ... wpa_supplicant v%s\x00", version: "2.10"}
+      - {text: "version\x002.10\x00\x00\x00\x00max_command_len\x00 hostapd v%s\x00", none: true}
+
+  miniupnpd:
+    name: miniupnpd
+    purl: pkg:generic/miniupnpd@{version}
+    watchlist: false
+    source: "miniupnpd/config.h MINIUPNPD_SERVER_STRING ... \"MiniUPnPd/\" MINIUPNPD_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "MiniUPnPd/"
+        regex: 'MiniUPnPd/(?P<v>\d+\.\d+(?:\.\d+)?)'
+    tests:
+      - {text: "Linux/%s UPnP/1.1 MiniUPnPd/2.3.0", version: "2.3.0"}
+
+  avahi:
+    name: avahi
+    purl: pkg:generic/avahi@{version}
+    watchlist: false
+    source: "avahi-daemon/main.c PACKAGE_STRING \"avahi \" VERSION"
+    checked: [factory]
+    strings:
+      - contains: "\x00avahi "
+        regex: '\x00avahi (?P<v>0\.\d+(?:\.\d+)?)\x00'
+    tests:
+      - {text: "\x00avahi 0.8\x00", version: "0.8"}
+
+  chrony:
+    name: chrony
+    purl: pkg:generic/chrony@{version}
+    watchlist: false
+    source: "main.c / client.c print CHRONY_VERSION with \"chronyd (chrony) version %s\"; the version literal sits next to it"
+    checked: [factory]
+    strings:
+      - contains: " (chrony) version %s"
+        regex: '\x00(?P<v>\d\.\d+(?:\.\d+)?)\x00{1,16}chrony[cd] \(chrony\) version %s'
+        window: 64
+        confidence: 0.8
+      # x86 builds keep it next to the option strings instead: "--version", the
+      # version, then chronyd's or chronyc's getopt string
+      - contains: "--version"
+        regex: '--version\x00{1,16}(?P<v>\d\.\d+(?:\.\d+)?)\x00{1,16}\+?46a?c?df:'
+        confidence: 0.8
+    tests:
+      - {text: "\x004.2\x00chronyd (chrony) version %s (%s)\n\x00", version: "4.2"}
+      - {text: "--help\x00--version\x004.3\x0046df:F:hl:L:mnpP:qQrRst:u:Uvx\x00", version: "4.3"}
+      - {text: "-DEBUG\x00\x00\x00\x00\x004.0\x00\x00\x00\x00\x00chronyd (chrony) version %s (%s)\n", version: "4.0"}
+
+  dhcpcd:
+    name: dhcpcd
+    purl: pkg:generic/dhcpcd@{version}
+    watchlist: false
+    source: "src/defs.h PACKAGE \"-\" VERSION in the start-up message"
+    checked: [factory]
+    strings:
+      - contains: "dhcpcd-"
+        regex: 'dhcpcd-(?P<v>\d+\.\d+\.\d+) starting'
+    tests:
+      - {text: "dhcpcd-10.0.5 starting", version: "10.0.5"}
+
+  tcpdump:
+    name: tcpdump
+    purl: pkg:generic/tcpdump@{version}
+    watchlist: false
+    source: "tcpdump.c print_version(): \"%s version \" PACKAGE_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "%s version 4."
+        regex: '%s version (?P<v>4\.\d+\.\d+)'
+        requires_any: ["tcpdump", "pcap_"]
+    tests:
+      - {text: "tcpdump\x00%s version 4.99.1\n", version: "4.99.1"}
+
+  lldpd:
+    name: lldpd
+    purl: pkg:generic/lldpd@{version}
+    watchlist: false
+    source: "src/daemon/lldpd.c start-up log: PACKAGE_STRING \" starting...\""
+    checked: [factory]
+    strings:
+      - contains: "lldpd "
+        regex: 'lldpd (?P<v>\d+\.\d+\.\d+) starting'
+    tests:
+      - {text: "lldpd 1.0.14 starting...", version: "1.0.14"}
+
+  e2fsprogs:
+    name: e2fsprogs
+    purl: pkg:generic/e2fsprogs@{version}
+    watchlist: false
+    source: "version.h E2FSPROGS_VERSION next to E2FSPROGS_DATE in mke2fs's banner"
+    checked: [factory]
+    strings:
+      # every e2fsprogs tool prints "<tool> %s (%s)" with the version and date literals
+      - contains: " %s (%s)\n"
+        regex: '\x00(?P<v>1\.\d+\.\d+)\x00{1,16}[\w+%]+ %s \(%s\)\n'
+        requires_any: ["e2fsprogs", "E2FSPROGS", "ext2fs_"]
+        window: 64
+    tests:
+      - {text: "e2fsprogs\x001-Feb-2023\x001.46.6\x00mke2fs %s (%s)\n\x00", version: "1.46.6"}
+      - {text: "ext2fs_open\x0028-Feb-2021\x00\x00\x001.46.2\x00\x00\x00e4defrag %s (%s)\n\x00", version: "1.46.2"}
+
+  bash:
+    name: bash
+    purl: pkg:generic/bash@{version}
+    watchlist: false
+    source: "version.c sccs_version \"@(#)Bash version \" SCCSVERSION"
+    checked: [factory]
+    strings:
+      - contains: "@(#)Bash version "
+        regex: '@\(#\)Bash version (?P<v>\d+\.\d+\.\d+)\('
+    tests:
+      - {text: "@(#)Bash version 5.1.16(1) release GNU", version: "5.1.16"}
+
+  nftables:
+    name: nftables
+    purl: pkg:generic/nftables@{version}
+    watchlist: false
+    source: "src/main.c and src/libnftables.c: PACKAGE_VERSION next to \"nftables\" and RELEASE_NAME"
+    checked: [factory]
+    strings:
+      - contains: "\x00nftables\x00"
+        regex: '\x00(?P<v>\d\.\d+\.\d+)\x00{1,16}nftables\x00'
+    tests:
+      - {text: "Lester Gooch\x001.0.2\x00nftables\x00%s v%s (%s)\n\x00", version: "1.0.2"}
+
+  systemd:
+    name: systemd
+    purl: pkg:generic/systemd@{version}
+    watchlist: false
+    source: "src/shared/version.c \"systemd \" STRINGIFY(PROJECT_VERSION) \" (\" GIT_VERSION \")\""
+    checked: [factory]
+    strings:
+      - contains: "systemd "
+        regex: '\x00(?:%sManager: )?systemd \d{3} \((?P<v>\d{3}(?:\.\d+)?)'
+      # 257 and later format the banner at run time; the version text sits next to it
+      - contains: "%ssystemd %i%s ("
+        regex: '%ssystemd %i%s \((?P<v>\d{3}(?:\.\d+)?)'
+    tests:
+      - {text: "\x00systemd 252 (252.39-1~deb12u2)\x00", version: "252.39"}
+      - {text: "\x00systemd 255 (255)\x00", version: "255"}
+      - {text: "%ssystemd %i%s (257.13-1~deb13u1)", version: "257.13"}
+
+  grub:
+    name: grub
+    purl: pkg:generic/grub@{version}
+    watchlist: false
+    source: "SBAT record written by grub-mkimage --sbat (component_name grub)"
+    checked: [factory]
+    sbat: [grub]
+    tests: []
+
+  shim:
+    name: shim
+    purl: pkg:generic/shim@{version}
+    watchlist: false
+    source: "SBAT record in shim's data/sbat.csv (component_name shim)"
+    checked: [factory]
+    sbat: [shim]
+    tests: []
+
+  systemd-boot:
+    name: systemd-boot
+    purl: pkg:generic/systemd@{version}
+    watchlist: false
+    source: "SBAT record in sd-boot and sd-stub (component_name systemd-boot)"
+    checked: [factory]
+    sbat: [systemd-boot]
+    tests: []
+
+  # ---- network services and web servers
+
+  lighttpd:
+    name: lighttpd
+    purl: pkg:generic/lighttpd@{version}
+    watchlist: false
+    source: "src/base.h PACKAGE_DESC \"lighttpd/\" PACKAGE_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "lighttpd/"
+        regex: '(?<![\w.-])lighttpd/(?P<v>1\.\d+\.\d+)'
+    tests:
+      - {text: "server started (lighttpd/1.4.82)", version: "1.4.82"}
+
+  nginx:
+    name: nginx
+    purl: pkg:generic/nginx@{version}
+    source: "src/core/nginx.h NGINX_VER \"nginx/\" NGINX_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "nginx version: nginx/"
+        regex: 'nginx version: nginx/(?P<v>1\.\d+\.\d+)'
+      - contains: "Server: nginx/"
+        regex: 'Server: nginx/(?P<v>1\.\d+\.\d+)'
+    tests:
+      - {text: "nginx version: nginx/1.24.0", version: "1.24.0"}
+
+  apache-httpd:
+    name: apache httpd
+    purl: pkg:generic/apache-httpd@{version}
+    source: "include/ap_release.h AP_SERVER_BASEPRODUCT \"Apache\" \"/\" AP_SERVER_BASEREVISION"
+    checked: [factory]
+    strings:
+      - contains: "Apache/2."
+        regex: '(?<![\w.-])Apache/(?P<v>2\.\d+\.\d+)'
+        requires_any: ["ap_run_"]
+    tests:
+      - {text: "ap_run_handler\x00Apache/2.4.59 (Unix)", version: "2.4.59"}
+      - {text: "Apache/2.4.59 (Unix)", none: true}
+
+  haproxy:
+    name: haproxy
+    purl: pkg:generic/haproxy@{version}
+    source: "src/version.c haproxy_version and the -v banner \"HAProxy version %s %s - https://haproxy.org/\""
+    watchlist: false
+    checked: [factory]
+    strings:
+      - contains: ", released "
+        regex: ' version (?P<v>\d\.\d+\.\d+)(?:-[\w.+~]+)?, released \d{4}/'
+    tests:
+      - {text: " version 2.4.26-5a096a7, released 2024/04/05", version: "2.4.26"}
+      - {text: " version 2.6.12-1+deb12u3, released 2025/10/03", version: "2.6.12"}
+
+  squid:
+    name: squid
+    purl: pkg:generic/squid@{version}
+    source: "src/version.h SQUID_VERSION in the Server header \"squid/\" VERSION"
+    checked: [factory]
+    strings:
+      - contains: "squid/"
+        regex: '(?<![\w.-])squid/(?P<v>\d+\.\d+(?:\.\d+)?)\x00'
+        requires_any: ["squid.conf"]
+    tests:
+      - {text: "squid.conf\x00squid/5.5\x00", version: "5.5"}
+
+  mosquitto:
+    name: mosquitto
+    purl: pkg:generic/mosquitto@{version}
+    watchlist: false
+    source: "src/mosquitto.c start-up log: VERSION next to \"mosquitto version %s starting\""
+    checked: [factory]
+    strings:
+      - contains: "mosquitto version %s starting"
+        regex: '\x00(?P<v>\d\.\d+\.\d+)\x00{1,16}mosquitto version %s starting'
+        window: 64
+        confidence: 0.8
+      - contains: "mosquitto_"
+        regex: '\x00(?P<v>\d\.\d+\.\d+)\x00{1,16}mosquitto_\w+ version %s running on libmosquitto'
+        window: 64
+        confidence: 0.8
+    tests:
+      - {text: "\x002.0.14\x00mosquitto version %s starting\x00", version: "2.0.14"}
+
+  exim:
+    name: exim
+    purl: pkg:generic/exim@{version}
+    source: "src/version.c: version_string = THIS_VERSION \"\\0<<eximversion>>\" (a marker for exim's own tools)"
+    checked: [factory]
+    strings:
+      - contains: "<<eximversion>>"
+        regex: '(?P<v>4\.\d+(?:\.\d+)?)\x00<<eximversion>>'
+    tests:
+      - {text: "\x004.95\x00<<eximversion>>\x00", version: "4.95"}
+
+  postfix:
+    name: postfix
+    purl: pkg:generic/postfix@{version}
+    watchlist: false
+    source: "src/global/mail_version.h DEF_MAIL_VERSION as the mail_version parameter default"
+    checked: [factory]
+    strings:
+      - contains: "mail_version="
+        regex: 'mail_version=(?P<v>\d+\.\d+\.\d+)'
+      - contains: "postfix/"
+        regex: '\x00(?P<v>[23]\.\d+\.\d+)\x00mail_version\x00'
+        window: 64
+    tests:
+      - {text: "mail_version=3.7.12", version: "3.7.12"}
+
+  vsftpd:
+    name: vsftpd
+    purl: pkg:generic/vsftpd@{version}
+    watchlist: false
+    source: "vsf_findlibs / banner: \"(vsFTPd \" VSF_VERSION \")\""
+    checked: [factory]
+    strings:
+      - contains: "vsFTPd "
+        regex: 'vsFTPd (?P<v>\d+\.\d+\.\d+)'
+    tests:
+      - {text: "(vsFTPd 3.0.5)", version: "3.0.5"}
+
+  proftpd:
+    name: proftpd
+    purl: pkg:generic/proftpd@{version}
+    watchlist: false
+    source: "include/version.h PROFTPD_VERSION_TEXT in \"ProFTPD Version %s\""
+    checked: [factory]
+    strings:
+      - contains: "ProFTPD Version "
+        regex: 'ProFTPD Version (?P<v>1\.\d+\.\d+[a-z]?)'
+      - contains: "ProFTPD "
+        regex: 'ProFTPD (?P<v>1\.\d+\.\d+[a-z]?) standalone mode'
+    tests:
+      - {text: "ProFTPD Version 1.3.8b", version: "1.3.8b"}
+
+  openvpn:
+    name: openvpn
+    purl: pkg:generic/openvpn@{version}
+    watchlist: false
+    source: "src/openvpn/options.c title_string: PACKAGE_STRING \" \" TARGET_ALIAS \" [SSL ...] built on\""
+    checked: [factory]
+    strings:
+      - contains: "OpenVPN 2."
+        regex: 'OpenVPN (?P<v>2\.\d+\.\d+)(?:_\w+)? [\w.-]+ \['
+    tests:
+      - {text: "OpenVPN 2.5.6 x86_64-alpine-linux-musl [SSL (OpenSSL)] [LZO]", version: "2.5.6"}
+
+  strongswan:
+    name: strongswan
+    purl: pkg:generic/strongswan@{version}
+    watchlist: false
+    source: "charon start-up and starter banners: \"strongSwan \" VERSION / \"%sSwan \" VERSION"
+    checked: [factory]
+    strings:
+      - contains: "Swan "
+        regex: '(?:strong|%s)Swan (?P<v>\d+\.\d+\.\d+)'
+    tests:
+      - {text: "Starting IKE charon daemon (strongSwan 5.9.5, %s %s, %s)", version: "5.9.5"}
+      - {text: "Starting %sSwan 5.9.5 IPsec [starter]...", version: "5.9.5"}
+
+  frr:
+    name: frr
+    purl: pkg:generic/frr@{version}
+    watchlist: false
+    source: "lib/command.c FRR_FULL_NAME \" \" FRR_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "FRRouting "
+        regex: 'FRRouting (?:\(version )?(?P<v>\d+\.\d+(?:\.\d+)?)'
+    tests:
+      - {text: "Hello, this is FRRouting (version 8.2.2).", version: "8.2.2"}
+
+  libssh2:
+    name: libssh2
+    purl: pkg:generic/libssh2@{version}
+    watchlist: false
+    source: "src/libssh2_priv.h LIBSSH2_SSH_DEFAULT_BANNER \"SSH-2.0-libssh2_\" LIBSSH2_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "SSH-2.0-libssh2_"
+        regex: 'SSH-2\.0-libssh2_(?P<v>\d+\.\d+\.\d+)'
+    tests:
+      - {text: "SSH-2.0-libssh2_1.11.0", version: "1.11.0"}
+
+  cyrus-sasl:
+    name: cyrus-sasl
+    purl: pkg:generic/cyrus-sasl@{version}
+    watchlist: false
+    source: "lib/common.c sasl_version_info(): implementation \"Cyrus SASL\" next to VERSION"
+    checked: [factory]
+    strings:
+      - contains: "Cyrus SASL"
+        regex: 'Cyrus SASL\x00{1,16}(?P<v>2\.\d+\.\d+)\x00'
+    tests:
+      - {text: "SASL_PATH\x00Cyrus SASL\x002.1.28\x00", version: "2.1.28"}
+
+  unbound:
+    name: unbound
+    purl: pkg:generic/unbound@{version}
+    watchlist: false
+    source: "libunbound/libunbound.c ub_version(): return PACKAGE_VERSION"
+    checked: [factory]
+    probes:
+      - {symbol: ub_version, decode: string}
+    tests: []
+
+  ntp:
+    name: ntp
+    purl: pkg:generic/ntp@{version}
+    watchlist: false
+    source: "ntpd/ntpd.c Version[] \"ntpd \" VERSION \"@\" ..."
+    checked: [factory]
+    strings:
+      - contains: "ntpd 4."
+        regex: 'ntpd (?P<v>4\.\d+\.\d+(?:p\d+)?)@'
+    tests:
+      - {text: "ntpd 4.2.8p15@1.3728-o Wed Sep 23 11:46:38 UTC 2020 (1)", version: "4.2.8p15"}
+
+  wget:
+    name: wget
+    purl: pkg:generic/wget@{version}
+    watchlist: false
+    source: "src/version.c version_string next to the User-Agent format \"Wget/%s\""
+    checked: [factory]
+    strings:
+      - contains: "Wget/%s"
+        regex: '\x00(?P<v>1\.\d+(?:\.\d+)?)\x00{1,16}Wget/%s\x00'
+        window: 64
+        confidence: 0.8
+    tests:
+      - {text: "CONNECT\x001.21.4\x00Wget/%s\x00", version: "1.21.4"}
+
+  # ---- crypto and TLS
+
+  mbedtls:
+    name: mbedtls
+    purl: pkg:generic/mbedtls@{version}
+    watchlist: false
+    source: "include/mbedtls/build_info.h MBEDTLS_VERSION_STRING_FULL \"Mbed TLS \" (2.x: \"mbed TLS \")"
+    checked: [factory]
+    strings:
+      - contains: "bed TLS "
+        regex: '(?:mbed|Mbed) TLS (?P<v>\d+\.\d+\.\d+)'
+    # x86-64 builds of 3.x assemble the text from immediates; the number function stays
+    probes:
+      - {symbol: mbedtls_version_get_number, decode: mbedtls_hex}
+    # builds without MBEDTLS_VERSION_C (OpenWrt) keep no version text at all; Mbed TLS's
+    # own build names its libraries after the full version (libmbedcrypto.so.2.28.10)
+    paths:
+      - regex: '(?:^|/)libmbed(?:crypto|tls|x509)\.so\.(?P<v>[23]\.\d+\.\d+)$'
+        confidence: 0.7
+        note: "version from the library file name Mbed TLS's build gives it"
+    tests:
+      - {text: "Mbed TLS 2.28.8", version: "2.28.8"}
+      - {text: "mbed TLS 2.16.12", version: "2.16.12"}
+
+  wolfssl:
+    name: wolfssl
+    purl: pkg:generic/wolfssl@{version}
+    watchlist: false
+    source: "src/ssl.c wolfSSL_lib_version(): return LIBWOLFSSL_VERSION_STRING"
+    checked: [factory]
+    probes:
+      - {symbol: wolfSSL_lib_version, decode: string}
+    tests: []
+
+  libressl:
+    name: libressl
+    purl: pkg:generic/libressl@{version}
+    watchlist: false
+    source: "include/openssl/opensslv.h LIBRESSL_VERSION_TEXT \"LibreSSL \" version"
+    checked: [factory]
+    strings:
+      - contains: "LibreSSL "
+        regex: 'LibreSSL (?P<v>\d+\.\d+\.\d+)'
+    tests:
+      - {text: "LibreSSL 3.5.3", version: "3.5.3"}
+
+  libgcrypt:
+    name: libgcrypt
+    purl: pkg:generic/libgcrypt@{version}
+    watchlist: false
+    source: "src/global.c: \"This is Libgcrypt \" PACKAGE_VERSION \" - The GNU Crypto Library\""
+    checked: [factory]
+    strings:
+      - contains: "This is Libgcrypt "
+        regex: 'This is Libgcrypt (?P<v>\d+\.\d+\.\d+)'
+    tests:
+      - {text: "This is Libgcrypt 1.10.3 - The GNU Crypto Library", version: "1.10.3"}
+
+  nss:
+    name: nss
+    purl: pkg:generic/nss@{version}
+    watchlist: false
+    source: "lib/*/*ver.c rcsid/sccsid: \"$Header: NSS \" NSS_VERSION ... / \"Version: NSS \" NSS_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "Version: NSS "
+        regex: 'Version: NSS (?P<v>3\.\d+(?:\.\d+)?)'
+      - contains: "Generic NSS "
+        regex: 'Generic NSS (?P<v>3\.\d+(?:\.\d+)?) Basic ECC'
+    tests:
+      - {text: "Version: NSS 3.78.1", version: "3.78.1"}
+
+  libsodium:
+    name: libsodium
+    purl: pkg:generic/libsodium@{version}
+    watchlist: false
+    source: "src/libsodium/sodium/version.c sodium_version_string(): return SODIUM_VERSION_STRING"
+    checked: [factory]
+    probes:
+      - {symbol: sodium_version_string, decode: string}
+    tests: []
+
+  gnupg:
+    name: gnupg
+    purl: pkg:generic/gnupg@{version}
+    watchlist: false
+    source: "g10/server.c / agent: \"GNU Privacy Guard's OpenPGP server \" VERSION \" ready\""
+    checked: [factory]
+    strings:
+      - contains: "OpenPGP server "
+        regex: 'OpenPGP server (?P<v>2\.\d+\.\d+) ready'
+    tests:
+      - {text: "GNU Privacy Guard's OpenPGP server 2.2.35 ready", version: "2.2.35"}
+
+  # ---- parsing, media and general libraries
+
+  libxml2:
+    name: libxml2
+    purl: pkg:generic/libxml2@{version}
+    watchlist: false
+    source: "globals.c xmlParserVersion = LIBXML_VERSION_STRING (\"21108\" for 2.11.8), exported by name"
+    checked: [factory]
+    strings:
+      - contains: "xmlParserVersion"
+        regex: '\x00(?P<v>2\d{4})(?:-GIT[\w.-]*)?\x00'
+        decode: decimal_10000
+        confidence: 0.8
+    tests:
+      - {text: "xmlParserVersion\x00Memory allocation failed\n\x0021108\x00", version: "2.11.8"}
+
+  libxslt:
+    name: libxslt
+    purl: pkg:generic/libxslt@{version}
+    watchlist: false
+    source: "libxslt/xslt.c xsltEngineVersion = LIBXSLT_VERSION_STRING (\"10139\" for 1.1.39), exported by name"
+    checked: [factory]
+    strings:
+      - contains: "xsltEngineVersion"
+        regex: '\x00(?P<v>1\d{4})(?:-GIT[\w.-]*)?\x00'
+        decode: decimal_10000
+        confidence: 0.8
+    tests:
+      - {text: "xsltEngineVersion\x00found PI href=%s\n\x0010139\x00", version: "1.1.39"}
+
+  pcre2:
+    name: pcre2
+    purl: pkg:generic/pcre2@{version}
+    watchlist: false
+    source: "src/pcre2_config.c PCRE2_MAJOR.PCRE2_MINOR \" \" PCRE2_DATE; error text from pcre2_error.c"
+    checked: [factory]
+    strings:
+      - contains: "quantifier does not follow a repeatable item"
+        regex: '(?<![\w.])(?P<v>10\.\d{2}) 20\d\d-\d\d-\d\d\x00'
+    tests:
+      - {text: "quantifier does not follow a repeatable item\x00\x0010.42 2022-12-11\x00", version: "10.42"}
+
+  pcre:
+    name: pcre
+    purl: pkg:generic/pcre@{version}
+    watchlist: false
+    source: "pcre_version.c PCRE_MAJOR.PCRE_MINOR \" \" PCRE_DATE; error text from pcre_compile.c"
+    checked: [factory]
+    strings:
+      - contains: "nothing to repeat"
+        regex: '(?<![\w.])(?P<v>8\.\d{2}) 20\d\d-\d\d-\d\d\x00'
+        requires_any: ["pcre_"]
+    tests:
+      - {text: "pcre_compile\x00nothing to repeat\x00\x008.45 2021-06-15\x00", version: "8.45"}
+      - {text: "pcre_compile\x00nothing to repeat\x00\xfe\xff8.39 2016-06-14\x00", version: "8.39"}
+
+  libyaml:
+    name: libyaml
+    purl: pkg:generic/libyaml@{version}
+    watchlist: false
+    source: "src/api.c yaml_get_version_string(): return YAML_VERSION_STRING"
+    checked: [factory]
+    probes:
+      - {symbol: yaml_get_version_string, decode: string}
+    tests: []
+
+  json-c:
+    name: json-c
+    purl: pkg:generic/json-c@{version}
+    watchlist: false
+    source: "json_c_version.c json_c_version(): return JSON_C_VERSION"
+    checked: [factory]
+    probes:
+      - {symbol: json_c_version, decode: string}
+    tests: []
+
+  jansson:
+    name: jansson
+    purl: pkg:generic/jansson@{version}
+    watchlist: false
+    source: "src/version.c jansson_version_str(): return JANSSON_VERSION"
+    checked: [factory]
+    probes:
+      - {symbol: jansson_version_str, decode: string}
+    tests: []
+
+  libevent:
+    name: libevent
+    purl: pkg:generic/libevent@{version}
+    watchlist: false
+    source: "event.c event_get_version(): return EVENT__VERSION (\"2.1.12-stable\")"
+    checked: [factory]
+    probes:
+      - {symbol: event_get_version, decode: string}
+    strings:
+      - contains: "-stable"
+        regex: '\x00(?P<v>2\.\d+\.\d+)-stable\x00'
+        requires_any: ["event_base_"]
+    tests:
+      - {text: "event_base_new\x00\x002.1.12-stable\x00", version: "2.1.12"}
+
+  libuv:
+    name: libuv
+    purl: pkg:generic/libuv@{version}
+    watchlist: false
+    source: "src/version.c uv_version_string(): return UV_VERSION_STRING"
+    checked: [factory]
+    probes:
+      - {symbol: uv_version_string, decode: string}
+    tests: []
+
+  libmicrohttpd:
+    name: libmicrohttpd
+    purl: pkg:generic/libmicrohttpd@{version}
+    watchlist: false
+    source: "src/microhttpd/daemon.c MHD_get_version(): return PACKAGE_VERSION"
+    checked: [factory]
+    probes:
+      - {symbol: MHD_get_version, decode: string}
+    tests: []
+
+  libzip:
+    name: libzip
+    purl: pkg:generic/libzip@{version}
+    watchlist: false
+    source: "lib/zip_libzip_version.c zip_libzip_version(): return LIBZIP_VERSION"
+    checked: [factory]
+    probes:
+      - {symbol: zip_libzip_version, decode: string}
+    tests: []
+
+  dbus:
+    name: dbus
+    purl: pkg:generic/dbus@{version}
+    watchlist: false
+    source: "dbus/dbus-sysdeps.c / symbol version node LIBDBUS_PRIVATE_<version>"
+    checked: [factory]
+    strings:
+      - contains: "LIBDBUS_PRIVATE_"
+        regex: '\x00LIBDBUS_PRIVATE_(?P<v>1\.\d+\.\d+)\x00'
+    tests:
+      - {text: "\x00LIBDBUS_PRIVATE_1.14.8\x00", version: "1.14.8"}
+
+  ffmpeg:
+    name: ffmpeg
+    purl: pkg:generic/ffmpeg@{version}
+    watchlist: false
+    source: "libavcodec/utils.c avcodec_configuration/licence banner: \"FFmpeg version \" FFMPEG_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "FFmpeg version "
+        regex: 'FFmpeg version (?P<v>\d+\.\d+(?:\.\d+)?)'
+    tests:
+      - {text: "FFmpeg version 5.0.3", version: "5.0.3"}
+      - {text: "FFmpeg version 5.1.6-0+deb12u1", version: "5.1.6"}
+
+  imagemagick:
+    name: imagemagick
+    purl: pkg:generic/imagemagick@{version}
+    source: "MagickCore/version.h MagickVersion \"ImageMagick \" MagickLibVersionText MagickLibAddendum ..."
+    checked: [factory]
+    strings:
+      - contains: "ImageMagick "
+        regex: 'ImageMagick (?P<v>[67]\.\d+\.\d+-\d+) '
+    tests:
+      - {text: "ImageMagick 7.1.0-50 beta Q16-HDRI x86_64 20489 https://imagemagick.org", version: "7.1.0-50"}
+
+  ghostscript:
+    name: ghostscript
+    purl: pkg:generic/ghostscript@{version}
+    source: "psi/iapi.c exports the gsapi_* interface; the revision is an integer, so presence only"
+    checked: [factory]
+    symbols: [gsapi_revision, gsapi_new_instance]
+    tests: []
+
+  freetype:
+    name: freetype
+    purl: pkg:generic/freetype@{version}
+    source: "FT_Library_Version() fills integers at run time, so presence only from the exported API"
+    checked: [factory]
+    symbols: [FT_Init_FreeType, FT_Library_Version]
+    tests: []
+
+  libvpx:
+    name: libvpx
+    purl: pkg:generic/libvpx@{version}
+    source: "vpx/src/vpx_codec.c and the codec interface names \"WebM Project VP9 Decoder \" VERSION_STRING"
+    checked: [factory]
+    strings:
+      - contains: "WebM Project VP"
+        regex: 'WebM Project VP[89] (?:Encoder|Decoder) v(?P<v>\d+\.\d+\.\d+)'
+    tests:
+      - {text: "WebM Project VP9 Decoder v1.11.0", version: "1.11.0"}
+
+  libsndfile:
+    name: libsndfile
+    purl: pkg:generic/libsndfile@{version}
+    watchlist: false
+    source: "src/sndfile.c sf_version_string(): PACKAGE_NAME \"-\" PACKAGE_VERSION"
+    checked: [factory]
+    strings:
+      - contains: "libsndfile-"
+        regex: 'libsndfile-(?P<v>1\.\d+\.\d+)'
+    tests:
+      - {text: "libsndfile-1.1.0", version: "1.1.0"}
+
+  berkeley-db:
+    name: berkeley-db
+    purl: pkg:generic/berkeley-db@{version}
+    watchlist: false
+    source: "dbinc/db.in DB_VERSION_STRING \"Berkeley DB x.y.z: (date)\""
+    checked: [factory]
+    strings:
+      - contains: "Berkeley DB "
+        regex: 'Berkeley DB (?P<v>\d+\.\d+\.\d+): \('
+    tests:
+      - {text: "Berkeley DB 5.3.28: (September  9, 2013)", version: "5.3.28"}
+
+  lmdb:
+    name: lmdb
+    purl: pkg:generic/lmdb@{version}
+    watchlist: false
+    source: "lmdb.h MDB_VERSION_STRING \"LMDB x.y.z: (date)\""
+    checked: [factory]
+    strings:
+      - contains: "LMDB "
+        regex: 'LMDB (?P<v>0\.\d+\.\d+): \('
+    tests:
+      - {text: "LMDB 0.9.29: (March 16, 2021)", version: "0.9.29"}
+
+  luajit:
+    name: luajit
+    purl: pkg:generic/luajit@{version}
+    watchlist: false
+    source: "src/luajit.h LUAJIT_VERSION \"LuaJIT 2.1.x\""
+    checked: [factory]
+    strings:
+      - contains: "LuaJIT 2."
+        regex: 'LuaJIT (?P<v>2\.\d+\.\d+)'
+    tests:
+      - {text: "LuaJIT 2.1.0-beta3", version: "2.1.0"}
+
+  ruby:
+    name: ruby
+    purl: pkg:generic/ruby@{version}
+    source: "version.c ruby_description \"ruby \" RUBY_VERSION \"p\" PATCHLEVEL \" (\" RELEASE_DATE \" revision ...\""
+    checked: [factory]
+    strings:
+      - contains: "ruby "
+        regex: 'ruby (?P<v>\d+\.\d+\.\d+)(?:p\d+)? \(\d{4}-\d\d-\d\d revision'
+    tests:
+      - {text: "ruby 3.1.5p252 (2024-04-23 revision 1945f8dc0e) [x86_64-linux-musl]", version: "3.1.5"}
+      - {text: "ruby 3.4.1 (2024-12-25 revision 48d4efcb85) +PRISM [x86_64-linux]", version: "3.4.1"}
+
+  erlang-otp:
+    name: erlang-otp
+    purl: pkg:generic/erlang-otp@{version}
+    source: "every OTP install keeps releases/<major>/OTP_VERSION with the full release"
+    checked: [factory]
+    paths:
+      - regex: '(?:^|/)releases/\d+/OTP_VERSION$'
+        version: content
+        content_regex: '^(?P<v>\d+(?:\.\d+)+)'
+        confidence: 0.9
+    tests: []
+
+  openblas:
+    name: openblas
+    purl: pkg:generic/openblas@{version}
+    watchlist: false
+    source: "driver/others/openblas_get_config.c: \"OpenBLAS \" VERSION followed by the build options"
+    checked: [factory]
+    strings:
+      - contains: "OpenBLAS "
+        # development snapshots say so (NumPy 1.26.4 pins "0.3.23.dev"); keep the suffix
+        regex: 'OpenBLAS (?P<v>0\.\d+\.\d+(?:\.dev)?) '
+    tests:
+      - {text: "OpenBLAS 0.3.20 DYNAMIC_ARCH NO_AFFINITY ", version: "0.3.20"}
+      - {text: "OpenBLAS 0.3.23.dev  USE64BITINT DYNAMIC_ARCH ", version: "0.3.23.dev"}
+
+  7zip:
+    name: 7-zip
+    purl: pkg:generic/7-zip@{version}
+    watchlist: false
+    source: "CPP/7zip/UI/Console/Main.cpp kCopyrightString \"7-Zip \" ... MY_VERSION_CPU \" : \" MY_COPYRIGHT"
+    checked: [factory]
+    strings:
+      - contains: "7-Zip "
+        regex: '7-Zip (?:\([a-z]\) )?(?:SFX )?(?:\[\d+\] )?(?P<v>\d{1,2}\.\d{2}) .{0,20}: Copyright \(c\) 1999-'
+    tests:
+      - {text: "7-Zip [64] 17.04 : Copyright (c) 1999-2021 Igor Pavlov : 2017-08-28", version: "17.04"}
+      - {text: "7-Zip (z) 22.01 (x64) : Copyright (c) 1999-2022 Igor Pavlov : 2022-07-15", version: "22.01"}
+
+  # ---- JavaScript libraries bundled in web consoles, Electron apps and appliance UIs.
+  # Written by hand from each project's own banner and version assignment, checked
+  # against the npm builds (minified and unminified).
+
+  jquery:
+    name: jquery
+    purl: pkg:npm/jquery@{version}
+    source: "src/core.js version = \"@VERSION\" and the dist banners \"jQuery JavaScript Library v\" / \"/*! jQuery v\""
+    checked: [factory]
+    strings:
+      - contains: "jQuery "
+        regex: 'jQuery (?:JavaScript Library )?v(?P<v>\d+\.\d+\.\d+)(?:[ |\n]|$)'
+        in: [script]
+    tests:
+      - {in: script, text: "/*! jQuery v3.7.1 | (c) OpenJS Foundation and other contributors | jquery.org/license */", version: "3.7.1"}
+      - {in: script, text: " * jQuery JavaScript Library v1.12.4\n", version: "1.12.4"}
+      - {in: script, text: "/*! jQuery UI - v1.13.2 - 2022-07-14", none: true}
+
+  jquery-ui:
+    name: jquery-ui
+    purl: pkg:npm/jquery-ui@{version}
+    watchlist: false
+    source: "banners \"/*! jQuery UI - v\" (bundles) and \"jQuery UI Widget \" (ui/widget.js)"
+    checked: [factory]
+    strings:
+      - contains: "jQuery UI "
+        regex: 'jQuery UI (?:- v|Widget |Core )(?P<v>1\.\d+\.\d+)'
+        in: [script]
+    tests:
+      - {in: script, text: "/*! jQuery UI - v1.13.2 - 2022-07-14", version: "1.13.2"}
+
+  bootstrap:
+    name: bootstrap
+    purl: pkg:npm/bootstrap@{version}
+    watchlist: false
+    source: "dist banners \"Bootstrap v<version> (https://getbootstrap.com/)\""
+    checked: [factory]
+    strings:
+      - contains: "Bootstrap v"
+        regex: 'Bootstrap v(?P<v>\d+\.\d+\.\d+) \(https?://getbootstrap\.com'
+        in: [script]
+    tests:
+      - {in: script, text: "  * Bootstrap v5.3.3 (https://getbootstrap.com/)", version: "5.3.3"}
+
+  angularjs:
+    name: angularjs
+    purl: pkg:npm/angular@{version}
+    watchlist: false
+    source: "banner \"@license AngularJS v<version>\""
+    checked: [factory]
+    strings:
+      - contains: "AngularJS v"
+        regex: 'AngularJS v(?P<v>1\.\d+\.\d+)'
+        in: [script]
+    tests:
+      - {in: script, text: " @license AngularJS v1.8.3", version: "1.8.3"}
+
+  lodash:
+    name: lodash
+    purl: pkg:npm/lodash@{version}
+    watchlist: false
+    source: "lodash.js var VERSION = '<version>'; minified: <fn>.VERSION=\"<version>\""
+    checked: [factory]
+    strings:
+      - contains: ".VERSION=\""
+        regex: '\.VERSION="(?P<v>4\.\d+\.\d+)"'
+        requires_any: ["Lodash", "lodash"]
+        in: [script]
+      - contains: "var VERSION = '"
+        regex: "var VERSION = '(?P<v>4\\.\\d+\\.\\d+)'"
+        requires_any: ["lodash"]
+        in: [script]
+    tests:
+      - {in: script, text: " * Lodash lodash.com/license\n}),An.VERSION=\"4.17.15\",r(", version: "4.17.15"}
+
+  moment:
+    name: moment
+    purl: pkg:npm/moment@{version}
+    watchlist: false
+    source: "moment.js hooks.version = '<version>' and the min banner //! version : <version>"
+    checked: [factory]
+    strings:
+      - contains: "//! version : "
+        regex: '//! version : (?P<v>2\.\d+\.\d+)'
+        in: [script]
+      - contains: "hooks.version = '"
+        regex: "hooks\\.version = '(?P<v>2\\.\\d+\\.\\d+)'"
+        in: [script]
+    tests:
+      - {in: script, text: "//! moment.js\n//! version : 2.29.4\n", version: "2.29.4"}
+
+  handlebars:
+    name: handlebars
+    purl: pkg:npm/handlebars@{version}
+    watchlist: false
+    source: "dist banner \"handlebars v<version>\" and lib/handlebars/base.js VERSION"
+    checked: [factory]
+    strings:
+      - contains: "handlebars v"
+        regex: 'handlebars v(?P<v>\d+\.\d+\.\d+)'
+        in: [script]
+      - contains: "var VERSION = '"
+        regex: "var VERSION = '(?P<v>[1-4]\\.\\d+\\.\\d+)'"
+        requires_any: ["Handlebars"]
+        unless_any: ["lodash"]
+        in: [script]
+    tests:
+      - {in: script, text: "/**!\n\n @license\n handlebars v4.7.8\n", version: "4.7.8"}
+
+  dompurify:
+    name: dompurify
+    purl: pkg:npm/dompurify@{version}
+    watchlist: false
+    source: "dist banner \"@license DOMPurify <version>\" and DOMPurify.version"
+    checked: [factory]
+    strings:
+      - contains: "DOMPurify "
+        regex: '@license DOMPurify (?P<v>\d+\.\d+\.\d+)'
+        in: [script]
+      - contains: ".version = '"
+        regex: "DOMPurify\\.version = '(?P<v>\\d+\\.\\d+\\.\\d+)'"
+        in: [script]
+    tests:
+      - {in: script, text: "/*! @license DOMPurify 3.0.9 | (c) Cure53", version: "3.0.9"}
+
+  vue:
+    name: vue
+    purl: pkg:npm/vue@{version}
+    watchlist: false
+    source: "dist banners \"Vue.js v<version>\" (2.x) and \"vue v<version>\" (3.x)"
+    checked: [factory]
+    strings:
+      - contains: "Vue.js v"
+        regex: 'Vue\.js v(?P<v>2\.\d+\.\d+)'
+        in: [script]
+      - contains: "* vue v"
+        regex: '\* vue v(?P<v>3\.\d+\.\d+)'
+        in: [script]
+      - contains: ".version = '"
+        regex: "Vue\\.version = '(?P<v>2\\.\\d+\\.\\d+)'"
+        in: [script]
+    tests:
+      - {in: script, text: "/*!\n * Vue.js v2.7.16\n", version: "2.7.16"}
+      - {in: script, text: "/**\n* vue v3.4.21\n", version: "3.4.21"}
+
+  underscore:
+    name: underscore
+    purl: pkg:npm/underscore@{version}
+    watchlist: false
+    source: "underscore.js banner \"Underscore.js <version>\" and _.VERSION"
+    checked: [factory]
+    strings:
+      - contains: "Underscore.js "
+        regex: 'Underscore\.js (?P<v>1\.\d+\.\d+)'
+        unless_any: ["Lodash", "lodash"]
+        in: [script]
+      - contains: "VERSION = '"
+        regex: "VERSION = '(?P<v>1\\.\\d+\\.\\d+)'"
+        requires_any: ["underscorejs.org"]
+        unless_any: ["Lodash", "lodash", "Backbone"]
+        in: [script]
+    tests:
+      - {in: script, text: "//     Underscore.js 1.13.6\n", version: "1.13.6"}
+      - {in: script, text: " * Lodash lodash.com/license | Underscore.js 1.8.3 underscorejs.org/LICENSE", none: true}
+
+  knockout:
+    name: knockout
+    purl: pkg:npm/knockout@{version}
+    watchlist: false
+    source: "build banner \"Knockout JavaScript library v<version>\""
+    checked: [factory]
+    strings:
+      - contains: "Knockout JavaScript library v"
+        regex: 'Knockout JavaScript library v(?P<v>\d+\.\d+\.\d+)'
+        in: [script]
+    tests:
+      - {in: script, text: " * Knockout JavaScript library v3.5.1", version: "3.5.1"}
+
+  pdfjs:
+    name: pdf.js
+    purl: pkg:npm/pdfjs-dist@{version}
+    watchlist: false
+    source: "src/display/api.js const version = \"<version>\" (pdfjsVersion in builds)"
+    checked: [factory]
+    strings:
+      - contains: "pdfjsVersion"
+        regex: 'pdfjsVersion\s*=\s*[''"](?P<v>\d+\.\d+\.\d+)[''"]'
+        in: [script]
+      - contains: "const version"
+        regex: 'const version\s*=\s*[''"](?P<v>[1-9]\.\d+\.\d+)[''"];\s*(?:exports\.version|const build)'
+        in: [script]
+      - contains: "apiVersion:"
+        regex: 'apiVersion:\s*[''"](?P<v>\d+\.\d+\.\d+)[''"]'
+        in: [script]
+    tests:
+      - {in: script, text: "const version=\"2.16.105\";exports.version=version;", version: "2.16.105"}
+      - {in: script, text: "const pdfjsVersion = \"4.2.67\";", version: "4.2.67"}
+
+  react-dom:
+    name: react-dom
+    purl: pkg:npm/react-dom@{version}
+    watchlist: false
+    source: "renderer injection injectIntoDevTools({version: ReactVersion, rendererPackageName: \"react-dom\"})"
+    checked: [factory]
+    strings:
+      - contains: "rendererPackageName:\"react-dom\""
+        regex: 'version:"(?P<v>1[5-9]\.\d+\.\d+)",rendererPackageName:"react-dom"'
+        in: [script]
+      - contains: "rendererPackageName: 'react-dom'"
+        regex: "version: '?(?P<v>1[5-9]\\.\\d+\\.\\d+)'?,\\s*rendererPackageName: 'react-dom'"
+        in: [script]
+    tests:
+      - {in: script, text: "findFiberByHostInstance:Fb,bundleType:0,version:\"18.2.0\",rendererPackageName:\"react-dom\"}", version: "18.2.0"}
+
+  backbone:
+    name: backbone
+    purl: pkg:npm/backbone@{version}
+    watchlist: false
+    source: "backbone.js banner \"Backbone.js <version>\" and Backbone.VERSION"
+    checked: [factory]
+    strings:
+      - contains: "Backbone.js "
+        regex: 'Backbone\.js (?P<v>1\.\d+\.\d+)'
+        in: [script]
+      - contains: ".VERSION"
+        regex: '\.VERSION\s*=\s*[''"](?P<v>1\.\d+\.\d+)[''"]'
+        requires_any: ["Backbone"]
+        in: [script]
+    tests:
+      - {in: script, text: "//     Backbone.js 1.4.1\n", version: "1.4.1"}
+
+  chartjs:
+    name: chart.js
+    purl: pkg:npm/chart.js@{version}
+    watchlist: false
+    source: "dist banner \"Chart.js v<version>\""
+    checked: [factory]
+    strings:
+      - contains: "Chart.js v"
+        regex: 'Chart\.js v(?P<v>\d+\.\d+\.\d+)'
+        in: [script]
+    tests:
+      - {in: script, text: " * Chart.js v4.4.1\n", version: "4.4.1"}
+
+  tinymce:
+    name: tinymce
+    purl: pkg:npm/tinymce@{version}
+    watchlist: false
+    source: "tinymce.js licence header \"TinyMCE version <version> (<date>)\" / \"Version: <version> (<date>)\""
+    checked: [factory]
+    strings:
+      - contains: "TinyMCE version "
+        regex: 'TinyMCE version (?P<v>\d+\.\d+\.\d+)'
+        in: [script]
+      - contains: "Version: "
+        regex: 'Version: (?P<v>[4-8]\.\d+\.\d+) \(\d{4}-\d\d-\d\d\)'
+        requires_any: ["Tiny Technologies"]
+        in: [script]
+    tests:
+      - {in: script, text: " * Copyright (c) Tiny Technologies, Inc.\n *\n * Version: 5.10.9 (2023-11-15)\n", version: "5.10.9"}
+
+  ckeditor4:
+    name: ckeditor4
+    purl: pkg:npm/ckeditor4@{version}
+    watchlist: false
+    source: "core/ckeditor_base.js CKEDITOR = { timestamp, version: '<version> (<preset>)', revision }"
+    checked: [factory]
+    strings:
+      - contains: ",revision:"
+        regex: 'version:"(?P<v>4\.\d+\.\d+)(?: \(\w+\))?",revision:'
+        in: [script]
+    tests:
+      - {in: script, text: "f={timestamp:\"L7CC\",version:\"4.16.2 (Standard)\",revision:\"4e64f67219\"", version: "4.16.2"}

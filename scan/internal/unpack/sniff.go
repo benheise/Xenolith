@@ -23,6 +23,24 @@ func sniff(p, location string, size int64) (kind, detail string) {
 	base := lower[strings.LastIndex(lower, "/")+1:]
 
 	switch {
+	case kernelImage(head):
+		return "kernel", ""
+	case isUImage(head):
+		return "uimage", ""
+	case isFDT(head) && bytes.Contains(head, []byte("images\x00")):
+		return "fit", ""
+	case bytes.HasPrefix(head, []byte("ANDROID!")):
+		return "androidboot", ""
+	case isAndroidSparse(head):
+		return "androidsparse", ""
+	case len(head) > 4100 && binary.LittleEndian.Uint32(head[4096:]) == 0x616c4467:
+		return "androidsuper", ""
+	case bytes.HasPrefix(head, []byte("CrAU")) && len(head) > 24:
+		return "otapayload", ""
+	case bytes.HasPrefix(head, []byte("pbzx")):
+		return "pbzx", ""
+	case isFirmwareVolume(head):
+		return "uefi", ""
 	case bytes.HasPrefix(head, []byte("PK\x03\x04")) || bytes.HasPrefix(head, []byte("PK\x05\x06")):
 		return "zip", ""
 	case bytes.HasPrefix(head, []byte{0x1f, 0x8b}):
@@ -48,7 +66,7 @@ func sniff(p, location string, size int64) (kind, detail string) {
 	case bytes.HasPrefix(head, []byte("MSCF")):
 		return "cab", "7z"
 	case bytes.HasPrefix(head, []byte("xar!")):
-		return "xar", "7z"
+		return "xar", "7z" // read in Go; 7-Zip only when that fails
 	case bytes.HasPrefix(head, []byte("KDMV")) || bytes.HasPrefix(head, []byte("# Disk DescriptorFile")):
 		return "vmdk", "7z"
 	case bytes.HasPrefix(head, []byte("QFI\xfb")):
@@ -72,8 +90,14 @@ func sniff(p, location string, size int64) (kind, detail string) {
 		if len(head) > 11 && head[8] == 'A' && head[9] == 'I' && (head[10] == 1 || head[10] == 2) {
 			return "appimage", ""
 		}
+		if upxPacked(head) {
+			return "upx", ""
+		}
 		return "", ""
 	case bytes.HasPrefix(head, []byte("MZ")):
+		if upxPacked(head) {
+			return "upx", ""
+		}
 		if strings.HasSuffix(base, ".exe") {
 			if k, d := sniffInstaller(f, size); k != "" {
 				return k, d
@@ -91,6 +115,13 @@ func sniff(p, location string, size int64) (kind, detail string) {
 		if zipAtEnd(f, size) {
 			return "zip", ""
 		}
+	}
+	if bytes.HasPrefix(head, []byte("#!")) && size > 64<<10 && (bytes.Contains(head, []byte("makeself")) || bytes.Contains(head, []byte("MS_Printf")) ||
+		bytes.Contains(head, []byte("__ARCHIVE_BELOW__")) || bytes.Contains(head, []byte("__PAYLOAD_BELOW__"))) {
+		return "shellarchive", ""
+	}
+	if k, ok := isHexRecords(head, base); ok {
+		return k, ""
 	}
 	if len(head) > 0x43a && binary.LittleEndian.Uint16(head[0x438:]) == 0xEF53 {
 		return "ext4", ""
@@ -118,6 +149,13 @@ func sniff(p, location string, size int64) (kind, detail string) {
 	}
 	if firmwareMagic(head) {
 		return "firmware", "unblob"
+	}
+	// UEFI capsules and flash images: a capsule header (or flash descriptor) ahead
+	// of the firmware volumes
+	for _, ext := range []string{".cap", ".rom", ".fd", ".fv", ".bin", ".scap", ".hpm"} {
+		if strings.HasSuffix(base, ext) && bytes.Contains(head, []byte("_FVH")) {
+			return "uefi", ""
+		}
 	}
 	// Firmware blobs with no recognised header: carved for squashfs, and opened by unblob
 	// when present. A file name alone is weak evidence (Electron's V8 snapshots and ML

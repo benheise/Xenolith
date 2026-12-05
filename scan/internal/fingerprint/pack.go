@@ -8,6 +8,7 @@ import (
 	_ "embed"
 	"fmt"
 	"regexp"
+	"regexp/syntax"
 	"sort"
 	"strings"
 
@@ -38,6 +39,49 @@ type Fingerprint struct {
 	Probes    []Probe
 	Markers   []Marker
 	Paths     []PathRule
+	// SBAT lists the component names this entry reads from the .sbat section of UEFI
+	// executables (shim, GRUB, systemd-boot): a CSV the producer writes for Secure
+	// Boot revocation, with the upstream version in its fifth field.
+	SBAT []string
+	// Provenance (pack v2): where the rules came from and what real builds they were
+	// checked against. Not used for detection; kept so every rule can be traced.
+	Source  string
+	Checked []string
+	Tests   []PackTest
+}
+
+// PackTest is a synthetic sample a component's rules must (or must not) match. The Go
+// tests run every sample in the pack, so a rule cannot regress silently.
+type PackTest struct {
+	In      string `yaml:"in"`      // exec (default), blob or script
+	Text    string `yaml:"text"`    // the bytes around the evidence, as YAML text (\x escapes allowed)
+	Version string `yaml:"version"` // the version the component must be reported with ("" = presence)
+	None    bool   `yaml:"none"`    // the component must not be reported at all
+}
+
+// File classes a rule can apply to. exec: ELF, PE and Mach-O files (the default);
+// blob: any other file that is not a known text or media type (raw firmware, boot
+// loaders, decompressed kernels); script: JavaScript files (.js, .mjs, .cjs).
+const (
+	InExec   = "exec"
+	InBlob   = "blob"
+	InScript = "script"
+)
+
+func classesOf(in []string) []string {
+	if len(in) == 0 {
+		return []string{InExec}
+	}
+	return in
+}
+
+func appliesTo(in []string, class string) bool {
+	for _, c := range classesOf(in) {
+		if c == class {
+			return true
+		}
+	}
+	return false
 }
 
 // StringRule finds a version string in an executable.
@@ -48,24 +92,32 @@ type StringRule struct {
 	UnlessAny   [][]byte
 	Name        string
 	Confidence  float64
+	In          []string // file classes (exec when empty)
+	Decode      string   // decimal_10000: "21108" means 2.11.8 (libxml2, libxslt)
+	Window      int      // bytes read on each side of the literal (default 512; 0 = whole file)
 }
 
 // Probe reads the constant a version function returns.
 type Probe struct {
 	Symbol string
 	Decode string
+	// Stripped (string probes): literals of the component's own code. When the
+	// symbol is gone (a stripped, statically linked copy) and one of these is in the
+	// file, the probe looks for the one function whose shape is `return "x.y.z";`.
+	Stripped []string `yaml:"stripped_requires"`
 }
 
 // Marker is a byte sequence only the component's own code contains.
 type Marker struct {
 	Bytes []byte
 	Note  string
+	In    []string
 }
 
 // PathRule matches a file path inside a tree or archive.
 type PathRule struct {
 	Regex         *regexp.Regexp
-	Version       string // "", pom, manifest, package_json, content
+	Version       string         // "", pom, manifest, package_json, content
 	ContentRegex  *regexp.Regexp // version: content reads group v from the file's own text
 	Confidence    float64
 	Note          string
@@ -101,7 +153,11 @@ type rawEntry struct {
 	Markers []rawMarker `yaml:"markers"`
 	Paths   []rawPath   `yaml:"paths"`
 	// Watchlist is a pointer so that a missing key means true.
-	Watchlist *bool `yaml:"watchlist"`
+	Watchlist *bool      `yaml:"watchlist"`
+	SBAT      []string   `yaml:"sbat"`
+	Source    string     `yaml:"source"`
+	Checked   []string   `yaml:"checked"`
+	Tests     []PackTest `yaml:"tests"`
 }
 
 type rawString struct {
@@ -111,11 +167,15 @@ type rawString struct {
 	UnlessAny   []string `yaml:"unless_any"`
 	Name        string   `yaml:"name"`
 	Confidence  float64  `yaml:"confidence"`
+	In          []string `yaml:"in"`
+	Window      int      `yaml:"window"`
+	Decode      string   `yaml:"decode"`
 }
 
 type rawMarker struct {
-	Bytes string `yaml:"bytes"`
-	Note  string `yaml:"note"`
+	Bytes string   `yaml:"bytes"`
+	Note  string   `yaml:"note"`
+	In    []string `yaml:"in"`
 }
 
 type rawPath struct {
@@ -153,7 +213,7 @@ func Load(data []byte) (*Pack, error) {
 	for _, id := range ids {
 		e := raw.Components[id]
 		fp := &Fingerprint{ID: id, Name: e.Name, Group: e.Group, PURL: e.PURL, Symbols: e.Symbols, Probes: e.Probes,
-			Watchlist: e.Watchlist == nil || *e.Watchlist}
+			Watchlist: e.Watchlist == nil || *e.Watchlist, Source: e.Source, Checked: e.Checked, Tests: e.Tests, SBAT: e.SBAT}
 		if fp.Name == "" {
 			fp.Name = id
 		}
@@ -162,7 +222,25 @@ func Load(data []byte) (*Pack, error) {
 			if err != nil {
 				return nil, fmt.Errorf("fingerprints: %s: %w", id, err)
 			}
-			rule := StringRule{Contains: []byte(s.Contains), Regex: re, Name: s.Name, Confidence: s.Confidence}
+			if err := checkClasses(s.In); err != nil {
+				return nil, fmt.Errorf("fingerprints: %s: %w", id, err)
+			}
+			if re.SubexpIndex("v") < 0 {
+				return nil, fmt.Errorf("fingerprints: %s: string regex needs a (?P<v>...) group", id)
+			}
+			if s.Decode != "" && s.Decode != "decimal_10000" {
+				return nil, fmt.Errorf("fingerprints: %s: unknown string decode %q", id, s.Decode)
+			}
+			rule := StringRule{Contains: []byte(s.Contains), Regex: re, Name: s.Name, Confidence: s.Confidence, In: s.In, Window: s.Window, Decode: s.Decode}
+			switch {
+			case s.Window > 0: // the version sits within this many bytes of the literal
+			case s.Window < 0 || !literalInPattern(s.Regex, s.Contains):
+				// the version is read somewhere else in the file (rsync, net-snmp keep a
+				// bare version string apart from the text that identifies them)
+				rule.Window = 0
+			default:
+				rule.Window = 512
+			}
 			if rule.Confidence == 0 {
 				rule.Confidence = 0.9
 			}
@@ -175,7 +253,13 @@ func Load(data []byte) (*Pack, error) {
 			fp.Strings = append(fp.Strings, rule)
 		}
 		for _, m := range e.Markers {
-			fp.Markers = append(fp.Markers, Marker{Bytes: []byte(m.Bytes), Note: m.Note})
+			if err := checkClasses(m.In); err != nil {
+				return nil, fmt.Errorf("fingerprints: %s: %w", id, err)
+			}
+			if m.Bytes == "" {
+				return nil, fmt.Errorf("fingerprints: %s: empty marker", id)
+			}
+			fp.Markers = append(fp.Markers, Marker{Bytes: []byte(m.Bytes), Note: m.Note, In: m.In})
 		}
 		for _, p := range e.Paths {
 			re, err := compile(p.Regex)
@@ -227,6 +311,15 @@ func Load(data []byte) (*Pack, error) {
 	return pack, nil
 }
 
+func checkClasses(in []string) error {
+	for _, c := range in {
+		if c != InExec && c != InBlob && c != InScript {
+			return fmt.Errorf("unknown file class %q (exec, blob or script)", c)
+		}
+	}
+	return nil
+}
+
 // LoadEmbedded returns the pack built into the binary.
 func LoadEmbedded() (*Pack, error) { return Load(PackYAML) }
 
@@ -266,6 +359,22 @@ func (p *Pack) Wanted() [][]byte {
 	return out
 }
 
+func (p *Pack) strippedLiterals() [][]byte {
+	seen := map[string]bool{}
+	var out [][]byte
+	for _, fp := range p.Components {
+		for _, pr := range fp.Probes {
+			for _, l := range pr.Stripped {
+				if l != "" && !seen[l] {
+					seen[l] = true
+					out = append(out, []byte(l))
+				}
+			}
+		}
+	}
+	return out
+}
+
 // PURLFor fills the component's purl template.
 func (fp *Fingerprint) PURLFor(name, version string) string {
 	if fp.PURL == "" || version == "" {
@@ -276,4 +385,41 @@ func (fp *Fingerprint) PURLFor(name, version string) string {
 		purl = strings.ReplaceAll(purl, "react-server-dom-webpack", name)
 	}
 	return purl
+}
+
+// literalInPattern reports whether every match of pattern contains lit: lit is part
+// of a run of literal text in the pattern's top-level sequence. Only then can the
+// regex be run on the bytes around each occurrence of lit instead of the whole file.
+func literalInPattern(pattern, lit string) bool {
+	if lit == "" {
+		return false
+	}
+	if m := lookbehind.FindStringSubmatch(pattern); m != nil {
+		pattern = pattern[len(m[0]):]
+	}
+	re, err := syntax.Parse(pattern, syntax.Perl)
+	if err != nil {
+		return false
+	}
+	re = re.Simplify()
+	subs := []*syntax.Regexp{re}
+	if re.Op == syntax.OpConcat {
+		subs = re.Sub
+	}
+	var run []rune
+	check := func() bool {
+		ok := strings.Contains(string(run), lit)
+		run = run[:0]
+		return ok
+	}
+	for _, sub := range subs {
+		if sub.Op == syntax.OpLiteral && sub.Flags&syntax.FoldCase == 0 {
+			run = append(run, sub.Rune...)
+			continue
+		}
+		if check() {
+			return true
+		}
+	}
+	return check()
 }

@@ -182,7 +182,7 @@ func FuzzPE(f *testing.F) {
 	f.Add(makePE(0xaa64, []testSymbol{{"lzma_version_number", []byte{0xc0, 0x03, 0x5f, 0xd6}}}))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		s := New(pack)
-		s.binary(data, "fuzz.dll") // unrecovered: any panic fails the run
+		s.binary(data, InExec, "fuzz.dll") // unrecovered: any panic fails the run
 	})
 }
 

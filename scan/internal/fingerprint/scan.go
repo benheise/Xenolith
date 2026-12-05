@@ -3,6 +3,8 @@ package fingerprint
 import (
 	"bytes"
 	"debug/elf"
+	"debug/pe"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -34,13 +36,102 @@ type Scanner struct {
 	Findings []Finding
 	Skipped  []string
 	wanted   [][]byte
-	// MaxBinaryBytes caps how much of an executable is read for string rules.
+	stripped [][]byte // literals that let probes run on files without symbols
+	// MaxBinaryBytes caps how much of an executable or blob is read for string rules.
 	MaxBinaryBytes int64
+	// MaxScriptBytes caps how much of a JavaScript file is read.
+	MaxScriptBytes int64
+	index          map[string]*litIndex
+}
+
+// litIndex is the automaton for one file class, over every literal the rules of
+// that class use, with the literal ids looked up by text.
+type litIndex struct {
+	m       *matcher
+	id      map[string]int
+	wantPos []bool
+}
+
+func (ix *litIndex) lookup(b []byte) int {
+	if id, ok := ix.id[string(b)]; ok {
+		return id
+	}
+	return -1
+}
+
+func (ix *litIndex) anyOfStrings(h *hits, list []string) bool {
+	for _, b := range list {
+		if h.has(ix.lookup([]byte(b))) {
+			return true
+		}
+	}
+	return false
+}
+
+func (ix *litIndex) anyOf(h *hits, list [][]byte) bool {
+	for _, b := range list {
+		if h.has(ix.lookup(b)) {
+			return true
+		}
+	}
+	return false
 }
 
 // New returns a scanner for a pack.
 func New(p *Pack) *Scanner {
-	return &Scanner{Pack: p, wanted: p.Wanted(), MaxBinaryBytes: 512 << 20}
+	s := &Scanner{Pack: p, wanted: p.Wanted(), stripped: p.strippedLiterals(), MaxBinaryBytes: 512 << 20, MaxScriptBytes: 32 << 20, index: map[string]*litIndex{}}
+	for _, class := range []string{InExec, InBlob, InScript} {
+		ix := &litIndex{id: map[string]int{}}
+		var pats [][]byte
+		add := func(b []byte, pos bool) {
+			if len(b) == 0 {
+				return
+			}
+			id, ok := ix.id[string(b)]
+			if !ok {
+				id = len(pats)
+				ix.id[string(b)] = id
+				pats = append(pats, b)
+				ix.wantPos = append(ix.wantPos, false)
+			}
+			if pos {
+				ix.wantPos[id] = true
+			}
+		}
+		for _, fp := range p.Components {
+			for _, r := range fp.Strings {
+				if !appliesTo(r.In, class) {
+					continue
+				}
+				add(r.Contains, true)
+				for _, b := range r.RequiresAny {
+					add(b, false)
+				}
+				for _, b := range r.UnlessAny {
+					add(b, false)
+				}
+			}
+			for _, mk := range fp.Markers {
+				if appliesTo(mk.In, class) {
+					add(mk.Bytes, false)
+				}
+			}
+		}
+		if class == InExec {
+			for _, w := range s.wanted {
+				add(w, false)
+			}
+			for _, w := range s.stripped {
+				add(w, false)
+			}
+			add(sbatMarker, false)
+		}
+		if len(pats) > 0 {
+			ix.m = newMatcher(pats)
+			s.index[class] = ix
+		}
+	}
+	return s
 }
 
 var execMagic = [][]byte{
@@ -110,6 +201,15 @@ func (s *Scanner) ScanFile(path, location string) {
 	}
 	s.paths(location, read, sibling)
 	lower := strings.ToLower(location)
+	if isScript(lower) {
+		if s.index[InScript] == nil || info.Size() > s.MaxScriptBytes {
+			return
+		}
+		if data, err := os.ReadFile(path); err == nil {
+			s.Data(data, InScript, location)
+		}
+		return
+	}
 	for _, ext := range notBinary {
 		if strings.HasSuffix(lower, ext) {
 			return
@@ -123,11 +223,17 @@ func (s *Scanner) ScanFile(path, location string) {
 	defer f.Close()
 	head := make([]byte, 4)
 	n, _ := f.Read(head)
+	class := InExec
 	if !IsExecutable(head[:n]) {
-		return
+		if s.index[InBlob] == nil {
+			return
+		}
+		class = InBlob
 	}
 	if info.Size() > s.MaxBinaryBytes {
-		s.Skipped = append(s.Skipped, location+": executable larger than the string-scan limit")
+		if class == InExec {
+			s.Skipped = append(s.Skipped, location+": executable larger than the string-scan limit")
+		}
 		return
 	}
 	data, err := os.ReadFile(path)
@@ -135,7 +241,11 @@ func (s *Scanner) ScanFile(path, location string) {
 		s.Skipped = append(s.Skipped, location+": "+err.Error())
 		return
 	}
-	s.Binary(data, location)
+	s.Data(data, class, location)
+}
+
+func isScript(lower string) bool {
+	return strings.HasSuffix(lower, ".js") || strings.HasSuffix(lower, ".mjs") || strings.HasSuffix(lower, ".cjs")
 }
 
 // paths applies the path rules (package metadata, class files, file names). sibling
@@ -258,28 +368,49 @@ func metadataVersion(how string, content []byte, rule PathRule) (string, bool) {
 
 // Binary applies string, marker, symbol and probe rules to executable content. A
 // panic in a parser (debug/elf on a malformed file) is recorded, not propagated.
-func (s *Scanner) Binary(data []byte, location string) {
+func (s *Scanner) Binary(data []byte, location string) { s.Data(data, InExec, location) }
+
+// Data applies the rules of one file class (exec, blob or script) to a file's content.
+func (s *Scanner) Data(data []byte, class, location string) {
 	defer func() {
 		if rec := recover(); rec != nil {
 			s.Skipped = append(s.Skipped, fmt.Sprintf("%s: binary parser crashed (please report): %v", location, rec))
 		}
 	}()
-	s.binary(data, location)
+	s.binary(data, class, location)
 }
 
-func (s *Scanner) binary(data []byte, location string) {
+func (s *Scanner) binary(data []byte, class, location string) {
+	ix := s.index[class]
+	if ix == nil {
+		return
+	}
+	h := ix.m.scan(data, ix.wantPos)
 	for _, fp := range s.Pack.Components {
 		for _, rule := range fp.Strings {
-			if !bytes.Contains(data, rule.Contains) {
+			if !appliesTo(rule.In, class) {
 				continue
 			}
-			if len(rule.RequiresAny) > 0 && !anyContains(data, rule.RequiresAny) {
+			var wins [][2]int
+			if len(rule.Contains) > 0 {
+				id := ix.lookup(rule.Contains)
+				if !h.has(id) {
+					continue
+				}
+				if rule.Window > 0 {
+					wins = windows(h.ends[id], len(rule.Contains), rule.Window, len(data))
+				}
+			}
+			if len(rule.RequiresAny) > 0 && !ix.anyOf(h, rule.RequiresAny) {
 				continue
 			}
-			if len(rule.UnlessAny) > 0 && anyContains(data, rule.UnlessAny) {
+			if len(rule.UnlessAny) > 0 && ix.anyOf(h, rule.UnlessAny) {
 				continue
 			}
-			if m, v := matchString(rule, data); m != nil {
+			if m, v := matchString(rule, data, wins); m != nil {
+				if rule.Decode == "decimal_10000" {
+					v = decimal10000(v)
+				}
 				name := rule.Name
 				if name == "" {
 					name = fp.Name
@@ -288,17 +419,24 @@ func (s *Scanner) binary(data []byte, location string) {
 			}
 		}
 		for _, mk := range fp.Markers {
-			if bytes.Contains(data, mk.Bytes) {
+			if appliesTo(mk.In, class) && h.has(ix.lookup(mk.Bytes)) {
 				s.add(fp, fp.Name, "", "binary-analysis", 0.6, location, "static data marker", mk.Note)
 			}
 		}
 	}
-	if len(s.wanted) == 0 || !anyContains(data, s.wanted) {
+	if class == InExec && h.has(ix.lookup(sbatMarker)) && bytes.HasPrefix(data, []byte("MZ")) {
+		s.sbat(data, location)
+	}
+	if class != InExec || !(ix.anyOf(h, s.wanted) || ix.anyOf(h, s.stripped)) {
 		return
 	}
-	var defined map[string]uint64
-	var read func(addr uint64, n int) []byte
-	arch, verb := "", "defines"
+	type image struct {
+		defined map[string]uint64
+		cc      codeCtx
+		verb    string
+		exec    [][2]uint64 // executable address ranges, for probes on stripped code
+	}
+	var images []image
 	switch {
 	case bytes.HasPrefix(data, []byte{0x7f, 'E', 'L', 'F'}):
 		f, err := elf.NewFile(bytes.NewReader(data))
@@ -307,51 +445,64 @@ func (s *Scanner) binary(data []byte, location string) {
 			return
 		}
 		defer f.Close()
-		if defined, err = definedSymbols(f, s.wanted); err != nil {
+		defined, err := definedSymbols(f, s.wanted)
+		if err != nil {
 			s.Skipped = append(s.Skipped, location+": ELF symbols: "+err.Error())
 			return
 		}
-		read = func(addr uint64, n int) []byte { return readAt(f, addr, n) }
-		switch f.Machine {
-		case elf.EM_X86_64, elf.EM_386:
-			arch = "x86"
-		case elf.EM_AARCH64:
-			arch = "arm64"
-		}
+		images = append(images, image{defined, elfCode(f), "defines", elfExecRanges(f)})
 	case bytes.HasPrefix(data, []byte("MZ")):
 		img, err := openPE(data, s.wanted)
 		if err != nil {
 			return // a DOS stub or something else starting with MZ
 		}
-		defined = map[string]uint64{}
+		defined := map[string]uint64{}
 		for name, rva := range img.exports {
 			defined[name] = uint64(rva)
 		}
-		read = func(addr uint64, n int) []byte { return img.read(uint32(addr), n) }
-		arch, verb = img.arch, "exports"
+		cc := codeCtx{arch: img.arch, order: binary.LittleEndian, read: func(addr uint64, n int) []byte { return img.read(uint32(addr), n) }}
+		images = append(images, image{defined, cc, "exports", img.execRanges()})
 	default:
-		return
+		for _, sl := range machoSlices(data, s.wanted) {
+			images = append(images, image{sl.defined, sl.cc, "defines", sl.exec})
+		}
 	}
+	for _, im := range images {
+		s.probes(im.defined, im.cc, im.verb, im.exec, h, ix, location)
+	}
+}
+
+// probes applies the probe and symbol rules to one image (an ELF or PE file, or one
+// architecture of a Mach-O universal binary).
+func (s *Scanner) probes(defined map[string]uint64, cc codeCtx, verb string, exec [][2]uint64, h *hits, ix *litIndex, location string) {
 	for _, fp := range s.Pack.Components {
 		version := ""
 		for _, probe := range fp.Probes {
 			addr, ok := defined[probe.Symbol]
 			if !ok {
+				if probe.Decode == "string" && len(probe.Stripped) > 0 && ix.anyOfStrings(h, probe.Stripped) && version == "" {
+					if v, at, ok := s.strippedStringProbe(cc, exec); ok {
+						version = v
+						s.add(fp, fp.Name, v, "binary-analysis", 0.7, location,
+							fmt.Sprintf(`a function at 0x%x returns "%s"`, at, v),
+							"no symbols: the version function was found by its shape (the only one in the file) next to "+fp.Name+"'s own strings")
+					}
+				}
 				continue
 			}
 			if probe.Decode == "string" {
-				target, ok := decodeAddress(read(addr, 32), arch, addr)
+				target, ok := cc.returnAddress(addr)
 				if !ok {
 					continue
 				}
-				if v := versionIn(read(target, 65)); versionShape.MatchString(v) {
+				if v := versionIn(cc.read(target, 65)); versionShape.MatchString(v) {
 					version = v
 					s.add(fp, fp.Name, v, "binary-analysis", 0.8, location, probe.Symbol+`() returns "`+v+`"`, "")
 					break
 				}
 				continue
 			}
-			if value, ok := decodeReturn(read(addr, 32), arch); ok && value != 0 {
+			if value, ok := cc.returnValue(addr); ok && value != 0 {
 				if v := decodeVersion(probe.Decode, value); versionShape.MatchString(v) {
 					version = v
 					s.add(fp, fp.Name, v, "binary-analysis", 0.8, location,
@@ -406,7 +557,7 @@ func anyContains(data []byte, needles [][]byte) bool {
 // skipped; of the rest the most specific (longest) version wins, then the first.
 // The rewritten lookbehind is honoured: a match whose optional "pre" group caught
 // a forbidden character is not a match.
-func matchString(rule StringRule, data []byte) ([]byte, string) {
+func matchString(rule StringRule, data []byte, wins [][2]int) ([]byte, string) {
 	names := rule.Regex.SubexpNames()
 	pre, v := -1, -1
 	for i, n := range names {
@@ -417,34 +568,41 @@ func matchString(rule StringRule, data []byte) ([]byte, string) {
 			v = i
 		}
 	}
+	if wins == nil {
+		wins = [][2]int{{0, len(data)}}
+	}
 	var best []byte
 	bestV := ""
-	start, seen := 0, 0
-	for start < len(data) && seen < 10000 {
-		loc := rule.Regex.FindSubmatchIndex(data[start:])
-		if loc == nil {
-			break
-		}
-		seen++
-		next := loc[1]
-		if next <= 0 {
-			next = 1
-		}
-		ok := v >= 0 && loc[2*v] >= 0 && !(pre >= 0 && loc[2*pre] >= 0)
-		if ok && start+loc[1] < len(data) && data[start+loc[1]] == '*' {
-			ok = false
-		}
-		if ok {
-			ver := string(data[start+loc[2*v] : start+loc[2*v+1]])
-			if len(ver) > len(bestV) {
-				from := loc[0]
-				if pre >= 0 && loc[2*pre] >= 0 {
-					from = loc[2*pre+1]
-				}
-				best, bestV = data[start+from:start+loc[1]], ver
+	seen := 0
+	for _, w := range wins {
+		win := data[:w[1]]
+		start := w[0]
+		for start < len(win) && seen < 10000 {
+			loc := rule.Regex.FindSubmatchIndex(win[start:])
+			if loc == nil {
+				break
 			}
+			seen++
+			next := loc[1]
+			if next <= 0 {
+				next = 1
+			}
+			ok := v >= 0 && loc[2*v] >= 0 && !(pre >= 0 && loc[2*pre] >= 0)
+			if ok && start+loc[1] < len(data) && data[start+loc[1]] == '*' {
+				ok = false
+			}
+			if ok {
+				ver := string(data[start+loc[2*v] : start+loc[2*v+1]])
+				if len(ver) > len(bestV) {
+					from := loc[0]
+					if pre >= 0 && loc[2*pre] >= 0 {
+						from = loc[2*pre+1]
+					}
+					best, bestV = data[start+from:start+loc[1]], ver
+				}
+			}
+			start += next
 		}
-		start += next
 	}
 	if best == nil {
 		return nil, ""
@@ -557,4 +715,90 @@ func appendUnique(list []string, v string) []string {
 		}
 	}
 	return append(list, v)
+}
+
+// sbatMarker is the first record every .sbat section starts with.
+var sbatMarker = []byte("sbat,1,")
+
+// sbat reads the .sbat section of a UEFI executable: one CSV record per component
+// (component_name,generation,vendor_name,vendor_package_name,vendor_version,url).
+// Upstream records carry the upstream version; distribution records (grub.debian,
+// shim.redhat) carry the package version and are kept as notes.
+func (s *Scanner) sbat(data []byte, location string) {
+	f, err := pe.NewFile(bytes.NewReader(data))
+	if err != nil {
+		return
+	}
+	sec := f.Section(".sbat")
+	if sec == nil {
+		return
+	}
+	b, err := sec.Data()
+	if err != nil {
+		return
+	}
+	if len(b) > 64<<10 {
+		b = b[:64<<10]
+	}
+	if i := bytes.IndexByte(b, 0); i >= 0 {
+		b = b[:i]
+	}
+	var distro []string
+	distroVersion := map[string]string{} // vendor package name -> distribution's version
+	type rec struct{ name, pkg, version, line string }
+	var recs []rec
+	for _, line := range strings.Split(string(b), "\n") {
+		fields := strings.Split(strings.TrimSpace(line), ",")
+		if len(fields) < 5 || fields[0] == "sbat" {
+			continue
+		}
+		if strings.Contains(fields[0], ".") {
+			distro = append(distro, fields[0]+" "+fields[4])
+			if _, ok := distroVersion[fields[3]]; !ok {
+				distroVersion[fields[3]] = fields[4]
+			}
+			continue
+		}
+		recs = append(recs, rec{fields[0], fields[3], fields[4], strings.TrimSpace(line)})
+	}
+	// shim's upstream record carries "1" (its SBAT generation scheme), not a release;
+	// the distribution's record for the same package has the version that shipped
+	for i, r := range recs {
+		if !strings.Contains(r.version, ".") {
+			if dv, ok := distroVersion[r.pkg]; ok && strings.Contains(dv, ".") {
+				if j := strings.IndexAny(dv, "-~+"); j > 0 {
+					dv = dv[:j]
+				}
+				recs[i].version = dv
+			}
+		}
+	}
+	note := ""
+	if len(distro) > 0 {
+		note = "distribution SBAT records: " + strings.Join(distro, ", ")
+	}
+	for _, r := range recs {
+		for _, fp := range s.Pack.Components {
+			for _, n := range fp.SBAT {
+				if n == r.name && versionish.MatchString(r.version) {
+					s.add(fp, fp.Name, r.version, "binary-analysis", 0.9, location, "SBAT: "+printable([]byte(r.line)), note)
+				}
+			}
+		}
+	}
+}
+
+var versionish = regexp.MustCompile(`^\d+(?:\.\d+){0,3}[0-9A-Za-z.~+-]*$`)
+
+// decimal10000 turns a LIBXML_VERSION-style number (major*10000 + minor*100 + patch,
+// "21108") into its dotted form ("2.11.8").
+func decimal10000(v string) string {
+	n := 0
+	for _, c := range v {
+		if c < '0' || c > '9' {
+			return v
+		}
+		n = n*10 + int(c-'0')
+	}
+	return fmt.Sprintf("%d.%d.%d", n/10000, n/100%100, n%100)
 }

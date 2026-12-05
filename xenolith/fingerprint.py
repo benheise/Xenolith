@@ -481,6 +481,10 @@ class Scanner:
     def _binary(self, data, rel: str):
         for fp in self.fps:
             for s in fp.strings:
+                # pack v2: rules for blobs and scripts run in xenolith-scan only; this
+                # reference implementation reads executables
+                if "exec" not in (s.get("in") or ["exec"]):
+                    continue
                 if data.find(s["contains"]) < 0:
                     continue
                 if s["requires_any"] and not any(data.find(r) >= 0 for r in s["requires_any"]):
@@ -499,10 +503,13 @@ class Scanner:
                         best = m
                 if best is not None:
                     v = best.group("v").decode("ascii", "replace")
+                    if s.get("decode") == "decimal_10000" and v.isdigit():
+                        n = int(v)
+                        v = f"{n // 10000}.{n // 100 % 100}.{n % 100}"
                     self._add(fp, v, "binary-analysis", float(s.get("confidence", 0.9)), rel,
                               evidence=best.group(0).decode("ascii", "replace"), name=s.get("name") or fp.name)
             for mk in fp.markers:
-                if data.find(mk["bytes"]) >= 0:
+                if "exec" in (mk.get("in") or ["exec"]) and data.find(mk["bytes"]) >= 0:
                     self._add(fp, "", "binary-analysis", 0.6, rel, evidence="static data marker", note=mk.get("note", ""))
         if not self.wanted_symbols or not any(data.find(s) >= 0 for s in self.wanted_symbols):
             return
