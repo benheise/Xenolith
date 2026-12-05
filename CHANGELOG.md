@@ -3,6 +3,57 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-05: Daily watch
+
+No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. Citrix moved
+the Linux VDA out of the Java4Shell affected list, and one OpenSSL statement was added (1,073
+statements in all). The top 15 keeps the same members; PHP2Shell stays first (86).
+
+- **Java4Shell, Citrix CTX697367 (updated 3 December).** The Virtual Apps and Desktops Linux VDA
+  moves from affected to runtime_dependent. Citrix now lists it as not impacted: it runs on the
+  distribution's OpenJDK, so customers install the patched OpenJDK package from RHEL, Ubuntu,
+  Debian or SUSE and restart ctxjproxy, and no VDA update is needed. It is recorded as
+  runtime_dependent rather than not_affected because the fix is still the host's Java. The note on
+  the row for the other Virtual Apps and Desktops components was brought up to date. Analytics,
+  Endpoint Management, App Layering and UniconOS Management stay affected with no fixed build
+  named; Secure Access stays under investigation.
+- **OpenSSL CVE-2025-15467, Trend Micro (new row).** While looking for Trend's Java4Shell patch
+  for Deep Discovery Inspector, the readme for DDI 6.8 Critical Patch 1139 (17 March 2026) turned
+  up: it says DDI 6.8 was affected by this flaw and the patch fixes it. Added as fixed. Trend's
+  Java4Shell advisory KA-0025110 still reads "as of 20 November" with the DDI patch due 4
+  December; no patch is published there yet, so both DDI and Deep Discovery Analyzer stay affected.
+- **KEV:** the cisagov/kev-data CSV now has 1,814 entries. New since the last run: Microsoft Azure
+  API Management CVE-2026-139934 (a cloud service) and Ping Identity PingIDM CVE-2026-80325 and
+  CVE-2026-80326 (a single product), all added 4 December; none is a shared component or vendor
+  engine, so none was added. 393 of 448 tracked CVEs are in KEV.
+- **Change log, 3 and 4 December:** Cisco Catalyst SD-WAN Manager CVE-2026-76504 (already in KEV)
+  got a Metasploit module on 3 December and moved into the critical EPSS band (64%) on 4 December.
+  CISA published its assessment of the vCenter vmdir flaw CVE-2026-123903: no known exploitation,
+  automatable, total technical impact. Ivanti Connect Secure CVE-2026-104935 fell from a high to a
+  medium threat score (54). NetScaler CVE-2026-19490 (critical EPSS) and PAN-OS CVE-2026-0322
+  were reported last run. No KEV listing, CISA exploitation change or deadline change.
+- **Exploitation search (last 48 hours):** nothing new in a watchlist component. Single products,
+  left out: JetBrains TeamCity CVE-2026-136858 (watchTowr and Help Net Security now report
+  exploitation against honeypots), OpenEMR (eight flaws, web shells and credential theft),
+  OpenMage/Magento (web shells), a second Acronis Backup plugin flaw, and Mitel MiCollab and MiVoice
+  Business. Java4Shell: CrowdSec's report (30 November) saw a handful of matching requests, no
+  mass exploitation and no product named, so no level changes. Singapore CSA's PHP2Shell alert
+  AL-2026-157 (dated 3 November) names only PAN-OS as exploited, which is already marked.
+- **Still open, for a decision (carried over):** whether a day on which EPSS rescores the whole
+  feed should count as a development in the score; VMSA-2026-0011's ESX flaws CVE-2026-123910 and
+  CVE-2026-123911, Ruby2Shell, EDK II CVE-2026-97631, phpAfterShell, Idunno.AntiCsrf, Apache
+  XML-RPC as a component, SAP NetWeaver as a vendor engine, which PHP2Shell vendors to reopen, and
+  NGINX Rift CVE-2026-42945.
+- **No change:** Fortinet FG-IR-26-278 (2 December), Cisco v1.6 (final), Hitachi Vantara (both
+  alerts, 3 December), Tenable (2 December), Atlassian's advisory (still dates Confluence 11.1.0 to
+  1 December), Palo Alto (1 December), Splunk SVD-2026-1102 (30 November), Google GCP-2026-082 (23
+  November) and the Apigee bulletin, Trend Micro KA-0025110, JetBrains, OvalEdge (still promises an
+  update on 25 November), Check Point sk185169 (rendered), Keycloak, Quarkus, CloverDX,
+  SonarSource, KNIME, Exalate, DigiCert, Elastic, Kafka, PaperCut, Dynatrace, Appian, Barracuda,
+  Graylog, Paessler, Okta, Red Hat RHSB-2026-018, ManageEngine and Broadcom's EEM article.
+- **Not read:** Sophos (empty reply from the server), Arista (HTTP 406), Mimecast (HTTP 403) and
+  Esri (HTTP 403, new); Broadcom's Brocade SANnav advisory (HTTP 403 last run) was not retried.
+
 ## 2026-12-04: Daily watch
 
 No newly exploited flaw in a watchlist component and no tracked CVE entered KEV. Java4Shell
