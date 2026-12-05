@@ -89,3 +89,40 @@ jobs:
           mkdir -p community/sboms/acme
           cp scan/smoke-out/submission.cdx.json community/sboms/acme/smoke--1-0.cdx.json
           python -m xenolith community --check
+
+      - name: Submissions validate against the official CycloneDX 1.6 and 1.7 and SPDX 3.0.1 schemas
+        working-directory: scan
+        run: |
+          pip install jsonschema referencing
+          ./xenolith-scan scan smoke.tgz --supplier Acme --product Smoke --version 1.0 --yes --attest --cyclonedx 1.7 --out smoke-out-17
+          base=https://raw.githubusercontent.com/CycloneDX/specification/master/schema
+          for f in bom-1.6.schema.json bom-1.7.schema.json spdx.schema.json jsf-0.82.schema.json cryptography-defs.schema.json; do curl -sSfL -o "$RUNNER_TEMP/$f" "$base/$f"; done
+          curl -sSfL -o "$RUNNER_TEMP/spdx3.json" https://spdx.org/schema/3.0.1/spdx-json-schema.json
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import json, sys, jsonschema
+          from referencing import Registry, Resource
+          d = sys.argv[1]
+          reg = Registry()
+          for f in ["spdx.schema.json", "jsf-0.82.schema.json", "cryptography-defs.schema.json"]:
+              s = json.load(open(f"{d}/{f}"))
+              reg = reg.with_resource(f, Resource.from_contents(s)).with_resource(s.get("$id", f), Resource.from_contents(s))
+          def check(schema, doc):
+              s = json.load(open(schema))
+              errs = list(jsonschema.validators.validator_for(s)(s, registry=reg).iter_errors(json.load(open(doc))))
+              assert not errs, f"{doc}: {[e.message for e in errs[:5]]}"
+              print("valid:", doc)
+          check(f"{d}/bom-1.6.schema.json", "smoke-out/submission.cdx.json")
+          check(f"{d}/bom-1.7.schema.json", "smoke-out-17/submission.cdx.json")
+          check(f"{d}/spdx3.json", "smoke-out/submission.spdx.json")
+          PY
+
+      - name: SBOM quality gate (sbomqs)
+        working-directory: scan
+        run: |
+          go install github.com/interlynk-io/sbomqs@v1.3.0
+          score=$("$(go env GOPATH)/bin/sbomqs" score smoke-out/submission.cdx.json | sed -n 's/.*Score:\([0-9.]*\).*/\1/p' | head -1)
+          echo "sbomqs score: $score"
+          # 5.5 is the floor: what a submission scores with names, versions, purls, the
+          # artifact hash, tools, a timestamp and the product-to-component record. Supplier
+          # and licence fields stay empty because a binary scan cannot know them.
+          python3 -c "import sys; s=float('$score'); sys.exit(0 if s >= 5.5 else 1)"

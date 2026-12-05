@@ -41,6 +41,19 @@ inputs:
     description: Git ref of benheise/Xenolith to build the scanner from (a tag like scan/v0.1.0, or main)
     required: false
     default: main
+  attest-scan:
+    description: >
+      Sign a scan attestation with Sigstore (keyless, needs `permissions: id-token: write`):
+      an in-toto statement over submission.cdx.json that records the artifact's SHA-256,
+      the scanner version and the fingerprint pack version, so anyone can check the
+      submission came from this workflow run. Written next to the submission as
+      submission.sigstore.json.
+    required: false
+    default: "false"
+  cyclonedx:
+    description: CycloneDX version of the submission, 1.6 or 1.7
+    required: false
+    default: "1.6"
 
 outputs:
   submission:
@@ -49,6 +62,9 @@ outputs:
   report:
     description: Path to the local report (report.html)
     value: ${{ steps.scan.outputs.report }}
+  attestation:
+    description: Path to the Sigstore bundle with the scan attestation (when attest-scan is true)
+    value: ${{ steps.attest.outputs.bundle }}
 
 runs:
   using: composite
@@ -69,11 +85,40 @@ runs:
         out="${RUNNER_TEMP}/xenolith-out"
         "$(go env GOPATH)/bin/xenolith-scan" scan "${{ inputs.artifact }}" \
           --supplier "${{ inputs.supplier }}" --product "${{ inputs.product }}" --version "${{ inputs.version }}" \
-          --type "${{ inputs.type }}" --helpers "${{ inputs.helpers }}" --yes --attest --out "$out" \
+          --type "${{ inputs.type }}" --helpers "${{ inputs.helpers }}" --yes --attest --out "$out" --cyclonedx "${{ inputs.cyclonedx }}" \
           ${{ inputs.source-url != '' && format('--source-url "{0}"', inputs.source-url) || '' }}
         echo "submission=$out/submission.cdx.json" >> "$GITHUB_OUTPUT"
         echo "report=$out/report.html" >> "$GITHUB_OUTPUT"
         echo "out=$out" >> "$GITHUB_OUTPUT"
+
+    - name: Install cosign
+      if: inputs.attest-scan == 'true'
+      uses: sigstore/cosign-installer@v3
+
+    - name: Sign the scan attestation
+      id: attest
+      if: inputs.attest-scan == 'true'
+      shell: bash
+      run: |
+        out="${{ steps.scan.outputs.out }}"
+        python3 - "$out" <<'PY'
+        import hashlib, json, sys
+        out = sys.argv[1]
+        f = json.load(open(f"{out}/findings.json"))
+        sub = hashlib.sha256(open(f"{out}/submission.cdx.json", "rb").read()).hexdigest()
+        engines = {e.get("name"): e.get("version") for e in f.get("engines", [])}
+        pred = {"artifact": {"name": f.get("artifact"), "sha256": f.get("artifact_sha256")},
+                "submission_sha256": sub,
+                "scanner": {"name": f.get("tool"), "version": f.get("tool_version"),
+                            "syft": engines.get("syft"), "fingerprint_pack": engines.get("xenolith-fingerprint")}}
+        json.dump(pred, open(f"{out}/scan-predicate.json", "w"), indent=1)
+        PY
+        cosign attest-blob --yes \
+          --type https://github.com/benheise/Xenolith/scan/attestation/v1 \
+          --predicate "$out/scan-predicate.json" \
+          --bundle "$out/submission.sigstore.json" \
+          "$out/submission.cdx.json"
+        echo "bundle=$out/submission.sigstore.json" >> "$GITHUB_OUTPUT"
 
     - name: Upload the local report as a workflow artifact (stays in your repository)
       uses: actions/upload-artifact@v4
@@ -83,7 +128,10 @@ runs:
           ${{ steps.scan.outputs.out }}/report.html
           ${{ steps.scan.outputs.out }}/not-inspected.txt
           ${{ steps.scan.outputs.out }}/submission.cdx.json
-        if-no-files-found: error
+          ${{ steps.scan.outputs.out }}/submission.spdx.json
+          ${{ steps.scan.outputs.out }}/submission.sigstore.json
+          ${{ steps.scan.outputs.out }}/scan-predicate.json
+        if-no-files-found: warn
 
     - name: Submit to Xenolith
       if: inputs.submit == 'true'

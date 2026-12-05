@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -45,6 +46,7 @@ type Scan struct {
 	Formats        map[string]int     `json:"formats"`
 	Helpers        map[string]string  `json:"helpers"`
 	Distro         string             `json:"distro,omitempty"`
+	Spec           string             `json:"cyclonedx_version,omitempty"` // 1.6 (default) or 1.7
 	Log            []string           `json:"log"`
 	Duration       string             `json:"duration"`
 }
@@ -78,6 +80,9 @@ func Write(dir string, s *Scan) error {
 		return err
 	}
 	if err := writeJSON(filepath.Join(dir, "submission.cdx.json"), Submission(s)); err != nil {
+		return err
+	}
+	if err := writeJSON(filepath.Join(dir, "submission.spdx.json"), SPDX(s)); err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(dir, "report.html"), []byte(HTML(s)), 0o644); err != nil {
@@ -120,20 +125,38 @@ func Load(dir string) (*Scan, error) {
 
 // CycloneDX document types, ordered as the spec lists them so the file reads well.
 type cdxDoc struct {
-	BomFormat    string         `json:"bomFormat"`
-	SpecVersion  string         `json:"specVersion"`
-	SerialNumber string         `json:"serialNumber"`
-	Version      int            `json:"version"`
-	Metadata     cdxMetadata    `json:"metadata"`
-	Components   []cdxComponent `json:"components"`
+	BomFormat    string          `json:"bomFormat"`
+	SpecVersion  string          `json:"specVersion"`
+	SerialNumber string          `json:"serialNumber"`
+	Version      int             `json:"version"`
+	Metadata     cdxMetadata     `json:"metadata"`
+	Components   []cdxComponent  `json:"components"`
+	Dependencies []cdxDependency `json:"dependencies,omitempty"`
+}
+
+// cdxDependency records that the product ships the components (the one relationship
+// a scan of the artifact can state).
+type cdxDependency struct {
+	Ref       string   `json:"ref"`
+	DependsOn []string `json:"dependsOn"`
 }
 
 type cdxMetadata struct {
-	Timestamp  string        `json:"timestamp"`
-	Tools      cdxTools      `json:"tools"`
-	Supplier   cdxName       `json:"supplier"`
-	Component  cdxProduct    `json:"component"`
-	Properties []cdxProperty `json:"properties"`
+	Timestamp  string         `json:"timestamp"`
+	Lifecycles []cdxLifecycle `json:"lifecycles"`
+	Tools      cdxTools       `json:"tools"`
+	Supplier   cdxName        `json:"supplier"`
+	Component  cdxProduct     `json:"component"`
+	Properties []cdxProperty  `json:"properties"`
+}
+
+type cdxLifecycle struct {
+	Phase string `json:"phase"`
+}
+
+type cdxHash struct {
+	Alg     string `json:"alg"`
+	Content string `json:"content"`
 }
 
 type cdxTools struct {
@@ -151,12 +174,13 @@ type cdxName struct {
 }
 
 type cdxProduct struct {
-	Type     string  `json:"type"`
-	BomRef   string  `json:"bom-ref"`
-	Name     string  `json:"name"`
-	Version  string  `json:"version"`
-	Supplier cdxName `json:"supplier"`
-	CPE      string  `json:"cpe,omitempty"`
+	Type     string    `json:"type"`
+	BomRef   string    `json:"bom-ref"`
+	Name     string    `json:"name"`
+	Version  string    `json:"version"`
+	Supplier cdxName   `json:"supplier"`
+	CPE      string    `json:"cpe,omitempty"`
+	Hashes   []cdxHash `json:"hashes,omitempty"`
 }
 
 type cdxProperty struct {
@@ -201,7 +225,12 @@ func Submission(s *Scan) cdxDoc {
 			tools = append(tools, cdxTool{Type: "application", Name: e.Name, Version: e.Version})
 		}
 	}
-	props := []cdxProperty{{"xenolith:evidence", "binary-scan"}, {"xenolith:artifact", s.Artifact}}
+	// CISA's 2026 minimum elements ask for the tool, the generation context and a
+	// hash: the tools list carries the scanner, Syft and the fingerprint pack versions,
+	// the lifecycle says the SBOM was made from a built artifact, and the hash is the
+	// scanned artifact's (embedded code has no file of its own to hash).
+	props := []cdxProperty{{"xenolith:evidence", "binary-scan"}, {"xenolith:artifact", s.Artifact},
+		{"xenolith:generation_context", "static analysis of the shipped artifact; nothing from it was executed"}}
 	if s.ArtifactSHA256 != "" {
 		props = append(props, cdxProperty{"xenolith:artifact_sha256", strings.ToLower(s.ArtifactSHA256)})
 	}
@@ -249,24 +278,51 @@ func Submission(s *Scan) cdxDoc {
 		if len(c.Notes) > 0 {
 			cprops = append(cprops, cdxProperty{"xenolith:note", truncate(strings.Join(c.Notes, "; "), 200)})
 		}
+		purl := c.PURL
+		if purl == "" && c.Group == "" && c.Version != "" && c.Name != "" {
+			// a name and version with no ecosystem (notices files, version resources):
+			// the generic purl type, so consumers can still match on it
+			purl = "pkg:generic/" + url.PathEscape(strings.ToLower(c.Name)) + "@" + url.PathEscape(c.Version)
+		}
 		comps = append(comps, cdxComponent{
 			Type: c.Type, BomRef: fmt.Sprintf("c%d", i+1), Group: truncate(c.Group, 300), Name: truncate(c.Name, 200),
-			Version: truncate(c.Version, 300), PURL: truncate(c.PURL, 300), CPE: truncate(c.CPE, 300),
+			Version: truncate(c.Version, 300), PURL: truncate(purl, 300), CPE: truncate(c.CPE, 300),
 			Evidence:   cdxEvidence{Identity: []cdxIdentity{{Field: "purl", Confidence: round2(c.Confidence), Methods: methods}}},
 			Properties: cprops,
 		})
 	}
+	spec := s.Spec
+	if spec != "1.7" {
+		spec = "1.6"
+	}
+	product := cdxProduct{Type: s.ProductType, BomRef: "product", Name: s.Product, Version: s.Version, Supplier: cdxName{Name: s.Supplier}, CPE: s.CPE}
+	if s.ArtifactSHA256 != "" {
+		product.Hashes = []cdxHash{{Alg: "SHA-256", Content: strings.ToLower(s.ArtifactSHA256)}}
+	}
 	return cdxDoc{
-		BomFormat: "CycloneDX", SpecVersion: "1.6", SerialNumber: "urn:uuid:" + uuid4(), Version: 1,
+		BomFormat: "CycloneDX", SpecVersion: spec, SerialNumber: "urn:uuid:" + uuid4(), Version: 1,
 		Metadata: cdxMetadata{
 			Timestamp:  time.Now().UTC().Format("2006-01-02T15:04:05Z"),
+			Lifecycles: []cdxLifecycle{{Phase: "post-build"}},
 			Tools:      cdxTools{Components: tools},
 			Supplier:   cdxName{Name: s.Supplier},
-			Component:  cdxProduct{Type: s.ProductType, BomRef: "product", Name: s.Product, Version: s.Version, Supplier: cdxName{Name: s.Supplier}, CPE: s.CPE},
+			Component:  product,
 			Properties: props,
 		},
-		Components: comps,
+		Components:   comps,
+		Dependencies: dependencies(comps),
 	}
+}
+
+func dependencies(comps []cdxComponent) []cdxDependency {
+	if len(comps) == 0 {
+		return nil
+	}
+	refs := make([]string, len(comps))
+	for i, c := range comps {
+		refs[i] = c.BomRef
+	}
+	return []cdxDependency{{Ref: "product", DependsOn: refs}}
 }
 
 func round2(f float64) float64 { return float64(int(f*100+0.5)) / 100 }
@@ -348,6 +404,8 @@ details summary{cursor:pointer}.card{background:#f6f8fa;padding:.75rem 1rem;bord
 		row(&b, c)
 	}
 	b.WriteString("</table>")
+	b.WriteString(cryptoSection(s))
+	b.WriteString(hintSections(s))
 	b.WriteString("<h2>Not inspected</h2><p class=\"note\">A scan can show what is present, never that something is absent.</p>")
 	if len(s.NotInspected) == 0 {
 		b.WriteString("<p>Everything the unpacker met was opened.</p>")

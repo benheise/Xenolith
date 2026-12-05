@@ -64,3 +64,39 @@ func TestSubmissionShape(t *testing.T) {
 		t.Fatalf("Load: %v %d", err, len(loaded.Components))
 	}
 }
+
+func TestStandardsOutputs(t *testing.T) {
+	s := &Scan{Tool: "xenolith-scan", ToolVersion: "0.2.0", Artifact: "fw.bin", ArtifactSHA256: "ABCD", Supplier: "Acme",
+		Product: "Router", Version: "1.0", ProductType: "firmware",
+		Components: []detect.Component{
+			{Name: "busybox", Version: "1.36.1", PURL: "pkg:generic/busybox@1.36.1", Type: "library", Confidence: 0.9, Techniques: []string{"binary-analysis"}, Locations: []string{"/secret/path"}},
+			{Name: "Zlib", Version: "1.3", Type: "library", Confidence: 0.75, Techniques: []string{"manifest-analysis"}},
+		}}
+	sub := Submission(s)
+	if sub.SpecVersion != "1.6" || len(sub.Metadata.Lifecycles) != 1 || sub.Metadata.Lifecycles[0].Phase != "post-build" {
+		t.Fatalf("spec/lifecycle: %+v", sub.Metadata)
+	}
+	if len(sub.Metadata.Component.Hashes) != 1 || sub.Metadata.Component.Hashes[0].Content != "abcd" {
+		t.Fatalf("product hash: %+v", sub.Metadata.Component)
+	}
+	if len(sub.Dependencies) != 1 || len(sub.Dependencies[0].DependsOn) != 2 {
+		t.Fatalf("dependencies: %+v", sub.Dependencies)
+	}
+	if sub.Components[1].PURL != "pkg:generic/zlib@1.3" {
+		t.Fatalf("generic purl: %q", sub.Components[1].PURL)
+	}
+	s.Spec = "1.7"
+	if Submission(s).SpecVersion != "1.7" {
+		t.Fatal("1.7 not honoured")
+	}
+	b, _ := json.Marshal(SPDX(s))
+	doc := string(b)
+	for _, want := range []string{`"specVersion":"3.0.1"`, `"relationshipType":"contains"`, `"completeness":"incomplete"`, `"hashValue":"abcd"`, `"software_packageUrl":"pkg:generic/busybox@1.36.1"`} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("SPDX lacks %s", want)
+		}
+	}
+	if strings.Contains(doc, "/secret/path") {
+		t.Error("SPDX output carries a file path")
+	}
+}

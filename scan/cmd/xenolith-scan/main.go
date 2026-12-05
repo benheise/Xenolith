@@ -133,6 +133,7 @@ type scanFlags struct {
 	keep, yes, attest, includeLow, quiet, noSummary                          bool
 	parallelism                                                              int
 	hide                                                                     []string // eval only: unpacked paths to delete before detection
+	cyclonedx                                                                string   // 1.6 or 1.7
 }
 
 func cmdScan(args []string) error {
@@ -151,6 +152,7 @@ func cmdScan(args []string) error {
 	fs.BoolVar(&f.keep, "keep", false, "keep the extraction directory")
 	fs.BoolVar(&f.yes, "yes", false, "accept the prefilled identity")
 	fs.BoolVar(&f.attest, "attest", false, "you may share this component list")
+	fs.StringVar(&f.cyclonedx, "cyclonedx", "1.6", "CycloneDX version of the submission: 1.6 or 1.7")
 	fs.BoolVar(&f.includeLow, "include-low", false, "include low-confidence findings in the submission")
 	fs.BoolVar(&f.quiet, "quiet", false, "less progress output")
 	fs.IntVar(&f.parallelism, "parallelism", 0, "cataloger parallelism (0 = Syft default)")
@@ -263,7 +265,10 @@ func scanOne(artifact, out string, f scanFlags, pack *fingerprint.Pack) error {
 			fmt.Println(s)
 		}
 	}
-	scan := &report.Scan{Tool: tool, ToolVersion: Version, Started: started.UTC().Format(time.RFC3339), Attest: f.attest, SourceURL: f.sourceURL}
+	if f.cyclonedx != "" && f.cyclonedx != "1.6" && f.cyclonedx != "1.7" {
+		return fmt.Errorf("--cyclonedx must be 1.6 or 1.7")
+	}
+	scan := &report.Scan{Tool: tool, ToolVersion: Version, Started: started.UTC().Format(time.RFC3339), Attest: f.attest, SourceURL: f.sourceURL, Spec: f.cyclonedx}
 	ctx := context.Background()
 	opts := detect.Options{Pack: pack, SyftVersion: syftVersion(), ToolVersion: Version, Log: logf, Parallelism: f.parallelism}
 
