@@ -63,6 +63,22 @@ class Parse(unittest.TestCase):
         self.assertEqual(row["x"]["msf"][0]["p"], "m.rb")
         self.assertEqual(out["sources"]["kev"], {"ok": "2026-11-29", "failed": "2026-11-30", "error": "403"})
 
+    def test_skipping_sightings_keeps_recent_counts(self):
+        previous = {"cves": {"CVE-2026-0001": {"sight": {"checked": "2026-11-28", "n": 5, "x": 0, "x30": 0}},
+                             "CVE-2026-0002": {"sight": {"checked": "2026-11-20", "n": 9, "x": 0, "x30": 0}}},
+                    "sources": {"circl": {"ok": "2026-11-28"}}}
+        real = enrich.fetch.get_json, enrich.fetch.get_text, enrich.fetch.get
+        def refuse(*a, **k):
+            raise enrich.fetch.FetchError("403")
+        enrich.fetch.get_json = enrich.fetch.get_text = enrich.fetch.get = refuse
+        try:
+            out = enrich.run(["CVE-2026-0001", "CVE-2026-0002"], previous, "2026-11-30", records={}, watch=[])
+        finally:
+            enrich.fetch.get_json, enrich.fetch.get_text, enrich.fetch.get = real
+        self.assertEqual(out["cves"]["CVE-2026-0001"]["sight"]["n"], 5)        # under a week old: kept
+        self.assertNotIn("sight", out["cves"]["CVE-2026-0002"])                 # ten days old: dropped
+        self.assertEqual(out["sources"]["circl"], {"ok": "2026-11-28"})         # no lookup, so no new date
+
 
 class Deadlines(unittest.TestCase):
     def test_table_rows(self):

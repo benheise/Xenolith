@@ -49,3 +49,204 @@ candidates:
       - https://www.rescana.com/post/cacti-4http2shell-ghsa-5x85-g4vc-gq53-exploited-disable-guest-access-and-patch-now
       - https://orca.security/resources/research/cacti-4http2shell-zero-day-unauthenticated-rce/
       - https://horizon3.ai/attack-research/vulnerabilities/h3-2026-0093-4http2shell/
+
+  # Not exploited yet: the rest of Ruby's October regexp fixes. Added 6 December 2026.
+  - id: ruby-regexp-gitlab-cves
+    name: "Ruby regexp compiler memory bugs found through GitLab (the three not in KEV)"
+    cves: [CVE-2026-89078, CVE-2026-93577, CVE-2026-110264]
+    ids: [GHSA-gfj3-8wj9-qx8p, GHSA-22mf-ggw7-pxfx, GHSA-qm4g-8pfh-6996]
+    component: ruby
+    status: not-exploited
+    why: >-
+      Fixed with CVE-2026-97229 in Ruby 4.0.9, 3.4.12 and 3.3.13 (23 October 2026). GitLab assigned
+      the CVEs and Ruby's maintainers use them for their own advisories. CVE-2026-97229 is in CISA
+      KEV and went onto the watchlist under `ruby` on 6 December; these three are not in KEV and no
+      exploitation is reported. CVE-2026-93577 is the same Ruby bug as CVE-2026-97229 (reached
+      through another GitLab feature), so the Ruby ranges already flag the same builds.
+    recheck: >-
+      A KEV listing or a named report of exploitation. Then add it to `ruby` with Ruby's per-branch
+      fixes from the news post (CVE-2026-89078: 3.3.13, 3.4.12, 4.0.0; CVE-2026-93577: 3.3.13,
+      3.4.12, 4.0.8; CVE-2026-110264: 3.3.13, 3.4.12, 4.0.9), not the GitLab versions in the records.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://www.ruby-lang.org/en/news/2026/10/23/regexp-fixes-for-gitlab-cves/
+
+  # Judgement calls found on 6 December 2026, mostly from the KEV coverage report's 180-day list
+  # (the first daily watch after the open-source server category was added). Ben decides.
+  - id: geoserver-geotools-jsonarraycontains
+    name: "GeoServer zero-day SQL injection in GeoTools' jsonArrayContains filter"
+    cves: [CVE-2026-76904]
+    ids: [GHSA-mqjf-5f49-2fjh]
+    component: geoserver
+    status: needs-decision
+    why: >-
+      SQL injection without a login through an OGC filter on PostGIS layers, which can lead to code
+      execution on some setups. watchTowr saw hundreds of exploitation attempts within hours of the
+      August 2026 disclosure, before any patch, but only probing with no follow-up; it is not in
+      CISA KEV. Two questions: whether attempts meet the open-source server bar (Cacti's
+      4HTTP2SHELL went in on watchTowr's captured exploitation), and where the CVE goes. The record
+      is GeoTools' (fixed in 33.6, 34.5 and 35.1), while GeoServer fixed it in 2.27.6, 2.28.5 and
+      3.0.1 according to Tenable's checks.
+    recheck: >-
+      A KEV listing or a named report of successful exploitation settles membership. Ranges would
+      come from GeoServer's release notes, not the GeoTools versions in the record.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://www.securityweek.com/hackers-exploiting-unpatched-geoserver-zero-day/
+      - https://www.csoonline.com/article/4209388/attackers-target-zero-day-vulnerability-in-geoserver.html
+
+  - id: codesys-control-cve-2026-127148
+    name: "CODESYS Control runtime pre-authentication code execution"
+    cves: [CVE-2026-127148]
+    component: codesys-control
+    status: needs-decision
+    why: >-
+      Out-of-bounds write in the online services of the CODESYS Control runtime (9.8, no login),
+      disclosed through CERT@VDE in early December 2026. Device makers build the runtime into their
+      own PLCs and panels (Beckhoff, WAGO, PLCnext, Raspberry Pi builds), so it is shared in fact,
+      but none of the stored inventories (IT and appliance vendors) lists CODESYS, so it fails the
+      two-inventory measure. No exploitation is known. 13 of 26 products are fixed in 3.5.22.50;
+      the Linux runtimes wait for 4.24.0.0, due this month.
+    recheck: >-
+      Exploitation or a KEV listing, a named-vulnerability wave, or an inventory that lists CODESYS.
+      Whether OT runtimes count as shared without stored inventories is the decision.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://thehackernews.com/2026/12/critical-codesys-flaw-lets-hackers-take.html
+
+  # Open-source servers with KEV entries that one company develops (open core or commercial
+  # editions beside an open-source one). The category's examples are community projects; whether
+  # these count is the question for each.
+  - id: gitlab-ce
+    name: "GitLab Community Edition (self-managed)"
+    cves: [CVE-2026-85706, CVE-2023-7028, CVE-2021-39935, CVE-2021-22175, CVE-2021-22205]
+    component: gitlab
+    status: needs-decision
+    why: >-
+      Open-source and widely self-hosted (official container images, NAS app catalogs), with five
+      KEV entries in GitLab's own code, the newest (a path traversal fixed in 19.3.2) added on 11
+      September 2026. GitLab Inc. develops it and sells the Enterprise Edition, so it is also one
+      company's product. Its other recent KEV flaw, CVE-2026-97229, is a Ruby bug and went under
+      `ruby` on 6 December.
+    recheck: >-
+      Ben's call on vendor-led open-source servers. If yes: an entry with GitLab's per-branch fixes
+      from its patch release pages.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-3-2-released/
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+
+  - id: zimbra
+    name: "Zimbra Collaboration (open-source and Network editions)"
+    cves: [CVE-2026-73570, CVE-2025-48700, CVE-2025-66376, CVE-2020-7796, CVE-2025-68645,
+           CVE-2025-27915, CVE-2019-9621, CVE-2024-27443, CVE-2023-34192, CVE-2024-45519,
+           CVE-2023-37580, CVE-2022-27926, CVE-2022-41352, CVE-2022-37042, CVE-2022-27925,
+           CVE-2022-27924, CVE-2018-6882, CVE-2022-24682, CVE-2019-9670]
+    component: zimbra
+    status: needs-decision
+    why: >-
+      Self-hosted mail and collaboration server with an open-source edition, run by hosting
+      providers, universities and governments. It has more KEV entries than any other untracked
+      server (19, the newest an OS command injection added on 21 August 2026, fixed in 10.1.20).
+      Synacor develops it and sells the Network Edition.
+    recheck: >-
+      Ben's call on vendor-led open-source servers. If yes: an entry with Zimbra's patch levels per
+      release line (8.8.15, 9.0, 10.0, 10.1) from its security advisories page.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://wiki.zimbra.com/wiki/Zimbra_Security_Advisories
+      - https://blog.zimbra.com/2026/07/patch-release-update-zimbra-10-1-20/
+
+  - id: langflow
+    name: "Langflow (AI workflow builder)"
+    cves: [CVE-2026-0770, CVE-2026-55255, CVE-2026-9198, CVE-2025-34291, CVE-2026-33017,
+           CVE-2025-3248]
+    component: langflow
+    status: needs-decision
+    why: >-
+      Open-source (MIT) server that teams self-host in containers to build AI agents. Six KEV
+      entries since May 2025, four of them in 2026 (KEV files CVE-2026-9198 under "IBM | Langflow").
+      Developed by DataStax, now part of IBM. Newer than the category's examples; how widely it is
+      deployed outside AI teams is the open question.
+    recheck: >-
+      Ben's call. If yes: ranges from Langflow's GitHub advisories and releases.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://github.com/langflow-ai/langflow/security/advisories/GHSA-qrpv-q767-xqq2
+      - https://www.ibm.com/support/pages/node/7278927
+
+  - id: litellm
+    name: "LiteLLM (LLM proxy server and Python library)"
+    cves: [CVE-2026-40217, CVE-2026-59822, CVE-2026-42271, CVE-2026-42208]
+    component: litellm
+    status: needs-decision
+    why: >-
+      Open-source proxy that organisations self-host in front of model APIs, and a Python library
+      that other AI products embed. Four KEV entries in 2026, the newest added on 18 November. BerriAI
+      develops it. No stored inventory lists it, so as a library it fails the two-inventory
+      measure; as a server it is vendor-led and newer than the category's examples.
+    recheck: >-
+      Ben's call, or an inventory that lists litellm. If yes: ranges from BerriAI's GitHub advisories.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://github.com/BerriAI/litellm/security/advisories/GHSA-wxxx-gvqv-xp7p
+      - https://github.com/BerriAI/litellm/security/advisories/GHSA-7488-6r32-c95q
+
+  - id: zammad
+    name: "Zammad (helpdesk server)"
+    cves: [CVE-2026-102490, CVE-2026-102489]
+    component: zammad
+    status: needs-decision
+    why: >-
+      Open-source helpdesk that organisations self-host; both flaws were added to KEV on 2 October
+      2026 (a session fixation and a privilege escalation, which Zammad's forum reports as
+      exploited). Zammad GmbH develops it and also sells hosting. Less widely deployed than the
+      category's examples.
+    recheck: >-
+      Ben's call. If yes: ranges from Zammad's release notes.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://zammad.com/en/product/releases/
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+
+  # Community-run or library, one KEV entry each.
+  - id: proftpd
+    name: "ProFTPD mod_copy unauthenticated file copy"
+    cves: [CVE-2015-3306]
+    component: proftpd
+    status: needs-decision
+    why: >-
+      A community FTP server that hosting panels and NAS firmware ship. The 2015 mod_copy flaw
+      (fixed in 1.3.5a) was added to CISA KEV on 8 October 2026; it is ProFTPD's only KEV entry.
+      It fits the open-source server description, but the flaw is old and distributions carry
+      backported fixes, so a version check would flag many patched builds.
+    recheck: >-
+      Ben's call. A new exploited ProFTPD flaw would make the case clearer.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+
+  - id: ajaxpro
+    name: "Ajax.NET Professional (AjaxPro) deserialization"
+    cves: [CVE-2021-23758]
+    component: ajaxpro
+    status: needs-decision
+    why: >-
+      A .NET library that web applications bundle; its 2021 deserialization flaw was added to CISA
+      KEV on 26 August 2026, and CISA's note says it can affect several products. No stored
+      inventory lists AjaxPro, so it fails the two-inventory measure.
+    recheck: >-
+      An inventory that lists it, or a vendor advisory wave naming it.
+    since: 2026-12-06
+    checked: 2026-12-06
+    sources:
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv

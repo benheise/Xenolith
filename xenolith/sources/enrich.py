@@ -300,13 +300,14 @@ def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | 
     for c, v in exploit.items():
         out[c]["x"] = v
     part("euvd", "euvd", lambda: euvd(want))
-    if watch:        # sightings, for the CVEs currently listed on the Threats tab; a week-old count is dropped
-        def _sightings():
-            got = sightings([c for c in watch if c in want], today)
-            keep = {c: prev[c]["sight"] for c in cves if "sight" in prev.get(c, {})
-                    and (date.fromisoformat(today) - date.fromisoformat(prev[c]["sight"]["checked"])).days < 7}
-            return {**keep, **got}
-        part("circl", "sight", _sightings)
+    # Sightings, for the CVEs currently listed on the Threats tab; a week-old count is dropped.
+    keep = {c: prev[c]["sight"] for c in cves if "sight" in prev.get(c, {})
+            and (date.fromisoformat(today) - date.fromisoformat(prev[c]["sight"]["checked"])).days < 7}
+    if watch:
+        part("circl", "sight", lambda: {**keep, **sightings([c for c in watch if c in want], today)})
+    else:            # lookup skipped (--no-sightings): keep the stored counts under the same rule
+        for c, v in keep.items():
+            out[c]["sight"] = v
 
     names = dict(previous.get("cwe_names", {}))
     used = {w for v in out.values() for w in v.get("cwe", [])}

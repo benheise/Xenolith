@@ -3,6 +3,64 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-06: Daily watch
+
+Two exploited flaws added under existing watchlist components: Ruby's regexp overflow that CISA
+lists as exploited in GitLab, and a Roundcube SQL injection that two national CERTs report
+exploited. Ten judgement calls went into `catalog/candidates.yaml`, most from the first read of
+the KEV coverage report since open-source servers became a watchlist category. 104 components, 511
+tracked CVEs (446 in KEV), 1,077 statements. The top 15 keeps the same members; PHP2Shell stays
+first (86).
+
+- **Ruby, CVE-2026-97229 (in CISA KEV since 29 October).** GitLab assigned it to code execution
+  through a crafted regular expression in a CI/CD configuration. KEV's note says other products can
+  be affected through the same Ruby/Onigmo integer overflow. Ruby's maintainers fixed it in 3.3.13,
+  3.4.12 and 4.0.8 and said on 20 November that GitLab's CVE IDs are the IDs for the Ruby bugs. New
+  incident under `ruby`, with ranges from Ruby's news post because the CVE record lists only
+  GitLab. A Metasploit module and a Nuclei template exist, and CISA requires forensic triage. Two
+  GitLab rows: GitLab's 19.4.2 patch release (fixed) and the KEV relay (exploited). It scores 63
+  and is not in the top 15, because its last development was in October. The three related CVEs
+  that are not in KEV are a `not-exploited` candidate.
+- **Roundcube, CVE-2026-48842.** Pre-authentication SQL injection in the bundled virtuser_query
+  plugin, fixed in 1.6.16 and 1.7.1 in May. It is not in CISA KEV. The Canadian Centre for Cyber
+  Security (AV26-503, updated 21 September) and Singapore's CSA (AL-2026-131, 3 October) say it
+  is exploited in the wild. New incident under `roundcube`, plus two rows for Roundcube Webmail:
+  Roundcube's release (fixed) and the Cyber Centre's report (exploited). It scores 38; the
+  report is older than the recency window.
+- **Fix: `enrich --no-sightings` dropped the stored CIRCL sighting counts** (25 CVEs) instead of
+  carrying them over. It now keeps counts under a week old, the same rule the lookup uses, and a
+  test covers it. EPSS, KEV and the enrichment were fetched once for the two new CVEs.
+- **New candidates, all `needs-decision`:** GeoServer's August zero-day in GeoTools'
+  jsonArrayContains filter (CVE-2026-76904). watchTowr saw probing only, the CVE is not in KEV, and
+  the record lists GeoTools versions, not GeoServer ones. CODESYS Control CVE-2026-127148 is shared
+  across PLC makers, but no stored inventory lists CODESYS and nothing is exploited. AjaxPro
+  (one KEV entry, a library no inventory lists) and ProFTPD (one KEV entry, a 2015 flaw) are the
+  other two. Five open-source servers that one company develops each pile up KEV entries: GitLab
+  CE (5 of its own), Zimbra (19), Langflow (6), LiteLLM (4 in 2026) and Zammad (2). Whether
+  vendor-led open-source servers count under the new category is the question for all five.
+- **KEV:** the cisagov/kev-data CSV still has 1,814 entries. Nothing was added since the last run.
+- **Change log, 4 and 5 December:** Cisco Catalyst SD-WAN Manager CVE-2026-76504 (in KEV) moved
+  into the critical EPSS band (64%). CISA published its assessment of vCenter's vmdir flaw
+  CVE-2026-123903: no known exploitation, automatable, total impact. Ivanti Connect Secure
+  CVE-2026-104935 fell to a medium score (54). Four band moves on 5 December came from the CVEs
+  added that day. Brotli's Node2Shell falls from critical to high (74) as its October listing ages.
+- **Exploitation search (last 48 hours):** nothing new in a watchlist component. Left out as
+  single products: JetBrains TeamCity CVE-2026-136858, Veeam Service Provider Console
+  CVE-2026-58072 and CVE-2026-58073, OpenEMR, Acronis Backup's plugins CVE-2026-87887, and
+  vBulletin2Shell CVE-2026-137330 (a commercial forum package; public exploit, no exploitation
+  confirmed). The N-able N-central reports of Axis 1.x CVE-2026-90436 match the stored row (fixed
+  in 2026.4 HF3, exploited). No exploitation is reported for Ruby2Shell, phpAfterShell or
+  Java4Shell.
+- **Cacti 4HTTP2SHELL** still has no CVE and no 1.2.32 release. GitHub's advisory page can't be
+  reached from this run (HTTP 403), so the check went through OSV (not listed) and news searches.
+- **No change:** Trend Micro KA-0025110 (still "as of 20 November"; the Deep Discovery Inspector
+  patch promised for 4 December isn't posted), Citrix CTX697367, Fortinet FG-IR-26-278, both
+  Hitachi Vantara alerts, Cisco v1.6, Atlassian, Splunk, Palo Alto, OvalEdge (its promised update
+  hasn't appeared), JetBrains, DigiCert, CloverDX, SonarSource, Keycloak, Quarkus (now "closed";
+  rows unchanged), Elastic, Google GCP-2026-082, KNIME, Exalate and Check Point sk185169.
+- **Not read:** Sophos (HTTP 502 or an empty reply), Arista (HTTP 406) and Broadcom's EEM article
+  (now behind a login).
+
 ## 2026-12-05: xenolith-scan 0.5: factory and corpus misses closed, Node.js SEA, blint deep mode
 
 **Scanner** (release `scan/v0.5.0`; details in `design/xenolith-scan.md`, *Closing the gaps*)

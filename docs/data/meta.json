@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05T16:04:10Z",
+ "built": "2026-12-06T00:43:20Z",
  "threats": [
   {
    "c": "php",
@@ -35,7 +35,7 @@
     "sev": "ssvc",
     "t": 86,
     "x": 35,
-    "r": 20.1,
+    "r": 19.6,
     "p": 19.7,
     "s": 11.3,
     "basis": "kev",
@@ -98,8 +98,8 @@
    "flagged": [],
    "flagged_total": 0,
    "score": {
-    "like": 0.9883,
-    "lev": 0.98826,
+    "like": 0.9887,
+    "lev": 0.98868,
     "sev": "ssvc",
     "t": 85,
     "x": 27.7,
@@ -137,7 +137,7 @@
      "s": 8.8,
      "e": 0.74793,
      "t": 85,
-     "l": 0.98826
+     "l": 0.98868
     }
    ],
    "cvss": 8.8
@@ -172,7 +172,7 @@
     "sev": "ssvc",
     "t": 77,
     "x": 35,
-    "r": 24.5,
+    "r": 23.9,
     "p": 3.1,
     "s": 14.8,
     "basis": "kev",
@@ -223,80 +223,6 @@
      "e": 0.22377,
      "k": "2026-01-23",
      "t": 52
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "axis1",
-   "component": "Apache Axis 1.x (SOAP engine)",
-   "title": "Axis 1.x SOAP fault class instantiation RCE",
-   "cves": [
-    "CVE-2026-90436"
-   ],
-   "level": "exploited",
-   "date": "2026-11-18",
-   "kev": "2026-11-18",
-   "kev_cves": 1,
-   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
-   "flagged": [
-    {
-     "k": "atlassian/confluence-data-center",
-     "s": "Atlassian",
-     "p": "Confluence Data Center",
-     "x": "exploited"
-    },
-    {
-     "k": "n-able/n-central",
-     "s": "N-able",
-     "p": "N-central",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 3,
-   "unfixed": 1,
-   "score": {
-    "sev": "ssvc",
-    "t": 77,
-    "x": 35,
-    "r": 23.4,
-    "p": 3.6,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-11-18",
-    "devk": "kev",
-    "v": "CVE-2026-90436",
-    "n": 3,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.66633,
-   "scores": [
-    {
-     "v": "CVE-2026-90436",
-     "s": 9.8,
-     "e": 0.66633,
-     "k": "2026-11-18",
-     "t": 77
     }
    ],
    "cvss": 9.8
@@ -370,6 +296,80 @@
    "cvss": 9.3
   },
   {
+   "c": "axis1",
+   "component": "Apache Axis 1.x (SOAP engine)",
+   "title": "Axis 1.x SOAP fault class instantiation RCE",
+   "cves": [
+    "CVE-2026-90436"
+   ],
+   "level": "exploited",
+   "date": "2026-11-18",
+   "kev": "2026-11-18",
+   "kev_cves": 1,
+   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
+   "flagged": [
+    {
+     "k": "atlassian/confluence-data-center",
+     "s": "Atlassian",
+     "p": "Confluence Data Center",
+     "x": "exploited"
+    },
+    {
+     "k": "n-able/n-central",
+     "s": "N-able",
+     "p": "N-central",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 3,
+   "unfixed": 1,
+   "score": {
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35,
+    "r": 22.8,
+    "p": 3.6,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-11-18",
+    "devk": "kev",
+    "v": "CVE-2026-90436",
+    "n": 3,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.66633,
+   "scores": [
+    {
+     "v": "CVE-2026-90436",
+     "s": 9.8,
+     "e": 0.66633,
+     "k": "2026-11-18",
+     "t": 76
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
    "c": "expat",
    "component": "Expat (libexpat)",
    "title": "Expat 2.4.5 parser memory corruption",
@@ -387,7 +387,7 @@
    "flagged_total": 0,
    "score": {
     "like": 0.9984,
-    "lev": 0.99841,
+    "lev": 0.99843,
     "sev": "ssvc",
     "t": 76,
     "x": 28.0,
@@ -425,21 +425,21 @@
      "s": 9.8,
      "e": 0.35027,
      "t": 76,
-     "l": 0.99841
+     "l": 0.99843
     },
     {
      "v": "CVE-2022-25235",
      "s": 9.8,
      "e": 0.04955,
      "t": 51,
-     "l": 0.98684
+     "l": 0.98686
     },
     {
      "v": "CVE-2022-25315",
      "s": 9.8,
      "e": 0.04821,
      "t": 51,
-     "l": 0.97701
+     "l": 0.97705
     }
    ],
    "cvss": 9.8
@@ -573,65 +573,6 @@
    "cvss": 9.8
   },
   {
-   "c": "brotli",
-   "component": "Google Brotli (C library)",
-   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
-   "cves": [
-    "CVE-2026-111497"
-   ],
-   "level": "exploited",
-   "date": "2026-10-27",
-   "kev": "2026-10-27",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 293,
-   "unfixed": 64,
-   "score": {
-    "sev": "ssvc",
-    "t": 75,
-    "x": 35,
-    "r": 11.4,
-    "p": 17.1,
-    "s": 11.3,
-    "basis": "kev",
-    "dev": "2026-10-27",
-    "devk": "kev",
-    "v": "CVE-2026-111497",
-    "n": 293,
-    "u": 64
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.99987,
-   "scores": [
-    {
-     "v": "CVE-2026-111497",
-     "s": 9.2,
-     "e": 0.99987,
-     "k": "2026-10-27",
-     "t": 75
-    }
-   ],
-   "cvss": 9.2
-  },
-  {
    "c": "idunno-anticsrf",
    "component": "Idunno.AntiCsrf (ASP.NET module)",
    "title": "Cookie validation deserialization",
@@ -692,6 +633,65 @@
    "cvss": 9.3
   },
   {
+   "c": "brotli",
+   "component": "Google Brotli (C library)",
+   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
+   "cves": [
+    "CVE-2026-111497"
+   ],
+   "level": "exploited",
+   "date": "2026-10-27",
+   "kev": "2026-10-27",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 293,
+   "unfixed": 64,
+   "score": {
+    "sev": "ssvc",
+    "t": 74,
+    "x": 35,
+    "r": 10.9,
+    "p": 17.1,
+    "s": 11.3,
+    "basis": "kev",
+    "dev": "2026-10-27",
+    "devk": "kev",
+    "v": "CVE-2026-111497",
+    "n": 293,
+    "u": 64
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    }
+   },
+   "epss": 0.99987,
+   "scores": [
+    {
+     "v": "CVE-2026-111497",
+     "s": 9.2,
+     "e": 0.99987,
+     "k": "2026-10-27",
+     "t": 74
+    }
+   ],
+   "cvss": 9.2
+  },
+  {
    "c": "net-snmp",
    "component": "Net-SNMP",
    "title": "snmptrapd buffer overflow",
@@ -706,8 +706,8 @@
    "flagged": [],
    "flagged_total": 0,
    "score": {
-    "like": 0.9544,
-    "lev": 0.9544,
+    "like": 0.9553,
+    "lev": 0.95527,
     "sev": "ssvc",
     "t": 74,
     "x": 26.7,
@@ -745,7 +745,7 @@
      "s": 9.8,
      "e": 0.44737,
      "t": 74,
-     "l": 0.9544
+     "l": 0.95527
     }
    ],
    "cvss": 9.8
@@ -922,7 +922,7 @@
    "unfixed": 94,
    "score": {
     "like": 0.7254,
-    "lev": 0.0044,
+    "lev": 0.00465,
     "sev": "ssvc",
     "t": 74,
     "x": 20.3,
@@ -960,7 +960,7 @@
      "s": 8.1,
      "e": 0.72539,
      "t": 74,
-     "l": 0.0044
+     "l": 0.00465
     }
    ],
    "cvss": 8.1
@@ -980,8 +980,8 @@
    "flagged": [],
    "flagged_total": 0,
    "score": {
-    "like": 0.9993,
-    "lev": 0.99934,
+    "like": 0.9994,
+    "lev": 0.99939,
     "sev": "ssvc",
     "t": 73,
     "x": 28.0,
@@ -1019,7 +1019,7 @@
      "s": 9.8,
      "e": 0.72959,
      "t": 73,
-     "l": 0.99934
+     "l": 0.99939
     }
    ],
    "cvss": 9.8
@@ -1454,11 +1454,11 @@
    "flagged": [],
    "flagged_total": 0,
    "score": {
-    "like": 0.9835,
-    "lev": 0.9835,
+    "like": 0.9844,
+    "lev": 0.98442,
     "sev": "ssvc",
     "t": 70,
-    "x": 27.5,
+    "x": 27.6,
     "r": 25.0,
     "p": 5.9,
     "s": 11.3,
@@ -1493,136 +1493,10 @@
      "s": 9.2,
      "e": 0.69369,
      "t": 70,
-     "l": 0.9835
+     "l": 0.98442
     }
    ],
    "cvss": 9.2
-  },
-  {
-   "c": "check-point-gaia",
-   "component": "Check Point Gaia (Security Gateway and Management)",
-   "title": "Check Point Multiple Products Incorrect Permission Assignment for Critical Resource",
-   "cves": [
-    "CVE-2026-123039"
-   ],
-   "level": "exploited",
-   "date": "2026-11-13",
-   "kev": "2026-11-13",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "check-point/quantum-security-gateway",
-     "s": "Check Point",
-     "p": "Quantum Security Gateway",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 6,
-   "unfixed": 0,
-   "score": {
-    "sev": "ssvc",
-    "t": 69,
-    "x": 35,
-    "r": 20.7,
-    "p": 3.4,
-    "s": 10.0,
-    "basis": "kev",
-    "dev": "2026-11-13",
-    "devk": "kev",
-    "v": "CVE-2026-123039",
-    "n": 6,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.03269,
-   "scores": [
-    {
-     "v": "CVE-2026-123039",
-     "s": 7.8,
-     "e": 0.03269,
-     "k": "2026-11-13",
-     "t": 69
-    }
-   ],
-   "cvss": 7.8
-  },
-  {
-   "c": "chromium",
-   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
-   "title": "Google Chromium Use-After-Free",
-   "cves": [
-    "CVE-2026-125350"
-   ],
-   "level": "exploited",
-   "date": "2026-11-10",
-   "kev": "2026-11-10",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 4,
-   "unfixed": 1,
-   "score": {
-    "sev": "ssvc",
-    "t": 69,
-    "x": 35,
-    "r": 19.0,
-    "p": 4.0,
-    "s": 10.9,
-    "basis": "kev",
-    "dev": "2026-11-10",
-    "devk": "kev",
-    "v": "CVE-2026-125350",
-    "n": 4,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.068,
-   "scores": [
-    {
-     "v": "CVE-2026-125350",
-     "s": 8.8,
-     "e": 0.068,
-     "k": "2026-11-10",
-     "t": 69
-    }
-   ],
-   "cvss": 8.8
   },
   {
    "c": "apache-xmlrpc",
@@ -1674,9 +1548,116 @@
      "v": "CVE-2016-5002",
      "e": 0.08275,
      "t": 39,
-     "l": 0.8029
+     "l": 0.80349
     }
    ]
+  },
+  {
+   "c": "commons-configuration",
+   "component": "Apache Commons Configuration",
+   "title": "Variable interpolation RCE",
+   "cves": [
+    "CVE-2022-33980"
+   ],
+   "note": "The same script, dns and url lookups as Text4Shell, reachable when untrusted values are interpolated. Commons Configuration 1.x is not affected.",
+   "products": 16,
+   "unfixed": 7,
+   "level": "none",
+   "date": "2026-12-01",
+   "flagged": [],
+   "flagged_total": 0,
+   "score": {
+    "like": 1.0,
+    "lev": 1.0,
+    "t": 69,
+    "x": 28.0,
+    "r": 25.0,
+    "p": 8.5,
+    "s": 7.5,
+    "basis": "lev",
+    "dev": "2026-12-01",
+    "devk": "epss",
+    "v": "CVE-2022-33980",
+    "n": 16,
+    "u": 7
+   },
+   "cisa": {},
+   "epss": 0.45284,
+   "scores": [
+    {
+     "v": "CVE-2022-33980",
+     "e": 0.45284,
+     "t": 69,
+     "l": 1.0
+    }
+   ]
+  },
+  {
+   "c": "check-point-gaia",
+   "component": "Check Point Gaia (Security Gateway and Management)",
+   "title": "Check Point Multiple Products Incorrect Permission Assignment for Critical Resource",
+   "cves": [
+    "CVE-2026-123039"
+   ],
+   "level": "exploited",
+   "date": "2026-11-13",
+   "kev": "2026-11-13",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "check-point/quantum-security-gateway",
+     "s": "Check Point",
+     "p": "Quantum Security Gateway",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 6,
+   "unfixed": 0,
+   "score": {
+    "sev": "ssvc",
+    "t": 68,
+    "x": 35,
+    "r": 20.1,
+    "p": 3.4,
+    "s": 10.0,
+    "basis": "kev",
+    "dev": "2026-11-13",
+    "devk": "kev",
+    "v": "CVE-2026-123039",
+    "n": 6,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.03269,
+   "scores": [
+    {
+     "v": "CVE-2026-123039",
+     "s": 7.8,
+     "e": 0.03269,
+     "k": "2026-11-13",
+     "t": 68
+    }
+   ],
+   "cvss": 7.8
   }
  ],
  "scoring": {
@@ -1736,6 +1717,13 @@
   "lev_window": 30
  },
  "changes": [
+  {
+   "date": "2026-12-06",
+   "cve": "CVE-2026-111497",
+   "kind": "score",
+   "text": "Threat score band: Critical → High (74)",
+   "i": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)"
+  },
   {
    "date": "2026-12-05",
    "cve": "CVE-2026-132825",
@@ -1812,17 +1800,10 @@
    "kind": "epss",
    "text": "EPSS band: medium → high (26.4%)",
    "i": "BIG-IP APM OAuth heap overflow"
-  },
-  {
-   "date": "2026-12-02",
-   "cve": "CVE-2026-90436",
-   "kind": "epss",
-   "text": "EPSS band: medium → critical (60.2%)",
-   "i": "Axis 1.x SOAP fault class instantiation RCE"
   }
  ],
  "enrich": {
-  "fetched": "2026-12-05",
+  "fetched": "2026-12-06",
   "kev": {
    "version": "2026.12.04",
    "count": 1814
@@ -1832,28 +1813,28 @@
     "ok": "2026-12-05"
    },
    "cve": {
-    "ok": "2026-12-05"
+    "ok": "2026-12-06"
    },
    "cwe": {
-    "ok": "2026-12-05"
+    "ok": "2026-12-06"
    },
    "edb": {
-    "ok": "2026-12-05"
+    "ok": "2026-12-06"
    },
    "euvd": {
-    "ok": "2026-12-05"
+    "ok": "2026-12-06"
    },
    "kev": {
-    "ok": "2026-12-05"
+    "ok": "2026-12-06"
    },
    "msf": {
-    "ok": "2026-12-05"
+    "ok": "2026-12-06"
    },
    "nuclei": {
-    "ok": "2026-12-05"
+    "ok": "2026-12-06"
    },
    "vulnrichment": {
-    "ok": "2026-12-05"
+    "ok": "2026-12-06"
    }
   }
  },
@@ -1864,17 +1845,17 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21494,
-  "products_with_data": 8951,
+  "assertions": 21498,
+  "products_with_data": 8953,
   "inventories": 464,
   "inventory_components": 337683,
   "cpe_linked_clusters": 23,
   "cpe_linked_entries": 25,
   "spine_products": 16485,
-  "spine_only_shown": 4753,
+  "spine_only_shown": 4751,
   "components": 104,
-  "scored_items": 446,
-  "scored_cves": 509,
+  "scored_items": 448,
+  "scored_cves": 511,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -8812,20 +8793,55 @@
       }
      ],
      "trackers": []
+    },
+    {
+     "name": "Regexp compiler integer overflow, exploited through GitLab",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-97229"
+     ],
+     "note": "An integer overflow in the size of a compiled pattern in Ruby's regular expression engine (Onigmo) corrupts memory, and a crafted pattern can run code. GitLab assigned the CVE: anyone can submit such a pattern in a CI/CD configuration, which GitLab compiles without a login. In CISA KEV since 2026-10-29, which names GitLab and says other products can be affected through the same Ruby bug. Ruby's maintainers treat the CVE as theirs (advisory GHSA-22mf-ggw7-pxfx). Only reachable where an application compiles a regular expression from text an attacker controls; a timeout or a length limit doesn't stop it.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-97229"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "3.3.13"
+        },
+        {
+         "introduced": "3.4.0",
+         "fixed": "3.4.12"
+        },
+        {
+         "introduced": "4.0.0",
+         "fixed": "4.0.8"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2026-97229": "2026-10-29"
+     }
     }
    ],
-   "kev": 0,
-   "assertions": 65,
-   "products": 48,
-   "contains": 60,
+   "kev": 1,
+   "assertions": 67,
+   "products": 49,
+   "contains": 62,
    "in_range": 15,
    "verdicts": {
     "present": 26,
-    "fixed": 32,
+    "fixed": 34,
     "workaround": 2,
     "not_affected": 5
    },
-   "exploitation": {}
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "apache-xmlrpc",
@@ -9683,6 +9699,32 @@
    ],
    "incidents": [
     {
+     "name": "Pre-authentication SQL injection in the virtuser_query plugin",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-48842"
+     ],
+     "note": "An attacker with no login can inject SQL through the bundled virtuser_query plugin, so only installations that turn that plugin on are exposed. Rated 8.1. Not in CISA KEV; the Canadian Centre for Cyber Security (AV26-503, updated 21 September 2026) and Singapore's CSA (AL-2026-131, 3 October 2026) report it exploited in the wild. Fixed in 1.6.16 and 1.7.1 (24 May 2026).",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-48842"
+       ],
+       "ranges": [
+        {
+         "introduced": "1.6.0",
+         "fixed": "1.6.16"
+        },
+        {
+         "introduced": "1.7.0",
+         "fixed": "1.7.1"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Post-authentication code execution (settings upload)",
      "year": 2025,
      "cves": [
@@ -9919,14 +9961,17 @@
     }
    ],
    "kev": 11,
-   "assertions": 10,
-   "products": 1,
-   "contains": 0,
+   "assertions": 12,
+   "products": 2,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
-    "not_affected": 10
+    "not_affected": 10,
+    "fixed": 2
    },
-   "exploitation": {}
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "geoserver",
@@ -10293,7 +10338,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1207,
+   "assertions": 1211,
    "latest": "2026-12-03",
    "fv": "community",
    "dp": [

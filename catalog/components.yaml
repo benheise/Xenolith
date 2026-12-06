@@ -2693,6 +2693,25 @@ components:
               - {introduced: '3.4.0', fixed: '3.4.13'}
               - {introduced: '4.0.0', fixed: '4.0.10'}
         trackers: []
+      - name: Regexp compiler integer overflow, exploited through GitLab
+        year: 2026
+        cves: [CVE-2026-97229]
+        note: >-
+          An integer overflow in the size of a compiled pattern in Ruby's regular expression
+          engine (Onigmo) corrupts memory, and a crafted pattern can run code. GitLab assigned the
+          CVE: anyone can submit such a pattern in a CI/CD configuration, which GitLab compiles
+          without a login. In CISA KEV since 2026-10-29, which names GitLab and says other products
+          can be affected through the same Ruby bug. Ruby's maintainers treat the CVE as theirs
+          (advisory GHSA-22mf-ggw7-pxfx). Only reachable where an application compiles a regular
+          expression from text an attacker controls; a timeout or a length limit doesn't stop it.
+        affected:   # The CVE record lists GitLab versions only; these are Ruby's per-branch fixes
+                    # from its 23 October 2026 news post (Ruby 3.2 and older get no fix).
+          - cves: [CVE-2026-97229]
+            ranges:
+              - {introduced: '0', fixed: '3.3.13'}
+              - {introduced: '3.4.0', fixed: '3.4.12'}
+              - {introduced: '4.0.0', fixed: '4.0.8'}
+        trackers: []
 
   # Apache XML-RPC 2.x (a single "xmlrpc" jar, which JetBrains and Atlassian ship) has neither
   # the 3.x extensions nor the 3.x parser, so only 3.x names match.
@@ -3053,6 +3072,21 @@ components:
       - '^roundcube(?:[-_ ]?mail|[-_ ]webmail)?$'
       - '^roundcube/roundcubemail$'
     incidents:
+      - name: Pre-authentication SQL injection in the virtuser_query plugin
+        year: 2026
+        cves: [CVE-2026-48842]
+        note: >-
+          An attacker with no login can inject SQL through the bundled virtuser_query plugin, so
+          only installations that turn that plugin on are exposed. Rated 8.1. Not in CISA KEV;
+          the Canadian Centre for Cyber Security (AV26-503, updated 21 September 2026) and
+          Singapore's CSA (AL-2026-131, 3 October 2026) report it exploited in the wild. Fixed in
+          1.6.16 and 1.7.1 (24 May 2026).
+        affected:   # CVE record (MITRE); the 1.5 line isn't listed and got no update
+          - cves: [CVE-2026-48842]
+            ranges:
+              - {introduced: '1.6.0', fixed: '1.6.16'}
+              - {introduced: '1.7.0', fixed: '1.7.1'}
+        trackers: []
       - name: Post-authentication code execution (settings upload)
         year: 2025
         cves: [CVE-2025-49113]
