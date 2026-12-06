@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from datetime import date, timedelta
 
-VERSION = "1.2"            # the method the site ranks by
+VERSION = "1.3"            # the method the site ranks by
 SHADOW = None              # a candidate method to compute beside it for comparison ("1.3"), or None
 
 # Points available to each part. They sum to 100.
@@ -61,6 +61,18 @@ LISTED_FLOOR = 1.0         # method 1.2: CISA SSVC says "active", or an EU explo
 
 LEV_WINDOW = 30            # days, as in NIST CSWP 41
 
+# Method 1.3 (6 December 2026).
+KEV_BASE = 30              # confirmed exploitation, kept for good
+ACTIVE_POINTS = 5          # more for signs of activity in the last ACTIVE_DAYS days
+ACTIVE_DAYS = 90
+ACTIVE_EPSS_FULL = 0.10    # today's EPSS at or above this counts as full activity; below it, in proportion
+CONFIRMED = ("kev", "statement", "ssvc", "euvd")   # sources that confirm exploitation, in the order a card names them
+EXPLOIT_FLOOR = {
+    "weaponized": 1.0,     # public Metasploit exploit module or Nuclei template, no login needed, CISA: automatable
+    "sold": 0.75,          # exploit sold commercially (catalog/exploits.yaml), no login needed
+}
+LEV_RECENT_DAYS = 90       # LEV chains only the windows that start in the last 90 days
+
 
 def _day(s: str) -> date:
     return date.fromisoformat(s[:10])
@@ -99,6 +111,55 @@ def lev(history: dict[str, float], d0: str, dn: str, window: int = LEV_WINDOW) -
     return round(1.0 - keep, 5) if used else None
 
 
+def lev_recent(history: dict[str, float], d0: str, dn: str, days: int = LEV_RECENT_DAYS, window: int = LEV_WINDOW) -> float | None:
+    """LEV over the windows that start in the last `days` days only (method 1.3).
+
+    Full LEV estimates the chance a flaw has been exploited at any point since it was first
+    scored, so it can only rise. Chaining only the recent windows gives a number that rises when
+    EPSS rises and falls back when EPSS falls.
+    """
+    cut = _day(dn) - timedelta(days=days)
+    keep = [d for d in lev_dates(d0, dn, window) if _day(d) > cut]
+    if not keep:
+        return None
+    return lev({d: v for d, v in history.items() if d in keep}, keep[0], dn, window)
+
+
+def activity(*, today: str, epss: float | None = None, dates: tuple = (), sight: dict | None = None) -> tuple[float, str | None]:
+    """How much sign of current activity there is, 0 to 1, and what showed it (method 1.3).
+
+    Today's EPSS counts in proportion up to ACTIVE_EPSS_FULL. A confirmation or exploitation
+    report dated in the last ACTIVE_DAYS days, or an exploitation sighting in the last 30, is
+    full activity.
+    """
+    best, why = 0.0, None
+    if epss:
+        best, why = min(1.0, epss / ACTIVE_EPSS_FULL), "epss"
+    for kind, d in dates:
+        if d and 0 <= (_day(today) - _day(d)).days <= ACTIVE_DAYS and best < 1.0:
+            best, why = 1.0, kind
+    if (sight or {}).get("x30") and best < 1.0:
+        best, why = 1.0, "sighting"
+    return round(best, 4), why
+
+
+def exploit_tier(*, xp: dict | None = None, sold: list | None = None, cvss_vector: str | None = None, ssvc: dict | None = None) -> str | None:
+    """The strongest exploit-availability tier that sets a floor (method 1.3), or None.
+
+    Both tiers need a flaw that can be attacked without logging in (CVSS PR:N, or the seller
+    says so). "weaponized" also needs CISA to say exploitation can be automated.
+    """
+    no_login = bool(cvss_vector) and "/PR:N" in cvss_vector
+    xp = xp or {}
+    public = any(m.get("t") == "exploit" for m in xp.get("msf") or []) or bool(xp.get("nuclei"))
+    if public and no_login and (ssvc or {}).get("a") == "yes":
+        return "weaponized"
+    for e in sold or []:
+        if (e.get("login") is False) or (e.get("login") is None and no_login):
+            return "sold"
+    return None
+
+
 def _log_share(n: int, full: int) -> float:
     return min(1.0, math.log10(1 + max(0, n)) / math.log10(1 + full))
 
@@ -118,7 +179,9 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
           level_date: str | None = None, epss: float | None = None, lev_value: float | None = None,
           epss_jump: str | None = None, published: str | None = None, cvss: float | None = None,
           products: int = 0, unfixed: int = 0, method: str = VERSION, ssvc: dict | None = None,
-          listed: str | None = None) -> dict:
+          listed: str | None = None, lev_recent_value: float | None = None, epss_high: str | None = None,
+          sight: dict | None = None, xp: dict | None = None, sold: list | None = None,
+          cvss_vector: str | None = None) -> dict:
     """Score one CVE. Returns the total, the four parts and the facts behind them.
 
     {"t": total, "x": exploitation, "r": recency, "p": reach, "s": severity,
@@ -127,6 +190,11 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
     """
     # Exploitation
     out: dict = {}
+    if method >= "1.3":
+        return _score_13(today=today, kev_added=kev_added, ransomware=ransomware, level=level, level_date=level_date,
+                         epss=epss, lev_value=lev_value, lev_recent_value=lev_recent_value, epss_high=epss_high,
+                         published=published, cvss=cvss, products=products, unfixed=unfixed, ssvc=ssvc, listed=listed,
+                         sight=sight, xp=xp, sold=sold, cvss_vector=cvss_vector)
     if kev_added:
         x = KEV_POINTS + (RANSOMWARE_POINTS if ransomware else 0)
         basis = "kev"
@@ -176,6 +244,85 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
     return out
 
 
+def _reach(products: int, unfixed: int) -> float:
+    return REACH_PRODUCT_POINTS * _log_share(products, REACH_PRODUCT_FULL) + REACH_OPEN_POINTS * _log_share(unfixed, REACH_OPEN_FULL)
+
+
+def _severity(cvss: float | None, ssvc: dict | None, out: dict) -> float:
+    share = cvss / 10.0 if cvss is not None else NO_CVSS_SHARE
+    if ssvc:
+        out["sev"] = "ssvc"
+        return SEVERITY_CVSS * share + (SEVERITY_AUTOMATABLE if ssvc.get("a") == "yes" else 0) + (SEVERITY_TOTAL if ssvc.get("i") == "total" else 0)
+    return WEIGHTS["severity"] * share
+
+
+def _score_13(*, today, kev_added, ransomware, level, level_date, epss, lev_value, lev_recent_value, epss_high,
+              published, cvss, products, unfixed, ssvc, listed, sight, xp, sold, cvss_vector) -> dict:
+    """Method 1.3. What changed from 1.2:
+
+    1. Any authoritative confirmation earns the KEV points: CISA KEV, a named vendor, CERT or
+       responder reporting attacks, CISA's own assessment of active exploitation, or an EU source
+       on the EU exploited list.
+    2. Those points are KEV_BASE for good plus up to ACTIVE_POINTS for signs of activity in the
+       last ACTIVE_DAYS days, so a quiet old listing slips a little but never below an estimate.
+    3. Unconfirmed flaws use LEV over the last 90 days, not LEV since the CVE was first scored.
+    4. An EPSS jump is a development only when it takes the score to a new 90-day high.
+    5. Exploit availability sets a floor: a public Metasploit exploit or Nuclei template on a flaw
+       that needs no login and that CISA says can be automated, or an exploit sold commercially.
+    """
+    out: dict = {}
+    sv = ssvc or {}
+    sources = {"kev": kev_added, "statement": level_date if level == "exploited" else None,
+               "ssvc": (sv.get("ts") or today) if sv.get("e") == "active" else None, "euvd": listed}
+    confirmed = [k for k in CONFIRMED if sources[k]]
+    if confirmed:
+        basis = confirmed[0]
+        reports = [("report", level_date)] if level in ("exploited", "attempted") else []
+        # CISA's assessment date moves whenever it edits the record, so it counts as activity only
+        # for a flaw outside KEV, where it is the confirmation itself.
+        dated = [(k, sources[k]) for k in confirmed if k != "ssvc" or not kev_added]
+        act, actk = activity(today=today, epss=epss, sight=sight, dates=tuple(dated + reports))
+        rw = bool(ransomware and kev_added)
+        x = KEV_BASE + ACTIVE_POINTS * act + (RANSOMWARE_POINTS if rw else 0)
+        out.update({"act": act, **({"actk": actk} if actk else {}), **({"rw": True} if rw else {})})
+    else:
+        options = {"statement": EVIDENCE_FLOOR.get(level or "", 0.0), "epss": epss or 0.0, "lev": lev_recent_value or 0.0}
+        tier = exploit_tier(xp=xp, sold=sold, cvss_vector=cvss_vector, ssvc=ssvc)
+        if tier:
+            options[tier] = EXPLOIT_FLOOR[tier]
+        basis = max(options, key=lambda k: options[k])
+        like = options[basis]
+        if like <= 0:
+            basis = "none"
+        x = NOT_KEV_MAX * like
+        out["like"] = round(like, 4)
+        if lev_value is not None:
+            out["lev"] = lev_value
+        if lev_recent_value is not None:
+            out["lev90"] = lev_recent_value
+
+    # Recency: the newest dated development
+    newest_sold = max((e["date"] for e in sold or [] if e.get("date")), default=None)
+    events = {"kev": kev_added, "report": level_date if level else None, "published": published, "exploit": newest_sold}
+    if not kev_added:
+        events["euvd"] = listed
+        events["ssvc"] = sv.get("ts") if sv.get("e") == "active" else None
+    if not confirmed:
+        events["epss"] = epss_high
+    events = {k: v for k, v in events.items() if v and v[:10] <= today}
+    devk = max(events, key=lambda k: events[k]) if events else None
+    dev = events[devk][:10] if devk else None
+    r = recency_points(dev, today)
+
+    p = _reach(products, unfixed)
+    s = _severity(cvss, ssvc, out)
+    parts = {"x": round(x, 1), "r": round(r, 1), "p": round(p, 1), "s": round(s, 1)}
+    out.update({"t": round(sum(parts.values())), **parts, "basis": basis})
+    if dev:
+        out.update({"dev": dev, "devk": devk})
+    return out
+
+
 def listable(development: str | None, today: str) -> bool:
     """True when the newest development is recent enough for the Threats tab's top list."""
     return bool(development) and (_day(today) - _day(development)).days <= LIST_DAYS
@@ -190,8 +337,10 @@ def method() -> dict:
     """The numbers the site's method page prints, so the page always matches this file."""
     return {
         "version": VERSION, "shadow": SHADOW, "weights": WEIGHTS, "severity_split": [SEVERITY_CVSS, SEVERITY_AUTOMATABLE, SEVERITY_TOTAL], "kev": KEV_POINTS, "ransomware": RANSOMWARE_POINTS,
-        "not_kev_max": NOT_KEV_MAX, "floors": EVIDENCE_FLOOR, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS, "list_days": LIST_DAYS,
+        "not_kev_max": NOT_KEV_MAX, "floors": {k: v for k, v in EVIDENCE_FLOOR.items() if VERSION < "1.3" or k != "exploited"}, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS, "list_days": LIST_DAYS,
         "epss_jump": EPSS_JUMP, "reach_products": [REACH_PRODUCT_POINTS, REACH_PRODUCT_FULL],
         "reach_open": [REACH_OPEN_POINTS, REACH_OPEN_FULL], "no_cvss_share": NO_CVSS_SHARE,
         "bands": [["Critical", 75], ["High", 55], ["Medium", 35], ["Low", 0]], "lev_window": LEV_WINDOW,
+        "kev_base": KEV_BASE, "active": ACTIVE_POINTS, "active_days": ACTIVE_DAYS, "active_epss": ACTIVE_EPSS_FULL,
+        "exploit_floors": EXPLOIT_FLOOR, "lev_recent_days": LEV_RECENT_DAYS,
     }

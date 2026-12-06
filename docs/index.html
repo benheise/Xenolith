@@ -855,18 +855,28 @@ function scoreChip(t, small) {
   return `<a class="tscore ${b.toLowerCase()}${small ? " sm" : ""}" href="#score" title="Threat score ${t} of 100, ${b}. How the score works"><b>${t}</b><span>${b}</span></a>`;
 }
 const LEVEL_WORDS = { exploited: "a vendor or responder reports attacks", attempted: "exploit attempts seen", demonstrated_preauth: "working exploit shown, no login needed", demonstrated_postauth: "working exploit shown, login needed" };
-const DEV_WORDS = { kev: "added to CISA KEV", report: "newest exploitation report", epss: "EPSS score jumped", published: "CVE published",
-  euvd: "listed on the EU exploited list", ssvc: "CISA assessed it as exploited" };
+const DEV_WORDS = { kev: "added to CISA KEV", report: "newest exploitation report", epss: "EPSS score jumped to a new 90-day high", published: "CVE published",
+  euvd: "listed on the EU exploited list", ssvc: "CISA assessed it as exploited", exploit: "exploit offered for sale" };
+const ACT_WORDS = { epss: "today's EPSS score", kev: "listed in the last 90 days", statement: "attacks reported in the last 90 days", report: "exploitation reported in the last 90 days",
+  euvd: "listed in the last 90 days", ssvc: "assessed in the last 90 days", sighting: "exploitation sighted in the last 30 days" };
 function scoreParts(sc, r = {}) {
   if (!sc || sc.t == null) return "";
   const m = META.scoring, w = m.weights;
-  const basis = sc.basis === "kev" ? `Listed in CISA KEV${sc.x > m.kev ? ", ransomware use known" : ""}`
-    : sc.basis === "statement" ? `Not in KEV; ${LEVEL_WORDS[r.x] || "exploitation report"} (likelihood ${sc.like.toFixed(2)})`
-    : sc.basis === "epss" ? `Not in KEV; EPSS ${epssPct(sc.like)} is the highest likelihood`
-    : sc.basis === "lev" ? `Not in KEV; LEV ${(sc.lev * 100).toFixed(1)}% is the highest likelihood`
-    : sc.basis === "ssvc" ? "Not in KEV; CISA's assessment says it is exploited in the wild"
-    : sc.basis === "euvd" ? "Not in KEV; on the EU exploited-vulnerabilities list"
-    : "Not in KEV, no report, no EPSS score";
+  // Confirmed flaws: a permanent base, points for current activity, and the ransomware flag
+  const act = sc.act == null ? "" : `; ${m.kev_base} for the confirmation, ${+(sc.act * m.active).toFixed(1)} of ${m.active} for current activity`
+    + (sc.act > 0 ? ` (${ACT_WORDS[sc.actk] || "recent activity"})` : " (no sign of it in the last 90 days)") + (sc.rw ? `, ${m.ransomware} for known ransomware use` : "");
+  const x = r.xp || {}, sold = (r.xs || [])[0];
+  const pub = (x.msf || []).some(e => e.t === "exploit") ? "Metasploit exploit module" : x.nuclei ? "Nuclei template" : "Metasploit exploit module or Nuclei template";
+  const basis = sc.basis === "kev" ? `Listed in CISA KEV${act}`
+    : sc.basis === "statement" && sc.act != null ? `Confirmed: ${LEVEL_WORDS.exploited}${act}`
+    : sc.basis === "ssvc" ? `Confirmed: CISA's assessment says it is exploited in the wild${act}`
+    : sc.basis === "euvd" ? `Confirmed: an EU source put it on the EU exploited-vulnerabilities list${act}`
+    : sc.basis === "statement" ? `Not confirmed; ${LEVEL_WORDS[r.x] || "exploitation report"} (likelihood ${sc.like.toFixed(2)})`
+    : sc.basis === "weaponized" ? `Not confirmed; a public ${pub} for a flaw that needs no login and that CISA says can be automated (likelihood ${sc.like.toFixed(2)})`
+    : sc.basis === "sold" ? `Not confirmed; ${sold ? `an exploit sold by ${esc(sold.by)}` : "an exploit sold commercially"}, no login needed (likelihood ${sc.like.toFixed(2)})`
+    : sc.basis === "epss" ? `Not confirmed; EPSS ${epssPct(sc.like)} is the highest likelihood`
+    : sc.basis === "lev" ? `Not confirmed; LEV over the last ${m.lev_recent_days} days, ${(sc.like * 100).toFixed(1)}%, is the highest likelihood`
+    : "Not confirmed, no report, no EPSS score";
   const dev = sc.dev ? `${DEV_WORDS[sc.devk]} ${dateEl(sc.dev)}` : "no dated development";
   if (r.n == null && sc.n != null) r = { ...r, n: sc.n, u: sc.u };
   const reach = r.n != null ? `${fmt(r.n)} product${r.n === 1 ? "" : "s"} with a vendor statement, ${fmt(r.u || 0)} with no fix stated` : "products with a vendor statement, and those with no fix";
@@ -885,7 +895,10 @@ function scoreParts(sc, r = {}) {
 function showScore() {
   const m = META.scoring, w = m.weights, top = (META.threats || [])[0];
   statusEl.textContent = `Scoring method version ${m.version}`;
-  const floors = Object.entries(m.floors).map(([k, v]) => `<tr><td>${esc(LEVEL_WORDS[k][0].toUpperCase() + LEVEL_WORDS[k].slice(1))}</td><td class="n">${v.toFixed(2)}</td><td class="n">${(v * m.not_kev_max).toFixed(1)}</td></tr>`).join("");
+  const FLOOR_WORDS = { ...LEVEL_WORDS, weaponized: "public Metasploit exploit module or Nuclei template, no login needed, CISA says automatable",
+    sold: "exploit sold commercially, no login needed" };
+  const floors = Object.entries({ ...m.floors, ...(m.exploit_floors || {}) }).sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `<tr><td>${esc(FLOOR_WORDS[k][0].toUpperCase() + FLOOR_WORDS[k].slice(1))}</td><td class="n">${v.toFixed(2)}</td><td class="n">${(v * m.not_kev_max).toFixed(1)}</td></tr>`).join("");
   const bands = m.bands.map((b, i) => `<tr><td>${b[0]}</td><td class="n">${b[1]} to ${i ? m.bands[i - 1][1] - 1 : 100}</td></tr>`).join("");
   app.innerHTML = `<div class="method">
     <button class="back" id="back">← Back</button>
@@ -902,30 +915,47 @@ function showScore() {
     <table><thead><tr><th scope="col">Band</th><th scope="col" class="n">Score</th></tr></thead><tbody>${bands}</tbody></table>
 
     <h2>Exploitation: up to ${w.exploitation} points</h2>
-    <p><b>In CISA KEV.</b> A flaw in the ${link("https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "CISA Known Exploited Vulnerabilities catalog")}
-      gets ${m.kev} points, because exploitation is confirmed. If the catalog marks it as used in ransomware attacks it gets ${m.ransomware} more.</p>
-    <p><b>Not in CISA KEV.</b> There is no confirmation, so the score uses a likelihood from 0 to 1 and multiplies it by ${m.not_kev_max}.
-      An estimate can never earn as much as a confirmed listing. The likelihood is the highest of three numbers:</p>
+    <p><b>Confirmed exploitation.</b> Any one of these confirms that attackers are using the flaw:</p>
     <ul>
-      <li><b>A sourced report.</b> A statement in the census about attacks or a working exploit sets a floor (table below).</li>
-      <li><b>EPSS.</b> ${link("https://www.first.org/epss/", "FIRST.org's forecast")} of the chance of exploitation in the next 30 days, refreshed daily.</li>
-      <li><b>LEV.</b> An estimate of the chance the flaw has already been exploited (next section).</li>
+      <li>a listing in the ${link("https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "CISA Known Exploited Vulnerabilities catalog")};</li>
+      <li>a named vendor, CERT or incident responder reporting attacks, recorded in the census with its source;</li>
+      <li>CISA's own assessment of the CVE saying it is actively exploited;</li>
+      <li>an EU source putting it on the EU exploited-vulnerabilities list.</li>
     </ul>
-    <table><thead><tr><th scope="col">Report in the census</th><th scope="col" class="n">Likelihood floor</th><th scope="col" class="n">Points</th></tr></thead><tbody>${floors}</tbody></table>
+    <p>A confirmed flaw gets ${m.kev_base} points for good. Up to ${m.active} more depend on signs that attacks are still happening: an EPSS score of
+      ${Math.round(m.active_epss * 100)}% or more today (a lower score earns a share), a confirmation or exploitation report in the last ${m.active_days} days,
+      or an exploitation sighting in the last 30 days. A KEV listing marked as used in ransomware attacks gets ${m.ransomware} more.</p>
+    <p>A listing from years ago that nobody seems to attack any more slips by at most ${m.active} points. It never falls to the level of an estimate,
+      which tops out at ${m.not_kev_max}.</p>
+    <p><b>Not confirmed.</b> The score uses a likelihood from 0 to 1 and multiplies it by ${m.not_kev_max}. The likelihood is the highest of these:</p>
+    <ul>
+      <li><b>A sourced report</b> in the census of exploit attempts or a working exploit sets a floor (table below).</li>
+      <li><b>A weapon anyone can use.</b> A public Metasploit exploit module or Nuclei template for a flaw that needs no login (CVSS PR:N) and that CISA says
+        can be automated sets the likelihood to 1, the same as an EPSS score of 100%.</li>
+      <li><b>An exploit sold commercially</b> for a flaw that needs no login sets a floor. A seller has a working attack and paying customers hold it,
+        usually before any public code exists. These are recorded by hand, with the seller's announcement, in
+        ${link(`${REPO}/blob/main/catalog/exploits.yaml`, "catalog/exploits.yaml")}.</li>
+      <li><b>EPSS.</b> ${link("https://www.first.org/epss/", "FIRST.org's forecast")} of the chance of exploitation in the next 30 days, refreshed daily.</li>
+      <li><b>LEV</b> over the last ${m.lev_recent_days} days, an estimate of the chance the flaw has been exploited recently (next section).</li>
+    </ul>
+    <table><thead><tr><th scope="col">Evidence</th><th scope="col" class="n">Likelihood floor</th><th scope="col" class="n">Points</th></tr></thead><tbody>${floors}</tbody></table>
 
-    <h2>LEV, for flaws not in KEV</h2>
+    <h2>LEV, for flaws that are not confirmed</h2>
     <p>LEV (Likely Exploited Vulnerabilities) is a metric proposed by NIST in ${link("https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.41.pdf", "CSWP 41")} (May 2025).
       EPSS only looks forward 30 days. LEV chains a flaw's EPSS history together to estimate the chance it has been exploited at any point since it was first scored:</p>
     <p class="hash">LEV = 1 − (1 − EPSS on day 1) × (1 − EPSS on day ${m.lev_window + 1}) × (1 − EPSS on day ${2 * m.lev_window + 1}) × …</p>
     <p>One EPSS score is taken at the start of each ${m.lev_window}-day window, and the last, unfinished window counts in proportion to its length.
       The build recalculates LEV every day for each watchlist CVE that is not in KEV.</p>
-    <p><b>Read LEV as a ranking aid, not a fact.</b> It can only rise, so an old flaw with a modest EPSS score drifts toward 100% whether or not anyone attacked it,
-      and a change of EPSS model moves it. NIST has published no official LEV data. That is why a LEV-based score is capped at ${m.not_kev_max} points,
-      below a KEV listing, and why the card always says which number set the points.</p>
+    <p><b>The score uses the last ${m.lev_recent_days} days only.</b> LEV since first scoring can only rise, so an old flaw with a modest EPSS score drifts
+      toward 100% whether or not anyone attacked it. The same formula over the windows that start in the last ${m.lev_recent_days} days falls when EPSS falls.
+      The card shows both numbers.</p>
+    <p><b>Read LEV as a ranking aid, not a fact.</b> A change of EPSS model moves it, and NIST has published no official LEV data. That is why a LEV-based
+      score is capped at ${m.not_kev_max} points, below a confirmation, and why the card always says which number set the points.</p>
 
     <h2>Recency: up to ${w.recency} points</h2>
     <p>The clock starts at the newest dated development: the day the flaw was added to KEV, the newest exploitation report in the census, the day the CVE was published,
-      or, for a flaw not in KEV, the newest day its EPSS score jumped by ${Math.round(m.epss_jump * 100)} points or more.</p>
+      the day a commercial exploit went on sale, or, for a flaw that is not confirmed, the newest day its EPSS score rose by ${Math.round(m.epss_jump * 100)} points
+      or more to its highest in 90 days. An EPSS score that falls and then recovers is not a development.</p>
     <ul>
       <li>${m.fresh_days} days old or newer: all ${w.recency} points.</li>
       <li>From day ${m.fresh_days} to day ${m.stale_days}: the points fall in a straight line to zero.</li>
@@ -961,8 +991,7 @@ function showScore() {
       Each CVE card shows the answers, the date CISA made them, and the deadline pair BOD 26-04 derives from them.</p>
     <ul>
       <li><b>Automatable and impact</b> feed the severity points above.</li>
-      <li><b>Exploitation</b> is shown but mostly not scored. A KEV listing is the stronger signal and already earns the points. The one exception: a flaw
-        outside KEV that CISA assesses as actively exploited, or that an EU source puts on the EU exploited-vulnerabilities list, gets the full ${m.not_kev_max} points.</li>
+      <li><b>Exploitation:</b> an assessment of active exploitation is a confirmation and earns the confirmed points above. A public proof of concept is shown, not scored.</li>
       <li><b>Deadlines</b> are shown, never scored. The census cannot know whether your asset is internet-facing, so it shows both deadlines.</li>
     </ul>
 
@@ -971,9 +1000,11 @@ function showScore() {
       well-being impact, because that level depends on your organisation. <b>Sightings</b> are counts from CIRCL's Vulnerability-Lookup for the flaws on this tab:
       unverified reports from honeypots, catalogues and social media.</p>
 
-    <h2>Public exploit code</h2>
-    <p>Cards flag a Metasploit module, a Nuclei template or an Exploit-DB entry. These flags do not add points: EPSS already counts public exploit code,
-      so scoring them again would count the same evidence twice. They break ties. Links to unvetted proof-of-concept repositories are left out on purpose.</p>
+    <h2>Exploit code</h2>
+    <p>Cards flag a Metasploit module, a Nuclei template, an Exploit-DB entry, or an exploit sold commercially. Most of these add no points: EPSS already counts
+      public exploit code, so scoring it again would count the same evidence twice. Two cases set a floor, as described under Exploitation: a public weapon for a flaw
+      that needs no login and can be automated, and a commercial exploit for a flaw that needs no login. The flags also break ties.
+      Links to unvetted proof-of-concept repositories are left out on purpose.</p>
 
     <h2>Groups of CVEs</h2>
     <p>Some entries cover several CVEs from one incident. Each CVE is scored on its own and the entry takes its highest score.</p>
@@ -1053,6 +1084,8 @@ function exploitRows(r, row) {
   if (x.nuclei) parts.push(gh("projectdiscovery/nuclei-templates", `main/${x.nuclei}`, "Nuclei detection template"));
   (x.edb || []).forEach(id => parts.push(link(`https://www.exploit-db.com/exploits/${id}`, `Exploit-DB ${id}`)));
   if (parts.length) row("Public exploit code", `${parts.join(" · ")}<div class="small muted">Exploit code exists. That is not evidence of attacks.</div>`);
+  if (r.xs) row("Exploit sold commercially", r.xs.map(e => `${link(e.u, esc(e.by))} from ${dateEl(e.d)}${e.login === false ? ", no login needed" : e.login ? ", login needed" : ""}`).join("<br>")
+    + `<div class="small muted">A working exploit is in buyers' hands. That is not evidence of attacks, and its code is not public.</div>`);
   if (r.sight && r.sight.n) row("Sightings (CIRCL)", `${link(`https://vulnerability.circl.lu/vuln/${r.id}#sightings`, `${fmt(r.sight.n)} sightings`)}`
     + (r.sight.x ? `, ${fmt(r.sight.x)} of them marked as exploitation${r.sight.x30 ? ` (${fmt(r.sight.x30)} in the last 30 days)` : ""}; newest ${dateEl(r.sight.last)} from ${esc(r.sight.src)}` : ", none marked as exploitation")
     + `<div class="small muted">Counts from CIRCL's Vulnerability-Lookup. Sightings are unverified reports from honeypots, catalogues and social media; honeypot hits are attempts, not compromises.</div>`);
@@ -1070,7 +1103,7 @@ function exploitRows(r, row) {
 const ALL_FILTERS = [
   ["kev", "In CISA KEV", r => !!r.k], ["nokev", "Not in KEV", r => !r.k], ["ft", "Forensic triage", r => r.kx && r.kx.ft],
   ["d3", "3-day deadline if exposed", r => r.bod && r.bod.x[0] === 3], ["auto", "Automatable", r => r.ssvc && r.ssvc.a === "yes"],
-  ["total", "Total control", r => r.ssvc && r.ssvc.i === "total"], ["xp", "Public exploit code", r => !!r.xp],
+  ["total", "Total control", r => r.ssvc && r.ssvc.i === "total"], ["xp", "Exploit code public or sold", r => !!r.xp || !!r.xs],
   ["open", "Products with no fix", r => r.u > 0], ["noassess", "No CISA assessment", r => !r.ssvc],
 ];
 let allShown = 50;
@@ -1227,7 +1260,9 @@ async function showCve(id) {
   exploitRows(r, row);
   const tile = (label, value, sub, hot) => `<div class="tile${hot ? " hot" : ""}"><div class="lab">${label}</div><div class="val">${value}</div><div class="sub">${sub}</div></div>`;
   const sc = r.sc || {};
-  if (sc.lev != null) row("LEV", `${(sc.lev * 100).toFixed(1)}% <span class="small muted">estimated chance it has already been exploited (NIST CSWP 41). A ranking aid, not a finding.</span>`);
+  if (sc.lev != null) row("LEV", `${(sc.lev * 100).toFixed(1)}% since first scored`
+    + (sc.lev90 != null ? `, ${(sc.lev90 * 100).toFixed(1)}% over the last ${META.scoring.lev_recent_days} days (the one the score uses)` : "")
+    + ` <span class="small muted">estimated chance it has been exploited (NIST CSWP 41). A ranking aid, not a finding.</span>`);
   const tiles = [
     tile(`<a href="#score">Threat score</a>`, sc.t != null ? sc.t : "n/a", sc.t != null ? `${scoreBand(sc.t)}, out of 100` : "not scored", sc.t >= 75),
     tile("CVSS severity", r.cvss ? r.cvss.score.toFixed(1) : "n/a", r.cvss ? `${esc(r.cvss.severity || sevWord(r.cvss.score))}, v${esc(r.cvss.version)}` : "none in the CVE record", r.cvss && r.cvss.score >= 9),

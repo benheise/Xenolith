@@ -3,6 +3,33 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-06: Threat score method 1.3
+
+**Score** (details in `SCORING.md`, *Why 1.3, and what was tested*)
+- **LEV over the last 90 days.** The score uses LEV over the windows that start in the last 90
+  days, which falls when EPSS falls. LEV since first scoring, which only rises, is still on the
+  card.
+- **EPSS developments need a new 90-day high.** A one-day rise of 10 points counts only when it
+  takes the score above every value in the 90 days before, so FIRST's 25–26 November dip and
+  1 December recovery no longer reads as a jump for about 110 CVEs. `epss.json` gains `highs`.
+- **KEV points are 30 for good plus up to 5 for current activity:** EPSS of 10% or more today (a
+  share below that), a confirmation or report in the last 90 days, or an exploitation sighting in
+  the last 30. Ransomware still adds 5. 81 of 446 listings lost 1 to 5 points.
+- **Any authoritative confirmation earns the KEV points:** a named vendor, CERT or responder
+  reporting attacks, CISA's assessment of active exploitation, or the EU exploited list, as well
+  as CISA KEV.
+- **Exploit availability sets a floor** for unconfirmed flaws that need no login: 1.0 for a public
+  Metasploit exploit module or Nuclei template that CISA says can be automated, 0.75 for an
+  exploit sold commercially. Sold exploits are recorded in the new `catalog/exploits.yaml`
+  (first entry: VulnCheck's Java4Shell exploit) and checked by `python -m xenolith community`.
+- Six entries left the top 15 (all there on EPSS recovery and full LEV) and six came in. 1.2 is
+  still computable with `scoring.score(method="1.2")`.
+
+**Site**
+- Cards say which confirmation or estimate set the exploitation points and how many came from
+  activity, show LEV both ways, and list commercially sold exploits. The method page describes
+  1.3, and the "Public exploit code" filter also matches sold exploits.
+
 ## 2026-12-06: xenolith-scan 0.5: fixes from a 500-app test
 
 **Scanner** (also in release `scan/v0.5.0`; details in `design/xenolith-scan.md`, *A test on

@@ -106,9 +106,10 @@ class Method12(unittest.TestCase):
         self.assertEqual(scoring.score(**self.common, ssvc={"e": "none", "a": "yes", "i": "total"}, method="1.1")["s"], 12.0)
 
     def test_assertion_of_exploitation_outside_kev(self):
-        s = scoring.score(**self.common, ssvc={"e": "active", "a": "no", "i": "total", "ts": "2026-11-25"})
+        # method 1.2 capped these at the estimate maximum; 1.3 counts them as confirmations (see test_scoring.Method13)
+        s = scoring.score(**self.common, ssvc={"e": "active", "a": "no", "i": "total", "ts": "2026-11-25"}, method="1.2")
         self.assertEqual((s["basis"], s["x"], s["devk"]), ("ssvc", scoring.NOT_KEV_MAX, "ssvc"))
-        s = scoring.score(**self.common, listed="2026-11-28")
+        s = scoring.score(**self.common, listed="2026-11-28", method="1.2")
         self.assertEqual((s["basis"], s["x"], s["dev"]), ("euvd", scoring.NOT_KEV_MAX, "2026-11-28"))
         poc = scoring.score(**self.common, ssvc={"e": "poc", "a": "no", "i": "total"})
         self.assertEqual(poc["x"], 0)                                                               # a public PoC is a flag, not points

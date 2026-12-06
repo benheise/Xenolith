@@ -9,7 +9,7 @@ The method is one file, [`xenolith/scoring.py`](xenolith/scoring.py). The site's
 that file's output, so this document, the page and the code describe the same thing. If you change
 a weight, change it in `scoring.py`, update the tables here, and bump `VERSION`.
 
-Method version: 1.2
+Method version: 1.3
 
 ## The four parts
 
@@ -30,29 +30,55 @@ Method version: 1.2
 
 ## Exploitation (40)
 
-**In CISA KEV.** 35 points, because exploitation is confirmed. 5 more if the catalog marks the flaw
-as used in ransomware attacks.
+**Confirmed exploitation.** Any one of these confirms that attackers are using the flaw:
 
-**Not in CISA KEV.** There is no confirmation, so the score uses a likelihood from 0 to 1 and
-multiplies it by 28. An estimate never earns as much as a confirmed listing. The likelihood is the
-highest of three numbers:
+- a listing in CISA KEV;
+- a named vendor, CERT or incident responder reporting attacks, recorded in the census as an
+  `exploited` statement with its source;
+- CISA's own assessment of the CVE (SSVC Exploitation) saying `active`;
+- an EU source putting it on ENISA's exploited-vulnerabilities list.
 
-1. **A sourced report in the census.** It sets a floor:
+A confirmed flaw gets **30 points for good**, plus **up to 5 for current activity**:
 
-   | Report | Likelihood floor | Points |
+| Sign of activity | Activity |
+| --- | --- |
+| Today's EPSS score of 10% or more | full |
+| Today's EPSS score below 10% | EPSS ÷ 0.10 (EPSS 1% earns a tenth) |
+| A confirmation or exploitation report dated in the last 90 days | full |
+| An exploitation sighting (CIRCL) in the last 30 days | full |
+
+A KEV listing marked as used in ransomware attacks gets 5 more. So a listing from years ago that
+nobody seems to attack any more slips by at most 5 points, to 30, and never reaches the level of
+an estimate (28 at most). Log4Shell, still at EPSS 99.99%, keeps all 40.
+
+CISA's assessment date changes whenever CISA edits the record, so it counts as activity only for a
+flaw outside KEV, where the assessment is the confirmation itself.
+
+**Not confirmed.** The score uses a likelihood from 0 to 1 and multiplies it by 28. The
+likelihood is the highest of these:
+
+1. **Evidence that sets a floor.**
+
+   | Evidence | Likelihood floor | Points |
    | --- | --- | --- |
-   | A vendor or responder reports attacks | 0.95 | 26.6 |
-   | Exploit attempts seen | 0.80 | 22.4 |
-   | Working exploit shown, no login needed | 0.60 | 16.8 |
-   | Working exploit shown, login needed | 0.40 | 11.2 |
+   | A public Metasploit exploit module or Nuclei template, for a flaw that needs no login (CVSS `PR:N`) and that CISA says can be automated | 1.00 | 28.0 |
+   | Exploit attempts seen (census statement) | 0.80 | 22.4 |
+   | An exploit sold commercially, for a flaw that needs no login | 0.75 | 21.0 |
+   | Working exploit shown, no login needed (census statement) | 0.60 | 16.8 |
+   | Working exploit shown, login needed (census statement) | 0.40 | 11.2 |
 
 2. **EPSS.** FIRST.org's forecast of the chance of exploitation in the next 30 days.
-3. **LEV.** An estimate of the chance the flaw has already been exploited (below).
+3. **LEV over the last 90 days** (below).
 
-One more case: a flaw outside KEV that CISA's own assessment marks as actively exploited, or that
-an EU source puts on ENISA's exploited-vulnerabilities list, gets a likelihood of 1.0 (28 points).
+A public weapon that anyone can point at an exposed service without logging in, and that CISA
+says can be run at scale, is as close to exploitation as evidence gets short of a report. A
+commercial exploit means a seller has a working attack and paying customers hold it, usually before
+any public code. Sold exploits are recorded by hand in
+[`catalog/exploits.yaml`](catalog/exploits.yaml), one entry per seller, with the seller's own
+announcement as the source; `login: true` or `false` overrides the CVE's CVSS vector when the
+seller says which. `python -m xenolith community` checks the file.
 
-## LEV, for flaws not in KEV
+## LEV, for flaws that are not confirmed
 
 LEV (Likely Exploited Vulnerabilities) is a metric NIST proposed in
 [CSWP 41](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.41.pdf) (May 2025). EPSS looks forward
@@ -70,14 +96,18 @@ This is the 30-day form in section 4.1 of the paper. `scoring.lev()` reproduces 
 example for CVE-2023-1730 (0.70 on 12 December 2024) to five decimal places; the test suite checks
 it on every change.
 
+**The score uses LEV over the last 90 days.** LEV since first scoring can only rise: an old flaw
+with a modest EPSS score drifts toward 100% whether or not anyone attacked it, and on 6 December
+2026 the median watchlist CVE outside a confirmation sat at 98.7%. `scoring.lev_recent()` applies
+the same formula to the windows that start in the last 90 days, so it falls when EPSS falls (median
+44.1% on the same day). Cards show both numbers.
+
 **Read LEV as a ranking aid, not a finding.**
 
-- It can only rise. An old flaw with a modest EPSS score drifts toward 100% whether or not anyone
-  attacked it. Most pre-2024 watchlist CVEs outside KEV already sit above 95%.
 - A change of EPSS model (March 2025, June 2026) re-scores history going forward and moves LEV.
 - NIST has published no official LEV data or code, and no peer-reviewed study has validated it.
 
-That is why a LEV-based score is capped at 28 points, below a KEV listing, and why every score
+That is why a LEV-based score is capped at 28 points, below a confirmation, and why every score
 names the number that set its exploitation points.
 
 ## Recency (25)
@@ -87,7 +117,13 @@ The clock starts at the newest dated development:
 - the day the flaw was added to CISA KEV
 - the newest exploitation report in the census
 - the day the CVE was published
-- for a flaw not in KEV, the newest day in the last 30 on which its EPSS score rose by 10 points or more
+- the newest day a commercial exploit went on sale (`catalog/exploits.yaml`)
+- for a flaw outside KEV, the day CISA assessed it as actively exploited or an EU source listed it
+- for a flaw that is not confirmed, the newest day in the stored 90 on which its EPSS score rose by
+  10 points or more in a day **and** went above every score it had in the 90 days before. A score
+  that falls and recovers is not a development: FIRST's scores for about 110 watchlist CVEs dropped
+  on 25 and 26 November 2026 and returned to the same values on 1 December, which the old rule read
+  as jumps.
 
 | Age of the newest development | Points |
 | --- | --- |
@@ -131,14 +167,15 @@ helps nor hurts. A record with no CVSS score counts as CVSS 5.0.
 
 ## What is shown but not scored
 
-- **CISA's Exploitation answer** (none, public proof of concept, active). KEV is the stronger
-  signal and already earns the points; the answer is a point-in-time judgement that can go stale.
-  The card says so when it disagrees with KEV.
+- **CISA's Exploitation answer**, except `active`, which is a confirmation (above). "Public proof
+  of concept" is shown, not scored; the answer is a point-in-time judgement that can go stale. The
+  card says so when it disagrees with KEV.
 - **BOD 26-04 deadlines.** `xenolith/bod.py` holds the directive's 16-row table. The census cannot
   know whether a reader's asset is internet-facing, so each card shows both deadlines. No default
   is applied when CISA has not assessed the CVE.
-- **Public exploit code** (Metasploit, Nuclei, Exploit-DB). EPSS already counts public exploit
-  code, so scoring it again would count the same evidence twice. It breaks ties.
+- **Public exploit code** (Metasploit, Nuclei, Exploit-DB), apart from the floor above. EPSS
+  already counts public exploit code, so scoring it again would count the same evidence twice. It
+  breaks ties.
 
 ## Groups of CVEs
 
@@ -165,7 +202,7 @@ before rounding, then the newer development.
 
 The daily workflow runs these in order; the same commands work in a clone.
 
-    python -m xenolith epss     # today's EPSS, recent EPSS jumps, and the EPSS history LEV needs
+    python -m xenolith epss     # today's EPSS, jumps to new 90-day highs, and the EPSS history LEV needs
     python -m xenolith kev      # which watchlist CVEs are in CISA KEV
     python -m xenolith enrich   # CISA SSVC, KEV detail, exploit availability, EU exploited list, CWE names
     python -m xenolith build    # scores every CVE, ranks the entries, writes docs/data
@@ -182,17 +219,51 @@ hand.
 
 | File | Holds |
 | --- | --- |
-| `data/spine/epss.json` | today's EPSS scores, and `jumps`: the day of each recent jump |
+| `data/spine/epss.json` | today's EPSS scores; `jumps`, the day of each recent jump (method 1.2); and `highs`, the newest jump to a new 90-day high (1.3) |
+| `catalog/exploits.yaml` | exploits sold commercially: CVE, seller, date, the seller's announcement, and whether a login is needed |
 | `data/spine/epss_daily.json` | the daily EPSS score of every watchlist CVE for the newest 90 days, one CVE per line; `python -m xenolith epss` adds each day |
 | `data/spine/epss_history.json` | per CVE outside KEV: first scored day and the EPSS score at each window start |
 | `data/spine/kev_watchlist.json` | KEV listing dates and ransomware flags |
 | `data/spine/enrich.json` | per CVE: CISA SSVC, the Vulnrichment repository's copy, KEV due date and forensic triage, exploit entries, EU listing, CWE; and when each source was last reached |
 | `data/history/changes.jsonl` | append-only log of what changed for each CVE |
 | `docs/data/epss_series.json` | the same daily scores for the site's trend chart, plus `wide`: days on which a quarter or more of the CVEs moved by a point or more |
-| `docs/data/cves.csv` | one row per CVE with every score and flag |
+| `docs/data/cves.csv` | one row per CVE with every score and flag, including what set the exploitation points, LEV over 90 days, activity and sold exploits |
 | `docs/data/vex/<component>.cdx.json` | the component's vendor statements as CycloneDX 1.6 VEX |
-| `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev`, newest development `dev` |
+| `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev` and `lev90`, activity `act` and what showed it `actk`, ransomware `rw`, newest development `dev`; sold exploits under `xs` |
 | `docs/data/meta.json` | `threats` (top 15), `earlier` (next 10), `scoring` (the weights the site prints) |
+
+## Why 1.3, and what was tested
+
+Method 1.3 (6 December 2026) made five changes, each answering a way the score could hold a flaw
+up or down for the wrong reason:
+
+1. **LEV over the last 90 days.** Full LEV only rises, so it gave most old flaws outside KEV the
+   full 28 points for ever.
+2. **EPSS jumps count only at a new 90-day high,** so a dip and recovery in FIRST's data is not
+   news.
+3. **KEV points split 30 + up to 5 for activity,** so a listing nobody attacks any more slips a
+   little, without an age penalty that would bury Log4Shell.
+4. **Any authoritative confirmation earns the KEV points.** A CERT or vendor reporting attacks
+   is as much a confirmation as CISA's catalog, which only lists what it can act on.
+5. **Exploit availability sets a floor** for flaws with no confirmation, including commercially
+   sold exploits that never become public (Java4Shell is the first entry).
+
+Against 1.2 on that day's data (511 scored CVEs): 391 scores unchanged, 116 lower and 4 higher.
+
+- **Top 15:** 9 entries stayed. The six that left were all there on EPSS recovery days and full
+  LEV: OpenSSL's CMS overflow (85 to 58), SnakeYAML, Expat 2.4.5, curl SOCKS5, regreSSHion and
+  net-snmp's snmptrapd. In came Check Point Multiple Products, a Chromium use-after-free, GeoServer's
+  November WFS flaws, SAP NetWeaver, Struts S2-066/067 and vCenter's vmdir bypass (60 to 71, the
+  one "public weapon" floor).
+- **KEV:** 81 of 446 listings lost 1 to 5 points; 358 had full activity, nearly all from an EPSS
+  score of 10% or more.
+- **Raised:** Java4Shell 74 to 75 (sold exploit), Roundcube CVE-2026-48842 38 to 46 (a CERT
+  report, now a confirmation), commons-collections CVE-2015-7501 46 to 53 (EU list).
+- **EPSS developments:** 56 CVEs have a jump to a new 90-day high in the stored days, against 167
+  jumps under the old rule.
+
+`scoring.score(method="1.2")` still computes the old method, and switching back is one constant
+(`VERSION`).
 
 ## Why 1.2, and what was tested
 

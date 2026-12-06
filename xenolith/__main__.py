@@ -136,6 +136,8 @@ def cmd_community(args) -> int:
     errors += wanted_mod.validate_queue(wanted_mod.load(ROOT / "catalog" / "research_queue.yaml"))
     from . import candidates as candidates_mod
     errors += candidates_mod.validate(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"), set(cat.cve_to_component))
+    from . import exploits as exploits_mod
+    errors += exploits_mod.validate(exploits_mod.load(ROOT / "catalog" / "exploits.yaml"), set(cat.cve_to_component))
     for e in errors:
         print(f"::error::{e}")
     if errors:
@@ -294,6 +296,13 @@ def cmd_epss(args) -> int:
         print(f"epss: history for LEV kept for {len(fresh)} of {len(open_cves)} CVEs outside KEV")
     except Exception as e:
         print(f"epss: history fetch failed ({e}); LEV uses the stored history")
+    # Method 1.3: an EPSS jump counts as a development only when it is a new 90-day high.
+    dpath = spine / "epss_daily.json"
+    if dpath.exists():
+        daily = json.loads(dpath.read_text(encoding="utf-8"))
+        scores["highs"] = epss.highs_from(daily, scoring.EPSS_JUMP, hist)
+        (spine / "epss.json").write_text(json.dumps(scores, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"epss: {len(scores['highs'])} CVEs with a jump to a new 90-day high in the stored days")
     return 0
 
 
@@ -354,7 +363,11 @@ def cmd_score(args) -> int:
         w = scoring.WEIGHTS
         print(f"{cve}  {r.get('i', '')}\n  Threat score {sc['t']} ({scoring.band(sc['t'])})")
         print(f"  Exploitation {sc['x']:5.1f} of {w['exploitation']}   basis: {sc['basis']}"
-              + (f", likelihood {sc['like']:.2f}" if "like" in sc else "") + (f", LEV {sc['lev']:.3f}" if "lev" in sc else ""))
+              + (f", likelihood {sc['like']:.2f}" if "like" in sc else "")
+              + (f", activity {sc['act']:.2f} ({sc.get('actk', 'none')})" if "act" in sc else "")
+              + (f", LEV {sc['lev']:.3f}" if "lev" in sc else "") + (f", LEV over 90 days {sc['lev90']:.3f}" if "lev90" in sc else ""))
+        for e in r.get("xs") or []:
+            print(f"               exploit sold by {e['by']} from {e['d']}: {e['u']}")
         print(f"  Recency      {sc['r']:5.1f} of {w['recency']}   newest development: {sc.get('dev', 'none')} ({sc.get('devk', '-')})")
         print(f"  Reach        {sc['p']:5.1f} of {w['reach']}   {r['n']} products with a statement, {r['u']} with no fix stated")
         print(f"  Severity     {sc['s']:5.1f} of {w['severity']}   CVSS {r['cvss']['score'] if 'cvss' in r else 'none in the record'}")

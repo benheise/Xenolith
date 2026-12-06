@@ -25,6 +25,7 @@ from .sources.notices import DISTRO_SCAN
 from .versions import check as range_check
 from . import bod
 from . import crosswalk
+from . import exploits as exploits_mod
 from . import history as changelog
 from . import scoring
 from . import ssvc_tree
@@ -199,7 +200,8 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
 EXPORT_COLUMNS = ["cve", "component", "incident", "threat_score", "band", "cvss", "epss", "epss_percentile", "epss_change_1d", "epss_change_7d", "epss_change_30d", "lev", "kev_added",
                   "kev_due", "ransomware", "forensic_triage", "ssvc_exploitation", "ssvc_automatable", "ssvc_technical_impact",
                   "ssvc_assessed", "bod2604_exposed_days", "bod2604_exposed_forensic_triage", "bod2604_internal_days",
-                  "metasploit", "nuclei", "exploit_db", "cwe", "products_with_statement", "products_no_fix_stated", "newest_development"]
+                  "metasploit", "nuclei", "exploit_db", "cwe", "products_with_statement", "products_no_fix_stated", "newest_development",
+                  "exploitation_basis", "lev_90d", "activity", "exploit_sold"]
 
 
 def export_rows(cve_cards: dict[str, dict]) -> list[dict]:
@@ -220,6 +222,8 @@ def export_rows(cve_cards: dict[str, dict]) -> list[dict]:
             "metasploit": yes("msf" in xp), "nuclei": yes("nuclei" in xp), "exploit_db": yes("edb" in xp),
             "cwe": " ".join(w for w, _ in r.get("cwe", [])), "products_with_statement": r.get("n", 0), "products_no_fix_stated": r.get("u", 0),
             "newest_development": sc.get("dev", ""),
+            "exploitation_basis": sc.get("basis", ""), "lev_90d": sc.get("lev90", ""), "activity": sc.get("act", ""),
+            "exploit_sold": " ".join(f"{e['by']}:{e['d']}" for e in r.get("xs") or []),
         })
     rows.sort(key=lambda x: (-(x["threat_score"] or 0), x["cve"]))
     return rows
@@ -690,6 +694,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                 by_cve_report[key] = max(by_cve_report.get(key, ""), a["updated"][:10])
             if level and (key not in by_cve_level or exploit_rank[level] < exploit_rank[by_cve_level[key]]):
                 by_cve_level[key] = level
+    sold_by_cve = exploits_mod.by_cve(exploits_mod.load(CATALOG / "exploits.yaml"))
     for comp in catalog.components.values():
         for inc in comp.incidents:
             for cve in (c.upper() for c in inc.get("cves", [])):
@@ -711,9 +716,11 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                 # The threat score. LEV is worked out only for flaws outside KEV: a KEV listing
                 # already says the flaw was exploited.
                 hist = history.get(cve) if not kev else None
-                lev_value = None
+                lev_value = lev_recent_value = None
                 if hist:
-                    lev_value = scoring.lev({d: v for d, v in hist["h"].items() if v is not None}, hist["d0"], today)
+                    known = {d: v for d, v in hist["h"].items() if v is not None}
+                    lev_value = scoring.lev(known, hist["d0"], today)
+                    lev_recent_value = scoring.lev_recent(known, hist["d0"], today)
                 en = enriched.get(cve, {})
                 card = cve_cards[cve]
                 sv = en.get("ssvc")
@@ -739,13 +746,18 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                 eu_own = eu.get("added") if any(s != "cisa_kev" for s in eu.get("src", [])) else None
                 if eu_own:
                     card["euvd"] = {"id": eu["id"], "added": eu["added"]}
+                sold = sold_by_cve.get(cve, [])
+                if sold:
+                    card["xs"] = [{"by": e["seller"], "d": e["date"], "u": e["source"], **({"login": e["login"]} if "login" in e else {})} for e in sold]
                 common = dict(
                     today=today, kev_added=kev["added"] if kev else None, ransomware=bool(kev and kev.get("ransomware")),
                     level=by_cve_level.get(key), level_date=by_cve_report.get(key), epss=score[0] if score else None,
                     lev_value=lev_value, epss_jump=(epss.get("jumps") or {}).get(cve), published=det.get("published"),
                     cvss=det["cvss"]["score"] if det.get("cvss") else None,
                     products=len(by_cve_products.get(key, ())), unfixed=len(by_cve_open.get(key, ())),
-                    ssvc=sv, listed=eu_own if not kev else None)
+                    ssvc=sv, listed=eu_own if not kev else None, lev_recent_value=lev_recent_value,
+                    epss_high=(epss.get("highs") or {}).get(cve), sight=en.get("sight"), xp=en.get("x"), sold=sold,
+                    cvss_vector=(det.get("cvss") or {}).get("vector"))
                 card["sc"] = scoring.score(**common)
                 if scoring.SHADOW:
                     card["sc2"] = scoring.score(**common, method=scoring.SHADOW)["t"]

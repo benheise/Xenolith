@@ -193,6 +193,36 @@ def jumps_from(series: dict[str, dict[str, float]], threshold: float) -> dict[st
     return dict(sorted(out.items()))
 
 
+def highs_from(daily: dict, threshold: float, history: dict | None = None, days: int = 90) -> dict[str, str]:
+    """{cve: the newest day its EPSS score rose by `threshold` or more over the day before AND went
+    above every score of the `days` days before it} (threat score method 1.3).
+
+    A fall and a recovery to the same level is not news: FIRST's scores for many CVEs dropped on
+    25 November 2026 and came back to exactly their old values on 1 December, which counted as a
+    jump under the old rule. `daily` is the rolling store ({"dates", "s"}); `history` is the LEV
+    store ({cve: {"d0", "h": {day: score}}}), which adds one older score per 30-day window.
+    """
+    from datetime import date, timedelta
+    out: dict[str, str] = {}
+    dates = daily.get("dates") or []
+    for cve, row in (daily.get("s") or {}).items():
+        seq = [(d, v) for d, v in zip(dates, row) if v is not None]
+        known = dict(seq)
+        for d, v in ((history or {}).get(cve, {}).get("h") or {}).items():
+            if v is not None:
+                known.setdefault(d, v)
+        for i in range(len(seq) - 1, 0, -1):
+            day, now = seq[i]
+            if now - seq[i - 1][1] < threshold:
+                continue
+            start = (date.fromisoformat(day) - timedelta(days=days)).isoformat()
+            before = [v for d, v in known.items() if start <= d < day]
+            if not before or now > max(before):
+                out[cve] = day
+                break
+    return dict(sorted(out.items()))
+
+
 def fetch_jumps(cves: list[str], threshold: float) -> dict[str, str]:
     """{cve: the newest day in the last 30 on which its EPSS score rose by `threshold` or more}."""
     return jumps_from(fetch_series(cves), threshold)
