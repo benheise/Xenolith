@@ -3,6 +3,22 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-06: xenolith-scan moves to its own repository
+
+- **xenolith-scan now lives in [benheise/xenolith-scanner](https://github.com/benheise/xenolith-scanner)**,
+  with its history. The fingerprint pack (`catalog/fingerprints.yaml`) and the fingerprint
+  factory (`catalog/factory.yaml` and its results) moved with it and are edited there.
+  Releases continue there as `v0.5.0` and later; `scan/v0.1.0` to `scan/v0.4.0` stay here.
+- **`catalog/fingerprints.yaml` here is now a copy** for `python -m xenolith fingerprint` and
+  the Python tests. `python tools/sync_fingerprints.py` refreshes it from the scanner (a branch,
+  a tag, or a local checkout with `--from`).
+- **The scanner reads the census from a checkout:** its `make snapshots` exports the watchlist
+  and product-registry snapshots from this repository, and a weekly workflow there opens a pull
+  request when they change.
+- **`scan/`, its three workflows and `design/xenolith-scan.md` are frozen** and carry a notice.
+  They will be removed once v0.5.0 is released from the new repository, along with
+  `catalog/factory.yaml`, the factory results, the snapshot exporters and the snapshot test.
+
 ## 2026-12-06: Threat score method 1.3
 
 **Score** (details in `SCORING.md`, *Why 1.3, and what was tested*)

@@ -1,5 +1,7 @@
 # xenolith-scan: design recommendation
 
+> **Moved** to [benheise/xenolith-scanner](https://github.com/benheise/xenolith-scanner/blob/main/docs/design.md) (`docs/design.md`). This copy is frozen and will be removed with `scan/`.
+
 **Status:** implemented through phase 10 in [`scan/`](../scan/README.md) (phases 1–4 November 2026, phases 5–10 and the 0.5.0 follow-up December 2026); see the delivery plan at the end for what each phase delivered and what is still open. The Python pieces that came first remain ([CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)): `python -m xenolith fingerprint`, the reference implementation of the watchlist detection (fingerprints in [`catalog/fingerprints.yaml`](../catalog/fingerprints.yaml), shared with the Go scanner and checked identical by its tests), and `python -m xenolith prepare`, which turns any scanner's output into a submission.
 
 ## The problem it solves

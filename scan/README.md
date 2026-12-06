@@ -1,5 +1,7 @@
 # xenolith-scan
 
+> **Moved.** xenolith-scan now lives in [benheise/xenolith-scanner](https://github.com/benheise/xenolith-scanner), with its history, the fingerprint pack and the factory. This copy is frozen and will be removed once v0.5.0 is released there; send changes to the new repository.
+
 What third-party components are inside a commercial product? Point this at the artifact
 customers receive (an installer, a firmware image, an appliance disk image, an archive, a
 container image) and get two things back:

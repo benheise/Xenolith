@@ -1,0 +1,60 @@
+"""Refresh catalog/fingerprints.yaml from benheise/xenolith-scanner, which owns the pack.
+
+    python tools/sync_fingerprints.py                 # from the scanner's main branch
+    python tools/sync_fingerprints.py --ref v0.5.0    # from a release tag
+    python tools/sync_fingerprints.py --from ../xenolith-scanner   # from a local checkout
+
+`python -m xenolith fingerprint` and the Python tests read this copy. While the frozen
+scan/ folder is still here, its embedded copy (scan/internal/fingerprint/pack.yaml) is
+written too, so the old scanner CI's comparison keeps passing.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import urllib.request
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+DST = ROOT / "catalog" / "fingerprints.yaml"
+FROZEN = ROOT / "scan" / "internal" / "fingerprint" / "pack.yaml"
+RAW = "https://raw.githubusercontent.com/benheise/xenolith-scanner/{ref}/catalog/fingerprints.yaml"
+
+
+def fetch(ref: str, local: str | None) -> bytes:
+    if local:
+        return (Path(local) / "catalog" / "fingerprints.yaml").read_bytes()
+    with urllib.request.urlopen(RAW.format(ref=ref), timeout=60) as r:
+        return r.read()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--ref", default="main", help="branch or tag of benheise/xenolith-scanner (default main)")
+    ap.add_argument("--from", dest="local", help="read from a local xenolith-scanner checkout instead")
+    args = ap.parse_args()
+    try:
+        data = fetch(args.ref, args.local)
+    except (OSError, ValueError) as e:
+        print(f"error: could not read the pack: {e}")
+        return 2
+    pack = yaml.safe_load(data)
+    if not isinstance(pack, dict) or not pack.get("components"):
+        print("error: that file is not a fingerprint pack (no components)")
+        return 2
+    if DST.read_bytes() == data:
+        print(f"{DST.relative_to(ROOT)} is already current ({len(pack['components'])} components)")
+        return 0
+    DST.write_bytes(data)
+    targets = [DST]
+    if FROZEN.parent.exists():
+        FROZEN.write_bytes(data)
+        targets.append(FROZEN)
+    print(f"wrote {', '.join(str(t.relative_to(ROOT)) for t in targets)}: {len(pack['components'])} components")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
