@@ -22,6 +22,15 @@ func sniff(p, location string, size int64) (kind, detail string) {
 	lower := strings.ToLower(location)
 	base := lower[strings.LastIndex(lower, "/")+1:]
 
+	// A UDIF disk image is known by its "koly" trailer, whatever its name. Check it
+	// before the magic numbers: a bzip2- or zlib-compressed image starts with the
+	// first compressed chunk ("BZh…"), which is not a bzip2 file.
+	if size > 512 {
+		trailer := make([]byte, 512)
+		if _, err := f.ReadAt(trailer, size-512); err == nil && bytes.HasPrefix(trailer, []byte("koly")) {
+			return "dmg", "7z"
+		}
+	}
 	switch {
 	case kernelImage(head):
 		return "kernel", ""
@@ -107,6 +116,12 @@ func sniff(p, location string, size int64) (kind, detail string) {
 			if k, d := sniffInstaller(f, size); k != "" {
 				return k, d
 			}
+			// Other installers carry their payload as a resource or an overlay: a
+			// Squirrel package, a Chromium-style 7z archive, a WiX Burn cabinet. 7-Zip
+			// finds those; extract only asks it when the listing shows an archive.
+			if size >= 1<<20 {
+				return "pe-archive", "7z"
+			}
 		}
 		return "", ""
 	}
@@ -136,12 +151,6 @@ func sniff(p, location string, size int64) (kind, detail string) {
 	}
 	if strings.HasSuffix(base, ".asar") && len(head) > 16 && binary.LittleEndian.Uint32(head) == 4 {
 		return "asar", ""
-	}
-	if strings.HasSuffix(base, ".dmg") && size > 512 {
-		trailer := make([]byte, 512)
-		if _, err := f.ReadAt(trailer, size-512); err == nil && bytes.HasPrefix(trailer, []byte("koly")) {
-			return "dmg", "7z"
-		}
 	}
 	if strings.HasSuffix(base, ".vhd") && size > 512 {
 		trailer := make([]byte, 512)

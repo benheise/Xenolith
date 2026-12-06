@@ -861,7 +861,7 @@ func cmdHelpers() error {
 	for _, n := range names {
 		p := found[n]
 		role := map[string]string{
-			"7z":          "MSI, CAB, NSIS, InstallShield, xar/pkg, DMG, VMDK, qcow2, VHD(X)",
+			"7z":          "MSI, CAB, NSIS, InstallShield, DMG, VMDK, qcow2, VHD(X), and installers that carry an archive: Squirrel, WiX Burn, Chromium-style",
 			"innoextract": "Inno Setup installers",
 			"unblob":      "firmware blobs, UBI/UBIFS, JFFS2, cramfs and other embedded filesystems",
 			"bwrap":       "sandbox for the helpers above: read-only host, no network (XENOLITH_SANDBOX=off to disable)",
@@ -877,7 +877,7 @@ func cmdHelpers() error {
 			fmt.Printf("  %-12s %s   (%s)\n", n, p, role)
 		}
 	}
-	fmt.Println("\nBuilt in: zip/jar, tar, gzip, bzip2, xz, zstd, lzma, 7z, ar/deb, rpm, cpio, squashfs, ISO 9660, ext4, raw disk images (MBR/GPT), AppImage, Electron asar, " +
+	fmt.Println("\nBuilt in: zip/jar, tar, gzip, bzip2, xz, zstd, lzma, 7z, ar/deb, rpm, cpio (newc and odc), squashfs, ISO 9660, ext4, raw disk images (MBR/GPT), AppImage, Electron asar, " +
 		"Linux kernel images (bzImage, zImage), U-Boot uImage and FIT images, Android sparse, boot, super and OTA payload.bin images, Intel HEX and S-records, " +
 		"xar/pkg with pbzx payloads, makeself and .run archives, UEFI firmware volumes, PyInstaller executables, .NET single-file bundles, " +
 		"Node.js single executable applications, container images (via Syft). Labelled, not opened: UPX-packed executables, encrypted firmware (by entropy).")

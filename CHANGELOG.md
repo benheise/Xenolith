@@ -3,6 +3,21 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-06: xenolith-scan 0.5: fixes from a 500-app test
+
+**Scanner** (also in release `scan/v0.5.0`; details in `design/xenolith-scan.md`, *A test on
+500 commercial apps*)
+- A test on 500 commercial apps outside the census (348 Windows installers, 152 macOS builds)
+  found three unpacker defects, now fixed:
+  - **DMGs compressed with bzip2** begin with their first chunk ("BZh") and were opened as
+    bzip2 files. The UDIF trailer is now read first, whatever the file is called.
+  - **macOS package payloads** are "odc" cpio archives, which the cpio library doesn't
+    read, so every payload came back empty. An odc reader is now built in.
+  - **Other Windows installers** (anything but NSIS, Inno Setup and InstallShield) were
+    never opened. 7-Zip is now asked whether a program of 1 MB or more holds an archive:
+    Squirrel packages, Chromium-style 7z payloads and WiX Burn cabinets open this way, and
+    83 of the 500 apps did.
+
 ## 2026-12-06: Daily watch
 
 Two exploited flaws added under existing watchlist components: Ruby's regexp overflow that CISA

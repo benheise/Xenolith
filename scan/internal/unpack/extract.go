@@ -3,6 +3,7 @@ package unpack
 import (
 	"archive/tar"
 	"archive/zip"
+	"bufio"
 	"compress/bzip2"
 	"compress/gzip"
 	"debug/elf"
@@ -96,6 +97,11 @@ func (r *Result) extract(kind, detail, p, dir, location string, depth int) (int,
 		return r.extractDotnetBundle(p, dir, location, depth)
 	case "nodesea":
 		return r.extractSEA(p, dir, location, depth)
+	case "pe-archive":
+		if !r.peHoldsArchive(p, dir) {
+			return 0, errNotContainer
+		}
+		return r.extractWithHelper("7z", kind, p, dir, location, depth)
 	case "upx":
 		return 0, errors.New("packed with UPX; the compressed code is not unpacked (nothing is run), so only the stub was scanned")
 	case "xar":
@@ -354,7 +360,11 @@ func (r *Result) extractRPM(p, dir, location string, depth int) (int, error) {
 }
 
 func (r *Result) extractCpio(src io.Reader, dir, location string, depth int) (int, error) {
-	cr := cpio.NewReader(src)
+	br := bufio.NewReader(src)
+	if magic, _ := br.Peek(6); string(magic) == "070707" {
+		return r.extractCpioOdc(br, dir, location, depth)
+	}
+	cr := cpio.NewReader(br)
 	n := 0
 	for {
 		h, err := cr.Next()

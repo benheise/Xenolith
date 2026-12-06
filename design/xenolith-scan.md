@@ -277,6 +277,24 @@ Two of those disagree with the maker's build script, like c-ares before them: Wi
 
 **Sandbox fix.** The helper sandbox mounted its private `/tmp` after binding the extraction directory, which hid both when the extraction root lived under `/tmp`, the default: with bubblewrap installed, 0.2.0 to 0.4.0 could not run 7-Zip, innoextract or unblob at all (the corpus runs had no bubblewrap). The private `/tmp` now goes on first, the inputs are bound back read-only and the output directory writable, a host that refuses bubblewrap new namespaces falls back with a note in the log, and a test runs a real program through bubblewrap. The corpus's Windows installers now open inside the sandbox.
 
+### A test on 500 commercial apps (December 2026)
+
+To find what the scanner misses outside the corpus, 500 commercial apps that are not in the census were scanned and nothing was submitted. They are free or trial downloads that winget lists with a proprietary licence: 348 Windows installers and 152 macOS builds of such products from Homebrew, each checked against the catalogue's SHA-256. Three unpacker defects came out of it:
+
+- **bzip2 DMGs.** A DMG compressed with bzip2 begins with its first compressed chunk ("BZh") and was opened as a bzip2 file. The UDIF `koly` trailer is now read before the magic numbers.
+- **macOS package payloads.** These are "odc" cpio archives (magic 070707), and the cpio library reads only the SVR4 formats. Every payload came back empty until a small odc reader was added.
+- **Other Windows installers.** Anything but NSIS, Inno Setup and InstallShield was never opened. 7-Zip is now asked whether a program of 1 MB or more holds an archive, and only such programs are extracted; 83 of the 500 apps opened this way (Squirrel packages, Chromium-style 7z payloads, WiX Burn cabinets). Without 7-Zip, or at the depth limit, the guess is dropped without a note.
+
+With those fixes, and with 7-Zip 26.00 and innoextract built from upstream source, 450 of the 500 opened: every macOS build and 298 of 348 Windows installers. The scan made 48,562 findings at 0.7 or above. Still closed: 20 installers made with Inno Setup 6.4.2 or later, which upstream innoextract doesn't read either; 21 custom bootstrappers, web-download stubs and install4j installers; and two UPX-packed stubs.
+
+In the apps that do open, the largest gaps, by apps affected, are:
+
+- Chromium linked in outside Electron: rebranded browsers, Qt WebEngine, CEF and NW.js on macOS (27).
+- FFmpeg without a version (98, 93 of them the `ffmpeg.dll` that Chromium and Electron ship, which carries no version string).
+- Frameworks embedded in macOS apps, whose Info.plist the scanner doesn't read: Mantle 49, Squirrel 47, ReactiveObjC 41, Sparkle 23, Qt 17.
+- Programs left under MSI file-table keys: 1,569 in 36 apps, mostly .NET libraries.
+- Libraries that ship as their own files and have no fingerprint yet: libffi, JNA, winpty, Mesa llvmpipe and the MinGW-w64 runtime.
+
 ## Security of the tool itself
 
 The tool reads attacker-controlled input by design. Run every parser under the unpacking limits, fuzz the extractors (Go's native fuzzing), run optional helpers (and blint in deep mode) in a bubblewrap sandbox (read-only host, private `/tmp`, no network, only the output directory writable; `XENOLITH_SANDBOX=off` to disable) when `bwrap` is installed and usable, never execute or mount artifact content, and keep the dependency set small and pinned with automated update PRs. Treat a parser crash on a malformed artifact as a bug to fix, not a scan result.

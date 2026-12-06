@@ -41,16 +41,18 @@ Contributor workflow: [CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)
    (router `.chk`/`.trx` images). Also built in, for firmware and appliances: Linux kernel
    images (bzImage, zImage, with the initramfs), U-Boot uImage and FIT images, Android
    sparse, boot, super and OTA `payload.bin` images, UEFI firmware volumes, Intel HEX and
-   S-records, xar/pkg with pbzx payloads, and makeself/`.run` archives; and for
+   S-records, macOS packages (xar with gzip or pbzx payloads in either cpio format), and
+   makeself/`.run` archives; and for
    applications: PyInstaller one-file executables, .NET single-file bundles and Node.js
    single executable applications (the bundled libraries, `dist-info` metadata,
    `.deps.json`, the application's main script and its assets come out and are
    scanned).
    UPX-packed executables and high-entropy (likely encrypted) firmware are labelled in
    `not-inspected.txt`, not opened. Optional helpers found on `PATH`: 7-Zip (MSI, CAB,
-   NSIS, InstallShield, DMG, VMDK, qcow2, VHD; MSI files get their installed paths back
-   from the MSI tables), innoextract (Inno Setup), unblob (firmware blobs, UBI, JFFS2,
-   cramfs). Helpers run inside bubblewrap when it is installed and usable (read-only
+   NSIS, InstallShield, DMG, VMDK, qcow2, VHD, and any other Windows installer of 1 MB or
+   more that carries an archive, such as Squirrel, WiX Burn and Chromium-style installers;
+   MSI files get their installed paths back from the MSI tables), innoextract (Inno
+   Setup), unblob (firmware blobs, UBI, JFFS2, cramfs). Helpers run inside bubblewrap when it is installed and usable (read-only
    host, private `/tmp`, no network; `XENOLITH_SANDBOX=off` turns it off; a host that
    refuses it new namespaces gets a note in the log). Nothing from the artifact is executed,
    mounted or emulated. Depth, byte and file limits bound the extraction; traversal

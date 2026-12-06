@@ -190,6 +190,21 @@ func TestSniffHelperFormats(t *testing.T) {
 	}
 }
 
+func TestSniffCompressedDMG(t *testing.T) {
+	// A bzip2-compressed (UDBZ) image starts with its first chunk's "BZh9"; the
+	// "koly" trailer says what it is, with or without a .dmg name.
+	dir := t.TempDir()
+	body := append([]byte("BZh91AY&SY"), make([]byte, 2000)...)
+	trailer := append([]byte("koly"), make([]byte, 508)...)
+	for _, name := range []string{"Typora-1.14.18.dmg", "download"} {
+		p := filepath.Join(dir, name)
+		os.WriteFile(p, append(append([]byte{}, body...), trailer...), 0o644)
+		if kind, helper := sniff(p, name, int64(len(body)+len(trailer))); kind != "dmg" || helper != "7z" {
+			t.Errorf("%s: sniffed %q %q, want dmg 7z", name, kind, helper)
+		}
+	}
+}
+
 func TestStaticLibInsideWheel(t *testing.T) {
 	// numpy ships GNU-format static libraries; they used to crash the ar reader.
 	whl := zipBytes(t, map[string]string{"numpy/core/lib/libnpymath.a": string(gnuStaticLib()), "numpy/__init__.py": ""})
@@ -254,5 +269,50 @@ func TestGzipTrailingData(t *testing.T) {
 	}
 	if len(r.NotInspected) != 1 || !strings.Contains(r.NotInspected[0], "trailing data") {
 		t.Fatalf("trailing data should be noted: %v", r.NotInspected)
+	}
+}
+
+func TestPEArchiveProbe(t *testing.T) {
+	// An installer whose payload is an archive appended to the program (a Squirrel
+	// or Burn bundle, say) is opened through 7-Zip; a plain program is left alone.
+	if findHelpers("auto")["7z"] == "" {
+		t.Skip("7-Zip not installed")
+	}
+	stub := append([]byte("MZ"), make([]byte, 1<<20)...)
+	dir := t.TempDir()
+	setup := filepath.Join(dir, "Setup.exe")
+	os.WriteFile(setup, append(append([]byte{}, stub...), zipBytes(t, map[string]string{"App-1.2.3-full.nupkg/lib/app.txt": "hello"})...), 0o644)
+	r, err := Run(setup, Options{Root: filepath.Join(dir, "out")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Cleanup()
+	if r.Formats["pe-archive"] != 1 || len(r.Entries) != 1 || r.Entries[0].Location != "Setup.exe!/App-1.2.3-full.nupkg/lib/app.txt" {
+		t.Errorf("payload not opened: formats %v, entries %v, not inspected %v", r.Formats, r.Entries, r.NotInspected)
+	}
+	plain := filepath.Join(dir, "tool.exe")
+	os.WriteFile(plain, stub, 0o644)
+	r2, err := Run(plain, Options{Root: filepath.Join(dir, "out2")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r2.Cleanup()
+	if len(r2.Formats) != 0 || len(r2.NotInspected) != 0 {
+		t.Errorf("a plain program must not be reported: formats %v, not inspected %v", r2.Formats, r2.NotInspected)
+	}
+}
+
+func TestPEArchiveWithoutSevenZip(t *testing.T) {
+	// Without 7-Zip every large program would otherwise be reported as needing it.
+	dir := t.TempDir()
+	p := filepath.Join(dir, "tool.exe")
+	os.WriteFile(p, append([]byte("MZ"), make([]byte, 1<<20)...), 0o644)
+	r, err := Run(p, Options{Root: filepath.Join(dir, "out"), Helpers: "none"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Cleanup()
+	if len(r.Formats) != 0 || len(r.NotInspected) != 0 {
+		t.Errorf("formats %v, not inspected %v", r.Formats, r.NotInspected)
 	}
 }

@@ -301,3 +301,32 @@ func (r *Result) helperCommand(ctx context.Context, workdir string, ro []string,
 func (r *Result) HelperCommand(ctx context.Context, workdir string, ro []string, bin string, args ...string) *exec.Cmd {
 	return r.helperCommand(ctx, workdir, ro, bin, args...)
 }
+
+// peHoldsArchive asks 7-Zip whether a Windows program carries an archive it can
+// open (in a resource, an overlay or appended): the technical listing names a
+// type other than the executable formats. Without 7-Zip the answer is no.
+func (r *Result) peHoldsArchive(p, dir string) bool {
+	bin := r.Helpers["7z"]
+	if bin == "" {
+		return false
+	}
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	out, _ := r.helperCommand(ctx, dir, []string{abs}, bin, "l", "-slt", "-p", "-bd", abs).CombinedOutput()
+	for _, line := range strings.Split(string(out), "\n") {
+		t, ok := strings.CutPrefix(strings.TrimSpace(line), "Type = ")
+		if !ok {
+			continue
+		}
+		switch strings.TrimSpace(t) {
+		case "PE", "COFF", "TE", "ELF", "MachO", "":
+		default:
+			return true
+		}
+	}
+	return false
+}

@@ -214,6 +214,9 @@ func (r *Result) consider(p, location string, size int64, depth int) {
 		return
 	}
 	if depth >= r.opts.MaxDepth {
+		if kind == "pe-archive" {
+			return // only a guess that the program holds an archive; not worth a note
+		}
 		r.skip(location, fmt.Sprintf("%s nested deeper than %d containers", kind, r.opts.MaxDepth))
 		return
 	}
@@ -222,6 +225,10 @@ func (r *Result) consider(p, location string, size int64, depth int) {
 	if err != nil && n == 0 {
 		_ = os.RemoveAll(dir)
 		delete(r.locations, dir)
+		if errors.Is(err, errNotContainer) {
+			r.next--
+			return
+		}
 		if errors.Is(err, errHelperMissing) {
 			r.skip(location, fmt.Sprintf("%s: needs %s (not installed)", kind, detail))
 		} else if errors.Is(err, errEncrypted) {
@@ -268,6 +275,9 @@ var (
 	errHelperMissing = errors.New("helper missing")
 	errEncrypted     = errors.New("encrypted")
 	errLimit         = errors.New("extraction limit reached")
+	// errNotContainer: the file turned out not to hold anything to extract (an
+	// ordinary program probed for an embedded archive); nothing is reported.
+	errNotContainer = errors.New("not a container")
 )
 
 // writeMember writes one extracted file under dir, enforcing the limits and
