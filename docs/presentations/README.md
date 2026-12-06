@@ -29,7 +29,7 @@ A conference talk on why software transparency matters. It covers:
 - two weeks of Java4Shell statements as the census recorded them;
 - what Xenolith does about it, and a call to action for vendors, buyers and regulators.
 
-Every figure is cited on its slide. The full source list is on slides 20 and 21, and the document control and notices are on slide 22. The figures about Xenolith's own scans come from [`design/xenolith-scan.md`](../../design/xenolith-scan.md#real-artifact-proofs-november-2026).
+Every figure is cited on its slide. The full source list is on slides 20 and 21, and the document control and notices are on slide 22. The figures about Xenolith's own scans come from [the scanner's design doc](https://github.com/benheise/xenolith-scanner/blob/main/docs/design.md#real-artifact-proofs-november-2026).
 
 ## Changing the deck
 

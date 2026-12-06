@@ -4,9 +4,7 @@
     python tools/sync_fingerprints.py --ref v0.5.0    # from a release tag
     python tools/sync_fingerprints.py --from ../xenolith-scanner   # from a local checkout
 
-`python -m xenolith fingerprint` and the Python tests read this copy. While the frozen
-scan/ folder is still here, its embedded copy (scan/internal/fingerprint/pack.yaml) is
-written too, so the old scanner CI's comparison keeps passing.
+`python -m xenolith fingerprint` and the Python tests read this copy.
 """
 from __future__ import annotations
 
@@ -19,7 +17,6 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DST = ROOT / "catalog" / "fingerprints.yaml"
-FROZEN = ROOT / "scan" / "internal" / "fingerprint" / "pack.yaml"
 RAW = "https://raw.githubusercontent.com/benheise/xenolith-scanner/{ref}/catalog/fingerprints.yaml"
 
 
@@ -48,11 +45,7 @@ def main() -> int:
         print(f"{DST.relative_to(ROOT)} is already current ({len(pack['components'])} components)")
         return 0
     DST.write_bytes(data)
-    targets = [DST]
-    if FROZEN.parent.exists():
-        FROZEN.write_bytes(data)
-        targets.append(FROZEN)
-    print(f"wrote {', '.join(str(t.relative_to(ROOT)) for t in targets)}: {len(pack['components'])} components")
+    print(f"wrote {DST.relative_to(ROOT)}: {len(pack['components'])} components")
     return 0
 
 

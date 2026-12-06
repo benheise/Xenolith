@@ -3,6 +3,18 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-06: Frozen scanner copy removed after xenolith-scan 0.5.0
+
+xenolith-scan 0.5.0 is released from [benheise/xenolith-scanner](https://github.com/benheise/xenolith-scanner/releases/tag/v0.5.0),
+so the frozen copy here is gone: `scan/`, the scanner, release and fingerprint-factory
+workflows, `catalog/factory.yaml` and the factory results, `tools/export_watchlist.py`,
+`tools/export_registry.py`, `tools/openwrt_truth.py` (moved to the scanner repository),
+`design/xenolith-scan.md` (now the scanner's `docs/design.md`), the test that compared
+the frozen watchlist snapshot and the corpus `found_at` test (now a Go test there). `catalog/fingerprints.yaml` matches the scanner's v0.5.0 pack;
+`python tools/sync_fingerprints.py` refreshes it and no longer writes a second copy. Links in
+the README, CONTRIBUTING, the site's sources and the presentations README point to the new
+repository.
+
 ## 2026-12-06: xenolith-scan moves to its own repository
 
 - **xenolith-scan now lives in [benheise/xenolith-scanner](https://github.com/benheise/xenolith-scanner)**,

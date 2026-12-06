@@ -1633,7 +1633,7 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
         aside: dict[str, list[tuple[dict, dict]]] = {}
         for c in inv.get("components", []):
             # Scanner findings carry a confidence; below the line they stay searchable
-            # in the inventory but don't become statements (design/xenolith-scan.md).
+            # in the inventory but don't become statements (xenolith-scanner's docs/design.md).
             if c.get("confidence") is not None and float(c["confidence"]) < STATEMENT_CONFIDENCE:
                 continue
             cid = catalog.match_component(c["name"], c.get("version", ""))

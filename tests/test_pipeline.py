@@ -910,15 +910,6 @@ class FingerprintTest(unittest.TestCase):
         self.assertIn(("qtwebengine", "5.15.19"), found)                   # Qt's fork is not a Chromium patch level
         self.assertNotIn(("chromium", "87.0.4280.144"), found)
 
-    def test_scanner_watchlist_snapshot_is_current(self):
-        """xenolith-scan links findings by name from a snapshot of components.yaml."""
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("export_watchlist", ROOT / "tools" / "export_watchlist.py")
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        shipped = json.loads((ROOT / "scan" / "internal" / "watchlist" / "watchlist.min.json").read_text(encoding="utf-8"))
-        self.assertEqual(shipped, mod.rows(), "run `python tools/export_watchlist.py` after changing notices_names")
-
     def test_distribution_images_skip_the_range_check(self):
         from xenolith.sources import notices as nmod
         deb = [{"name": f"pkg{i}", "version": "1-1", "found_by": "syft:dpkg-db-cataloger"} for i in range(25)]

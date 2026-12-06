@@ -144,12 +144,6 @@ class CatalogDiscoveryUrlsTest(unittest.TestCase):
                 self.assertTrue(is_https(page), f"{d['product']}: found_at {page!r}")
                 self.assertNotEqual(page, d["url"], f"{d['product']}: found_at is the document itself")
 
-    def test_corpus_found_at(self):
-        corpus = yaml.safe_load((ROOT / "scan" / "corpus" / "manifest.yaml").read_text(encoding="utf-8"))
-        for c in corpus["artifacts"]:
-            self.assertTrue(is_https(c.get("found_at", "")), f"{c['product']} {c['version']}: found_at missing")
-            self.assertNotEqual(c["found_at"], c["artifact"])
-
 
 if __name__ == "__main__":
     unittest.main()
