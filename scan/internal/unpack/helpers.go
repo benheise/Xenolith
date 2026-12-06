@@ -7,6 +7,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -329,4 +331,82 @@ func (r *Result) peHoldsArchive(p, dir string) bool {
 		}
 	}
 	return false
+}
+
+// Helpers that are installed but too old to open what the scanner hands them.
+// 7-Zip reads DMGs compressed with XZ (ULMO), and ZIP, SquashFS and RPM archives
+// compressed with Zstandard, from 24.01. innoextract 1.9, its last release, reads
+// Inno Setup only up to 6.0.5; the unreleased 1.10 built from upstream source
+// reads up to 6.3.3.
+var (
+	min7z          = [2]int{24, 1}
+	minInnoextract = [2]int{1, 10}
+	re7zVersion    = regexp.MustCompile(`7-Zip(?:\s+\([a-z]\))?(?:\s+\[\d+\])?\s+(\d+)\.(\d+)`)
+	reInnoVersion  = regexp.MustCompile(`innoextract\s+(\d+)\.(\d+)(\S*)`)
+	reInnoReads    = regexp.MustCompile(`Inno Setup [\d.]+ to (\d+(?:\.\d+)*)`)
+)
+
+// HelperCheck is what an installed helper says about its own version.
+type HelperCheck struct {
+	Version string // as reported, "" when it could not be read
+	Reads   string // innoextract: the newest Inno Setup it reads
+	Warning string // what this version cannot open; "" when it is recent enough
+}
+
+// CheckHelper runs an installed 7-Zip or innoextract to read its version. Other
+// helpers, and helpers that do not answer, give an empty check.
+func CheckHelper(name, path string) HelperCheck {
+	if path == "" || (name != "7z" && name != "innoextract") {
+		return HelperCheck{}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	var args []string
+	if name == "innoextract" {
+		args = []string{"--version"}
+	}
+	out, _ := exec.CommandContext(ctx, path, args...).CombinedOutput()
+	if name == "7z" {
+		return check7z(string(out))
+	}
+	return checkInnoextract(string(out))
+}
+
+func older(v, min [2]int) bool { return v[0] < min[0] || (v[0] == min[0] && v[1] < min[1]) }
+
+func check7z(out string) HelperCheck {
+	m := re7zVersion.FindStringSubmatch(out)
+	if m == nil {
+		return HelperCheck{}
+	}
+	major, _ := strconv.Atoi(m[1])
+	minor, _ := strconv.Atoi(m[2])
+	c := HelperCheck{Version: m[1] + "." + m[2]}
+	if older([2]int{major, minor}, min7z) {
+		c.Warning = fmt.Sprintf("7-Zip %s is older than %d.%02d: DMGs compressed with XZ (ULMO), and ZIP, SquashFS and RPM archives compressed with Zstandard, won't open",
+			c.Version, min7z[0], min7z[1])
+	}
+	return c
+}
+
+func checkInnoextract(out string) HelperCheck {
+	m := reInnoVersion.FindStringSubmatch(out)
+	if m == nil {
+		return HelperCheck{}
+	}
+	major, _ := strconv.Atoi(m[1])
+	minor, _ := strconv.Atoi(m[2])
+	c := HelperCheck{Version: m[1] + "." + m[2] + m[3]}
+	if r := reInnoReads.FindStringSubmatch(out); r != nil {
+		c.Reads = r[1]
+	}
+	if older([2]int{major, minor}, minInnoextract) {
+		reads := c.Reads
+		if reads == "" {
+			reads = "an older version"
+		}
+		c.Warning = fmt.Sprintf("innoextract %s reads Inno Setup only up to %s, so installers made with later versions won't open; innoextract %d.%d (unreleased, built from upstream source) reads up to 6.3.3",
+			c.Version, reads, minInnoextract[0], minInnoextract[1])
+	}
+	return c
 }

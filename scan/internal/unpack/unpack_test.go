@@ -302,6 +302,35 @@ func TestPEArchiveProbe(t *testing.T) {
 	}
 }
 
+func TestHelperVersions(t *testing.T) {
+	for _, c := range []struct {
+		out, version string
+		warn         bool
+	}{
+		{"\n7-Zip 23.01 (x64) : Copyright (c) 1999-2023 Igor Pavlov : 2023-06-20\n 64-bit locale=C.UTF-8", "23.01", true},
+		{"\n7-Zip (z) 26.00 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-02-12", "26.00", false},
+		{"\n7-Zip [64] 16.02 : Copyright (c) 1999-2016 Igor Pavlov : 2016-05-21\np7zip Version 16.02", "16.02", true},
+		{"\n7-Zip (a) 24.01 (x64) : Copyright (c) 1999-2024 Igor Pavlov : 2024-01-31", "24.01", false},
+		{"usage: something else", "", false},
+	} {
+		got := check7z(c.out)
+		if got.Version != c.version || (got.Warning != "") != c.warn {
+			t.Errorf("7z %q: got %+v, want version %q warning %v", c.out, got, c.version, c.warn)
+		}
+	}
+	old := checkInnoextract("innoextract 1.9\nExtracts installers created by Inno Setup 1.2.10 to 6.0.5\n")
+	if old.Version != "1.9" || old.Reads != "6.0.5" || !strings.Contains(old.Warning, "up to 6.0.5") {
+		t.Errorf("innoextract 1.9: %+v", old)
+	}
+	dev := checkInnoextract("innoextract 1.10-dev + 6e9e34e\nExtracts installers created by Inno Setup 1.2.10 to 6.3.3\n")
+	if dev.Version != "1.10-dev" || dev.Reads != "6.3.3" || dev.Warning != "" {
+		t.Errorf("innoextract 1.10-dev: %+v", dev)
+	}
+	if got := CheckHelper("unblob", "/usr/bin/unblob"); got != (HelperCheck{}) {
+		t.Errorf("unblob is not checked: %+v", got)
+	}
+}
+
 func TestPEArchiveWithoutSevenZip(t *testing.T) {
 	// Without 7-Zip every large program would otherwise be reported as needing it.
 	dir := t.TempDir()

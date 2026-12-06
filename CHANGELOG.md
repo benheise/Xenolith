@@ -17,6 +17,10 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
     never opened. 7-Zip is now asked whether a program of 1 MB or more holds an archive:
     Squirrel packages, Chromium-style 7z payloads and WiX Burn cabinets open this way, and
     83 of the 500 apps did.
+- **Helper versions.** `xenolith-scan helpers` shows the version of 7-Zip and innoextract and
+  warns when one is too old: 7-Zip before 24.01 can't decompress XZ-compressed DMGs or
+  Zstandard in ZIP, SquashFS and RPM, and innoextract 1.9 reads Inno Setup only up to 6.0.5
+  (1.10, built from upstream source, reads up to 6.3.3). Scans log the same warning.
 
 ## 2026-12-06: Daily watch
 

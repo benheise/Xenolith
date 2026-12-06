@@ -347,6 +347,11 @@ func scanOne(artifact, out string, f scanFlags, pack *fingerprint.Pack) error {
 		if unpack.SandboxUnusable != "" {
 			logf("bubblewrap (" + unpack.SandboxUnusable + ") cannot create namespaces on this host: helpers ran without the sandbox")
 		}
+		for _, n := range []string{"7z", "innoextract"} {
+			if c := unpack.CheckHelper(n, res.Helpers[n]); c.Warning != "" {
+				logf("warning: " + c.Warning)
+			}
+		}
 		if len(f.hide) > 0 {
 			logf(fmt.Sprintf("hidden for evaluation: %d files", hidePaths(res, f.hide)))
 		}
@@ -873,8 +878,19 @@ func cmdHelpers() error {
 		}
 		if p == "" {
 			fmt.Printf("  %-12s not installed   (%s)\n", n, role)
-		} else {
-			fmt.Printf("  %-12s %s   (%s)\n", n, p, role)
+			continue
+		}
+		c := unpack.CheckHelper(n, p)
+		where := p
+		if c.Version != "" {
+			where += ", version " + c.Version
+		}
+		if c.Reads != "" {
+			where += ", reads Inno Setup up to " + c.Reads
+		}
+		fmt.Printf("  %-12s %s   (%s)\n", n, where, role)
+		if c.Warning != "" {
+			fmt.Printf("  %-12s warning: %s\n", "", c.Warning)
 		}
 	}
 	fmt.Println("\nBuilt in: zip/jar, tar, gzip, bzip2, xz, zstd, lzma, 7z, ar/deb, rpm, cpio (newc and odc), squashfs, ISO 9660, ext4, raw disk images (MBR/GPT), AppImage, Electron asar, " +

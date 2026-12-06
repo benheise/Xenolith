@@ -52,7 +52,12 @@ Contributor workflow: [CONTRIBUTING.md §3](../CONTRIBUTING.md#3-submit-an-sbom)
    NSIS, InstallShield, DMG, VMDK, qcow2, VHD, and any other Windows installer of 1 MB or
    more that carries an archive, such as Squirrel, WiX Burn and Chromium-style installers;
    MSI files get their installed paths back from the MSI tables), innoextract (Inno
-   Setup), unblob (firmware blobs, UBI, JFFS2, cramfs). Helpers run inside bubblewrap when it is installed and usable (read-only
+   Setup), unblob (firmware blobs, UBI, JFFS2, cramfs). Use 7-Zip 24.01 or later: older
+   versions can't decompress DMGs compressed with XZ (ULMO), or ZIP, SquashFS and RPM
+   archives compressed with Zstandard. innoextract 1.9, its latest release, reads Inno
+   Setup only up to 6.0.5; 1.10 built from upstream source reads up to 6.3.3, and nothing
+   yet reads 6.4.2 and later. `xenolith-scan helpers` shows each helper's version and
+   warns about older ones, and so does the scan log. Helpers run inside bubblewrap when it is installed and usable (read-only
    host, private `/tmp`, no network; `XENOLITH_SANDBOX=off` turns it off; a host that
    refuses it new namespaces gets a note in the log). Nothing from the artifact is executed,
    mounted or emulated. Depth, byte and file limits bound the extraction; traversal

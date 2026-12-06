@@ -285,6 +285,8 @@ To find what the scanner misses outside the corpus, 500 commercial apps that are
 - **macOS package payloads.** These are "odc" cpio archives (magic 070707), and the cpio library reads only the SVR4 formats. Every payload came back empty until a small odc reader was added.
 - **Other Windows installers.** Anything but NSIS, Inno Setup and InstallShield was never opened. 7-Zip is now asked whether a program of 1 MB or more holds an archive, and only such programs are extracted; 83 of the 500 apps opened this way (Squirrel packages, Chromium-style 7z payloads, WiX Burn cabinets). Without 7-Zip, or at the depth limit, the guess is dropped without a note.
 
+Two helpers were also too old. The system's 7-Zip 23.01 lists the partitions of an XZ-compressed (ULMO) DMG without decompressing them, which needs 7-Zip 24.01. innoextract 1.9, the latest release, reads Inno Setup only up to 6.0.5. `xenolith-scan helpers` now shows each helper's version and warns about both, and so does the scan log.
+
 With those fixes, and with 7-Zip 26.00 and innoextract built from upstream source, 450 of the 500 opened: every macOS build and 298 of 348 Windows installers. The scan made 48,562 findings at 0.7 or above. Still closed: 20 installers made with Inno Setup 6.4.2 or later, which upstream innoextract doesn't read either; 21 custom bootstrappers, web-download stubs and install4j installers; and two UPX-packed stubs.
 
 In the apps that do open, the largest gaps, by apps affected, are:
