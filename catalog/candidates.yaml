@@ -217,6 +217,29 @@ candidates:
       - https://zammad.com/en/product/releases/
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
 
+  # Found on 7 December 2026: missing from the 6 December read of the coverage report.
+  - id: magento
+    name: "Magento Open Source (and Adobe Commerce, built on it)"
+    cves: [CVE-2026-48356, CVE-2026-71362, CVE-2026-75650, CVE-2025-54236, CVE-2024-34102,
+           CVE-2022-24086]
+    component: magento
+    status: needs-decision
+    why: >-
+      Open-source e-commerce server that shops self-host and that hosting panels and container
+      catalogs repackage; Adobe develops it and sells Adobe Commerce on the same code. Six KEV
+      entries filed as "Adobe | Commerce and Magento (Open Source)", three of them added in 2026
+      (8 September, 24 September and 27 October). Sansec reported StyleSmuggler (CVE-2026-75650,
+      CVSS 10, no login) exploited from 4 September and reproduced it on Magento Open Source 2.4.7
+      to 2.4.9. Same question as GitLab CE and Zimbra: whether vendor-led open-source servers count.
+    recheck: >-
+      Ben's call on vendor-led open-source servers. If yes: ranges per 2.4.x line from Adobe's
+      APSB bulletins (helpx.adobe.com returned HTTP 403 to this run) and Sansec's write-ups.
+    since: 2026-12-07
+    checked: 2026-12-07
+    sources:
+      - https://sansec.io/research/stylesmuggler-0day
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+
   # Community-run or library, one KEV entry each.
   - id: proftpd
     name: "ProFTPD mod_copy unauthenticated file copy"
@@ -250,3 +273,27 @@ candidates:
     checked: 2026-12-06
     sources:
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+
+  # Outside the watchlist's severity bar. Added 7 December 2026.
+  - id: openmage-media-api-file-write
+    name: "OpenMage LTS product media API arbitrary file write"
+    cves: []
+    ids: [GHSA-qjwx-wccq-qmj5]
+    component: openmage
+    status: out-of-scope
+    why: >-
+      OpenMage LTS is the community fork of Magento 1 that shops still self-host. Its media API's
+      update call writes a file anywhere the PHP process can write when a gallery row holds a
+      crafted path, which becomes a web shell. OpenMage says attackers used it once, on a store
+      running 20.19.1, after seeding the gallery row through a separate SQL injection. It is rated
+      medium (6.6; 7.2 where that SQL injection exists) and needs an API role with the media update
+      permission, so it falls short of the critical or high, network-reachable bar for the
+      watchlist. No CVE yet. Fixed in 20.19.4, 20.18.6 and 21.0.0-beta7 (3 December 2026).
+    recheck: >-
+      A CVE together with a KEV listing, a wider campaign reported by a named source, or a
+      critical OpenMage flaw exploited without a login. OpenMage's reach (a Magento 1 fork) would
+      then be a call for Ben.
+    since: 2026-12-07
+    checked: 2026-12-07
+    sources:
+      - https://securityonline.info/openmage-lts-rce-zero-day-exploited/

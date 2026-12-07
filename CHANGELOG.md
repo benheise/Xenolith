@@ -3,6 +3,46 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-07: Daily watch
+
+A quiet day: nothing new in CISA KEV and no new exploitation in a watchlist component. Drupal
+core and GeoServer, both in the top 15, get their first statements, and two flaws went into
+`catalog/candidates.yaml`. 104 components, 511 tracked CVEs (446 in KEV), 1,081 statements.
+PHP2Shell stays first (85).
+
+- **New statements.** Drupal core: SA-CORE-2026-019 (CVE-2026-136716, fixed in 10.6.23, 11.3.23
+  and 11.4.14), where Drupal says the installer flaw is exploited in the wild, and the KEV relay
+  for CVE-2026-132165 (SA-CORE-2026-017; drupal.org served a bot challenge for that advisory, so
+  it was not read). GeoServer: the project's 23 November security update for CVE-2026-129243 and
+  CVE-2026-120705 (fixed in 2.27.7, 2.28.6 and 3.0.2), and the KEV relay for both. The relay rows
+  cover only the November CVEs, each dated to its KEV listing, so older listings don't read as new
+  reports.
+- **New candidates.** `magento` (needs-decision): Magento Open Source and Adobe Commerce have six
+  KEV entries, three added in 2026, and Sansec reproduced StyleSmuggler (CVE-2026-75650) on
+  Magento Open Source. It was missing from the 6 December read of the coverage report and raises
+  the same vendor-led open-source question as GitLab CE and Zimbra. `openmage-media-api-file-write`
+  (out-of-scope): OpenMage LTS says its media API file write (GHSA-qjwx-wccq-qmj5, no CVE) was used
+  once to plant a web shell, but it is rated medium and needs an API role.
+- **KEV:** still 1,814 entries; nothing added since 4 December.
+- **Change log, 5 and 6 December:** threat-score band moves only (Brotli's Node2Shell to high;
+  Ruby2Shell, phpAfterShell, Apache XML-RPC CVE-2016-5002 and ESXi CVE-2025-22225 up a band). No
+  KEV listing, CISA assessment change, new exploit entry or EPSS band crossing.
+- **Top 15:** against the site's last build, Ruby's CVE-2026-97229 came in (69) and SAP
+  NetWeaver's CVE-2025-42884 dropped to 16th (67).
+- **Exploitation search (last 48 hours):** nothing new in a watchlist component. Movable Type
+  CVE-2026-125615 (exploited, JPCERT) is a single commercial product and was already left out on 3
+  December. No exploitation is reported for Java4Shell, Ruby2Shell, phpAfterShell or the three
+  Ruby regexp candidates.
+- **Cacti 4HTTP2SHELL** still has no CVE (not in NVD or OSV) and 1.2.32 is not out. GitHub returns
+  HTTP 403 to this run.
+- **No change:** Fortinet FG-IR-26-278 (2 December), Cisco v1.6 (final), Splunk SVD-2026-1102,
+  Palo Alto, Atlassian (still "11.1.0 coming December 1"), Trend Micro KA-0025110 (still "as of
+  Nov. 20"), both Hitachi Vantara alerts (3 December), OvalEdge, JetBrains, DigiCert, Elastic,
+  Keycloak, SonarSource, CloverDX, KNIME, Exalate, Quarkus, Kafka, Google's bulletins, Tenable,
+  VMSA-2026-0011 (initial advisory only) and Check Point sk185169 and sk1000362 (rendered).
+- **Not read:** Sophos (no reply), Arista (HTTP 406), Mimecast (HTTP 403), Broadcom's EEM article
+  (login), drupal.org SA-CORE-2026-017 (bot challenge) and Adobe's Magento bulletins (HTTP 403).
+
 ## 2026-12-06: Frozen scanner copy removed after xenolith-scan 0.5.0
 
 xenolith-scan 0.5.0 is released from [benheise/xenolith-scanner](https://github.com/benheise/xenolith-scanner/releases/tag/v0.5.0),
