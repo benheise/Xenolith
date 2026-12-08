@@ -274,6 +274,38 @@ candidates:
     sources:
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
 
+  # Exploited, no CVE, and a membership question. Added 8 December 2026.
+  - id: apereo-cas-theme-spel
+    name: "Apereo CAS theme header SpEL injection (unauthenticated code execution)"
+    cves: []
+    ids: []
+    component: apereo-cas
+    status: needs-decision
+    why: >-
+      Apereo CAS is a community-run, open-source single sign-on server that universities and
+      companies host themselves. Apereo's 8 September 2026 disclosure (no CVE, no advisory ID) says
+      anyone running CAS 7.3.x can be made to run commands through a crafted theme header on the
+      public login page, with no login; fixed in 7.3.8.3. CrowdStrike (7 December) reports three
+      compromises of CAS servers at a logistics company and two insurers on 4 to 9 October by one
+      LLM-assisted actor, very likely through this flaw (one server was re-exploited through it),
+      and has asked Apereo to request a CVE. Only one stored inventory lists CAS (Oracle WebCenter
+      Sites 14.1.2, with CAS 6.6.2, not an affected line), so it is not a shared component by the
+      two-inventory measure. Whether CAS is deployed widely enough for the open-source server
+      category is the question; it is also blocked until a CVE is assigned. Apereo's 4 December
+      disclosure (SAML2 and OAuth/OIDC flaws, fixed in 7.3.9 and 8.0.5) has no CVE and no
+      exploitation report.
+    recheck: >-
+      Ben's call on membership. If yes, it still waits for a CVE (the CVE list, OSV and Apereo's
+      blog each day); once one exists, add it under a new `apereo-cas` entry (7.3.0 up to
+      7.3.8.3, matching the Maven names org.apereo.cas:cas-server-*). A KEV listing would settle
+      the exploitation side.
+    since: 2026-12-08
+    checked: 2026-12-08
+    sources:
+      - https://apereo.github.io/2026/09/08/vuln/
+      - https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/
+      - https://apereo.github.io/2026/12/04/vuln/
+
   # Outside the watchlist's severity bar. Added 7 December 2026.
   - id: openmage-media-api-file-write
     name: "OpenMage LTS product media API arbitrary file write"

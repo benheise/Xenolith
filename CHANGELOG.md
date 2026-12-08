@@ -3,6 +3,43 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-08: Daily watch
+
+Nothing new in CISA KEV and no new exploitation in a watchlist component. One candidate added:
+Apereo CAS, after CrowdStrike reported three compromises through a CAS flaw that has no CVE. No
+statement changed. 104 components, 511 tracked CVEs, 1,081 statements. PHP2Shell stays first (84).
+
+- **Publish failure, 7 December 20:11 UTC:** the scheduled refresh committed its data, but GitHub's
+  `deploy-pages` step could not fetch the Pages artifact ("Fetching artifact metadata failed"), so
+  the site stayed on the 7 December 00:35 build. Nothing in the repository caused it; this push
+  republishes.
+- **New candidate.** `apereo-cas-theme-spel` (needs-decision): Apereo's 8 September disclosure
+  covers unauthenticated command execution in CAS 7.3.x through a crafted theme header (fixed in
+  7.3.8.3, no CVE). CrowdStrike (7 December) reports one LLM-assisted actor compromising CAS
+  servers at three companies on 4 to 9 October, very likely through it, and has asked Apereo to
+  request a CVE. Whether CAS is deployed widely enough for the open-source server category is
+  Ben's call; it cannot be added before a CVE exists either way.
+- **Left out (single products):** Microsoft Exchange Server CVE-2026-145693 (exploited per
+  Microsoft, 7 December, no patch yet) and vBulletin2Shell CVE-2026-137330 (commercial forum
+  software; the report could not be read).
+- **KEV:** still 1,814 entries; nothing added since 4 December.
+- **Change log, 6 and 7 December:** GeoServer CVE-2026-129243 fell from critical to high EPSS
+  (38.5%); Nuclei templates were published for Drupal CVE-2026-136716 and NetScaler CVE-2026-88771;
+  the rest are threat-score band moves. No KEV listing or CISA assessment change.
+- **Top 15:** the same 15 as the site's last build; Drupal and Axis swapped places, and Struts
+  moved up to 13th.
+- **Candidates rechecked:** Cacti 4HTTP2SHELL still has no CVE (OSV has none for
+  GHSA-5x85-g4vc-gq53; SecurityWeek still says none) and 1.2.32 is not out; GitHub returns HTTP
+  403. No exploitation is reported for the three Ruby regexp CVEs. CrowdStrike's Java4Shell post
+  (19 November) describes detection coverage, not exploitation.
+- **No change:** Fortinet FG-IR-26-278 (2 December), Cisco (2 December), both Hitachi Vantara
+  alerts (3 December), Splunk SVD-2026-1102 (30 November), Palo Alto (1 December), Trend Micro
+  KA-0025110 (20 November), Atlassian (still "11.1.0 coming December 1"), DigiCert, OvalEdge,
+  JetBrains, Elastic, Keycloak, Tenable TNS-2026-42, VMSA-2026-0011 (initial advisory only) and
+  GeoServer's 23 November update.
+- **Not read:** Sophos (no reply), Arista (HTTP 406), Mimecast (HTTP 403) and drupal.org (bot
+  challenge).
+
 ## 2026-12-07: Daily watch
 
 A quiet day: nothing new in CISA KEV and no new exploitation in a watchlist component. Drupal
