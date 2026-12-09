@@ -188,6 +188,8 @@ python -m xenolith prepare scan.cdx.json \
 - it has a name or a public exploit or proof of concept;
 - it has set off a wave of vendor advisories, with several unrelated vendors publishing statements about it.
 
+"Reachable over the network" is read from the CVE record: the CVSS attack vector must be Network (`AV:N`). The CNA's score decides, or CISA's ADP score when the CNA gives none, and the newest CVSS version in the record when it has more than one. How a product that embeds the component exposes it doesn't change the answer: a library bug the record rates local because a user has to open a file stays out even where a server parses such files for anyone (librsvg CVE-2026-96889 behind Next.js's image optimizer). A record with no CVSS score at all waits in the candidates file as `needs-decision`.
+
 "Shared" means one of three things:
 
 - **A third-party component** that products from different vendors commonly bundle (Log4j, OpenSSL, nginx). "Commonly" is measured, not guessed: the component is listed in at least two of the stored vendor inventories.

@@ -3,6 +3,17 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-09: "Reachable over the network" follows the CVE record
+
+- The watchlist test for a network-reachable bug now reads the CVE record: the CVSS attack vector
+  must be Network, from the CNA's score or CISA's ADP score when the CNA gives none. How an
+  embedding product exposes the component doesn't count. A record with no score waits as
+  `needs-decision`. (CONTRIBUTING.md, "What belongs on the watchlist".)
+- **librsvg CVE-2026-96889 moves to out of scope**: the record (Red Hat) rates it local, although
+  Next.js's image optimizer exposes it over the network. It comes back if the record changes or
+  exploitation is reported.
+- Entries already on the watchlist are unchanged by this rule.
+
 ## 2026-12-09: React Server Components typed-array RCE, and a check for new advisories
 
 - **CVE-2026-126187 added under `react-server-components`** (React Server Components typed-array

@@ -471,20 +471,22 @@ candidates:
     cves: [CVE-2026-96889]
     ids: [GHSA-2464-fhr4-w9xw]
     component: librsvg
-    status: needs-decision
+    status: out-of-scope
     why: >-
       librsvg is in two stored inventories (Extreme Networks' ExtremeXOS and One OS switching,
-      NetApp Active IQ Unified Manager), so it is shared. The CVE record (Red Hat) rates the flaw
-      7.8 with a local attack vector, because a user has to open the SVG; CISA's assessment says a
-      proof of concept exists. Wherever a server renders SVGs it is sent, the same bug is reachable
-      over the network without a login: Next.js's image optimizer (through sharp and libvips) is
-      one, and Next.js rates it critical (GHSA-2464-fhr4-w9xw, fixed in 15.5.28 and 16.4.1). No
-      exploitation is reported and it is not in CISA KEV. Whether "reachable over the network"
-      should follow the record or the embedding is a call for Ben.
+      NetApp Active IQ Unified Manager), so it is shared, but the CVE record (Red Hat) rates the
+      flaw 7.8 with a local attack vector, because a user has to open the SVG. Since 9 December
+      2026 "reachable over the network" follows the CVE record (Ben's decision), so it stays out,
+      even though a server that renders SVGs it is sent exposes it without a login: Next.js's
+      image optimizer (through sharp and libvips) is one, and Next.js rates it critical
+      (GHSA-2464-fhr4-w9xw, fixed in 15.5.28 and 16.4.1; sharp 0.35.5 or later also fixes it).
+      CISA's assessment says a proof of concept exists and several are public on GitHub. No
+      exploitation is reported and it is not in CISA KEV.
     recheck: >-
-      Ben's call on the network-reachability question, a KEV listing, or a named exploitation
-      report. If added: a `librsvg` entry with ranges from the record's upstream fix (the record
-      lists Red Hat packages only, so take the fixed librsvg release from the project).
+      The CVE record revised to a network attack vector, or exploitation in the wild (a KEV
+      listing or a named report), which puts it back to Ben. If added: a `librsvg` entry with
+      ranges from the record's upstream fix (the record lists Red Hat packages only, so take the
+      fixed librsvg release from the project).
     since: 2026-12-09
     checked: 2026-12-09
     sources:
