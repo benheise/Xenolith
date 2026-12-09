@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T13:03:50Z",
+ "built": "2026-12-09T21:48:01Z",
  "threats": [
   {
    "c": "php",
@@ -144,19 +144,19 @@
     "ft": true,
     "xp": true
    },
-   "epss": 0.54725,
+   "epss": 0.55343,
    "scores": [
     {
      "v": "CVE-2026-136716",
      "s": 9.8,
-     "e": 0.54725,
+     "e": 0.55343,
      "k": "2026-11-27",
      "t": 76
     },
     {
      "v": "CVE-2026-132165",
      "s": 8.1,
-     "e": 0.14952,
+     "e": 0.16849,
      "k": "2026-11-24",
      "t": 72
     }
@@ -1090,7 +1090,7 @@
    "cvss": 8.8
   }
  ],
- "epss_date": "2026-12-08",
+ "epss_date": "2026-12-09",
  "earlier": [
   {
    "c": "log4j-core",
@@ -1310,6 +1310,98 @@
    "cvss": 6.3
   },
   {
+   "c": "nginx",
+   "component": "nginx",
+   "title": "NGINX2Root",
+   "cves": [
+    "CVE-2026-123007",
+    "CVE-2026-123634",
+    "CVE-2026-123633",
+    "CVE-2026-121810",
+    "CVE-2026-113425"
+   ],
+   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
+   "products": 219,
+   "unfixed": 23,
+   "level": "none",
+   "date": "2026-11-24",
+   "flagged": [],
+   "flagged_total": 0,
+   "score": {
+    "like": 0.4884,
+    "lev": 0.04451,
+    "lev90": 0.04451,
+    "sev": "ssvc",
+    "t": 64,
+    "x": 13.7,
+    "r": 24.5,
+    "p": 14.9,
+    "s": 11.3,
+    "basis": "epss",
+    "dev": "2026-11-24",
+    "devk": "epss",
+    "v": "CVE-2026-123007",
+    "n": 216,
+    "u": 23
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      14,
+      false
+     ],
+     "n": [
+      0,
+      false
+     ]
+    }
+   },
+   "epss": 0.4884,
+   "scores": [
+    {
+     "v": "CVE-2026-123007",
+     "s": 9.2,
+     "e": 0.4884,
+     "t": 64,
+     "l": 0.04451
+    },
+    {
+     "v": "CVE-2026-123633",
+     "s": 9.2,
+     "e": 0.24259,
+     "t": 55,
+     "l": 0.04572
+    },
+    {
+     "v": "CVE-2026-123634",
+     "s": 9.2,
+     "e": 0.18333,
+     "t": 52,
+     "l": 0.01114
+    },
+    {
+     "v": "CVE-2026-121810",
+     "s": 9.2,
+     "e": 0.17334,
+     "t": 51,
+     "l": 0.01226
+    },
+    {
+     "v": "CVE-2026-113425",
+     "s": 9.2,
+     "e": 0.14872,
+     "t": 50,
+     "l": 0.01107
+    }
+   ],
+   "cvss": 9.2
+  },
+  {
    "c": "commons-configuration",
    "component": "Apache Commons Configuration",
    "title": "Variable interpolation RCE",
@@ -1413,98 +1505,6 @@
     }
    ],
    "cvss": 9.8
-  },
-  {
-   "c": "nginx",
-   "component": "nginx",
-   "title": "NGINX2Root",
-   "cves": [
-    "CVE-2026-123007",
-    "CVE-2026-123634",
-    "CVE-2026-123633",
-    "CVE-2026-121810",
-    "CVE-2026-113425"
-   ],
-   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
-   "products": 204,
-   "unfixed": 23,
-   "level": "none",
-   "date": "2026-11-24",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "like": 0.4598,
-    "lev": 0.04451,
-    "lev90": 0.04451,
-    "sev": "ssvc",
-    "t": 63,
-    "x": 12.9,
-    "r": 24.5,
-    "p": 14.7,
-    "s": 11.3,
-    "basis": "epss",
-    "dev": "2026-11-24",
-    "devk": "epss",
-    "v": "CVE-2026-123007",
-    "n": 201,
-    "u": 23
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      0,
-      false
-     ]
-    }
-   },
-   "epss": 0.45977,
-   "scores": [
-    {
-     "v": "CVE-2026-123007",
-     "s": 9.2,
-     "e": 0.45977,
-     "t": 63,
-     "l": 0.04451
-    },
-    {
-     "v": "CVE-2026-123633",
-     "s": 9.2,
-     "e": 0.22445,
-     "t": 55,
-     "l": 0.04572
-    },
-    {
-     "v": "CVE-2026-123634",
-     "s": 9.2,
-     "e": 0.18333,
-     "t": 51,
-     "l": 0.01114
-    },
-    {
-     "v": "CVE-2026-121810",
-     "s": 9.2,
-     "e": 0.1637,
-     "t": 50,
-     "l": 0.01226
-    },
-    {
-     "v": "CVE-2026-113425",
-     "s": 9.2,
-     "e": 0.14872,
-     "t": 50,
-     "l": 0.01107
-    }
-   ],
-   "cvss": 9.2
   },
   {
    "c": "apache-httpd",
@@ -1935,7 +1935,7 @@
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    },
    "cve": {
     "ok": "2026-12-09"
@@ -1970,10 +1970,10 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21685,
-  "products_with_data": 8982,
-  "inventories": 473,
-  "inventory_components": 343949,
+  "assertions": 21756,
+  "products_with_data": 8987,
+  "inventories": 477,
+  "inventory_components": 353104,
   "cpe_linked_clusters": 23,
   "cpe_linked_entries": 25,
   "spine_products": 16864,
@@ -1997,6 +1997,7 @@
     "mod_php",
     "php-cgi"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "PHP2Shell",
@@ -2169,9 +2170,9 @@
    "contains": 565,
    "in_range": 81,
    "verdicts": {
-    "fixed": 272,
+    "fixed": 273,
     "workaround": 9,
-    "affected": 200,
+    "affected": 199,
     "under_investigation": 76,
     "not_affected": 209,
     "present": 84,
@@ -2194,6 +2195,9 @@
     "node2shell",
     "http2shell",
     "broccoli2shell"
+   ],
+   "keywords": [
+    "Node.js"
    ],
    "incidents": [
     {
@@ -2257,6 +2261,19 @@
     "react-server-dom-webpack",
     "react-server-dom-parcel",
     "react-server-dom-turbopack"
+   ],
+   "keywords": [
+    "Next.js",
+    "RSC",
+    "Server Functions",
+    "Server Actions",
+    "React Router",
+    "Waku",
+    "RedwoodSDK",
+    "rwsdk",
+    "@vitejs/plugin-rsc",
+    "@parcel/rsc",
+    "Flight protocol"
    ],
    "incidents": [
     {
@@ -2351,6 +2368,7 @@
     "log4j2",
     "log4shell"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Log4Shell",
@@ -2454,9 +2472,9 @@
     }
    ],
    "kev": 2,
-   "assertions": 7419,
+   "assertions": 7420,
    "products": 6148,
-   "contains": 2601,
+   "contains": 2602,
    "in_range": 11,
    "verdicts": {
     "not_affected": 4258,
@@ -2465,7 +2483,7 @@
     "fixed": 1357,
     "under_investigation": 159,
     "workaround": 250,
-    "present": 68
+    "present": 69
    },
    "exploitation": {
     "exploited": 1
@@ -2481,6 +2499,7 @@
     "log4j1",
     "log4j 1.2"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Log4j 1.x JMSAppender",
@@ -2528,6 +2547,7 @@
     "liblzma",
     "xz-utils"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "XZ Utils backdoor",
@@ -2551,12 +2571,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 121,
+   "assertions": 124,
    "products": 44,
-   "contains": 114,
+   "contains": 117,
    "in_range": 1,
    "verdicts": {
-    "present": 114,
+    "present": 117,
     "not_affected": 7
    },
    "exploitation": {}
@@ -2571,6 +2591,7 @@
     "sshd",
     "regresshion"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "regreSSHion",
@@ -2615,6 +2636,7 @@
    "aliases": [
     "webp"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "libwebp heap overflow",
@@ -2664,6 +2686,7 @@
    "aliases": [
     "libcurl"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "curl SOCKS5 heap overflow",
@@ -2687,12 +2710,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 218,
+   "assertions": 221,
    "products": 90,
-   "contains": 210,
+   "contains": 213,
    "in_range": 27,
    "verdicts": {
-    "present": 154,
+    "present": 157,
     "fixed": 45,
     "not_affected": 4,
     "workaround": 11,
@@ -2709,6 +2732,9 @@
    "aliases": [
     "libssl",
     "libcrypto"
+   ],
+   "keywords": [
+    "SpookySSL"
    ],
    "incidents": [
     {
@@ -2798,14 +2824,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 950,
+   "assertions": 953,
    "products": 479,
-   "contains": 619,
+   "contains": 622,
    "in_range": 80,
    "verdicts": {
     "workaround": 261,
     "fixed": 130,
-    "present": 226,
+    "present": 229,
     "not_affected": 82,
     "under_investigation": 1,
     "affected": 2,
@@ -2822,6 +2848,9 @@
    "aliases": [
     "spring4shell",
     "spring-beans"
+   ],
+   "keywords": [
+    "Spring Boot"
    ],
    "incidents": [
     {
@@ -2853,12 +2882,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 105,
+   "assertions": 106,
    "products": 64,
-   "contains": 105,
+   "contains": 106,
    "in_range": 24,
    "verdicts": {
-    "present": 74,
+    "present": 75,
     "fixed": 26,
     "workaround": 5
    },
@@ -2873,6 +2902,7 @@
    "aliases": [
     "text4shell"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Text4Shell",
@@ -2896,12 +2926,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 136,
+   "assertions": 137,
    "products": 74,
-   "contains": 124,
+   "contains": 125,
    "in_range": 5,
    "verdicts": {
-    "present": 99,
+    "present": 100,
     "fixed": 20,
     "not_affected": 12,
     "workaround": 5
@@ -2918,6 +2948,7 @@
     "libc",
     "looney tunables"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Looney Tunables",
@@ -2975,6 +3006,10 @@
     "sapmachine",
     "liberica",
     "jetbrains runtime"
+   ],
+   "keywords": [
+    "Oracle Java",
+    "Oracle JDK"
    ],
    "incidents": [
     {
@@ -3087,6 +3122,7 @@
     "nginx open source",
     "NGINX2Root"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "NGINX2Root",
@@ -3202,16 +3238,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 409,
-   "products": 232,
-   "contains": 268,
+   "assertions": 439,
+   "products": 247,
+   "contains": 298,
    "in_range": 52,
    "verdicts": {
-    "fixed": 176,
+    "fixed": 203,
     "workaround": 19,
     "under_investigation": 37,
     "not_affected": 93,
-    "present": 59,
+    "present": 62,
     "affected": 14,
     "absent": 11
    },
@@ -3229,6 +3265,7 @@
     "coyote",
     "Ghostcat"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Tomcat partial PUT remote code execution",
@@ -3502,6 +3539,7 @@
    "aliases": [
     "Baron Samedit"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Baron Samedit (sudoedit heap overflow)",
@@ -3578,6 +3616,7 @@
    "aliases": [
     "jquery.min.js"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "jQuery <option> HTML injection (XSS)",
@@ -3605,12 +3644,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 261,
+   "assertions": 265,
    "products": 178,
-   "contains": 241,
+   "contains": 245,
    "in_range": 63,
    "verdicts": {
-    "present": 151,
+    "present": 155,
     "workaround": 15,
     "fixed": 75,
     "not_affected": 20
@@ -3628,6 +3667,7 @@
     "otp",
     "erlang ssh"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Erlang/OTP SSH pre-authentication RCE",
@@ -3685,6 +3725,7 @@
     "activemq-broker",
     "ActiveMQ Classic"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "ActiveMQ OpenWire deserialization RCE",
@@ -3804,6 +3845,7 @@
     "struts2-core",
     "xwork-core"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "S2-045 Jakarta multipart RCE (Equifax breach)",
@@ -4031,6 +4073,9 @@
     "httpd",
     "apache2"
    ],
+   "keywords": [
+    "Apache web server"
+   ],
    "incidents": [
     {
      "name": "httpd path traversal and RCE (2.4.49, 2.4.50)",
@@ -4164,6 +4209,7 @@
     "squid-cache",
     "Squidbleed"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Squidbleed (FTP directory listing over-read)",
@@ -4211,6 +4257,7 @@
     "axis-jaxrpc",
     "axis-saaj"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Axis 1.x SOAP fault class instantiation RCE",
@@ -4262,6 +4309,7 @@
     "libz",
     "zlib1"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "inflate() gzip header extra-field overflow",
@@ -4309,6 +4357,7 @@
     "libexpat",
     "expat XML parser"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Expat 2.4.5 parser memory corruption",
@@ -4382,6 +4431,7 @@
     "freetype2",
     "libfreetype"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Variable-font subglyph out-of-bounds write",
@@ -4456,6 +4506,7 @@
    "purl": "pkg:generic/libssh",
    "cpe": "cpe:2.3:a:libssh:libssh",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Server authentication bypass",
@@ -4504,6 +4555,7 @@
    "purl": "pkg:generic/rsync",
    "cpe": "cpe:2.3:a:samba:rsync",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Daemon checksum-length heap overflow",
@@ -4529,12 +4581,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 77,
+   "assertions": 80,
    "products": 34,
-   "contains": 72,
+   "contains": 75,
    "in_range": 2,
    "verdicts": {
-    "present": 67,
+    "present": 70,
     "fixed": 4,
     "affected": 1,
     "not_affected": 5
@@ -4548,6 +4600,7 @@
    "purl": "pkg:generic/samba",
    "cpe": "cpe:2.3:a:samba:samba",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "SambaCry",
@@ -4606,6 +4659,7 @@
    "purl": "pkg:generic/dnsmasq",
    "cpe": "cpe:2.3:a:thekelleys:dnsmasq",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "DNSpooq",
@@ -4652,6 +4706,7 @@
    "purl": "pkg:generic/libvpx",
    "cpe": "cpe:2.3:a:webmproject:libvpx",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "VP8 encoder heap overflow",
@@ -4701,6 +4756,7 @@
    "purl": "pkg:maven/org.yaml/snakeyaml",
    "cpe": "cpe:2.3:a:snakeyaml_project:snakeyaml",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Constructor deserialization RCE",
@@ -4726,12 +4782,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 177,
+   "assertions": 178,
    "products": 100,
-   "contains": 169,
+   "contains": 170,
    "in_range": 34,
    "verdicts": {
-    "present": 125,
+    "present": 126,
     "affected": 18,
     "not_affected": 8,
     "fixed": 26
@@ -4745,6 +4801,7 @@
    "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind",
    "cpe": "cpe:2.3:a:fasterxml:jackson-databind",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Polymorphic deserialization RCE",
@@ -4802,12 +4859,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 215,
+   "assertions": 216,
    "products": 132,
-   "contains": 211,
-   "in_range": 43,
+   "contains": 212,
+   "in_range": 44,
    "verdicts": {
-    "present": 142,
+    "present": 143,
     "fixed": 47,
     "workaround": 12,
     "affected": 10,
@@ -4822,6 +4879,7 @@
    "purl": "pkg:maven/commons-collections/commons-collections",
    "cpe": "cpe:2.3:a:apache:commons_collections",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "InvokerTransformer deserialization gadget",
@@ -4851,12 +4909,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 176,
+   "assertions": 177,
    "products": 120,
-   "contains": 173,
-   "in_range": 31,
+   "contains": 174,
+   "in_range": 32,
    "verdicts": {
-    "present": 103,
+    "present": 104,
     "fixed": 64,
     "affected": 6,
     "not_affected": 3
@@ -4870,6 +4928,7 @@
    "purl": "pkg:maven/com.thoughtworks.xstream/xstream",
    "cpe": "cpe:2.3:a:xstream:xstream",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Unmarshalling RCE",
@@ -4919,6 +4978,7 @@
    "purl": "pkg:maven/com.h2database/h2",
    "cpe": "cpe:2.3:a:h2database:h2",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Console JNDI remote code execution",
@@ -4963,6 +5023,7 @@
    "purl": "pkg:maven/org.apache.commons/commons-configuration2",
    "cpe": "cpe:2.3:a:apache:commons_configuration",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Variable interpolation RCE",
@@ -5007,6 +5068,7 @@
    "purl": "pkg:maven/org.postgresql/postgresql",
    "cpe": "cpe:2.3:a:postgresql:postgresql_jdbc_driver",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Simple-query-mode SQL injection",
@@ -5052,12 +5114,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 90,
+   "assertions": 91,
    "products": 62,
-   "contains": 83,
+   "contains": 84,
    "in_range": 17,
    "verdicts": {
-    "present": 55,
+    "present": 56,
     "fixed": 21,
     "workaround": 7,
     "not_affected": 7
@@ -5071,6 +5133,7 @@
    "purl": "pkg:maven/org.apache.tika/tika-core",
    "cpe": "cpe:2.3:a:apache:tika",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "XFA-in-PDF XML external entity injection",
@@ -5096,12 +5159,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 44,
+   "assertions": 45,
    "products": 23,
-   "contains": 39,
+   "contains": 40,
    "in_range": 19,
    "verdicts": {
-    "present": 37,
+    "present": 38,
     "fixed": 2,
     "absent": 1,
     "not_affected": 4
@@ -5115,6 +5178,7 @@
    "purl": "pkg:maven/commons-fileupload/commons-fileupload",
    "cpe": "cpe:2.3:a:apache:commons_fileupload",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "DiskFileItem deserialization RCE",
@@ -5140,12 +5204,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 56,
+   "assertions": 57,
    "products": 32,
-   "contains": 45,
+   "contains": 46,
    "in_range": 13,
    "verdicts": {
-    "present": 45,
+    "present": 46,
     "not_affected": 11
    },
    "exploitation": {}
@@ -5157,6 +5221,7 @@
    "purl": "pkg:generic/net-snmp",
    "cpe": "cpe:2.3:a:net-snmp:net-snmp",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "snmptrapd buffer overflow",
@@ -5201,6 +5266,7 @@
    "purl": "pkg:maven/commons-beanutils/commons-beanutils",
    "cpe": "cpe:2.3:a:apache:commons_beanutils",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Class-loader access through the class property",
@@ -5260,12 +5326,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 189,
+   "assertions": 190,
    "products": 146,
-   "contains": 180,
+   "contains": 181,
    "in_range": 43,
    "verdicts": {
-    "present": 71,
+    "present": 72,
     "fixed": 75,
     "affected": 14,
     "workaround": 20,
@@ -5281,6 +5347,7 @@
    "purl": "pkg:maven/org.codehaus.groovy/groovy",
    "cpe": "cpe:2.3:a:apache:groovy",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "MethodClosure deserialization gadget",
@@ -5325,6 +5392,7 @@
    "purl": "pkg:maven/org.springframework.security/spring-security-core",
    "cpe": "cpe:2.3:a:vmware:spring_security",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "RegexRequestMatcher authorization bypass",
@@ -5377,6 +5445,7 @@
    "purl": "pkg:generic/ghostscript",
    "cpe": "cpe:2.3:a:artifex:ghostscript",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Pipe-device and format-string sandbox escapes",
@@ -5459,6 +5528,7 @@
    "purl": "pkg:generic/imagemagick",
    "cpe": "cpe:2.3:a:imagemagick:imagemagick",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "ImageTragick",
@@ -5546,6 +5616,7 @@
     "traffic management microkernel",
     "BIG-IP data plane"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
@@ -5637,6 +5708,10 @@
     "citrix adc",
     "citrix gateway"
    ],
+   "keywords": [
+    "CitrixBleed",
+    "CitrixBleed 2"
+   ],
    "incidents": [
     {
      "name": "NetScaler 2026 exploited flaws",
@@ -5724,6 +5799,7 @@
     "fortiproxy",
     "fortiswitchmanager"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "FortiCloud SSO login bypass",
@@ -5836,6 +5912,7 @@
     "panos",
     "globalprotect"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "PAN-OS 2026 exploited flaws",
@@ -5919,6 +5996,7 @@
     "firepower threat defense",
     "lina"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "ASA and FTD remote access VPN exploited flaws",
@@ -6001,6 +6079,7 @@
     "ios xe",
     "cisco ios"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "IOS XE web UI takeover",
@@ -6138,6 +6217,7 @@
     "vbond",
     "viptela"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "SD-WAN peering authentication bypass",
@@ -6201,6 +6281,7 @@
     "ironport",
     "secure email gateway"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Spam Quarantine remote command execution",
@@ -6252,6 +6333,7 @@
     "vcenter server",
     "vcsa"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "vCenter 2026 exploited flaws",
@@ -6336,6 +6418,7 @@
    "purl": "pkg:maven/struts/struts",
    "cpe": "cpe:2.3:a:apache:struts",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "ActionForm multipart handler access",
@@ -6381,6 +6464,7 @@
    "purl": "pkg:maven/org.springframework.cloud/spring-cloud-function-context",
    "cpe": "cpe:2.3:a:vmware:spring_cloud_function",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Routing expression remote code execution",
@@ -6430,6 +6514,7 @@
    "purl": "pkg:maven/org.springframework.cloud/spring-cloud-config-server",
    "cpe": "cpe:2.3:a:vmware:spring_cloud_config",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Config server directory traversal",
@@ -6478,6 +6563,7 @@
    "purl": "pkg:maven/org.springframework.data/spring-data-commons",
    "cpe": "cpe:2.3:a:pivotal_software:spring_data_commons",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Property binder remote code execution",
@@ -6531,6 +6617,12 @@
    "purl": "pkg:generic/chromium",
    "cpe": "cpe:2.3:a:google:chrome",
    "aliases": [],
+   "keywords": [
+    "Chrome",
+    "Google Chrome",
+    "Microsoft Edge",
+    "Electron"
+   ],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -7419,6 +7511,7 @@
    "purl": "pkg:maven/org.elasticsearch/elasticsearch",
    "cpe": "cpe:2.3:a:elastic:elasticsearch",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -7464,12 +7557,12 @@
     }
    ],
    "kev": 2,
-   "assertions": 58,
+   "assertions": 61,
    "products": 21,
-   "contains": 54,
+   "contains": 57,
    "in_range": 1,
    "verdicts": {
-    "present": 46,
+    "present": 49,
     "fixed": 8,
     "not_affected": 4
    },
@@ -7482,6 +7575,7 @@
    "purl": "pkg:generic/kibana",
    "cpe": "cpe:2.3:a:elastic:kibana",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -7532,6 +7626,7 @@
    "purl": "pkg:generic/bind",
    "cpe": "cpe:2.3:a:isc:bind",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws without version data (CISA KEV)",
@@ -7566,6 +7661,10 @@
    "purl": "pkg:generic/inetutils",
    "cpe": "cpe:2.3:a:gnu:inetutils",
    "aliases": [],
+   "keywords": [
+    "telnetd",
+    "telnet"
+   ],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -7610,6 +7709,7 @@
    "purl": "pkg:maven/org.apache.shiro/shiro-core",
    "cpe": "cpe:2.3:a:apache:shiro",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -7656,6 +7756,7 @@
    "purl": "pkg:maven/org.jboss.seam/jboss-seam",
    "cpe": "cpe:2.3:a:redhat:jboss_seam",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws without version data (CISA KEV)",
@@ -7688,6 +7789,7 @@
    "purl": "pkg:generic/unrar",
    "cpe": "cpe:2.3:a:rarlab:unrar",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -7735,6 +7837,9 @@
    "purl": "pkg:pypi/starlette",
    "cpe": "cpe:2.3:a:encode:starlette",
    "aliases": [],
+   "keywords": [
+    "FastAPI"
+   ],
    "incidents": [
     {
      "name": "Exploited flaws without version data (CISA KEV)",
@@ -7770,6 +7875,7 @@
    "purl": "pkg:gem/rails",
    "cpe": "cpe:2.3:a:rubyonrails:rails",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -7840,12 +7946,12 @@
     }
    ],
    "kev": 3,
-   "assertions": 44,
+   "assertions": 47,
    "products": 26,
-   "contains": 44,
+   "contains": 47,
    "in_range": 0,
    "verdicts": {
-    "present": 16,
+    "present": 19,
     "workaround": 2,
     "fixed": 21,
     "affected": 5
@@ -7859,6 +7965,7 @@
    "purl": "pkg:generic/git",
    "cpe": "cpe:2.3:a:git-scm:git",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws without version data (CISA KEV)",
@@ -7875,12 +7982,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 45,
+   "assertions": 48,
    "products": 33,
-   "contains": 44,
+   "contains": 47,
    "in_range": 0,
    "verdicts": {
-    "present": 16,
+    "present": 19,
     "fixed": 27,
     "workaround": 1,
     "absent": 1
@@ -7894,6 +8001,7 @@
    "purl": "pkg:maven/org.jenkins-ci.main/jenkins-core",
    "cpe": "cpe:2.3:a:jenkins:jenkins",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws without version data (CISA KEV)",
@@ -7939,6 +8047,7 @@
    "purl": "pkg:generic/exiftool",
    "cpe": "cpe:2.3:a:exiftool_project:exiftool",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws without version data (CISA KEV)",
@@ -7955,12 +8064,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 13,
+   "assertions": 16,
    "products": 2,
-   "contains": 12,
+   "contains": 15,
    "in_range": 0,
    "verdicts": {
-    "present": 12,
+    "present": 15,
     "not_affected": 1
    },
    "exploitation": {}
@@ -7972,6 +8081,7 @@
    "purl": "pkg:nuget/Telerik.Web.UI",
    "cpe": "cpe:2.3:a:telerik:ui_for_asp.net_ajax",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8039,6 +8149,7 @@
    "purl": "pkg:maven/org.apache.spark/spark-core_2.12",
    "cpe": "cpe:2.3:a:apache:spark",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8092,6 +8203,7 @@
    "purl": "pkg:maven/org.apache.flink/flink-runtime",
    "cpe": "cpe:2.3:a:apache:flink",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws without version data (CISA KEV)",
@@ -8125,6 +8237,7 @@
    "purl": "pkg:composer/phpunit/phpunit",
    "cpe": "cpe:2.3:a:phpunit_project:phpunit",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8174,6 +8287,7 @@
    "purl": "pkg:composer/phpmailer/phpmailer",
    "cpe": "cpe:2.3:a:phpmailer_project:phpmailer",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8219,6 +8333,7 @@
    "purl": "pkg:golang/github.com/minio/minio",
    "cpe": "cpe:2.3:a:minio:minio",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws without version data (CISA KEV)",
@@ -8253,6 +8368,7 @@
    "purl": "pkg:golang/github.com/grafana/grafana",
    "cpe": "cpe:2.3:a:grafana:grafana",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8329,6 +8445,7 @@
     "webkitgtk",
     "wpe webkit"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8416,6 +8533,7 @@
     "thunderbird",
     "firefox esr"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8484,6 +8602,7 @@
     "junos os",
     "j-web"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8531,6 +8650,7 @@
    "aliases": [
     "ios xr"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8579,6 +8699,7 @@
     "atp",
     "zywall"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8625,6 +8746,7 @@
    "aliases": [
     "manageengine"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8675,6 +8797,7 @@
     "pulse secure",
     "ics"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8751,6 +8874,7 @@
     "gaia",
     "quantum security gateway"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8803,6 +8927,7 @@
     "vltrader",
     "lexicom"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8841,6 +8966,7 @@
     "wso2 api manager",
     "wso2 identity server"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8879,6 +9005,7 @@
     "identity manager",
     "vidm"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -8923,6 +9050,7 @@
     "ruby interpreter",
     "Ruby2Shell"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Ruby2Shell",
@@ -8989,12 +9117,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 95,
+   "assertions": 98,
    "products": 49,
-   "contains": 88,
+   "contains": 91,
    "in_range": 15,
    "verdicts": {
-    "present": 26,
+    "present": 29,
     "fixed": 58,
     "workaround": 4,
     "not_affected": 5,
@@ -9015,6 +9143,7 @@
     "xmlrpc-client",
     "xmlrpc-common"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Extensions deserialization and XXE",
@@ -9077,6 +9206,7 @@
     "edk ii",
     "tianocore edk2"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "PXE network boot code execution",
@@ -9110,6 +9240,7 @@
    "aliases": [
     "codeplex anticsrf"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Cookie validation deserialization",
@@ -9155,6 +9286,7 @@
     "esxi",
     "vmware esxi"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "I/O filter service flaws (VMSA-2026-0011)",
@@ -9220,6 +9352,9 @@
     "sap as java",
     "sap as abap"
    ],
+   "keywords": [
+    "Visual Composer"
+   ],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -9276,6 +9411,7 @@
     "wordpress core",
     "wp core"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "wp2shell",
@@ -9587,6 +9723,7 @@
    "purl": "pkg:github/cacti/cacti",
    "cpe": "cpe:2.3:a:cacti:cacti",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Unauthenticated command injection in remote_agent.php",
@@ -9634,6 +9771,7 @@
     "drupal core",
     "drupalgeddon"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
@@ -9861,6 +9999,7 @@
    "aliases": [
     "roundcubemail"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Pre-authentication SQL injection in the virtuser_query plugin",
@@ -10146,6 +10285,7 @@
    "aliases": [
     "osgeo geoserver"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "November 2026 WFS flaws",
@@ -10260,6 +10400,7 @@
     "exim4",
     "exim mta"
    ],
+   "keywords": [],
    "incidents": [
     {
      "name": "Exploited flaws (CISA KEV)",
@@ -10361,6 +10502,7 @@
    "purl": "pkg:composer/typo3/cms-core",
    "cpe": "cpe:2.3:a:typo3:typo3",
    "aliases": [],
+   "keywords": [],
    "incidents": [
     {
      "name": "Form upload path disclosure",
@@ -10465,13 +10607,13 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 5743,
-   "latest": "2026-12-08",
+   "assertions": 5770,
+   "latest": "2026-12-09",
    "publishers": {
-    "Red Hat Product Security": 3571,
+    "Red Hat Product Security": 3586,
     "Siemens ProductCERT": 909,
     "CISA": 739,
-    "Cisco": 240,
+    "Cisco": 252,
     "Microsoft Security Response Center": 112,
     "ABB PSIRT": 83,
     "Schneider Electric CPCERT": 62,
@@ -10492,8 +10634,8 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 3285,
-   "latest": "2026-12-08",
+   "assertions": 3329,
+   "latest": "2026-12-09",
    "fv": "auto-discovered",
    "dp": [
     "https://docs.paloaltonetworks.com/oss-listings"
