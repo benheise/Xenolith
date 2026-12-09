@@ -3,6 +3,50 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-09: Daily watch
+
+No new exploitation in a watchlist component; CISA KEV's only addition is Microsoft Exchange, a
+single product. Fortinet and Citrix closed out most of their open Java4Shell investigations, and
+three judgement calls went into `catalog/candidates.yaml`. 104 components, 511 tracked CVEs, 1,082
+statements. PHP2Shell stays first (84).
+
+- **Statements (Java4Shell).** Fortinet's FG-IR-26-278, updated 8 December, moves 37 products from
+  under investigation to confirmed not impacted (FortiMail, FortiSandbox, FortiAuthenticator, the
+  FortiSASE family, FortiSwitch, FortiAP, FortiADC and the cloud services among them) and FortiSOAR
+  and FortiSOAR SaaS to "exploit not practically feasible" (stored as not affected, like the
+  FortiAnalyzer VM64). FortiEndpoint is new on the under-investigation list; FortiEDR, FortiSIEM,
+  FortiSIEM Cloud, FortiAnalyzer-BigData, FortiCNAPP and FortiCASB stay there. Citrix's CTX697367,
+  updated 7 December, lists Citrix Secure Access as not impacted (it was under investigation).
+- **New candidates (needs-decision).** `dotnet-framework-nemesiis`: watchTowr's NemesIIS
+  (CVE-2026-142748, .NET Framework code injection reached through IIS and ASP.NET, 9.8, fixed 8
+  December, not exploited); .NET Framework is in four vendors' inventories, but Windows ships and
+  patches it, so a version check would say little. `django-december-2026`: Django4shell
+  (CVE-2026-124827, needs a staff login and a GeoDjango RasterField) and the range/in lookup SQL
+  injection CVE-2026-132092, both depending on how the application uses Django; not exploited.
+  `openemr`: VulnCheck (4 December) reports its OpenEMR canaries compromised through eight CVEs;
+  earlier runs left OpenEMR out as a single product before the open-source server category existed.
+- **Candidate updated.** `codesys-control-cve-2026-127148`: Limes Security calls its CODESYS
+  research PLC2Shell, so the flaw now has a name; still no exploitation (CERT@VDE, CISA).
+- **KEV:** 1,815 entries; the one addition is Exchange CVE-2026-145693 (7 December, left out
+  last run).
+- **Change log, 7 and 8 December:** Drupal CVE-2026-136716 moved into the critical EPSS band
+  (54.7%); GeoServer CVE-2024-36401 is on the EU exploited-vulnerabilities list; Nuclei templates
+  for Drupal CVE-2026-136716 and NetScaler CVE-2026-88771; GeoServer CVE-2026-129243 fell from
+  critical to high EPSS (38.5%). No KEV listing of a tracked CVE and no CISA assessment change.
+- **Top 15:** the same 15 as the site's last build. Drupal's November flaws move up to second (76).
+- **Exploitation search (last 48 hours):** nothing new in a watchlist component. Single products,
+  left out: Exchange CVE-2026-145693 and TeamViewer CVE-2026-125690 (no exploitation reported).
+  No exploitation is reported for Java4Shell, Ruby2Shell, the Ruby regexp candidates or PLC2Shell.
+- **Candidates rechecked:** Cacti 4HTTP2SHELL still has no CVE (not in NVD or OSV); GitHub and
+  cacti.net return HTTP 403. Apereo CAS still has no CVE.
+- **No change:** Splunk SVD-2026-1102 (30 November), Atlassian (still "11.1.0 coming December 1"),
+  Trend Micro KA-0025110 (still "as of Nov. 20"), Palo Alto (1 December), both Hitachi Vantara
+  alerts (3 December), VMSA-2026-0011 (initial advisory only), GeoServer's 23 November update,
+  Google's bulletin GCP-2026-082, Keycloak, Elastic, JetBrains, DigiCert, OvalEdge, CloverDX,
+  KNIME, SonarSource, Quarkus, Kafka, Exalate and Tenable.
+- **Not read:** Sophos (no reply), Arista (HTTP 406), Mimecast (HTTP 403), drupal.org (bot
+  challenge) and Broadcom's EEM article (script-only page).
+
 ## 2026-12-08: Daily watch
 
 Nothing new in CISA KEV and no new exploitation in a watchlist component. One candidate added:

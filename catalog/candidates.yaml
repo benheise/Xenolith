@@ -107,15 +107,20 @@ candidates:
       disclosed through CERT@VDE in early December 2026. Device makers build the runtime into their
       own PLCs and panels (Beckhoff, WAGO, PLCnext, Raspberry Pi builds), so it is shared in fact,
       but none of the stored inventories (IT and appliance vendors) lists CODESYS, so it fails the
-      two-inventory measure. No exploitation is known. 13 of 26 products are fixed in 3.5.22.50;
-      the Linux runtimes wait for 4.24.0.0, due this month.
+      two-inventory measure. It now has a name: Limes Security, which found it, calls its CODESYS
+      research PLC2Shell (public overview, 2 December). No exploitation is known: the Cloud Security
+      Alliance's note of 5 December says neither CERT@VDE nor CISA reports any, though a public proof
+      of concept has reportedly appeared. 13 of 26 products are fixed in 3.5.22.50; the Linux
+      runtimes wait for 4.24.0.0, due this month.
     recheck: >-
-      Exploitation or a KEV listing, a named-vulnerability wave, or an inventory that lists CODESYS.
-      Whether OT runtimes count as shared without stored inventories is the decision.
+      Exploitation or a KEV listing, or an inventory that lists CODESYS. The name answers the
+      "named vulnerability" test, so the open question is only whether OT runtimes count as shared
+      without stored inventories.
     since: 2026-12-06
-    checked: 2026-12-06
+    checked: 2026-12-09
     sources:
       - https://thehackernews.com/2026/12/critical-codesys-flaw-lets-hackers-take.html
+      - https://labs.cloudsecurityalliance.org/research/csa-research-note-codesys-plc2shell-cve-2026-127148-20261205/
 
   # Open-source servers with KEV entries that one company develops (open core or commercial
   # editions beside an open-source one). The category's examples are community projects; whether
@@ -305,6 +310,82 @@ candidates:
       - https://apereo.github.io/2026/09/08/vuln/
       - https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/
       - https://apereo.github.io/2026/12/04/vuln/
+
+  # Judgement calls found on 9 December 2026.
+  - id: dotnet-framework-nemesiis
+    name: "NemesIIS (.NET Framework code injection reached through IIS and ASP.NET)"
+    cves: [CVE-2026-142748]
+    component: dotnet-framework
+    status: needs-decision
+    why: >-
+      Code injection in .NET Framework that lets anyone run code over the network on a Windows
+      server hosting ASP.NET applications (9.8, no login), fixed in Microsoft's 8 December 2026
+      updates (for example 4.8.1 build 4.8.9366.0 and 4.8 build 4.8.4813.0). watchTowr calls it
+      NemesIIS. Not exploited: watchTowr says none is reported, and Microsoft's record marks the
+      exploit code unproven. .NET Framework is listed in stored inventories from several vendors
+      (Veeam, Ivanti, NetApp, Siemens), so it passes the two-inventory measure, and the name meets the
+      bar. The question is whether a version check means anything: Windows ships and patches the
+      runtime, inventories list only "4.8" or "4.7.2" rather than the build, and products run on the
+      copy the customer's Windows provides, so every product would read as runtime-dependent.
+    recheck: >-
+      Ben's call. Exploitation or a KEV listing would make it pressing. If yes: a `dotnet-framework`
+      entry with the fixed build per release from the CVE record, and statements that are mostly
+      runtime_dependent.
+    since: 2026-12-09
+    checked: 2026-12-09
+    sources:
+      - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/
+      - https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/142xxx/CVE-2026-142748.json
+
+  - id: django-december-2026
+    name: "Django4shell (GeoDjango RasterField file write) and the range/in lookup SQL injection"
+    cves: [CVE-2026-124827, CVE-2026-132092]
+    component: django
+    status: needs-decision
+    why: >-
+      Django's 2 December 2026 releases (6.1.4, 6.0.11 and 5.2.20) fix two flaws. Django4shell
+      (CVE-2026-124827, named by its finder; 8.8) writes a file on the server, which can lead to code
+      execution, but only through a GeoDjango model with a RasterField exposed in the admin or a form,
+      and it needs a staff login. CVE-2026-132092 is an SQL injection in range and in lookups with no
+      login (9.8 in the record), but only when the application passes aliases or key transforms
+      containing percent signs. Django is in stored inventories from Red Hat (Satellite, Ansible
+      Automation Platform) and NetApp, so it is shared. No exploitation and no public exploit is
+      reported (Snyk, 2 December; CSO, 3 December). Both bugs depend on how the application uses
+      Django, so a version check would flag every product that bundles it.
+    recheck: >-
+      Ben's call on whether application-dependent framework bugs belong. Exploitation reported by a
+      named source would settle it. If yes: a `django` entry with ranges from the CVE records (5.2
+      before 5.2.20, 6.0 before 6.0.11, 6.1 before 6.1.4) and a note on the conditions.
+    since: 2026-12-09
+    checked: 2026-12-09
+    sources:
+      - https://snyk.io/blog/django4shell-cve-2026-124827-geodjango-rasterfield/
+      - https://www.csoonline.com/article/4256252/django-urges-immediate-upgrades-after-discovery-of-high-severity-rce-flaw.html
+
+  - id: openemr
+    name: "OpenEMR (self-hosted electronic health records server)"
+    cves: [CVE-2026-124469, CVE-2026-124450, CVE-2026-124490, CVE-2026-124446, CVE-2026-24849,
+           CVE-2026-126443, CVE-2026-32238, CVE-2026-124488]
+    component: openemr
+    status: needs-decision
+    why: >-
+      Community-run open-source medical records server that clinics host themselves (VulnCheck
+      cites an estimated 100,000 providers). VulnCheck (4 December 2026) reports 1,053 exploitation
+      events against its OpenEMR canaries, real vulnerable instances, from 9 to 27 November, through
+      these eight CVEs, with web shells planted; no real victim is named, and the SQL injection chain
+      logs in with default credentials first. None is in CISA KEV. Earlier runs left OpenEMR out as a
+      single product, before the open-source server category existed. Two questions: whether OpenEMR
+      is deployed widely enough, and whether compromised canaries meet the bar (the same question as
+      GeoServer's jsonArrayContains). Fixes per the CVE records: 8.3.0 for five of them, 8.5.0 for
+      CVE-2026-126443, 8.0.0.2 for CVE-2026-32238 and 7.0.4 for CVE-2026-24849.
+    recheck: >-
+      Ben's call. A KEV listing or a report of a real compromise would settle the exploitation side.
+      If yes: an `openemr` entry with ranges from the CVE records.
+    since: 2026-12-09
+    checked: 2026-12-09
+    sources:
+      - https://www.vulncheck.com/blog/openemr-under-siege
+      - https://cyberscoop.com/openemr-vulnerabilities-exploited-vulncheck-cisa-kev/
 
   # Outside the watchlist's severity bar. Added 7 December 2026.
   - id: openmage-media-api-file-write
