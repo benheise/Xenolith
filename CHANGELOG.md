@@ -3,6 +3,26 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-09: React Server Components typed-array RCE, and a check for new advisories
+
+- **CVE-2026-126187 added under `react-server-components`** (React Server Components typed-array
+  RCE, "zero-wire"; critical, published 10 November 2026; fixed in 19.0.9, 19.1.10, 19.2.9 and
+  19.3.1). It reaches Next.js apps that return typed arrays from `use cache` functions (Next.js
+  GHSA-673q-mjm6-r5xr, no CVE). Not in KEV; no exploitation reported. It was missed for a month
+  because nothing checked watchlist packages for new advisories that are neither exploited nor in
+  the news.
+- **`python -m xenolith advisories`** closes that gap: for each watchlist component with an npm,
+  Maven, PyPI, RubyGems, Go, NuGet or Packagist purl (45 of 104), it asks OSV for critical and high
+  advisories published in the last few days and lists those whose CVEs are neither on the
+  watchlist nor in `catalog/candidates.yaml`. Over the last 60 days it finds only this one. The
+  daily watch now runs it.
+- **Three candidates recorded** after a check of Next.js coverage: the six React Server Components
+  denial-of-service follow-ups to React2Shell (follow-up); Next.js's own critical flaws
+  CVE-2025-29927, CVE-2026-75604 and CVE-2026-94545 (out of scope: Next.js is in no stored
+  inventory and is a framework, not a self-hosted server); and librsvg CVE-2026-96889, the bug
+  behind Next.js's SVG image RCE (needs a decision: librsvg is in two inventories, but the CVE
+  record rates the attack vector local).
+
 ## 2026-12-09: Daily watch
 
 No new exploitation in a watchlist component; CISA KEV's only addition is Microsoft Exchange, a

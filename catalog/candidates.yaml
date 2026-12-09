@@ -410,3 +410,83 @@ candidates:
     checked: 2026-12-07
     sources:
       - https://securityonline.info/openmage-lts-rce-zero-day-exploited/
+
+  # Found on 9 December 2026 while checking what the census covers for Next.js.
+  - id: react-server-components-dos-follow-ups
+    name: "React Server Components denial-of-service flaws after React2Shell"
+    cves: [CVE-2025-55184, CVE-2025-67779, CVE-2026-23864, CVE-2026-23869, CVE-2026-23870, CVE-2026-44907]
+    ids: [GHSA-2m3v-v2m8-q956, GHSA-7gmr-mq3h-m5h9, GHSA-83fc-fqcc-2hmg, GHSA-479c-33wc-g2pg, GHSA-rv78-f8rc-xrxh, GHSA-wx67-qw84-cm4g]
+    component: react-server-components
+    status: follow-up
+    why: >-
+      Six high-severity unauthenticated denial-of-service flaws in the same packages as
+      React2Shell (react-server-dom-webpack, -parcel and -turbopack), disclosed from December 2025
+      (CVE-2025-55184, then CVE-2025-67779 as an incomplete fix) to July 2026; Next.js published matching
+      advisories. None is in CISA KEV and no exploitation is reported. EPSS on 8
+      December 2026: CVE-2025-55184 65.9%, CVE-2025-67779 15.5%, the 2026 ones 0.3 to 2.6%. They
+      were never recorded when they came out.
+    recheck: >-
+      A KEV listing or a named report of exploitation of any of them: then add it to
+      `react-server-components` with ranges from its CVE record and delete it from this entry.
+      Otherwise Ben decides whether denial of service in this component is worth version checks.
+    since: 2026-12-09
+    checked: 2026-12-09
+    sources:
+      - https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components
+      - https://github.com/facebook/react/security/advisories/GHSA-2m3v-v2m8-q956
+      - https://github.com/facebook/react/security/advisories/GHSA-rv78-f8rc-xrxh
+
+  - id: nextjs-framework-flaws
+    name: "Next.js's own critical flaws (middleware bypass, Windows path traversal, ImageResponse RCE)"
+    cves: [CVE-2025-29927, CVE-2026-75604, CVE-2026-94545]
+    ids: [GHSA-f82v-jwr5-mffw, GHSA-p293-qw3h-jr36, GHSA-vcvr-r3jv-pc5j, GHSA-2xp9-vwfh-vxw4]
+    component: nextjs
+    status: out-of-scope
+    why: >-
+      Next.js (npm `next`) is not in any stored vendor inventory or submitted SBOM (the one "next"
+      found, in NetApp Element, is a different package), so it is not a shared component, and it is
+      a framework compiled into applications rather than a server organisations run, so the
+      open-source server category does not fit either. The flaws themselves clear the severity bar:
+      CVE-2025-29927 (middleware authorization bypass, 9.1, public exploits, EPSS 99.2%, conflicting
+      reports of exploitation), CVE-2026-75604 (path traversal to RCE on Windows-hosted servers, 9.0,
+      public proof of concept, EPSS 30.5%) and CVE-2026-94545 (satori escaping flaw behind
+      ImageResponse RCE, rated 9.5 by Vercel). The AVIF RCE (GHSA-2xp9-vwfh-vxw4) is a libheif bug, and libheif is
+      in one stored inventory (NetApp). None is in CISA KEV. React Server Components flaws that reach
+      Next.js are tracked under `react-server-components`, and xenolith-scan reads the React copy
+      Next.js vendors.
+    recheck: >-
+      Next.js turns up in two stored inventories (then it is a shared component: add `nextjs` with
+      the flaws above that are exploited, named or have a public exploit), or a Next.js CVE enters
+      CISA KEV (then ask Ben whether frameworks that vendors build in but don't list should count).
+    since: 2026-12-09
+    checked: 2026-12-09
+    sources:
+      - https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw
+      - https://github.com/vercel/next.js/security/advisories/GHSA-p293-qw3h-jr36
+      - https://github.com/vercel/next.js/security/advisories/GHSA-vcvr-r3jv-pc5j
+      - https://github.com/vercel/next.js/security/advisories/GHSA-2xp9-vwfh-vxw4
+
+  - id: librsvg-xinclude-use-after-free
+    name: "librsvg use-after-free with nested XIncludes (the Next.js SVG image RCE)"
+    cves: [CVE-2026-96889]
+    ids: [GHSA-2464-fhr4-w9xw]
+    component: librsvg
+    status: needs-decision
+    why: >-
+      librsvg is in two stored inventories (Extreme Networks' ExtremeXOS and One OS switching,
+      NetApp Active IQ Unified Manager), so it is shared. The CVE record (Red Hat) rates the flaw
+      7.8 with a local attack vector, because a user has to open the SVG; CISA's assessment says a
+      proof of concept exists. Wherever a server renders SVGs it is sent, the same bug is reachable
+      over the network without a login: Next.js's image optimizer (through sharp and libvips) is
+      one, and Next.js rates it critical (GHSA-2464-fhr4-w9xw, fixed in 15.5.28 and 16.4.1). No
+      exploitation is reported and it is not in CISA KEV. Whether "reachable over the network"
+      should follow the record or the embedding is a call for Ben.
+    recheck: >-
+      Ben's call on the network-reachability question, a KEV listing, or a named exploitation
+      report. If added: a `librsvg` entry with ranges from the record's upstream fix (the record
+      lists Red Hat packages only, so take the fixed librsvg release from the project).
+    since: 2026-12-09
+    checked: 2026-12-09
+    sources:
+      - https://access.redhat.com/errata/RHSA-2026:86331
+      - https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw

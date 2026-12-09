@@ -255,6 +255,26 @@ def cmd_kev(args) -> int:
     return 0
 
 
+def cmd_advisories(args) -> int:
+    """List new OSV advisories for watchlist packages that are neither on the watchlist nor candidates."""
+    from . import advisories as advisories_mod
+    from . import candidates as candidates_mod
+    cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
+    found, errors, checked = advisories_mod.run(catalog_mod.load(), cands, args.days, args.min_severity,
+                                                args.all, args.unrated)
+    window = f"published in the last {args.days} days" if args.days > 0 else "of any date"
+    print(f"advisories: {checked} watchlist packages checked on OSV; {args.min_severity.lower()} or worse, {window}")
+    for e in errors:
+        print(f"  could not read {e}")
+    if not found:
+        print("  nothing new: every advisory found is on the watchlist" + ("" if args.all else " or in candidates.yaml"))
+    for g in found:
+        cves = ", ".join(g["cves"]) or "no CVE yet"
+        mark = f"  [candidate {g['candidate'][0]}: {g['candidate'][1]}]" if g["candidate"] else ""
+        print(f"  {g['severity']:<8} {g['published']}  {g['component']}: {g['id']} ({cves}) {g['summary']}{mark}")
+    return 2 if errors and checked and len(errors) == checked else 0
+
+
 def cmd_epss(args) -> int:
     """Fetch today's EPSS scores, and any missing CVE record details, for the watchlist CVEs."""
     from .sources import epss
@@ -451,6 +471,13 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("--recent", type=int, default=180, metavar="DAYS",
                    help="with --coverage: list untracked KEV products with entries added in the last DAYS days (default 180)")
     k.set_defaults(fn=cmd_kev)
+    a = sub.add_parser("advisories", help="list new OSV advisories for watchlist packages not yet on the watchlist or in candidates.yaml")
+    a.add_argument("--days", type=int, default=3, help="advisories published in the last DAYS days (0: any date; default 3)")
+    a.add_argument("--min-severity", choices=["CRITICAL", "HIGH"], type=str.upper, default="HIGH")
+    a.add_argument("--all", action="store_true", help="also list advisories already in catalog/candidates.yaml")
+    a.add_argument("--unrated", action="store_true",
+                   help="also list advisories with no severity rating and no rated advisory for the same CVE")
+    a.set_defaults(fn=cmd_advisories)
     e = sub.add_parser("epss", help="fetch EPSS scores and CVE record details for watchlist CVEs")
     e.set_defaults(fn=cmd_epss)
     en = sub.add_parser("enrich", help="fetch CISA SSVC, KEV detail, exploit availability, EU exploited list and CWE names")

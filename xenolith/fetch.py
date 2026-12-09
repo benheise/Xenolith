@@ -58,6 +58,29 @@ def get(url: str, *, timeout: float = 45, retries: int = 2, accept: str = "*/*")
     raise FetchError(f"{url}: {last}")
 
 
+def post_json(url: str, payload: dict, *, timeout: float = 45, retries: int = 2) -> dict:
+    """POST a JSON body and parse the JSON reply (OSV's query API)."""
+    data = json.dumps(payload).encode("utf-8")
+    last: Exception | None = None
+    for attempt in range(retries + 1):
+        req = urllib.request.Request(url, data=data, method="POST", headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        })
+        try:
+            with urlopen(req, timeout) as resp:
+                return json.loads(resp.read().decode("utf-8-sig"))
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (400, 401, 403, 404, 410):
+                break
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, json.JSONDecodeError) as e:
+            last = e
+        time.sleep(1.5 * (attempt + 1))
+    raise FetchError(f"{url}: {last}")
+
+
 def get_json(url: str, **kw) -> dict:
     body = get(url, accept="application/json", **kw)
     try:

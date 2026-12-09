@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T00:34:05Z",
+ "built": "2026-12-09T13:03:50Z",
  "threats": [
   {
    "c": "php",
@@ -1928,9 +1928,9 @@
   }
  ],
  "enrich": {
-  "fetched": "2026-12-08",
+  "fetched": "2026-12-09",
   "kev": {
-   "version": "2026.12.07",
+   "version": "2026.12.08",
    "count": 1815
   },
   "sources": {
@@ -1938,28 +1938,28 @@
     "ok": "2026-12-08"
    },
    "cve": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    },
    "cwe": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    },
    "edb": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    },
    "euvd": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    },
    "kev": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    },
    "msf": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    },
    "nuclei": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    },
    "vulnrichment": {
-    "ok": "2026-12-08"
+    "ok": "2026-12-09"
    }
   }
  },
@@ -1979,8 +1979,8 @@
   "spine_products": 16864,
   "spine_only_shown": 4791,
   "components": 104,
-  "scored_items": 448,
-  "scored_cves": 511,
+  "scored_items": 449,
+  "scored_cves": 512,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -2291,6 +2291,42 @@
      },
      "kev_ransomware": [
       "CVE-2025-55182"
+     ]
+    },
+    {
+     "name": "React Server Components typed-array RCE (zero-wire)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126187"
+     ],
+     "note": "Unauthenticated code execution through the Flight protocol, but only when a server response carries several typed arrays together with a value the attacker controls. In Next.js that is a `use cache` function returning typed arrays (Next.js tracks it as GHSA-673q-mjm6-r5xr, with no CVE, fixed in 16.4.1). Critical (CVSS 4.0 9.5). Feedly lists a public proof of concept; not in CISA KEV and no exploitation reported as of 9 December 2026. Cloudflare Radar calls it zero-wire.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-126187"
+       ],
+       "ranges": [
+        {
+         "introduced": "19.0.0",
+         "fixed": "19.0.9"
+        },
+        {
+         "introduced": "19.1.0",
+         "fixed": "19.1.10"
+        },
+        {
+         "introduced": "19.2.0",
+         "fixed": "19.2.9"
+        },
+        {
+         "introduced": "19.3.0",
+         "fixed": "19.3.1"
+        }
+       ]
+      }
+     ],
+     "trackers": [
+      "https://radar.cloudflare.com/zero-wire/rsc-typed-array-rce"
      ]
     }
    ],
