@@ -3,6 +3,18 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-09: Search finds components by the names people use
+
+- **New `keywords` field** on watchlist components: the words people search with that aren't the
+  component's own name. Eleven components have them, among them React Server Components (Next.js,
+  React Router, Waku, RedwoodSDK, the Vite and Parcel RSC plugins), Chromium (Chrome, Microsoft
+  Edge, Electron), Starlette (FastAPI), Brotli (Node.js), NetScaler (CitrixBleed), OpenSSL
+  (SpookySSL), InetUtils (telnetd) and SAP NetWeaver (Visual Composer). A keyword hit shows
+  "Found by" on the result card.
+- **Search ignores spacing and punctuation**: `next.js`, `nextjs` and `Next JS` match alike, as do
+  `big-ip` and `bigip`, in components, products and notices names. A query of several words also
+  matches when each word appears somewhere in a component's names (`struts apache`).
+
 ## 2026-12-09: "Reachable over the network" follows the CVE record
 
 - The watchlist test for a network-reachable bug now reads the CVE record: the CVSS attack vector

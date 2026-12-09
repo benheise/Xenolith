@@ -22,6 +22,7 @@ class Component:
     purl: str = ""
     cpe: str = ""
     aliases: list[str] = field(default_factory=list)
+    keywords: list[str] = field(default_factory=list)   # site search only: what people type to find it
     incidents: list[dict] = field(default_factory=list)
     notices_names: list = field(default_factory=list)
     version_style: str = ""   # "java": drop build/packaging suffixes before range checks
@@ -88,6 +89,13 @@ class Catalog:
         return None
 
 
+def _strings(entry: dict, key: str) -> list[str]:
+    value = entry.get(key) or []
+    if not isinstance(value, list) or not all(isinstance(v, str) and v.strip() for v in value):
+        raise ValueError(f"component {entry.get('id')}: {key} must be a list of non-empty strings")
+    return list(value)
+
+
 def load(catalog_dir: Path = CATALOG) -> Catalog:
     comps_raw = yaml.safe_load((catalog_dir / "components.yaml").read_text(encoding="utf-8"))
     comps: dict[str, Component] = {}
@@ -101,6 +109,7 @@ def load(catalog_dir: Path = CATALOG) -> Catalog:
             purl=c.get("purl", ""),
             cpe=c.get("cpe", ""),
             aliases=list(c.get("aliases", [])),
+            keywords=_strings(c, "keywords"),
             incidents=list(c.get("incidents", [])),
             notices_names=list(c.get("notices_names", [])),
             version_style=c.get("version_style", ""),

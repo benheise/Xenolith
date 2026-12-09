@@ -349,7 +349,7 @@ const EXPLOIT_FILTERS = new Set(["exploited", "attempted", "demonstrated"]);   /
 const PAGE = 50;
 const REPO = "https://github.com/benheise/Xenolith";
 
-let META = null, PRODUCTS = [], PINDEX = [], SOURCES = {}, PBYKEY = new Map();
+let META = null, PRODUCTS = [], PINDEX = [], PSQUASH = [], SOURCES = {}, PBYKEY = new Map();
 let INVINDEX = null;   // lazy: component name -> products listing it in their notices
 const compCache = new Map();
 const $ = s => document.querySelector(s);
@@ -383,6 +383,8 @@ function relDate(iso) {
 }
 function dateEl(iso) { return `<time datetime="${esc(String(iso).slice(0, 10))}">${esc(fmtDate(iso))}</time>`; }
 function norm(s) { return String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, ""); }
+// Spacing and punctuation dropped, so "next.js", "nextjs" and "Next JS" all compare equal.
+function squash(s) { return norm(s).replace(/[^\p{L}\p{N}]+/gu, ""); }
 
 async function loadJSON(path) {
   const r = await fetch(path, { cache: "no-cache" });
@@ -481,20 +483,38 @@ function componentTerms(comp) {
   return terms.map(norm);
 }
 function exactComponent(q) {
-  const n = norm(q);
+  const n = norm(q).trim(), s = squash(q);
   if (!n) return null;
-  return META.components.find(c => componentTerms(c).includes(n)) || null;
+  return META.components.find(c => componentTerms(c).some(t => t === n || (s.length >= 2 && squash(t) === s))) || null;
 }
+// A query matches a set of terms when one term contains it, ignoring spacing and punctuation
+// ("log4j 2", "big-ip", "Next JS"), or when every word of it appears somewhere in them ("struts apache").
+function termsMatch(terms, q) {
+  const n = norm(q).trim(), s = squash(q);
+  if (!n) return false;
+  if (terms.some(t => t.includes(n) || (s.length >= 2 && squash(t).includes(s)))) return true;
+  const words = n.split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.some(w => w.length < 2)) return false;   // a lone "2" would match "1.2"
+  const joined = terms.join(" "), joinedS = terms.map(squash).join(" ");
+  return words.every(w => joined.includes(w) || (squash(w) && joinedS.includes(squash(w))));
+}
+// Keywords are the names people search with that are not names of the component itself:
+// frameworks and products that bundle it, nicknames. They find a component but never count as an exact hit.
 function matchComponents(q) {
-  const n = norm(q);
-  return META.components.filter(c => componentTerms(c).some(t => t.includes(n)));
+  const out = [];
+  for (const c of META.components) {
+    if (termsMatch(componentTerms(c), q)) { out.push({ c }); continue; }
+    const kw = (c.keywords || []).find(k => termsMatch([norm(k)], q));
+    if (kw) out.push({ c, via: kw });
+  }
+  return out;
 }
 function matchProducts(q, limit = 60) {
   const tokens = norm(q).split(/\s+/).filter(Boolean);
   if (!tokens.length) return [];
   const out = [];
   for (let i = 0; i < PINDEX.length; i++) {
-    if (tokens.every(t => PINDEX[i].includes(t))) out.push(PRODUCTS[i]);
+    if (tokens.every(t => PINDEX[i].includes(t) || (squash(t) && PSQUASH[i].includes(squash(t))))) out.push(PRODUCTS[i]);
   }
   out.sort((a, b) => (b.n > 0) - (a.n > 0) || (b.kev || 0) - (a.kev || 0) || (b.n - a.n));
   return { total: out.length, items: out.slice(0, limit) };
@@ -505,11 +525,13 @@ async function inventoryIndex() {
   return INVINDEX;
 }
 function noticeMatches(idx, q) {
-  const n = norm(q).trim();
+  const n = norm(q).trim(), s = squash(q);
   if (n.length < 2) return [];
   const names = idx.n;
-  const exact = names.filter(x => x === n);
-  const partial = n.length >= 3 ? names.filter(x => x !== n && (x.startsWith(n) || x.includes(n))).slice(0, 15) : [];
+  if (!idx.sq) idx.sq = names.map(squash);
+  const same = (x, i) => x === n || (s && idx.sq[i] === s);
+  const exact = names.filter(same);
+  const partial = n.length >= 3 ? names.filter((x, i) => !same(x, i) && (x.includes(n) || (s.length >= 3 && idx.sq[i].includes(s)))).slice(0, 15) : [];
   return [...exact, ...partial].slice(0, 16);
 }
 // The rows for a name live in one of idx.shards files; the build picks the file with the same FNV-1a hash.
@@ -569,7 +591,7 @@ async function showSearch(q) {
     html += `<div class="notice">“${esc(q)}” is <b>${esc(exact.name)}</b>. <a href="#c=${encodeURIComponent(exact.id)}">See every product that embeds it</a></div>`;
   }
   if (comps.length) {
-    html += `<h2>Components</h2><div class="grid">${comps.map(compCard).join("")}</div>`;
+    html += `<h2>Components</h2><div class="grid">${comps.map(m => compCard(m.c, m.via)).join("")}</div>`;
   }
   html += noticesSection(idx, nhits, rowsBy);
   if (prods.total) {
@@ -586,10 +608,11 @@ async function showSearch(q) {
   bindCards();
 }
 
-function compCard(c) {
+function compCard(c, via) {
   const incs = (c.incidents || []).map(i => esc(i.name)).join(", ");
   return `<button class="card" data-c="${esc(c.id)}">
     <h3>${esc(c.name)}</h3>
+    ${via ? `<div class="small">Found by “${esc(via)}”</div>` : ""}
     <div class="small muted">${incs}</div>
     ${c.kev ? `<div class="small" style="margin-top:4px"><span class="badge x-exploited">Exploited (CISA KEV)</span></div>` : ""}
     <div class="small" style="margin-top:6px"><b>${fmt(c.products)}</b> products · <b>${fmt(c.contains)}</b> confirmed to contain it</div>
@@ -1420,7 +1443,7 @@ function showHome() {
       <div class="stat"><b>${fmt(k.spine_products)}</b><span>products in the registry</span></div>
     </div>
     <h2>Components</h2>
-    <div class="grid">${comps.map(compCard).join("")}</div>
+    <div class="grid">${comps.map(c => compCard(c)).join("")}</div>
     <h2>How to read a statement</h2>
     <p class="small">Each card is one claim from one source, linked back to it. <b>Fix released</b> means the product contained
     the component and the vendor has shipped a fixed version. <b>Uses host runtime</b> means the product runs on a copy of the
@@ -1904,6 +1927,7 @@ function renderFooter() {
     productsReady = loadJSON("data/products.json").then(ps => {
       PRODUCTS = ps;
       PINDEX = ps.map(p => norm(`${p.s} ${p.p} ${p.k}`));
+      PSQUASH = ps.map(p => squash(`${p.s} ${p.p} ${p.k}`));
       for (const p of ps) PBYKEY.set(p.k, p);
     });
     productsReady.catch(() => {});   // reported by route() when a view needs it

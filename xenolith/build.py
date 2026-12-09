@@ -586,7 +586,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         verdicts = Counter(a["verdict"] for a in rows)
         components_meta.append({
             "id": comp.id, "name": comp.name, "upstream": comp.upstream, "purl": comp.purl,
-            "cpe": comp.cpe, "aliases": comp.aliases, "incidents": with_kev(comp.incidents),
+            "cpe": comp.cpe, "aliases": comp.aliases, "keywords": comp.keywords, "incidents": with_kev(comp.incidents),
             "kev": sum(1 for c in comp.cves if c in kev_cves),
             "assertions": len(rows), "products": len({a["product_key"] for a in rows}),
             "contains": sum(1 for a in rows if a["contains"] is True),

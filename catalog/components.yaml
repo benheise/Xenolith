@@ -99,6 +99,7 @@ components:
     purl: pkg:github/google/brotli
     cpe: cpe:2.3:a:google:brotli
     aliases: [libbrotli, brotlidec, node2shell, http2shell, broccoli2shell]
+    keywords: [Node.js]   # Node.js bundles Brotli (deps/brotli)
     notices_names:
       - {pattern: '^(?:google[- ])?brotli$', version: '^(?:$|v?0\.|v?1\.[0-2](?:\.|$))'}   # C brotli is 1.0-1.2; ports (npm 1.3.x, Rust 3+) are not it
       - '^libbrotli(?:common|dec|enc)?\d*$'
@@ -123,6 +124,7 @@ components:
     upstream: https://github.com/facebook/react
     purl: pkg:npm/react-server-dom-webpack
     aliases: [react2shell, react-server-dom-webpack, react-server-dom-parcel, react-server-dom-turbopack]
+    keywords: [Next.js, RSC, Server Functions, Server Actions, React Router, Waku, RedwoodSDK, rwsdk, "@vitejs/plugin-rsc", "@parcel/rsc", Flight protocol]   # frameworks and bundlers that ship the RSC packages (React's 3 December 2025 advisory)
     notices_names:
       - '^react-server-dom-(?:webpack|parcel|turbopack|esm)$'
     incidents:
@@ -298,6 +300,7 @@ components:
     purl: pkg:github/openssl/openssl
     cpe: cpe:2.3:a:openssl:openssl
     aliases: [libssl, libcrypto]
+    keywords: [SpookySSL]   # nickname of the 2022 punycode overflows
     notices_names:
       - {pattern: '^openssl$', version: '^(?!v?0\.1\d)'}   # the Rust 'openssl' crate is 0.10.x
       - '^openssl[-_ ](?:libs|fips|toolkit)$'
@@ -345,6 +348,7 @@ components:
     purl: pkg:maven/org.springframework/spring-beans
     cpe: cpe:2.3:a:vmware:spring_framework
     aliases: [spring4shell, spring-beans]
+    keywords: [Spring Boot]
     notices_names:
       - '^spring[-_ ](?:core|beans|webmvc|web|context|framework|expression|aop)$'
       - '^org\.springframework:spring-(?:core|beans|webmvc|web|context)$'
@@ -402,6 +406,7 @@ components:
     purl: pkg:github/openjdk/jdk
     cpe: cpe:2.3:a:oracle:openjdk
     aliases: [java4shell, javableed, java runtime, jdk, jre, hotspot, temurin, corretto, zulu, sapmachine, liberica, jetbrains runtime]
+    keywords: [Oracle Java, Oracle JDK]
     # Java version strings carry build and packaging suffixes (17.0.15+6, 17.0.15_p6,
     # 21.0.7+6~us1); version_style: java drops them before the range check.
     # Distribution build numbers that aren't JDK versions (Zulu 17.70.201) can't be
@@ -839,6 +844,7 @@ components:
     purl: pkg:generic/httpd
     cpe: cpe:2.3:a:apache:http_server
     aliases: [httpd, apache2]
+    keywords: [Apache web server]
     notices_names:
       - '^(?:apache[-_ ])?httpd(?:[-_ ]core)?$'
       - '^(?:the )?apache http server(?: project)?$'
@@ -1534,6 +1540,7 @@ components:
     purl: pkg:generic/netscaler
     cpe: cpe:2.3:a:citrix:netscaler_application_delivery_controller
     aliases: [netscaler adc, netscaler gateway, citrix adc, citrix gateway]
+    keywords: [CitrixBleed, CitrixBleed 2]   # nicknames of CVE-2023-4966 and CVE-2025-5777
     notices_names: []
     incidents:
       - name: NetScaler 2026 exploited flaws
@@ -1905,6 +1912,7 @@ components:
     upstream: https://www.chromium.org/
     purl: pkg:generic/chromium
     cpe: cpe:2.3:a:google:chrome
+    keywords: [Chrome, Google Chrome, Microsoft Edge, Electron]   # browsers and runtimes built on Chromium
     notices_names:
       - '^chromium$'
       - '^google[- ]chrome$'
@@ -2185,6 +2193,7 @@ components:
     upstream: https://www.gnu.org/software/inetutils/
     purl: pkg:generic/inetutils
     cpe: cpe:2.3:a:gnu:inetutils
+    keywords: [telnetd, telnet]   # CVE-2026-24061 is a telnetd authentication bypass
     notices_names:
       - '^(?:gnu[- ])?inetutils$'
     incidents:
@@ -2257,6 +2266,7 @@ components:
     upstream: https://www.starlette.io/
     purl: pkg:pypi/starlette
     cpe: cpe:2.3:a:encode:starlette
+    keywords: [FastAPI]   # FastAPI is built on Starlette
     notices_names:
       - '^starlette$'
     incidents:
@@ -2852,6 +2862,7 @@ components:
     purl: pkg:generic/sap-netweaver
     cpe: cpe:2.3:a:sap:netweaver
     aliases: [netweaver, sap as java, sap as abap]
+    keywords: [Visual Composer]   # CVE-2025-31324 and CVE-2025-42999 are in the Visual Composer metadata uploader
     notices_names: []
     incidents:
       - name: Exploited flaws (CISA KEV)
