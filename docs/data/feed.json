@@ -6,6 +6,88 @@
  "description": "Flaws in widely embedded components and vendor engines with the newest sign of exploitation.",
  "items": [
   {
+   "id": "tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
+   "title": "NemesIIS (score 89)",
+   "content_text": "Threat score 89 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09 and used in ransomware attacks. EPSS 99.06%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework. 43 products have a vendor statement, 4 with no fix stated.",
+   "date_published": "2026-12-09T00:00:00Z",
+   "date_modified": "2026-12-09T00:00:00Z",
+   "tags": [
+    "exploited",
+    "dotnet-framework",
+    "CVE-2026-142748"
+   ],
+   "_xenolith": {
+    "c": "dotnet-framework",
+    "component": "Microsoft .NET Framework",
+    "cves": [
+     "CVE-2026-142748"
+    ],
+    "level": "exploited",
+    "date": "2026-12-09",
+    "kev": "2026-12-09",
+    "ransomware": true,
+    "epss": 0.99064,
+    "flagged": [
+     {
+      "k": "microsoft/net-framework",
+      "s": "Microsoft",
+      "p": ".NET Framework",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 43,
+    "unfixed": 4,
+    "cvss": 9.8,
+    "scores": [
+     {
+      "v": "CVE-2026-142748",
+      "s": 9.8,
+      "e": 0.99064,
+      "k": "2026-12-09",
+      "t": 89
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "epss",
+     "rw": true,
+     "sev": "ssvc",
+     "t": 89,
+     "x": 40.0,
+     "r": 25.0,
+     "p": 9.4,
+     "s": 14.8,
+     "basis": "kev",
+     "dev": "2026-12-09",
+     "devk": "kev",
+     "v": "CVE-2026-142748",
+     "n": 43,
+     "u": 4
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "yes",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       3,
+       true
+      ]
+     },
+     "ft": true,
+     "xp": true
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/php/CVE-2026-109618",
    "url": "https://benheise.github.io/Xenolith/#c=php",
    "title": "PHP2Shell (score 84)",
@@ -101,90 +183,10 @@
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
-   "title": "NemesIIS (score 84)",
-   "content_text": "Threat score 84 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09. EPSS 9.18%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework. 38 products have a vendor statement, 4 with no fix stated.",
-   "date_published": "2026-12-09T00:00:00Z",
-   "date_modified": "2026-12-09T00:00:00Z",
-   "tags": [
-    "exploited",
-    "dotnet-framework",
-    "CVE-2026-142748"
-   ],
-   "_xenolith": {
-    "c": "dotnet-framework",
-    "component": "Microsoft .NET Framework",
-    "cves": [
-     "CVE-2026-142748"
-    ],
-    "level": "exploited",
-    "date": "2026-12-09",
-    "kev": "2026-12-09",
-    "epss": 0.09176,
-    "flagged": [
-     {
-      "k": "microsoft/net-framework",
-      "s": "Microsoft",
-      "p": ".NET Framework",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 38,
-    "unfixed": 4,
-    "cvss": 9.8,
-    "scores": [
-     {
-      "v": "CVE-2026-142748",
-      "s": 9.8,
-      "e": 0.09176,
-      "k": "2026-12-09",
-      "t": 84
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "kev",
-     "sev": "ssvc",
-     "t": 84,
-     "x": 35.0,
-     "r": 25.0,
-     "p": 9.2,
-     "s": 14.8,
-     "basis": "kev",
-     "dev": "2026-12-09",
-     "devk": "kev",
-     "v": "CVE-2026-142748",
-     "n": 38,
-     "u": 4
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "yes",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       3,
-       true
-      ]
-     },
-     "ft": true,
-     "xp": true
-    }
-   }
-  },
-  {
    "id": "tag:benheise.github.io,2026:xenolith/f5-tmm/CVE-2026-145717",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145717",
    "title": "BIG-IP APM VDI code injection (score 77)",
-   "content_text": "Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-145717 in F5 Traffic Management Microkernel (TMM). In CISA KEV since 2026-12-09. Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. Products named: F5 BIG-IP APM. 4 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-145717 in F5 Traffic Management Microkernel (TMM). In CISA KEV since 2026-12-09. EPSS 4.36%. Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. Products named: F5 BIG-IP APM. 4 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-09T00:00:00Z",
    "date_modified": "2026-12-09T00:00:00Z",
    "tags": [
@@ -201,6 +203,7 @@
     "level": "exploited",
     "date": "2026-12-09",
     "kev": "2026-12-09",
+    "epss": 0.04357,
     "flagged": [
      {
       "k": "f5/big-ip-apm",
@@ -217,6 +220,7 @@
      {
       "v": "CVE-2026-145717",
       "s": 9.3,
+      "e": 0.04357,
       "k": "2026-12-09",
       "t": 77
      }
@@ -529,7 +533,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/cisco-asyncos/CVE-2026-131530",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-131530",
    "title": "Anti-Spam engine email-header code injection (score 75)",
-   "content_text": "Threat score 75 of 100 (Critical). Exploited in the wild: CVE-2026-131530 in Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager). In CISA KEV since 2026-12-09. A crafted email with code hidden in certain SMTP headers makes the Anti-Spam engine on Secure Email Gateway run commands as root, with no login and whatever the configuration. The CVE record scores it 6.5, but Cisco rates it critical: it is a chain of weaknesses that are each medium on their own. Products named: Cisco Secure Email Gateway. 5 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "Threat score 75 of 100 (Critical). Exploited in the wild: CVE-2026-131530 in Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager). In CISA KEV since 2026-12-09. EPSS 2.38%. A crafted email with code hidden in certain SMTP headers makes the Anti-Spam engine on Secure Email Gateway run commands as root, with no login and whatever the configuration. The CVE record scores it 6.5, but Cisco rates it critical: it is a chain of weaknesses that are each medium on their own. Products named: Cisco Secure Email Gateway. 5 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-09T00:00:00Z",
    "date_modified": "2026-12-09T00:00:00Z",
    "tags": [
@@ -546,6 +550,7 @@
     "level": "exploited",
     "date": "2026-12-09",
     "kev": "2026-12-09",
+    "epss": 0.02379,
     "flagged": [
      {
       "k": "cisco/secure-email-gateway",
@@ -562,6 +567,7 @@
      {
       "v": "CVE-2026-131530",
       "s": 6.5,
+      "e": 0.02379,
       "k": "2026-12-09",
       "t": 75
      }
@@ -931,7 +937,7 @@
      {
       "v": "CVE-2026-24849",
       "s": 10.0,
-      "e": 0.02124,
+      "e": 0.02142,
       "t": 73
      },
      {
@@ -1067,7 +1073,7 @@
       "v": "CVE-2026-129242",
       "s": 8.6,
       "e": 0.03511,
-      "t": 39,
+      "t": 37,
       "l": 0.00234
      }
     ],
@@ -1111,7 +1117,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/brotli/CVE-2026-111497",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111497",
    "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell) (score 72)",
-   "content_text": "Threat score 72 of 100 (High). Exploited in the wild: CVE-2026-111497 in Google Brotli (C library). In CISA KEV since 2026-10-27. EPSS 100.00%. 313 products have a vendor statement, 77 with no fix stated.",
+   "content_text": "Threat score 72 of 100 (High). Exploited in the wild: CVE-2026-111497 in Google Brotli (C library). In CISA KEV since 2026-10-27. EPSS 100.00%. 313 products have a vendor statement, 76 with no fix stated.",
    "date_published": "2026-10-27T00:00:00Z",
    "date_modified": "2026-10-27T00:00:00Z",
    "tags": [
@@ -1132,7 +1138,7 @@
     "flagged": [],
     "flagged_total": 0,
     "products": 313,
-    "unfixed": 77,
+    "unfixed": 76,
     "cvss": 9.2,
     "scores": [
      {
@@ -1157,7 +1163,7 @@
      "devk": "kev",
      "v": "CVE-2026-111497",
      "n": 313,
-     "u": 77
+     "u": 76
     },
     "cisa": {
      "ssvc": {
@@ -1327,6 +1333,84 @@
      }
     }
    }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-145717/euvd/75513775",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145717",
+   "title": "CVE-2026-145717: Listed on the EU exploited-vulnerabilities list (EUVD-2026-151540)",
+   "content_text": "CVE-2026-145717 (BIG-IP APM VDI code injection): Listed on the EU exploited-vulnerabilities list (EUVD-2026-151540).",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "change",
+    "euvd",
+    "CVE-2026-145717"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-145705/epss/7106850",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145705",
+   "title": "CVE-2026-145705: EPSS band: medium → high (10.9%)",
+   "content_text": "CVE-2026-145705 (IIS2Bleed): EPSS band: medium → high (10.9%).",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2026-145705"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-145705/ssvc/2401964",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145705",
+   "title": "CVE-2026-145705: CISA published its assessment: no known exploitation; automatable: yes; partial control",
+   "content_text": "CVE-2026-145705 (IIS2Bleed): CISA published its assessment: no known exploitation; automatable: yes; partial control.",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "change",
+    "ssvc",
+    "CVE-2026-145705"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-142748/epss/52861965",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
+   "title": "CVE-2026-142748: EPSS band: medium → critical (99.1%)",
+   "content_text": "CVE-2026-142748 (NemesIIS): EPSS band: medium → critical (99.1%).",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2026-142748"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-142748/euvd/37070971",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
+   "title": "CVE-2026-142748: Listed on the EU exploited-vulnerabilities list (EUVD-2026-149816)",
+   "content_text": "CVE-2026-142748 (NemesIIS): Listed on the EU exploited-vulnerabilities list (EUVD-2026-149816).",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "change",
+    "euvd",
+    "CVE-2026-142748"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-129242/ssvc/92559839",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-129242",
+   "title": "CVE-2026-129242: CISA published its assessment: no known exploitation; automatable: no; total control",
+   "content_text": "CVE-2026-129242 (November 2026 WFS flaws): CISA published its assessment: no known exploitation; automatable: no; total control.",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "change",
+    "ssvc",
+    "CVE-2026-129242"
+   ]
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-129245/ssvc/92559839",
@@ -1638,84 +1722,6 @@
     "change",
     "ssvc",
     "CVE-2026-123903"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-04/CVE-2026-104935/score/88774804",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-104935",
-   "title": "CVE-2026-104935: Threat score band: High → Medium (54)",
-   "content_text": "CVE-2026-104935 (Exploited flaws (CISA KEV)): Threat score band: High → Medium (54).",
-   "date_published": "2026-12-04T00:00:00Z",
-   "date_modified": "2026-12-04T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-104935"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-03/CVE-2026-76504/exploit/15459365",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-76504",
-   "title": "CVE-2026-76504: Metasploit module published",
-   "content_text": "CVE-2026-76504 (Earlier exploited flaws (CISA KEV)): Metasploit module published.",
-   "date_published": "2026-12-03T00:00:00Z",
-   "date_modified": "2026-12-03T00:00:00Z",
-   "tags": [
-    "change",
-    "exploit",
-    "CVE-2026-76504"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-03/CVE-2026-19490/epss/54617747",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-19490",
-   "title": "CVE-2026-19490: EPSS band: high → critical (74.2%)",
-   "content_text": "CVE-2026-19490 (NetScaler 2026 exploited flaws): EPSS band: high → critical (74.2%).",
-   "date_published": "2026-12-03T00:00:00Z",
-   "date_modified": "2026-12-03T00:00:00Z",
-   "tags": [
-    "change",
-    "epss",
-    "CVE-2026-19490"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-03/CVE-2026-0322/score/88774804",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-0322",
-   "title": "CVE-2026-0322: Threat score band: High → Medium (54)",
-   "content_text": "CVE-2026-0322 (PAN-OS 2026 exploited flaws): Threat score band: High → Medium (54).",
-   "date_published": "2026-12-03T00:00:00Z",
-   "date_modified": "2026-12-03T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-0322"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-02/CVE-2026-94127/epss/89538175",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-94127",
-   "title": "CVE-2026-94127: EPSS band: medium → high (26.4%)",
-   "content_text": "CVE-2026-94127 (BIG-IP APM OAuth heap overflow): EPSS band: medium → high (26.4%).",
-   "date_published": "2026-12-02T00:00:00Z",
-   "date_modified": "2026-12-02T00:00:00Z",
-   "tags": [
-    "change",
-    "epss",
-    "CVE-2026-94127"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-02/CVE-2026-90436/epss/71829744",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-90436",
-   "title": "CVE-2026-90436: EPSS band: medium → critical (60.2%)",
-   "content_text": "CVE-2026-90436 (Axis 1.x SOAP fault class instantiation RCE): EPSS band: medium → critical (60.2%).",
-   "date_published": "2026-12-02T00:00:00Z",
-   "date_modified": "2026-12-02T00:00:00Z",
-   "tags": [
-    "change",
-    "epss",
-    "CVE-2026-90436"
    ]
   }
  ]
