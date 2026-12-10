@@ -6,6 +6,101 @@
  "description": "Flaws in widely embedded components and vendor engines with the newest sign of exploitation.",
  "items": [
   {
+   "id": "tag:benheise.github.io,2026:xenolith/php/CVE-2026-109618",
+   "url": "https://benheise.github.io/Xenolith/#c=php",
+   "title": "PHP2Shell (score 84)",
+   "content_text": "Threat score 84 of 100 (Critical). Exploited in the wild: CVE-2026-109618, CVE-2026-109619 in PHP runtime. In CISA KEV since 2026-10-26. EPSS 100.00%. Products named: Check Point Quantum Security Gateway, Palo Alto Networks PAN-OS. 870 products have a vendor statement, 204 with no fix stated.",
+   "date_published": "2026-10-26T00:00:00Z",
+   "date_modified": "2026-11-12T00:00:00Z",
+   "tags": [
+    "exploited",
+    "php",
+    "CVE-2026-109618",
+    "CVE-2026-109619"
+   ],
+   "_xenolith": {
+    "c": "php",
+    "component": "PHP runtime",
+    "cves": [
+     "CVE-2026-109618",
+     "CVE-2026-109619"
+    ],
+    "level": "exploited",
+    "date": "2026-11-12",
+    "kev": "2026-10-26",
+    "epss": 0.99999,
+    "flagged": [
+     {
+      "k": "check-point/quantum-security-gateway",
+      "s": "Check Point",
+      "p": "Quantum Security Gateway",
+      "x": "exploited"
+     },
+     {
+      "k": "palo-alto-networks/pan-os",
+      "s": "Palo Alto Networks",
+      "p": "PAN-OS",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 2,
+    "products": 870,
+    "unfixed": 204,
+    "cvss": 9.2,
+    "scores": [
+     {
+      "v": "CVE-2026-109618",
+      "s": 9.2,
+      "e": 0.99999,
+      "k": "2026-10-26",
+      "t": 84
+     },
+     {
+      "v": "CVE-2026-109619",
+      "s": 9.2,
+      "e": 0.99999,
+      "k": "2026-10-26",
+      "t": 84
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "epss",
+     "sev": "ssvc",
+     "t": 84,
+     "x": 35.0,
+     "r": 17.4,
+     "p": 19.8,
+     "s": 11.3,
+     "basis": "kev",
+     "dev": "2026-11-12",
+     "devk": "report",
+     "v": "CVE-2026-109618",
+     "n": 867,
+     "u": 204
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "no",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       14,
+       false
+      ]
+     },
+     "ft": true,
+     "xp": true
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
    "title": "NemesIIS (score 84)",
@@ -78,101 +173,6 @@
       "n": [
        3,
        true
-      ]
-     },
-     "ft": true,
-     "xp": true
-    }
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/php/CVE-2026-109618",
-   "url": "https://benheise.github.io/Xenolith/#c=php",
-   "title": "PHP2Shell (score 83)",
-   "content_text": "Threat score 83 of 100 (Critical). Exploited in the wild: CVE-2026-109618, CVE-2026-109619 in PHP runtime. In CISA KEV since 2026-10-26. EPSS 100.00%. Products named: Check Point Quantum Security Gateway, Palo Alto Networks PAN-OS. 865 products have a vendor statement, 202 with no fix stated.",
-   "date_published": "2026-10-26T00:00:00Z",
-   "date_modified": "2026-11-12T00:00:00Z",
-   "tags": [
-    "exploited",
-    "php",
-    "CVE-2026-109618",
-    "CVE-2026-109619"
-   ],
-   "_xenolith": {
-    "c": "php",
-    "component": "PHP runtime",
-    "cves": [
-     "CVE-2026-109618",
-     "CVE-2026-109619"
-    ],
-    "level": "exploited",
-    "date": "2026-11-12",
-    "kev": "2026-10-26",
-    "epss": 0.99999,
-    "flagged": [
-     {
-      "k": "check-point/quantum-security-gateway",
-      "s": "Check Point",
-      "p": "Quantum Security Gateway",
-      "x": "exploited"
-     },
-     {
-      "k": "palo-alto-networks/pan-os",
-      "s": "Palo Alto Networks",
-      "p": "PAN-OS",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 2,
-    "products": 865,
-    "unfixed": 202,
-    "cvss": 9.2,
-    "scores": [
-     {
-      "v": "CVE-2026-109618",
-      "s": 9.2,
-      "e": 0.99999,
-      "k": "2026-10-26",
-      "t": 83
-     },
-     {
-      "v": "CVE-2026-109619",
-      "s": 9.2,
-      "e": 0.99999,
-      "k": "2026-10-26",
-      "t": 83
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "epss",
-     "sev": "ssvc",
-     "t": 83,
-     "x": 35.0,
-     "r": 17.4,
-     "p": 19.7,
-     "s": 11.3,
-     "basis": "kev",
-     "dev": "2026-11-12",
-     "devk": "report",
-     "v": "CVE-2026-109618",
-     "n": 862,
-     "u": 202
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "no",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       14,
-       false
       ]
      },
      "ft": true,
@@ -606,7 +606,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/openjdk/CVE-2026-114938",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-114938",
    "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow) (score 75)",
-   "content_text": "Threat score 75 of 100 (Critical). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 72.54%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 578 products have a vendor statement, 93 with no fix stated.",
+   "content_text": "Threat score 75 of 100 (Critical). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 72.54%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 570 products have a vendor statement, 86 with no fix stated.",
    "date_published": "2026-11-17T00:00:00Z",
    "date_modified": "2026-11-17T00:00:00Z",
    "tags": [
@@ -662,8 +662,8 @@
      }
     ],
     "flagged_total": 11,
-    "products": 578,
-    "unfixed": 93,
+    "products": 570,
+    "unfixed": 86,
     "cvss": 8.1,
     "scores": [
      {
@@ -682,14 +682,14 @@
      "t": 75,
      "x": 21.0,
      "r": 25.0,
-     "p": 18.9,
+     "p": 18.8,
      "s": 10.3,
      "basis": "sold",
      "dev": "2026-11-27",
      "devk": "epss",
      "v": "CVE-2026-114938",
-     "n": 578,
-     "u": 93
+     "n": 570,
+     "u": 86
     },
     "cisa": {
      "ssvc": {
@@ -1060,7 +1060,7 @@
       "v": "CVE-2026-129245",
       "s": 9.2,
       "e": 0.21634,
-      "t": 45,
+      "t": 42,
       "l": 0.01442
      },
      {
@@ -1327,6 +1327,19 @@
      }
     }
    }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-129245/ssvc/92559839",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-129245",
+   "title": "CVE-2026-129245: CISA published its assessment: no known exploitation; automatable: no; total control",
+   "content_text": "CVE-2026-129245 (November 2026 WFS flaws): CISA published its assessment: no known exploitation; automatable: no; total control.",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "change",
+    "ssvc",
+    "CVE-2026-129245"
+   ]
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-142748/report/4603412",
@@ -1703,19 +1716,6 @@
     "change",
     "epss",
     "CVE-2026-90436"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-02/CVE-2026-88779/epss/50721729",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-88779",
-   "title": "CVE-2026-88779: EPSS band: medium → high (11.4%)",
-   "content_text": "CVE-2026-88779 (NetScaler 2026 exploited flaws): EPSS band: medium → high (11.4%).",
-   "date_published": "2026-12-02T00:00:00Z",
-   "date_modified": "2026-12-02T00:00:00Z",
-   "tags": [
-    "change",
-    "epss",
-    "CVE-2026-88779"
    ]
   }
  ]

@@ -1,6 +1,90 @@
 {
- "built": "2026-12-10T13:09:30Z",
+ "built": "2026-12-10T13:21:18Z",
  "threats": [
+  {
+   "c": "php",
+   "component": "PHP runtime",
+   "title": "PHP2Shell",
+   "cves": [
+    "CVE-2026-109618",
+    "CVE-2026-109619"
+   ],
+   "level": "exploited",
+   "date": "2026-11-12",
+   "kev": "2026-10-26",
+   "kev_cves": 2,
+   "note": "",
+   "flagged": [
+    {
+     "k": "check-point/quantum-security-gateway",
+     "s": "Check Point",
+     "p": "Quantum Security Gateway",
+     "x": "exploited"
+    },
+    {
+     "k": "palo-alto-networks/pan-os",
+     "s": "Palo Alto Networks",
+     "p": "PAN-OS",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 870,
+   "unfixed": 204,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 84,
+    "x": 35.0,
+    "r": 17.4,
+    "p": 19.8,
+    "s": 11.3,
+    "basis": "kev",
+    "dev": "2026-11-12",
+    "devk": "report",
+    "v": "CVE-2026-109618",
+    "n": 867,
+    "u": 204
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.99999,
+   "scores": [
+    {
+     "v": "CVE-2026-109618",
+     "s": 9.2,
+     "e": 0.99999,
+     "k": "2026-10-26",
+     "t": 84
+    },
+    {
+     "v": "CVE-2026-109619",
+     "s": 9.2,
+     "e": 0.99999,
+     "k": "2026-10-26",
+     "t": 84
+    }
+   ],
+   "cvss": 9.2
+  },
   {
    "c": "dotnet-framework",
    "component": "Microsoft .NET Framework",
@@ -70,90 +154,6 @@
     }
    ],
    "cvss": 9.8
-  },
-  {
-   "c": "php",
-   "component": "PHP runtime",
-   "title": "PHP2Shell",
-   "cves": [
-    "CVE-2026-109618",
-    "CVE-2026-109619"
-   ],
-   "level": "exploited",
-   "date": "2026-11-12",
-   "kev": "2026-10-26",
-   "kev_cves": 2,
-   "note": "",
-   "flagged": [
-    {
-     "k": "check-point/quantum-security-gateway",
-     "s": "Check Point",
-     "p": "Quantum Security Gateway",
-     "x": "exploited"
-    },
-    {
-     "k": "palo-alto-networks/pan-os",
-     "s": "Palo Alto Networks",
-     "p": "PAN-OS",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 865,
-   "unfixed": 202,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 83,
-    "x": 35.0,
-    "r": 17.4,
-    "p": 19.7,
-    "s": 11.3,
-    "basis": "kev",
-    "dev": "2026-11-12",
-    "devk": "report",
-    "v": "CVE-2026-109618",
-    "n": 862,
-    "u": 202
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.99999,
-   "scores": [
-    {
-     "v": "CVE-2026-109618",
-     "s": 9.2,
-     "e": 0.99999,
-     "k": "2026-10-26",
-     "t": 83
-    },
-    {
-     "v": "CVE-2026-109619",
-     "s": 9.2,
-     "e": 0.99999,
-     "k": "2026-10-26",
-     "t": 83
-    }
-   ],
-   "cvss": 9.2
   },
   {
    "c": "f5-tmm",
@@ -573,8 +573,8 @@
     }
    ],
    "flagged_total": 11,
-   "products": 578,
-   "unfixed": 93,
+   "products": 570,
+   "unfixed": 86,
    "score": {
     "like": 0.75,
     "lev": 0.00563,
@@ -583,14 +583,14 @@
     "t": 75,
     "x": 21.0,
     "r": 25.0,
-    "p": 18.9,
+    "p": 18.8,
     "s": 10.3,
     "basis": "sold",
     "dev": "2026-11-27",
     "devk": "epss",
     "v": "CVE-2026-114938",
-    "n": 578,
-    "u": 93
+    "n": 570,
+    "u": 86
    },
    "cisa": {
     "ssvc": {
@@ -954,7 +954,7 @@
      "v": "CVE-2026-129245",
      "s": 9.2,
      "e": 0.21634,
-     "t": 45,
+     "t": 42,
      "l": 0.01442
     },
     {
@@ -1742,7 +1742,7 @@
     "CVE-2026-113425"
    ],
    "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
-   "products": 219,
+   "products": 220,
    "unfixed": 23,
    "level": "none",
    "date": "2026-11-24",
@@ -1762,7 +1762,7 @@
     "dev": "2026-11-24",
     "devk": "epss",
     "v": "CVE-2026-123007",
-    "n": 216,
+    "n": 217,
     "u": 23
    },
    "cisa": {
@@ -1931,6 +1931,13 @@
  "changes": [
   {
    "date": "2026-12-10",
+   "cve": "CVE-2026-129245",
+   "kind": "ssvc",
+   "text": "CISA published its assessment: no known exploitation; automatable: no; total control",
+   "i": "November 2026 WFS flaws"
+  },
+  {
+   "date": "2026-12-10",
    "cve": "CVE-2026-142748",
    "kind": "report",
    "text": "A vendor or responder reports attacks",
@@ -2005,13 +2012,6 @@
    "kind": "score",
    "text": "Threat score band: High → Medium (54)",
    "i": "NetScaler 2026 exploited flaws"
-  },
-  {
-   "date": "2026-12-07",
-   "cve": "CVE-2026-136716",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)"
   }
  ],
  "enrich": {
@@ -2057,8 +2057,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22167,
-  "products_with_data": 9078,
+  "assertions": 22170,
+  "products_with_data": 9083,
   "inventories": 504,
   "inventory_components": 382045,
   "cpe_linked_clusters": 23,
@@ -2252,13 +2252,13 @@
     }
    ],
    "kev": 5,
-   "assertions": 1108,
-   "products": 930,
-   "contains": 565,
+   "assertions": 1113,
+   "products": 935,
+   "contains": 570,
    "in_range": 81,
    "verdicts": {
-    "fixed": 273,
-    "workaround": 9,
+    "fixed": 276,
+    "workaround": 11,
     "affected": 199,
     "under_investigation": 76,
     "not_affected": 209,
@@ -3381,12 +3381,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 9,
-   "products": 9,
-   "contains": 9,
+   "assertions": 10,
+   "products": 10,
+   "contains": 10,
    "in_range": 0,
    "verdicts": {
-    "workaround": 9
+    "workaround": 10
    },
    "exploitation": {}
   },
@@ -3444,8 +3444,8 @@
    "in_range": 7,
    "verdicts": {
     "present": 10,
-    "fixed": 2,
-    "affected": 3,
+    "fixed": 3,
+    "affected": 2,
     "not_affected": 5
    },
    "exploitation": {}
@@ -3556,15 +3556,15 @@
     }
    ],
    "kev": 13,
-   "assertions": 1031,
-   "products": 677,
-   "contains": 689,
+   "assertions": 1023,
+   "products": 669,
+   "contains": 682,
    "in_range": 67,
    "verdicts": {
     "fixed": 439,
     "runtime_dependent": 23,
-    "workaround": 59,
-    "not_affected": 255,
+    "workaround": 52,
+    "not_affected": 254,
     "under_investigation": 32,
     "affected": 49,
     "present": 142,
@@ -3701,12 +3701,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 447,
-   "products": 251,
-   "contains": 306,
+   "assertions": 452,
+   "products": 252,
+   "contains": 311,
    "in_range": 51,
    "verdicts": {
-    "fixed": 203,
+    "fixed": 208,
     "workaround": 19,
     "under_investigation": 37,
     "not_affected": 93,
@@ -11867,16 +11867,16 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 5900,
-   "latest": "2026-12-09",
+   "assertions": 5903,
+   "latest": "2026-12-10",
    "publishers": {
-    "Red Hat Product Security": 3643,
+    "Red Hat Product Security": 3640,
     "Siemens ProductCERT": 909,
     "CISA": 741,
     "Cisco": 253,
     "Microsoft Security Response Center": 172,
     "ABB PSIRT": 83,
-    "Schneider Electric CPCERT": 71,
+    "Schneider Electric CPCERT": 77,
     "SICK PSIRT": 22,
     "Stackable GmbH": 3,
     "Open-Xchange GmbH": 2,
