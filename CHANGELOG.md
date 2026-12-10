@@ -3,6 +3,65 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-10: Daily watch
+
+CISA added six flaws to KEV on 9 December. Two are in watchlist vendor engines and go in, and
+NemesIIS, a candidate waiting on Ben, is now one of them. Five new GeoServer advisories are recorded
+as candidates. 104 components, 514 tracked CVEs, 1,090 statements. PHP2Shell stays first (83); the
+BIG-IP APM flaw enters second (77).
+
+- **Added: CVE-2026-145717 under `f5-tmm`** (BIG-IP APM VDI code injection, 9.8, no login): with a
+  VDI profile configured, a request makes TMM run the attacker's code. F5's K000163963 (9 December)
+  says it has been exploited and gives indicators of compromise; Mandiant reported it. Fixed only in
+  engineering hotfixes. Statements: BIG-IP APM fixed and exploited; the other BIG-IP modules,
+  BIG-IP Next for Kubernetes and CNF not affected.
+- **Added: CVE-2026-131530 under `cisco-asyncos`** (Anti-Spam engine email-header code injection):
+  a crafted email runs commands as root on Secure Email Gateway, no login. The record scores it 6.5;
+  Cisco rates it critical because it chains several medium weaknesses. Cisco says it was exploited
+  in December. Fixed by Anti-Spam engine 3.13.3-118, which installs itself unless automatic updates
+  are off. Statements: Secure Email Gateway fixed and exploited, Secure Email Cloud Gateway fixed by
+  Cisco, Secure Email and Web Manager and Secure Web Appliance not affected.
+- **KEV:** CISA's catalog has 1,821 entries, but the GitHub mirror (cisagov/kev-data), which the
+  coverage check and the refresh workflow read, still had 1,815 at this run. The scores here came
+  from CISA's own CSV; the KEV flag on the two new CVEs may only show once the mirror catches up.
+  The other four 9 December additions stay out: WhatsApp and F5 AI Guardrails (single products), a
+  Linux kernel bug, and .NET Framework (NemesIIS, below).
+- **Candidate updated (needs-decision, now pressing).** `dotnet-framework-nemesiis`: watchTowr
+  captured exploitation of CVE-2026-142748 on 9 December, CISA listed it in KEV the same day (due
+  12 December), and VulnCheck published a proof of concept on 8 December. The open question is
+  unchanged: whether a version check means anything for a runtime Windows ships and patches.
+- **New candidates (GeoServer, published 8 December).** `advisories` listed CVE-2026-129245, step 4
+  of the unauthenticated chain whose steps 2 and 3 are in KEV (a forged remember-me cookie, since
+  the signing key ships as "geoserver"). Querying OSV for GeoServer's other Maven modules found three
+  more that the command doesn't see: CVE-2026-129242 (step 5), CVE-2026-120704 and CVE-2024-35233
+  (both need an administrator). All four are critical or high and network-reachable, and a public
+  proof of concept runs the whole chain. But GeoServer is an open-source server, where each flaw
+  needs exploitation reported by a named source, and none names these, so they wait as
+  `not-exploited`. Step 1, CVE-2026-129244, is moderate and goes to `out-of-scope`, although The
+  Hacker News quotes watchTowr seeing it used.
+- **Statements.** Citrix CTX697367 (updated 9 December): UniconOS Management (Scout) goes from
+  affected to not affected.
+- **Change log, 8 to 10 December:** only score-band moves from ageing: Axis CVE-2026-90436 from
+  critical to high (74); BIG-IP APM CVE-2026-94127 and phpAfterShell CVE-2026-126714 from high to
+  medium (54). No tracked CVE newly in KEV, no CISA assessment change, no new exploit entry and no
+  EPSS band crossing since the last run.
+- **Top 15:** the BIG-IP APM VDI flaw (77, second) and the AsyncOS Anti-Spam flaw (75, sixth)
+  enter; Check Point CVE-2026-123039 and Chromium CVE-2026-125350 (both 66) leave.
+- **Exploitation search (last 48 hours):** in watchlist components, only the two KEV additions.
+  vBulletin2Shell (CVE-2026-137330, public proof of concept, only on VulnCheck's own KEV list) is a
+  single commercial product and stays out. Skipped as secondary-only: SecurityOnline's headline
+  calling CVE-2026-129245 "actively exploited" (its own table says not exploited).
+- **Candidates rechecked:** Cacti 4HTTP2SHELL still has no CVE (its advisory isn't on OSV); the
+  librsvg record still rates CVE-2026-96889 local; no exploitation of the Ruby regexp trio.
+- **No change:** Fortinet FG-IR-26-278 (8 December), Cisco's Java4Shell advisory (final, 2
+  December), Splunk SVD-2026-1102 (30 November), Trend Micro KA-0025110 (as of 20 November),
+  DigiCert (20 November), Hitachi Vantara (3 December), Atlassian (26 November) and VMSA-2026-0011
+  (initial advisory only).
+- **Not read:** drupal.org (bot challenge), Arista (HTTP 406) and Sophos (no reply).
+- **Gap:** `advisories` asks OSV only about each component's own purl package (`gs-main` for
+  GeoServer), so flaws filed under other modules of the same project are missed; three of today's
+  five GeoServer advisories were.
+
 ## 2026-12-09: Search finds components by the names people use
 
 - **New `keywords` field** on watchlist components: the words people search with that aren't the

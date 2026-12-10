@@ -1486,6 +1486,20 @@ components:
     aliases: [tmm, traffic management microkernel, BIG-IP data plane]
     notices_names: []
     incidents:
+      - name: BIG-IP APM VDI code injection
+        year: 2026
+        cves: [CVE-2026-145717]
+        note: >-
+          Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the
+          attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure
+          (VDI) profile is configured. F5 says it has been exploited and publishes indicators of
+          compromise (changed startup scripts under /etc/bigstart/scripts, TMM crashes); Mandiant
+          reported it, and it has been in CISA KEV since 2026-12-09. Affected: BIG-IP APM 21.1.0,
+          17.5.0 to 17.5.1 and 17.1.0 to 17.1.3; older branches are past support and were not
+          evaluated. Fixes are engineering hotfixes only (K000164487 says which build), and F5
+          Support has an iRule mitigation. Other BIG-IP modules, BIG-IP Next for Kubernetes and
+          CNF are not vulnerable.
+        trackers: []
       - name: BIG-IP TMM iRule and APM stack overflows (out-of-band notification)
         year: 2026
         cves: [CVE-2026-116953, CVE-2026-120285, CVE-2026-120292, CVE-2026-120722, CVE-2026-121805, CVE-2026-123637]
@@ -1762,6 +1776,20 @@ components:
     aliases: [asyncos, ironport, secure email gateway]
     notices_names: []
     incidents:
+      - name: Anti-Spam engine email-header code injection
+        year: 2026
+        cves: [CVE-2026-131530]
+        note: >-
+          A crafted email with code hidden in certain SMTP headers makes the Anti-Spam engine on
+          Secure Email Gateway run commands as root, with no login and whatever the configuration.
+          The CVE record scores it 6.5, but Cisco rates it critical: it is a chain of weaknesses that
+          are each medium on their own. Cisco found it through internal scanning and says it was
+          exploited in December 2026; in CISA KEV since 2026-12-09. The fix is Anti-Spam engine
+          3.13.3-118 on every supported AsyncOS release, an engine update that installs itself
+          unless automatic updates are off (no AsyncOS upgrade, no workaround). Secure Email and
+          Web Manager and Secure Web Appliance are not affected; Cisco has fixed Secure Email Cloud
+          Gateway itself.
+        trackers: []
       - name: Spam Quarantine remote command execution
         year: 2025
         cves: [CVE-2025-20393]

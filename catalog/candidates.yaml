@@ -321,21 +321,27 @@ candidates:
       Code injection in .NET Framework that lets anyone run code over the network on a Windows
       server hosting ASP.NET applications (9.8, no login), fixed in Microsoft's 8 December 2026
       updates (for example 4.8.1 build 4.8.9366.0 and 4.8 build 4.8.4813.0). watchTowr calls it
-      NemesIIS. Not exploited: watchTowr says none is reported, and Microsoft's record marks the
-      exploit code unproven. .NET Framework is listed in stored inventories from several vendors
-      (Veeam, Ivanti, NetApp, Siemens), so it passes the two-inventory measure, and the name meets the
-      bar. The question is whether a version check means anything: Windows ships and patches the
-      runtime, inventories list only "4.8" or "4.7.2" rather than the build, and products run on the
-      copy the customer's Windows provides, so every product would read as runtime-dependent.
+      NemesIIS. Now exploited: watchTowr captured exploitation in the wild on 9 December, and CISA
+      added it to KEV the same day (".NET Framework", due 12 December). VulnCheck published a proof
+      of concept on 8 December. Microsoft's own entry still said "not exploited" on 9 December.
+      .NET Framework is listed in stored inventories from several vendors (Veeam, Ivanti, NetApp,
+      Siemens), so it passes the two-inventory measure, and the name and the exploitation both meet
+      the bar. The open question is still whether a version check means anything: Windows ships and
+      patches the runtime, inventories list only "4.8" or "4.7.2" rather than the build, and
+      products run on the copy the customer's Windows provides, so every product would read as
+      runtime-dependent.
     recheck: >-
-      Ben's call. Exploitation or a KEV listing would make it pressing. If yes: a `dotnet-framework`
-      entry with the fixed build per release from the CVE record, and statements that are mostly
-      runtime_dependent.
+      Ben's call, now pressing (in KEV since 9 December). If yes: a `dotnet-framework` entry with
+      the fixed build per release from the CVE record (4.8 before 4.8.4813.0, 4.8.1 before
+      4.8.9366.0, 4.6.2 to 4.7.2 before 4.7.4152.0, 3.5 per Windows release), and statements that
+      are mostly runtime_dependent. ASP.NET Core and .NET 5 and later are not affected.
     since: 2026-12-09
-    checked: 2026-12-09
+    checked: 2026-12-10
     sources:
       - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/
       - https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/142xxx/CVE-2026-142748.json
+      - https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework
+      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-142748
 
   - id: django-december-2026
     name: "Django4shell (GeoDjango RasterField file write) and the range/in lookup SQL injection"
@@ -492,3 +498,61 @@ candidates:
     sources:
       - https://access.redhat.com/errata/RHSA-2026:86331
       - https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw
+
+  # GeoServer advisories published 8 December 2026 (CVE records; GitHub advisories on OSV the
+  # next day). GeoServer is on the watchlist as an open-source server, where each flaw needs
+  # exploitation in the wild reported by a named source; a public exploit isn't enough.
+  - id: geoserver-december-2026-advisories
+    name: "GeoServer chain steps 4 and 5, and two administrator code-execution flaws"
+    cves: [CVE-2026-129245, CVE-2026-129242, CVE-2026-120704, CVE-2024-35233]
+    ids: [GHSA-hgm3-wq4h-8vvq, GHSA-9wf2-fcgq-vxhq, GHSA-wc3v-48j7-xf57, GHSA-hw87-7mx2-47cw]
+    component: geoserver
+    status: not-exploited
+    why: >-
+      CVE-2026-129245 (critical, network, no login once a password digest leaks) and
+      CVE-2026-129242 (high, network, administrator login) are steps 4 and 5 of the unauthenticated
+      chain whose steps 2 and 3, CVE-2026-129243 and CVE-2026-120705, are on the watchlist and in
+      CISA KEV: the remember-me cookie is signed with a key that ships as "geoserver", so a leaked
+      digest forges an administrator session, and the JDBC user and role services deserialize
+      values from an uploaded HSQLDB database. CVE-2026-120704 (SQLite extension loading through
+      the JDBC security services) and CVE-2024-35233 (JSP upload through the ImageMosaic REST
+      endpoint) are high-severity network flaws that need an administrator. All are fixed in
+      2.27.7, 2.28.6 and 3.0.2 (CVE-2024-35233 already in 2.27.6 and 2.28.5). Ostorlab says
+      CryptoCat's public proof of concept runs the whole chain; Metasploit's
+      geoserver_wfs_hsqldb_unauth_rce module is indexed under steps 2 and 3 only. None of the four
+      is in KEV, and no named source reports exploitation of any of them: watchTowr's reported
+      exploitation of the chain names CVE-2026-120705 and CVE-2026-129244 (The Hacker News, 25
+      November).
+    recheck: >-
+      A KEV listing or a named report of exploitation that names one of these CVEs. Then add it to
+      the "November 2026 WFS flaws" incident under `geoserver` with ranges from the record (before
+      2.27.7, 2.28.0 to 2.28.5, 3.0.0 to 3.0.1; for CVE-2024-35233 before 2.27.6 and 2.28.0 to
+      2.28.4).
+    since: 2026-12-10
+    checked: 2026-12-10
+    sources:
+      - https://github.com/geoserver/geoserver/security/advisories/GHSA-hgm3-wq4h-8vvq
+      - https://github.com/geoserver/geoserver/security/advisories/GHSA-9wf2-fcgq-vxhq
+      - https://blog.ostorlab.co/geoserver-unauthenticated-rce-chain-cve-2026-129245.html
+      - https://thehackernews.com/2026/11/hackers-exploit-two-geoserver-flaws-as.html
+
+  - id: geoserver-cve-2026-129244
+    name: "GeoServer WFS stored query exception discloses the data directory path (chain step 1)"
+    cves: [CVE-2026-129244]
+    ids: [GHSA-4v26-c537-jvxc]
+    component: geoserver
+    status: out-of-scope
+    why: >-
+      Step 1 of the same unauthenticated chain: a WFS stored query error shows the data directory
+      path. The record (GitHub) rates it moderate (CVSS 4.0, network, low confidentiality impact
+      only), below the watchlist's critical-or-high bar. The Hacker News quotes watchTowr as seeing
+      it exploited together with CVE-2026-120705 on 25 November; CISA's assessment says no
+      exploitation. Fixed in 2.27.7, 2.28.6 and 3.0.2.
+    recheck: >-
+      The record rescored to high or critical, or a KEV listing, which puts it to Ben. If added:
+      the "November 2026 WFS flaws" incident under `geoserver`, same ranges as CVE-2026-129243.
+    since: 2026-12-10
+    checked: 2026-12-10
+    sources:
+      - https://github.com/geoserver/geoserver/security/advisories/GHSA-4v26-c537-jvxc
+      - https://thehackernews.com/2026/11/hackers-exploit-two-geoserver-flaws-as.html

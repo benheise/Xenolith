@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T21:48:01Z",
+ "built": "2026-12-10T00:37:01Z",
  "threats": [
   {
    "c": "php",
@@ -35,9 +35,9 @@
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
-    "t": 84,
+    "t": 83,
     "x": 35.0,
-    "r": 17.9,
+    "r": 17.4,
     "p": 19.7,
     "s": 11.3,
     "basis": "kev",
@@ -73,17 +73,83 @@
      "s": 9.2,
      "e": 0.99999,
      "k": "2026-10-26",
-     "t": 84
+     "t": 83
     },
     {
      "v": "CVE-2026-109619",
      "s": 9.2,
      "e": 0.99999,
      "k": "2026-10-26",
-     "t": 84
+     "t": 83
     }
    ],
    "cvss": 9.2
+  },
+  {
+   "c": "f5-tmm",
+   "component": "F5 Traffic Management Microkernel (TMM)",
+   "title": "BIG-IP APM VDI code injection",
+   "cves": [
+    "CVE-2026-145717"
+   ],
+   "level": "exploited",
+   "date": "2026-12-09",
+   "kev": "2026-12-09",
+   "kev_cves": 1,
+   "note": "Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured.",
+   "flagged": [
+    {
+     "k": "f5/big-ip-apm",
+     "s": "F5",
+     "p": "BIG-IP APM",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 4,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 2.8,
+    "s": 14.4,
+    "basis": "kev",
+    "dev": "2026-12-09",
+    "devk": "kev",
+    "v": "CVE-2026-145717",
+    "n": 4,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    }
+   },
+   "scores": [
+    {
+     "v": "CVE-2026-145717",
+     "s": 9.3,
+     "k": "2026-12-09",
+     "t": 77
+    }
+   ],
+   "cvss": 9.3
   },
   {
    "c": "drupal",
@@ -195,7 +261,7 @@
     "sev": "ssvc",
     "t": 75,
     "x": 35.0,
-    "r": 22.3,
+    "r": 21.7,
     "p": 3.1,
     "s": 14.8,
     "basis": "kev",
@@ -279,7 +345,7 @@
     "sev": "ssvc",
     "t": 75,
     "x": 35.0,
-    "r": 23.9,
+    "r": 23.4,
     "p": 1.9,
     "s": 14.4,
     "basis": "kev",
@@ -321,49 +387,43 @@
    "cvss": 9.3
   },
   {
-   "c": "axis1",
-   "component": "Apache Axis 1.x (SOAP engine)",
-   "title": "Axis 1.x SOAP fault class instantiation RCE",
+   "c": "cisco-asyncos",
+   "component": "Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager)",
+   "title": "Anti-Spam engine email-header code injection",
    "cves": [
-    "CVE-2026-90436"
+    "CVE-2026-131530"
    ],
    "level": "exploited",
-   "date": "2026-11-18",
-   "kev": "2026-11-18",
+   "date": "2026-12-09",
+   "kev": "2026-12-09",
    "kev_cves": 1,
-   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
+   "note": "A crafted email with code hidden in certain SMTP headers makes the Anti-Spam engine on Secure Email Gateway run commands as root, with no login and whatever the configuration. The CVE record scores it 6.5, but Cisco rates it critical: it is a chain of weaknesses that are each medium on their own.",
    "flagged": [
     {
-     "k": "atlassian/confluence-data-center",
-     "s": "Atlassian",
-     "p": "Confluence Data Center",
-     "x": "exploited"
-    },
-    {
-     "k": "n-able/n-central",
-     "s": "N-able",
-     "p": "N-central",
+     "k": "cisco/secure-email-gateway",
+     "s": "Cisco",
+     "p": "Secure Email Gateway",
      "x": "exploited"
     }
    ],
-   "flagged_total": 2,
-   "products": 3,
-   "unfixed": 1,
+   "flagged_total": 1,
+   "products": 4,
+   "unfixed": 0,
    "score": {
     "act": 1.0,
-    "actk": "epss",
+    "actk": "kev",
     "sev": "ssvc",
     "t": 75,
     "x": 35.0,
-    "r": 21.2,
-    "p": 3.6,
-    "s": 14.8,
+    "r": 25.0,
+    "p": 2.8,
+    "s": 11.9,
     "basis": "kev",
-    "dev": "2026-11-18",
+    "dev": "2026-12-09",
     "devk": "kev",
-    "v": "CVE-2026-90436",
-    "n": 3,
-    "u": 1
+    "v": "CVE-2026-131530",
+    "n": 4,
+    "u": 0
    },
    "cisa": {
     "ssvc": {
@@ -380,21 +440,17 @@
       3,
       true
      ]
-    },
-    "ft": true,
-    "xp": true
+    }
    },
-   "epss": 0.69493,
    "scores": [
     {
-     "v": "CVE-2026-90436",
-     "s": 9.8,
-     "e": 0.69493,
-     "k": "2026-11-18",
+     "v": "CVE-2026-131530",
+     "s": 6.5,
+     "k": "2026-12-09",
      "t": 75
     }
    ],
-   "cvss": 9.8
+   "cvss": 6.5
   },
   {
    "c": "openjdk",
@@ -446,11 +502,11 @@
    ],
    "flagged_total": 11,
    "products": 578,
-   "unfixed": 94,
+   "unfixed": 93,
    "score": {
     "like": 0.75,
-    "lev": 0.00538,
-    "lev90": 0.00538,
+    "lev": 0.00563,
+    "lev90": 0.00563,
     "sev": "ssvc",
     "t": 75,
     "x": 21.0,
@@ -462,7 +518,7 @@
     "devk": "epss",
     "v": "CVE-2026-114938",
     "n": 578,
-    "u": 94
+    "u": 93
    },
    "cisa": {
     "ssvc": {
@@ -488,10 +544,86 @@
      "s": 8.1,
      "e": 0.72539,
      "t": 75,
-     "l": 0.00538
+     "l": 0.00563
     }
    ],
    "cvss": 8.1
+  },
+  {
+   "c": "axis1",
+   "component": "Apache Axis 1.x (SOAP engine)",
+   "title": "Axis 1.x SOAP fault class instantiation RCE",
+   "cves": [
+    "CVE-2026-90436"
+   ],
+   "level": "exploited",
+   "date": "2026-11-18",
+   "kev": "2026-11-18",
+   "kev_cves": 1,
+   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
+   "flagged": [
+    {
+     "k": "atlassian/confluence-data-center",
+     "s": "Atlassian",
+     "p": "Confluence Data Center",
+     "x": "exploited"
+    },
+    {
+     "k": "n-able/n-central",
+     "s": "N-able",
+     "p": "N-central",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 3,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 74,
+    "x": 35.0,
+    "r": 20.7,
+    "p": 3.6,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-11-18",
+    "devk": "kev",
+    "v": "CVE-2026-90436",
+    "n": 3,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.69493,
+   "scores": [
+    {
+     "v": "CVE-2026-90436",
+     "s": 9.8,
+     "e": 0.69493,
+     "k": "2026-11-18",
+     "t": 74
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "idunno-anticsrf",
@@ -513,9 +645,9 @@
     "act": 1.0,
     "actk": "kev",
     "sev": "ssvc",
-    "t": 74,
+    "t": 73,
     "x": 35.0,
-    "r": 24.5,
+    "r": 23.9,
     "p": 0.0,
     "s": 14.4,
     "basis": "kev",
@@ -550,71 +682,10 @@
      "s": 9.3,
      "e": 0.04238,
      "k": "2026-11-24",
-     "t": 74
-    }
-   ],
-   "cvss": 9.3
-  },
-  {
-   "c": "brotli",
-   "component": "Google Brotli (C library)",
-   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
-   "cves": [
-    "CVE-2026-111497"
-   ],
-   "level": "exploited",
-   "date": "2026-10-27",
-   "kev": "2026-10-27",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 313,
-   "unfixed": 77,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 73,
-    "x": 35.0,
-    "r": 9.2,
-    "p": 17.5,
-    "s": 11.3,
-    "basis": "kev",
-    "dev": "2026-10-27",
-    "devk": "kev",
-    "v": "CVE-2026-111497",
-    "n": 313,
-    "u": 77
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.99998,
-   "scores": [
-    {
-     "v": "CVE-2026-111497",
-     "s": 9.2,
-     "e": 0.99998,
-     "k": "2026-10-27",
      "t": 73
     }
    ],
-   "cvss": 9.2
+   "cvss": 9.3
   },
   {
    "c": "geoserver",
@@ -694,6 +765,67 @@
    "cvss": 8.8
   },
   {
+   "c": "brotli",
+   "component": "Google Brotli (C library)",
+   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
+   "cves": [
+    "CVE-2026-111497"
+   ],
+   "level": "exploited",
+   "date": "2026-10-27",
+   "kev": "2026-10-27",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 313,
+   "unfixed": 77,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 72,
+    "x": 35.0,
+    "r": 8.7,
+    "p": 17.5,
+    "s": 11.3,
+    "basis": "kev",
+    "dev": "2026-10-27",
+    "devk": "kev",
+    "v": "CVE-2026-111497",
+    "n": 313,
+    "u": 77
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    }
+   },
+   "epss": 0.99998,
+   "scores": [
+    {
+     "v": "CVE-2026-111497",
+     "s": 9.2,
+     "e": 0.99998,
+     "k": "2026-10-27",
+     "t": 72
+    }
+   ],
+   "cvss": 9.2
+  },
+  {
    "c": "vcenter",
    "component": "VMware vCenter",
    "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
@@ -716,8 +848,8 @@
    "unfixed": 0,
    "score": {
     "like": 1.0,
-    "lev": 0.00287,
-    "lev90": 0.00287,
+    "lev": 0.00307,
+    "lev90": 0.00307,
     "sev": "ssvc",
     "t": 71,
     "x": 28.0,
@@ -756,7 +888,7 @@
      "s": 9.8,
      "e": 0.20709,
      "t": 71,
-     "l": 0.00287
+     "l": 0.00307
     }
    ],
    "cvss": 9.8
@@ -776,12 +908,12 @@
    "flagged": [],
    "flagged_total": 0,
    "score": {
-    "like": 0.9288,
-    "lev": 0.99944,
-    "lev90": 0.9288,
+    "like": 0.9307,
+    "lev": 0.99945,
+    "lev90": 0.93067,
     "sev": "ssvc",
     "t": 71,
-    "x": 26.0,
+    "x": 26.1,
     "r": 25.0,
     "p": 5.4,
     "s": 14.8,
@@ -816,7 +948,7 @@
      "s": 9.8,
      "e": 0.72959,
      "t": 71,
-     "l": 0.99944
+     "l": 0.99945
     }
    ],
    "cvss": 9.8
@@ -850,7 +982,7 @@
     "sev": "ssvc",
     "t": 68,
     "x": 35.0,
-    "r": 10.3,
+    "r": 9.8,
     "p": 7.8,
     "s": 15.0,
     "basis": "kev",
@@ -907,12 +1039,12 @@
    "flagged": [],
    "flagged_total": 0,
    "score": {
-    "like": 0.9361,
+    "like": 0.9384,
     "lev": 1.0,
-    "lev90": 0.9361,
+    "lev90": 0.93843,
     "sev": "ssvc",
     "t": 68,
-    "x": 26.2,
+    "x": 26.3,
     "r": 25.0,
     "p": 5.2,
     "s": 11.5,
@@ -958,136 +1090,6 @@
     }
    ],
    "cvss": 9.5
-  },
-  {
-   "c": "check-point-gaia",
-   "component": "Check Point Gaia (Security Gateway and Management)",
-   "title": "Check Point Multiple Products Incorrect Permission Assignment for Critical Resource",
-   "cves": [
-    "CVE-2026-123039"
-   ],
-   "level": "exploited",
-   "date": "2026-11-13",
-   "kev": "2026-11-13",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "check-point/quantum-security-gateway",
-     "s": "Check Point",
-     "p": "Quantum Security Gateway",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 6,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 67,
-    "x": 35.0,
-    "r": 18.5,
-    "p": 3.4,
-    "s": 10.0,
-    "basis": "kev",
-    "dev": "2026-11-13",
-    "devk": "kev",
-    "v": "CVE-2026-123039",
-    "n": 6,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.03269,
-   "scores": [
-    {
-     "v": "CVE-2026-123039",
-     "s": 7.8,
-     "e": 0.03269,
-     "k": "2026-11-13",
-     "t": 67
-    }
-   ],
-   "cvss": 7.8
-  },
-  {
-   "c": "chromium",
-   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
-   "title": "Google Chromium Use-After-Free",
-   "cves": [
-    "CVE-2026-125350"
-   ],
-   "level": "exploited",
-   "date": "2026-11-10",
-   "kev": "2026-11-10",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 4,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 67,
-    "x": 35.0,
-    "r": 16.8,
-    "p": 4.0,
-    "s": 10.9,
-    "basis": "kev",
-    "dev": "2026-11-10",
-    "devk": "kev",
-    "v": "CVE-2026-125350",
-    "n": 4,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.068,
-   "scores": [
-    {
-     "v": "CVE-2026-125350",
-     "s": 8.8,
-     "e": 0.068,
-     "k": "2026-11-10",
-     "t": 67
-    }
-   ],
-   "cvss": 8.8
   }
  ],
  "epss_date": "2026-12-09",
@@ -1188,6 +1190,136 @@
    "cvss": 10.0
   },
   {
+   "c": "check-point-gaia",
+   "component": "Check Point Gaia (Security Gateway and Management)",
+   "title": "Check Point Multiple Products Incorrect Permission Assignment for Critical Resource",
+   "cves": [
+    "CVE-2026-123039"
+   ],
+   "level": "exploited",
+   "date": "2026-11-13",
+   "kev": "2026-11-13",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "check-point/quantum-security-gateway",
+     "s": "Check Point",
+     "p": "Quantum Security Gateway",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 6,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 66,
+    "x": 35.0,
+    "r": 17.9,
+    "p": 3.4,
+    "s": 10.0,
+    "basis": "kev",
+    "dev": "2026-11-13",
+    "devk": "kev",
+    "v": "CVE-2026-123039",
+    "n": 6,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.03269,
+   "scores": [
+    {
+     "v": "CVE-2026-123039",
+     "s": 7.8,
+     "e": 0.03269,
+     "k": "2026-11-13",
+     "t": 66
+    }
+   ],
+   "cvss": 7.8
+  },
+  {
+   "c": "chromium",
+   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
+   "title": "Google Chromium Use-After-Free",
+   "cves": [
+    "CVE-2026-125350"
+   ],
+   "level": "exploited",
+   "date": "2026-11-10",
+   "kev": "2026-11-10",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 4,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 66,
+    "x": 35.0,
+    "r": 16.3,
+    "p": 4.0,
+    "s": 10.9,
+    "basis": "kev",
+    "dev": "2026-11-10",
+    "devk": "kev",
+    "v": "CVE-2026-125350",
+    "n": 4,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    }
+   },
+   "epss": 0.068,
+   "scores": [
+    {
+     "v": "CVE-2026-125350",
+     "s": 8.8,
+     "e": 0.068,
+     "k": "2026-11-10",
+     "t": 66
+    }
+   ],
+   "cvss": 8.8
+  },
+  {
    "c": "sap-netweaver",
    "component": "SAP NetWeaver Application Server",
    "title": "SAP NetWeaver Improper Neutralization of Special Elements in Data Query Logic",
@@ -1209,7 +1341,7 @@
     "sev": "ssvc",
     "t": 66,
     "x": 35.0,
-    "r": 22.3,
+    "r": 21.7,
     "p": 0.0,
     "s": 8.9,
     "basis": "kev",
@@ -1329,12 +1461,12 @@
    "flagged_total": 0,
    "score": {
     "like": 0.4884,
-    "lev": 0.04451,
-    "lev90": 0.04451,
+    "lev": 0.04663,
+    "lev90": 0.04663,
     "sev": "ssvc",
     "t": 64,
     "x": 13.7,
-    "r": 24.5,
+    "r": 23.9,
     "p": 14.9,
     "s": 11.3,
     "basis": "epss",
@@ -1368,35 +1500,35 @@
      "s": 9.2,
      "e": 0.4884,
      "t": 64,
-     "l": 0.04451
+     "l": 0.04663
     },
     {
      "v": "CVE-2026-123633",
      "s": 9.2,
      "e": 0.24259,
      "t": 55,
-     "l": 0.04572
+     "l": 0.0479
     },
     {
      "v": "CVE-2026-123634",
      "s": 9.2,
      "e": 0.18333,
-     "t": 52,
-     "l": 0.01114
+     "t": 51,
+     "l": 0.01167
     },
     {
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.17334,
-     "t": 51,
-     "l": 0.01226
+     "t": 50,
+     "l": 0.01284
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.14872,
      "t": 50,
-     "l": 0.01107
+     "l": 0.0116
     }
    ],
    "cvss": 9.2
@@ -1416,11 +1548,11 @@
    "flagged": [],
    "flagged_total": 0,
    "score": {
-    "like": 0.8181,
+    "like": 0.8226,
     "lev": 1.0,
-    "lev90": 0.81806,
+    "lev90": 0.82258,
     "t": 64,
-    "x": 22.9,
+    "x": 23.0,
     "r": 25.0,
     "p": 8.5,
     "s": 7.5,
@@ -1641,140 +1773,6 @@
     }
    ],
    "cvss": 10.0
-  },
-  {
-   "c": "openjdk",
-   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
-   "title": "Oracle Java SE Runtime Environment (JRE) Arbitrary Code Execution",
-   "cves": [
-    "CVE-2012-0507"
-   ],
-   "level": "exploited",
-   "date": "2022-03-03",
-   "kev": "2022-03-03",
-   "kev_cves": 1,
-   "ransomware": true,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 23,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "rw": true,
-    "sev": "ssvc",
-    "t": 62,
-    "x": 40.0,
-    "r": 0.0,
-    "p": 6.7,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2022-03-03",
-    "devk": "kev",
-    "v": "CVE-2012-0507",
-    "n": 23,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.98189,
-   "scores": [
-    {
-     "v": "CVE-2012-0507",
-     "s": 9.8,
-     "e": 0.98189,
-     "k": "2022-03-03",
-     "t": 62
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "gecko",
-   "component": "Mozilla Gecko (Firefox, Firefox ESR, Thunderbird)",
-   "title": "Mozilla Firefox Use-After-Free",
-   "cves": [
-    "CVE-2024-9680"
-   ],
-   "level": "exploited",
-   "date": "2024-10-15",
-   "kev": "2024-10-15",
-   "kev_cves": 1,
-   "ransomware": true,
-   "note": "",
-   "flagged": [
-    {
-     "k": "mozilla/firefox",
-     "s": "Mozilla",
-     "p": "Firefox",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 19,
-   "unfixed": 2,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "rw": true,
-    "sev": "ssvc",
-    "t": 62,
-    "x": 40.0,
-    "r": 0.0,
-    "p": 7.1,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2024-10-15",
-    "devk": "kev",
-    "v": "CVE-2024-9680",
-    "n": 19,
-    "u": 2
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    }
-   },
-   "epss": 0.23184,
-   "scores": [
-    {
-     "v": "CVE-2024-9680",
-     "s": 9.8,
-     "e": 0.23184,
-     "k": "2024-10-15",
-     "t": 62
-    }
-   ],
-   "cvss": 9.8
   }
  ],
  "scoring": {
@@ -1843,6 +1841,27 @@
  },
  "changes": [
   {
+   "date": "2026-12-10",
+   "cve": "CVE-2026-94127",
+   "kind": "score",
+   "text": "Threat score band: High → Medium (54)",
+   "i": "BIG-IP APM OAuth heap overflow"
+  },
+  {
+   "date": "2026-12-10",
+   "cve": "CVE-2026-90436",
+   "kind": "score",
+   "text": "Threat score band: Critical → High (74)",
+   "i": "Axis 1.x SOAP fault class instantiation RCE"
+  },
+  {
+   "date": "2026-12-10",
+   "cve": "CVE-2026-126714",
+   "kind": "score",
+   "text": "Threat score band: High → Medium (54)",
+   "i": "phpAfterShell"
+  },
+  {
    "date": "2026-12-08",
    "cve": "CVE-2026-136716",
    "kind": "epss",
@@ -1904,31 +1923,10 @@
    "kind": "report",
    "text": "A vendor or responder reports attacks",
    "i": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)"
-  },
-  {
-   "date": "2026-12-07",
-   "cve": "CVE-2026-129243",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "November 2026 WFS flaws"
-  },
-  {
-   "date": "2026-12-07",
-   "cve": "CVE-2026-120705",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "November 2026 WFS flaws"
-  },
-  {
-   "date": "2026-12-07",
-   "cve": "CVE-2026-118527",
-   "kind": "score",
-   "text": "Threat score band: High → Medium (54)",
-   "i": "Exploited flaws (CISA KEV)"
   }
  ],
  "enrich": {
-  "fetched": "2026-12-09",
+  "fetched": "2026-12-10",
   "kev": {
    "version": "2026.12.08",
    "count": 1815
@@ -1938,28 +1936,28 @@
     "ok": "2026-12-09"
    },
    "cve": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    },
    "cwe": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    },
    "edb": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    },
    "euvd": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    },
    "kev": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    },
    "msf": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    },
    "nuclei": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    },
    "vulnrichment": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    }
   }
  },
@@ -1970,8 +1968,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21756,
-  "products_with_data": 8987,
+  "assertions": 21764,
+  "products_with_data": 8988,
   "inventories": 477,
   "inventory_components": 353104,
   "cpe_linked_clusters": 23,
@@ -1979,8 +1977,8 @@
   "spine_products": 16864,
   "spine_only_shown": 4791,
   "components": 104,
-  "scored_items": 449,
-  "scored_cves": 512,
+  "scored_items": 451,
+  "scored_cves": 514,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -3095,15 +3093,15 @@
    "kev": 13,
    "assertions": 1021,
    "products": 672,
-   "contains": 680,
+   "contains": 679,
    "in_range": 62,
    "verdicts": {
     "fixed": 439,
     "runtime_dependent": 23,
     "workaround": 59,
-    "not_affected": 254,
+    "not_affected": 255,
     "under_investigation": 32,
-    "affected": 50,
+    "affected": 49,
     "present": 132,
     "absent": 32
    },
@@ -5619,6 +5617,18 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "BIG-IP APM VDI code injection",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-145717"
+     ],
+     "note": "Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. F5 says it has been exploited and publishes indicators of compromise (changed startup scripts under /etc/bigstart/scripts, TMM crashes); Mandiant reported it, and it has been in CISA KEV since 2026-12-09. Affected: BIG-IP APM 21.1.0, 17.5.0 to 17.5.1 and 17.1.0 to 17.1.3; older branches are past support and were not evaluated. Fixes are engineering hotfixes only (K000164487 says which build), and F5 Support has an iRule mitigation. Other BIG-IP modules, BIG-IP Next for Kubernetes and CNF are not vulnerable.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-145717": "2026-12-09"
+     }
+    },
+    {
      "name": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
      "year": 2026,
      "cves": [
@@ -5683,14 +5693,14 @@
      }
     }
    ],
-   "kev": 2,
-   "assertions": 21,
+   "kev": 3,
+   "assertions": 25,
    "products": 15,
-   "contains": 9,
+   "contains": 10,
    "in_range": 0,
    "verdicts": {
-    "not_affected": 12,
-    "fixed": 9
+    "not_affected": 15,
+    "fixed": 10
    },
    "exploitation": {
     "exploited": 2
@@ -6284,6 +6294,18 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Anti-Spam engine email-header code injection",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-131530"
+     ],
+     "note": "A crafted email with code hidden in certain SMTP headers makes the Anti-Spam engine on Secure Email Gateway run commands as root, with no login and whatever the configuration. The CVE record scores it 6.5, but Cisco rates it critical: it is a chain of weaknesses that are each medium on their own. Cisco found it through internal scanning and says it was exploited in December 2026; in CISA KEV since 2026-12-09. The fix is Anti-Spam engine 3.13.3-118 on every supported AsyncOS release, an engine update that installs itself unless automatic updates are off (no AsyncOS upgrade, no workaround). Secure Email and Web Manager and Secure Web Appliance are not affected; Cisco has fixed Secure Email Cloud Gateway itself.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-131530": "2026-12-09"
+     }
+    },
+    {
      "name": "Spam Quarantine remote command execution",
      "year": 2025,
      "cves": [
@@ -6310,13 +6332,14 @@
      }
     }
    ],
-   "kev": 3,
-   "assertions": 9,
-   "products": 4,
-   "contains": 8,
+   "kev": 4,
+   "assertions": 13,
+   "products": 5,
+   "contains": 10,
    "in_range": 0,
    "verdicts": {
-    "fixed": 8,
+    "fixed": 10,
+    "not_affected": 2,
     "unknown": 1
    },
    "exploitation": {
@@ -10648,8 +10671,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1216,
-   "latest": "2026-12-08",
+   "assertions": 1224,
+   "latest": "2026-12-09",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/bamboo/downloads/binary/atlassian-bamboo-13.0.1.tar.gz",
