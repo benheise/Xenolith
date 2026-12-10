@@ -311,3 +311,29 @@ candidates:
     sources:
       - https://github.com/geoserver/geoserver/security/advisories/GHSA-4v26-c537-jvxc
       - https://thehackernews.com/2026/11/hackers-exploit-two-geoserver-flaws-as.html
+
+  # IIS and HTTP.sys flaws considered with the `iis` entry on 10 December 2026 (Ben's request to
+  # cover what runs on IIS): high or critical and network-reachable, but neither exploited, named
+  # nor with a public proof of concept.
+  - id: iis-httpsys-unexploited-2026
+    name: "HTTP.sys header-parsing integer overflow and IIS race condition (2026)"
+    cves: [CVE-2026-47291, CVE-2026-119961]
+    component: iis
+    status: not-exploited
+    why: >-
+      CVE-2026-47291 (9.8, June 2026): an integer overflow in HTTP.sys header parsing; ZDI's
+      write-up (July 2026) shows it crashing the system and says code execution is possible under
+      specific memory layouts, and Core Security lists a denial-of-service module for its Core
+      Impact product, but no exploit code is public. It needs the maximum request header size
+      raised to at least 262,144 bytes. CVE-2026-119961 (8.1, high attack complexity, November
+      2026): a race condition in IIS that can run code with no login; no proof of concept known.
+      CISA's assessment says no exploitation for either, and neither is in KEV.
+    recheck: >-
+      A KEV listing, a named report of exploitation, or public exploit code. Then add it to `iis`
+      (unranged, like the rest of that entry) and delete it here.
+    since: 2026-12-10
+    checked: 2026-12-10
+    sources:
+      - https://thezdi.com/blog/2026/7/9/cve-2026-47291-remote-code-execution-in-the-windows-httpsys
+      - https://www.coresecurity.com/core-labs/exploits/microsoft-windows-httpsys-header-parsing-remote-dos-cve-2026-47291
+      - https://www.action1.com/vulnerabilities/cve-2026-119961

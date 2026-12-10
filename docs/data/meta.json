@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10T02:06:14Z",
+ "built": "2026-12-10T02:51:32Z",
  "threats": [
   {
    "c": "php",
@@ -84,6 +84,76 @@
     }
    ],
    "cvss": 9.2
+  },
+  {
+   "c": "dotnet-framework",
+   "component": "Microsoft .NET Framework",
+   "title": "NemesIIS",
+   "cves": [
+    "CVE-2026-142748"
+   ],
+   "level": "exploited",
+   "date": "2026-12-09",
+   "kev": "2026-12-09",
+   "kev_cves": 1,
+   "note": "Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login).",
+   "flagged": [
+    {
+     "k": "microsoft/net-framework",
+     "s": "Microsoft",
+     "p": ".NET Framework",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 15,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 81,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 6.0,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-09",
+    "devk": "kev",
+    "v": "CVE-2026-142748",
+    "n": 15,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.09176,
+   "scores": [
+    {
+     "v": "CVE-2026-142748",
+     "s": 9.8,
+     "e": 0.09176,
+     "k": "2026-12-09",
+     "t": 81
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "f5-tmm",
@@ -386,69 +456,6 @@
     }
    ],
    "cvss": 9.3
-  },
-  {
-   "c": "dotnet-framework",
-   "component": "Microsoft .NET Framework",
-   "title": "NemesIIS",
-   "cves": [
-    "CVE-2026-142748"
-   ],
-   "level": "exploited",
-   "date": "2026-12-09",
-   "kev": "2026-12-09",
-   "kev_cves": 1,
-   "note": "Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login).",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 0,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 75,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 0.0,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-12-09",
-    "devk": "kev",
-    "v": "CVE-2026-142748",
-    "n": 0,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.09176,
-   "scores": [
-    {
-     "v": "CVE-2026-142748",
-     "s": 9.8,
-     "e": 0.09176,
-     "k": "2026-12-09",
-     "t": 75
-    }
-   ],
-   "cvss": 9.8
   },
   {
    "c": "cisco-asyncos",
@@ -1924,6 +1931,13 @@
  "changes": [
   {
    "date": "2026-12-10",
+   "cve": "CVE-2026-142748",
+   "kind": "report",
+   "text": "A vendor or responder reports attacks",
+   "i": "NemesIIS"
+  },
+  {
+   "date": "2026-12-10",
    "cve": "CVE-2026-94127",
    "kind": "score",
    "text": "Threat score band: High → Medium (54)",
@@ -1998,13 +2012,6 @@
    "kind": "report",
    "text": "A vendor or responder reports attacks",
    "i": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)"
-  },
-  {
-   "date": "2026-12-07",
-   "cve": "CVE-2026-132165",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)"
   }
  ],
  "enrich": {
@@ -2050,17 +2057,17 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21779,
-  "products_with_data": 8989,
+  "assertions": 21795,
+  "products_with_data": 9003,
   "inventories": 477,
   "inventory_components": 353104,
   "cpe_linked_clusters": 23,
   "cpe_linked_entries": 25,
   "spine_products": 16864,
-  "spine_only_shown": 4790,
-  "components": 114,
-  "scored_items": 479,
-  "scored_cves": 580,
+  "spine_only_shown": 4787,
+  "components": 115,
+  "scored_items": 484,
+  "scored_cves": 585,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -3246,13 +3253,83 @@
     }
    ],
    "kev": 5,
-   "assertions": 8,
-   "products": 5,
-   "contains": 8,
+   "assertions": 24,
+   "products": 20,
+   "contains": 12,
    "in_range": 0,
    "verdicts": {
-    "present": 8
+    "not_affected": 7,
+    "runtime_dependent": 4,
+    "fixed": 3,
+    "present": 8,
+    "affected": 1,
+    "under_investigation": 1
    },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "iis",
+   "name": "Microsoft IIS and HTTP.sys (Windows web server stack)",
+   "upstream": "https://msrc.microsoft.com/update-guide",
+   "purl": "pkg:generic/microsoft-iis",
+   "cpe": "cpe:2.3:a:microsoft:internet_information_services",
+   "aliases": [
+    "internet information services",
+    "http.sys",
+    "http protocol stack",
+    "microsoft iis"
+   ],
+   "keywords": [
+    "IIS2Bleed",
+    "NemesIIS"
+   ],
+   "incidents": [
+    {
+     "name": "IIS2Bleed",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-145705"
+     ],
+     "note": "Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a request with no login leaks server memory, which can include web.config contents, and can crash the system (7.5). Fixed in Microsoft's 8 December 2026 Windows updates, the same day as NemesIIS (tracked under `dotnet-framework`). No exploitation reported as of 10 December.",
+     "unranged": true,
+     "trackers": []
+    },
+    {
+     "name": "HTTP protocol stack trailer-parsing RCE",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-21907"
+     ],
+     "note": "Code execution with no login through crafted HTTP trailers to HTTP.sys (9.8), which Microsoft called wormable; fixed in January 2022. Windows Server 2019 and Windows 10 1809 are only exposed if the EnableTrailerSupport registry value is set. Public proofs of concept crash the server (Exploit-DB 51575, Packet Storm); not in CISA KEV and no exploitation reported.",
+     "unranged": true,
+     "trackers": []
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-31166",
+      "CVE-2015-1635",
+      "CVE-2017-7269"
+     ],
+     "note": "All in CISA KEV, all code execution with no login (9.8). CVE-2021-31166: use-after-free in the HTTP protocol stack (Windows 10 2004 and 20H2, Server 2004 and 20H2), fixed in May 2021. CVE-2015-1635 (MS15-034): crafted Range headers to HTTP.sys, fixed in April 2015. CVE-2017-7269: buffer overflow in IIS 6.0's WebDAV service on Windows Server 2003 R2, long out of support.",
+     "unranged": true,
+     "trackers": [],
+     "kev": {
+      "CVE-2021-31166": "2022-04-06",
+      "CVE-2015-1635": "2022-02-10",
+      "CVE-2017-7269": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 0,
+   "products": 0,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {},
    "exploitation": {}
   },
   {
@@ -11817,7 +11894,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1225,
+   "assertions": 1241,
    "latest": "2026-12-09",
    "fv": "community",
    "dp": [

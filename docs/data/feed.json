@@ -101,6 +101,86 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
+   "title": "NemesIIS (score 81)",
+   "content_text": "Threat score 81 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09. EPSS 9.18%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework. 15 products have a vendor statement, 1 with no fix stated.",
+   "date_published": "2026-12-09T00:00:00Z",
+   "date_modified": "2026-12-09T00:00:00Z",
+   "tags": [
+    "exploited",
+    "dotnet-framework",
+    "CVE-2026-142748"
+   ],
+   "_xenolith": {
+    "c": "dotnet-framework",
+    "component": "Microsoft .NET Framework",
+    "cves": [
+     "CVE-2026-142748"
+    ],
+    "level": "exploited",
+    "date": "2026-12-09",
+    "kev": "2026-12-09",
+    "epss": 0.09176,
+    "flagged": [
+     {
+      "k": "microsoft/net-framework",
+      "s": "Microsoft",
+      "p": ".NET Framework",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 15,
+    "unfixed": 1,
+    "cvss": 9.8,
+    "scores": [
+     {
+      "v": "CVE-2026-142748",
+      "s": 9.8,
+      "e": 0.09176,
+      "k": "2026-12-09",
+      "t": 81
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "kev",
+     "sev": "ssvc",
+     "t": 81,
+     "x": 35.0,
+     "r": 25.0,
+     "p": 6.0,
+     "s": 14.8,
+     "basis": "kev",
+     "dev": "2026-12-09",
+     "devk": "kev",
+     "v": "CVE-2026-142748",
+     "n": 15,
+     "u": 1
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "yes",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       3,
+       true
+      ]
+     },
+     "ft": true,
+     "xp": true
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/f5-tmm/CVE-2026-145717",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145717",
    "title": "BIG-IP APM VDI code injection (score 77)",
@@ -422,79 +502,6 @@
      "devk": "report",
      "v": "CVE-2026-16232",
      "n": 2,
-     "u": 0
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "yes",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       3,
-       true
-      ]
-     },
-     "ft": true,
-     "xp": true
-    }
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
-   "title": "NemesIIS (score 75)",
-   "content_text": "Threat score 75 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09. EPSS 9.18%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login).",
-   "date_published": "2026-12-09T00:00:00Z",
-   "date_modified": "2026-12-09T00:00:00Z",
-   "tags": [
-    "exploited",
-    "dotnet-framework",
-    "CVE-2026-142748"
-   ],
-   "_xenolith": {
-    "c": "dotnet-framework",
-    "component": "Microsoft .NET Framework",
-    "cves": [
-     "CVE-2026-142748"
-    ],
-    "level": "exploited",
-    "date": "2026-12-09",
-    "kev": "2026-12-09",
-    "epss": 0.09176,
-    "flagged": [],
-    "flagged_total": 0,
-    "products": 0,
-    "unfixed": 0,
-    "cvss": 9.8,
-    "scores": [
-     {
-      "v": "CVE-2026-142748",
-      "s": 9.8,
-      "e": 0.09176,
-      "k": "2026-12-09",
-      "t": 75
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "kev",
-     "sev": "ssvc",
-     "t": 75,
-     "x": 35.0,
-     "r": 25.0,
-     "p": 0.0,
-     "s": 14.8,
-     "basis": "kev",
-     "dev": "2026-12-09",
-     "devk": "kev",
-     "v": "CVE-2026-142748",
-     "n": 0,
      "u": 0
     },
     "cisa": {
@@ -1322,6 +1329,19 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-142748/report/4603412",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
+   "title": "CVE-2026-142748: A vendor or responder reports attacks",
+   "content_text": "CVE-2026-142748 (NemesIIS): A vendor or responder reports attacks.",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "change",
+    "report",
+    "CVE-2026-142748"
+   ]
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-94127/score/88774804",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-94127",
    "title": "CVE-2026-94127: Threat score band: High → Medium (54)",
@@ -1696,19 +1716,6 @@
     "change",
     "epss",
     "CVE-2026-88779"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-02/CVE-2026-88772/epss/96585769",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-88772",
-   "title": "CVE-2026-88772: EPSS band: medium → critical (76.6%)",
-   "content_text": "CVE-2026-88772 (NetScaler 2026 exploited flaws): EPSS band: medium → critical (76.6%).",
-   "date_published": "2026-12-02T00:00:00Z",
-   "date_modified": "2026-12-02T00:00:00Z",
-   "tags": [
-    "change",
-    "epss",
-    "CVE-2026-88772"
    ]
   }
  ]

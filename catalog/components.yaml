@@ -483,6 +483,55 @@ components:
         unranged: true
         trackers: []
 
+  # The Windows web server stack: IIS and the HTTP.sys kernel driver it sits on (which also serves
+  # WinRM, AD FS, Exchange and SharePoint front ends). Added on Ben's request (10 December 2026):
+  # many products run on IIS. Like .NET Framework it ships and is patched with Windows, and fixes
+  # are Windows builds rather than IIS versions, so the incidents are unranged.
+  - id: iis
+    name: Microsoft IIS and HTTP.sys (Windows web server stack)
+    upstream: https://msrc.microsoft.com/update-guide
+    purl: pkg:generic/microsoft-iis
+    cpe: cpe:2.3:a:microsoft:internet_information_services
+    aliases: [internet information services, http.sys, http protocol stack, microsoft iis]
+    keywords: [IIS2Bleed, NemesIIS]
+    notices_names:
+      - '^(?:microsoft )?(?:iis|internet information services)$'
+      - '^http\.sys$'
+    incidents:
+      - name: IIS2Bleed
+        year: 2026
+        cves: [CVE-2026-145705]
+        note: >-
+          Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a
+          request with no login leaks server memory, which can include web.config contents, and
+          can crash the system (7.5). Fixed in Microsoft's 8 December 2026 Windows updates, the
+          same day as NemesIIS (tracked under `dotnet-framework`). No exploitation reported as of
+          10 December.
+        unranged: true
+        trackers: []
+      - name: HTTP protocol stack trailer-parsing RCE
+        year: 2022
+        cves: [CVE-2022-21907]
+        note: >-
+          Code execution with no login through crafted HTTP trailers to HTTP.sys (9.8), which
+          Microsoft called wormable; fixed in January 2022. Windows Server 2019 and Windows 10 1809
+          are only exposed if the EnableTrailerSupport registry value is set. Public proofs of
+          concept crash the server (Exploit-DB 51575, Packet Storm); not in CISA KEV and no
+          exploitation reported.
+        unranged: true
+        trackers: []
+      - name: Earlier exploited flaws (CISA KEV)
+        year: 2021
+        cves: [CVE-2021-31166, CVE-2015-1635, CVE-2017-7269]
+        note: >-
+          All in CISA KEV, all code execution with no login (9.8). CVE-2021-31166: use-after-free
+          in the HTTP protocol stack (Windows 10 2004 and 20H2, Server 2004 and 20H2), fixed in May
+          2021. CVE-2015-1635 (MS15-034): crafted Range headers to HTTP.sys, fixed in April 2015.
+          CVE-2017-7269: buffer overflow in IIS 6.0's WebDAV service on Windows Server 2003 R2,
+          long out of support.
+        unranged: true
+        trackers: []
+
   # An OT runtime that device makers build into their own PLCs, panels and gateways (Beckhoff,
   # WAGO, Phoenix Contact PLCnext, Siemens IOT2000, Raspberry Pi builds). No stored inventory
   # lists it, since those come from IT and appliance vendors; OT runtimes count as shared

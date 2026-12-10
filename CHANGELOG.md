@@ -3,6 +3,33 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-10: NemesIIS vendor statements, and IIS and HTTP.sys on the watchlist
+
+Ben asked for the products NemesIIS reaches and for the IIS flaws around it. 115 components, 585
+tracked CVEs (498 in CISA KEV), 1,107 statements. NemesIIS moves to second on the Threats tab
+(81), since products now carry it.
+
+- **NemesIIS statements (16).** Microsoft's advisory says any application using the ASP.NET runtime
+  compilation pipeline can be affected, third-party ones included, and .NET 5 and later and .NET
+  Core are not. The UK's NCSC reports active exploitation.
+  - Esri: ArcGIS Online, ArcGIS Pro, AllSource, Drone2Map, Reality Studio, the .NET Extension
+    Support and the Java Web Adaptor are not affected. The IIS Web Adaptor runs on ASP.NET Core,
+    but its IIS host needs Microsoft's update.
+  - Sitecore: SitecoreAI is being patched by Sitecore, and base image 1.14.4 carries the fix.
+    XP, XM and XC rely on the customer's .NET Framework (runtime-dependent).
+  - Trend Micro: all products are under investigation.
+  - Not recorded: Bitdefender and UKG published nothing per product. Microsoft names no products
+    beyond the framework; CERT-EU's line that Exchange and SharePoint are covered by the .NET
+    update isn't a vendor statement, so it isn't recorded.
+- **New component `iis`** (IIS and the HTTP.sys driver), added on Ben's request because so much runs
+  on IIS. Unranged, like `dotnet-framework`, since fixes are Windows builds. It holds:
+  - IIS2Bleed (CVE-2026-145705, HTTP.sys memory leak over HTTP/2 and HTTP/3 range requests,
+    fixed 8 December with NemesIIS);
+  - CVE-2022-21907 (wormable HTTP.sys RCE, public proofs of concept);
+  - the KEV flaws CVE-2021-31166, CVE-2015-1635 (MS15-034) and CVE-2017-7269 (IIS 6.0 WebDAV).
+- **Candidates.** HTTP.sys CVE-2026-47291 (a write-up and a commercial module, no public code) and
+  IIS CVE-2026-119961 (race condition, no proof of concept) wait as `not-exploited`.
+
 ## 2026-12-10: Ben's watchlist decisions, KEV from CISA's own feed, wider advisory checks
 
 Ben settled the candidates that waited on him. Ten components join the watchlist, three
