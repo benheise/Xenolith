@@ -453,6 +453,40 @@ class NewSourcesTest(unittest.TestCase):
                          ("sbom", {("log4j-core", "2.25.5.redhat-00001"), ("jquery", "3.4.1")}))
         self.assertEqual(notices.extract(b"BZh9 not really bzip2", "application/octet-stream", "https://x/a.json.bz2")[0], [])
 
+    def test_github_tree(self):
+        paths = ["release-notes/2026-09/sbom/helm-sbom-systemlink.cdx.json",
+                 "release-notes/2026-10/sbom/helm-sbom-systemlink-admin.cdx.json",
+                 "release-notes/2026-10/sbom/helm-sbom-systemlink.cdx.json",
+                 "release-notes/2026-11/sbom/systemlinkadmin_chart_sbom.cdx.json",
+                 "release-notes/2026-11/sbom/systemlink_chart_sbom.cdx.json",
+                 "release-notes/2026-06/sbom/alpine-3.23.4.syft.cdx.json"]
+        tree = {"truncated": False, "tree": [{"type": "blob", "path": p} for p in paths] + [{"type": "tree", "path": "release-notes"}]}
+        rule = {"type": "github_tree", "supplier": "NI", "repo": "ni/install-systemlink-enterprise", "latest": 1,
+                "index": "https://github.com/ni/install-systemlink-enterprise",
+                "link": r"^release-notes/(?P<version>\d{4}-\d{2})/sbom/(?:helm-sbom-)?(?P<product>systemlink(?:-?admin)?)(?:_chart_sbom)?\.cdx\.json$",
+                "products": {"systemlink": "SystemLink Enterprise", "systemlink-admin": "SystemLink Enterprise (admin chart)",
+                             "systemlinkadmin": "SystemLink Enterprise (admin chart)"}}
+        asked = []
+        with Patch((fetch_mod, "get_json", lambda url, **kw: asked.append(url) or tree)):
+            docs = notices.discover_github_tree(rule, log=lambda *a: None)
+        self.assertEqual(asked, ["https://api.github.com/repos/ni/install-systemlink-enterprise/git/trees/main?recursive=1"])
+        raw = "https://raw.githubusercontent.com/ni/install-systemlink-enterprise/main/release-notes/2026-11/sbom/"
+        self.assertEqual([(d["product"], d["version"], d["url"], d["discovered_by"]) for d in docs],
+                         [("SystemLink Enterprise", "2026-11", raw + "systemlink_chart_sbom.cdx.json",
+                           "https://github.com/ni/install-systemlink-enterprise/tree/main/release-notes/2026-11/sbom"),
+                          ("SystemLink Enterprise (admin chart)", "2026-11", raw + "systemlinkadmin_chart_sbom.cdx.json",
+                           "https://github.com/ni/install-systemlink-enterprise/tree/main/release-notes/2026-11/sbom")])
+        prov = notices.infer_provenance(raw + "systemlink_chart_sbom.cdx.json", "NI", {"discover": [rule]})
+        self.assertEqual(prov["discovery_path"], ["https://github.com/ni/install-systemlink-enterprise",
+                                                  "https://github.com/ni/install-systemlink-enterprise/tree/main/release-notes/2026-11/sbom"])
+
+    def test_github_token_only_goes_to_the_api(self):
+        import os
+        with Patch((os, "environ", {"GITHUB_TOKEN": "t0ken"})):
+            self.assertEqual(fetch_mod._github_auth("https://api.github.com/repos/a/b/git/trees/main"), {"Authorization": "Bearer t0ken"})
+            self.assertEqual(fetch_mod._github_auth("https://raw.githubusercontent.com/a/b/main/x.json"), {})
+            self.assertEqual(fetch_mod._github_auth("https://example.com/api.github.com/"), {})
+
 
 class WatchlistAdditionsTest(unittest.TestCase):
     def test_new_components_match_and_range(self):

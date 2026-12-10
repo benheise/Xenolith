@@ -183,6 +183,64 @@ discover:
       rhacs: Red Hat Advanced Cluster Security for Kubernetes
       openjdk: {name: Red Hat build of OpenJDK, latest: 3}
 
+  # NI publishes SystemLink Enterprise SBOMs with each monthly release in its install
+  # repository (release-notes/<YYYY-MM>/sbom/). From 2026-10 there is one CycloneDX SBOM per
+  # Helm chart (systemlink, systemlink-admin, systemlink-elasticsearch) covering the chart's
+  # images; earlier releases have one Syft SBOM per image, base images included, so only the
+  # chart SBOMs are read. Found in a GitHub code search for CycloneDX files (December 2026).
+  - type: github_tree
+    supplier: NI
+    repo: ni/install-systemlink-enterprise
+    index: https://github.com/ni/install-systemlink-enterprise
+    link: '^release-notes/(?P<version>\d{4}-\d{2})/sbom/(?:helm-sbom-)?(?P<product>systemlink(?:-?admin|-?elasticsearch)?)(?:_chart_sbom)?\.cdx\.json$'
+    latest: 2
+    products:
+      systemlink: SystemLink Enterprise
+      systemlink-admin: SystemLink Enterprise (admin chart)
+      systemlinkadmin: SystemLink Enterprise (admin chart)
+      systemlink-elasticsearch: SystemLink Enterprise (Elasticsearch chart)
+      systemlinkelasticsearch: SystemLink Enterprise (Elasticsearch chart)
+
+  # Greenbone publishes, per release of its containerized OPENVAS products, a merged
+  # CycloneDX SBOM of the release's services (<product>/<stage>/<version>/
+  # <product>-<version>-merged-sbom.json). Production releases only; testing and staging
+  # builds are left out. Found in the same code search.
+  - type: github_tree
+    supplier: Greenbone
+    repo: greenbone/openvas-compose
+    index: https://github.com/greenbone/openvas-compose
+    link: '^(?P<product>[a-z-]+)/production/(?P<version>\d[\w.]*)/(?P=product)-(?P=version)-merged-sbom\.json$'
+    latest: 2
+    products:
+      security-intelligence: OPENVAS Security Intelligence
+      enterprise-container: OPENVAS Enterprise Container
+      lookout: Lookout
+
+  # OpenVox (the community fork of Puppet) generates an SBOM per release of each package in
+  # its SBOM tooling repository (lib/openvox/sbom-tools/sbom/<package>_<version>.cdx.json).
+  - type: github_tree
+    supplier: OpenVox Project
+    repo: OpenVoxProject/openvox-sbom-tools
+    index: https://github.com/OpenVoxProject/openvox-sbom-tools
+    link: '^lib/openvox/sbom-tools/sbom/(?P<product>openvox-agent|openvox-server|openvoxdb|openbolt)_(?P<version>\d+(?:\.\d+)+)\.cdx\.json$'
+    latest: 1
+    products:
+      openvox-agent: OpenVox Agent
+      openvox-server: OpenVox Server
+      openvoxdb: OpenVoxDB
+      openbolt: OpenBolt
+
+  # MongoDB publishes Syft SBOMs of each Atlas Kubernetes Operator release's images in the
+  # operator repository (docs/releases/v<version>/linux_<arch>.sbom.json); amd64 only.
+  - type: github_tree
+    supplier: MongoDB
+    repo: mongodb/mongodb-atlas-kubernetes
+    index: https://github.com/mongodb/mongodb-atlas-kubernetes
+    link: '^docs/releases/v(?P<version>\d+(?:\.\d+)+)/(?P<product>linux_amd64)\.sbom\.json$'
+    latest: 2
+    products:
+      linux_amd64: Atlas Kubernetes Operator
+
   # JFrog publishes, per Artifactory release, the OpenJDK and Tomcat versions it bundles
   # (two tables on the release index). Each row becomes a short inventory.
   - type: version_table
@@ -487,6 +545,66 @@ documents:
     version: "6.17.3 SP10"
     url: https://support.axway.com/fr/articles/download-attachment/hash/7331c59682b7507655685cce49664d46-1/kb/194100
     found_at: https://support.axway.com/kb/194100/language/en
+
+  # SBOMs vendors keep in their GitHub repositories, found in a GitHub code search for CycloneDX
+  # files (December 2026). Raw links on the default branch, so each follows the vendor's updates.
+  - supplier: LDAP Account Manager project
+    product: LDAP Account Manager
+    version: "9.8"
+    url: https://raw.githubusercontent.com/LDAPAccountManager/lam/develop/lam/sbom.json
+    found_at: https://github.com/LDAPAccountManager/lam/tree/develop/lam
+
+  - supplier: Elastisys
+    product: Compliant Kubernetes Apps
+    version: all
+    url: https://raw.githubusercontent.com/elastisys/compliantkubernetes-apps/main/sbom/sbom.cdx.json
+    found_at: https://github.com/elastisys/compliantkubernetes-apps/tree/main/sbom
+
+  - supplier: Elastisys
+    product: Compliant Kubernetes Kubespray
+    version: "2.31.0"
+    url: https://raw.githubusercontent.com/elastisys/compliantkubernetes-kubespray/main/sbom/sbom.cdx.json
+    found_at: https://github.com/elastisys/compliantkubernetes-kubespray/tree/main/sbom
+
+  # ADLINK: ScanCode SBOMs of its SEMA embedded management software (Linux) and SEMA BMC.
+  - supplier: ADLINK
+    product: SEMA (Linux)
+    version: all
+    url: https://raw.githubusercontent.com/ADLINK/sema-linux/main/sbom/BOM_full_unified.cyclonedx.json
+    found_at: https://github.com/ADLINK/sema-linux/tree/main/sbom
+
+  - supplier: ADLINK
+    product: SEMA BMC
+    version: all
+    url: https://raw.githubusercontent.com/ADLINK/sema-linux-bmc/main/sbom/SEMA_BMC_bom.cyclonedx.json
+    found_at: https://github.com/ADLINK/sema-linux-bmc/tree/main/sbom
+
+  # Soteria Software: Trivy scans of three OpenRMF Professional images, kept as sample data for
+  # its API automation scripts.
+  - supplier: Soteria Software
+    product: OpenRMF Professional
+    version: "2.14.15"
+    url: https://raw.githubusercontent.com/SoteriaSoftwareLLC/openrmfpro-automation/main/sample-data-and-templates/SBOM/trivy/openrmfpro-web-2.14.15-privileged.cyclonedx.json
+    found_at: https://github.com/SoteriaSoftwareLLC/openrmfpro-automation/tree/main/sample-data-and-templates/SBOM/trivy
+
+  - supplier: Soteria Software
+    product: OpenRMF Professional PostgreSQL image
+    version: "16.14"
+    url: https://raw.githubusercontent.com/SoteriaSoftwareLLC/openrmfpro-automation/main/sample-data-and-templates/SBOM/trivy/openrmfpro-postgres-16.14-jammy-rfcurated.cyclonedx.json
+    found_at: https://github.com/SoteriaSoftwareLLC/openrmfpro-automation/tree/main/sample-data-and-templates/SBOM/trivy
+
+  - supplier: Soteria Software
+    product: OpenRMF Professional NATS client metrics image
+    version: "2.1.5"
+    url: https://raw.githubusercontent.com/SoteriaSoftwareLLC/openrmfpro-automation/main/sample-data-and-templates/SBOM/trivy/nats-client-metrics-2.1.5.cyclonedx.json
+    found_at: https://github.com/SoteriaSoftwareLLC/openrmfpro-automation/tree/main/sample-data-and-templates/SBOM/trivy
+
+  # NVIDIA: the SBOM of the distroless Python base image Dynamo's containers are built on.
+  - supplier: NVIDIA
+    product: Dynamo
+    version: container base image (distroless Python 3.13-v4.2.5)
+    url: https://raw.githubusercontent.com/ai-dynamo/dynamo/main/container/compliance/base_sboms/python@97ab2afa-amd64.cdx.json
+    found_at: https://github.com/ai-dynamo/dynamo/tree/main/container/compliance/base_sboms
 
 # Corrections: entries in a vendor's list that are known to be wrong. They stay in the stored
 # inventory exactly as published (and searchable on the site) but make no statement; a

@@ -910,12 +910,12 @@ class FingerprintTest(unittest.TestCase):
         self.assertIn(("qtwebengine", "5.15.19"), found)                   # Qt's fork is not a Chromium patch level
         self.assertNotIn(("chromium", "87.0.4280.144"), found)
 
-    def test_distribution_images_skip_the_range_check(self):
+    def test_distribution_packages_are_marked(self):
         from xenolith.sources import notices as nmod
-        deb = [{"name": f"pkg{i}", "version": "1-1", "found_by": "syft:dpkg-db-cataloger"} for i in range(25)]
-        self.assertTrue(nmod.evidence_is_distro({"evidence": "binary-scan", "components": deb}))
-        self.assertFalse(nmod.evidence_is_distro({"evidence": "binary-scan", "components": deb[:5]}))
-        self.assertFalse(nmod.evidence_is_distro({"evidence": "notices-file", "components": deb}))
+        self.assertTrue(nmod.is_distro_component({"name": "zlib", "version": "1-1", "found_by": "syft:dpkg-db-cataloger"}))
+        self.assertTrue(nmod.is_distro_component({"name": "zlib", "version": "1.2.13", "pkg": "distro"}))
+        self.assertTrue(nmod.is_distro_component({"name": "glibc", "version": "2.36-9+deb12u13"}))
+        self.assertFalse(nmod.is_distro_component({"name": "zlib", "version": "1.2.13", "found_by": "java-archive-cataloger"}))
 
     def test_names_match_watchlist(self):
         cat = catalog.load()

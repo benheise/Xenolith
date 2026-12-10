@@ -50,6 +50,8 @@ jobs:
         run: python -m xenolith csaf
 
       - name: Parse vendor third-party notices (incremental)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # GitHub's file-tree API for github_tree discovery rules
         run: python -m xenolith notices
 
       - name: Ingest community submissions

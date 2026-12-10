@@ -20,6 +20,23 @@ from typing import Iterable
 PRERELEASE = {"alpha", "a", "beta", "b", "rc", "pre", "preview", "dev", "m", "snapshot"}
 _END = (0.5, "")
 
+# Version strings only a Linux distribution's package manager writes. Distributions backport
+# security fixes without changing the upstream version, so these say nothing about a CVE range:
+# glibc 2.36-9+deb12u13 carries the Looney Tunables fix that upstream shipped in 2.39.
+_DISTRO = re.compile(
+    r"^\d+:\S"                                 # epoch (dpkg, rpm)
+    r"|[+~](?:deb|bpo)\d"                      # Debian security and backport updates: +deb12u3, ~deb11u1, ~bpo12
+    r"|ubuntu\d|\dbuild\d+$"                   # Ubuntu revisions: 1ubuntu2.19, 2build6
+    r"|\+b\d+$|\+dfsg|\+ds\d*(?:[-.]|$)|\+really"  # Debian binNMU, repacked and rolled-back sources
+    r"|\.el\d+|\.fc\d+|\.amzn\d|\.module\+|\.mga\d|\.azl\d|\.cm\d"  # RPM distribution tags
+    r"|-r\d+$",                                # Alpine package release: 3.0.10-r0
+    re.I)
+
+
+def is_distro_version(v: str) -> bool:
+    """True when the version string is a distribution package version (backports possible)."""
+    return bool(v) and bool(_DISTRO.search(v.strip()))
+
 
 def version_key(v: str) -> list[tuple] | None:
     """Comparable key, or None when the string has no version in it."""

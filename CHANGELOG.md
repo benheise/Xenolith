@@ -3,6 +3,36 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-10: Distribution packages skip the range check; vendor SBOMs from GitHub
+
+From a GitHub code search for CycloneDX files (2,935 evaluated; most are open-source projects,
+libraries and tool fixtures, outside the census).
+
+- **Range checks are distribution-aware per component.** A Linux distribution's packages get fixes
+  backported without a version change, so they are no longer range-checked: SBOM entries whose
+  purl type is `deb`, `apk` or `rpm` (or whose Syft or Trivy package type says so), and versions
+  only a package manager writes (`+debNuN`, `ubuntuN`, `.elN`, Alpine `-rN`, epochs, `+really`).
+  A statement checks only the component's upstream-versioned copies and its notes name the copies
+  left out; when every copy is a distribution package it is marked as such. Scans of images built
+  from a package database still treat binary detections as the distribution's builds. On existing
+  data, 19 flags on Red Hat and NetApp rows went (NetApp's xz `5.6.1+really5.4.5` among them):
+  1,325 to 1,310 before the new sources.
+- **New discovery type `github_tree`** reads a vendor repository's file tree (GitHub's API, with
+  the workflow token) and picks SBOM files by path. Rules for **NI SystemLink Enterprise** (the
+  Helm chart SBOMs published with each monthly release, three charts), **Greenbone** OPENVAS
+  Security Intelligence, Enterprise Container and Lookout (production merged SBOMs), **OpenVox**
+  Agent, Server, OpenVoxDB and OpenBolt, and **MongoDB** Atlas Kubernetes Operator.
+- **Hand-listed SBOMs**: LDAP Account Manager 9.8, Elastisys Compliant Kubernetes Apps and
+  Kubespray, ADLINK SEMA (Linux) and SEMA BMC, three Soteria OpenRMF Professional images, and the
+  base image of NVIDIA Dynamo's containers.
+- 27 new inventories, 227 new statements; 112 are distribution packages and skip the check, 13
+  list a vulnerable upstream version (NI's bundled OpenJDK builds, Brotli 1.2.0 and Django in
+  Greenbone's releases).
+- `python -m xenolith provenance` no longer reads the scanner corpus, which moved to
+  benheise/xenolith-scanner.
+- Known gap: LDAP Account Manager's PHPMailer (`phpmailer:phpmailer`) and `name-<version>.jar`
+  names aren't matched yet; matching CycloneDX components by purl would fix both.
+
 ## 2026-12-10: More NemesIIS vendor statements
 
 Checked against malwarejake/nemesiis-vendor-watchlist, a catalog of 56 products that run on IIS.

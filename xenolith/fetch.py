@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import ssl
 import time
 import urllib.error
@@ -34,6 +35,12 @@ class FetchError(RuntimeError):
     pass
 
 
+def _github_auth(url: str) -> dict:
+    """The workflow's token for GitHub's REST API only (higher rate limit); never sent elsewhere."""
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    return {"Authorization": f"Bearer {token}"} if token and url.startswith("https://api.github.com/") else {}
+
+
 def get(url: str, *, timeout: float = 45, retries: int = 2, accept: str = "*/*") -> bytes:
     last: Exception | None = None
     for attempt in range(retries + 1):
@@ -41,6 +48,7 @@ def get(url: str, *, timeout: float = 45, retries: int = 2, accept: str = "*/*")
             "User-Agent": USER_AGENT,
             "Accept": accept,
             "Accept-Encoding": "gzip",
+            **_github_auth(url),
         })
         try:
             with urlopen(req, timeout) as resp:

@@ -50,6 +50,7 @@ import yaml
 from .. import fetch
 from ..catalog import Catalog, normalize_name
 from ..model import make_assertion, slug
+from ..versions import is_distro_version
 from .community_sbom import STATEMENT_CONFIDENCE
 
 SOURCE_ID = "notices"
@@ -725,6 +726,54 @@ def ex_sbom(obj) -> list[tuple[str, str]]:
     return out
 
 
+DISTRO_PURL_TYPES = {"deb", "apk", "rpm", "alpm", "opkg"}
+_TRIVY_OS = {"debian", "ubuntu", "alpine", "redhat", "centos", "rocky", "alma", "amazon", "oracle", "fedora",
+             "photon", "suse", "opensuse", "sles", "wolfi", "chainguard", "azurelinux", "cbl-mariner", "mariner"}
+
+
+def _distro_package(purl: str, props: dict) -> bool:
+    """True for an SBOM entry that came from an operating system's package database."""
+    ptype = re.match(r"pkg:([a-z0-9.+-]+)/", (purl or "").lower())
+    if ptype and ptype.group(1) in DISTRO_PURL_TYPES:
+        return True
+    if str(props.get("syft:package:type", "")).lower() in DISTRO_PURL_TYPES:
+        return True
+    if str(props.get("aquasecurity:trivy:PkgType", "")).lower() in _TRIVY_OS:
+        return True
+    return bool(_PACKAGE_DB.search(str(props.get("syft:package:foundBy", ""))))
+
+
+def sbom_distro_keys(obj) -> set[tuple[str, str]]:
+    """(normalized name, version) of the SBOM entries that are distribution packages."""
+    out: set[tuple[str, str]] = set()
+    if not isinstance(obj, dict):
+        return out
+    if obj.get("bomFormat") == "CycloneDX":
+        stack = list(obj.get("components") or [])
+        while stack:
+            c = stack.pop()
+            if not isinstance(c, dict):
+                continue
+            stack.extend(c.get("components") or [])
+            props = {p.get("name"): p.get("value") for p in c.get("properties") or [] if isinstance(p, dict)}
+            if c.get("name") and _distro_package(c.get("purl", ""), props):
+                full = f"{c['group']}:{c['name']}" if c.get("group") else c["name"]
+                out.add((normalize_name(re.sub(r"\s+", " ", full).strip(" -–:;,")), str(c.get("version") or "").strip().lower()))
+    elif obj.get("spdxVersion"):
+        for p in obj.get("packages") or []:
+            refs = [r.get("referenceLocator", "") for r in p.get("externalRefs") or []
+                    if isinstance(r, dict) and r.get("referenceType") == "purl"]
+            if p.get("name") and any(_distro_package(r, {}) for r in refs):
+                out.add((normalize_name(p["name"]), str(p.get("versionInfo") or "").strip().lower()))
+    return out
+
+
+def is_distro_component(c: dict) -> bool:
+    """A listed component whose version comes from a Linux distribution's packaging."""
+    return (c.get("pkg") == "distro" or bool(_PACKAGE_DB.search(str(c.get("found_by", ""))))
+            or is_distro_version(c.get("version") or ""))
+
+
 def ex_spdx_tag(text: str) -> list[tuple[str, str]]:
     if "SPDXVersion:" not in text:
         return []
@@ -826,6 +875,7 @@ def extract(body: bytes, content_type: str, url: str) -> tuple[list[dict], list[
         if not any(results.values()):
             results["includes_prose"] = ex_includes_prose(text)
 
+    distro = sbom_distro_keys(obj) if obj is not None else set()
     seen: dict[tuple[str, str], dict] = {}
     for rows in results.values():
         for name, ver in rows:
@@ -834,6 +884,8 @@ def extract(body: bytes, content_type: str, url: str) -> tuple[list[dict], list[
             key = (normalize_name(name), ver.lower())
             if name and key not in seen:
                 seen[key] = {"name": name, "version": ver}
+                if key in distro:
+                    seen[key]["pkg"] = "distro"
     used = [k for k, v in results.items() if v]
     comps = sorted(seen.values(), key=lambda c: (normalize_name(c["name"]), c["version"]))
     return comps, used, kind
@@ -1070,6 +1122,49 @@ def discover_file_index(rule: dict, log=print) -> list[dict]:
     return docs
 
 
+def github_tree_url(rule: dict) -> str:
+    return f"https://api.github.com/repos/{rule['repo']}/git/trees/{rule.get('branch', 'main')}?recursive=1"
+
+
+def discover_github_tree(rule: dict, log=print) -> list[dict]:
+    """SBOMs a vendor publishes in a GitHub repository, found from the repository's file tree.
+
+    rule: {type: github_tree, supplier, repo (owner/name), branch (default main), index (the
+           repository page, where the trail starts), link (regex on each file path, groups
+           product and version), products: {key: product name, or {name, latest}}, latest
+           (newest versions kept per product, default 2)}
+    """
+    from ..versions import version_key
+    branch = rule.get("branch", "main")
+    link_re = re.compile(rule["link"])
+    tree = fetch.get_json(github_tree_url(rule), timeout=90)
+    if tree.get("truncated"):
+        log(f"  ! {rule['repo']}: GitHub truncated the file tree; some documents may be missed")
+    specs = {k: (v if isinstance(v, dict) else {"name": v}) for k, v in (rule.get("products") or {}).items()}
+    found: dict[str, dict[str, str]] = {}      # product name -> version -> path (several keys may share a name)
+    for item in tree.get("tree") or []:
+        if item.get("type") != "blob":
+            continue
+        m = link_re.search(item.get("path", ""))
+        if m and m.group("product") in specs and version_key(m.group("version")) is not None:
+            found.setdefault(specs[m.group("product")]["name"], {})[m.group("version")] = item["path"]
+    docs = []
+    by_name: dict[str, dict] = {}
+    for s in specs.values():
+        by_name.setdefault(s["name"], s)      # the first spelling's options apply
+    for spec in by_name.values():
+        versions = found.get(spec["name"], {})
+        keep = sorted(versions, key=version_key, reverse=True)[: int(spec.get("latest") or rule.get("latest", 2))]
+        for v in keep:
+            path = versions[v]
+            folder = path.rsplit("/", 1)[0] if "/" in path else ""
+            docs.append({"supplier": rule["supplier"], "product": spec["name"], "version": v,
+                         "url": f"https://raw.githubusercontent.com/{rule['repo']}/{branch}/{path}",
+                         "discovered_by": f"https://github.com/{rule['repo']}/tree/{branch}/{folder}".rstrip("/")})
+    log(f"  {rule['supplier']}: {len(docs)} documents for {len(found)} products from {rule['repo']}")
+    return docs
+
+
 def discover_version_table(rule: dict, log=print) -> list[dict]:
     """A vendor page with a table of the component versions each product release bundles
     (JFrog: Artifactory version | OpenJDK version). Each row becomes an inline document.
@@ -1245,6 +1340,7 @@ def load_registry(path: Path, *, discover_docs: bool = True, log=print) -> list[
                              else discover_jetbrains(rule, log=log) if kind == "jetbrains"
                              else discover_version_table(rule, log=log) if kind == "version_table"
                              else discover_file_index(rule, log=log) if kind == "file_index"
+                             else discover_github_tree(rule, log=log) if kind == "github_tree"
                              else discover(rule, log=log))
                 for d in found:
                     if rule.get("render"):
@@ -1284,6 +1380,12 @@ def infer_provenance(url: str, supplier: str, cfg: dict) -> dict:
         elif kind == "file_index":
             if url.startswith(rule["index"].rsplit("/", 1)[0] + "/"):
                 return doc_provenance({}, rule)
+        elif kind == "github_tree":
+            prefix = f"https://raw.githubusercontent.com/{rule['repo']}/{rule.get('branch', 'main')}/"
+            if url.startswith(prefix):
+                folder = url[len(prefix):].rsplit("/", 1)[0]
+                return doc_provenance({"discovered_by": f"https://github.com/{rule['repo']}/tree/"
+                                                        f"{rule.get('branch', 'main')}/{folder}"}, rule)
         elif kind == "version_table":
             if url.startswith(rule["index"] + "#"):
                 return doc_provenance({}, rule)
@@ -1631,6 +1733,7 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
                  if r["supplier"] == inv.get("supplier") and r["_product"].fullmatch(inv.get("product", ""))]
         hits: dict[str, list[dict]] = {}
         aside: dict[str, list[tuple[dict, dict]]] = {}
+        image = evidence_is_distro(inv)
         for c in inv.get("components", []):
             # Scanner findings carry a confidence; below the line they stay searchable
             # in the inventory but don't become statements (xenolith-scanner's docs/design.md).
@@ -1657,13 +1760,21 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
                 names = ", ".join(listed_aside[:3]) + (f" and {len(listed_aside) - 3} more" if len(listed_aside) > 3 else "")
                 reasons = "; ".join(dict.fromkeys(r["reason"].strip().rstrip(".") for _, r in dropped))
                 set_aside = f" Not counted: {names} ({reasons})."
-            versions = ", ".join(dict.fromkeys(v for c in comps if (v := c.get("version") or version_in_name(c["name"]))))
             pv = inv.get("version", "")
             evidence = inv.get("evidence", "notices-file")
-            # An image built from a distribution's packages (a dpkg, rpm or apk database inside)
-            # gets its fixes backported without a version change, so its versions say nothing
-            # about a CVE range. The statement is still made; the range check is skipped.
-            packaged = evidence_is_distro(inv)
+            # A distribution's packages (from a dpkg, rpm or apk database, or with a version only a
+            # package manager writes) get fixes backported without a version change, so their
+            # versions say nothing about a CVE range. The statement is still made; only upstream
+            # versions go to the range check, and when every listed copy is a distribution
+            # package the check is skipped.
+            upstream = [c for c in comps if _upstream_in(image, c)]
+            packaged = not upstream
+            checked = comps if packaged else upstream
+            versions = ", ".join(dict.fromkeys(v for c in checked if (v := c.get("version") or version_in_name(c["name"]))))
+            skipped = list(dict.fromkeys(f"{c['name']} {c['version']}".strip() for c in comps if c not in checked))
+            if skipped:
+                set_aside += (f" Distribution package version{'s' if len(skipped) > 1 else ''} not range-checked: "
+                              + ", ".join(skipped[:4]) + (f" and {len(skipped) - 4} more" if len(skipped) > 4 else "") + ".")
             where = {"notices-file": f"Listed in {inv['supplier']}'s open source notices",
                      "vendor-sbom": f"Listed in {inv['supplier']}'s published SBOM",
                      "binary-scan": f"Found by a contributed binary scan ({inv.get('tool') or 'tool not stated'})"}[evidence]
@@ -1683,8 +1794,9 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
                 notes=f"{where} for {inv['product']}{' ' + pv if pv else ''} as: {listed}."
                       + (f" Artifact: {inv['artifact']} (sha256 {inv['artifact_sha256'][:16]}…)." if inv.get("artifact_sha256") else "")
                       + set_aside,
-                category=DISTRO_SCAN if packaged else {"notices-file": "Third-party notices", "vendor-sbom": "Vendor SBOM",
-                                                       "binary-scan": "Binary scan"}[evidence],
+                category=({"notices-file": DISTRO_NOTICES, "vendor-sbom": DISTRO_SBOM, "binary-scan": DISTRO_SCAN}
+                          if packaged else {"notices-file": "Third-party notices", "vendor-sbom": "Vendor SBOM",
+                                            "binary-scan": "Binary scan"})[evidence],
                 updated=inv.get("retrieved", ""),
                 component_version=versions,
                 found_via=inv.get("found_via", ""),
@@ -1696,14 +1808,30 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
 
 
 DISTRO_SCAN = "Binary scan (distribution packages)"
+DISTRO_SBOM = "Vendor SBOM (distribution packages)"
+DISTRO_NOTICES = "Third-party notices (distribution packages)"
+DISTRO_CATEGORIES = {DISTRO_SCAN, DISTRO_SBOM, DISTRO_NOTICES}
 _PACKAGE_DB = re.compile(r"(?:dpkg|rpm|apk)-db-cataloger")
+# Language-ecosystem catalogers: what they find was installed by an application, not by the
+# distribution, so it keeps its upstream version even inside a distribution image.
+_LANGUAGE_CATALOGER = re.compile(r"java|javascript|npm|yarn|pnpm|python|go-module|golang|rust|cargo|ruby|gem|"
+                                 r"php|composer|dotnet|nuget|perl|cpan|dart|swift|cocoapods|conan|elixir|erlang", re.I)
 
 
 def evidence_is_distro(inv: dict, minimum: int = 20) -> bool:
-    """True for a scanned image whose components mostly come from a Linux package database."""
+    """True for a scanned image whose components mostly come from a Linux package database.
+
+    In such an image a version found in a binary is usually the distribution's build of the
+    package, with its backports, so only language-ecosystem findings keep a range check."""
     if inv.get("evidence") != "binary-scan":
         return False
     return sum(1 for c in inv.get("components", []) if _PACKAGE_DB.search(str(c.get("found_by", "")))) >= minimum
+
+
+def _upstream_in(inv_is_image: bool, c: dict) -> bool:
+    if is_distro_component(c):
+        return False
+    return not inv_is_image or bool(_LANGUAGE_CATALOGER.search(str(c.get("found_by", ""))))
 
 
 def now() -> str:

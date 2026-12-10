@@ -118,12 +118,8 @@ def cmd_provenance(args) -> int:
     print(f"community scans without a download URL: {len(no_src)}")
     for s in no_src:
         print(f"  {s['supplier']} | {s['product']} {s['version']} | {s['submission']}")
-    corpus = yaml.safe_load((ROOT / "scan" / "corpus" / "manifest.yaml").read_text(encoding="utf-8")) or {}
-    no_page = [c for c in corpus.get("artifacts") or [] if not c.get("found_at")]
-    print(f"scanner corpus artifacts without found_at: {len(no_page)}")
-    for c in no_page:
-        print(f"  {c['supplier']} | {c['product']} {c['version']} | {c['artifact']}")
-    return 1 if args.strict and (gaps or no_src or no_page) else 0
+    # The scanner's corpus moved to benheise/xenolith-scanner, whose tests check its found_at.
+    return 1 if args.strict and (gaps or no_src) else 0
 
 
 def cmd_community(args) -> int:
