@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10T02:51:32Z",
+ "built": "2026-12-10T03:08:58Z",
  "threats": [
   {
    "c": "php",
@@ -106,7 +106,7 @@
     }
    ],
    "flagged_total": 1,
-   "products": 15,
+   "products": 22,
    "unfixed": 1,
    "score": {
     "act": 1.0,
@@ -115,13 +115,13 @@
     "t": 81,
     "x": 35.0,
     "r": 25.0,
-    "p": 6.0,
+    "p": 6.6,
     "s": 14.8,
     "basis": "kev",
     "dev": "2026-12-09",
     "devk": "kev",
     "v": "CVE-2026-142748",
-    "n": 15,
+    "n": 22,
     "u": 1
    },
    "cisa": {
@@ -478,7 +478,7 @@
     }
    ],
    "flagged_total": 1,
-   "products": 4,
+   "products": 5,
    "unfixed": 0,
    "score": {
     "act": 1.0,
@@ -487,13 +487,13 @@
     "t": 75,
     "x": 35.0,
     "r": 25.0,
-    "p": 2.8,
+    "p": 3.1,
     "s": 11.9,
     "basis": "kev",
     "dev": "2026-12-09",
     "devk": "kev",
     "v": "CVE-2026-131530",
-    "n": 4,
+    "n": 5,
     "u": 0
    },
    "cisa": {
@@ -1255,6 +1255,92 @@
    "cvss": 10.0
   },
   {
+   "c": "litellm",
+   "component": "LiteLLM (proxy server and Python library)",
+   "title": "Exploited proxy flaws (CISA KEV)",
+   "cves": [
+    "CVE-2026-40217",
+    "CVE-2026-59822",
+    "CVE-2026-42271",
+    "CVE-2026-42208"
+   ],
+   "level": "exploited",
+   "date": "2026-11-18",
+   "kev": "2026-05-08",
+   "kev_cves": 4,
+   "note": "All in CISA KEV (May to November 2026), all in the proxy server. CVE-2026-42208: SQL injection through the Authorization header on any LLM route, no login. CVE-2026-59822: a fabricated Authorization header reaches MCP tools without a valid key.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 9,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 70,
+    "x": 35.0,
+    "r": 20.7,
+    "p": 3.4,
+    "s": 10.9,
+    "basis": "kev",
+    "dev": "2026-11-18",
+    "devk": "kev",
+    "v": "CVE-2026-40217",
+    "n": 6,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.94499,
+   "scores": [
+    {
+     "v": "CVE-2026-40217",
+     "s": 8.8,
+     "e": 0.84032,
+     "k": "2026-11-18",
+     "t": 70
+    },
+    {
+     "v": "CVE-2026-59822",
+     "s": 8.8,
+     "e": 0.13541,
+     "k": "2026-09-02",
+     "t": 49
+    },
+    {
+     "v": "CVE-2026-42271",
+     "s": 8.7,
+     "e": 0.94499,
+     "k": "2026-06-08",
+     "t": 49
+    },
+    {
+     "v": "CVE-2026-42208",
+     "s": 9.3,
+     "e": 0.8942,
+     "k": "2026-05-08",
+     "t": 52
+    }
+   ],
+   "cvss": 9.3
+  },
+  {
    "c": "ruby",
    "component": "Ruby (CRuby interpreter)",
    "title": "Regexp compiler integer overflow, exploited through GitLab",
@@ -1391,92 +1477,6 @@
     }
    ],
    "cvss": 9.5
-  },
-  {
-   "c": "litellm",
-   "component": "LiteLLM (proxy server and Python library)",
-   "title": "Exploited proxy flaws (CISA KEV)",
-   "cves": [
-    "CVE-2026-40217",
-    "CVE-2026-59822",
-    "CVE-2026-42271",
-    "CVE-2026-42208"
-   ],
-   "level": "exploited",
-   "date": "2026-11-18",
-   "kev": "2026-05-08",
-   "kev_cves": 4,
-   "note": "All in CISA KEV (May to November 2026), all in the proxy server. CVE-2026-42208: SQL injection through the Authorization header on any LLM route, no login. CVE-2026-59822: a fabricated Authorization header reaches MCP tools without a valid key.",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 0,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 67,
-    "x": 35.0,
-    "r": 20.7,
-    "p": 0.0,
-    "s": 10.9,
-    "basis": "kev",
-    "dev": "2026-11-18",
-    "devk": "kev",
-    "v": "CVE-2026-40217",
-    "n": 0,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.94499,
-   "scores": [
-    {
-     "v": "CVE-2026-40217",
-     "s": 8.8,
-     "e": 0.84032,
-     "k": "2026-11-18",
-     "t": 67
-    },
-    {
-     "v": "CVE-2026-59822",
-     "s": 8.8,
-     "e": 0.13541,
-     "k": "2026-09-02",
-     "t": 46
-    },
-    {
-     "v": "CVE-2026-42271",
-     "s": 8.7,
-     "e": 0.94499,
-     "k": "2026-06-08",
-     "t": 46
-    },
-    {
-     "v": "CVE-2026-42208",
-     "s": 9.3,
-     "e": 0.8942,
-     "k": "2026-05-08",
-     "t": 49
-    }
-   ],
-   "cvss": 9.3
   },
   {
    "c": "check-point-gaia",
@@ -2022,7 +2022,7 @@
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-09"
+    "ok": "2026-12-10"
    },
    "cve": {
     "ok": "2026-12-10"
@@ -2057,14 +2057,14 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21795,
-  "products_with_data": 9003,
+  "assertions": 21925,
+  "products_with_data": 9043,
   "inventories": 477,
   "inventory_components": 353104,
   "cpe_linked_clusters": 23,
   "cpe_linked_entries": 25,
   "spine_products": 16864,
-  "spine_only_shown": 4787,
+  "spine_only_shown": 4774,
   "components": 115,
   "scored_items": 484,
   "scored_cves": 585,
@@ -2565,12 +2565,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 9,
-   "products": 9,
-   "contains": 0,
+   "assertions": 29,
+   "products": 11,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
-    "not_affected": 9
+    "not_affected": 26,
+    "absent": 1,
+    "fixed": 2
    },
    "exploitation": {}
   },
@@ -3253,14 +3255,14 @@
     }
    ],
    "kev": 5,
-   "assertions": 24,
-   "products": 20,
-   "contains": 12,
+   "assertions": 52,
+   "products": 43,
+   "contains": 36,
    "in_range": 0,
    "verdicts": {
-    "not_affected": 7,
+    "not_affected": 11,
     "runtime_dependent": 4,
-    "fixed": 3,
+    "fixed": 27,
     "present": 8,
     "affected": 1,
     "under_investigation": 1
@@ -3325,11 +3327,14 @@
     }
    ],
    "kev": 3,
-   "assertions": 0,
-   "products": 0,
-   "contains": 0,
+   "assertions": 42,
+   "products": 32,
+   "contains": 42,
    "in_range": 0,
-   "verdicts": {},
+   "verdicts": {
+    "fixed": 40,
+    "workaround": 2
+   },
    "exploitation": {}
   },
   {
@@ -3375,11 +3380,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 0,
-   "products": 0,
-   "contains": 0,
+   "assertions": 9,
+   "products": 9,
+   "contains": 9,
    "in_range": 0,
-   "verdicts": {},
+   "verdicts": {
+    "workaround": 9
+   },
    "exploitation": {}
   },
   {
@@ -3430,12 +3437,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 6,
-   "products": 3,
-   "contains": 6,
+   "assertions": 16,
+   "products": 12,
+   "contains": 11,
    "in_range": 3,
    "verdicts": {
-    "present": 6
+    "fixed": 2,
+    "present": 6,
+    "affected": 3,
+    "not_affected": 5
    },
    "exploitation": {}
   },
@@ -6787,12 +6797,12 @@
     }
    ],
    "kev": 4,
-   "assertions": 13,
+   "assertions": 14,
    "products": 5,
-   "contains": 10,
+   "contains": 11,
    "in_range": 0,
    "verdicts": {
-    "fixed": 10,
+    "fixed": 11,
     "not_affected": 2,
     "unknown": 1
    },
@@ -11651,11 +11661,14 @@
     }
    ],
    "kev": 4,
-   "assertions": 0,
-   "products": 0,
-   "contains": 0,
+   "assertions": 20,
+   "products": 9,
+   "contains": 5,
    "in_range": 0,
-   "verdicts": {},
+   "verdicts": {
+    "not_affected": 15,
+    "fixed": 5
+   },
    "exploitation": {}
   },
   {
@@ -11853,19 +11866,19 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 5770,
+   "assertions": 5900,
    "latest": "2026-12-09",
    "publishers": {
-    "Red Hat Product Security": 3586,
+    "Red Hat Product Security": 3643,
     "Siemens ProductCERT": 909,
-    "CISA": 739,
-    "Cisco": 252,
-    "Microsoft Security Response Center": 112,
+    "CISA": 741,
+    "Cisco": 253,
+    "Microsoft Security Response Center": 172,
     "ABB PSIRT": 83,
-    "Schneider Electric CPCERT": 62,
+    "Schneider Electric CPCERT": 71,
     "SICK PSIRT": 22,
+    "Stackable GmbH": 3,
     "Open-Xchange GmbH": 2,
-    "Stackable GmbH": 2,
     "Intevation GmbH": 1
    },
    "fv": "hand-listed",
