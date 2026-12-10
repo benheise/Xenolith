@@ -3,6 +3,58 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-10: Ben's watchlist decisions, KEV from CISA's own feed, wider advisory checks
+
+Ben settled the candidates that waited on him. Ten components join the watchlist, three
+components gain flaws, and four rules are written into CONTRIBUTING.md ("What belongs on the
+watchlist"). 114 components, 580 tracked CVEs (495 in CISA KEV), 1,091 statements.
+
+- **New rules.**
+  - Open-source servers that one company develops and sells count when organisations self-host the
+    open-source code.
+  - For open-source servers, a compromise captured on a real instance meets the exploitation bar,
+    decoys included; probing alone doesn't.
+  - OT runtimes that device makers embed count as shared without stored inventories.
+  - Framework bugs that depend on an ordinary application feature belong, with the condition in
+    the note; denial of service belongs like any other high-severity network flaw; a reported
+    chain is tracked whole (its critical and high steps).
+- **New components.**
+  - **`dotnet-framework`**: NemesIIS (CVE-2026-142748, in KEV since 9 December, now sixth on the
+    Threats tab at 75) and four earlier KEV flaws. All unranged, because inventories list "4.8",
+    not the build that carries a fix.
+  - **Six vendor-led open-source servers**, each with its CISA KEV flaws: `gitlab` (5), `zimbra`
+    (19; 17 unranged, since their records say "n/a" and the 8.8.15 and 9.0 fixes are patch
+    levels), `magento` (6; the three 2026 flaws unranged because Adobe's dated security packages
+    don't compare as versions), `langflow` (6), `litellm` (4) and `zammad` (2).
+  - **`openemr`**: the eight CVEs VulnCheck saw exploited against its decoy instances, with web
+    shells planted, from 9 to 27 November (eleventh, 73).
+  - **`codesys-control`**: PLC2Shell (CVE-2026-127148).
+  - **`django`**: Django4shell and the range/in lookup SQL injection, with their conditions in the
+    note.
+- **More flaws in tracked components.**
+  - GeoServer's chain steps 4 and 5 (CVE-2026-129245 remember-me forgery, CVE-2026-129242 JDBC
+    deserialization) join the WFS chain incident.
+  - React Server Components gains its six denial-of-service flaws (CVE-2025-55184 to
+    CVE-2026-44907).
+- **Candidates.** Eleven entries are deleted now that their flaws are on the watchlist.
+  - Apereo CAS theme SpEL is approved but has no CVE, so it waits as `waiting-for-cve`.
+  - ProFTPD CVE-2015-3306 (backported fixes) and AjaxPro CVE-2021-23758 (in no inventory) are left
+    out as `out-of-scope`.
+  - GeoServer's jsonArrayContains (probing only) stays out as `not-exploited`.
+  - GeoServer step 1 (CVE-2026-129244, moderate) stays out of scope.
+  - The two GeoServer administrator flaws (CVE-2026-120704, CVE-2024-35233) and the WPS inline VRT
+    SSRF (CVE-2026-120706, newly found) wait as `not-exploited`.
+- **KEV from CISA's own feed.** `kev` and `enrich` now read cisa.gov and the cisagov/kev-data
+  mirror and keep the larger catalog; a blocked or short response falls back to the other. The
+  mirror trailed CISA by six entries this morning.
+- **Advisory checks across a project's packages.** `advisories` also asks OSV about a component's
+  new `osv_packages` list and about sibling packages its own advisories name (same Maven group or
+  below, same npm scope). It now checks 96 packages instead of 45. GeoServer, Magento, Langflow and
+  React Server Components list their other packages; the first run found GeoServer
+  CVE-2026-120706, filed under gs-wps-core.
+- **Top 15:** NemesIIS (75) and the OpenEMR decoy flaws (73) enter; Ruby's regexp flaw and Struts
+  S2-066/067 (both 68) leave.
+
 ## 2026-12-10: Daily watch
 
 CISA added six flaws to KEV on 9 December. Two are in watchlist vendor engines and go in, and

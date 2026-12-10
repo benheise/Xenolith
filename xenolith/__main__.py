@@ -488,7 +488,7 @@ def main(argv: list[str] | None = None) -> int:
     sc.set_defaults(fn=cmd_score)
     s = sub.add_parser("spine", help="build the product spine from cvelistV5 and CISA KEV")
     s.add_argument("--cves", help="path to an extracted cvelistV5 'cves' directory (omit for KEV-only)")
-    s.add_argument("--kev", help="local KEV CSV (default: download from cisagov/kev-data)")
+    s.add_argument("--kev", help="local KEV CSV (default: CISA's feed or the cisagov/kev-data mirror, whichever is larger)")
     s.add_argument("--min-cves", type=int, default=3, help="keep non-KEV products with at least this many CVEs")
     s.set_defaults(fn=cmd_spine)
 

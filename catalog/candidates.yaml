@@ -72,194 +72,46 @@ candidates:
     sources:
       - https://www.ruby-lang.org/en/news/2026/10/23/regexp-fixes-for-gitlab-cves/
 
-  # Judgement calls found on 6 December 2026, mostly from the KEV coverage report's 180-day list
-  # (the first daily watch after the open-source server category was added). Ben decides.
+  # Found on 6 December 2026 from the KEV coverage report's 180-day list; not exploited by the
+  # bar Ben set on 10 December 2026 (a captured compromise counts, probing does not).
   - id: geoserver-geotools-jsonarraycontains
     name: "GeoServer zero-day SQL injection in GeoTools' jsonArrayContains filter"
     cves: [CVE-2026-76904]
     ids: [GHSA-mqjf-5f49-2fjh]
     component: geoserver
-    status: needs-decision
+    status: not-exploited
     why: >-
       SQL injection without a login through an OGC filter on PostGIS layers, which can lead to code
       execution on some setups. watchTowr saw hundreds of exploitation attempts within hours of the
       August 2026 disclosure, before any patch, but only probing with no follow-up; it is not in
-      CISA KEV. Two questions: whether attempts meet the open-source server bar (Cacti's
-      4HTTP2SHELL went in on watchTowr's captured exploitation), and where the CVE goes. The record
-      is GeoTools' (fixed in 33.6, 34.5 and 35.1), while GeoServer fixed it in 2.27.6, 2.28.5 and
-      3.0.1 according to Tenable's checks.
+      CISA KEV. Ben decided on 10 December 2026 that a captured compromise meets the open-source
+      server bar and probing alone does not, so it stays out for now. The record is GeoTools'
+      (fixed in 33.6, 34.5 and 35.1), while GeoServer fixed it in 2.27.6, 2.28.5 and 3.0.1
+      according to Tenable's checks.
     recheck: >-
-      A KEV listing or a named report of successful exploitation settles membership. Ranges would
-      come from GeoServer's release notes, not the GeoTools versions in the record.
+      A KEV listing or a named report of a successful compromise. Then add it under `geoserver`
+      with ranges from GeoServer's release notes, not the GeoTools versions in the record.
     since: 2026-12-06
-    checked: 2026-12-06
+    checked: 2026-12-10
     sources:
       - https://www.securityweek.com/hackers-exploiting-unpatched-geoserver-zero-day/
       - https://www.csoonline.com/article/4209388/attackers-target-zero-day-vulnerability-in-geoserver.html
 
-  - id: codesys-control-cve-2026-127148
-    name: "CODESYS Control runtime pre-authentication code execution"
-    cves: [CVE-2026-127148]
-    component: codesys-control
-    status: needs-decision
-    why: >-
-      Out-of-bounds write in the online services of the CODESYS Control runtime (9.8, no login),
-      disclosed through CERT@VDE in early December 2026. Device makers build the runtime into their
-      own PLCs and panels (Beckhoff, WAGO, PLCnext, Raspberry Pi builds), so it is shared in fact,
-      but none of the stored inventories (IT and appliance vendors) lists CODESYS, so it fails the
-      two-inventory measure. It now has a name: Limes Security, which found it, calls its CODESYS
-      research PLC2Shell (public overview, 2 December). No exploitation is known: the Cloud Security
-      Alliance's note of 5 December says neither CERT@VDE nor CISA reports any, though a public proof
-      of concept has reportedly appeared. 13 of 26 products are fixed in 3.5.22.50; the Linux
-      runtimes wait for 4.24.0.0, due this month.
-    recheck: >-
-      Exploitation or a KEV listing, or an inventory that lists CODESYS. The name answers the
-      "named vulnerability" test, so the open question is only whether OT runtimes count as shared
-      without stored inventories.
-    since: 2026-12-06
-    checked: 2026-12-09
-    sources:
-      - https://thehackernews.com/2026/12/critical-codesys-flaw-lets-hackers-take.html
-      - https://labs.cloudsecurityalliance.org/research/csa-research-note-codesys-plc2shell-cve-2026-127148-20261205/
-
-  # Open-source servers with KEV entries that one company develops (open core or commercial
-  # editions beside an open-source one). The category's examples are community projects; whether
-  # these count is the question for each.
-  - id: gitlab-ce
-    name: "GitLab Community Edition (self-managed)"
-    cves: [CVE-2026-85706, CVE-2023-7028, CVE-2021-39935, CVE-2021-22175, CVE-2021-22205]
-    component: gitlab
-    status: needs-decision
-    why: >-
-      Open-source and widely self-hosted (official container images, NAS app catalogs), with five
-      KEV entries in GitLab's own code, the newest (a path traversal fixed in 19.3.2) added on 11
-      September 2026. GitLab Inc. develops it and sells the Enterprise Edition, so it is also one
-      company's product. Its other recent KEV flaw, CVE-2026-97229, is a Ruby bug and went under
-      `ruby` on 6 December.
-    recheck: >-
-      Ben's call on vendor-led open-source servers. If yes: an entry with GitLab's per-branch fixes
-      from its patch release pages.
-    since: 2026-12-06
-    checked: 2026-12-06
-    sources:
-      - https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-3-2-released/
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-
-  - id: zimbra
-    name: "Zimbra Collaboration (open-source and Network editions)"
-    cves: [CVE-2026-73570, CVE-2025-48700, CVE-2025-66376, CVE-2020-7796, CVE-2025-68645,
-           CVE-2025-27915, CVE-2019-9621, CVE-2024-27443, CVE-2023-34192, CVE-2024-45519,
-           CVE-2023-37580, CVE-2022-27926, CVE-2022-41352, CVE-2022-37042, CVE-2022-27925,
-           CVE-2022-27924, CVE-2018-6882, CVE-2022-24682, CVE-2019-9670]
-    component: zimbra
-    status: needs-decision
-    why: >-
-      Self-hosted mail and collaboration server with an open-source edition, run by hosting
-      providers, universities and governments. It has more KEV entries than any other untracked
-      server (19, the newest an OS command injection added on 21 August 2026, fixed in 10.1.20).
-      Synacor develops it and sells the Network Edition.
-    recheck: >-
-      Ben's call on vendor-led open-source servers. If yes: an entry with Zimbra's patch levels per
-      release line (8.8.15, 9.0, 10.0, 10.1) from its security advisories page.
-    since: 2026-12-06
-    checked: 2026-12-06
-    sources:
-      - https://wiki.zimbra.com/wiki/Zimbra_Security_Advisories
-      - https://blog.zimbra.com/2026/07/patch-release-update-zimbra-10-1-20/
-
-  - id: langflow
-    name: "Langflow (AI workflow builder)"
-    cves: [CVE-2026-0770, CVE-2026-55255, CVE-2026-9198, CVE-2025-34291, CVE-2026-33017,
-           CVE-2025-3248]
-    component: langflow
-    status: needs-decision
-    why: >-
-      Open-source (MIT) server that teams self-host in containers to build AI agents. Six KEV
-      entries since May 2025, four of them in 2026 (KEV files CVE-2026-9198 under "IBM | Langflow").
-      Developed by DataStax, now part of IBM. Newer than the category's examples; how widely it is
-      deployed outside AI teams is the open question.
-    recheck: >-
-      Ben's call. If yes: ranges from Langflow's GitHub advisories and releases.
-    since: 2026-12-06
-    checked: 2026-12-06
-    sources:
-      - https://github.com/langflow-ai/langflow/security/advisories/GHSA-qrpv-q767-xqq2
-      - https://www.ibm.com/support/pages/node/7278927
-
-  - id: litellm
-    name: "LiteLLM (LLM proxy server and Python library)"
-    cves: [CVE-2026-40217, CVE-2026-59822, CVE-2026-42271, CVE-2026-42208]
-    component: litellm
-    status: needs-decision
-    why: >-
-      Open-source proxy that organisations self-host in front of model APIs, and a Python library
-      that other AI products embed. Four KEV entries in 2026, the newest added on 18 November. BerriAI
-      develops it. No stored inventory lists it, so as a library it fails the two-inventory
-      measure; as a server it is vendor-led and newer than the category's examples.
-    recheck: >-
-      Ben's call, or an inventory that lists litellm. If yes: ranges from BerriAI's GitHub advisories.
-    since: 2026-12-06
-    checked: 2026-12-06
-    sources:
-      - https://github.com/BerriAI/litellm/security/advisories/GHSA-wxxx-gvqv-xp7p
-      - https://github.com/BerriAI/litellm/security/advisories/GHSA-7488-6r32-c95q
-
-  - id: zammad
-    name: "Zammad (helpdesk server)"
-    cves: [CVE-2026-102490, CVE-2026-102489]
-    component: zammad
-    status: needs-decision
-    why: >-
-      Open-source helpdesk that organisations self-host; both flaws were added to KEV on 2 October
-      2026 (a session fixation and a privilege escalation, which Zammad's forum reports as
-      exploited). Zammad GmbH develops it and also sells hosting. Less widely deployed than the
-      category's examples.
-    recheck: >-
-      Ben's call. If yes: ranges from Zammad's release notes.
-    since: 2026-12-06
-    checked: 2026-12-06
-    sources:
-      - https://zammad.com/en/product/releases/
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-
-  # Found on 7 December 2026: missing from the 6 December read of the coverage report.
-  - id: magento
-    name: "Magento Open Source (and Adobe Commerce, built on it)"
-    cves: [CVE-2026-48356, CVE-2026-71362, CVE-2026-75650, CVE-2025-54236, CVE-2024-34102,
-           CVE-2022-24086]
-    component: magento
-    status: needs-decision
-    why: >-
-      Open-source e-commerce server that shops self-host and that hosting panels and container
-      catalogs repackage; Adobe develops it and sells Adobe Commerce on the same code. Six KEV
-      entries filed as "Adobe | Commerce and Magento (Open Source)", three of them added in 2026
-      (8 September, 24 September and 27 October). Sansec reported StyleSmuggler (CVE-2026-75650,
-      CVSS 10, no login) exploited from 4 September and reproduced it on Magento Open Source 2.4.7
-      to 2.4.9. Same question as GitLab CE and Zimbra: whether vendor-led open-source servers count.
-    recheck: >-
-      Ben's call on vendor-led open-source servers. If yes: ranges per 2.4.x line from Adobe's
-      APSB bulletins (helpx.adobe.com returned HTTP 403 to this run) and Sansec's write-ups.
-    since: 2026-12-07
-    checked: 2026-12-07
-    sources:
-      - https://sansec.io/research/stylesmuggler-0day
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-
-  # Community-run or library, one KEV entry each.
+  # Left out by Ben on 10 December 2026 (one KEV entry each).
   - id: proftpd
     name: "ProFTPD mod_copy unauthenticated file copy"
     cves: [CVE-2015-3306]
     component: proftpd
-    status: needs-decision
+    status: out-of-scope
     why: >-
       A community FTP server that hosting panels and NAS firmware ship. The 2015 mod_copy flaw
       (fixed in 1.3.5a) was added to CISA KEV on 8 October 2026; it is ProFTPD's only KEV entry.
-      It fits the open-source server description, but the flaw is old and distributions carry
-      backported fixes, so a version check would flag many patched builds.
+      Ben decided on 10 December 2026 to leave it out: Linux distributions backport the fix, so a
+      version check would flag builds that are already patched.
     recheck: >-
-      Ben's call. A new exploited ProFTPD flaw would make the case clearer.
+      A new exploited ProFTPD flaw whose fix a version check can read, which goes back to Ben.
     since: 2026-12-06
-    checked: 2026-12-06
+    checked: 2026-12-10
     sources:
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
 
@@ -267,25 +119,25 @@ candidates:
     name: "Ajax.NET Professional (AjaxPro) deserialization"
     cves: [CVE-2021-23758]
     component: ajaxpro
-    status: needs-decision
+    status: out-of-scope
     why: >-
       A .NET library that web applications bundle; its 2021 deserialization flaw was added to CISA
-      KEV on 26 August 2026, and CISA's note says it can affect several products. No stored
-      inventory lists AjaxPro, so it fails the two-inventory measure.
+      KEV on 26 August 2026, and CISA's note says it can affect several products. Ben decided on 10
+      December 2026 to leave it out because no stored inventory lists AjaxPro.
     recheck: >-
-      An inventory that lists it, or a vendor advisory wave naming it.
+      A stored inventory that lists it, or a vendor advisory wave naming it, which goes back to Ben.
     since: 2026-12-06
-    checked: 2026-12-06
+    checked: 2026-12-10
     sources:
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
 
-  # Exploited, no CVE, and a membership question. Added 8 December 2026.
+  # Exploited, no CVE. Added 8 December 2026; Ben approved membership on 10 December 2026.
   - id: apereo-cas-theme-spel
     name: "Apereo CAS theme header SpEL injection (unauthenticated code execution)"
     cves: []
-    ids: []
+    ids: [APEREO-CAS-2026-09-08]   # Apereo's disclosure has no ID of its own; this is its date
     component: apereo-cas
-    status: needs-decision
+    status: waiting-for-cve
     why: >-
       Apereo CAS is a community-run, open-source single sign-on server that universities and
       companies host themselves. Apereo's 8 September 2026 disclosure (no CVE, no advisory ID) says
@@ -293,105 +145,21 @@ candidates:
       public login page, with no login; fixed in 7.3.8.3. CrowdStrike (7 December) reports three
       compromises of CAS servers at a logistics company and two insurers on 4 to 9 October by one
       LLM-assisted actor, very likely through this flaw (one server was re-exploited through it),
-      and has asked Apereo to request a CVE. Only one stored inventory lists CAS (Oracle WebCenter
-      Sites 14.1.2, with CAS 6.6.2, not an affected line), so it is not a shared component by the
-      two-inventory measure. Whether CAS is deployed widely enough for the open-source server
-      category is the question; it is also blocked until a CVE is assigned. Apereo's 4 December
+      and has asked Apereo to request a CVE. Ben decided on 10 December 2026 that it belongs on
+      the watchlist because a prominent security company reports active compromise. Only the
+      missing CVE keeps it here: every part of the census is keyed on CVE IDs. Apereo's 4 December
       disclosure (SAML2 and OAuth/OIDC flaws, fixed in 7.3.9 and 8.0.5) has no CVE and no
       exploitation report.
     recheck: >-
-      Ben's call on membership. If yes, it still waits for a CVE (the CVE list, OSV and Apereo's
-      blog each day); once one exists, add it under a new `apereo-cas` entry (7.3.0 up to
-      7.3.8.3, matching the Maven names org.apereo.cas:cas-server-*). A KEV listing would settle
-      the exploitation side.
+      Each day: a CVE in the CVE list, OSV or Apereo's blog. Once one exists, add a new
+      `apereo-cas` entry (7.3.0 up to 7.3.8.3, matching the Maven names org.apereo.cas:cas-server-*)
+      with a CrowdStrike exploitation statement, and delete this entry.
     since: 2026-12-08
-    checked: 2026-12-08
+    checked: 2026-12-10
     sources:
       - https://apereo.github.io/2026/09/08/vuln/
       - https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/
       - https://apereo.github.io/2026/12/04/vuln/
-
-  # Judgement calls found on 9 December 2026.
-  - id: dotnet-framework-nemesiis
-    name: "NemesIIS (.NET Framework code injection reached through IIS and ASP.NET)"
-    cves: [CVE-2026-142748]
-    component: dotnet-framework
-    status: needs-decision
-    why: >-
-      Code injection in .NET Framework that lets anyone run code over the network on a Windows
-      server hosting ASP.NET applications (9.8, no login), fixed in Microsoft's 8 December 2026
-      updates (for example 4.8.1 build 4.8.9366.0 and 4.8 build 4.8.4813.0). watchTowr calls it
-      NemesIIS. Now exploited: watchTowr captured exploitation in the wild on 9 December, and CISA
-      added it to KEV the same day (".NET Framework", due 12 December). VulnCheck published a proof
-      of concept on 8 December. Microsoft's own entry still said "not exploited" on 9 December.
-      .NET Framework is listed in stored inventories from several vendors (Veeam, Ivanti, NetApp,
-      Siemens), so it passes the two-inventory measure, and the name and the exploitation both meet
-      the bar. The open question is still whether a version check means anything: Windows ships and
-      patches the runtime, inventories list only "4.8" or "4.7.2" rather than the build, and
-      products run on the copy the customer's Windows provides, so every product would read as
-      runtime-dependent.
-    recheck: >-
-      Ben's call, now pressing (in KEV since 9 December). If yes: a `dotnet-framework` entry with
-      the fixed build per release from the CVE record (4.8 before 4.8.4813.0, 4.8.1 before
-      4.8.9366.0, 4.6.2 to 4.7.2 before 4.7.4152.0, 3.5 per Windows release), and statements that
-      are mostly runtime_dependent. ASP.NET Core and .NET 5 and later are not affected.
-    since: 2026-12-09
-    checked: 2026-12-10
-    sources:
-      - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/
-      - https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/142xxx/CVE-2026-142748.json
-      - https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework
-      - https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-142748
-
-  - id: django-december-2026
-    name: "Django4shell (GeoDjango RasterField file write) and the range/in lookup SQL injection"
-    cves: [CVE-2026-124827, CVE-2026-132092]
-    component: django
-    status: needs-decision
-    why: >-
-      Django's 2 December 2026 releases (6.1.4, 6.0.11 and 5.2.20) fix two flaws. Django4shell
-      (CVE-2026-124827, named by its finder; 8.8) writes a file on the server, which can lead to code
-      execution, but only through a GeoDjango model with a RasterField exposed in the admin or a form,
-      and it needs a staff login. CVE-2026-132092 is an SQL injection in range and in lookups with no
-      login (9.8 in the record), but only when the application passes aliases or key transforms
-      containing percent signs. Django is in stored inventories from Red Hat (Satellite, Ansible
-      Automation Platform) and NetApp, so it is shared. No exploitation and no public exploit is
-      reported (Snyk, 2 December; CSO, 3 December). Both bugs depend on how the application uses
-      Django, so a version check would flag every product that bundles it.
-    recheck: >-
-      Ben's call on whether application-dependent framework bugs belong. Exploitation reported by a
-      named source would settle it. If yes: a `django` entry with ranges from the CVE records (5.2
-      before 5.2.20, 6.0 before 6.0.11, 6.1 before 6.1.4) and a note on the conditions.
-    since: 2026-12-09
-    checked: 2026-12-09
-    sources:
-      - https://snyk.io/blog/django4shell-cve-2026-124827-geodjango-rasterfield/
-      - https://www.csoonline.com/article/4256252/django-urges-immediate-upgrades-after-discovery-of-high-severity-rce-flaw.html
-
-  - id: openemr
-    name: "OpenEMR (self-hosted electronic health records server)"
-    cves: [CVE-2026-124469, CVE-2026-124450, CVE-2026-124490, CVE-2026-124446, CVE-2026-24849,
-           CVE-2026-126443, CVE-2026-32238, CVE-2026-124488]
-    component: openemr
-    status: needs-decision
-    why: >-
-      Community-run open-source medical records server that clinics host themselves (VulnCheck
-      cites an estimated 100,000 providers). VulnCheck (4 December 2026) reports 1,053 exploitation
-      events against its OpenEMR canaries, real vulnerable instances, from 9 to 27 November, through
-      these eight CVEs, with web shells planted; no real victim is named, and the SQL injection chain
-      logs in with default credentials first. None is in CISA KEV. Earlier runs left OpenEMR out as a
-      single product, before the open-source server category existed. Two questions: whether OpenEMR
-      is deployed widely enough, and whether compromised canaries meet the bar (the same question as
-      GeoServer's jsonArrayContains). Fixes per the CVE records: 8.3.0 for five of them, 8.5.0 for
-      CVE-2026-126443, 8.0.0.2 for CVE-2026-32238 and 7.0.4 for CVE-2026-24849.
-    recheck: >-
-      Ben's call. A KEV listing or a report of a real compromise would settle the exploitation side.
-      If yes: an `openemr` entry with ranges from the CVE records.
-    since: 2026-12-09
-    checked: 2026-12-09
-    sources:
-      - https://www.vulncheck.com/blog/openemr-under-siege
-      - https://cyberscoop.com/openemr-vulnerabilities-exploited-vulncheck-cisa-kev/
 
   # Outside the watchlist's severity bar. Added 7 December 2026.
   - id: openmage-media-api-file-write
@@ -418,30 +186,6 @@ candidates:
       - https://securityonline.info/openmage-lts-rce-zero-day-exploited/
 
   # Found on 9 December 2026 while checking what the census covers for Next.js.
-  - id: react-server-components-dos-follow-ups
-    name: "React Server Components denial-of-service flaws after React2Shell"
-    cves: [CVE-2025-55184, CVE-2025-67779, CVE-2026-23864, CVE-2026-23869, CVE-2026-23870, CVE-2026-44907]
-    ids: [GHSA-2m3v-v2m8-q956, GHSA-7gmr-mq3h-m5h9, GHSA-83fc-fqcc-2hmg, GHSA-479c-33wc-g2pg, GHSA-rv78-f8rc-xrxh, GHSA-wx67-qw84-cm4g]
-    component: react-server-components
-    status: follow-up
-    why: >-
-      Six high-severity unauthenticated denial-of-service flaws in the same packages as
-      React2Shell (react-server-dom-webpack, -parcel and -turbopack), disclosed from December 2025
-      (CVE-2025-55184, then CVE-2025-67779 as an incomplete fix) to July 2026; Next.js published matching
-      advisories. None is in CISA KEV and no exploitation is reported. EPSS on 8
-      December 2026: CVE-2025-55184 65.9%, CVE-2025-67779 15.5%, the 2026 ones 0.3 to 2.6%. They
-      were never recorded when they came out.
-    recheck: >-
-      A KEV listing or a named report of exploitation of any of them: then add it to
-      `react-server-components` with ranges from its CVE record and delete it from this entry.
-      Otherwise Ben decides whether denial of service in this component is worth version checks.
-    since: 2026-12-09
-    checked: 2026-12-09
-    sources:
-      - https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components
-      - https://github.com/facebook/react/security/advisories/GHSA-2m3v-v2m8-q956
-      - https://github.com/facebook/react/security/advisories/GHSA-rv78-f8rc-xrxh
-
   - id: nextjs-framework-flaws
     name: "Next.js's own critical flaws (middleware bypass, Windows path traversal, ImageResponse RCE)"
     cves: [CVE-2025-29927, CVE-2026-75604, CVE-2026-94545]
@@ -503,38 +247,49 @@ candidates:
   # next day). GeoServer is on the watchlist as an open-source server, where each flaw needs
   # exploitation in the wild reported by a named source; a public exploit isn't enough.
   - id: geoserver-december-2026-advisories
-    name: "GeoServer chain steps 4 and 5, and two administrator code-execution flaws"
-    cves: [CVE-2026-129245, CVE-2026-129242, CVE-2026-120704, CVE-2024-35233]
-    ids: [GHSA-hgm3-wq4h-8vvq, GHSA-9wf2-fcgq-vxhq, GHSA-wc3v-48j7-xf57, GHSA-hw87-7mx2-47cw]
+    name: "GeoServer administrator code execution: SQLite extension loading and ImageMosaic upload"
+    cves: [CVE-2026-120704, CVE-2024-35233]
+    ids: [GHSA-wc3v-48j7-xf57, GHSA-hw87-7mx2-47cw]
     component: geoserver
     status: not-exploited
     why: >-
-      CVE-2026-129245 (critical, network, no login once a password digest leaks) and
-      CVE-2026-129242 (high, network, administrator login) are steps 4 and 5 of the unauthenticated
-      chain whose steps 2 and 3, CVE-2026-129243 and CVE-2026-120705, are on the watchlist and in
-      CISA KEV: the remember-me cookie is signed with a key that ships as "geoserver", so a leaked
-      digest forges an administrator session, and the JDBC user and role services deserialize
-      values from an uploaded HSQLDB database. CVE-2026-120704 (SQLite extension loading through
-      the JDBC security services) and CVE-2024-35233 (JSP upload through the ImageMosaic REST
-      endpoint) are high-severity network flaws that need an administrator. All are fixed in
-      2.27.7, 2.28.6 and 3.0.2 (CVE-2024-35233 already in 2.27.6 and 2.28.5). Ostorlab says
-      CryptoCat's public proof of concept runs the whole chain; Metasploit's
-      geoserver_wfs_hsqldb_unauth_rce module is indexed under steps 2 and 3 only. None of the four
-      is in KEV, and no named source reports exploitation of any of them: watchTowr's reported
-      exploitation of the chain names CVE-2026-120705 and CVE-2026-129244 (The Hacker News, 25
-      November).
+      Two high-severity network flaws that need an administrator, published with the chain fixes
+      on 8 December 2026: CVE-2026-120704 loads a native library through the JDBC security
+      services' SQLite driver, and CVE-2024-35233 writes a JSP through the ImageMosaic REST upload.
+      Neither is part of the reported chain (steps 4 and 5, CVE-2026-129245 and CVE-2026-129242,
+      went onto the watchlist on 10 December with the chain, Ben's decision). Neither is in KEV
+      and no named source reports exploitation. CVE-2026-120704 is fixed in 2.27.7, 2.28.6 and
+      3.0.2; CVE-2024-35233 in 2.27.6 and 2.28.5.
     recheck: >-
-      A KEV listing or a named report of exploitation that names one of these CVEs. Then add it to
-      the "November 2026 WFS flaws" incident under `geoserver` with ranges from the record (before
-      2.27.7, 2.28.0 to 2.28.5, 3.0.0 to 3.0.1; for CVE-2024-35233 before 2.27.6 and 2.28.0 to
-      2.28.4).
+      A KEV listing or a named report of exploitation that names one of these CVEs. Then add it
+      under `geoserver` with ranges from the record (CVE-2026-120704: before 2.27.7, 2.28.0 to
+      2.28.5, 3.0.0 to 3.0.1; CVE-2024-35233: before 2.27.6 and 2.28.0 to 2.28.4).
     since: 2026-12-10
     checked: 2026-12-10
     sources:
-      - https://github.com/geoserver/geoserver/security/advisories/GHSA-hgm3-wq4h-8vvq
-      - https://github.com/geoserver/geoserver/security/advisories/GHSA-9wf2-fcgq-vxhq
-      - https://blog.ostorlab.co/geoserver-unauthenticated-rce-chain-cve-2026-129245.html
-      - https://thehackernews.com/2026/11/hackers-exploit-two-geoserver-flaws-as.html
+      - https://github.com/geoserver/geoserver/security/advisories/GHSA-wc3v-48j7-xf57
+      - https://github.com/geoserver/geoserver/security/advisories/GHSA-hw87-7mx2-47cw
+
+  - id: geoserver-wps-vrt-ssrf
+    name: "GeoServer WPS inline VRT read by native GDAL (unauthenticated SSRF and file read)"
+    cves: [CVE-2026-120706]
+    ids: [GHSA-5v3x-f56f-2xm8]
+    component: geoserver
+    status: not-exploited
+    why: >-
+      A WPS Execute request with a GDAL virtual raster passed inline as a GeoTIFF makes native GDAL
+      fetch URLs and read local files during format detection, with no login (8.2, network). Only
+      installations with the WPS extension, anonymous WPS access and native GDAL are exposed. Fixed
+      in 2.27.7, 2.28.6 and 3.0.2. Not part of the reported chain, not in KEV, and no named source
+      reports exploitation. Found on 10 December 2026 by the wider `advisories` check (it is filed
+      under gs-wps-core, which the check didn't query before).
+    recheck: >-
+      A KEV listing or a named report of exploitation. Then add it under `geoserver` with ranges
+      from the record (before 2.27.7, 2.28.0 to 2.28.5, 3.0.0 to 3.0.1).
+    since: 2026-12-10
+    checked: 2026-12-10
+    sources:
+      - https://github.com/geoserver/geoserver/security/advisories/GHSA-5v3x-f56f-2xm8
 
   - id: geoserver-cve-2026-129244
     name: "GeoServer WFS stored query exception discloses the data directory path (chain step 1)"

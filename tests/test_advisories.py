@@ -86,5 +86,67 @@ class Run(unittest.TestCase):
         self.assertIn("broken", errors[0])
 
 
+class MorePackages(unittest.TestCase):
+    def test_queryable_includes_osv_packages_once(self):
+        comps = [SimpleNamespace(id="geoserver", purl="pkg:maven/org.geoserver/gs-main",
+                                 osv_packages=["pkg:maven/org.geoserver.security/gs-sec-jdbc",
+                                               "pkg:maven/org.geoserver/gs-main", "pkg:generic/x"]),
+                 SimpleNamespace(id="old", purl="pkg:npm/left-pad")]   # no osv_packages attribute
+        self.assertEqual(advisories.queryable(comps),
+                         [("geoserver", "pkg:maven/org.geoserver/gs-main"),
+                          ("geoserver", "pkg:maven/org.geoserver.security/gs-sec-jdbc"),
+                          ("old", "pkg:npm/left-pad")])
+
+    def test_affected_purl(self):
+        self.assertEqual(advisories.affected_purl({"ecosystem": "Maven", "name": "org.geoserver.web:gs-web-app"}),
+                         "pkg:maven/org.geoserver.web/gs-web-app")
+        self.assertEqual(advisories.affected_purl({"ecosystem": "npm", "name": "@angular/core"}), "pkg:npm/%40angular/core")
+        self.assertEqual(advisories.affected_purl({"purl": "pkg:pypi/langflow-base@1.0"}), "pkg:pypi/langflow-base")
+        self.assertIsNone(advisories.affected_purl({"ecosystem": "PyPI", "name": "x"}))
+
+    def test_siblings_same_group_or_below_only(self):
+        v = {"affected": [
+            {"package": {"ecosystem": "Maven", "name": "org.geoserver:gs-main"}},
+            {"package": {"ecosystem": "Maven", "name": "org.geoserver:gs-wms"}},
+            {"package": {"ecosystem": "Maven", "name": "org.geoserver.web:gs-web-app"}},
+            {"package": {"ecosystem": "Maven", "name": "org.geotools:gt-main"}},          # another project
+            {"package": {"ecosystem": "Maven", "name": "org.geoserverx:gs-evil"}},        # prefix but not below
+        ]}
+        self.assertEqual(advisories.siblings("pkg:maven/org.geoserver/gs-main", [v]),
+                         ["pkg:maven/org.geoserver.web/gs-web-app", "pkg:maven/org.geoserver/gs-wms"])
+        self.assertEqual(advisories.siblings("pkg:npm/react-server-dom-webpack", [v]), [])   # unscoped npm: none
+        s = {"affected": [{"package": {"ecosystem": "npm", "name": "@scope/b"}},
+                          {"package": {"ecosystem": "npm", "name": "@other/c"}}]}
+        self.assertEqual(advisories.siblings("pkg:npm/%40scope/a", [s]), ["pkg:npm/%40scope/b"])
+
+    def test_run_follows_siblings_one_level(self):
+        cat = SimpleNamespace(
+            components={"geoserver": SimpleNamespace(id="geoserver", purl="pkg:maven/org.geoserver/gs-main",
+                                                     osv_packages=["pkg:maven/org.geoserver.security/gs-sec-jdbc"])},
+            cve_to_component={})
+        asked = []
+
+        def post(url, payload):
+            purl = payload["package"]["purl"]
+            asked.append(purl)
+            if purl.endswith("gs-main"):
+                v = vuln("GHSA-main", "2026-12-09", ["CVE-2026-129245"], "CRITICAL")
+                v["affected"] = [{"package": {"ecosystem": "Maven", "name": "org.geoserver:gs-wms"}}]
+                return {"vulns": [v]}
+            if purl.endswith("gs-wms"):
+                v = vuln("GHSA-wms", "2026-12-09", ["CVE-2026-1"], "HIGH")
+                v["affected"] = [{"package": {"ecosystem": "Maven", "name": "org.geoserver:gs-deeper"}}]
+                return {"vulns": [v]}
+            if purl.endswith("gs-sec-jdbc"):
+                return {"vulns": [vuln("GHSA-jdbc", "2026-12-09", ["CVE-2026-129242"], "HIGH")]}
+            return {"vulns": []}
+
+        found, errors, checked = advisories.run(cat, {}, 3, post=post, today=date(2026, 12, 10))
+        self.assertEqual(sorted(g["id"] for g in found), ["GHSA-jdbc", "GHSA-main", "GHSA-wms"])
+        self.assertNotIn("pkg:maven/org.geoserver/gs-deeper", asked)    # siblings of siblings are not followed
+        self.assertEqual(checked, 3)
+        self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()

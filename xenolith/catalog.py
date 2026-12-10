@@ -26,6 +26,7 @@ class Component:
     incidents: list[dict] = field(default_factory=list)
     notices_names: list = field(default_factory=list)
     version_style: str = ""   # "java": drop build/packaging suffixes before range checks
+    osv_packages: list[str] = field(default_factory=list)   # more package purls `advisories` asks OSV about
 
     @property
     def cves(self) -> list[str]:
@@ -113,6 +114,7 @@ def load(catalog_dir: Path = CATALOG) -> Catalog:
             incidents=list(c.get("incidents", [])),
             notices_names=list(c.get("notices_names", [])),
             version_style=c.get("version_style", ""),
+            osv_packages=_strings(c, "osv_packages"),
         )
         comps[c["id"]].matchers()  # validate regexes at load time
     src_raw = yaml.safe_load((catalog_dir / "sources.yaml").read_text(encoding="utf-8"))

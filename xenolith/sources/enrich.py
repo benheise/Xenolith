@@ -3,7 +3,8 @@
     CVE record (CVEProject/cvelistV5)   CISA's SSVC assessment (the CISA-ADP "Vulnrichment" container),
                                         CWE, and references tagged exploit / patch / vendor-advisory
     cisagov/vulnrichment                the same SSVC assessment, as a cross-check (the two can drift)
-    cisagov/kev-data (JSON)             due date, required action and forensic-triage flag for KEV entries
+    CISA KEV feed (JSON)                due date, required action and forensic-triage flag for KEV entries
+                                        (cisa.gov, with the cisagov/kev-data mirror as fallback)
     rapid7/metasploit-framework         which CVEs have a Metasploit module
     projectdiscovery/nuclei-templates   which CVEs have a Nuclei detection template
     Exploit-DB                          which CVEs have a public exploit entry
@@ -17,6 +18,8 @@ and the source is marked with the day it was last reached. Nothing here retries 
 
 from __future__ import annotations
 
+from urllib.parse import urlparse
+
 import csv
 import io
 import json
@@ -28,7 +31,12 @@ from .. import fetch
 
 CVE_RAW = "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/{year}/{bucket}/{cve}.json"
 VULNRICHMENT_RAW = "https://raw.githubusercontent.com/cisagov/vulnrichment/develop/{year}/{bucket}/{cve}.json"
-KEV_JSON = "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json"
+KEV_JSON_SOURCES = (   # CISA's feed first; the mirror can trail it by a day. The larger catalog wins.
+    "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json",
+)
+KEV_JSON = KEV_JSON_SOURCES[-1]
+KEV_MIN_ENTRIES = 1000
 METASPLOIT = "https://raw.githubusercontent.com/rapid7/metasploit-framework/master/db/modules_metadata_base.json"
 NUCLEI = "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/cves.json"
 EXPLOITDB = "https://gitlab.com/exploit-database/exploitdb/-/raw/main/files_exploits.csv"
@@ -141,8 +149,28 @@ def cross_check(cves: list[str], previous: dict[str, dict], today: str) -> dict[
     return out
 
 
-def kev_fields(cves: set[str]) -> tuple[dict[str, dict], dict]:
-    data = fetch.get_json(KEV_JSON, timeout=120)
+def kev_catalog(sources: tuple[str, ...] = KEV_JSON_SOURCES, get=None) -> dict:
+    """The largest plausible KEV JSON catalog among `sources`; raises when none can be read."""
+    get = get or (lambda url: fetch.get_json(url, timeout=120))
+    best, errors = None, []
+    for url in sources:
+        try:
+            data = get(url)
+            n = len(data.get("vulnerabilities") or [])
+            if n < KEV_MIN_ENTRIES:
+                raise ValueError(f"not a KEV catalog ({n} entries)")
+        except Exception as e:   # one source down or blocked: try the next
+            errors.append(f"{urlparse(url).netloc}: {e}")
+            continue
+        if best is None or n > len(best["vulnerabilities"]):
+            best = data
+    if best is None:
+        raise RuntimeError("; ".join(errors))
+    return best
+
+
+def kev_fields(cves: set[str], *, data: dict | None = None) -> tuple[dict[str, dict], dict]:
+    data = data if data is not None else kev_catalog()
     out = {}
     for v in data.get("vulnerabilities", []):
         cve = (v.get("cveID") or "").upper()

@@ -8,6 +8,12 @@ ecosystem OSV indexes, which advisories appeared in the last few days, and lists
 CVEs are neither on the watchlist nor in catalog/candidates.yaml. Each one it lists needs a
 decision: add it to the component, or record it as a candidate.
 
+A project often files advisories under more packages than the one in the component's purl
+(GeoServer under gs-main, gs-wfs, gs-restconfig, gs-sec-jdbc...): on 10 December 2026 three of five
+new GeoServer advisories were missed that way. So each component is also asked about the packages
+in its `osv_packages` list, and about sibling packages (the same Maven group or below it, or the
+same npm scope) that its own advisories name.
+
 Components identified only by a generic or GitHub purl (OpenSSL, nginx, first-party engines)
 are not covered; KEV and the vendors' own advisory feeds remain the way in for those.
 """
@@ -36,13 +42,59 @@ def package_purl(purl: str) -> str | None:
 
 
 def queryable(components) -> list[tuple[str, str]]:
-    """(component id, package purl) for each watchlist component OSV can answer for."""
+    """(component id, package purl) for each package of each watchlist component OSV can answer
+    for: the component's purl, then its `osv_packages`."""
     out = []
     for comp in components:
-        purl = package_purl(getattr(comp, "purl", "") or "")
-        if purl:
-            out.append((comp.id, purl))
+        seen = set()
+        for raw in [getattr(comp, "purl", "") or ""] + list(getattr(comp, "osv_packages", []) or []):
+            purl = package_purl(raw)
+            if purl and purl not in seen:
+                seen.add(purl)
+                out.append((comp.id, purl))
     return out
+
+
+def affected_purl(package: dict) -> str | None:
+    """A package purl for an OSV `affected[].package`, from its purl or its ecosystem and name."""
+    if package.get("purl"):
+        return package_purl(package["purl"])
+    eco, name = (package.get("ecosystem") or "").lower(), package.get("name") or ""
+    if eco == "maven" and ":" in name:
+        group, artifact = name.split(":", 1)
+        return f"pkg:maven/{group}/{artifact}"
+    if eco == "npm" and name:
+        return "pkg:npm/" + name.replace("@", "%40", 1) if name.startswith("@") else f"pkg:npm/{name}"
+    return None
+
+
+def _family(purl: str) -> tuple[str, str] | None:
+    """(ecosystem, namespace) that siblings share: a Maven group, an npm scope. None otherwise."""
+    parts = purl[4:].split("/")
+    if parts[0] == "maven" and len(parts) == 3:
+        return ("maven", parts[1])
+    if parts[0] == "npm" and len(parts) == 3:
+        return ("npm", parts[1])
+    return None
+
+
+def siblings(purl: str, vulns: list[dict]) -> list[str]:
+    """Other packages of the same project named in `vulns`: the same Maven group or a group below
+    it (org.geoserver.security under org.geoserver), or the same npm scope."""
+    fam = _family(purl)
+    if not fam:
+        return []
+    eco, ns = fam
+    out: set[str] = set()
+    for v in vulns:
+        for a in v.get("affected") or []:
+            other = affected_purl(a.get("package") or {})
+            ofam = _family(other) if other else None
+            if not other or other == purl or not ofam or ofam[0] != eco:
+                continue
+            if ofam[1] == ns or (eco == "maven" and ofam[1].startswith(ns + ".")):
+                out.add(other)
+    return sorted(out)
 
 
 def query(purl: str, post=fetch.post_json) -> list[dict]:
@@ -129,10 +181,21 @@ def run(cat, candidates: dict[str, tuple[str, str]], days: int, min_severity: st
     results: dict[str, list[dict]] = {}
     errors: list[str] = []
     pairs = queryable(cat.components.values())
+    asked: set[tuple[str, str]] = set(pairs)
     for comp, purl in pairs:
         try:
-            results.setdefault(comp, []).extend(query(purl, post))
+            found = query(purl, post)
         except fetch.FetchError as e:
             errors.append(f"{comp} ({purl}): {e}")
+            continue
+        results.setdefault(comp, []).extend(found)
+        for sib in siblings(purl, found):          # one level: packages the project's own advisories name
+            if (comp, sib) in asked:
+                continue
+            asked.add((comp, sib))
+            try:
+                results[comp].extend(query(sib, post))
+            except fetch.FetchError as e:
+                errors.append(f"{comp} ({sib}): {e}")
     return (gaps(results, set(cat.cve_to_component), candidates, since, min_severity, include_candidates, unrated),
-            errors, len(pairs))
+            errors, len(asked))

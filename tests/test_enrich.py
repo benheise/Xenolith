@@ -61,7 +61,8 @@ class Parse(unittest.TestCase):
         self.assertEqual(row["ssvc"]["e"], "poc")
         self.assertEqual(row["kev"]["due"], "2026-10-20")
         self.assertEqual(row["x"]["msf"][0]["p"], "m.rb")
-        self.assertEqual(out["sources"]["kev"], {"ok": "2026-11-29", "failed": "2026-11-30", "error": "403"})
+        self.assertEqual(out["sources"]["kev"], {"ok": "2026-11-29", "failed": "2026-11-30",
+                                                 "error": "www.cisa.gov: 403; raw.githubusercontent.com: 403"})
 
     def test_skipping_sightings_keeps_recent_counts(self):
         previous = {"cves": {"CVE-2026-0001": {"sight": {"checked": "2026-11-28", "n": 5, "x": 0, "x30": 0}},

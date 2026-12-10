@@ -15,6 +15,8 @@ deployed and actually attacked".
 
 from __future__ import annotations
 
+from urllib.parse import urlparse
+
 import csv
 import io
 import json
@@ -26,7 +28,15 @@ from typing import Iterator
 from .. import fetch
 from ..model import product_key
 
-KEV_CSV = "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.csv"
+# CISA's own feed first: the cisagov/kev-data mirror on GitHub can trail it by a day (on 10 December
+# 2026 it lacked six entries CISA had added the evening before). Both are read and the larger one
+# wins, so a blocked or stale source never shrinks the catalog.
+KEV_CSV_SOURCES = (
+    "https://www.cisa.gov/sites/default/files/csv/known_exploited_vulnerabilities.csv",
+    "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.csv",
+)
+KEV_CSV = KEV_CSV_SOURCES[-1]
+KEV_MIN_ENTRIES = 1000   # a real catalog has well over this; anything shorter is an error page or a cut-off download
 EXCLUDED_CNAS = {"GitHub_M"}
 PLACEHOLDERS = {"", "n/a", "na", "none", "unknown", "-", "?", "unspecified", "not applicable"}
 GENERIC_TOKENS = {"the", "for", "and", "software", "server", "firmware", "client", "edition", "enterprise",
@@ -80,9 +90,32 @@ def assign_adp_cpes(products: list[str], adp_cpes: list[str]) -> dict[int, list[
     return out
 
 
-def load_kev(path: Path | None = None) -> list[dict]:
-    text = path.read_text(encoding="utf-8") if path else fetch.get_text(KEV_CSV, timeout=120)
-    return list(csv.DictReader(io.StringIO(text)))
+def _kev_csv_rows(text: str) -> list[dict]:
+    rows = list(csv.DictReader(io.StringIO(text)))
+    if len(rows) < KEV_MIN_ENTRIES or "cveID" not in rows[0]:
+        raise ValueError(f"not a KEV catalog ({len(rows)} rows)")
+    return rows
+
+
+def load_kev(path: Path | None = None, *, sources: tuple[str, ...] = KEV_CSV_SOURCES, get=None) -> list[dict]:
+    """CISA KEV as CSV rows: a local file, or the largest catalog among `sources` (CISA's feed,
+    then the GitHub mirror). Raises only when no source gives a plausible catalog."""
+    if path:
+        return list(csv.DictReader(io.StringIO(path.read_text(encoding="utf-8"))))
+    get = get or (lambda url: fetch.get_text(url, timeout=120))
+    best: list[dict] | None = None
+    errors = []
+    for url in sources:
+        try:
+            rows = _kev_csv_rows(get(url))
+        except Exception as e:   # one source down or blocked: try the next
+            errors.append(f"{urlparse(url).netloc}: {e}")
+            continue
+        if best is None or len(rows) > len(best):
+            best = rows
+    if best is None:
+        raise RuntimeError("; ".join(errors))
+    return best
 
 
 def watchlist_kev(kev_rows: list[dict], tracked: set[str]) -> dict[str, dict]:
