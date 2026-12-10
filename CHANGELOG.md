@@ -3,6 +3,25 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-10: More NemesIIS vendor statements
+
+Checked against malwarejake/nemesiis-vendor-watchlist, a catalog of 56 products that run on IIS.
+Its sources are install and system-requirements pages, not vendor statements on the CVE, so none
+of its entries was imported; its vendors were searched for statements of their own instead.
+16 new statements for CVE-2026-142748 (1,123 in all):
+
+- **Microsoft Exchange Server Subscription Edition**, runtime dependent: the Exchange team says the
+  December .NET update belongs on every Exchange server. Exchange was left out on 10 December
+  because only CERT-EU had said so; Microsoft now says it.
+- **Delinea** (12 products): Secret Server, Privilege Manager and Hyper-Scalable Privileged Access
+  Service on-premises need the host patched; Fastpath Assure and Cloud Suite are still being
+  patched by Delinea; seven hosted offerings and Server Suite need no customer action.
+- **Hyland**: Alfresco products not affected. **Optimizely**: hosted infrastructure mitigated
+  with a WAF rule. **Sophos**: all products under investigation.
+- Still without a statement: SharePoint (Microsoft's December KB could not be opened), and the
+  other vendors in the IIS catalog (Citrix, Veeam, Ivanti, Progress, SolarWinds, ConnectWise,
+  Kaseya and the rest); the daily watch keeps checking.
+
 ## 2026-12-10: NemesIIS vendor statements, and IIS and HTTP.sys on the watchlist
 
 Ben asked for the products NemesIIS reaches and for the IIS flaws around it. 115 components, 585

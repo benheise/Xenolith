@@ -1,6 +1,76 @@
 {
- "built": "2026-12-10T03:08:58Z",
+ "built": "2026-12-10T12:33:56Z",
  "threats": [
+  {
+   "c": "dotnet-framework",
+   "component": "Microsoft .NET Framework",
+   "title": "NemesIIS",
+   "cves": [
+    "CVE-2026-142748"
+   ],
+   "level": "exploited",
+   "date": "2026-12-09",
+   "kev": "2026-12-09",
+   "kev_cves": 1,
+   "note": "Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login).",
+   "flagged": [
+    {
+     "k": "microsoft/net-framework",
+     "s": "Microsoft",
+     "p": ".NET Framework",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 38,
+   "unfixed": 4,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 84,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 9.2,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-09",
+    "devk": "kev",
+    "v": "CVE-2026-142748",
+    "n": 38,
+    "u": 4
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.09176,
+   "scores": [
+    {
+     "v": "CVE-2026-142748",
+     "s": 9.8,
+     "e": 0.09176,
+     "k": "2026-12-09",
+     "t": 84
+    }
+   ],
+   "cvss": 9.8
+  },
   {
    "c": "php",
    "component": "PHP runtime",
@@ -84,76 +154,6 @@
     }
    ],
    "cvss": 9.2
-  },
-  {
-   "c": "dotnet-framework",
-   "component": "Microsoft .NET Framework",
-   "title": "NemesIIS",
-   "cves": [
-    "CVE-2026-142748"
-   ],
-   "level": "exploited",
-   "date": "2026-12-09",
-   "kev": "2026-12-09",
-   "kev_cves": 1,
-   "note": "Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login).",
-   "flagged": [
-    {
-     "k": "microsoft/net-framework",
-     "s": "Microsoft",
-     "p": ".NET Framework",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 22,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 81,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 6.6,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-12-09",
-    "devk": "kev",
-    "v": "CVE-2026-142748",
-    "n": 22,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.09176,
-   "scores": [
-    {
-     "v": "CVE-2026-142748",
-     "s": 9.8,
-     "e": 0.09176,
-     "k": "2026-12-09",
-     "t": 81
-    }
-   ],
-   "cvss": 9.8
   },
   {
    "c": "f5-tmm",
@@ -2057,8 +2057,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 21925,
-  "products_with_data": 9043,
+  "assertions": 21941,
+  "products_with_data": 9059,
   "inventories": 477,
   "inventory_components": 353104,
   "cpe_linked_clusters": 23,
@@ -3255,17 +3255,18 @@
     }
    ],
    "kev": 5,
-   "assertions": 52,
-   "products": 43,
-   "contains": 36,
+   "assertions": 68,
+   "products": 59,
+   "contains": 39,
    "in_range": 0,
    "verdicts": {
-    "not_affected": 11,
-    "runtime_dependent": 4,
+    "not_affected": 19,
+    "affected": 3,
+    "runtime_dependent": 8,
     "fixed": 27,
     "present": 8,
-    "affected": 1,
-    "under_investigation": 1
+    "workaround": 1,
+    "under_investigation": 2
    },
    "exploitation": {
     "exploited": 1
@@ -11907,8 +11908,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1241,
-   "latest": "2026-12-09",
+   "assertions": 1257,
+   "latest": "2026-12-10",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/bamboo/downloads/binary/atlassian-bamboo-13.0.1.tar.gz",
