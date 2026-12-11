@@ -414,3 +414,171 @@ candidates:
     sources:
       - https://httpd.apache.org/security/vulnerabilities_24.html
       - https://access.redhat.com/security/cve/cve-2026-137827
+
+  # First run of the CVE list check (11 December 2026): flaws published 8 to 10 December in watchlist
+  # components without a package purl. None is in KEV, and no named source reports exploitation or
+  # a public proof of concept for any of them.
+  - id: fortimanager-december-2026
+    name: "FortiManager and FortiAnalyzer December 2026 fixes (path traversal, OFTP SSRF and three more)"
+    cves: [CVE-2026-149137, CVE-2026-126260, CVE-2026-149134, CVE-2026-149135, CVE-2026-149136]
+    ids: [FG-IR-26-274]
+    component: fortimanager
+    status: not-exploited
+    why: >-
+      Fortinet's 8 and 9 December advisories. CVE-2026-149137 is a path traversal reachable with no
+      login (9.8) across FortiAnalyzer, FortiManager and their cloud editions 7.2 to 8.0; Fortinet's
+      score marks exploit maturity as proof of concept, which says code exists but not that it is
+      public. CVE-2026-126260 (9.0) lets anyone who can reach the OFTP port make the device send
+      requests. The other three are high (7.5 to 8.3): a race, an incorrect comparison and an
+      authentication flaw. Not in KEV, and Fortinet doesn't report exploitation.
+    recheck: >-
+      A KEV listing, Fortinet marking one exploited, or a public proof of concept. Then add it to
+      `fortimanager` with statements from Fortinet's advisory.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://fortiguard.fortinet.com/psirt/FG-IR-26-274
+
+  - id: fortios-cve-2026-149133
+    name: "FortiOS 8.0 memory leak (denial of service)"
+    cves: [CVE-2026-149133]
+    component: fortios
+    status: not-exploited
+    why: >-
+      A memory leak in FortiOS 8.0.0 to 8.0.3 that a remote attacker can use to exhaust memory
+      (7.5, network, 9 December 2026). Not in KEV, no exploitation reported.
+    recheck: A KEV listing, Fortinet marking it exploited, or a public proof of concept.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://fortiguard.fortinet.com/psirt/
+
+  - id: iis-december-2026-patch-tuesday
+    name: "IIS and HTTP.sys flaws fixed on 8 December 2026 (three IIS RCEs and four more)"
+    cves: [CVE-2026-128008, CVE-2026-128142, CVE-2026-128170, CVE-2026-122825, CVE-2026-124162,
+           CVE-2026-128183, CVE-2026-128254]
+    component: iis
+    status: not-exploited
+    why: >-
+      Fixed with NemesIIS and IIS2Bleed in December's Patch Tuesday. Three IIS code execution flaws
+      reachable with no login (8.1, high attack complexity; CVE-2026-128170 needs a non-default
+      dynamic compression setting), an HTTP.sys denial of service and tampering flaw (7.5), an IIS
+      tampering flaw (7.5) and an elevation of privilege to SYSTEM (7.2). Microsoft rates every one
+      not exploited, not publicly disclosed, and exploitation less likely or unlikely.
+    recheck: >-
+      Microsoft marking one exploited or publicly disclosed, a KEV listing, or public exploit code.
+      Then add it to `iis` (unranged) and delete it here.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-128008
+
+  - id: dnsmasq-cve-2026-149676
+    name: "dnsmasq 2.93 DNSSEC TCP pipe race (cache poisoning to code execution)"
+    cves: [CVE-2026-149676]
+    component: dnsmasq
+    status: not-exploited
+    why: >-
+      An attacker who controls an authoritative DNS server can stall a DNSSEC TCP exchange so the
+      parent process misreads packet bytes, poisoning the cache and running code as the dnsmasq
+      user (9.2, network, high complexity; 10 December 2026). Only resolvers with DNSSEC
+      validation on are exposed. Fixed upstream in git; no exploitation or proof of concept
+      reported.
+    recheck: A KEV listing, a named exploitation report, a public proof of concept or a name.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=295d5467055ecdbad118748fde788c13d2966887
+
+  - id: erlang-otp-december-2026
+    name: "Erlang/OTP December 2026 fixes (name constraints, SFTP, TLS, inet_drv)"
+    cves: [CVE-2026-129343, CVE-2026-116963, CVE-2026-123639, CVE-2026-128875, CVE-2026-133565]
+    component: erlang-otp
+    status: not-exploited
+    why: >-
+      Published 9 December 2026 by the Erlang Ecosystem Foundation. CVE-2026-129343 (9.1): public_key
+      accepts certificates a subordinate CA issued outside its name constraints. The others are high
+      (7.7 to 8.7): an SFTP root confinement bypass through symlinks, a TLS denial of service, a heap
+      overflow in inet_drv TCP packet parsing with read_ahead off, and a packet-length wrap that
+      exposes VM memory. No exploitation or public proof of concept reported.
+    recheck: A KEV listing, a named exploitation report, a public proof of concept or a name.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://github.com/erlang/otp/security/advisories/GHSA-c27v-55x7-wfvf
+
+  - id: sudo-logsrvd-cve-2026-149763
+    name: "sudo_logsrvd crash through a RestartMessage (denial of service)"
+    cves: [CVE-2026-149763]
+    component: sudo
+    status: not-exploited
+    why: >-
+      Sudo 1.9.8 to 1.9.17p2: anyone who can reach the sudo log server can crash it with no login
+      (8.7, network), dropping sessions and blocking sudo clients that require it. Only hosts that run
+      sudo_logsrvd are exposed. No exploitation or proof of concept reported.
+    recheck: A KEV listing, a named exploitation report or a public proof of concept.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://github.com/sudo-project/sudo/commit/63745aa5fbdaf808525c088ec314e5075508c1f3
+
+  - id: sap-netweaver-december-2026
+    name: "SAP NetWeaver flaws from the December 2026 patch day (CommonCryptoLib, ICF, Message Server, CCMS)"
+    cves: [CVE-2026-89109, CVE-2026-66769, CVE-2026-89123, CVE-2026-89132, CVE-2026-109792,
+           CVE-2026-120179, CVE-2026-135833]
+    component: sap-netweaver
+    status: not-exploited
+    why: >-
+      Seven high flaws (7.4 to 8.1, network) fixed on 8 December 2026: a missing authorization check
+      in the ABAP Internet Communication Framework (8.1), four CommonCryptoLib issues, a Message
+      Server information disclosure and a CCMS monitoring authorization gap. SAP reports no
+      exploitation and none is in KEV.
+    recheck: A KEV listing or a named exploitation report.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://www.cyber.gc.ca/en/alerts-advisories/sap-security-advisory-december-2026-monthly-rollup-av26-1239
+
+  - id: gitlab-december-2026
+    name: "GitLab incorrect authorization flaws (December 2026 patch release)"
+    cves: [CVE-2026-109113, CVE-2026-137111]
+    component: gitlab
+    status: not-exploited
+    why: >-
+      Two high authorization flaws (8.5 and 7.6, network) published 9 December 2026. GitLab is on the
+      watchlist as an open-source server, where a flaw needs exploitation reported by a named source,
+      and none is.
+    recheck: A KEV listing or a named exploitation report.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://securityonline.info/gitlab-19-6-3-fixes-30-vulnerabilities/
+
+  - id: openemr-8-6-0
+    name: "OpenEMR 8.6.0 fixes (52 high-severity flaws, mostly missing authorization)"
+    cves: [CVE-2026-123423, CVE-2026-148854, CVE-2026-148855, CVE-2026-148857, CVE-2026-148858,
+           CVE-2026-148860, CVE-2026-148866, CVE-2026-148868, CVE-2026-148869, CVE-2026-148873,
+           CVE-2026-148874, CVE-2026-148875, CVE-2026-148878, CVE-2026-148879, CVE-2026-148880,
+           CVE-2026-148881, CVE-2026-148884, CVE-2026-148886, CVE-2026-148887, CVE-2026-148888,
+           CVE-2026-148889, CVE-2026-148892, CVE-2026-148896, CVE-2026-148897, CVE-2026-148898,
+           CVE-2026-148900, CVE-2026-148901, CVE-2026-148903, CVE-2026-148905, CVE-2026-148907,
+           CVE-2026-148908, CVE-2026-148909, CVE-2026-148910, CVE-2026-148911, CVE-2026-148912,
+           CVE-2026-148913, CVE-2026-148914, CVE-2026-148915, CVE-2026-148919, CVE-2026-148921,
+           CVE-2026-148922, CVE-2026-148923, CVE-2026-148924, CVE-2026-148925, CVE-2026-148926,
+           CVE-2026-148927, CVE-2026-148928, CVE-2026-148929, CVE-2026-148930, CVE-2026-148931,
+           CVE-2026-148933, CVE-2026-148940]
+    component: openemr
+    status: not-exploited
+    why: >-
+      Published 9 December 2026, all fixed in OpenEMR 8.6.0 and rated high (7.0 to 8.7, network):
+      missing authorization and IDOR in portal and clinical endpoints, a privilege escalation through
+      adminacl_ajax.php, a settings override and an SSRF in the FaxSMS module. Most need a logged-in
+      user. The December reports of exploitation (VulnCheck's decoys, 9 to 27 November) name only
+      the eight CVEs already on the watchlist; none of these.
+    recheck: >-
+      VulnCheck or another named source reporting one exploited (decoy compromises count), or a KEV
+      listing. Then add it under `openemr`, fixed in 8.6.0.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://www.vulncheck.com/blog/openemr-under-siege

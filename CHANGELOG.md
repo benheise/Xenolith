@@ -3,6 +3,44 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-11: `advisories` reads the CVE list for components OSV doesn't cover
+
+Ben asked for both fixes to the gap that hid Apache httpd's flaws: the check now reads the CVE list
+by vendor and product, and the daily watch reads these projects' own security pages each run.
+
+- **CVE list check.** `python -m xenolith advisories` still asks OSV about the 49 components with
+  a package-ecosystem purl. For the 68 without one (Apache httpd, OpenSSL, nginx, the vendor engines
+  and the rest), it now reads every CVE record published in the window from cvelistV5. Past days
+  come from the project's end-of-day archives, and today (or a day whose archive isn't out yet)
+  from its delta log. It lists records that name a component, are rated high or critical, and
+  have a network attack vector.
+  - Severity is the CNA's CVSS, or CISA's when the CNA gives none, newest CVSS version first.
+    Records with no score fall back to the CNA's own rating words and are marked unscored.
+  - Records with a local, adjacent or physical vector are counted, not listed (`--any-vector`
+    lists them). `--no-cvelist` skips this part.
+  - A 3-day run takes under a minute (about 4,700 records). Code in `xenolith/cve_watch.py`, with
+    tests.
+- **New component fields.**
+  - `cve_products` gives each of the 68 components the vendor and product names its CNAs use.
+    Entries can also match the package name (Red Hat's records list RHEL), a CPE (CISA adds these
+    to MITRE's "n/a" records), or title words (Microsoft's records list Windows builds, so IIS
+    matches "HTTP.sys" and "Internet Information Services").
+  - `cve_watch: false` takes Chromium, WebKit and Gecko out. CISA scores nearly every browser bug
+    9.6: one release gave about 100 lines in three days. Their exploited flaws arrive through KEV.
+  - CONTRIBUTING.md documents both fields.
+- **First run (8 to 10 December): 84 records, all recorded as `not-exploited` candidates.** No
+  named source reports exploitation or a public proof of concept for any of them.
+  - FortiManager and FortiAnalyzer: five flaws, including a 9.8 path traversal with no login.
+    Fortinet's score marks it as having a proof of concept, but none is public.
+  - Seven IIS and HTTP.sys flaws from Patch Tuesday, among them three IIS code execution flaws
+    at 8.1. Microsoft rates all seven not exploited and not disclosed.
+  - dnsmasq CVE-2026-149676 (DNSSEC cache poisoning to code execution, 9.2).
+  - Five Erlang/OTP flaws, including a 9.1 certificate name-constraints bypass.
+  - sudo_logsrvd denial of service, FortiOS 8.0 memory leak, seven SAP NetWeaver flaws and two
+    GitLab authorization flaws.
+  - OpenEMR 8.6.0's 52 fixes. The December reports of OpenEMR exploitation name only the eight
+    CVEs already tracked.
+
 ## 2026-12-11: Apache HTTP Server flaws the daily watch missed
 
 Ben asked about CVE-2026-137827. It had never been considered: `apache-httpd` has a generic purl,

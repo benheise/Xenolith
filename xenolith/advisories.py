@@ -15,7 +15,8 @@ in its `osv_packages` list, and about sibling packages (the same Maven group or 
 same npm scope) that its own advisories name.
 
 Components identified only by a generic or GitHub purl (OpenSSL, nginx, first-party engines)
-are not covered; KEV and the vendors' own advisory feeds remain the way in for those.
+aren't in OSV; cve_watch.py reads the CVE list for those, by the vendor and product names in each
+component's `cve_products`.
 """
 
 from __future__ import annotations

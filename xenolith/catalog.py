@@ -27,6 +27,8 @@ class Component:
     notices_names: list = field(default_factory=list)
     version_style: str = ""   # "java": drop build/packaging suffixes before range checks
     osv_packages: list[str] = field(default_factory=list)   # more package purls `advisories` asks OSV about
+    cve_products: list[dict] = field(default_factory=list)  # how CVE records name it (`advisories`, cve_watch.py)
+    cve_watch: bool = True                                   # false: left out of the CVE list check (browsers)
 
     @property
     def cves(self) -> list[str]:
@@ -97,7 +99,15 @@ def _strings(entry: dict, key: str) -> list[str]:
     return list(value)
 
 
+def _flag(entry: dict, key: str, default: bool) -> bool:
+    value = entry.get(key, default)
+    if not isinstance(value, bool):
+        raise ValueError(f"component {entry.get('id')}: {key} must be true or false")
+    return value
+
+
 def load(catalog_dir: Path = CATALOG) -> Catalog:
+    from . import cve_watch
     comps_raw = yaml.safe_load((catalog_dir / "components.yaml").read_text(encoding="utf-8"))
     comps: dict[str, Component] = {}
     for c in comps_raw["components"]:
@@ -115,6 +125,8 @@ def load(catalog_dir: Path = CATALOG) -> Catalog:
             notices_names=list(c.get("notices_names", [])),
             version_style=c.get("version_style", ""),
             osv_packages=_strings(c, "osv_packages"),
+            cve_products=cve_watch.validate(c["id"], c.get("cve_products") or []),
+            cve_watch=_flag(c, "cve_watch", True),
         )
         comps[c["id"]].matchers()  # validate regexes at load time
     src_raw = yaml.safe_load((catalog_dir / "sources.yaml").read_text(encoding="utf-8"))

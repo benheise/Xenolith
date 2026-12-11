@@ -256,7 +256,8 @@ def cmd_kev(args) -> int:
 
 
 def cmd_advisories(args) -> int:
-    """List new OSV advisories for watchlist packages that are neither on the watchlist nor candidates."""
+    """List new flaws in watchlist components that are neither on the watchlist nor candidates: OSV
+    advisories for components in package ecosystems, CVE records for the rest (cve_watch.py)."""
     from . import advisories as advisories_mod
     from . import candidates as candidates_mod
     cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
@@ -272,7 +273,35 @@ def cmd_advisories(args) -> int:
         cves = ", ".join(g["cves"]) or "no CVE yet"
         mark = f"  [candidate {g['candidate'][0]}: {g['candidate'][1]}]" if g["candidate"] else ""
         print(f"  {g['severity']:<8} {g['published']}  {g['component']}: {g['id']} ({cves}) {g['summary']}{mark}")
-    return 2 if errors and checked and len(errors) == checked else 0
+    osv_failed = bool(errors and checked and len(errors) == checked)
+    if args.no_cvelist:
+        return 2 if osv_failed else 0
+    # Components OSV can't answer for (generic or GitHub purls): the CVE list itself, by vendor and product.
+    from . import cve_watch
+    cfound, cerrors, ccomps, nrecords, nvector = cve_watch.run(catalog_mod.load(), cands, args.days,
+                                                               args.min_severity, args.all, args.unrated,
+                                                               args.any_vector)
+    days = min(args.days if args.days > 0 else cve_watch.MAX_DAYS, cve_watch.MAX_DAYS)
+    print(f"advisories: {ccomps} watchlist components without a package purl checked against the CVE list "
+          f"({nrecords} records published in the last {days} days); {args.min_severity.lower()} or worse"
+          + ("" if args.any_vector else ", network attack vector"))
+    for e in cerrors:
+        print(f"  {e}")
+    if nvector:
+        print(f"  {nvector} more with a local, adjacent or physical attack vector left out (--any-vector lists them)")
+    if not cfound:
+        print("  nothing new: every record found is on the watchlist" + ("" if args.all else " or in candidates.yaml"))
+    for g in cfound:
+        if g["score"] is not None:
+            rating = f"{g['score']:.1f} AV:{g['av'] or '?'} ({g['source']})"
+        elif g["source"] == "text":
+            rating = "no CVSS score: the CNA's rating"
+        else:
+            rating = "no rating"
+        mark = f"  [candidate {g['candidate'][0]}: {g['candidate'][1]}]" if g["candidate"] else ""
+        print(f"  {g['severity']:<8} {g['published']}  {g['component']}: {g['id']} [{rating}] {g['summary']}{mark}")
+    cvelist_failed = nrecords == 0 and any("delta log" in e for e in cerrors)
+    return 2 if osv_failed or cvelist_failed else 0
 
 
 def cmd_epss(args) -> int:
@@ -471,12 +500,16 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("--recent", type=int, default=180, metavar="DAYS",
                    help="with --coverage: list untracked KEV products with entries added in the last DAYS days (default 180)")
     k.set_defaults(fn=cmd_kev)
-    a = sub.add_parser("advisories", help="list new OSV advisories for watchlist packages not yet on the watchlist or in candidates.yaml")
+    a = sub.add_parser("advisories", help="list new OSV advisories and CVE records for watchlist components not yet on the watchlist or in candidates.yaml")
     a.add_argument("--days", type=int, default=3, help="advisories published in the last DAYS days (0: any date; default 3)")
     a.add_argument("--min-severity", choices=["CRITICAL", "HIGH"], type=str.upper, default="HIGH")
     a.add_argument("--all", action="store_true", help="also list advisories already in catalog/candidates.yaml")
     a.add_argument("--unrated", action="store_true",
                    help="also list advisories with no severity rating and no rated advisory for the same CVE")
+    a.add_argument("--no-cvelist", action="store_true",
+                   help="skip the CVE list check for components without a package purl (OSV only)")
+    a.add_argument("--any-vector", action="store_true",
+                   help="CVE list check: also list records with a local, adjacent or physical attack vector")
     a.set_defaults(fn=cmd_advisories)
     e = sub.add_parser("epss", help="fetch EPSS scores and CVE record details for watchlist CVEs")
     e.set_defaults(fn=cmd_epss)
