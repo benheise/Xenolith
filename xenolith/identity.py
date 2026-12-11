@@ -72,3 +72,11 @@ def canonical_product(supplier: str, product: str) -> str:
 
 def product_key(supplier: str, product: str) -> str:
     return f"{canonical_supplier(supplier).replace(' ', '-')}/{canonical_product(supplier, product).replace(' ', '-')}"
+
+
+def product_aliases(key: str) -> list[str]:
+    """The hand-written aliases (catalog/identity.yaml) of a product key, for search."""
+    sup, _, prod = key.partition("/")
+    sup, prod = sup.replace("-", " "), prod.replace("-", " ")
+    _, product_alias, _ = _tables()
+    return sorted(a for a, canon in product_alias.get(sup, {}).items() if canon == prod and a != prod)

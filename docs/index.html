@@ -72,6 +72,12 @@
   .stats { display: flex; gap: 18px; flex-wrap: wrap; margin: 6px 0 2px; }
   .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: 14px; }
+  button.stat { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  button.stat span { text-decoration: underline; text-underline-offset: 3px; }
+  .cvelist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+  .cvelist li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 9px 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .cvelist a { font-family: var(--mono); font-weight: 600; min-height: 24px; display: inline-flex; align-items: center; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
   .chip { border: 1px solid var(--edge); background: var(--chip); color: var(--ink); border-radius: 999px;
     padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
@@ -596,7 +602,7 @@ async function showSearch(q) {
   html += noticesSection(idx, nhits, rowsBy);
   if (prods.total) {
     html += `<h2>Products${prods.total > prods.items.length ? ` <span class="muted small">(first ${prods.items.length} of ${fmt(prods.total)})</span>` : ""}</h2>`;
-    html += `<div class="list">${prods.items.map(productCard).join("")}</div>`;
+    html += `<div class="list">${prods.items.map(p => productCard(p, q)).join("")}</div>`;
   }
   if (!comps.length && !prods.total && !nhits.length) {
     html += `<p class="muted">Nothing matches “${esc(q)}”. The census only covers commercial products and the components on the
@@ -618,8 +624,25 @@ function compCard(c, via) {
     <div class="small" style="margin-top:6px"><b>${fmt(c.products)}</b> products · <b>${fmt(c.contains)}</b> confirmed to contain it</div>
   </button>`;
 }
-function productCard(p) {
+// Other names worth showing on a product page: those that add a word the shown name lacks
+// (a former name such as Bomgar), not respellings of it, and not one contained in another.
+function akaShown(p) {
+  const words = t => new Set(norm(t).split(/[^\p{L}\p{N}]+/u).filter(w => w && !["and", "the", "of"].includes(w)));
+  const own = words(`${p.s} ${p.p}`);
+  const extra = (p.a || []).filter(a => [...words(a)].some(w => !own.has(w)));
+  return extra.filter(a => !extra.some(b => b !== a && [...words(a)].every(w => words(b).has(w)) && words(b).size > words(a).size));
+}
+// A product found only through another name it goes by (a former name such as Bomgar) says so.
+function akaHit(p, q) {
+  const n = norm(q || "").trim(), s = squash(q || "");
+  if (!n || !p.a) return "";
+  const own = `${p.s} ${p.p}`;
+  if (norm(own).includes(n) || (s && squash(own).includes(s))) return "";
+  return p.a.find(a => norm(a).includes(n) || (s && squash(a).includes(s))) || "";
+}
+function productCard(p, q) {
   const comps = Object.entries(p.c || {});
+  const aka = akaHit(p, q);
   const vr = new Set(p.vr || []);
   const badges = comps.length
     ? comps.map(([cid, st]) => `<span class="badge v-${esc(vr.has(cid) ? "workaround" : st)}" title="${esc(VERDICTS[st] || st)}">${esc(compName(cid))}: ${esc(vr.has(cid) && st === "present" ? "vulnerable version listed" : (VERDICTS[st] || st))}</span>`).join("")
@@ -631,6 +654,7 @@ function productCard(p) {
   const spine = facts.length ? `<div class="meta">${facts.join(" · ")}</div>` : "";
   return `<button class="card" data-p="${esc(p.k)}">
     <div class="supplier">${esc(p.s)}</div><div class="product">${esc(p.p)}</div>
+    ${aka ? `<div class="small muted">Also known as “${esc(aka)}”</div>` : ""}
     <div class="comp-badges">${exploits}${badges}</div>${spine}
   </button>`;
 }
@@ -792,17 +816,77 @@ async function showProduct(key) {
     <button class="back" id="back">← Back</button>
     <div class="supplier" style="margin-top:12px">${esc(p.s)}</div>
     <h1 style="margin-top:0" data-title="${esc(p.p.toLowerCase().startsWith(p.s.toLowerCase()) ? p.p : `${p.s} ${p.p}`)}">${esc(p.p)}</h1>
-    ${p.cv ? `<div class="stats"><div class="stat"><b>${fmt(p.cv)}</b><span>CVEs naming this product</span></div>
-      <div class="stat"><b>${fmt(p.kev || 0)}</b><span>in CISA KEV</span></div></div>` : ""}
+    ${p.cv ? `<div class="stats"><button class="stat" data-jump="all"><b>${fmt(p.cv)}</b><span>CVEs naming this product</span></button>
+      ${p.kev ? `<button class="stat" data-jump="kev"><b>${fmt(p.kev)}</b><span>in CISA KEV</span></button>`
+              : `<div class="stat"><b>0</b><span>in CISA KEV</span></div>`}</div>` : ""}
+    ${(() => { const aka = akaShown(p); return aka.length ? `<div class="meta">Also known as ${aka.map(a => `“${esc(a)}”`).join(", ")}</div>` : ""; })()}
     ${p.cpe ? `<div class="meta">CPE: ${p.cpe.map(c => `<span class="kbd">${esc(c)}</span>`).join(" ")}</div>` : ""}
     ${p.w ? `<div class="wanted-flag">This product is on the <a href="#w=${encodeURIComponent(p.k)}">wanted list</a>: we tried to collect its full component list and couldn't. If you can see inside it, a notices link or SBOM would fill the gap.</div>` : ""}
     ${sections.map(s => `<h2><a href="#c=${encodeURIComponent(s.cid)}">${esc(s.name)}</a></h2>
       <div class="list">${s.rows.map(r => statementCard(r, { inProduct: true })).join("")}</div>`).join("")}
     ${comps.length || p.inv ? "" : `<p class="notice">No composition data for this product yet. It is listed because it appears in CVE records or the CISA KEV catalog.</p>`}
     <div id="inventory"></div>
+    ${p.cv ? `<section id="cves"></section>` : ""}
     <p class="small muted" style="margin-top:18px">Know what this product embeds? <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute a notices link, statement or SBOM</a>, or <a href="${esc(issue)}" target="_blank" rel="noopener">open an issue</a>.</p>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({ census: 1 }));
   if (p.inv) renderInventory(key);
+  if (p.cv) {
+    const list = renderProductCves(p);
+    app.querySelectorAll("[data-jump]").forEach(el => el.addEventListener("click", async () => {
+      await list;
+      const kevOnly = el.dataset.jump === "kev", box = $("#cves");
+      const toggle = box && box.querySelector(`[data-kev="${kevOnly ? 1 : 0}"]`);
+      if (toggle) toggle.click();
+      if (box) box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }));
+  }
+}
+
+// The CVE IDs behind a product's counts live in one of 256 files, picked by the same FNV-1a
+// hash as the inventory index.
+const cveShards = new Map();
+async function productCves(key) {
+  const id = nameShard(key, 256).toString(16).padStart(2, "0");
+  if (!cveShards.has(id)) cveShards.set(id, loadJSON(`data/product_cves/${id}.json`).catch(() => ({})));
+  return (await cveShards.get(id))[key] || null;
+}
+let TRACKED = null;
+function trackedCves() {
+  if (!TRACKED) TRACKED = new Set(META.components.flatMap(c => (c.incidents || []).flatMap(i => i.cves || [])));
+  return TRACKED;
+}
+async function renderProductCves(p) {
+  const box = $("#cves");
+  if (!box) return;
+  const d = await productCves(p.k);
+  if (!box.isConnected) return;
+  const search = `https://www.cve.org/CVERecord/SearchResults?query=${encodeURIComponent(`${p.s} ${p.p}`)}`;
+  if (!d || !d.c.length) {
+    box.innerHTML = `<h2>CVEs naming this product</h2><p class="small muted">The list of IDs isn't built yet for this product.
+      ${link(search, "Search the CVE list")} for it in the meantime.</p>`;
+    return;
+  }
+  const tracked = trackedCves(), kev = d.k || {};
+  // Exploited first (newest KEV listing first), then the rest newest first.
+  const ids = [...Object.keys(kev).sort((a, b) => (kev[b] || "").localeCompare(kev[a] || "")), ...d.c.filter(c => !(c in kev))];
+  let kevOnly = false, all = false;
+  const draw = () => {
+    const shown = ids.filter(c => !kevOnly || c in kev), cap = all ? shown.length : 25;
+    box.innerHTML = `<h2>CVEs naming this product</h2>
+      <p class="small muted">From CVE records and the CISA KEV catalog. CVEs on the watchlist open their census card; the rest open the CVE record.</p>
+      ${Object.keys(kev).length ? `<div class="chips" role="group" aria-label="Which CVEs">
+        <button class="chip" data-kev="0" aria-pressed="${!kevOnly}">All <span class="muted">${fmt(ids.length)}</span></button>
+        <button class="chip" data-kev="1" aria-pressed="${kevOnly}">In CISA KEV <span class="muted">${fmt(Object.keys(kev).length)}</span></button></div>` : ""}
+      <ul class="cvelist">${shown.slice(0, cap).map(c => `<li>
+        ${tracked.has(c) ? `<a href="#v=${encodeURIComponent(c)}">${esc(c)}</a>` : `<a href="https://www.cve.org/CVERecord?id=${encodeURIComponent(c)}" target="_blank" rel="noopener">${esc(c)}</a>`}
+        ${c in kev ? `<span class="badge x-exploited">CISA KEV${kev[c] ? ` · ${esc(kev[c])}` : ""}</span>` : ""}
+        ${tracked.has(c) ? `<span class="badge">On the watchlist</span>` : ""}</li>`).join("")}</ul>
+      ${shown.length > cap ? `<button class="chip" id="cves-all">Show all ${fmt(shown.length)}</button>` : ""}`;
+    box.querySelectorAll("[data-kev]").forEach(el => el.addEventListener("click", () => { kevOnly = el.dataset.kev === "1"; draw(); }));
+    const more = box.querySelector("#cves-all");
+    if (more) more.addEventListener("click", () => { all = true; draw(); });
+  };
+  draw();
 }
 
 async function renderInventory(key) {
@@ -1926,8 +2010,8 @@ function renderFooter() {
   try {
     productsReady = loadJSON("data/products.json").then(ps => {
       PRODUCTS = ps;
-      PINDEX = ps.map(p => norm(`${p.s} ${p.p} ${p.k}`));
-      PSQUASH = ps.map(p => squash(`${p.s} ${p.p} ${p.k}`));
+      PINDEX = ps.map(p => norm(`${p.s} ${p.p} ${p.k} ${(p.a || []).join(" ")}`));
+      PSQUASH = ps.map(p => squash(`${p.s} ${p.p} ${p.k} ${(p.a || []).join(" ")}`));
       for (const p of ps) PBYKEY.set(p.k, p);
     });
     productsReady.catch(() => {});   // reported by route() when a view needs it

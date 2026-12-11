@@ -14,7 +14,9 @@
 #     ("Adaptive Security Appliance (ASA) Software" -> "Adaptive Security Appliance")
 #
 # Below, all names are written lowercase, without punctuation, as they look
-# after those rules. Add an alias when you see one product split across pages.
+# after those rules. Add an alias when you see one product split across pages,
+# or for a former name people still search with (Bomgar for BeyondTrust Remote
+# Support): product aliases are also search terms on the site.
 
 suppliers:
   # canonical: [aliases]
@@ -42,6 +44,7 @@ suppliers:
   juniper networks: [juniper]
   check point: [check point software technologies, checkpoint]
   red hat: [red hat product security]
+  beyondtrust: [bomgar]                     # BeyondTrust bought Bomgar in 2018 and renamed its products
 
 products:
   # canonical supplier:
@@ -66,3 +69,8 @@ products:
     pas self hosted vault pvwa cpm psm psmp: [privileged access manager self hosted, pam self hosted, privileged access security]
   commvault:
     command center: [commvault backup recovery, backup recovery]
+  beyondtrust:
+    remote support: [bomgar remote support, bomgar]
+    privileged remote access: [bomgar privileged remote access, bomgar privileged access, bomgar pra]
+    # CISA KEV and CVE records name the pair three ways
+    remote support and privileged remote access: [remote support privileged remote access, privileged remote access and remote support, bomgar remote support and privileged remote access]

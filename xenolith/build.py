@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,9 +23,11 @@ from .catalog import Catalog, normalize_name
 from .model import EXPLOITATION, dedupe, product_key, read_ndjson
 from .sources.notices import iter_inventories
 from .sources.notices import DISTRO_CATEGORIES
+from .sources import cvelist
 from .versions import check as range_check
 from . import bod
 from . import crosswalk
+from . import identity
 from . import exploits as exploits_mod
 from . import history as changelog
 from . import scoring
@@ -91,19 +94,31 @@ def load_assertions(data_dir: Path) -> list[dict]:
     return dedupe(_collapse_csaf_duplicates(rows))
 
 
+def _combine_spine(prev: dict, sp: dict, key: str) -> dict:
+    """Two registry entries for one product: the bigger one names it; CVE lists are united
+    (exact counts), or, for entries written before the lists existed, the larger counts win."""
+    keep = sp if sp["cve_count"] > prev["cve_count"] else prev
+    other = prev if keep is sp else sp
+    out = {**keep, "key": key, "cpe": sorted(set(sp.get("cpe") or []) | set(prev.get("cpe") or [])),
+           "aka": sorted((set(prev.get("aka") or []) | set(sp.get("aka") or []) | {other["product"]}) - {keep["product"]})}
+    if "cves" in prev and "cves" in sp:
+        out["cves"] = sorted(set(prev["cves"]) | set(sp["cves"]), key=cvelist.cve_order)
+        out["kev_cves"] = {**(prev.get("kev_cves") or {}), **(sp.get("kev_cves") or {})}
+        out["cve_count"], out["kev_count"] = len(out["cves"]), len(out["kev_cves"])
+    else:
+        out.pop("cves", None), out.pop("kev_cves", None)
+        out["cve_count"] = max(sp["cve_count"], prev["cve_count"])
+        out["kev_count"] = max(sp["kev_count"], prev["kev_count"])
+    return out
+
+
 def load_spine(data_dir: Path) -> list[dict]:
     """Registry entries re-keyed and merged when several names map to one product."""
     merged: dict[str, dict] = {}
     for sp in read_ndjson(data_dir / "spine" / "products.ndjson"):
         key = product_key(sp["supplier"], sp["product"])
         prev = merged.get(key)
-        if prev is None or sp["cve_count"] > prev["cve_count"]:
-            entry = {**sp, "key": key}
-            if prev is not None:
-                entry["kev_count"] = max(entry["kev_count"], prev["kev_count"])
-            merged[key] = entry
-        else:
-            prev["kev_count"] = max(prev["kev_count"], sp["kev_count"])
+        merged[key] = {**sp, "key": key} if prev is None else _combine_spine(prev, sp, key)
     return list(merged.values())
 
 
@@ -118,6 +133,14 @@ def _best(assertions: list[dict]) -> dict:
 BULK_INCIDENTS = ("Exploited flaws (CISA KEV)", "Earlier exploited flaws (CISA KEV)", "Exploited flaws without version data (CISA KEV)")
 THREATS_LIMIT = 15
 EARLIER_LIMIT = 10
+
+
+def _aka(key: str, shown: str, sp: dict | None) -> dict:
+    """Other names a product goes by, for search only: hand-written aliases (former names such
+    as Bomgar) and the spellings of registry entries merged into it."""
+    names = set(identity.product_aliases(key)) | set((sp or {}).get("aka") or [])
+    names = sorted(n for n in names if n.lower() != shown.lower())[:8]
+    return {"a": names} if names else {}
 
 
 def _clip(text: str, limit: int = 300) -> str:
@@ -616,6 +639,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             **({"cpe": sorted(product_cpes[key])[:4]} if product_cpes.get(key) else {}),
             **({"x": {cid: product_exploit[(key, cid)] for cid in sorted(comps) if (key, cid) in product_exploit}}
                if any((key, cid) in product_exploit for cid in comps) else {}),
+            **_aka(key, product, sp),
         })
     spine_only = 0
     for sp in spine:
@@ -625,9 +649,11 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             continue
         products.append({"k": sp["key"], "s": sp["supplier"], "p": sp["product"], "c": {}, "n": 0,
                          "cv": sp["cve_count"], "kev": sp["kev_count"],
-                         **({"cpe": sorted(product_cpes[sp["key"]])[:4]} if product_cpes.get(sp["key"]) else {})})
+                         **({"cpe": sorted(product_cpes[sp["key"]])[:4]} if product_cpes.get(sp["key"]) else {}),
+                         **_aka(sp["key"], sp["product"], sp)})
         spine_only += 1
     products.sort(key=lambda p: (p["s"].lower(), p["p"].lower()))
+    product_cve_lists = write_product_cves(out_dir, products, spine_by_key)
 
     # Wanted list: guesses live only in wanted.json; product pages just get a flag.
     wanted = wanted_mod.build(
@@ -821,6 +847,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             "cpe_linked_clusters": len(clusters),
             "cpe_linked_entries": len(remap),
             "spine_products": len(spine),
+            "product_cve_lists": product_cve_lists,
             "spine_only_shown": spine_only,
             "components": len(catalog.components),
             "scored_items": scored_items,
@@ -845,15 +872,28 @@ def _merge_spine(spine: list[dict], remap: dict[str, str]) -> list[dict]:
     for sp in spine:
         key = remap.get(sp["key"], sp["key"])
         prev = merged.get(key)
-        if prev is None:
-            merged[key] = {**sp, "key": key}
-        else:
-            keep = sp if sp["cve_count"] > prev["cve_count"] else prev
-            merged[key] = {**keep, "key": key,
-                           "cve_count": max(sp["cve_count"], prev["cve_count"]),
-                           "kev_count": max(sp["kev_count"], prev["kev_count"]),
-                           "cpe": sorted(set(sp.get("cpe") or []) | set(prev.get("cpe") or []))}
+        merged[key] = {**sp, "key": key} if prev is None else _combine_spine(prev, sp, key)
     return list(merged.values())
+
+
+def write_product_cves(out_dir: Path, products: list[dict], spine_by_key: dict[str, dict]) -> int:
+    """docs/data/product_cves/<shard>.json  {product_key: {c: [CVE, ...] newest first, k: {CVE: KEV date added}}}
+
+    A product's shard is name_shard(product key), as for the inventory index, so a product page
+    reads one small file."""
+    shards: dict[int, dict] = defaultdict(dict)
+    for p in products:
+        sp = spine_by_key.get(p["k"])
+        if sp and sp.get("cves"):
+            shards[name_shard(p["k"])][p["k"]] = {"c": sorted(sp["cves"], key=cvelist.cve_order, reverse=True),
+                                                 "k": sp.get("kev_cves") or {}}
+    target = out_dir / "product_cves"
+    if target.exists():
+        shutil.rmtree(target)
+    target.mkdir(parents=True)
+    for shard, entries in shards.items():
+        (target / f"{shard:02x}.json").write_text(json.dumps(entries, separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    return sum(len(e) for e in shards.values())
 
 
 def build_inventories(data_dir: Path, out_dir: Path, remap: dict[str, str] | None = None) -> dict[str, dict]:

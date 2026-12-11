@@ -84,6 +84,22 @@ tracked CVEs (500 in CISA KEV), 1,128 statements. NemesIIS stays first (89).
 - **Not read:** Sophos (no reply), Esri (HTTP 403), Arista (HTTP 406), Broadcom's VMSA-2026-0011
   page (did not load). drupal.org, Delinea's and Sitecore's trust portals were not retried.
 
+## 2026-12-11: Product pages list their CVEs; former names find products
+
+- **Product pages list the CVEs behind their counts.** The two figures ("CVEs naming this product",
+  "in CISA KEV") are now buttons that jump to the list, KEV entries first with the date CISA added
+  them. A CVE on the watchlist opens its census card; any other opens its CVE record. The
+  registry (`data/spine/products.ndjson`) keeps each product's CVE IDs and KEV dates, entries
+  merged under one product are united (exact counts instead of the larger one), and the build
+  writes them to `docs/data/product_cves/<shard>.json` (256 files, same hash as the inventory
+  index). Lists appear after the next full registry rebuild; until then a page links to a CVE
+  list search.
+- **Former and other names find products.** A product's aliases in `catalog/identity.yaml` and
+  the spellings merged into it are search terms; a card found that way says "Also known as".
+  BeyondTrust: Bomgar Remote Support and Bomgar Privileged Remote Access are now aliases of
+  Remote Support and Privileged Remote Access, and the three ways CISA KEV and CVE records name
+  the RS and PRA pair are one product.
+
 ## 2026-12-10: Distribution packages skip the range check; vendor SBOMs from GitHub
 
 From a GitHub code search for CycloneDX files (2,935 evaluated; most are open-source projects,

@@ -139,8 +139,18 @@ def iter_records(cve_dir: Path) -> Iterator[dict]:
             continue
 
 
+def cve_order(cve: str) -> tuple[int, int, str]:
+    """CVE-2026-1234 sorts by year, then number (not as text: 1234 before 10000)."""
+    parts = cve.split("-")
+    try:
+        return int(parts[1]), int(parts[2]), cve
+    except (IndexError, ValueError):
+        return 0, 0, cve
+
+
 def build(cve_dir: Path | None, kev_rows: list[dict], *, min_cves: int = 3) -> tuple[list[dict], dict]:
     kev_ids = {r["cveID"].upper() for r in kev_rows}
+    kev_added = {r["cveID"].upper(): r.get("dateAdded", "") for r in kev_rows}
     agg: dict[str, dict] = {}
     stats = Counter()
 
@@ -219,6 +229,9 @@ def build(cve_dir: Path | None, kev_rows: list[dict], *, min_cves: int = 3) -> t
             "last_cve": e["last"],
             "cpe": cpe_prefixes,
             "cnas": [c for c, _ in e["cnas"].most_common(3)],
+            # The IDs behind the counts, so a product page can list them (oldest first, for stable diffs).
+            "cves": sorted(e["cves"], key=cve_order),
+            "kev_cves": {cve: kev_added.get(cve, "") for cve in sorted(e["kev"], key=cve_order)},
         })
     out.sort(key=lambda p: (-p["kev_count"], -p["cve_count"], p["key"]))
     stats["products"] = len(out)
