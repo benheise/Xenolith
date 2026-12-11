@@ -6,7 +6,7 @@ import csv
 import re
 from pathlib import Path
 
-from ..catalog import Catalog, CVE_RE
+from ..catalog import Catalog
 from ..model import EVIDENCE, EXPLOITATION, STATUSES, make_assertion
 
 SOURCE_ID = "community"
@@ -54,7 +54,8 @@ def load(path: Path, catalog: Catalog) -> tuple[list[dict], list[str]]:
             if not DATE_RE.match(row["date"]):
                 errors.append(f"{where}: date must be YYYY-MM-DD (when the source made the statement)")
                 continue
-            cves = [c.upper() for c in CVE_RE.findall(row["cves"])]
+            # CVE IDs, or advisory IDs for flaws tracked before they have a CVE (catalog.ADVISORY_ID_RE)
+            cves = [c.upper() for c in re.split(r"[\s,;]+", row["cves"].strip()) if c]
             wrong = [c for c in cves if c not in catalog.components[comp].cves]
             if wrong:
                 errors.append(f"{where}: {', '.join(wrong)} not listed for {comp} in catalog/components.yaml")

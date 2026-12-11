@@ -8,14 +8,26 @@
 # This is a to-do list, not data: the site doesn't show it. `python -m xenolith community --check`
 # validates it, and `python -m xenolith kev --coverage` marks KEV entries whose CVE is listed here.
 # When a candidate is added to the watchlist, delete its entry here in the same change. On 5
-# December 2026 every candidate then listed was added except this one, which has no CVE yet, and
-# USB2Shell (a Linux kernel bug), which was dropped.
+# December 2026 every candidate then listed was added except 4HTTP2SHELL, which had no CVE, and
+# USB2Shell (a Linux kernel bug), which was dropped. Since 11 December 2026 a flaw exploited before
+# it has a CVE goes onto the watchlist under its advisory ID (4HTTP2SHELL and Apereo CAS did), so
+# waiting-for-cve is only for flaws whose advisory isn't public yet.
+#
+# Ben's rules of 11 December 2026 for this file:
+#   - Exploit code confirmed by the vendor (its CVSS exploit maturity, or its advisory) or sold as a
+#     commercial exploit module counts like public exploit code, for shared components and vendor
+#     engines; open-source servers still need exploitation.
+#   - A critical (9.0 or higher) flaw with no login in a vendor engine goes on at publication.
+#   - A not-exploited entry is searched for exploitation only in its first 30 days (since `since` or
+#     the last change, whichever is later); after that only KEV listings, the coverage report and
+#     leads bring it back. `python -m xenolith candidates` lists which entries are active.
 #
 # Fields:
 #   id         slug, unique
 #   name       the flaw's name, or the component's
 #   cves       CVE IDs (empty while none is assigned; the check rejects a CVE already on the watchlist)
 #   ids        other advisory IDs (GHSA, vendor IDs), required while waiting for a CVE
+#              (related flaws from one bulletin or release can share an entry)
 #   component  the watchlist id it would go under, existing or proposed
 #   status     waiting-for-cve | not-exploited | follow-up | needs-decision | out-of-scope
 #   why        why it is not on the watchlist yet
@@ -24,32 +36,6 @@
 #   sources    https:// links
 
 candidates:
-  # Waiting for a CVE: qualifies, but every part of the census (KEV, EPSS, scores, exploitation
-  # levels) is keyed on CVE IDs.
-  - id: cacti-4http2shell
-    name: "Cacti 4HTTP2SHELL (guest-account SQL injection to command execution)"
-    cves: []
-    ids: [GHSA-5x85-g4vc-gq53]
-    component: cacti
-    status: waiting-for-cve
-    why: >-
-      Unauthenticated code execution through the guest account in Cacti 1.2.31 and earlier.
-      watchTowr reports exploitation it captured on 27 November (its FAQ, updated 29 November);
-      Orca counts about 1,800 attempts since that day. Cacti itself is on the watchlist (added 5
-      December with its KEV-listed CVE-2022-46169). No CVE is assigned yet (Horizon3 tracks it as
-      H3-2026-0093), and 1.2.32 with the fix is not released (the patches were merged upstream on
-      27 November).
-    recheck: >-
-      Each day: a CVE on the GitHub advisory or in the CVE list, and the 1.2.32 release. Once a CVE
-      exists, add it as an incident under `cacti` (already on the watchlist with CVE-2022-46169),
-      ranges from the CVE record, and delete this entry.
-    since: 2026-11-28
-    checked: 2026-12-05
-    sources:
-      - https://www.rescana.com/post/cacti-4http2shell-ghsa-5x85-g4vc-gq53-exploited-disable-guest-access-and-patch-now
-      - https://orca.security/resources/research/cacti-4http2shell-zero-day-unauthenticated-rce/
-      - https://horizon3.ai/attack-research/vulnerabilities/h3-2026-0093-4http2shell/
-
   # Not exploited yet: the rest of Ruby's October regexp fixes. Added 6 December 2026.
   - id: ruby-regexp-gitlab-cves
     name: "Ruby regexp compiler memory bugs found through GitLab (the three not in KEV)"
@@ -130,36 +116,6 @@ candidates:
     checked: 2026-12-10
     sources:
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-
-  # Exploited, no CVE. Added 8 December 2026; Ben approved membership on 10 December 2026.
-  - id: apereo-cas-theme-spel
-    name: "Apereo CAS theme header SpEL injection (unauthenticated code execution)"
-    cves: []
-    ids: [APEREO-CAS-2026-09-08]   # Apereo's disclosure has no ID of its own; this is its date
-    component: apereo-cas
-    status: waiting-for-cve
-    why: >-
-      Apereo CAS is a community-run, open-source single sign-on server that universities and
-      companies host themselves. Apereo's 8 September 2026 disclosure (no CVE, no advisory ID) says
-      anyone running CAS 7.3.x can be made to run commands through a crafted theme header on the
-      public login page, with no login; fixed in 7.3.8.3. CrowdStrike (7 December) reports three
-      compromises of CAS servers at a logistics company and two insurers on 4 to 9 October by one
-      LLM-assisted actor, very likely through this flaw (one server was re-exploited through it),
-      and has asked Apereo to request a CVE. Ben decided on 10 December 2026 that it belongs on
-      the watchlist because a prominent security company reports active compromise. Only the
-      missing CVE keeps it here: every part of the census is keyed on CVE IDs. Apereo's 4 December
-      disclosure (SAML2 and OAuth/OIDC flaws, fixed in 7.3.9 and 8.0.5) has no CVE and no
-      exploitation report.
-    recheck: >-
-      Each day: a CVE in the CVE list, OSV or Apereo's blog. Once one exists, add a new
-      `apereo-cas` entry (7.3.0 up to 7.3.8.3, matching the Maven names org.apereo.cas:cas-server-*)
-      with a CrowdStrike exploitation statement, and delete this entry.
-    since: 2026-12-08
-    checked: 2026-12-10
-    sources:
-      - https://apereo.github.io/2026/09/08/vuln/
-      - https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/
-      - https://apereo.github.io/2026/12/04/vuln/
 
   # Outside the watchlist's severity bar. Added 7 December 2026.
   - id: openmage-media-api-file-write
@@ -316,55 +272,45 @@ candidates:
   # cover what runs on IIS): high or critical and network-reachable, but neither exploited, named
   # nor with a public proof of concept.
   - id: iis-httpsys-unexploited-2026
-    name: "HTTP.sys header-parsing integer overflow and IIS race condition (2026)"
-    cves: [CVE-2026-47291, CVE-2026-119961]
+    name: "IIS race condition (November 2026)"
+    cves: [CVE-2026-119961]
     component: iis
     status: not-exploited
     why: >-
-      CVE-2026-47291 (9.8, June 2026): an integer overflow in HTTP.sys header parsing; ZDI's
-      write-up (July 2026) shows it crashing the system and says code execution is possible under
-      specific memory layouts, and Core Security lists a denial-of-service module for its Core
-      Impact product, but no exploit code is public. It needs the maximum request header size
-      raised to at least 262,144 bytes. CVE-2026-119961 (8.1, high attack complexity, November
-      2026): a race condition in IIS that can run code with no login; no proof of concept known.
-      CISA's assessment says no exploitation for either, and neither is in KEV.
+      CVE-2026-119961 (8.1, high attack complexity, November 2026): a race condition in IIS that
+      can run code with no login; no proof of concept known, and CISA's assessment says no
+      exploitation. Its companion here, HTTP.sys CVE-2026-47291, went onto the watchlist on 11
+      December 2026 because Core Security sells an exploit module for it.
     recheck: >-
-      A KEV listing, a named report of exploitation, or public exploit code. Then add it to `iis`
-      (unranged, like the rest of that entry) and delete it here.
+      A KEV listing, a named report of exploitation, or exploit code (public, confirmed by
+      Microsoft, or commercial). Then add it to `iis` (unranged) and delete it here.
     since: 2026-12-10
-    checked: 2026-12-10
+    checked: 2026-12-11
     sources:
-      - https://thezdi.com/blog/2026/7/9/cve-2026-47291-remote-code-execution-in-the-windows-httpsys
-      - https://www.coresecurity.com/core-labs/exploits/microsoft-windows-httpsys-header-parsing-remote-dos-cve-2026-47291
       - https://www.action1.com/vulnerabilities/cve-2026-119961
 
-  # Citrix's NetScaler bulletin of 10 December 2026 (CTX697390). NetScaler is a watchlist vendor
-  # engine, where a flaw needs exploitation, a name, a public exploit or an advisory wave.
+  # Citrix's NetScaler bulletin of 10 December 2026 (CTX697390). Its three critical flaws went onto
+  # the watchlist on 11 December; the rest need exploitation, a name, exploit code or a wave.
   - id: netscaler-december-2026-bulletin
-    name: "NetScaler ADC and Gateway December 2026 memory-safety flaws (CTX697390)"
-    cves: [CVE-2026-141111, CVE-2026-141112, CVE-2026-141113, CVE-2026-141115, CVE-2026-141116,
-           CVE-2026-141117, CVE-2026-141118, CVE-2026-141119, CVE-2026-141120, CVE-2026-141121]
+    name: "NetScaler ADC and Gateway December 2026 high-severity flaws (CTX697390)"
+    cves: [CVE-2026-141115, CVE-2026-141116, CVE-2026-141117, CVE-2026-141118, CVE-2026-141119,
+           CVE-2026-141120, CVE-2026-141121]
     ids: [CTX697390]
     component: netscaler
     status: not-exploited
     why: >-
-      Each CVE groups several memory-safety bugs. Three are critical and need no login (9.3,
-      network), each possibly to code execution: Gateway and AAA virtual servers (141111),
-      load-balancing and content-switching virtual servers, ADNS and NAT with SIP or RTSP (141112),
-      and feature data paths such as LSN, NAT64 and tunnels (141113). Six are high-severity network
-      denial-of-service flaws (SSL/DTLS, GSLB, HTTP/1 to HTTP/3 handling, policy expressions and
-      WASM, Application Firewall, core packet processing: 141115 to 141120), and 141121 is a
-      privilege escalation that needs a management login (8.7). Each needs the configuration the
-      bulletin lists. Fixed in 14.1-73.64, 13.1-64.43, 14.1-73.64 FIPS and 13.1-37.296 FIPS and
-      NDcPP; Secure Private Access hybrid deployments need the same builds, and Citrix patches its
-      managed cloud services itself. Citrix reports no exploitation, CISA's assessments say none,
-      and there is no public proof of concept or name yet.
+      The high-severity rest of Citrix's 10 December 2026 bulletin; its three critical flaws
+      (CVE-2026-141111 to 141113) went onto the watchlist on 11 December under the rule for
+      critical no-login flaws in vendor engines. These six are network denial-of-service flaws (SSL/DTLS,
+      GSLB, HTTP/1 to HTTP/3 handling, policy expressions and WASM, Application Firewall, core
+      packet processing: 141115 to 141120, 8.3 to 8.8), and 141121 is a privilege escalation that
+      needs a management login (8.7). Fixed in 14.1-73.64, 13.1-64.43, 14.1-73.64 FIPS and
+      13.1-37.296 FIPS and NDcPP. No exploitation, public proof of concept or name reported.
     recheck: >-
-      A KEV listing, a named report of exploitation, a public proof of concept or a name for any of
-      them. Then add those as a new incident under `netscaler` (no ranges; versions go in the
-      statements from CTX697390) and delete them here.
+      A KEV listing, a named report of exploitation, exploit code (public, confirmed by Citrix, or
+      commercial) or a name. Then add it to the December incident under `netscaler`.
     since: 2026-12-10
-    checked: 2026-12-10
+    checked: 2026-12-11
     sources:
       - https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
 
@@ -391,67 +337,48 @@ candidates:
   # Apache HTTP Server 2.4.72 (9 December 2026). `apache-httpd` has a generic purl, so the
   # `advisories` check doesn't see its flaws; these were found on 11 December after Ben asked.
   - id: apache-httpd-2-4-72
-    name: "Apache HTTP Server 2.4.72 fixes: mod_http2 host-lookup RCE, mod_ssl HTTP/2 use-after-free, two HTTP/2 crashes"
-    cves: [CVE-2026-137827, CVE-2026-130807, CVE-2026-138782, CVE-2026-141404]
+    name: "Apache HTTP Server 2.4.72 fixes: mod_ssl HTTP/2 use-after-free and two HTTP/2 crashes"
+    cves: [CVE-2026-130807, CVE-2026-138782, CVE-2026-141404]
     component: apache-httpd
     status: not-exploited
     why: >-
-      Four of the 14 flaws fixed in 2.4.72 are critical or high and network-reachable by CISA's
-      scores (Apache's records give none). CVE-2026-137827 (Apache: critical; 9.8): concurrent
-      HTTP/2 requests corrupt the heap where the server does reverse DNS lookups of clients
-      (HostnameLookups On or Require host), possibly to code execution; Red Hat says the reporter
-      showed code execution only in a lab with ASLR off. CVE-2026-130807 (important; 9.8): a TLS
-      error on an HTTP/2 connection causes a use-after-free in mod_ssl, a crash or possibly code
+      Three of the 2.4.72 fixes (9 December 2026) that are critical or high and network-reachable
+      by CISA's scores (Apache's records give none). CVE-2026-130807 (important; 9.8): a TLS error
+      on an HTTP/2 connection causes a use-after-free in mod_ssl, a crash or possibly code
       execution. CVE-2026-138782 and CVE-2026-141404 (important; 7.5): HTTP/2 requests crash a
-      child process. None is in KEV, CISA's assessments say no exploitation, and no public proof
-      of concept or name exists. The other ten are below high or local.
+      child process. None is in KEV, CISA's assessments say no exploitation, and no exploit code or
+      name is known. The release's critical flaw, CVE-2026-137827, went onto the watchlist on 11
+      December because Red Hat says its reporter showed code execution in a lab.
     recheck: >-
-      A KEV listing, a named exploitation report, a public proof of concept or a name. Then add it
-      under `apache-httpd` with ranges from the record, fixed in 2.4.72 (CVE-2026-137827 and
-      CVE-2026-130807 from 2.4.17, CVE-2026-138782 from 2.4.47, CVE-2026-141404 from 2.4.55).
+      A KEV listing, a named exploitation report, exploit code (public, vendor-confirmed or
+      commercial) or a name. Then add it under `apache-httpd` with ranges from the record, fixed in
+      2.4.72 (CVE-2026-130807 from 2.4.17, CVE-2026-138782 from 2.4.47, CVE-2026-141404 from 2.4.55).
     since: 2026-12-11
     checked: 2026-12-11
     sources:
       - https://httpd.apache.org/security/vulnerabilities_24.html
-      - https://access.redhat.com/security/cve/cve-2026-137827
 
   # First run of the CVE list check (11 December 2026): flaws published 8 to 10 December in watchlist
   # components without a package purl. None is in KEV, and no named source reports exploitation or
   # a public proof of concept for any of them.
   - id: fortimanager-december-2026
-    name: "FortiManager and FortiAnalyzer December 2026 fixes (path traversal, OFTP SSRF and three more)"
-    cves: [CVE-2026-149137, CVE-2026-126260, CVE-2026-149134, CVE-2026-149135, CVE-2026-149136]
-    ids: [FG-IR-26-274]
+    name: "FortiAnalyzer and FortiManager OFTP authentication flaw (December 2026)"
+    cves: [CVE-2026-149136]
+    ids: [FG-IR-26-294]
     component: fortimanager
     status: not-exploited
     why: >-
-      Fortinet's 8 and 9 December advisories. CVE-2026-149137 is a path traversal reachable with no
-      login (9.8) across FortiAnalyzer, FortiManager and their cloud editions 7.2 to 8.0; Fortinet's
-      score marks exploit maturity as proof of concept, which says code exists but not that it is
-      public. CVE-2026-126260 (9.0) lets anyone who can reach the OFTP port make the device send
-      requests. The other three are high (7.5 to 8.3): a race, an incorrect comparison and an
-      authentication flaw. Not in KEV, and Fortinet doesn't report exploitation.
+      An improper authentication flaw in FortiAnalyzer (and FortiManager with its features) rated
+      8.3, network, published 9 December 2026. The rest of Fortinet's December batch went onto
+      the watchlist on 11 December (exploit code confirmed by Fortinet, or critical with no login);
+      Fortinet's score for this one marks no exploit code, and it is below 9.0.
     recheck: >-
-      A KEV listing, Fortinet marking one exploited, or a public proof of concept. Then add it to
-      `fortimanager` with statements from Fortinet's advisory.
+      A KEV listing, Fortinet marking it exploited or exploit code existing, or public exploit
+      code. Then add it to the December incident under `fortimanager`.
     since: 2026-12-11
     checked: 2026-12-11
     sources:
-      - https://fortiguard.fortinet.com/psirt/FG-IR-26-274
-
-  - id: fortios-cve-2026-149133
-    name: "FortiOS 8.0 memory leak (denial of service)"
-    cves: [CVE-2026-149133]
-    component: fortios
-    status: not-exploited
-    why: >-
-      A memory leak in FortiOS 8.0.0 to 8.0.3 that a remote attacker can use to exhaust memory
-      (7.5, network, 9 December 2026). Not in KEV, no exploitation reported.
-    recheck: A KEV listing, Fortinet marking it exploited, or a public proof of concept.
-    since: 2026-12-11
-    checked: 2026-12-11
-    sources:
-      - https://fortiguard.fortinet.com/psirt/
+      - https://fortiguard.fortinet.com/psirt/FG-IR-26-294
 
   - id: iis-december-2026-patch-tuesday
     name: "IIS and HTTP.sys flaws fixed on 8 December 2026 (three IIS RCEs and four more)"

@@ -99,3 +99,31 @@ def cve_status(cfg: dict) -> dict[str, tuple[str, str]]:
         for cve in c.get("cves") or []:
             out[str(cve).upper()] = (c.get("id", ""), c.get("status", ""))
     return out
+
+
+ACTIVE_DAYS = 30     # Ben's decision, 11 December 2026: search a not-exploited entry for 30 quiet days
+
+
+def last_change(c: dict) -> str:
+    """The later of `since` and `checked`; `checked` moves only when something about the entry changed."""
+    return max(str(c.get("since") or ""), str(c.get("checked") or ""))
+
+
+def triage(cfg: dict, today: date, days: int = ACTIVE_DAYS) -> dict[str, list[dict]]:
+    """Which entries the daily watch searches. `active`: waiting-for-cve entries, and not-exploited
+    entries whose last change is within `days`. `dormant`: older not-exploited entries, which come
+    back only through KEV (the coverage report marks them), the advisory check or another lead.
+    `ben`: follow-up and needs-decision. `out`: out-of-scope, rechecked only when a lead touches them."""
+    cutoff = date.fromordinal(today.toordinal() - days).isoformat()
+    out: dict[str, list[dict]] = {"active": [], "dormant": [], "ben": [], "out": []}
+    for c in cfg.get("candidates") or []:
+        status = c.get("status")
+        if status == "waiting-for-cve":
+            out["active"].append(c)
+        elif status == "not-exploited":
+            out["active" if last_change(c) >= cutoff else "dormant"].append(c)
+        elif status in ("follow-up", "needs-decision"):
+            out["ben"].append(c)
+        else:
+            out["out"].append(c)
+    return out

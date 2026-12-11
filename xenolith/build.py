@@ -737,6 +737,9 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         for inc in comp.incidents:
             for cve in (c.upper() for c in inc.get("cves", [])):
                 det = cve_details.get(cve, {})
+                adv = (inc.get("advisories") or {}).get(cve)
+                if adv and not det:                # tracked under an advisory ID until a CVE is assigned
+                    det = _advisory_details(adv)
                 score = (epss.get("scores") or {}).get(cve)
                 kev = kev_cves.get(cve)
                 key = (comp.id, cve)
@@ -751,6 +754,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     **({"x": by_cve_level[key]} if key in by_cve_level else {}),
                     "n": len(by_cve_products.get(key, ())), "u": len(by_cve_open.get(key, ())),
                     **({"hp": hosts_of(inc)} if inc.get("hosts") else {}),
+                    **({"adv": adv["url"]} if adv else {}),
                 }
                 # The threat score. LEV is worked out only for flaws outside KEV: a KEV listing
                 # already says the flaw was exploited.
@@ -964,4 +968,17 @@ def build_inventories(data_dir: Path, out_dir: Path, remap: dict[str, str] | Non
     for i, shard in enumerate(shards):
         (idx_dir / f"{i:02x}.json").write_text(json.dumps(shard, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out_dir / "inventory_index.json").unlink(missing_ok=True)   # the single 6.7 MB file this replaced
+    return out
+
+
+def _advisory_details(adv: dict) -> dict:
+    """The details a CVE record would give, from an incident's `advisories` entry."""
+    out: dict = {"published": str(adv["published"])}
+    if adv.get("title"):
+        out["description"] = adv["title"]
+    cvss = adv.get("cvss")
+    if cvss:
+        score = float(cvss["score"])
+        out["cvss"] = {"score": score, "vector": cvss["vector"], "version": cvss["vector"].split("/")[0].split(":")[1],
+                       "severity": "Critical" if score >= 9 else "High" if score >= 7 else "Medium" if score >= 4 else "Low"}
     return out

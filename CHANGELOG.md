@@ -3,6 +3,54 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-11: Candidates worked through with Ben: four rules, twelve flaws onto the watchlist
+
+Ben went through the candidates file and set four rules, now in CONTRIBUTING.md ("What belongs on
+the watchlist", "Candidates"). 118 components, 600 tracked CVEs and 2 advisory IDs, 1,179
+statements; the candidates file has 22 entries (103 CVEs).
+
+- **Flaws with no CVE are tracked under their advisory ID.**
+  - An incident can list a GitHub advisory ID or a vendor's own ID. Its `advisories:` entry gives
+    the link, date, CVSS and title that a CVE record would.
+  - The build, the statement parser and the site handle these IDs. The site's card links the
+    advisory and says EPSS, KEV and CISA cover CVEs only. The EPSS, KEV and enrichment fetchers
+    skip them.
+  - When a CVE is assigned, it replaces the ID.
+- **Exploit code counts when the vendor confirms it or a company sells it,** not only when it is
+  public. This covers shared components and vendor engines; open-source servers still need
+  exploitation.
+- **Critical (9.0+) no-login network flaws in vendor engines go on at publication.**
+- **Candidates age out of daily searches after 30 quiet days.** KEV and the advisory check still
+  bring them back. `python -m xenolith candidates` lists the active ones.
+- **Added.**
+  - `cacti`: 4HTTP2ROOT / 4HTTP2SHELL, under GHSA-5X85-G4VC-GQ53 (8.8). watchTowr captured
+    exploitation on its decoy network from 27 November, which Ben counted. The fix is due in
+    1.2.32; turn guest access off. It enters the Threats tab at 7th (76).
+  - New component `apereo-cas`: the theme header expression injection, under
+    APEREO-CAS-2026-09-08 (Apereo's disclosure has no ID or CVSS). CrowdStrike reports three
+    compromises. Fixed in 7.3.8.3. Scores 69.
+  - `netscaler`: CVE-2026-141111 to 141113 (9.3, no login, CTX697390), by the vendor-engine rule.
+  - `fortimanager`, all four December flaws:
+    - CVE-2026-149137: path traversal to code execution, 9.8;
+    - CVE-2026-126260: OFTP SSRF, 9.0;
+    - CVE-2026-149134 and -149135: denials of service. Fortinet marks exploit code for three of
+      the four.
+  - `fortios`: CVE-2026-149133 (IKE-over-TLS memory leak, Fortinet marks exploit code).
+  - `iis`: HTTP.sys CVE-2026-47291 (9.8, Core Security's commercial exploit module).
+  - `apache-httpd`: CVE-2026-137827 (mod_http2 with host lookups, 9.8). Ben counted Red Hat's
+    statement that the reporter ran code in a lab.
+  - Twenty-two statements from CTX697390, FG-IR-26-295, -274, -292, -293 and -291, Microsoft,
+    the Cacti and Apereo advisories, and the watchTowr and CrowdStrike reports.
+  - Tests updated: httpd 2.4.71 is now flagged and 2.4.72 is clean, and the shipped candidates
+    file no longer needs a waiting-for-cve entry.
+- **Candidates changed.**
+  - Cacti, Apereo CAS and the FortiOS leak entries are deleted.
+  - NetScaler keeps seven high flaws, FortiManager one (CVE-2026-149136), IIS one
+    (CVE-2026-119961) and Apache 2.4.72 three.
+  - Every not-exploited entry is still active; none is 30 days old.
+- **Fixed on the way:** the first EPSS refresh in this change dropped the 90-day highs table
+  partway; a rerun restored it before anything was committed.
+
 ## 2026-12-11: `advisories` reads the CVE list for components OSV doesn't cover
 
 Ben asked for both fixes to the gap that hid Apache httpd's flaws: the check now reads the CVE list

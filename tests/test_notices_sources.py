@@ -606,7 +606,8 @@ class WatchlistAdditionsTest(unittest.TestCase):
                     ("struts2", "2.5.25"): "in_range", ("struts2", "2.5.26"): "in_range",      # 2.5.26 is still before S2-066's fix
                     ("struts2", "6.4.0"): "outside", ("apache-httpd", "2.4.59"): "in_range",
                     ("apache-httpd", "2.4.60"): "in_range",    # CVE-2026-119618: 2.4.55 to 2.4.70
-                    ("apache-httpd", "2.4.71"): "outside",
+                    ("apache-httpd", "2.4.71"): "in_range",    # CVE-2026-137827: 2.4.17 to 2.4.71
+                    ("apache-httpd", "2.4.72"): "outside",
                     ("php", "8.2.19"): "in_range", ("activemq", "6.2.2"): "in_range", ("activemq", "6.2.3"): "outside",
                     ("net-snmp", "5.9.4"): "in_range", ("net-snmp", "5.9.5"): "outside",
                     ("commons-beanutils", "1.7.0"): "in_range", ("commons-beanutils", "1.9.4"): "in_range",

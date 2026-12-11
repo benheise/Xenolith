@@ -23,7 +23,6 @@ class CandidatesTest(unittest.TestCase):
         cfg = cand.load(ROOT / "catalog" / "candidates.yaml")
         tracked = set(catalog.load().cve_to_component)
         self.assertEqual(cand.validate(cfg, tracked), [])
-        self.assertTrue(any(c["status"] == "waiting-for-cve" for c in cfg["candidates"]))
 
     def test_errors(self):
         def errs(**over):

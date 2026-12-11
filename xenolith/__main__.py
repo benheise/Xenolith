@@ -153,7 +153,7 @@ def cmd_community(args) -> int:
 
 
 def _write_watchlist_kev(kev: list[dict]) -> int:
-    tracked = set(catalog_mod.load().cve_to_component)
+    tracked = set(catalog_mod.load().cve_ids)
     found = cvelist.watchlist_kev(kev, tracked)
     path = DATA / "spine" / "kev_watchlist.json"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -271,6 +271,27 @@ def cmd_security_pages(args) -> int:
     return 0
 
 
+def cmd_candidates(args) -> int:
+    """Which candidates the daily watch searches today (ACTIVE_DAYS after their last change)."""
+    from datetime import date
+    from . import candidates as candidates_mod
+    cfg = candidates_mod.load(ROOT / "catalog" / "candidates.yaml")
+    groups = candidates_mod.triage(cfg, date.today(), args.days)
+    labels = {"active": f"search for exploitation (waiting for a CVE, or changed in the last {args.days} days)",
+              "ben": "for Ben (follow-up, needs-decision)",
+              "dormant": "dormant: KEV, the advisory check and leads only",
+              "out": "out of scope: only when a lead touches them"}
+    for key in ("active", "ben", "dormant", "out"):
+        entries = groups[key]
+        print(f"{labels[key]}: {len(entries)}")
+        if key in ("active", "ben") or args.all:
+            for c in entries:
+                n = len(c.get("cves") or [])
+                print(f"  {c['id']}  [{c['status']}, {candidates_mod.last_change(c)}, "
+                      f"{n} CVE{'' if n == 1 else 's'}] {c.get('component', '')}")
+    return 0
+
+
 def cmd_advisories(args) -> int:
     """List new flaws in watchlist components that are neither on the watchlist nor candidates: OSV
     advisories for components in package ecosystems, CVE records for the rest (cve_watch.py)."""
@@ -323,7 +344,7 @@ def cmd_advisories(args) -> int:
 def cmd_epss(args) -> int:
     """Fetch today's EPSS scores, and any missing CVE record details, for the watchlist CVEs."""
     from .sources import epss
-    cves = sorted(catalog_mod.load().cve_to_component)
+    cves = catalog_mod.load().cve_ids        # advisory IDs have no EPSS, KEV or CVE record
     spine = DATA / "spine"
     spine.mkdir(parents=True, exist_ok=True)
     scores = epss.fetch_epss(cves)
@@ -375,7 +396,7 @@ def cmd_enrich(args) -> int:
     """Fetch CISA's SSVC assessment, KEV detail, exploit availability, the EU exploited list and CWE names."""
     from datetime import datetime, timezone
     from .sources import enrich, epss
-    cves = sorted(catalog_mod.load().cve_to_component)
+    cves = catalog_mod.load().cve_ids        # advisory IDs have no EPSS, KEV or CVE record
     spine = DATA / "spine"
     path = spine / "enrich.json"
     previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -529,6 +550,10 @@ def main(argv: list[str] | None = None) -> int:
     a.set_defaults(fn=cmd_advisories)
     sp = sub.add_parser("security-pages", help="list the advisory pages to read for watchlist components OSV does not cover")
     sp.set_defaults(fn=cmd_security_pages)
+    cd = sub.add_parser("candidates", help="list the candidates the daily watch searches today, and the dormant ones")
+    cd.add_argument("--days", type=int, default=30, help="days after its last change that a not-exploited entry stays active (default 30)")
+    cd.add_argument("--all", action="store_true", help="also list dormant and out-of-scope entries one by one")
+    cd.set_defaults(fn=cmd_candidates)
     e = sub.add_parser("epss", help="fetch EPSS scores and CVE record details for watchlist CVEs")
     e.set_defaults(fn=cmd_epss)
     en = sub.add_parser("enrich", help="fetch CISA SSVC, KEV detail, exploit availability, EU exploited list and CWE names")

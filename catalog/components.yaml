@@ -541,6 +541,17 @@ components:
       - '^(?:microsoft )?(?:iis|internet information services)$'
       - '^http\.sys$'
     incidents:
+      - name: HTTP.sys header-parsing integer overflow
+        year: 2026
+        cves: [CVE-2026-47291]
+        note: >-
+          An integer overflow in HTTP.sys header parsing (9.8, no login), fixed in Microsoft's June
+          2026 updates. Only servers whose MaxRequestBytes registry value was raised from the
+          default are exposed. ZDI's write-up shows it crashing the system, and Core Security sells
+          a denial-of-service exploit module for it; a commercial exploit counts since 11 December
+          2026 (Ben's decision). Microsoft rates exploitation more likely; none is reported.
+        unranged: true
+        trackers: []
       - name: Path-equivalence access bypass (out-of-band fix, December 2026)
         year: 2026
         cves: [CVE-2026-105519]
@@ -1165,6 +1176,21 @@ components:
       - '^apache[-_ ]server$'
       - '^apache2(?:[-_ ]bin)?$'
     incidents:
+      - name: mod_http2 host-lookup heap corruption
+        year: 2026
+        cves: [CVE-2026-137827]
+        note: >-
+          Concurrent HTTP/2 requests to a resource that needs a reverse DNS lookup of the client
+          corrupt a child process's heap with no login (9.8 by CISA's score), which may lead to code
+          execution. Only servers with HTTP/2 on and HostnameLookups On or a "Require host" rule are
+          exposed. Red Hat says the reporter showed code execution in a lab with ASLR off; a vendor
+          saying exploit code exists counts (Ben's decision, 11 December 2026). Fixed in 2.4.72
+          (9 December 2026). No exploitation reported.
+        affected:   # CVE record (Apache): 2.4.17 through 2.4.71
+          - cves: [CVE-2026-137827]
+            ranges:
+              - {introduced: '2.4.17', fixed: '2.4.72'}
+        trackers: []
       - name: httpd path traversal and RCE (2.4.49, 2.4.50)
         year: 2021
         cves: [CVE-2021-41773, CVE-2021-42013]
@@ -1939,6 +1965,19 @@ components:
     keywords: [CitrixBleed, CitrixBleed 2]   # nicknames of CVE-2023-4966 and CVE-2025-5777
     notices_names: []
     incidents:
+      - name: December 2026 critical memory-safety flaws (CTX697390)
+        year: 2026
+        cves: [CVE-2026-141111, CVE-2026-141112, CVE-2026-141113]
+        note: >-
+          Three groups of memory bugs reachable with no login (9.3), each of which may lead to
+          code execution: in Gateway and AAA virtual servers (141111), in load-balancing and
+          content-switching virtual servers, ADNS and NAT with SIP or RTSP (141112), and in
+          feature data paths such as LSN, NAT64 and tunnels (141113). Each needs the
+          configuration Citrix's bulletin lists. Fixed in 14.1-73.64, 13.1-64.43, 14.1-73.64 FIPS
+          and 13.1-37.296 FIPS and NDcPP (10 December 2026). On the watchlist from publication:
+          critical no-login flaws in vendor engines go on without waiting for exploitation (Ben's
+          decision, 11 December 2026). No exploitation reported yet.
+        trackers: []
       - name: NetScaler 2026 exploited flaws
         year: 2026
         cves: [CVE-2026-3055, CVE-2026-8452, CVE-2026-19490, CVE-2026-88771, CVE-2026-88772, CVE-2026-88779]
@@ -1976,6 +2015,16 @@ components:
     aliases: [fortigate, fortiproxy, fortiswitchmanager]
     notices_names: []
     incidents:
+      - name: IKE-over-TLS memory leak (FG-IR-26-291)
+        year: 2026
+        cves: [CVE-2026-149133]
+        note: >-
+          FortiOS 8.0.0 to 8.0.3 leaks memory when IKE-over-TLS is on (it is off by default), so
+          anyone can exhaust the firewall over TCP with no login (7.5). The fix is due in 8.0.4;
+          until then, turn IKE-over-TLS off or limit TCP/4500 and the IKE TCP port to trusted
+          peers. Fortinet's score says exploit code exists, which counts since 11 December 2026
+          (Ben's decision). No exploitation reported.
+        trackers: []
       - name: FortiCloud SSO login bypass
         year: 2026
         cves: [CVE-2025-59718, CVE-2026-24858]
@@ -2025,6 +2074,20 @@ components:
     keywords: [FortiJump]
     notices_names: []
     incidents:
+      - name: December 2026 flaws (path traversal, OFTP SSRF, two denials of service)
+        year: 2026
+        cves: [CVE-2026-149137, CVE-2026-126260, CVE-2026-149134, CVE-2026-149135]
+        note: >-
+          CVE-2026-149137 (FG-IR-26-295, 9.8): a path traversal that runs code with no login, in
+          FortiManager, FortiAnalyzer and their cloud editions 7.2 to 8.0.1; Fortinet's score says
+          exploit code exists. CVE-2026-126260 (FG-IR-26-274, 9.0): anyone who can reach the OFTP
+          port can make FortiAnalyzer, or FortiManager with FortiAnalyzer features, send requests.
+          CVE-2026-149134 (FG-IR-26-292, 7.5) and CVE-2026-149135 (FG-IR-26-293, 8.2) let anyone
+          crash the web server or the log service; Fortinet's scores say exploit code exists for
+          both, and some branches' fixes are still to come. None is reported exploited. Added on
+          11 December 2026 under Ben's rules: vendor-confirmed exploit code counts, and critical
+          no-login flaws in vendor engines go on at publication.
+        trackers: []
       - name: Administrative interface authentication bypass (December 2026)
         year: 2026
         cves: [CVE-2026-147577]
@@ -3532,21 +3595,43 @@ components:
     upstream: https://github.com/Cacti/cacti/security/advisories
     purl: pkg:github/cacti/cacti
     cpe: cpe:2.3:a:cacti:cacti
+    keywords: [4HTTP2SHELL, 4HTTP2ROOT]
     cve_products:
       - {vendor: Cacti, product: Cacti}
     notices_names:
       - '^cacti$'
     incidents:
+      - name: 4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)
+        year: 2026
+        cves: [GHSA-5X85-G4VC-GQ53]
+        advisories:
+          GHSA-5X85-G4VC-GQ53:
+            url: https://github.com/Cacti/cacti/security/advisories/GHSA-5x85-g4vc-gq53
+            published: "2026-11-29"
+            cvss: {score: 8.8, vector: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"}
+            title: >-
+              Cacti 1.2.31 and earlier: a SQL injection through an unchecked profile setting lets
+              any normal user become administrator; with guest access on, the published chain runs
+              commands on the server in four requests.
+        note: >-
+          A chain that starts from the guest session, so only installations with the guest
+          account on are exposed; the published chain (26 November 2026) ends with commands run
+          on the server. watchTowr reports exploitation in the wild, captured on its decoy
+          network from 27 November; Ben counted that on 11 December 2026. Tracked under the
+          GitHub advisory, which covers the SQL injection step, until a CVE is assigned. Fix due
+          in 1.2.32; until then, turn the guest account off.
+        affected:   # GitHub advisory: 1.2.31 and earlier, patched in 1.2.32
+          - cves: [GHSA-5X85-G4VC-GQ53]
+            ranges:
+              - {introduced: '0', fixed: '1.2.32'}
+        trackers: []
       - name: Unauthenticated command injection in remote_agent.php
         year: 2022
         cves: [CVE-2022-46169]
         note: >-
           remote_agent.php authorises callers by an address read from headers the caller sets,
           so an unauthenticated request can run commands when a monitored device uses a certain
-          data source. In CISA KEV since 2023-02-16. Fixed in 1.2.23. The newer 4HTTP2SHELL zero
-          day (GHSA-5x85-g4vc-gq53: Cacti 1.2.31 and earlier with guest access, exploited since 27
-          November 2026 according to watchTowr, fix due in 1.2.32) has no CVE yet; it waits in
-          candidates.yaml.
+          data source. In CISA KEV since 2023-02-16. Fixed in 1.2.23.
         affected:   # CVE record (GitHub): before 1.2.23
           - cves: [CVE-2022-46169]
             ranges:
@@ -4036,6 +4121,43 @@ components:
             ranges:
               - {introduced: '0', last_affected: '2.3.7-p2'}
               - {introduced: '2.4.0', last_affected: '2.4.3-p1'}
+        trackers: []
+
+  # Apereo CAS: a community-run single sign-on server that universities and companies host
+  # themselves. Ben approved it on 10 December 2026 (CrowdStrike reports compromises); it went on
+  # on 11 December, tracked under Apereo's disclosure until a CVE is assigned.
+  - id: apereo-cas
+    name: Apereo CAS (Central Authentication Service)
+    upstream: https://apereo.github.io/cas/
+    security_page: "https://apereo.github.io/"
+    purl: pkg:maven/org.apereo.cas/cas-server-core
+    cpe: cpe:2.3:a:apereo:central_authentication_service
+    aliases: [apereo cas, cas server, central authentication service]
+    notices_names:
+      - '^org\.apereo\.cas:cas-server-[a-z0-9-]+$'
+      - '^(?:apereo )?cas server$'
+      - '^apereo cas$'
+    incidents:
+      - name: Theme header expression injection (no CVE yet)
+        year: 2026
+        cves: [APEREO-CAS-2026-09-08]
+        advisories:
+          APEREO-CAS-2026-09-08:
+            url: https://apereo.github.io/2026/09/08/vuln/
+            published: "2026-09-08"
+            title: >-
+              CAS 7.3.x: a crafted theme header on the public login page makes the server evaluate
+              a Spring expression and run the attacker's commands, with no login.
+        note: >-
+          Apereo's 8 September 2026 disclosure has no CVE, no ID and no CVSS score, so it is
+          tracked under an ID made from its date. Fixed in 7.3.8.3. CrowdStrike reports three CAS
+          compromises (a logistics company and two insurers, 4 to 9 October 2026) by one
+          LLM-assisted actor, very likely through this flaw, with stolen signing keys and MFA
+          seeds: rotate those after patching.
+        affected:   # Apereo's disclosure: 7.3.x, fixed in 7.3.8.3
+          - cves: [APEREO-CAS-2026-09-08]
+            ranges:
+              - {introduced: '7.3.0', fixed: '7.3.8.3'}
         trackers: []
 
   - id: langflow

@@ -592,7 +592,7 @@ async function showSearch(q) {
   if (input.value.trim() !== q) return;   // a newer search replaced this one
   statusEl.textContent = `${comps.length} component${comps.length === 1 ? "" : "s"}, ${fmt(prods.total)} product${prods.total === 1 ? "" : "s"}, ${nhits.length} notices name${nhits.length === 1 ? "" : "s"} match`;
   let html = `<h1 class="sr-only">Search results for ${esc(q)}</h1>`;
-  if (/^CVE-\d{4}-\d{4,}$/i.test(q.trim())) {
+  if (/^(CVE-\d{4}-\d{4,}|GHSA(-[a-z0-9]{4}){3})$/i.test(q.trim())) {
     html += `<div class="notice">Score card for ${cveLink(q.trim().toUpperCase())}: EPSS, CVSS, CISA KEV and affected products.</div>`;
   }
   if (exact) {
@@ -1167,8 +1167,9 @@ function bodText(d) { return d[0] === 0 ? "next system upgrade" : `${d[0]} days$
 function bodLine(b) { return `Internet-facing: <span class="dl">${bodText(b.x)}</span> · Internal: <span class="dl">${bodText(b.n)}</span>`; }
 function cisaBlock(r) {
   const s = r.ssvc;
-  if (!s) return `<section class="cisa"><h2>CISA assessment</h2><p class="small muted">CISA has not published an SSVC assessment for this CVE yet,
-    so no federal deadline is shown. Nothing is assumed in its place.</p></section>`;
+  if (!s) return `<section class="cisa"><h2>CISA assessment</h2><p class="small muted">${r.adv
+    ? "CISA assesses CVEs, and this flaw has no CVE yet, so there is no assessment or federal deadline."
+    : "CISA has not published an SSVC assessment for this CVE yet, so no federal deadline is shown."} Nothing is assumed in its place.</p></section>`;
   const line = (k, label) => `<dt>${label}</dt><dd><span class="mk" aria-hidden="true">${SSVC_WORDS[k][s[k]][0]}</span>${SSVC_WORDS[k][s[k]][1]}</dd>`;
   const notes = [];
   if (r.k && s.e !== "active") notes.push(`CISA's assessment of ${dateEl(s.ts)} says “${SSVC_WORDS.e[s.e][1].toLowerCase()}”, but the CVE was added to KEV on ${dateEl(r.k)}. KEV takes precedence.`);
@@ -1389,9 +1390,9 @@ async function showCve(id) {
     + ` <span class="small muted">estimated chance it has been exploited (NIST CSWP 41). A ranking aid, not a finding.</span>`);
   const tiles = [
     tile(`<a href="#score">Threat score</a>`, sc.t != null ? sc.t : "n/a", sc.t != null ? `${scoreBand(sc.t)}, out of 100` : "not scored", sc.t >= 75),
-    tile("CVSS severity", r.cvss ? r.cvss.score.toFixed(1) : "n/a", r.cvss ? `${esc(r.cvss.severity || sevWord(r.cvss.score))}, v${esc(r.cvss.version)}` : "none in the CVE record", r.cvss && r.cvss.score >= 9),
+    tile("CVSS severity", r.cvss ? r.cvss.score.toFixed(1) : "n/a", r.cvss ? `${esc(r.cvss.severity || sevWord(r.cvss.score))}, v${esc(r.cvss.version)}` : (r.adv ? "none in the advisory" : "none in the CVE record"), r.cvss && r.cvss.score >= 9),
     tile("EPSS likelihood", r.e != null ? `${epssPct(r.e)} ${epssTag(r.e)}` : "n/a",
-      r.e != null ? `<span class="ebar ${band}" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>${r.pc != null ? `higher than ${(r.pc * 100).toFixed(0)}% of CVEs` : "chance of exploitation in 30 days"}${r.ev && r.ev[0] != null ? `<br>${Math.abs(r.ev[0]) < 5e-6 ? "no change in a day" : `${r.ev[0] > 0 ? "▲ up" : "▼ down"} ${ptsText(r.ev[0])} in a day`}` : ""}` : "not scored yet", r.e != null && r.e >= 0.1),
+      r.e != null ? `<span class="ebar ${band}" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>${r.pc != null ? `higher than ${(r.pc * 100).toFixed(0)}% of CVEs` : "chance of exploitation in 30 days"}${r.ev && r.ev[0] != null ? `<br>${Math.abs(r.ev[0]) < 5e-6 ? "no change in a day" : `${r.ev[0] > 0 ? "▲ up" : "▼ down"} ${ptsText(r.ev[0])} in a day`}` : ""}` : (r.adv ? "EPSS scores CVEs only" : "not scored yet"), r.e != null && r.e >= 0.1),
     tile("CISA KEV", r.k ? "Listed" : "No", r.k ? `since ${dateEl(r.k)}${r.rw ? ", ransomware use known" : ""}${r.kx && r.kx.ft ? ", forensic triage required" : ""}` : "not in the catalog", !!r.k),
   ].join("");
   app.innerHTML = `${back}
@@ -1407,9 +1408,11 @@ async function showCve(id) {
       <div class="kv">${rows.join("")}</div>
       ${r.h ? `<h2 style="font-size:16px;margin:16px 0 4px">What changed</h2><ul class="small" style="margin:0;padding-left:18px">${r.h.map(([d, t]) => `<li>${dateEl(d)}: ${esc(t)}</li>`).join("")}</ul>` : ""}
     </div>
-    <p class="small">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}
+    ${r.adv ? `<p class="small">${link(r.adv, "Advisory")}. No CVE has been assigned yet, so this flaw is tracked under the advisory's ID,
+      with no EPSS score, KEV status or CISA assessment until a CVE exists.</p>`
+    : `<p class="small">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}
       ${r.k ? ` · ${link(`https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=${id}`, "CISA KEV entry")}` : ""}
-      · ${link(`https://api.first.org/data/v1/epss?cve=${id}`, "EPSS (FIRST.org)")}</p>
+      · ${link(`https://api.first.org/data/v1/epss?cve=${id}`, "EPSS (FIRST.org)")}</p>`}
     <p class="small muted">EPSS is FIRST.org's estimate of the chance of exploitation in the next 30 days, refreshed daily: under 1% is low,
       1 to 10% medium, 10 to 50% high, 50% and over critical. The description, CVSS score, weakness and tagged links are from the CVE record.
       Exploit entries come from the Metasploit, Nuclei and Exploit-DB indexes.

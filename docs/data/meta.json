@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11T04:49:49Z",
+ "built": "2026-12-11T13:43:26Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -445,6 +445,52 @@
     }
    ],
    "cvss": 8.1
+  },
+  {
+   "c": "cacti",
+   "component": "Cacti",
+   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
+   "cves": [
+    "GHSA-5X85-G4VC-GQ53"
+   ],
+   "level": "exploited",
+   "date": "2026-11-29",
+   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
+   "flagged": [
+    {
+     "k": "cacti/cacti",
+     "s": "Cacti",
+     "p": "Cacti",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "statement",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 2.4,
+    "s": 13.2,
+    "basis": "statement",
+    "dev": "2026-11-29",
+    "devk": "report",
+    "v": "GHSA-5X85-G4VC-GQ53",
+    "n": 1,
+    "u": 1
+   },
+   "cisa": {},
+   "scores": [
+    {
+     "v": "GHSA-5X85-G4VC-GQ53",
+     "s": 8.8,
+     "t": 76
+    }
+   ],
+   "cvss": 8.8
   },
   {
    "c": "cisco-asyncos",
@@ -1114,67 +1160,6 @@
     }
    ],
    "cvss": 9.2
-  },
-  {
-   "c": "brotli",
-   "component": "Google Brotli (C library)",
-   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
-   "cves": [
-    "CVE-2026-111497"
-   ],
-   "level": "exploited",
-   "date": "2026-10-27",
-   "kev": "2026-10-27",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 313,
-   "unfixed": 76,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 72,
-    "x": 35.0,
-    "r": 8.2,
-    "p": 17.5,
-    "s": 11.3,
-    "basis": "kev",
-    "dev": "2026-10-27",
-    "devk": "kev",
-    "v": "CVE-2026-111497",
-    "n": 313,
-    "u": 76
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.99998,
-   "scores": [
-    {
-     "v": "CVE-2026-111497",
-     "s": 9.2,
-     "e": 0.99998,
-     "k": "2026-10-27",
-     "t": 72
-    }
-   ],
-   "cvss": 9.2
   }
  ],
  "epss_date": "2026-12-10",
@@ -1273,6 +1258,67 @@
     }
    ],
    "cvss": 10.0
+  },
+  {
+   "c": "brotli",
+   "component": "Google Brotli (C library)",
+   "title": "Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)",
+   "cves": [
+    "CVE-2026-111497"
+   ],
+   "level": "exploited",
+   "date": "2026-10-27",
+   "kev": "2026-10-27",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 313,
+   "unfixed": 76,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 72,
+    "x": 35.0,
+    "r": 8.2,
+    "p": 17.5,
+    "s": 11.3,
+    "basis": "kev",
+    "dev": "2026-10-27",
+    "devk": "kev",
+    "v": "CVE-2026-111497",
+    "n": 313,
+    "u": 76
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    }
+   },
+   "epss": 0.99998,
+   "scores": [
+    {
+     "v": "CVE-2026-111497",
+     "s": 9.2,
+     "e": 0.99998,
+     "k": "2026-10-27",
+     "t": 72
+    }
+   ],
+   "cvss": 9.2
   },
   {
    "c": "vcenter",
@@ -1584,6 +1630,50 @@
    "cvss": 9.3
   },
   {
+   "c": "apereo-cas",
+   "component": "Apereo CAS (Central Authentication Service)",
+   "title": "Theme header expression injection (no CVE yet)",
+   "cves": [
+    "APEREO-CAS-2026-09-08"
+   ],
+   "level": "exploited",
+   "date": "2026-12-07",
+   "note": "Apereo's 8 September 2026 disclosure has no CVE, no ID and no CVSS score, so it is tracked under an ID made from its date. Fixed in 7.3.8.3. CrowdStrike reports three CAS compromises (a logistics company and two insurers, 4 to 9 October 2026) by one LLM-assisted actor, very likely through this flaw…",
+   "flagged": [
+    {
+     "k": "apereo/cas",
+     "s": "Apereo",
+     "p": "CAS",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "statement",
+    "t": 69,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 7.5,
+    "basis": "statement",
+    "dev": "2026-12-07",
+    "devk": "report",
+    "v": "APEREO-CAS-2026-09-08",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {},
+   "scores": [
+    {
+     "v": "APEREO-CAS-2026-09-08",
+     "t": 69
+    }
+   ]
+  },
+  {
    "c": "struts2",
    "component": "Apache Struts 2",
    "title": "Struts file upload path traversal (S2-066, S2-067)",
@@ -1789,128 +1879,6 @@
     }
    ],
    "cvss": 7.8
-  },
-  {
-   "c": "chromium",
-   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
-   "title": "Google Chromium Use-After-Free",
-   "cves": [
-    "CVE-2026-125350"
-   ],
-   "level": "exploited",
-   "date": "2026-11-10",
-   "kev": "2026-11-10",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 4,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 66,
-    "x": 35.0,
-    "r": 15.8,
-    "p": 4.0,
-    "s": 10.9,
-    "basis": "kev",
-    "dev": "2026-11-10",
-    "devk": "kev",
-    "v": "CVE-2026-125350",
-    "n": 4,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.068,
-   "scores": [
-    {
-     "v": "CVE-2026-125350",
-     "s": 8.8,
-     "e": 0.068,
-     "k": "2026-11-10",
-     "t": 66
-    }
-   ],
-   "cvss": 8.8
-  },
-  {
-   "c": "typo3",
-   "component": "TYPO3 CMS",
-   "title": "Form upload path disclosure",
-   "cves": [
-    "CVE-2026-125160"
-   ],
-   "level": "exploited",
-   "date": "2026-11-30",
-   "kev": "2026-11-30",
-   "kev_cves": 1,
-   "note": "When storing a file uploaded through a form failed, TYPO3 showed the raw error to the visitor, revealing the form's unguessable upload folder. An attacker can then find the public URL of files they upload, which leads to cross-site scripting if the form accepts HTML and the server doesn't apply TYP…",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 0,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 66,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 0.0,
-    "s": 5.7,
-    "basis": "kev",
-    "dev": "2026-11-30",
-    "devk": "kev",
-    "v": "CVE-2026-125160",
-    "n": 0,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.0092,
-   "scores": [
-    {
-     "v": "CVE-2026-125160",
-     "s": 6.3,
-     "e": 0.0092,
-     "k": "2026-11-30",
-     "t": 66
-    }
-   ],
-   "cvss": 6.3
   }
  ],
  "scoring": {
@@ -1980,6 +1948,20 @@
  "changes": [
   {
    "date": "2026-12-11",
+   "cve": "CVE-2026-109619",
+   "kind": "exploit",
+   "text": "Exploit-DB entry published",
+   "i": "PHP2Shell"
+  },
+  {
+   "date": "2026-12-11",
+   "cve": "CVE-2026-105519",
+   "kind": "euvd",
+   "text": "Listed on the EU exploited-vulnerabilities list (EUVD-2026-153468)",
+   "i": "Path-equivalence access bypass (out-of-band fix, December 2026)"
+  },
+  {
+   "date": "2026-12-11",
    "cve": "CVE-2026-105519",
    "kind": "score",
    "text": "Threat score band: High → Critical (76)",
@@ -2047,20 +2029,6 @@
    "kind": "ssvc",
    "text": "CISA published its assessment: no known exploitation; automatable: no; total control",
    "i": "November 2026 WFS flaws"
-  },
-  {
-   "date": "2026-12-10",
-   "cve": "CVE-2026-129245",
-   "kind": "ssvc",
-   "text": "CISA published its assessment: no known exploitation; automatable: no; total control",
-   "i": "November 2026 WFS flaws"
-  },
-  {
-   "date": "2026-12-10",
-   "cve": "CVE-2026-142748",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "NemesIIS"
   }
  ],
  "enrich": {
@@ -2106,18 +2074,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22342,
-  "products_with_data": 9142,
+  "assertions": 22364,
+  "products_with_data": 9144,
   "inventories": 504,
   "inventory_components": 382045,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17222,
   "product_cve_lists": 5680,
-  "spine_only_shown": 4897,
-  "components": 117,
-  "scored_items": 488,
-  "scored_cves": 590,
+  "spine_only_shown": 4896,
+  "components": 118,
+  "scored_items": 495,
+  "scored_cves": 602,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -3347,6 +3315,16 @@
    ],
    "incidents": [
     {
+     "name": "HTTP.sys header-parsing integer overflow",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-47291"
+     ],
+     "note": "An integer overflow in HTTP.sys header parsing (9.8, no login), fixed in Microsoft's June 2026 updates. Only servers whose MaxRequestBytes registry value was raised from the default are exposed. ZDI's write-up shows it crashing the system, and Core Security sells a denial-of-service exploit module for it; a commercial exploit counts since 11 December 2026 (Ben's decision). Microsoft rates exploitation more likely; none is reported.",
+     "unranged": true,
+     "trackers": []
+    },
+    {
      "name": "Path-equivalence access bypass (out-of-band fix, December 2026)",
      "year": 2026,
      "cves": [
@@ -3398,14 +3376,14 @@
     }
    ],
    "kev": 4,
-   "assertions": 132,
-   "products": 99,
-   "contains": 76,
+   "assertions": 133,
+   "products": 100,
+   "contains": 77,
    "in_range": 0,
    "verdicts": {
     "runtime_dependent": 56,
     "present": 1,
-    "fixed": 73,
+    "fixed": 74,
     "workaround": 2
    },
    "exploitation": {
@@ -4645,6 +4623,28 @@
     "Apache web server"
    ],
    "incidents": [
+    {
+     "name": "mod_http2 host-lookup heap corruption",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-137827"
+     ],
+     "note": "Concurrent HTTP/2 requests to a resource that needs a reverse DNS lookup of the client corrupt a child process's heap with no login (9.8 by CISA's score), which may lead to code execution. Only servers with HTTP/2 on and HostnameLookups On or a \"Require host\" rule are exposed. Red Hat says the reporter showed code execution in a lab with ASLR off; a vendor saying exploit code exists counts (Ben's decision, 11 December 2026). Fixed in 2.4.72 (9 December 2026). No exploitation reported.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-137827"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.4.17",
+         "fixed": "2.4.72"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "httpd path traversal and RCE (2.4.49, 2.4.50)",
      "year": 2021,
@@ -6316,6 +6316,17 @@
    ],
    "incidents": [
     {
+     "name": "December 2026 critical memory-safety flaws (CTX697390)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-141111",
+      "CVE-2026-141112",
+      "CVE-2026-141113"
+     ],
+     "note": "Three groups of memory bugs reachable with no login (9.3), each of which may lead to code execution: in Gateway and AAA virtual servers (141111), in load-balancing and content-switching virtual servers, ADNS and NAT with SIP or RTSP (141112), and in feature data paths such as LSN, NAT64 and tunnels (141113). Each needs the configuration Citrix's bulletin lists. Fixed in 14.1-73.64, 13.1-64.43, 14.1-73.64 FIPS and 13.1-37.296 FIPS and NDcPP (10 December 2026). On the watchlist from publication: critical no-login flaws in vendor engines go on without waiting for exploitation (Ben's decision, 11 December 2026). No exploitation reported yet.",
+     "trackers": []
+    },
+    {
      "name": "NetScaler 2026 exploited flaws",
      "year": 2026,
      "cves": [
@@ -6379,12 +6390,12 @@
     }
    ],
    "kev": 18,
-   "assertions": 30,
+   "assertions": 32,
    "products": 4,
-   "contains": 30,
+   "contains": 32,
    "in_range": 0,
    "verdicts": {
-    "fixed": 30
+    "fixed": 32
    },
    "exploitation": {
     "exploited": 2
@@ -6403,6 +6414,15 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "IKE-over-TLS memory leak (FG-IR-26-291)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-149133"
+     ],
+     "note": "FortiOS 8.0.0 to 8.0.3 leaks memory when IKE-over-TLS is on (it is off by default), so anyone can exhaust the firewall over TCP with no login (7.5). The fix is due in 8.0.4; until then, turn IKE-over-TLS off or limit TCP/4500 and the IKE TCP port to trusted peers. Fortinet's score says exploit code exists, which counts since 11 December 2026 (Ben's decision). No exploitation reported.",
+     "trackers": []
+    },
     {
      "name": "FortiCloud SSO login bypass",
      "year": 2026,
@@ -6492,13 +6512,14 @@
     }
    ],
    "kev": 21,
-   "assertions": 52,
+   "assertions": 53,
    "products": 12,
-   "contains": 49,
+   "contains": 50,
    "in_range": 0,
    "verdicts": {
     "fixed": 49,
-    "not_affected": 3
+    "not_affected": 3,
+    "workaround": 1
    },
    "exploitation": {
     "exploited": 2
@@ -6519,6 +6540,18 @@
     "FortiJump"
    ],
    "incidents": [
+    {
+     "name": "December 2026 flaws (path traversal, OFTP SSRF, two denials of service)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-149137",
+      "CVE-2026-126260",
+      "CVE-2026-149134",
+      "CVE-2026-149135"
+     ],
+     "note": "CVE-2026-149137 (FG-IR-26-295, 9.8): a path traversal that runs code with no login, in FortiManager, FortiAnalyzer and their cloud editions 7.2 to 8.0.1; Fortinet's score says exploit code exists. CVE-2026-126260 (FG-IR-26-274, 9.0): anyone who can reach the OFTP port can make FortiAnalyzer, or FortiManager with FortiAnalyzer features, send requests. CVE-2026-149134 (FG-IR-26-292, 7.5) and CVE-2026-149135 (FG-IR-26-293, 8.2) let anyone crash the web server or the log service; Fortinet's scores say exploit code exists for both, and some branches' fixes are still to come. None is reported exploited. Added on 11 December 2026 under Ben's rules: vendor-confirmed exploit code counts, and critical no-login flaws in vendor engines go on at publication.",
+     "trackers": []
+    },
     {
      "name": "Administrative interface authentication bypass (December 2026)",
      "year": 2026,
@@ -6545,13 +6578,13 @@
     }
    ],
    "kev": 2,
-   "assertions": 9,
+   "assertions": 23,
    "products": 4,
-   "contains": 9,
+   "contains": 23,
    "in_range": 0,
    "verdicts": {
-    "affected": 1,
-    "fixed": 8
+    "affected": 9,
+    "fixed": 14
    },
    "exploitation": {
     "exploited": 2
@@ -10393,15 +10426,51 @@
    "purl": "pkg:github/cacti/cacti",
    "cpe": "cpe:2.3:a:cacti:cacti",
    "aliases": [],
-   "keywords": [],
+   "keywords": [
+    "4HTTP2SHELL",
+    "4HTTP2ROOT"
+   ],
    "incidents": [
+    {
+     "name": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
+     "year": 2026,
+     "cves": [
+      "GHSA-5X85-G4VC-GQ53"
+     ],
+     "advisories": {
+      "GHSA-5X85-G4VC-GQ53": {
+       "url": "https://github.com/Cacti/cacti/security/advisories/GHSA-5x85-g4vc-gq53",
+       "published": "2026-11-29",
+       "cvss": {
+        "score": 8.8,
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+       },
+       "title": "Cacti 1.2.31 and earlier: a SQL injection through an unchecked profile setting lets any normal user become administrator; with guest access on, the published chain runs commands on the server in four requests."
+      }
+     },
+     "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server. watchTowr reports exploitation in the wild, captured on its decoy network from 27 November; Ben counted that on 11 December 2026. Tracked under the GitHub advisory, which covers the SQL injection step, until a CVE is assigned. Fix due in 1.2.32; until then, turn the guest account off.",
+     "affected": [
+      {
+       "cves": [
+        "GHSA-5X85-G4VC-GQ53"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.2.32"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "Unauthenticated command injection in remote_agent.php",
      "year": 2022,
      "cves": [
       "CVE-2022-46169"
      ],
-     "note": "remote_agent.php authorises callers by an address read from headers the caller sets, so an unauthenticated request can run commands when a monitored device uses a certain data source. In CISA KEV since 2023-02-16. Fixed in 1.2.23. The newer 4HTTP2SHELL zero day (GHSA-5x85-g4vc-gq53: Cacti 1.2.31 and earlier with guest access, exploited since 27 November 2026 according to watchTowr, fix due in 1.2.32) has no CVE yet; it waits in candidates.yaml.",
+     "note": "remote_agent.php authorises callers by an address read from headers the caller sets, so an unauthenticated request can run commands when a monitored device uses a certain data source. In CISA KEV since 2023-02-16. Fixed in 1.2.23.",
      "affected": [
       {
        "cves": [
@@ -10422,14 +10491,17 @@
     }
    ],
    "kev": 1,
-   "assertions": 1,
-   "products": 1,
-   "contains": 0,
+   "assertions": 3,
+   "products": 2,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
+    "workaround": 2,
     "not_affected": 1
    },
-   "exploitation": {}
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "drupal",
@@ -11653,6 +11725,61 @@
    "exploitation": {}
   },
   {
+   "id": "apereo-cas",
+   "name": "Apereo CAS (Central Authentication Service)",
+   "upstream": "https://apereo.github.io/cas/",
+   "purl": "pkg:maven/org.apereo.cas/cas-server-core",
+   "cpe": "cpe:2.3:a:apereo:central_authentication_service",
+   "aliases": [
+    "apereo cas",
+    "cas server",
+    "central authentication service"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Theme header expression injection (no CVE yet)",
+     "year": 2026,
+     "cves": [
+      "APEREO-CAS-2026-09-08"
+     ],
+     "advisories": {
+      "APEREO-CAS-2026-09-08": {
+       "url": "https://apereo.github.io/2026/09/08/vuln/",
+       "published": "2026-09-08",
+       "title": "CAS 7.3.x: a crafted theme header on the public login page makes the server evaluate a Spring expression and run the attacker's commands, with no login."
+      }
+     },
+     "note": "Apereo's 8 September 2026 disclosure has no CVE, no ID and no CVSS score, so it is tracked under an ID made from its date. Fixed in 7.3.8.3. CrowdStrike reports three CAS compromises (a logistics company and two insurers, 4 to 9 October 2026) by one LLM-assisted actor, very likely through this flaw, with stolen signing keys and MFA seeds: rotate those after patching.",
+     "affected": [
+      {
+       "cves": [
+        "APEREO-CAS-2026-09-08"
+       ],
+       "ranges": [
+        {
+         "introduced": "7.3.0",
+         "fixed": "7.3.8.3"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 1,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
    "id": "langflow",
    "name": "Langflow",
    "upstream": "https://github.com/langflow-ai/langflow/security/advisories",
@@ -12104,7 +12231,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1291,
+   "assertions": 1313,
    "latest": "2026-12-11",
    "fv": "community",
    "dp": [
