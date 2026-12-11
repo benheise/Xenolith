@@ -3,6 +3,26 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-11: Apache HTTP Server flaws the daily watch missed
+
+Ben asked about CVE-2026-137827. It had never been considered: `apache-httpd` has a generic purl,
+so `advisories` doesn't query its flaws, and none is in KEV. Checking Apache's own page turned up
+two months of misses. 116 components, 590 tracked CVEs, 1,137 statements.
+
+- **Added: CVE-2026-119618 under `apache-httpd`** (mod_http2 assign_headers heap corruption, 8.1,
+  no login, fixed in 2.4.71 on 11 November). A public proof of concept on GitHub shows the heap
+  corruption and crashes. No exploitation is reported, so it scores 40 (medium), and no stored
+  inventory lists an affected build yet. Range 2.4.55 to 2.4.70 from the record. The
+  watchlist-additions test expected 2.4.60 to be clean and now expects it flagged, with 2.4.71
+  clean.
+- **New candidate (`not-exploited`): Apache 2.4.72** (9 December). CVE-2026-137827 (mod_http2
+  heap corruption where the server does reverse DNS lookups, 9.8), CVE-2026-130807 (mod_ssl
+  use-after-free on HTTP/2, 9.8), and two HTTP/2 crashes (CVE-2026-138782, CVE-2026-141404, 7.5).
+  None has a proof of concept, a name or reported exploitation. Red Hat says CVE-2026-137827's
+  reporter ran code only in a lab with ASLR off.
+- **Gap:** watchlist components with generic purls (Apache httpd, OpenSSL, nginx and the vendor
+  engines) get no advisory check unless a flaw reaches KEV or the news.
+
 ## 2026-12-10: FortiManager and FortiAnalyzer join the watchlist (Ben's decision)
 
 Ben decided that product lines built on one codebase count as a vendor engine, even when CISA KEV

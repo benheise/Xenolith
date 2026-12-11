@@ -387,3 +387,30 @@ candidates:
     checked: 2026-12-10
     sources:
       - https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
+
+  # Apache HTTP Server 2.4.72 (9 December 2026). `apache-httpd` has a generic purl, so the
+  # `advisories` check doesn't see its flaws; these were found on 11 December after Ben asked.
+  - id: apache-httpd-2-4-72
+    name: "Apache HTTP Server 2.4.72 fixes: mod_http2 host-lookup RCE, mod_ssl HTTP/2 use-after-free, two HTTP/2 crashes"
+    cves: [CVE-2026-137827, CVE-2026-130807, CVE-2026-138782, CVE-2026-141404]
+    component: apache-httpd
+    status: not-exploited
+    why: >-
+      Four of the 14 flaws fixed in 2.4.72 are critical or high and network-reachable by CISA's
+      scores (Apache's records give none). CVE-2026-137827 (Apache: critical; 9.8): concurrent
+      HTTP/2 requests corrupt the heap where the server does reverse DNS lookups of clients
+      (HostnameLookups On or Require host), possibly to code execution; Red Hat says the reporter
+      showed code execution only in a lab with ASLR off. CVE-2026-130807 (important; 9.8): a TLS
+      error on an HTTP/2 connection causes a use-after-free in mod_ssl, a crash or possibly code
+      execution. CVE-2026-138782 and CVE-2026-141404 (important; 7.5): HTTP/2 requests crash a
+      child process. None is in KEV, CISA's assessments say no exploitation, and no public proof
+      of concept or name exists. The other ten are below high or local.
+    recheck: >-
+      A KEV listing, a named exploitation report, a public proof of concept or a name. Then add it
+      under `apache-httpd` with ranges from the record, fixed in 2.4.72 (CVE-2026-137827 and
+      CVE-2026-130807 from 2.4.17, CVE-2026-138782 from 2.4.47, CVE-2026-141404 from 2.4.55).
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://httpd.apache.org/security/vulnerabilities_24.html
+      - https://access.redhat.com/security/cve/cve-2026-137827
