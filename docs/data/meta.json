@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11T01:44:18Z",
+ "built": "2026-12-11T02:59:59Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -2106,15 +2106,15 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22221,
-  "products_with_data": 9089,
+  "assertions": 22276,
+  "products_with_data": 9134,
   "inventories": 504,
   "inventory_components": 382045,
-  "cpe_linked_clusters": 23,
-  "cpe_linked_entries": 25,
-  "spine_products": 17229,
-  "product_cve_lists": 5684,
-  "spine_only_shown": 4915,
+  "cpe_linked_clusters": 22,
+  "cpe_linked_entries": 24,
+  "spine_products": 17222,
+  "product_cve_lists": 5679,
+  "spine_only_shown": 4898,
   "components": 116,
   "scored_items": 487,
   "scored_cves": 589,
@@ -3277,7 +3277,7 @@
      "cves": [
       "CVE-2026-142748"
      ],
-     "note": "Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). watchTowr named it and captured exploitation on 9 December 2026; in CISA KEV since the same day, and VulnCheck published a proof of concept on 8 December. Fixed in Microsoft's 8 December 2026 updates: 4.8 build 4.8.4813.0, 4.8.1 build 4.8.9366.0, 4.6.2 to 4.7.2 build 4.7.4152.0, and 3.5 per Windows release. ASP.NET Core and .NET 5 and later are not affected.",
+     "note": "Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). watchTowr named it and captured exploitation on 9 December 2026; in CISA KEV since the same day, and VulnCheck published a proof of concept on 8 December. Fixed in Microsoft's 8 December 2026 updates: 4.8 build 4.8.4813.0, 4.8.1 build 4.8.9366.0, 4.6.2 to 4.7.2 build 4.7.4152.0, and 3.5 per Windows release. ASP.NET Core and .NET 5 and later are not affected. Any product that serves ASP.NET pages from .NET Framework is reachable through its server, whether or not its vendor has said so: patch the server.",
      "unranged": true,
      "trackers": [],
      "kev": {
@@ -3285,7 +3285,10 @@
      },
      "kev_ransomware": [
       "CVE-2026-142748"
-     ]
+     ],
+     "hp": {
+      "iis": 55
+     }
     },
     {
      "name": "Earlier exploited flaws (CISA KEV)",
@@ -3394,11 +3397,12 @@
     }
    ],
    "kev": 4,
-   "assertions": 75,
-   "products": 42,
+   "assertions": 130,
+   "products": 97,
    "contains": 75,
    "in_range": 0,
    "verdicts": {
+    "runtime_dependent": 55,
     "fixed": 73,
     "workaround": 2
    },
@@ -11984,6 +11988,20 @@
    ]
   },
   {
+   "id": "iis-inventory",
+   "name": "IIS vendor inventory (NemesIIS watchlist)",
+   "kind": "tracker",
+   "url": "https://github.com/malwarejake/nemesiis-vendor-watchlist",
+   "license": "CC0-1.0",
+   "notes": "Products whose vendor install or system-requirements documentation requires or supports Microsoft IIS. Each is recorded against the IIS component as \"uses host runtime\" (the product runs on the customer's IIS, so the server is what gets patched), not as a statement about any CVE. Entries resting only on forum, partner or third-party reports are left out.",
+   "assertions": 50,
+   "latest": "2026-12-10",
+   "fv": "hand-listed",
+   "dp": [
+    "https://github.com/malwarejake/nemesiis-vendor-watchlist"
+   ]
+  },
+  {
    "id": "csaf",
    "name": "Vendor CSAF advisories and VEX",
    "kind": "vendor-advisory",
@@ -12031,8 +12049,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1271,
-   "latest": "2026-12-10",
+   "assertions": 1276,
+   "latest": "2026-12-11",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/bamboo/downloads/binary/atlassian-bamboo-13.0.1.tar.gz",
@@ -12048,7 +12066,7 @@
    "notes": "Vendor/product names from CNA-published CVE records, ranked by CVE and KEV counts. Records for package-ecosystem components are excluded.",
    "assertions": 0,
    "latest": "",
-   "products": 17229
+   "products": 17222
   }
  ],
  "comparables": [

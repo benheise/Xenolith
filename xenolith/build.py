@@ -60,6 +60,8 @@ COMPARABLES = [
 ]
 
 FRONTEND_NOTES_LIMIT = 320
+# Statuses that say a product runs on, or embeds, a host component such as IIS.
+HOST_VERDICTS = {"runtime_dependent", "present"}
 FRONTEND_REFS_LIMIT = 4
 
 
@@ -569,12 +571,22 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     kev_path = data_dir / "spine" / "kev_watchlist.json"
     kev_cves: dict[str, dict] = json.loads(kev_path.read_text(encoding="utf-8"))["cves"] if kev_path.exists() else {}
 
+    # Products that run on a host component (IIS, say) the customer installs or the product embeds.
+    # An incident with `hosts:` points at them: the flaw is reached through that server.
+    host_products = {cid: len({a["product_key"] for a in rows if a["verdict"] in HOST_VERDICTS})
+                     for cid, rows in by_component.items()}
+
+    def hosts_of(inc: dict) -> dict:
+        return {cid: host_products.get(cid, 0) for cid in inc.get("hosts", [])}
+
     def with_kev(incidents: list[dict]) -> list[dict]:
         out = []
         for inc in incidents:
             listed = {c: kev_cves[c]["added"] for c in inc.get("cves", []) if c in kev_cves}
             ransom = sorted(c for c in listed if kev_cves[c].get("ransomware"))
-            out.append({**inc, **({"kev": listed} if listed else {}), **({"kev_ransomware": ransom} if ransom else {})})
+            hp = hosts_of(inc)
+            out.append({**{k: v for k, v in inc.items() if k != "hosts"}, **({"kev": listed} if listed else {}),
+                        **({"kev_ransomware": ransom} if ransom else {}), **({"hp": hp} if hp else {})})
         return out
 
     components_meta = []
@@ -738,6 +750,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     **({"rw": True} if kev and kev.get("ransomware") else {}),
                     **({"x": by_cve_level[key]} if key in by_cve_level else {}),
                     "n": len(by_cve_products.get(key, ())), "u": len(by_cve_open.get(key, ())),
+                    **({"hp": hosts_of(inc)} if inc.get("hosts") else {}),
                 }
                 # The threat score. LEV is worked out only for flaws outside KEV: a KEV listing
                 # already says the flaw was exploited.

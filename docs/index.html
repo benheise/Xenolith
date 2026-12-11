@@ -658,6 +658,13 @@ function productCard(p, q) {
     <div class="comp-badges">${exploits}${badges}</div>${spine}
   </button>`;
 }
+// Products listed as running on a host component (IIS, say): the flaw reaches them through that server.
+function hostName(id) { return id === "iis" ? "IIS" : compName(id); }
+function hostLink(id, n) {
+  return `<a href="#c=${encodeURIComponent(id)}&f=runtime_dependent">${fmt(n)} product${n === 1 ? "" : "s"} that run on ${esc(hostName(id))}</a>
+    <span class="small muted">from vendor install and requirements docs, with no vendor statement on this CVE. Exposed when the server runs
+    ASP.NET on .NET Framework without the fix.</span>`;
+}
 function compName(id) { const c = META.components.find(x => x.id === id); return c ? c.id : id; }
 function bindCards() {
   app.querySelectorAll("[data-c]").forEach(el => el.addEventListener("click", () => go({ c: el.dataset.c })));
@@ -688,6 +695,7 @@ async function showComponent(id, filterKey, text) {
       <h2>${best >= 0 ? scoreChip(best, true) + " " : ""}${esc(i.name)} <span class="small muted" style="font-weight:400">${esc(i.year)}</span></h2>
       ${rows.length ? cveMetrics(rows, (i.kev_ransomware || []).length ? `<span class="hot">Ransomware<b>Known use</b></span>` : "") : ""}
       ${i.note ? `<div class="meta">${esc(i.note)}</div>` : ""}
+      ${Object.entries(i.hp || {}).filter(([, n]) => n).map(([hc, n]) => `<div class="meta">Also check the servers of ${hostLink(hc, n)}</div>`).join("")}
       ${rows.length ? cveTable(rows, i.name) : ""}
       ${(i.trackers || []).length ? `<div class="meta">Trackers: ${i.trackers.map(u => link(u)).join(", ")}</div>` : ""}
     </section>`;
@@ -1355,6 +1363,7 @@ async function showCve(id) {
   if (r.pub) row("Published", dateEl(r.pub));
   row("Component", `<a href="#c=${encodeURIComponent(r.c)}">${esc(comp ? comp.name : r.c)}</a>`);
   row("Products", r.n ? `<a href="#c=${encodeURIComponent(r.c)}">${fmt(r.n)} with a vendor statement</a>${r.u ? `, ${fmt(r.u)} with no fix stated` : ""}` : `<span class="small muted">no vendor statements yet</span>`);
+  for (const [hc, hn] of Object.entries(r.hp || {})) if (hn) row(`Runs on ${esc(hostName(hc))}`, hostLink(hc, hn));
   if (r.cvss && r.cvss.vector) row("CVSS vector", `<span class="hash">${esc(r.cvss.vector)}</span>`);
   // Evidence of attacks outranks a forecast, so it leads the card when there is any.
   const lead = r.k || r.x === "exploited" ? `<span class="badge x-exploited">Exploited in the wild</span>` : r.x ? exploitBadge(r.x) : "";

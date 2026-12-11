@@ -17,7 +17,7 @@ from . import prepare as prepare_mod
 from . import wanted as wanted_mod
 from .catalog import ROOT
 from .model import dedupe, read_ndjson, stamp, write_ndjson
-from .sources import cisa_log4j, community, community_sbom, csaf, cvelist, ncsc_markdown, notices
+from .sources import cisa_log4j, community, community_sbom, csaf, cvelist, iis_inventory, ncsc_markdown, notices
 
 DATA = ROOT / "data"
 DOCS_DATA = ROOT / "docs" / "data"
@@ -27,6 +27,8 @@ TRACKERS = [
     ("ncsc-nl-php2shell", "NCSC-NL/php2shell", "php"),
     ("ncsc-nl-log4shell", "NCSC-NL/log4shell", "log4j-core"),
     ("cisa-log4j", "cisagov/log4j-affected-db", "log4j-core"),
+    # Products whose vendor docs require or support IIS (CC0). Not CVE statements: see iis_inventory.
+    ("iis-inventory", "malwarejake/nemesiis-vendor-watchlist", "iis"),
 ]
 
 
@@ -57,6 +59,8 @@ def cmd_trackers(args) -> int:
         as_of = _git(path, "%cs") or ""
         if source_id == "cisa-log4j":
             rows, stats = cisa_log4j.ingest(path, catalog=cat, commit=commit)
+        elif source_id == "iis-inventory":
+            rows, stats = iis_inventory.ingest(path, catalog=cat, commit=commit, as_of=as_of)
         else:
             rows, stats = ncsc_markdown.ingest(
                 path, source_id=source_id, repo_url=f"https://github.com/{repo}",

@@ -469,8 +469,12 @@ components:
           same day, and VulnCheck published a proof of concept on 8 December. Fixed in
           Microsoft's 8 December 2026 updates: 4.8 build 4.8.4813.0, 4.8.1 build 4.8.9366.0, 4.6.2
           to 4.7.2 build 4.7.4152.0, and 3.5 per Windows release. ASP.NET Core and .NET 5 and
-          later are not affected.
+          later are not affected. Any product that serves ASP.NET pages from .NET Framework is
+          reachable through its server, whether or not its vendor has said so: patch the server.
         unranged: true
+        # Products that run on IIS, listed from vendor install docs with no statement on this
+        # CVE: shown on the CVE card and here as the hosts to check.
+        hosts: [iis]
         trackers: []
       - name: Earlier exploited flaws (CISA KEV)
         year: 2024

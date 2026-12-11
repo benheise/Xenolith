@@ -84,6 +84,29 @@ tracked CVEs (500 in CISA KEV), 1,128 statements. NemesIIS stays first (89).
 - **Not read:** Sophos (no reply), Esri (HTTP 403), Arista (HTTP 406), Broadcom's VMSA-2026-0011
   page (did not load). drupal.org, Delinea's and Sitecore's trust portals were not retried.
 
+## 2026-12-11: Products that run on IIS, linked from NemesIIS
+
+Ben asked for every product that runs on IIS to be listed for NemesIIS, not only those known to
+use ASP.NET.
+
+- **New source: the IIS vendor inventory** (malwarejake/nemesiis-vendor-watchlist, CC0-1.0),
+  cloned and ingested with the other trackers on each refresh. 50 of its 57 products rest on vendor
+  install or requirements docs and are recorded against the `iis` component as "Uses host runtime",
+  with no CVE: the product runs on the customer's IIS. The note says why IIS is needed, whether the
+  docs require ASP.NET on .NET Framework, and the catalog's NemesIIS priority. The 7 resting only
+  on forum, partner or third-party reports are left out.
+- **5 more from vendor docs** (community rows): Microsoft Remote Desktop Web Access, CyberArk
+  Trust Protection Foundation, Veritas Enterprise Vault, Optimizely CMS 11 and earlier, and
+  Netwrix Password Manager. 55 products in all.
+- **NemesIIS links to them.** `hosts: [iis]` on the incident adds a "Runs on IIS" row to the CVE
+  card and a line under the incident on the .NET Framework page, both opening the IIS list. They
+  are not counted as statements on the CVE and don't change its threat score (89). The note adds:
+  any product that serves ASP.NET pages from .NET Framework is reachable through its server, so
+  patch the server.
+- **Identity.** Inventory spellings join existing pages (Exchange Server, Configuration Manager,
+  TeamCity, Sitecore Experience Platform, Telerik Report Server and others); "Progress Software"
+  is now the same supplier as "Progress"; Citrix "StoreFront Server" is StoreFront.
+
 ## 2026-12-11: Product pages list their CVEs; former names find products
 
 - **Product pages list the CVEs behind their counts.** The two figures ("CVEs naming this product",
