@@ -559,6 +559,10 @@ components:
   # December 2026): NemesIIS needs ASP.NET listening for requests, not IIS. The notices names are
   # packages that run only on System.Web (MVC 5, Web Pages, Web API web host, the OWIN and
   # SignalR System.Web hosts, Web Forms control suites), so a product listing one serves ASP.NET.
+  # Checked and left off (11 December 2026): AD FS from Windows Server 2012 R2 (built on HTTP.sys,
+  # no IIS and no ASP.NET pages; only AD FS 2.0 and the Windows Server 2012 version are listed),
+  # and Windows Admin Center (a Katana self-hosted gateway on .NET Framework up to 2311, which
+  # doesn't use System.Web; ASP.NET Core on Kestrel and .NET 8 from 2410).
   - id: aspnet-framework
     name: ASP.NET on .NET Framework (System.Web)
     upstream: https://learn.microsoft.com/aspnet/overview

@@ -104,6 +104,16 @@ tracked CVEs (500 in CISA KEV), 1,128 statements. NemesIIS stays first (89).
 - **Not read:** Sophos (no reply), Esri (HTTP 403), Arista (HTTP 406), Broadcom's VMSA-2026-0011
   page (did not load). drupal.org, Delinea's and Sitecore's trust portals were not retried.
 
+## 2026-12-11: AD FS and Windows Admin Center checked for NemesIIS
+
+- **AD FS 2.0 (and AD FS in Windows Server 2012) added** to both host lists: its sign-in pages
+  are an ASP.NET application in IIS (/adfs/ls). From Windows Server 2012 R2, AD FS is built on
+  HTTP.sys with no IIS and no ASP.NET pages (web themes and onload.js instead), so it isn't listed.
+- **Windows Admin Center not listed.** Up to 2311 its gateway is a Katana (OWIN) self-hosted
+  service on .NET Framework, which doesn't run on System.Web; from 2410 it is ASP.NET Core on
+  Kestrel and .NET 8, outside NemesIIS's scope.
+- Neither product has a Microsoft statement on NemesIIS yet. Host lists: IIS 57, ASP.NET 55.
+
 ## 2026-12-11: Products that serve ASP.NET without IIS, linked from NemesIIS
 
 Ben's point: NemesIIS needs an ASP.NET (System.Web) app on .NET Framework that takes requests,
