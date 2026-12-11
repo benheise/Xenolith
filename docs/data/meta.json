@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11T01:20:47Z",
+ "built": "2026-12-11T01:44:18Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -378,6 +378,73 @@
     }
    ],
    "cvss": 9.8
+  },
+  {
+   "c": "iis",
+   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
+   "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
+   "cves": [
+    "CVE-2026-105519"
+   ],
+   "level": "exploited",
+   "date": "2026-12-10",
+   "kev": "2026-12-10",
+   "kev_cves": 1,
+   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote…",
+   "flagged": [
+    {
+     "k": "microsoft/internet-information-services",
+     "s": "Microsoft",
+     "p": "Internet Information Services (IIS)",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 25,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 5.7,
+    "s": 10.3,
+    "basis": "kev",
+    "dev": "2026-12-10",
+    "devk": "kev",
+    "v": "CVE-2026-105519",
+    "n": 25,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true
+   },
+   "scores": [
+    {
+     "v": "CVE-2026-105519",
+     "s": 8.1,
+     "k": "2026-12-10",
+     "t": 76
+    }
+   ],
+   "cvss": 8.1
   },
   {
    "c": "cisco-asyncos",
@@ -954,73 +1021,6 @@
     }
    ],
    "cvss": 10.0
-  },
-  {
-   "c": "iis",
-   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
-   "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
-   "cves": [
-    "CVE-2026-105519"
-   ],
-   "level": "exploited",
-   "date": "2026-12-10",
-   "kev": "2026-12-10",
-   "kev_cves": 1,
-   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote…",
-   "flagged": [
-    {
-     "k": "microsoft/internet-information-services",
-     "s": "Microsoft",
-     "p": "Internet Information Services (IIS)",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 72,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 10.3,
-    "basis": "kev",
-    "dev": "2026-12-10",
-    "devk": "kev",
-    "v": "CVE-2026-105519",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true
-   },
-   "scores": [
-    {
-     "v": "CVE-2026-105519",
-     "s": 8.1,
-     "k": "2026-12-10",
-     "t": 72
-    }
-   ],
-   "cvss": 8.1
   },
   {
    "c": "geoserver",
@@ -1980,6 +1980,13 @@
  "changes": [
   {
    "date": "2026-12-11",
+   "cve": "CVE-2026-105519",
+   "kind": "score",
+   "text": "Threat score band: High → Critical (76)",
+   "i": "Path-equivalence access bypass (out-of-band fix, December 2026)"
+  },
+  {
+   "date": "2026-12-11",
    "cve": "CVE-2026-16232",
    "kind": "score",
    "text": "Threat score band: Critical → High (74)",
@@ -2054,13 +2061,6 @@
    "kind": "report",
    "text": "A vendor or responder reports attacks",
    "i": "NemesIIS"
-  },
-  {
-   "date": "2026-12-10",
-   "cve": "CVE-2026-94127",
-   "kind": "score",
-   "text": "Threat score band: High → Medium (54)",
-   "i": "BIG-IP APM OAuth heap overflow"
   }
  ],
  "enrich": {
@@ -2071,7 +2071,7 @@
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-10"
+    "ok": "2026-12-11"
    },
    "cve": {
     "ok": "2026-12-11"
@@ -2106,15 +2106,15 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22195,
-  "products_with_data": 9086,
+  "assertions": 22221,
+  "products_with_data": 9089,
   "inventories": 504,
   "inventory_components": 382045,
   "cpe_linked_clusters": 23,
   "cpe_linked_entries": 25,
-  "spine_products": 16862,
-  "product_cve_lists": 0,
-  "spine_only_shown": 4770,
+  "spine_products": 17229,
+  "product_cve_lists": 5684,
+  "spine_only_shown": 4915,
   "components": 116,
   "scored_items": 487,
   "scored_cves": 589,
@@ -3394,12 +3394,12 @@
     }
    ],
    "kev": 4,
-   "assertions": 49,
-   "products": 39,
-   "contains": 49,
+   "assertions": 75,
+   "products": 42,
+   "contains": 75,
    "in_range": 0,
    "verdicts": {
-    "fixed": 47,
+    "fixed": 73,
     "workaround": 2
    },
    "exploitation": {
@@ -11990,14 +11990,14 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 5914,
+   "assertions": 5940,
    "latest": "2026-12-10",
    "publishers": {
     "Red Hat Product Security": 3640,
     "Siemens ProductCERT": 920,
     "CISA": 741,
     "Cisco": 253,
-    "Microsoft Security Response Center": 172,
+    "Microsoft Security Response Center": 198,
     "ABB PSIRT": 83,
     "Schneider Electric CPCERT": 77,
     "SICK PSIRT": 22,
@@ -12048,7 +12048,7 @@
    "notes": "Vendor/product names from CNA-published CVE records, ranked by CVE and KEV counts. Records for package-ecosystem components are excluded.",
    "assertions": 0,
    "latest": "",
-   "products": 16862
+   "products": 17229
   }
  ],
  "comparables": [

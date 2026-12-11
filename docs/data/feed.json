@@ -436,6 +436,83 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/iis/CVE-2026-105519",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-105519",
+   "title": "Path-equivalence access bypass (out-of-band fix, December 2026) (score 76)",
+   "content_text": "Threat score 76 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote… Products named: Microsoft Internet Information Services (IIS). 25 products have a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "exploited",
+    "iis",
+    "CVE-2026-105519"
+   ],
+   "_xenolith": {
+    "c": "iis",
+    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
+    "cves": [
+     "CVE-2026-105519"
+    ],
+    "level": "exploited",
+    "date": "2026-12-10",
+    "kev": "2026-12-10",
+    "flagged": [
+     {
+      "k": "microsoft/internet-information-services",
+      "s": "Microsoft",
+      "p": "Internet Information Services (IIS)",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 25,
+    "unfixed": 0,
+    "cvss": 8.1,
+    "scores": [
+     {
+      "v": "CVE-2026-105519",
+      "s": 8.1,
+      "k": "2026-12-10",
+      "t": 76
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "kev",
+     "sev": "ssvc",
+     "t": 76,
+     "x": 35.0,
+     "r": 25.0,
+     "p": 5.7,
+     "s": 10.3,
+     "basis": "kev",
+     "dev": "2026-12-10",
+     "devk": "kev",
+     "v": "CVE-2026-105519",
+     "n": 25,
+     "u": 0
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "no",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       14,
+       false
+      ]
+     },
+     "ft": true
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/cisco-asyncos/CVE-2026-131530",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-131530",
    "title": "Anti-Spam engine email-header code injection (score 75)",
@@ -1093,83 +1170,6 @@
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/iis/CVE-2026-105519",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-105519",
-   "title": "Path-equivalence access bypass (out-of-band fix, December 2026) (score 72)",
-   "content_text": "Threat score 72 of 100 (High). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote… Products named: Microsoft Internet Information Services (IIS). 1 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-12-10T00:00:00Z",
-   "date_modified": "2026-12-10T00:00:00Z",
-   "tags": [
-    "exploited",
-    "iis",
-    "CVE-2026-105519"
-   ],
-   "_xenolith": {
-    "c": "iis",
-    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
-    "cves": [
-     "CVE-2026-105519"
-    ],
-    "level": "exploited",
-    "date": "2026-12-10",
-    "kev": "2026-12-10",
-    "flagged": [
-     {
-      "k": "microsoft/internet-information-services",
-      "s": "Microsoft",
-      "p": "Internet Information Services (IIS)",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 1,
-    "unfixed": 0,
-    "cvss": 8.1,
-    "scores": [
-     {
-      "v": "CVE-2026-105519",
-      "s": 8.1,
-      "k": "2026-12-10",
-      "t": 72
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "kev",
-     "sev": "ssvc",
-     "t": 72,
-     "x": 35.0,
-     "r": 25.0,
-     "p": 1.2,
-     "s": 10.3,
-     "basis": "kev",
-     "dev": "2026-12-10",
-     "devk": "kev",
-     "v": "CVE-2026-105519",
-     "n": 1,
-     "u": 0
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "no",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       14,
-       false
-      ]
-     },
-     "ft": true
-    }
-   }
-  },
-  {
    "id": "tag:benheise.github.io,2026:xenolith/geoserver/CVE-2026-129243",
    "url": "https://benheise.github.io/Xenolith/#c=geoserver",
    "title": "November 2026 WFS flaws (score 72)",
@@ -1345,6 +1345,19 @@
      }
     }
    }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-11/CVE-2026-105519/score/38590278",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-105519",
+   "title": "CVE-2026-105519: Threat score band: High → Critical (76)",
+   "content_text": "CVE-2026-105519 (Path-equivalence access bypass (out-of-band fix, December 2026)): Threat score band: High → Critical (76).",
+   "date_published": "2026-12-11T00:00:00Z",
+   "date_modified": "2026-12-11T00:00:00Z",
+   "tags": [
+    "change",
+    "score",
+    "CVE-2026-105519"
+   ]
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-11/CVE-2026-16232/score/51269799",
@@ -1721,19 +1734,6 @@
     "change",
     "score",
     "CVE-2026-126714"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-05/CVE-2025-22225/score/13852112",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2025-22225",
-   "title": "CVE-2025-22225: Threat score band: Medium → High (57)",
-   "content_text": "CVE-2025-22225 (Exploited flaws (CISA KEV)): Threat score band: Medium → High (57).",
-   "date_published": "2026-12-05T00:00:00Z",
-   "date_modified": "2026-12-05T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2025-22225"
    ]
   }
  ]
