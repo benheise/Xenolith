@@ -42,7 +42,9 @@ jobs:
           git clone --depth 1 https://github.com/NCSC-NL/php2shell src/NCSC-NL_php2shell
           git clone --depth 1 https://github.com/NCSC-NL/log4shell src/NCSC-NL_log4shell
           git clone --depth 1 https://github.com/cisagov/log4j-affected-db src/cisagov_log4j-affected-db
-          git clone --depth 1 https://github.com/malwarejake/nemesiis-vendor-watchlist src/malwarejake_nemesiis-vendor-watchlist
+          # A personal repository: if it goes away, keep the stored rows rather than fail the refresh.
+          git clone --depth 1 https://github.com/malwarejake/nemesiis-vendor-watchlist src/malwarejake_nemesiis-vendor-watchlist \
+            || echo "::warning::IIS vendor inventory not cloned; keeping the stored rows"
 
       - name: Ingest incident trackers
         run: python -m xenolith trackers --src src
