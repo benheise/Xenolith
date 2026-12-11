@@ -3,6 +3,64 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-10: Daily watch (evening)
+
+CISA added four flaws to KEV on 10 December. Two are in watchlist components and go in: an IIS
+flaw Microsoft fixed out of band, and a PAN-OS SAML flaw. FortiManager and FortiAnalyzer wait for
+Ben's decision. Citrix's new NetScaler bulletin is recorded as candidates. 115 components, 587
+tracked CVEs (500 in CISA KEV), 1,128 statements. NemesIIS stays first (89).
+
+- **Added: CVE-2026-105519 under `iis`** (path-equivalence access bypass, 8.1, no login). Apps
+  using ASP.NET Forms authentication with configuration-based access rules can be reached past
+  those rules, up to code execution. Microsoft shipped an out-of-band update on 10 December, says
+  it is being exploited, and advises rotating ASP.NET machine keys on servers that may have been
+  reached. In KEV with forensic triage (due 13 December). Unranged like the rest of `iis`. It enters
+  the Threats tab at twelfth (72). Statement: Microsoft IIS fixed, exploited. watchTowr's FAQ
+  (10 December) still says no exploitation is reported; Microsoft's own statement and KEV meet the
+  bar.
+- **Added: CVE-2026-0342 under `pan-os`** (SAML signature check, 8.3, no login): denial of service
+  or requests to internal services, where a SAML profile is in use. Palo Alto Networks reports
+  exploit attempts. Statements: PAN-OS fixed and attempted (exploited through the KEV row),
+  Panorama fixed, Prisma Access fixed (mitigated by default signatures), Cloud NGFW not affected.
+  Scores 70, below the top 15.
+- **New candidate, needs Ben's decision: FortiManager and FortiAnalyzer** (CVE-2026-147577,
+  FG-IR-26-290, 9.6, no login, exploited on FortiManager, in KEV). Not FortiOS code, so not
+  `fortios`. Whether the two product lines count as one vendor engine is a judgement call: KEV
+  names them as one product, and FortiJump (CVE-2024-47575) was never added. Listed with both CVEs.
+- **New candidates: NetScaler bulletin CTX697390** (10 December). Ten network flaws in ADC and
+  Gateway wait as `not-exploited`: three critical memory bugs that may lead to code execution
+  (CVE-2026-141111 to 141113), six high denial-of-service flaws and a management-plane privilege
+  escalation. Citrix and CISA report no exploitation, and there is no public proof of concept yet.
+  The SVM bypass (141110) and the routing-daemon bugs (141114) are adjacent-network in their
+  records and go to `out-of-scope`. NetScaler Console's two (141122, 141123) are adjacent and in a
+  separate product, so they are not recorded.
+- **Left out:** JetBrains TeamCity CVE-2026-136858 (single product, now in KEV).
+- **Statements.** Splunk SVD-2026-1102 (10 December): AppDynamics On-Premises Events Service fix
+  corrected from 26.7.4 to 26.7.2.
+- **OSV advisories (3 days):** nothing new in watchlist packages.
+- **Change log, 9 to 11 December:**
+  - NemesIIS moved into the critical EPSS band (99.1%) and onto the EU exploited list.
+  - IIS2Bleed (CVE-2026-145705) moved into the high EPSS band (10.9%). CISA's assessment says no
+    known exploitation, automatable, partial control.
+  - BIG-IP APM CVE-2026-145717 went onto the EU exploited list.
+  - CISA assessed GeoServer chain steps 4 and 5: no known exploitation, total control.
+  - Ageing band moves: vCenter CVE-2026-123890 and Check Point CVE-2026-16232 from critical to
+    high (74), nginx CVE-2026-123633 from high to medium (54).
+- **Top 15:** the IIS flaw enters twelfth. The rsync daemon overflow (71) leaves.
+- **Exploitation search (last 48 hours):** in watchlist components, only the KEV additions above.
+  The rubygems.org upload flaw (GHSA-7h7w-m82c-x2xg) is in the hosted registry, not a shipped
+  component. Ruby2Shell, GeoServer's candidates, HTTP.sys CVE-2026-47291 and IIS
+  CVE-2026-119961: no exploitation reported.
+- **Candidates rechecked:** Cacti 4HTTP2SHELL and Apereo CAS still have no CVE. The librsvg record
+  still rates CVE-2026-96889 local.
+- **No change:** Fortinet FG-IR-26-278 (8 December), Cisco's Java4Shell advisory (final, 2
+  December) and AsyncOS advisory (1.0), F5 K000163963 (9 December), Citrix CTX697367 (9 December),
+  Trend Micro KA-0025110 (as of 20 November) and KA-0025508 (as of 9 December), Palo Alto Networks'
+  Java4Shell page (1 December), MSRC for NemesIIS and IIS2Bleed, DigiCert (20 November), Hitachi
+  Vantara (3 December).
+- **Not read:** Sophos (no reply), Esri (HTTP 403), Arista (HTTP 406), Broadcom's VMSA-2026-0011
+  page (did not load). drupal.org, Delinea's and Sitecore's trust portals were not retried.
+
 ## 2026-12-10: Distribution packages skip the range check; vendor SBOMs from GitHub
 
 From a GitHub code search for CycloneDX files (2,935 evaluated; most are open-source projects,

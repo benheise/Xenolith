@@ -498,6 +498,21 @@ components:
       - '^(?:microsoft )?(?:iis|internet information services)$'
       - '^http\.sys$'
     incidents:
+      - name: Path-equivalence access bypass (out-of-band fix, December 2026)
+        year: 2026
+        cves: [CVE-2026-105519]
+        note: >-
+          A crafted request with no login that IIS resolves to an equivalent path gets past an
+          application's configuration-based access rules. Only applications that use ASP.NET Forms
+          authentication with such rules on a protected endpoint are exposed; depending on the
+          application that leaks data, opens protected functions, crashes it or runs code (8.1,
+          high attack complexity). Microsoft fixed it out of band on 10 December 2026, two days
+          after NemesIIS (a separate bug), and says it is being exploited; in CISA KEV since 10
+          December with forensic triage required. Restart after the update. Microsoft advises
+          investigating any server that may have been reached and rotating its ASP.NET machine
+          keys, since stolen keys keep working after the patch.
+        unranged: true
+        trackers: []
       - name: IIS2Bleed
         year: 2026
         cves: [CVE-2026-145705]
@@ -1835,9 +1850,9 @@ components:
     incidents:
       - name: PAN-OS 2026 exploited flaws
         year: 2026
-        cves: [CVE-2026-0300, CVE-2026-0257, CVE-2026-0322]
+        cves: [CVE-2026-0300, CVE-2026-0257, CVE-2026-0322, CVE-2026-0342]
         note: >-
-          Three flaws in different services, all in CISA KEV, with exploitation or exploit
+          Four flaws in different services, all in CISA KEV, with exploitation or exploit
           attempts reported by Palo Alto Networks for each. CVE-2026-0300: buffer overflow in the User-ID
           Authentication Portal (captive portal), code execution as root with no login on
           PA-Series and VM-Series firewalls that have the portal on. CVE-2026-0257: GlobalProtect
@@ -1845,7 +1860,12 @@ components:
           on; also reaches Prisma Access; used in ransomware attacks per KEV. CVE-2026-0322:
           code execution in the management interface for a logged-in user, firewalls and
           Panorama. Keeping the captive portal and the management interface off untrusted
-          networks removes most of the risk for the first and third.
+          networks removes most of the risk for the first and third. CVE-2026-0342 (December
+          2026): SAML responses are not checked properly, so with no login an attacker can crash
+          the device (repeated attempts leave it in maintenance mode) or make it send requests to
+          internal services (8.3). Only firewalls and Panorama with a SAML authentication profile
+          in use (GlobalProtect, management login, captive portal, authentication policy) are
+          exposed; Prisma Access is affected too, Cloud NGFW is not.
         trackers: []
       - name: Earlier exploited flaws (CISA KEV)
         year: 2025
