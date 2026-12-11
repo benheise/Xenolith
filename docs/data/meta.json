@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11T04:08:44Z",
+ "built": "2026-12-11T04:14:04Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -2116,8 +2116,8 @@
   "product_cve_lists": 5680,
   "spine_only_shown": 4897,
   "components": 117,
-  "scored_items": 487,
-  "scored_cves": 589,
+  "scored_items": 488,
+  "scored_cves": 590,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -4751,13 +4751,35 @@
      "kev_ransomware": [
       "CVE-2021-40438"
      ]
+    },
+    {
+     "name": "mod_http2 assign_headers heap corruption",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-119618"
+     ],
+     "note": "A race in mod_http2 corrupts a child process's heap when concurrent HTTP/2 requests get a synthesised Content-Length header, with no login (8.1, high attack complexity). Apache rates it critical and says it can lead to code execution; only servers with HTTP/2 on are exposed. Fixed in 2.4.71 (11 November 2026). A public proof of concept on GitHub (12 November) shows the heap corruption and crashes; code execution hasn't been shown publicly, and no exploitation is reported. Found by Anthropic's OSS scanner and by Google Cloud Vulnerability Research.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-119618"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.4.55",
+         "fixed": "2.4.71"
+        }
+       ]
+      }
+     ],
+     "trackers": []
     }
    ],
    "kev": 5,
    "assertions": 159,
    "products": 90,
    "contains": 135,
-   "in_range": 43,
+   "in_range": 56,
    "verdicts": {
     "present": 62,
     "fixed": 68,
