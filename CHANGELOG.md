@@ -20,6 +20,11 @@ by vendor and product, and the daily watch reads these projects' own security pa
     lists them). `--no-cvelist` skips this part.
   - A 3-day run takes under a minute (about 4,700 records). Code in `xenolith/cve_watch.py`, with
     tests.
+- **Security pages.** New `security_page` field (46 components whose `upstream` is a home page) and
+  `python -m xenolith security-pages`, which lists the 59 advisory pages the daily watch now reads
+  for the 68 components, with shared pages (Cisco's RSS, Microsoft's CVRF updates, Fortinet's RSS,
+  Broadcom) listed once. GitHub's advisory pages refuse the workspace's shell; the daily watch reads
+  those through its web-fetch tool.
 - **New component fields.**
   - `cve_products` gives each of the 68 components the vendor and product names its CNAs use.
     Entries can also match the package name (Red Hat's records list RHEL), a CPE (CISA adds these

@@ -20,6 +20,7 @@ components:
   - id: php
     name: PHP runtime
     upstream: https://github.com/php/php-src
+    security_page: "https://www.php.net/ChangeLog-8.php"
     purl: pkg:github/php/php-src
     cpe: cpe:2.3:a:php:php
     cve_products:
@@ -99,6 +100,7 @@ components:
   - id: brotli
     name: Google Brotli (C library)
     upstream: https://github.com/google/brotli
+    security_page: "https://github.com/google/brotli/security/advisories"
     purl: pkg:github/google/brotli
     cpe: cpe:2.3:a:google:brotli
     cve_products:
@@ -271,6 +273,7 @@ components:
   - id: xz
     name: XZ Utils / liblzma
     upstream: https://github.com/tukaani-project/xz
+    security_page: "https://github.com/tukaani-project/xz/security/advisories"
     purl: pkg:github/tukaani-project/xz
     cpe: cpe:2.3:a:tukaani:xz
     cve_products:
@@ -295,6 +298,7 @@ components:
   - id: openssh
     name: OpenSSH (portable)
     upstream: https://www.openssh.com/
+    security_page: "https://www.openssh.com/security.html"
     purl: pkg:github/openssh/openssh-portable
     cpe: cpe:2.3:a:openbsd:openssh
     cve_products:
@@ -315,6 +319,7 @@ components:
   - id: libwebp
     name: libwebp
     upstream: https://chromium.googlesource.com/webm/libwebp
+    security_page: "https://chromium.googlesource.com/webm/libwebp/+/refs/heads/main/NEWS"
     purl: pkg:github/webmproject/libwebp
     cpe: cpe:2.3:a:webmproject:libwebp
     cve_products:
@@ -336,6 +341,7 @@ components:
   - id: curl
     name: curl / libcurl
     upstream: https://curl.se/
+    security_page: "https://curl.se/docs/security.html"
     purl: pkg:github/curl/curl
     cpe: cpe:2.3:a:haxx:curl
     cve_products:
@@ -359,6 +365,7 @@ components:
   - id: openssl
     name: OpenSSL
     upstream: https://www.openssl.org/
+    security_page: "https://openssl-library.org/news/vulnerabilities/"
     purl: pkg:github/openssl/openssl
     cpe: cpe:2.3:a:openssl:openssl
     cve_products:
@@ -448,6 +455,7 @@ components:
   - id: glibc
     name: GNU C Library (glibc)
     upstream: https://www.gnu.org/software/libc/
+    security_page: "https://sourceware.org/git/?p=glibc.git;a=tree;f=advisories;hb=HEAD"
     purl: pkg:github/bminor/glibc
     cpe: cpe:2.3:a:gnu:glibc
     cve_products:
@@ -476,6 +484,7 @@ components:
   - id: dotnet-framework
     name: Microsoft .NET Framework
     upstream: https://msrc.microsoft.com/update-guide
+    security_page: "https://api.msrc.microsoft.com/cvrf/v3.0/updates"
     purl: pkg:generic/dotnet-framework
     cpe: cpe:2.3:a:microsoft:.net_framework
     cve_products:
@@ -521,6 +530,7 @@ components:
   - id: iis
     name: Microsoft IIS and HTTP.sys (Windows web server stack)
     upstream: https://msrc.microsoft.com/update-guide
+    security_page: "https://api.msrc.microsoft.com/cvrf/v3.0/updates"
     purl: pkg:generic/microsoft-iis
     cpe: cpe:2.3:a:microsoft:internet_information_services
     cve_products:
@@ -594,6 +604,7 @@ components:
   - id: aspnet-framework
     name: ASP.NET on .NET Framework (System.Web)
     upstream: https://learn.microsoft.com/aspnet/overview
+    security_page: "https://api.msrc.microsoft.com/cvrf/v3.0/updates"
     purl: pkg:generic/aspnet-framework
     cpe: cpe:2.3:a:microsoft:asp.net
     cve_products:
@@ -686,6 +697,7 @@ components:
   - id: openjdk
     name: OpenJDK / HotSpot Java runtime (JDK, JRE)
     upstream: https://openjdk.org/
+    security_page: "https://openjdk.org/groups/vulnerability/advisories/"
     purl: pkg:github/openjdk/jdk
     cpe: cpe:2.3:a:oracle:openjdk
     cve_products:
@@ -771,6 +783,7 @@ components:
   - id: nginx
     name: nginx
     upstream: https://nginx.org/
+    security_page: "https://nginx.org/en/security_advisories.html"
     purl: pkg:generic/nginx
     cpe: cpe:2.3:a:f5:nginx
     cve_products:
@@ -930,6 +943,7 @@ components:
   - id: sudo
     name: sudo
     upstream: https://www.sudo.ws/
+    security_page: "https://www.sudo.ws/security/advisories/"
     purl: pkg:generic/sudo
     cpe: cpe:2.3:a:sudo_project:sudo
     cve_products:
@@ -985,6 +999,7 @@ components:
   - id: erlang-otp
     name: Erlang/OTP
     upstream: https://www.erlang.org/
+    security_page: "https://github.com/erlang/otp/security/advisories"
     purl: pkg:github/erlang/otp
     cpe: cpe:2.3:a:erlang:erlang/otp
     cve_products:
@@ -1136,6 +1151,7 @@ components:
   - id: apache-httpd
     name: Apache HTTP Server
     upstream: https://httpd.apache.org/
+    security_page: "https://httpd.apache.org/security/vulnerabilities_24.html"
     purl: pkg:generic/httpd
     cpe: cpe:2.3:a:apache:http_server
     cve_products:
@@ -1206,6 +1222,7 @@ components:
   - id: squid
     name: Squid caching proxy
     upstream: https://www.squid-cache.org/
+    security_page: "https://github.com/squid-cache/squid/security/advisories"
     purl: pkg:generic/squid
     cpe: cpe:2.3:a:squid-cache:squid
     cve_products:
@@ -1265,6 +1282,7 @@ components:
   - id: zlib
     name: zlib
     upstream: https://zlib.net/
+    security_page: "https://zlib.net/ChangeLog.txt"
     purl: pkg:generic/zlib
     cpe: cpe:2.3:a:zlib:zlib
     cve_products:
@@ -1289,6 +1307,7 @@ components:
   - id: expat
     name: Expat (libexpat)
     upstream: https://libexpat.github.io/
+    security_page: "https://github.com/libexpat/libexpat/blob/master/expat/Changes"
     purl: pkg:generic/expat
     cpe: cpe:2.3:a:libexpat_project:libexpat
     cve_products:
@@ -1350,6 +1369,7 @@ components:
   - id: libssh
     name: libssh
     upstream: https://www.libssh.org/
+    security_page: "https://www.libssh.org/security/"
     purl: pkg:generic/libssh
     cpe: cpe:2.3:a:libssh:libssh
     cve_products:
@@ -1372,6 +1392,7 @@ components:
   - id: rsync
     name: rsync
     upstream: https://rsync.samba.org/
+    security_page: "https://github.com/RsyncProject/rsync/security/advisories"
     purl: pkg:generic/rsync
     cpe: cpe:2.3:a:samba:rsync
     cve_products:
@@ -1395,6 +1416,7 @@ components:
   - id: samba
     name: Samba
     upstream: https://www.samba.org/
+    security_page: "https://www.samba.org/samba/history/security.html"
     purl: pkg:generic/samba
     cpe: cpe:2.3:a:samba:samba
     cve_products:
@@ -1418,6 +1440,7 @@ components:
   - id: dnsmasq
     name: dnsmasq
     upstream: https://thekelleys.org.uk/dnsmasq/doc.html
+    security_page: "https://thekelleys.org.uk/dnsmasq/CHANGELOG"
     purl: pkg:generic/dnsmasq
     cpe: cpe:2.3:a:thekelleys:dnsmasq
     cve_products:
@@ -1441,6 +1464,7 @@ components:
   - id: libvpx
     name: libvpx
     upstream: https://chromium.googlesource.com/webm/libvpx
+    security_page: "https://chromium.googlesource.com/webm/libvpx/+/refs/heads/main/CHANGELOG"
     purl: pkg:generic/libvpx
     cpe: cpe:2.3:a:webmproject:libvpx
     cve_products:
@@ -1662,6 +1686,7 @@ components:
   - id: net-snmp
     name: Net-SNMP
     upstream: http://www.net-snmp.org/
+    security_page: "https://github.com/net-snmp/net-snmp/security/advisories"
     purl: pkg:generic/net-snmp
     cpe: cpe:2.3:a:net-snmp:net-snmp
     cve_products:
@@ -1758,6 +1783,7 @@ components:
   - id: ghostscript
     name: Ghostscript
     upstream: https://www.ghostscript.com/
+    security_page: "https://ghostscript.readthedocs.io/en/latest/News.html"
     purl: pkg:generic/ghostscript
     cpe: cpe:2.3:a:artifex:ghostscript
     cve_products:
@@ -1794,6 +1820,7 @@ components:
   - id: imagemagick
     name: ImageMagick
     upstream: https://imagemagick.org/
+    security_page: "https://github.com/ImageMagick/ImageMagick/security/advisories"
     purl: pkg:generic/imagemagick
     cpe: cpe:2.3:a:imagemagick:imagemagick
     cve_products:
@@ -1903,6 +1930,7 @@ components:
   - id: netscaler
     name: Citrix NetScaler (ADC and Gateway firmware)
     upstream: https://support.citrix.com/
+    security_page: "https://support.citrix.com/support-home/topic-article-list?trendingCategory=20&trendingTopicName=Security%20Bulletin"
     purl: pkg:generic/netscaler
     cpe: cpe:2.3:a:citrix:netscaler_application_delivery_controller
     cve_products:
@@ -1940,6 +1968,7 @@ components:
   - id: fortios
     name: Fortinet FortiOS (shared code in FortiProxy, FortiSwitchManager and others)
     upstream: https://fortiguard.fortinet.com/psirt
+    security_page: "https://filestore.fortinet.com/fortiguard/rss/ir.xml"
     purl: pkg:generic/fortios
     cpe: cpe:2.3:o:fortinet:fortios
     cve_products:
@@ -1987,6 +2016,7 @@ components:
   - id: fortimanager
     name: Fortinet FortiManager and FortiAnalyzer (shared management codebase)
     upstream: https://fortiguard.fortinet.com/psirt
+    security_page: "https://filestore.fortinet.com/fortiguard/rss/ir.xml"
     purl: pkg:generic/fortimanager
     cpe: cpe:2.3:a:fortinet:fortimanager
     cve_products:
@@ -2066,6 +2096,7 @@ components:
   - id: cisco-asa
     name: Cisco Secure Firewall ASA (also inside FTD)
     upstream: https://sec.cloudapps.cisco.com/security/center/publicationListing.x
+    security_page: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"
     purl: pkg:generic/cisco-asa
     cpe: cpe:2.3:a:cisco:adaptive_security_appliance_software
     cve_products:
@@ -2101,6 +2132,7 @@ components:
   - id: cisco-ios-xe
     name: Cisco IOS and IOS XE
     upstream: https://sec.cloudapps.cisco.com/security/center/publicationListing.x
+    security_page: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"
     purl: pkg:generic/cisco-ios-xe
     cpe: cpe:2.3:o:cisco:ios_xe
     cve_products:
@@ -2149,6 +2181,7 @@ components:
   - id: cisco-sdwan
     name: Cisco Catalyst SD-WAN control components
     upstream: https://sec.cloudapps.cisco.com/security/center/publicationListing.x
+    security_page: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"
     purl: pkg:generic/cisco-sdwan
     cpe: cpe:2.3:a:cisco:catalyst_sd-wan_manager
     cve_products:
@@ -2181,6 +2214,7 @@ components:
   - id: cisco-asyncos
     name: Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager)
     upstream: https://sec.cloudapps.cisco.com/security/center/publicationListing.x
+    security_page: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"
     purl: pkg:generic/cisco-asyncos
     cpe: cpe:2.3:o:cisco:asyncos
     cve_products:
@@ -2352,6 +2386,7 @@ components:
   - id: chromium
     name: "Chromium (browser engine: V8, Blink, Skia, ANGLE)"
     upstream: https://www.chromium.org/
+    security_page: "https://chromereleases.googleblog.com/"
     purl: pkg:generic/chromium
     cpe: cpe:2.3:a:google:chrome
     cve_products:
@@ -2602,6 +2637,7 @@ components:
   - id: kibana
     name: "Kibana"
     upstream: https://www.elastic.co/kibana
+    security_page: "https://discuss.elastic.co/c/announcements/security-announcements/31"
     purl: pkg:generic/kibana
     cpe: cpe:2.3:a:elastic:kibana
     cve_products:
@@ -2623,6 +2659,7 @@ components:
   - id: bind
     name: "ISC BIND"
     upstream: https://www.isc.org/bind/
+    security_page: "https://kb.isc.org/docs/aa-00913"
     purl: pkg:generic/bind
     cpe: cpe:2.3:a:isc:bind
     cve_products:
@@ -2698,6 +2735,7 @@ components:
   - id: unrar
     name: "UnRAR"
     upstream: https://www.rarlab.com/rar_add.htm
+    security_page: "https://www.rarlab.com/rarnew.htm"
     purl: pkg:generic/unrar
     cpe: cpe:2.3:a:rarlab:unrar
     cve_products:
@@ -2768,6 +2806,7 @@ components:
   - id: git
     name: "Git"
     upstream: https://git-scm.com/
+    security_page: "https://github.com/git/git/security/advisories"
     purl: pkg:generic/git
     cpe: cpe:2.3:a:git-scm:git
     cve_products:
@@ -2802,6 +2841,7 @@ components:
   - id: exiftool
     name: "ExifTool"
     upstream: https://exiftool.org/
+    security_page: "https://exiftool.org/history.html"
     purl: pkg:generic/exiftool
     cpe: cpe:2.3:a:exiftool_project:exiftool
     cve_products:
@@ -2966,6 +3006,7 @@ components:
   - id: webkit
     name: "WebKit (Safari, iOS, iPadOS, macOS, visionOS, WebKitGTK)"
     upstream: https://webkit.org/
+    security_page: "https://support.apple.com/en-us/100100"
     purl: pkg:generic/webkit
     cpe: cpe:2.3:a:apple:safari
     cve_products:
@@ -3037,6 +3078,7 @@ components:
   - id: cisco-ios-xr
     name: "Cisco IOS XR"
     upstream: https://sec.cloudapps.cisco.com/security/center/publicationListing.x
+    security_page: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"
     purl: pkg:generic/cisco-ios-xr
     cpe: cpe:2.3:o:cisco:ios_xr
     cve_products:
@@ -3111,6 +3153,7 @@ components:
   - id: check-point-gaia
     name: "Check Point Gaia (Security Gateway and Management)"
     upstream: https://support.checkpoint.com/
+    security_page: "https://advisories.checkpoint.com/advisories/"
     purl: pkg:generic/check-point-gaia
     cpe: cpe:2.3:o:checkpoint:gaia_os
     cve_products:
@@ -3267,6 +3310,7 @@ components:
   - id: edk2
     name: EDK II (TianoCore UEFI firmware)
     upstream: https://github.com/tianocore/edk2
+    security_page: "https://github.com/tianocore/edk2/security/advisories"
     purl: pkg:github/tianocore/edk2
     cpe: cpe:2.3:a:tianocore:edk2
     cve_products:
@@ -4073,6 +4117,7 @@ components:
   - id: zammad
     name: Zammad
     upstream: https://zammad.com/en/product/releases/
+    security_page: "https://zammad.com/en/advisories"
     purl: pkg:github/zammad/zammad
     cpe: cpe:2.3:a:zammad:zammad
     cve_products:
@@ -4104,6 +4149,7 @@ components:
   - id: openemr
     name: OpenEMR
     upstream: https://www.open-emr.org/wiki/index.php/OpenEMR_Patches
+    security_page: "https://github.com/openemr/openemr/security/advisories"
     purl: pkg:github/openemr/openemr
     cpe: cpe:2.3:a:open-emr:openemr
     cve_products:

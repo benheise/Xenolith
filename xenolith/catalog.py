@@ -29,6 +29,7 @@ class Component:
     osv_packages: list[str] = field(default_factory=list)   # more package purls `advisories` asks OSV about
     cve_products: list[dict] = field(default_factory=list)  # how CVE records name it (`advisories`, cve_watch.py)
     cve_watch: bool = True                                   # false: left out of the CVE list check (browsers)
+    security_page: str = ""                                  # its own advisory page, when `upstream` isn't one
 
     @property
     def cves(self) -> list[str]:
@@ -127,6 +128,7 @@ def load(catalog_dir: Path = CATALOG) -> Catalog:
             osv_packages=_strings(c, "osv_packages"),
             cve_products=cve_watch.validate(c["id"], c.get("cve_products") or []),
             cve_watch=_flag(c, "cve_watch", True),
+            security_page=c.get("security_page", "") or "",
         )
         comps[c["id"]].matchers()  # validate regexes at load time
     src_raw = yaml.safe_load((catalog_dir / "sources.yaml").read_text(encoding="utf-8"))

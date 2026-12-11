@@ -213,5 +213,18 @@ class LoadRecords(unittest.TestCase):
         self.assertTrue(any("delta log" in e for e in errors))
 
 
+class Catalog(unittest.TestCase):
+    def test_every_component_osv_misses_has_products_and_a_page(self):
+        from xenolith import catalog
+        from xenolith.advisories import package_purl
+        for comp in catalog.load().components.values():
+            if package_purl(comp.purl or "") is not None:
+                continue
+            with self.subTest(comp.id):
+                self.assertTrue(comp.cve_products or not comp.cve_watch, "needs cve_products (or cve_watch: false)")
+                self.assertTrue((comp.security_page or comp.upstream).startswith("https://"),
+                                "needs an https security_page or upstream")
+
+
 if __name__ == "__main__":
     unittest.main()

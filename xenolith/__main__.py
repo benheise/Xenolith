@@ -255,6 +255,22 @@ def cmd_kev(args) -> int:
     return 0
 
 
+def cmd_security_pages(args) -> int:
+    """The advisory pages the daily watch reads for components OSV doesn't cover, one line per page."""
+    from .advisories import package_purl
+    pages: dict[str, list[str]] = {}
+    for comp in catalog_mod.load().components.values():
+        if package_purl(comp.purl or "") is None:
+            url = comp.security_page or comp.upstream
+            if url:
+                pages.setdefault(url, []).append(comp.id)
+    for url, ids in sorted(pages.items(), key=lambda kv: kv[1][0]):
+        note = "  (github.com: read with the web-fetch tool)" if url.startswith("https://github.com/") else ""
+        print(f"{', '.join(ids)}: {url}{note}")
+    print(f"security-pages: {len(pages)} pages for {sum(len(v) for v in pages.values())} components")
+    return 0
+
+
 def cmd_advisories(args) -> int:
     """List new flaws in watchlist components that are neither on the watchlist nor candidates: OSV
     advisories for components in package ecosystems, CVE records for the rest (cve_watch.py)."""
@@ -511,6 +527,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--any-vector", action="store_true",
                    help="CVE list check: also list records with a local, adjacent or physical attack vector")
     a.set_defaults(fn=cmd_advisories)
+    sp = sub.add_parser("security-pages", help="list the advisory pages to read for watchlist components OSV does not cover")
+    sp.set_defaults(fn=cmd_security_pages)
     e = sub.add_parser("epss", help="fetch EPSS scores and CVE record details for watchlist CVEs")
     e.set_defaults(fn=cmd_epss)
     en = sub.add_parser("enrich", help="fetch CISA SSVC, KEV detail, exploit availability, EU exploited list and CWE names")
