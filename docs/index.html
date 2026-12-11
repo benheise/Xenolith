@@ -346,6 +346,8 @@ const FILTERS = [
   ["under_investigation", "Investigating", r => r.st === "under_investigation"],
   ["not_affected", "Not affected / not present", r => r.st === "not_affected" || r.st === "absent"],
   ["runtime_dependent", "Host runtime", r => r.st === "runtime_dependent"],
+  // Products listed as running on, or embedding, a host component (IIS, ASP.NET) with no CVE assessed.
+  ["hosted", "Runs on it", r => !Object.keys(r.c || {}).length && (r.st === "runtime_dependent" || r.st === "present")],
   ["in_range", "Vulnerable version listed", r => r.rc === "in_range"],
   ["exploited", "Exploited in the wild", r => r.px === "exploited"],
   ["attempted", "Exploit attempts seen", r => r.px === "attempted"],
@@ -658,12 +660,18 @@ function productCard(p, q) {
     <div class="comp-badges">${exploits}${badges}</div>${spine}
   </button>`;
 }
-// Products listed as running on a host component (IIS, say): the flaw reaches them through that server.
-function hostName(id) { return id === "iis" ? "IIS" : compName(id); }
+// Products listed as running on a host component (IIS, ASP.NET): the flaw reaches them through that
+// server. They come from vendor docs and notices, not from statements on the CVE.
+const HOSTS = {
+  iis: ["IIS", "run on IIS", "Exposed when the server also runs ASP.NET on .NET Framework without the fix."],
+  "aspnet-framework": ["ASP.NET", "serve ASP.NET on .NET Framework",
+    "On IIS or their own web server (Reporting Services, ScreenConnect, IIS Express). Patch .NET Framework on the server."],
+};
+function hostName(id) { return (HOSTS[id] || [compName(id)])[0]; }
 function hostLink(id, n) {
-  return `<a href="#c=${encodeURIComponent(id)}&f=runtime_dependent">${fmt(n)} product${n === 1 ? "" : "s"} that run on ${esc(hostName(id))}</a>
-    <span class="small muted">from vendor install and requirements docs, with no vendor statement on this CVE. Exposed when the server runs
-    ASP.NET on .NET Framework without the fix.</span>`;
+  const h = HOSTS[id] || [compName(id), `run on ${compName(id)}`, ""];
+  return `<a href="#c=${encodeURIComponent(id)}&f=hosted">${fmt(n)} product${n === 1 ? "" : "s"} that ${esc(h[1])}</a>
+    <span class="small muted">from vendor docs and notices, with no vendor statement on this CVE. ${esc(h[2])}</span>`;
 }
 function compName(id) { const c = META.components.find(x => x.id === id); return c ? c.id : id; }
 function bindCards() {
@@ -715,7 +723,7 @@ async function showComponent(id, filterKey, text) {
       ${Object.keys(EXPLOIT).filter(k => (c.exploitation || {})[k]).map(k => `<div class="stat"><b>${fmt(c.exploitation[k])}</b><span>${esc(EXPLOIT[k][0].toLowerCase())}</span></div>`).join("")}
     </div>
     <div class="chips" role="group" aria-label="Filter by status">
-      ${FILTERS.filter(f => !EXPLOIT_FILTERS.has(f[0]) || counts[f[0]] || f[0] === filt[0]).map(f => `<button class="chip" data-f="${f[0]}" aria-pressed="${f[0] === filt[0]}">${esc(f[1])} <span class="muted">${fmt(counts[f[0]])}</span></button>`).join("")}
+      ${FILTERS.filter(f => (!EXPLOIT_FILTERS.has(f[0]) || counts[f[0]] || f[0] === filt[0]) && (f[0] !== "hosted" || HOSTS[id] || f[0] === filt[0])).map(f => `<button class="chip" data-f="${f[0]}" aria-pressed="${f[0] === filt[0]}">${esc(f[1])} <span class="muted">${fmt(counts[f[0]])}</span></button>`).join("")}
     </div>
     <input class="filter" id="tfilter" type="search" placeholder="Filter by vendor or product…" value="${esc(text)}">
     <div class="list" id="rows"></div>
@@ -1363,7 +1371,7 @@ async function showCve(id) {
   if (r.pub) row("Published", dateEl(r.pub));
   row("Component", `<a href="#c=${encodeURIComponent(r.c)}">${esc(comp ? comp.name : r.c)}</a>`);
   row("Products", r.n ? `<a href="#c=${encodeURIComponent(r.c)}">${fmt(r.n)} with a vendor statement</a>${r.u ? `, ${fmt(r.u)} with no fix stated` : ""}` : `<span class="small muted">no vendor statements yet</span>`);
-  for (const [hc, hn] of Object.entries(r.hp || {})) if (hn) row(`Runs on ${esc(hostName(hc))}`, hostLink(hc, hn));
+  for (const [hc, hn] of Object.entries(r.hp || {})) if (hn) row(hc === "iis" ? "Runs on IIS" : `Serves ${esc(hostName(hc))}`, hostLink(hc, hn));
   if (r.cvss && r.cvss.vector) row("CVSS vector", `<span class="hash">${esc(r.cvss.vector)}</span>`);
   // Evidence of attacks outranks a forecast, so it leads the card when there is any.
   const lead = r.k || r.x === "exploited" ? `<span class="badge x-exploited">Exploited in the wild</span>` : r.x ? exploitBadge(r.x) : "";

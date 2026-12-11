@@ -37,11 +37,13 @@ def test_ingest_records_hosting_not_cve_status(tmp_path):
     _catalog_file(tmp_path)
     (tmp_path / "iis-vendor-inventory.cdx.json").write_text("{}")     # older v1 is ignored
     rows, stats = iis_inventory.ingest(tmp_path, catalog=catalog.load(), commit="abc123")
-    assert stats == {"products": 3, "skipped_weak_evidence": 1, "assertions": 2}
-    by = {r["product"]: r for r in rows}
+    assert stats == {"products": 3, "skipped_weak_evidence": 1, "assertions": 3}
+    by = {r["product"]: r for r in rows if r["component"] == "iis"}
     assert set(by) == {"StoreFront", "Grafana"}                      # reverse-proxy wording leaves the name
+    # Only the product whose installer turns on ASP.NET also goes on the ASP.NET host list.
+    assert [r["product"] for r in rows if r["component"] == "aspnet-framework"] == ["StoreFront"]
     for r in rows:
-        assert (r["component"], r["verdict"], r["cves"]) == ("iis", "runtime_dependent", {})
+        assert (r["verdict"], r["cves"]) == ("runtime_dependent", {})
         assert r["source_url"].endswith("/blob/abc123/iis-vendor-inventory-v2.cdx.json")
         assert r["references"][0].startswith("https://docs.example.com/")
         assert r["updated"] == "2026-12-09"
@@ -63,7 +65,7 @@ def test_every_hosts_entry_is_a_component():
             for host in inc.get("hosts", []):
                 assert host in cat.components, f"{comp.id}: {inc['name']} names unknown host {host}"
     (nemesiis,) = [i for i in cat.components["dotnet-framework"].incidents if i["name"] == "NemesIIS"]
-    assert nemesiis["hosts"] == ["iis"]
+    assert nemesiis["hosts"] == ["iis", "aspnet-framework"]
 
 
 def test_build_links_nemesiis_to_iis_hosts(tmp_path):
@@ -78,9 +80,19 @@ def test_build_links_nemesiis_to_iis_hosts(tmp_path):
     write_ndjson(data / "spine" / "products.ndjson", [])
     build.build(catalog.load(), data, out)
     card = json.loads((out / "cves.json").read_text())["cves"]["CVE-2026-142748"]
-    assert card["hp"] == {"iis": 2}              # Windows' own fixed row is not a hosted product
+    assert card["hp"] == {"iis": 2, "aspnet-framework": 1}   # Windows' own fixed row is not a hosted product
     assert card["n"] == 0                        # hosting rows are not statements on the CVE
     meta = json.loads((out / "meta.json").read_text())
     (dotnet,) = [c for c in meta["components"] if c["id"] == "dotnet-framework"]
     (inc,) = [i for i in dotnet["incidents"] if i["name"] == "NemesIIS"]
-    assert inc["hp"] == {"iis": 2} and "hosts" not in inc
+    assert inc["hp"] == {"iis": 2, "aspnet-framework": 1} and "hosts" not in inc
+
+
+def test_system_web_packages_mark_aspnet_hosts():
+    cat = catalog.load()
+    for name in ("Microsoft ASP.NET MVC", "microsoft.aspnet.webapi.webhost", "Microsoft.Owin.Host.SystemWeb",
+                 "asp.net mvc 5.x, web api 2.x, web pages 3.x, and razor 3.x", "Telerik.Web.UI"):
+        assert cat.match_component(name.lower()) == "aspnet-framework", name
+    # ASP.NET Core and self-hosted OWIN or Web API don't run on System.Web.
+    for name in ("microsoft.aspnetcore.mvc", "microsoft.owin.host.httplistener", "microsoft.aspnet.webapi.selfhost", "asp.net core"):
+        assert cat.match_component(name) != "aspnet-framework", name

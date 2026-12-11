@@ -84,6 +84,32 @@ tracked CVEs (500 in CISA KEV), 1,128 statements. NemesIIS stays first (89).
 - **Not read:** Sophos (no reply), Esri (HTTP 403), Arista (HTTP 406), Broadcom's VMSA-2026-0011
   page (did not load). drupal.org, Delinea's and Sitecore's trust portals were not retried.
 
+## 2026-12-11: Products that serve ASP.NET without IIS, linked from NemesIIS
+
+Ben's point: NemesIIS needs an ASP.NET (System.Web) app on .NET Framework that takes requests,
+not IIS. Microsoft's advisory says the same (any application using the ASP.NET runtime compilation
+pipeline). The IIS list stays; a second host list covers ASP.NET itself.
+
+- **New host component `aspnet-framework`** (ASP.NET on .NET Framework, System.Web), with no
+  incidents: NemesIIS stays under `dotnet-framework` and now has `hosts: [iis, aspnet-framework]`.
+  The CVE card shows "Serves ASP.NET" beside "Runs on IIS"; both open a "Runs on it" filter.
+- **54 products** serve ASP.NET:
+  - 32 from the IIS vendor inventory, where the docs require ASP.NET, the installer turns it on,
+    or the product is an ASP.NET application.
+  - 10 from vendors' own notices that list System.Web-only packages (ASP.NET MVC 5, Web Pages,
+    the Web API web host, the OWIN and SignalR System.Web hosts): CyberArk PAS (PVWA), NetApp
+    SnapCenter and its vSphere plug-in, Palo Alto Networks Traps ESM, and Veeam Backup &
+    Replication, ONE, Recovery Orchestrator, Service Provider Console and Backup for Microsoft 365.
+    New notices pick these packages up on their own.
+  - 12 from vendor docs, including the ones that host ASP.NET without IIS: SQL Server Reporting
+    Services and Power BI Report Server (their own service on HTTP.sys), ConnectWise ScreenConnect
+    (its own Web Server service), Lansweeper Classic (IIS Express by default), IIS Express,
+    UltiDev Web Server Pro and Abyss Web Server; plus Microsoft's .NET Framework ASP.NET container
+    images, which need rebuilding rather than Windows Update (also added to the IIS list, 56).
+- ASP.NET Core, OWIN and Web API self-hosting, and WCF self-hosting don't run on System.Web and
+  are not matched. Mono's own System.Web isn't covered by Microsoft's fix and isn't listed.
+- No change to statement counts, VEX or the NemesIIS threat score (89).
+
 ## 2026-12-11: Products that run on IIS, linked from NemesIIS
 
 Ben asked for every product that runs on IIS to be listed for NemesIIS, not only those known to

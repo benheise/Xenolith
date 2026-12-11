@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11T02:59:59Z",
+ "built": "2026-12-11T04:08:44Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -2106,16 +2106,16 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22276,
-  "products_with_data": 9134,
+  "assertions": 22340,
+  "products_with_data": 9141,
   "inventories": 504,
   "inventory_components": 382045,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17222,
-  "product_cve_lists": 5679,
-  "spine_only_shown": 4898,
-  "components": 116,
+  "product_cve_lists": 5680,
+  "spine_only_shown": 4897,
+  "components": 117,
   "scored_items": 487,
   "scored_cves": 589,
   "wanted": 82,
@@ -3287,7 +3287,8 @@
       "CVE-2026-142748"
      ],
      "hp": {
-      "iis": 55
+      "iis": 56,
+      "aspnet-framework": 54
      }
     },
     {
@@ -3397,18 +3398,50 @@
     }
    ],
    "kev": 4,
-   "assertions": 130,
-   "products": 97,
-   "contains": 75,
+   "assertions": 131,
+   "products": 98,
+   "contains": 76,
    "in_range": 0,
    "verdicts": {
     "runtime_dependent": 55,
+    "present": 1,
     "fixed": 73,
     "workaround": 2
    },
    "exploitation": {
     "exploited": 1
    }
+  },
+  {
+   "id": "aspnet-framework",
+   "name": "ASP.NET on .NET Framework (System.Web)",
+   "upstream": "https://learn.microsoft.com/aspnet/overview",
+   "purl": "pkg:generic/aspnet-framework",
+   "cpe": "cpe:2.3:a:microsoft:asp.net",
+   "aliases": [
+    "classic asp.net",
+    "asp.net framework",
+    "asp.net 4",
+    "asp.net web forms",
+    "asp.net mvc"
+   ],
+   "keywords": [
+    "NemesIIS",
+    "ASP.NET",
+    "Web Forms",
+    "System.Web"
+   ],
+   "incidents": [],
+   "kev": 0,
+   "assertions": 63,
+   "products": 54,
+   "contains": 20,
+   "in_range": 0,
+   "verdicts": {
+    "runtime_dependent": 43,
+    "present": 20
+   },
+   "exploitation": {}
   },
   {
    "id": "codesys-control",
@@ -11994,7 +12027,7 @@
    "url": "https://github.com/malwarejake/nemesiis-vendor-watchlist",
    "license": "CC0-1.0",
    "notes": "Products whose vendor install or system-requirements documentation requires or supports Microsoft IIS. Each is recorded against the IIS component as \"uses host runtime\" (the product runs on the customer's IIS, so the server is what gets patched), not as a statement about any CVE. Entries resting only on forum, partner or third-party reports are left out.",
-   "assertions": 50,
+   "assertions": 82,
    "latest": "2026-12-10",
    "fv": "hand-listed",
    "dp": [
@@ -12035,7 +12068,7 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 3569,
+   "assertions": 3588,
    "latest": "2026-12-10",
    "fv": "auto-discovered",
    "dp": [
@@ -12049,7 +12082,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1276,
+   "assertions": 1289,
    "latest": "2026-12-11",
    "fv": "community",
    "dp": [

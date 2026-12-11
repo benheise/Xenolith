@@ -6,7 +6,9 @@ system-requirements documentation requires or supports IIS, compiled for NemesII
 catalog's own reading of install documentation, not a vendor statement about the CVE.
 
 So every product is recorded against the `iis` component as `runtime_dependent` with
-no CVE: the product runs on the customer's IIS, and the server is what gets patched.
+no CVE: the product runs on the customer's IIS, and the server is what gets patched. A product
+the catalog reads as serving ASP.NET on .NET Framework is also recorded against
+`aspnet-framework`, the list NemesIIS actually reaches.
 The catalog's structured fields (why IIS is needed, whether ASP.NET on .NET Framework is
 documented, its NemesIIS priority) become a short note. Products that rest only on
 forum, partner or third-party reports (evidence tier 4) are left out.
@@ -49,6 +51,10 @@ ASPNET = {
     "unverified": "Whether it uses ASP.NET on .NET Framework isn't confirmed: check the server.",
 }
 PROXY = re.compile(r"\s+behind an IIS reverse proxy$", re.I)
+# Catalog readings that say the product serves ASP.NET on .NET Framework: those products are
+# also listed on the aspnet-framework host list.
+SERVES_ASPNET = {"application_is_aspnet_framework", "required_by_vendor_doc", "enabled_by_installer"}
+ASPNET_COMPONENT = "aspnet-framework"
 
 
 def newest_catalog(repo: Path) -> Path | None:
@@ -99,21 +105,24 @@ def ingest(repo: Path, *, catalog: Catalog, commit: str = "main", as_of: str = "
             proxy = bool(PROXY.search(name))
             refs = [str(r.get("url")) for r in (vuln.get("advisories") or []) + (comp.get("externalReferences") or [])
                     if str(r.get("url", "")).startswith("https://")]
-            out.append(make_assertion(
-                component=COMPONENT,
-                supplier=str((comp.get("supplier") or {}).get("name") or ""),
-                product=PROXY.sub("", name),
-                version=props.get("versions-documented", ""),
-                cves={},
-                status="runtime_dependent",
-                evidence="tracker",
-                source=SOURCE_ID,
-                source_url=f"{REPO_URL}/blob/{commit}/{path.name}",
-                references=list(dict.fromkeys(refs)),
-                notes=note(props, proxy),
-                updated=str((vuln.get("analysis") or {}).get("lastUpdated") or fallback_date)[:10],
-                found_via="hand-listed",
-                discovery_path=[REPO_URL],
-            ))
+            hosts = [COMPONENT] + ([ASPNET_COMPONENT] if props.get("aspnet-framework") in SERVES_ASPNET
+                                   and ASPNET_COMPONENT in catalog.components else [])
+            for host in hosts:
+                out.append(make_assertion(
+                    component=host,
+                    supplier=str((comp.get("supplier") or {}).get("name") or ""),
+                    product=PROXY.sub("", name),
+                    version=props.get("versions-documented", ""),
+                    cves={},
+                    status="runtime_dependent",
+                    evidence="tracker",
+                    source=SOURCE_ID,
+                    source_url=f"{REPO_URL}/blob/{commit}/{path.name}",
+                    references=list(dict.fromkeys(refs)),
+                    notes=note(props, proxy),
+                    updated=str((vuln.get("analysis") or {}).get("lastUpdated") or fallback_date)[:10],
+                    found_via="hand-listed",
+                    discovery_path=[REPO_URL],
+                ))
     stats["assertions"] = len(out)
     return out, stats
