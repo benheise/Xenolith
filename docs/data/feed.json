@@ -262,6 +262,91 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/fortimanager/CVE-2026-147577",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-147577",
+   "title": "Administrative interface authentication bypass (December 2026) (score 77)",
+   "content_text": "Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-147577 in Fortinet FortiManager and FortiAnalyzer (shared management codebase). In CISA KEV since 2026-12-10. EPSS 0.99%. A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1 to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected. Products named: Fortinet FortiAnalyzer, Fortinet FortiManager. 4 products have a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "exploited",
+    "fortimanager",
+    "CVE-2026-147577"
+   ],
+   "_xenolith": {
+    "c": "fortimanager",
+    "component": "Fortinet FortiManager and FortiAnalyzer (shared management codebase)",
+    "cves": [
+     "CVE-2026-147577"
+    ],
+    "level": "exploited",
+    "date": "2026-12-10",
+    "kev": "2026-12-10",
+    "epss": 0.00991,
+    "flagged": [
+     {
+      "k": "fortinet/fortianalyzer",
+      "s": "Fortinet",
+      "p": "FortiAnalyzer",
+      "x": "exploited"
+     },
+     {
+      "k": "fortinet/fortimanager",
+      "s": "Fortinet",
+      "p": "FortiManager",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 2,
+    "products": 4,
+    "unfixed": 0,
+    "cvss": 9.6,
+    "scores": [
+     {
+      "v": "CVE-2026-147577",
+      "s": 9.6,
+      "e": 0.00991,
+      "k": "2026-12-10",
+      "t": 77
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "kev",
+     "sev": "ssvc",
+     "t": 77,
+     "x": 35.0,
+     "r": 25.0,
+     "p": 2.8,
+     "s": 14.6,
+     "basis": "kev",
+     "dev": "2026-12-10",
+     "devk": "kev",
+     "v": "CVE-2026-147577",
+     "n": 4,
+     "u": 0
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "yes",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       3,
+       true
+      ]
+     },
+     "ft": true
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/drupal/CVE-2026-132165",
    "url": "https://benheise.github.io/Xenolith/#c=drupal",
    "title": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019) (score 76)",
@@ -1258,85 +1343,6 @@
        false
       ]
      }
-    }
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/vcenter/CVE-2026-123903",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123903",
-   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011) (score 71)",
-   "content_text": "Threat score 71 of 100 (High). Working exploit, no login needed: CVE-2026-123903 in VMware vCenter. EPSS 20.71%. A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround. Products named: VMware vCenter Server. 5 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-11-25T00:00:00Z",
-   "date_modified": "2026-11-25T00:00:00Z",
-   "tags": [
-    "demonstrated_preauth",
-    "vcenter",
-    "CVE-2026-123903"
-   ],
-   "_xenolith": {
-    "c": "vcenter",
-    "component": "VMware vCenter",
-    "cves": [
-     "CVE-2026-123903"
-    ],
-    "level": "demonstrated_preauth",
-    "date": "2026-11-25",
-    "epss": 0.20709,
-    "flagged": [
-     {
-      "k": "vmware/vcenter-server",
-      "s": "VMware",
-      "p": "vCenter Server",
-      "x": "demonstrated_preauth"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 5,
-    "unfixed": 0,
-    "cvss": 9.8,
-    "scores": [
-     {
-      "v": "CVE-2026-123903",
-      "s": 9.8,
-      "e": 0.20709,
-      "t": 71,
-      "l": 0.00327
-     }
-    ],
-    "score": {
-     "like": 1.0,
-     "lev": 0.00327,
-     "lev90": 0.00327,
-     "sev": "ssvc",
-     "t": 71,
-     "x": 28.0,
-     "r": 25.0,
-     "p": 3.1,
-     "s": 14.8,
-     "basis": "weaponized",
-     "dev": "2026-12-01",
-     "devk": "epss",
-     "v": "CVE-2026-123903",
-     "n": 5,
-     "u": 0
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "none",
-      "a": "yes",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       false
-      ],
-      "n": [
-       60,
-       false
-      ]
-     },
-     "xp": true
     }
    }
   },

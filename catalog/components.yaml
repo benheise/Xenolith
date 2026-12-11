@@ -1838,6 +1838,44 @@ components:
           so they can be found by CVE; no vendor statements have been read for them yet.
         trackers: []
 
+  # FortiManager and FortiAnalyzer are separate product lines on one codebase, each with a cloud
+  # edition, and Fortinet's advisories report on them product by product. Product lines on one
+  # codebase count as a vendor engine (Ben's decision, 10 December 2026). Their FortiCloud SSO
+  # login comes from FortiOS and stays under `fortios`.
+  - id: fortimanager
+    name: Fortinet FortiManager and FortiAnalyzer (shared management codebase)
+    upstream: https://fortiguard.fortinet.com/psirt
+    purl: pkg:generic/fortimanager
+    cpe: cpe:2.3:a:fortinet:fortimanager
+    aliases: [fortianalyzer, fortimanager cloud, fortianalyzer cloud]
+    keywords: [FortiJump]
+    notices_names: []
+    incidents:
+      - name: Administrative interface authentication bypass (December 2026)
+        year: 2026
+        cves: [CVE-2026-147577]
+        note: >-
+          A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no
+          login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1
+          to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected. Fortinet found it
+          exploited on FortiManager and lists indicators (four IP addresses and a planted
+          /tmp/a_auth_keys.bak). In CISA KEV since 10 December 2026 with forensic triage. Until
+          patched, Fortinet suggests restricting GUI access to administrators' addresses
+          (local-in policies or trusted hosts for every administrator) or turning HTTP and HTTPS
+          administration off.
+        trackers: []
+      - name: FortiJump (fgfmd missing authentication)
+        year: 2024
+        cves: [CVE-2024-47575]
+        note: >-
+          The fgfmd daemon that FortiGates use to register with FortiManager runs an attacker's
+          commands with no login (9.8). Fortinet reported attacks in October 2024 that used a
+          rogue registered device to copy out the IP addresses, credentials and configurations of
+          managed devices, and advised changing those credentials. Affects FortiManager 6.2 to 7.6.0
+          and FortiManager Cloud; older FortiAnalyzer models with the FortiManager feature
+          (fmg-status) on are exposed too. In CISA KEV since 23 October 2024.
+        trackers: []
+
   # One PAN-OS codebase runs PA-Series and VM-Series firewalls, Panorama, Prisma Access and
   # Cloud NGFW; each advisory says which of them a flaw reaches.
   - id: pan-os

@@ -338,34 +338,6 @@ candidates:
       - https://www.coresecurity.com/core-labs/exploits/microsoft-windows-httpsys-header-parsing-remote-dos-cve-2026-47291
       - https://www.action1.com/vulnerabilities/cve-2026-119961
 
-  # In CISA KEV since 10 December 2026; whether it is a vendor engine is a judgement call.
-  - id: fortimanager-fortianalyzer-gui-auth-bypass
-    name: "FortiManager and FortiAnalyzer administrative interface authentication bypass"
-    cves: [CVE-2026-147577, CVE-2024-47575]
-    ids: [FG-IR-26-290]
-    component: fortimanager
-    status: needs-decision
-    why: >-
-      Fortinet's FG-IR-26-290 (9 December 2026): an authentication bypass in the GUI of
-      FortiManager and FortiAnalyzer lets anyone run administrative commands or code over HTTP or
-      HTTPS with no login (9.6, network). Affected: 7.6.8 and 8.0.1 to 8.0.2, cloud editions
-      included; fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 not affected. Fortinet says it was exploited
-      in the wild on FortiManager and lists indicators; CISA added it to KEV on 10 December with
-      forensic triage (due 13 December). FortiOS isn't affected, so it doesn't belong under
-      `fortios`. The open question is whether FortiManager and FortiAnalyzer, two product lines
-      on one codebase that Fortinet reports on product by product, count as a vendor engine: KEV
-      names them as one product, and FortiManager's earlier KEV flaw (FortiJump, CVE-2024-47575)
-      was never added.
-    recheck: >-
-      Ben's decision. If yes: a new `fortimanager` entry (FortiManager, FortiAnalyzer and their
-      cloud editions; no notices names, no ranges) with CVE-2026-147577 and CVE-2024-47575,
-      statements from FG-IR-26-290 (FortiManager exploited), and delete this entry.
-    since: 2026-12-10
-    checked: 2026-12-10
-    sources:
-      - https://fortiguard.fortinet.com/psirt/FG-IR-26-290
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-
   # Citrix's NetScaler bulletin of 10 December 2026 (CTX697390). NetScaler is a watchlist vendor
   # engine, where a flaw needs exploitation, a name, a public exploit or an advisory wave.
   - id: netscaler-december-2026-bulletin

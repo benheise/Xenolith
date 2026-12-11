@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11T00:41:10Z",
+ "built": "2026-12-11T00:49:11Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -225,6 +225,81 @@
     }
    ],
    "cvss": 9.3
+  },
+  {
+   "c": "fortimanager",
+   "component": "Fortinet FortiManager and FortiAnalyzer (shared management codebase)",
+   "title": "Administrative interface authentication bypass (December 2026)",
+   "cves": [
+    "CVE-2026-147577"
+   ],
+   "level": "exploited",
+   "date": "2026-12-10",
+   "kev": "2026-12-10",
+   "kev_cves": 1,
+   "note": "A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1 to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected.",
+   "flagged": [
+    {
+     "k": "fortinet/fortianalyzer",
+     "s": "Fortinet",
+     "p": "FortiAnalyzer",
+     "x": "exploited"
+    },
+    {
+     "k": "fortinet/fortimanager",
+     "s": "Fortinet",
+     "p": "FortiManager",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 4,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 2.8,
+    "s": 14.6,
+    "basis": "kev",
+    "dev": "2026-12-10",
+    "devk": "kev",
+    "v": "CVE-2026-147577",
+    "n": 4,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.00991,
+   "scores": [
+    {
+     "v": "CVE-2026-147577",
+     "s": 9.6,
+     "e": 0.00991,
+     "k": "2026-12-10",
+     "t": 77
+    }
+   ],
+   "cvss": 9.6
   },
   {
    "c": "drupal",
@@ -1100,74 +1175,6 @@
     }
    ],
    "cvss": 9.2
-  },
-  {
-   "c": "vcenter",
-   "component": "VMware vCenter",
-   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
-   "cves": [
-    "CVE-2026-123903"
-   ],
-   "level": "demonstrated_preauth",
-   "date": "2026-11-25",
-   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
-   "flagged": [
-    {
-     "k": "vmware/vcenter-server",
-     "s": "VMware",
-     "p": "vCenter Server",
-     "x": "demonstrated_preauth"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5,
-   "unfixed": 0,
-   "score": {
-    "like": 1.0,
-    "lev": 0.00327,
-    "lev90": 0.00327,
-    "sev": "ssvc",
-    "t": 71,
-    "x": 28.0,
-    "r": 25.0,
-    "p": 3.1,
-    "s": 14.8,
-    "basis": "weaponized",
-    "dev": "2026-12-01",
-    "devk": "epss",
-    "v": "CVE-2026-123903",
-    "n": 5,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.20709,
-   "scores": [
-    {
-     "v": "CVE-2026-123903",
-     "s": 9.8,
-     "e": 0.20709,
-     "t": 71,
-     "l": 0.00327
-    }
-   ],
-   "cvss": 9.8
   }
  ],
  "epss_date": "2026-12-10",
@@ -1266,6 +1273,74 @@
     }
    ],
    "cvss": 10.0
+  },
+  {
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "cves": [
+    "CVE-2026-123903"
+   ],
+   "level": "demonstrated_preauth",
+   "date": "2026-11-25",
+   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
+   "flagged": [
+    {
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "demonstrated_preauth"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5,
+   "unfixed": 0,
+   "score": {
+    "like": 1.0,
+    "lev": 0.00327,
+    "lev90": 0.00327,
+    "sev": "ssvc",
+    "t": 71,
+    "x": 28.0,
+    "r": 25.0,
+    "p": 3.1,
+    "s": 14.8,
+    "basis": "weaponized",
+    "dev": "2026-12-01",
+    "devk": "epss",
+    "v": "CVE-2026-123903",
+    "n": 5,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.20709,
+   "scores": [
+    {
+     "v": "CVE-2026-123903",
+     "s": 9.8,
+     "e": 0.20709,
+     "t": 71,
+     "l": 0.00327
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "rsync",
@@ -1836,67 +1911,6 @@
     }
    ],
    "cvss": 6.3
-  },
-  {
-   "c": "sap-netweaver",
-   "component": "SAP NetWeaver Application Server",
-   "title": "SAP NetWeaver Improper Neutralization of Special Elements in Data Query Logic",
-   "cves": [
-    "CVE-2025-42884"
-   ],
-   "level": "exploited",
-   "date": "2026-11-20",
-   "kev": "2026-11-20",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 0,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 65,
-    "x": 35.0,
-    "r": 21.2,
-    "p": 0.0,
-    "s": 8.9,
-    "basis": "kev",
-    "dev": "2026-11-20",
-    "devk": "kev",
-    "v": "CVE-2025-42884",
-    "n": 0,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.01102,
-   "scores": [
-    {
-     "v": "CVE-2025-42884",
-     "s": 6.5,
-     "e": 0.01102,
-     "k": "2026-11-20",
-     "t": 65
-    }
-   ],
-   "cvss": 6.5
   }
  ],
  "scoring": {
@@ -2092,7 +2106,7 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22186,
+  "assertions": 22195,
   "products_with_data": 9086,
   "inventories": 504,
   "inventory_components": 382045,
@@ -2100,9 +2114,9 @@
   "cpe_linked_entries": 25,
   "spine_products": 16864,
   "spine_only_shown": 4772,
-  "components": 115,
-  "scored_items": 485,
-  "scored_cves": 587,
+  "components": 116,
+  "scored_items": 487,
+  "scored_cves": 589,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -6425,6 +6439,59 @@
    "verdicts": {
     "fixed": 49,
     "not_affected": 3
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "fortimanager",
+   "name": "Fortinet FortiManager and FortiAnalyzer (shared management codebase)",
+   "upstream": "https://fortiguard.fortinet.com/psirt",
+   "purl": "pkg:generic/fortimanager",
+   "cpe": "cpe:2.3:a:fortinet:fortimanager",
+   "aliases": [
+    "fortianalyzer",
+    "fortimanager cloud",
+    "fortianalyzer cloud"
+   ],
+   "keywords": [
+    "FortiJump"
+   ],
+   "incidents": [
+    {
+     "name": "Administrative interface authentication bypass (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-147577"
+     ],
+     "note": "A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1 to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected. Fortinet found it exploited on FortiManager and lists indicators (four IP addresses and a planted /tmp/a_auth_keys.bak). In CISA KEV since 10 December 2026 with forensic triage. Until patched, Fortinet suggests restricting GUI access to administrators' addresses (local-in policies or trusted hosts for every administrator) or turning HTTP and HTTPS administration off.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-147577": "2026-12-10"
+     }
+    },
+    {
+     "name": "FortiJump (fgfmd missing authentication)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-47575"
+     ],
+     "note": "The fgfmd daemon that FortiGates use to register with FortiManager runs an attacker's commands with no login (9.8). Fortinet reported attacks in October 2024 that used a rogue registered device to copy out the IP addresses, credentials and configurations of managed devices, and advised changing those credentials. Affects FortiManager 6.2 to 7.6.0 and FortiManager Cloud; older FortiAnalyzer models with the FortiManager feature (fmg-status) on are exposed too. In CISA KEV since 23 October 2024.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-47575": "2024-10-23"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 9,
+   "products": 4,
+   "contains": 9,
+   "in_range": 0,
+   "verdicts": {
+    "affected": 1,
+    "fixed": 8
    },
    "exploitation": {
     "exploited": 2
@@ -11963,7 +12030,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1262,
+   "assertions": 1271,
    "latest": "2026-12-10",
    "fv": "community",
    "dp": [

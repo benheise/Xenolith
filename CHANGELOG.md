@@ -3,6 +3,29 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-10: FortiManager and FortiAnalyzer join the watchlist (Ben's decision)
+
+Ben decided that product lines built on one codebase count as a vendor engine, even when CISA KEV
+files them under one product name. The rule is now in CONTRIBUTING.md ("What belongs on the
+watchlist"). 116 components, 589 tracked CVEs (502 in CISA KEV), 1,137 statements.
+
+- **New component `fortimanager`** (FortiManager, FortiAnalyzer and their cloud editions; no
+  notices names, no ranges). The FortiCloud SSO login flaws stay under `fortios`. It holds:
+  - CVE-2026-147577 (administrative GUI authentication bypass, 9.6, no login, FG-IR-26-290). It
+    was a needs-decision candidate this evening, and that entry is deleted. **Fourth on the
+    Threats tab (77).**
+  - FortiJump, CVE-2024-47575 (fgfmd missing authentication, 9.8, in KEV since October 2024).
+- **Statements (9).**
+  - CVE-2026-147577: FortiManager fixed and exploited (Fortinet's indicators come from it);
+    FortiManager Cloud, FortiAnalyzer and FortiAnalyzer Cloud fixed.
+  - FortiJump: FortiManager fixed and exploited; FortiManager Cloud fixed. Older FortiAnalyzer
+    models with the FortiManager feature on are affected, since the advisory names no FortiAnalyzer
+    fix.
+  - Two KEV rows: FortiManager for both CVEs, and FortiAnalyzer for CVE-2026-147577, because KEV
+    names both products.
+- **Top 15:** the FortiManager flaw enters fourth. The vCenter vmdir flaw (VMSA-2026-0011, 71)
+  leaves.
+
 ## 2026-12-10: Daily watch (evening)
 
 CISA added four flaws to KEV on 10 December. Two are in watchlist components and go in: an IIS
