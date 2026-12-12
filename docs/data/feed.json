@@ -88,6 +88,78 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/vite/CVE-2026-140097",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-140097",
+   "title": "Dev server code injection through virtual module names (December 2026) (score 83)",
+   "content_text": "Threat score 83 of 100 (Critical). Exploited in the wild: CVE-2026-140097 in Vite (JavaScript build tool and development server). In CISA KEV since 2026-12-11. EPSS 4.62%. A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November). 18 products have a vendor statement, 9 with no fix stated.",
+   "date_published": "2026-12-11T00:00:00Z",
+   "date_modified": "2026-12-11T00:00:00Z",
+   "tags": [
+    "exploited",
+    "vite",
+    "CVE-2026-140097"
+   ],
+   "_xenolith": {
+    "c": "vite",
+    "component": "Vite (JavaScript build tool and development server)",
+    "cves": [
+     "CVE-2026-140097"
+    ],
+    "level": "exploited",
+    "date": "2026-12-11",
+    "kev": "2026-12-11",
+    "epss": 0.04621,
+    "flagged": [],
+    "flagged_total": 0,
+    "products": 18,
+    "unfixed": 9,
+    "cvss": 9.1,
+    "scores": [
+     {
+      "v": "CVE-2026-140097",
+      "s": 9.1,
+      "e": 0.04621,
+      "k": "2026-12-11",
+      "t": 83
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "kev",
+     "sev": "ssvc",
+     "t": 83,
+     "x": 35.0,
+     "r": 25.0,
+     "p": 9.1,
+     "s": 14.2,
+     "basis": "kev",
+     "dev": "2026-12-11",
+     "devk": "kev",
+     "v": "CVE-2026-140097",
+     "n": 18,
+     "u": 9
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "yes",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       3,
+       true
+      ]
+     },
+     "ft": true
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/php/CVE-2026-109618",
    "url": "https://benheise.github.io/Xenolith/#c=php",
    "title": "PHP2Shell (score 82)",
@@ -179,78 +251,6 @@
      },
      "ft": true,
      "xp": true
-    }
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/vite/CVE-2026-140097",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-140097",
-   "title": "Dev server code injection through virtual module names (December 2026) (score 81)",
-   "content_text": "Threat score 81 of 100 (Critical). Exploited in the wild: CVE-2026-140097 in Vite (JavaScript build tool and development server). In CISA KEV since 2026-12-11. EPSS 4.62%. A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November). 7 products have a vendor statement, 4 with no fix stated.",
-   "date_published": "2026-12-11T00:00:00Z",
-   "date_modified": "2026-12-11T00:00:00Z",
-   "tags": [
-    "exploited",
-    "vite",
-    "CVE-2026-140097"
-   ],
-   "_xenolith": {
-    "c": "vite",
-    "component": "Vite (JavaScript build tool and development server)",
-    "cves": [
-     "CVE-2026-140097"
-    ],
-    "level": "exploited",
-    "date": "2026-12-11",
-    "kev": "2026-12-11",
-    "epss": 0.04621,
-    "flagged": [],
-    "flagged_total": 0,
-    "products": 7,
-    "unfixed": 4,
-    "cvss": 9.1,
-    "scores": [
-     {
-      "v": "CVE-2026-140097",
-      "s": 9.1,
-      "e": 0.04621,
-      "k": "2026-12-11",
-      "t": 81
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "kev",
-     "sev": "ssvc",
-     "t": 81,
-     "x": 35.0,
-     "r": 25.0,
-     "p": 6.4,
-     "s": 14.2,
-     "basis": "kev",
-     "dev": "2026-12-11",
-     "devk": "kev",
-     "v": "CVE-2026-140097",
-     "n": 7,
-     "u": 4
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "yes",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       3,
-       true
-      ]
-     },
-     "ft": true
     }
    }
   },
