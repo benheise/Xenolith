@@ -1,5 +1,5 @@
 {
- "built": "2026-12-12T00:46:52Z",
+ "built": "2026-12-12T01:02:58Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -23,7 +23,7 @@
     }
    ],
    "flagged_total": 1,
-   "products": 62,
+   "products": 63,
    "unfixed": 4,
    "score": {
     "act": 1.0,
@@ -39,7 +39,7 @@
     "dev": "2026-12-09",
     "devk": "kev",
     "v": "CVE-2026-142748",
-    "n": 62,
+    "n": 63,
     "u": 4
    },
    "cisa": {
@@ -156,6 +156,75 @@
     }
    ],
    "cvss": 9.2
+  },
+  {
+   "c": "iis",
+   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
+   "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
+   "cves": [
+    "CVE-2026-105519"
+   ],
+   "level": "exploited",
+   "date": "2026-12-10",
+   "kev": "2026-12-10",
+   "kev_cves": 1,
+   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote…",
+   "flagged": [
+    {
+     "k": "microsoft/internet-information-services",
+     "s": "Microsoft",
+     "p": "Internet Information Services (IIS)",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 39,
+   "unfixed": 2,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 79,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 8.3,
+    "s": 10.3,
+    "basis": "kev",
+    "dev": "2026-12-10",
+    "devk": "kev",
+    "v": "CVE-2026-105519",
+    "n": 39,
+    "u": 2
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.09476,
+   "scores": [
+    {
+     "v": "CVE-2026-105519",
+     "s": 8.1,
+     "e": 0.09476,
+     "k": "2026-12-10",
+     "t": 79
+    }
+   ],
+   "cvss": 8.1
   },
   {
    "c": "f5-tmm",
@@ -378,75 +447,6 @@
     }
    ],
    "cvss": 9.8
-  },
-  {
-   "c": "iis",
-   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
-   "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
-   "cves": [
-    "CVE-2026-105519"
-   ],
-   "level": "exploited",
-   "date": "2026-12-10",
-   "kev": "2026-12-10",
-   "kev_cves": 1,
-   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote…",
-   "flagged": [
-    {
-     "k": "microsoft/internet-information-services",
-     "s": "Microsoft",
-     "p": "Internet Information Services (IIS)",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 32,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 6.1,
-    "s": 10.3,
-    "basis": "kev",
-    "dev": "2026-12-10",
-    "devk": "kev",
-    "v": "CVE-2026-105519",
-    "n": 32,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.09476,
-   "scores": [
-    {
-     "v": "CVE-2026-105519",
-     "s": 8.1,
-     "e": 0.09476,
-     "k": "2026-12-10",
-     "t": 76
-    }
-   ],
-   "cvss": 8.1
   },
   {
    "c": "cacti",
@@ -2068,18 +2068,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22477,
-  "products_with_data": 9156,
+  "assertions": 22491,
+  "products_with_data": 9161,
   "inventories": 504,
   "inventory_components": 382045,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17222,
-  "product_cve_lists": 5679,
+  "product_cve_lists": 5680,
   "spine_only_shown": 4891,
   "components": 119,
-  "scored_items": 498,
-  "scored_cves": 605,
+  "scored_items": 501,
+  "scored_cves": 618,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -3249,7 +3249,7 @@
       "CVE-2026-142748"
      ],
      "hp": {
-      "iis": 57,
+      "iis": 59,
       "aspnet-framework": 55
      }
     },
@@ -3274,15 +3274,15 @@
     }
    ],
    "kev": 5,
-   "assertions": 99,
-   "products": 83,
-   "contains": 51,
+   "assertions": 100,
+   "products": 84,
+   "contains": 52,
    "in_range": 0,
    "verdicts": {
     "not_affected": 33,
     "runtime_dependent": 13,
     "affected": 3,
-    "fixed": 39,
+    "fixed": 40,
     "present": 8,
     "workaround": 1,
     "under_investigation": 2
@@ -3370,15 +3370,16 @@
     }
    ],
    "kev": 4,
-   "assertions": 170,
-   "products": 111,
-   "contains": 113,
+   "assertions": 177,
+   "products": 117,
+   "contains": 116,
    "in_range": 0,
    "verdicts": {
-    "runtime_dependent": 56,
+    "runtime_dependent": 59,
     "present": 1,
-    "fixed": 110,
-    "workaround": 2,
+    "fixed": 111,
+    "workaround": 4,
+    "not_affected": 1,
     "under_investigation": 1
    },
    "exploitation": {
@@ -6312,6 +6313,23 @@
    ],
    "incidents": [
     {
+     "name": "November 2026 critical memory overflows (CTX697305)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-120868",
+      "CVE-2026-107407",
+      "CVE-2026-107408",
+      "CVE-2026-107409",
+      "CVE-2026-107410",
+      "CVE-2026-107412",
+      "CVE-2026-107415",
+      "CVE-2026-111334",
+      "CVE-2026-120864"
+     ],
+     "note": "Nine memory overflows reachable with no login (9.3, and 9.5 for CVE-2026-107412), from a 28-flaw bulletin published on 12 November 2026. CVE-2026-120868, in packet processing, hits every appliance including the default configuration; the others need a feature in use: SMPP, PUSH or DNS load balancing (DNS over HTTPS, or recursive resolution), a Gateway or AAA virtual server (107412), EPA on a VPN or AAA virtual server (111334), an Email authentication action (107415) or an HDX virtual server (120864). Citrix describes the impact as unpredictable behaviour or denial of service. Fixed in 14.1-73.57, 13.1-64.39, 14.1-73.58 FIPS and 13.1-37.293 FIPS and NDcPP. Added on 11 December 2026 by the vendor-engine rule of that day; the bulletin predates the CVE list check. No exploitation or exploit code reported.",
+     "trackers": []
+    },
+    {
      "name": "December 2026 critical memory-safety flaws (CTX697390)",
      "year": 2026,
      "cves": [
@@ -6386,12 +6404,12 @@
     }
    ],
    "kev": 18,
-   "assertions": 32,
+   "assertions": 34,
    "products": 4,
-   "contains": 32,
+   "contains": 34,
    "in_range": 0,
    "verdicts": {
-    "fixed": 32
+    "fixed": 34
    },
    "exploitation": {
     "exploited": 2
@@ -10102,9 +10120,32 @@
     "sap as abap"
    ],
    "keywords": [
-    "Visual Composer"
+    "Visual Composer",
+    "ICM2SHELL",
+    "PROXYGATE",
+    "S4GET"
    ],
    "incidents": [
+    {
+     "name": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-76964",
+      "CVE-2026-89103",
+      "CVE-2026-120017"
+     ],
+     "note": "Three AS ABAP flaws rated 10.0 that need no login, fixed on 10 November 2026. ICM2SHELL (CVE-2026-76964, note 3778530) is memory corruption in how the Internet Communication Manager reassembles WebSocket traffic, giving code execution as the SAP system's OS user; its Web Dispatcher half (CVE-2026-89126) waits with the EPP flaws for Ben's decision on the kernel's other products. PROXYGATE (CVE-2026-89103, note 3798345) is a default Gateway access list that lets an outside attacker pass as an application server. CVE-2026-120017 (note 3849308) lets a forged SAML2 assertion log in as any user where AS ABAP is a SAML2 service provider. Onapsis named the first two and gave SAP a working ICM2SHELL exploit, which is not public. No exploitation reported. Added on 11 December 2026: named flaws and critical no-login flaws in a vendor engine (Ben's decision of that day). They predate the CVE list check, and SAP files PROXYGATE as \"SAP Gateway\".",
+     "trackers": []
+    },
+    {
+     "name": "S4GET (September 2026 patch day)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-58240"
+     ],
+     "note": "A named Message Server flaw that needs no login (9.8, note 3759472, 8 September 2026): anyone who can reach the Message Server can register a rogue application server (kernel 9.16 to 9.20). No exploitation reported. Added on 11 December 2026 with the November flaws. OVERPASS (CVE-2026-44756), fixed the same day in the kernel's Extended Passport library, waits for Ben's decision with the Web Dispatcher flaws.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
@@ -10143,11 +10184,13 @@
     }
    ],
    "kev": 11,
-   "assertions": 0,
-   "products": 0,
-   "contains": 0,
+   "assertions": 4,
+   "products": 4,
+   "contains": 4,
    "in_range": 0,
-   "verdicts": {},
+   "verdicts": {
+    "fixed": 4
+   },
    "exploitation": {}
   },
   {
@@ -12277,7 +12320,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1341,
+   "assertions": 1355,
    "latest": "2026-12-11",
    "fv": "community",
    "dp": [

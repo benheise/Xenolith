@@ -1965,6 +1965,22 @@ components:
     keywords: [CitrixBleed, CitrixBleed 2]   # nicknames of CVE-2023-4966 and CVE-2025-5777
     notices_names: []
     incidents:
+      - name: November 2026 critical memory overflows (CTX697305)
+        year: 2026
+        cves: [CVE-2026-120868, CVE-2026-107407, CVE-2026-107408, CVE-2026-107409, CVE-2026-107410,
+               CVE-2026-107412, CVE-2026-107415, CVE-2026-111334, CVE-2026-120864]
+        note: >-
+          Nine memory overflows reachable with no login (9.3, and 9.5 for CVE-2026-107412), from a
+          28-flaw bulletin published on 12 November 2026. CVE-2026-120868, in packet processing,
+          hits every appliance including the default configuration; the others need a feature in
+          use: SMPP, PUSH or DNS load balancing (DNS over HTTPS, or recursive resolution), a
+          Gateway or AAA virtual server (107412), EPA on a VPN or AAA virtual server (111334), an
+          Email authentication action (107415) or an HDX virtual server (120864). Citrix describes
+          the impact as unpredictable behaviour or denial of service. Fixed in 14.1-73.57,
+          13.1-64.39, 14.1-73.58 FIPS and 13.1-37.293 FIPS and NDcPP. Added on 11 December 2026 by
+          the vendor-engine rule of that day; the bulletin predates the CVE list check. No
+          exploitation or exploit code reported.
+        trackers: []
       - name: December 2026 critical memory-safety flaws (CTX697390)
         year: 2026
         cves: [CVE-2026-141111, CVE-2026-141112, CVE-2026-141113]
@@ -3503,10 +3519,39 @@ components:
     cpe: cpe:2.3:a:sap:netweaver
     cve_products:
       - {vendor: ["SAP SE", SAP_SE], product: "SAP NetWeaver*"}
+      # The Gateway runs in every AS ABAP instance; SAP files its records as "SAP Gateway". Web
+      # Dispatcher and Extended Passport names wait for Ben's decision (candidate sap-epp-web-dispatcher).
+      - {vendor: ["SAP SE", SAP_SE], product: "SAP Gateway"}
     aliases: [netweaver, sap as java, sap as abap]
-    keywords: [Visual Composer]   # CVE-2025-31324 and CVE-2025-42999 are in the Visual Composer metadata uploader
+    keywords: [Visual Composer, ICM2SHELL, PROXYGATE, S4GET]   # CVE-2025-31324 and CVE-2025-42999 are in the Visual Composer metadata uploader
     notices_names: []
     incidents:
+      - name: ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)
+        year: 2026
+        cves: [CVE-2026-76964, CVE-2026-89103, CVE-2026-120017]
+        note: >-
+          Three AS ABAP flaws rated 10.0 that need no login, fixed on 10 November 2026. ICM2SHELL
+          (CVE-2026-76964, note 3778530) is memory corruption in how the Internet Communication
+          Manager reassembles WebSocket traffic, giving code execution as the SAP system's OS user;
+          its Web Dispatcher half (CVE-2026-89126) waits with the EPP flaws for Ben's decision on
+          the kernel's other products. PROXYGATE (CVE-2026-89103, note 3798345) is a default
+          Gateway access list that lets an outside attacker pass as an application server.
+          CVE-2026-120017 (note 3849308) lets a forged SAML2 assertion log in as any user where AS
+          ABAP is a SAML2 service provider. Onapsis named the first two and gave SAP a working
+          ICM2SHELL exploit, which is not public. No exploitation reported. Added on 11 December
+          2026: named flaws and critical no-login flaws in a vendor engine (Ben's decision of that
+          day). They predate the CVE list check, and SAP files PROXYGATE as "SAP Gateway".
+        trackers: []
+      - name: S4GET (September 2026 patch day)
+        year: 2026
+        cves: [CVE-2026-58240]
+        note: >-
+          A named Message Server flaw that needs no login (9.8, note 3759472, 8 September 2026):
+          anyone who can reach the Message Server can register a rogue application server (kernel
+          9.16 to 9.20). No exploitation reported. Added on 11 December 2026 with the November
+          flaws. OVERPASS (CVE-2026-44756), fixed the same day in the kernel's Extended Passport
+          library, waits for Ben's decision with the Web Dispatcher flaws.
+        trackers: []
       - name: Exploited flaws (CISA KEV)
         year: 2026
         cves: [CVE-2010-5326, CVE-2016-2386, CVE-2016-2388, CVE-2016-3976, CVE-2016-9563,

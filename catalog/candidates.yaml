@@ -316,8 +316,8 @@ candidates:
 
   - id: netscaler-december-2026-adjacent
     name: "NetScaler SVM authentication bypass and routing-daemon memory bugs (adjacent network)"
-    cves: [CVE-2026-141110, CVE-2026-141114]
-    ids: [CTX697390]
+    cves: [CVE-2026-141110, CVE-2026-141114, CVE-2026-120866]
+    ids: [CTX697390, CTX697305]
     component: netscaler
     status: out-of-scope
     why: >-
@@ -326,13 +326,16 @@ candidates:
       NetScaler SVM management interface (9.4), CVE-2026-141114 memory bugs in the OSPFv3, IS-IS and
       RIP routing daemon (7.7). NetScaler Console's CVE-2026-141122 and CVE-2026-141123
       (CTX697402) are adjacent too and in a separate product, so they are not recorded here.
+      CVE-2026-120866 (BGP with a neighbour and no TCP-MD5, 7.7, adjacent) is from November's
+      CTX697305 and was added on 11 December 2026.
     recheck: >-
       A record revised to a network vector, or exploitation in the wild (KEV or a named source),
       which puts it to Ben.
     since: 2026-12-10
-    checked: 2026-12-10
+    checked: 2026-12-11
     sources:
       - https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
+      - https://support.citrix.com/external/article/CTX697305
 
   # Apache HTTP Server 2.4.72 (9 December 2026). `apache-httpd` has a generic purl, so the
   # `advisories` check doesn't see its flaws; these were found on 11 December after Ben asked.
@@ -549,8 +552,8 @@ candidates:
   # library, which SAP also ships in Web Dispatcher, HANA, XS Advanced and Content Server, falls
   # under `sap-netweaver`.
   - id: sap-epp-web-dispatcher
-    name: "SAP Extended Passport (EPP) memory corruption in the NetWeaver kernel and Web Dispatcher"
-    cves: [CVE-2026-120161, CVE-2026-44756]
+    name: "SAP kernel flaws in Web Dispatcher and the Extended Passport (EPP) library (OVERPASS, ICM2SHELL's Web Dispatcher half)"
+    cves: [CVE-2026-120161, CVE-2026-44756, CVE-2026-89126]
     component: sap-netweaver
     status: needs-decision
     why: >-
@@ -567,8 +570,13 @@ candidates:
       from before the rule that puts 9.0+ no-login vendor-engine flaws on at publication. Neither
       record matched the CVE list check, because SAP names the products "SAP Web Dispatcher" and
       "SAP Extended Passport (EPP) Processing" and `cve_products` only lists "SAP NetWeaver*".
+      Added the same day by a second run: CVE-2026-44756 is OVERPASS, a named flaw (so the
+      at-publication rule isn't needed for it), and CVE-2026-89126 (10.0, no login, note 3778556)
+      is the Web Dispatcher half of ICM2SHELL, named by Onapsis, whose AS ABAP half
+      (CVE-2026-76964) went onto `sap-netweaver` with PROXYGATE, the SAML2 bypass and S4GET. It
+      waits here on the same question.
     recheck: >-
-      Ben's decision. If the kernel and the products built on it count, add both CVEs under
+      Ben's decision. If the kernel and the products built on it count, add the three CVEs under
       `sap-netweaver` (unranged, versions in statements) and add the two product names to its
       `cve_products`; a KEV listing or exploitation report would also settle it.
     since: 2026-12-11
@@ -577,3 +585,215 @@ candidates:
       - https://www.securityweek.com/sap-patches-critical-flaws-on-december-2026-patch-day/
       - https://me.sap.com/notes/3808549
       - https://me.sap.com/notes/3747649
+      - https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html
+
+  # A 30-day pass of the CVE list check (critical only) and SAP's patch-day pages, run on 11
+  # December 2026 after Field Effect's write-up showed named SAP flaws missing. Components without
+  # a package purl had no advisory check before that day, so these were never considered. The
+  # flaws that met the bar went onto the watchlist; these didn't.
+  - id: netscaler-november-2026-bulletin
+    name: "NetScaler ADC and Gateway November 2026 bulletin (CTX697305): the high-severity overflows"
+    cves: [CVE-2026-107411, CVE-2026-107413, CVE-2026-107414, CVE-2026-111336, CVE-2026-111337,
+           CVE-2026-111340, CVE-2026-111341, CVE-2026-111342, CVE-2026-120860, CVE-2026-120861,
+           CVE-2026-120862, CVE-2026-120863, CVE-2026-120865, CVE-2026-120867]
+    ids: [CTX697305]
+    component: netscaler
+    status: not-exploited
+    why: >-
+      Fourteen memory overflows rated high (8.3 to 8.7, network, no login), each needing a feature
+      in use: RTSP, SAML, WebAuth, LDAP, KBA or certificate authentication, HTTP/2, Base64 policy
+      expressions, Diameter, SIP, MQTT or RADIUS load balancing, GSLB, SIP ALG, HTTP/3, TLS 1.3
+      with ECH, QAT or an HSM key, or a reachable management address (120863). Citrix describes
+      denial of service, not code execution. Fixed in 14.1-73.57 and 13.1-64.39 (12 November
+      2026). No exploitation or exploit code reported. The bulletin's nine criticals went onto the
+      watchlist on 11 December; its four 6.9 local flaws are below the bar.
+    recheck: A KEV listing, a named exploitation report, exploit code or a name.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://support.citrix.com/external/article/CTX697305
+
+  - id: sap-netweaver-csrf-cve-2026-89119
+    name: "SAP Web Dispatcher and ICM cross-site request forgery (CVE-2026-89119, 9.6)"
+    cves: [CVE-2026-89119, CVE-2026-120014]
+    component: sap-netweaver
+    status: needs-decision
+    why: >-
+      Note 3799117 (10 November 2026): a CSRF flaw in the Web Dispatcher and the Internet
+      Communication Manager, 9.6 with AV:N/PR:N but UI:R; CVE-2026-120014 (7.6) is the second CVE
+      on the same note. The record meets the letter of the vendor-engine rule (9.0 or higher,
+      network, no privileges), but it needs a logged-in victim to follow a link, which is not
+      the edge-appliance attack the rule was set for. Ben's call whether UI:R flaws go on at
+      publication. No exploitation or exploit code reported.
+    recheck: Ben's decision, or exploitation or exploit code reported.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html
+
+  - id: sap-netweaver-sep-nov-2026
+    name: "SAP NetWeaver flaws from the September to November 2026 patch days below the bar"
+    cves: [CVE-2026-109803, CVE-2026-76965, CVE-2026-89110, CVE-2026-66768, CVE-2026-109793,
+           CVE-2026-109794, CVE-2026-109804, CVE-2026-109806, CVE-2026-109807, CVE-2026-120008,
+           CVE-2026-120010, CVE-2026-58249, CVE-2026-66767, CVE-2026-76966, CVE-2026-76970,
+           CVE-2026-76973, CVE-2026-89114]
+    component: sap-netweaver
+    status: not-exploited
+    why: >-
+      Four criticals need a login (9.0 to 9.9): code injection in Knowledge Management XML Forms
+      (109803), OS command injection in the ABAP server (76965), Visual Composer (89110, October)
+      and SAP GUI for Java (66768, September). The rest are high, network flaws with no login
+      (7.5 to 8.9), mostly denials of service in the ICM, Message Server and Internet Graphics
+      Service, plus information disclosure in the Message Server and AS Java EDM. None is named,
+      exploited or with exploit code reported. The named and 9.0+ no-login AS ABAP flaws from the
+      same patch days (ICM2SHELL's ICM half, PROXYGATE, the SAML2 bypass, S4GET) went onto the
+      watchlist; OVERPASS and the Web Dispatcher flaws are in `sap-epp-web-dispatcher`.
+    recheck: >-
+      A KEV listing, a named exploitation report, exploit code or a name. Then add it to
+      `sap-netweaver` (no ranges; the kernel and SAP_BASIS versions go in statements).
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://support.sap.com/en/my-support/knowledge-base/security-notes-news/september-2026.html
+      - https://support.sap.com/en/my-support/knowledge-base/security-notes-news/october-2026.html
+      - https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html
+
+  - id: f5-icontrol-rest-cve-2026-120718
+    name: "BIG-IP and BIG-IQ iControl REST token expiry bypass (CVE-2026-120718)"
+    cves: [CVE-2026-120718]
+    component: f5-tmm
+    status: needs-decision
+    why: >-
+      K000163929 (18 November 2026): iControl REST accepts tokens past their expiry, 9.2 in the
+      record's CVSS 4.0 score (8.1 in 3.1; network, no privileges, high complexity), in BIG-IP and
+      BIG-IQ. It reached the CVE list check because `f5-tmm` matches every BIG-IP record, but
+      iControl REST is the control plane, not the Traffic Management Microkernel, and the entry
+      holds only data-plane flaws (its KEV incident leaves out CVE-2022-1388). Whether F5's
+      control plane, shared by BIG-IP and BIG-IQ, counts as an engine of its own is Ben's call. No
+      exploitation reported.
+    recheck: Ben's decision, or a KEV listing (then it is a membership question for sure).
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://my.f5.com/manage/s/article/K000163929
+
+  - id: php-november-2026-criticals
+    name: "PHP 19 November 2026 releases: the critical fixes other than phpAfterShell"
+    cves: [CVE-2026-115560, CVE-2026-129182, CVE-2026-129289, CVE-2026-129474, CVE-2026-129481,
+           CVE-2026-129496]
+    component: php
+    status: not-exploited
+    why: >-
+      Fixed in 8.5.13, 8.4.28, 8.3.37 and 8.2.36 (all 9.2, network, no login), each needing a
+      condition: PHP-FPM request smuggling behind a front end that reuses FastCGI connections and an
+      app that leaves php://input unread (129289); a session serializer mismatch with upload
+      progress on (115560); and use-after-free bugs in backtraces, session shutdown and the timezone
+      cache, two of them in 8.5 only and one needing zend.exception_ignore_args off. phpAfterShell
+      (CVE-2026-126714) from the same release is on the watchlist. No exploitation reported and no
+      public exploit found; watchTowr expects attackers to try 115560 and 129289 first. CVE-2026-
+      115560 was left out on 19 November for needing unusual configurations.
+    recheck: A KEV listing, a named exploitation report, public exploit code or a name.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://www.darkreading.com/application-security/critical-php-flaws-code-execution-panic-php2shell
+
+  - id: struts2-november-2026
+    name: "Apache Struts 6.13.0 and 7.5.0 access-control bypasses (S2-079, S2-086, S2-088)"
+    cves: [CVE-2026-133642, CVE-2026-133644, CVE-2026-133649]
+    component: struts2
+    status: not-exploited
+    why: >-
+      Published 30 November 2026, scored by CISA (no CNA score): an action-path mapping bypass of
+      path-based access rules (S2-086, 9.1) and two HTTP method restrictions that are not enforced
+      (S2-088 and S2-079, 9.8). Each only matters where an application relies on that restriction.
+      Apache reports no attacks and no public exploit is reported. The rest of the batch (S2-080 to
+      S2-087, including an OGNL injection through the Bean Validation plugin) was not checked here.
+    recheck: A KEV listing, a named exploitation report, public exploit code or a name.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://cwiki.apache.org/confluence/display/WW/S2-088
+      - https://securityonline.info/apache-struts-7-5-0-vulnerabilities-cve-2026-133642/
+
+  - id: openssl-cve-2026-120665
+    name: "OpenSSL TLS client ECH name check skipped after HelloRetryRequest (CVE-2026-120665)"
+    cves: [CVE-2026-120665]
+    component: openssl
+    status: not-exploited
+    why: >-
+      OpenSSL's 1 December 2026 advisory: a TLS client using Encrypted Client Hello fails to check
+      the server's certificate name after a HelloRetryRequest. CISA scores it 9.8 (the record has no
+      CNA score). Only clients with ECH configured are exposed. No exploitation or exploit code
+      reported.
+    recheck: A KEV listing, a named exploitation report, public exploit code or a name.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://openssl-library.org/news/secadv/20261201.txt
+
+  - id: zimbra-december-2026
+    name: "Zimbra Collaboration Suite: OnlyOffice authorization bypass and stored XSS flaws (3 December 2026)"
+    cves: [CVE-2026-93646, CVE-2026-93648, CVE-2026-137834, CVE-2026-137835, CVE-2026-137836,
+           CVE-2026-137837]
+    component: zimbra
+    status: not-exploited
+    why: >-
+      Records from Rapid7 (3 December 2026): an authorization bypass through the OnlyOffice
+      DocBuilder editor session token (9.8, no login) and five stored cross-site scripting flaws in
+      the Classic web client, the Attach Mail zimlet and the XML sanitizer (9.3, a victim opens the
+      message). Zimbra is an open-source server on the watchlist, where a flaw needs exploitation in
+      the wild reported by a named source; none is reported.
+    recheck: A KEV listing or a named exploitation report.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://github.com/jburgess-r7/zimbra-vulnerability-tracker
+
+  - id: erlang-otp-cve-2026-124286
+    name: "Erlang/OTP TLS 1.2 client completes a handshake without a server certificate"
+    cves: [CVE-2026-124286]
+    component: erlang-otp
+    status: not-exploited
+    why: >-
+      Published 24 November 2026 (9.1, network, attack requirements present): an ssl client using
+      TLS 1.2 can finish a handshake when the server sends no certificate, so a man in the middle
+      can impersonate the server. Noted and skipped on 28 November as not exploited; recorded here
+      on 11 December. No exploitation or exploit code reported.
+    recheck: A KEV listing, a named exploitation report, public exploit code or a name.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://github.com/erlang/otp/security/advisories/GHSA-7mff-v332-665j
+
+  - id: openemr-cve-2026-126473
+    name: "OpenEMR OAuth authorization bypass through scope canonicalization (before 8.4.0)"
+    cves: [CVE-2026-126473]
+    component: openemr
+    status: not-exploited
+    why: >-
+      VulnCheck's record (13 November 2026, 9.3, no login): OAuth scope checks can be bypassed,
+      fixed in 8.4.0. CISA's assessment marks it "poc". OpenEMR is an open-source server on the
+      watchlist, where a flaw needs exploitation in the wild by a named source; VulnCheck's
+      November decoy reports name eight other CVEs, not this one.
+    recheck: VulnCheck or another named source reporting it exploited (decoy compromises count), or a KEV listing.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://github.com/openemr/openemr/security/advisories/GHSA-6xh3-fmm5-jjp4
+
+  - id: codesys-cve-2026-127071
+    name: "CODESYS Control use-after-free (CVE-2026-127071, VDE-2026-116)"
+    cves: [CVE-2026-127071]
+    component: codesys-control
+    status: not-exploited
+    why: >-
+      CERT@VDE (30 November 2026): a use-after-free in CODESYS Control runtimes that may lead to
+      code execution with no login (9.2 in CVSS 4.0, 8.1 in 3.1, high complexity). Separate from
+      PLC2Shell (CVE-2026-127148), which is on the watchlist. No exploitation or exploit code
+      reported.
+    recheck: A KEV listing, a named exploitation report, public exploit code or a name.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://www.certvde.com/en/advisories/VDE-2026-116/

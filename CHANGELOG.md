@@ -3,6 +3,67 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-11: Daily watch, second run: named SAP flaws, NetScaler's November criticals, a 30-day backfill
+
+A second run of the daily watch (started by hand, alongside the scheduled one below) found that
+named SAP flaws had never been considered, through Field Effect's write-up of SAP's November patch
+day. It then checked SAP's patch-day pages back to September and ran the CVE list check over 30
+days, critical only. Components without a package purl had no advisory check before 11 December.
+Thirteen flaws went onto the watchlist, and the rest is in the candidates file. 119 components, 616
+tracked CVEs (504 in CISA KEV) and 2 advisory IDs, 1,221 statements; the candidates file has 35
+entries (164 CVEs). The top 15 has the same members: NemesIIS stays first (90), and the IIS
+path-equivalence flaw rises to third (79) with the new IIS statements.
+
+- **Added to `sap-netweaver` (4 CVEs, none exploited; they score 16 to 32):**
+  - ICM2SHELL's AS ABAP half (CVE-2026-76964, the ICM's WebSocket handling) and PROXYGATE
+    (CVE-2026-89103, the Gateway's default access list), both named by Onapsis, 10.0, no login (10
+    November). Onapsis gave SAP a working ICM2SHELL exploit, which is not public.
+  - The AS ABAP SAML2 assertion bypass (CVE-2026-120017, 10.0, no login), by the vendor-engine
+    rule.
+  - S4GET (CVE-2026-58240, Message Server rogue registration, 9.8, 8 September).
+  - `cve_products` now also matches "SAP Gateway".
+  - Four statements from SAP's public patch-day pages, by product and kernel or SAP_BASIS version.
+    The notes themselves need a login.
+- **Added to `netscaler`: CTX697305's nine criticals** (12 November; 9.3 to 9.5, no login), by the
+  vendor-engine rule.
+  - CVE-2026-120868 affects the default configuration; the other eight need a listed feature.
+  - Citrix describes denial of service. No exploitation is reported.
+  - Statements for NetScaler ADC and Gateway (fixed in 14.1-73.57 and 13.1-64.39). Scores about
+    33.
+- **The EPP decision now covers three flaws.**
+  - `sap-epp-web-dispatcher` gains CVE-2026-89126, ICM2SHELL's Web Dispatcher half. It waits on
+    the same question as the EPP flaws: do the kernel's other products count?
+  - The entry also records that CVE-2026-44756 is OVERPASS, a named flaw.
+  - Web Dispatcher and EPP names stay out of `cve_products` until Ben decides.
+- **Two more need Ben's decision.**
+  - SAP's Web Dispatcher and ICM CSRF, CVE-2026-89119 (9.6, AV:N/PR:N but UI:R). It meets the
+    letter of the vendor-engine rule, but not the attack the rule was set for.
+  - F5 iControl REST, CVE-2026-120718 (9.2 in CVSS 4.0, BIG-IP and BIG-IQ). It matched `f5-tmm`,
+    but it is control plane, and the entry holds data-plane flaws only.
+- **New `not-exploited` candidates from the backfill:**
+  - CTX697305's fourteen highs; its adjacent BGP flaw joins the NetScaler adjacent entry.
+  - Seventeen SAP NetWeaver flaws from September to November: criticals that need a login, and
+    high-severity denials of service.
+  - PHP's six other 19 November criticals.
+  - Struts S2-079, S2-086 and S2-088.
+  - OpenSSL CVE-2026-120665 (ECH).
+  - Zimbra's six 3 December records (open-source server, no exploitation).
+  - Erlang/OTP CVE-2026-124286.
+  - OpenEMR CVE-2026-126473.
+  - CODESYS CVE-2026-127071.
+- **Statements:**
+  - New:
+    - Sitecore's CVE-2026-105519 post: SitecoreAI workaround, base image 1.14.6 fixed, Content
+      Hub not affected, XP/XM/XC runtime-dependent.
+    - Sitecore's patched XP container images for NemesIIS (10.0.3 to 10.5.0).
+    - Optimizely: workaround for CVE-2026-105519 and IIS2Bleed.
+  - Updated to 11 December, status unchanged: Sitecore XP, Trend Micro and Optimizely for
+    NemesIIS.
+- **Not read beyond the run below:** Esri and Delinea's trust portal (HTTP 403), libwebp (HTTP
+  503), Broadcom (did not load).
+- **Gap:** high-severity records from the last 30 days in components without a package purl, and
+  anything older than 30 days outside SAP, have still had no pass.
+
 ## 2026-12-11: Daily watch
 
 No new KEV entries since 10 December. A new vendor-engine entry, `fortimail`, goes on for a

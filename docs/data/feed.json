@@ -9,7 +9,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
    "title": "NemesIIS (score 90)",
-   "content_text": "Threat score 90 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09 and used in ransomware attacks. EPSS 99.99%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework. 62 products have a vendor statement, 4 with no fix stated.",
+   "content_text": "Threat score 90 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09 and used in ransomware attacks. EPSS 99.99%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework. 63 products have a vendor statement, 4 with no fix stated.",
    "date_published": "2026-12-09T00:00:00Z",
    "date_modified": "2026-12-09T00:00:00Z",
    "tags": [
@@ -37,7 +37,7 @@
      }
     ],
     "flagged_total": 1,
-    "products": 62,
+    "products": 63,
     "unfixed": 4,
     "cvss": 9.8,
     "scores": [
@@ -63,7 +63,7 @@
      "dev": "2026-12-09",
      "devk": "kev",
      "v": "CVE-2026-142748",
-     "n": 62,
+     "n": 63,
      "u": 4
     },
     "cisa": {
@@ -179,6 +179,85 @@
      },
      "ft": true,
      "xp": true
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/iis/CVE-2026-105519",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-105519",
+   "title": "Path-equivalence access bypass (out-of-band fix, December 2026) (score 79)",
+   "content_text": "Threat score 79 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. EPSS 9.48%. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote… Products named: Microsoft Internet Information Services (IIS). 39 products have a vendor statement, 2 with no fix stated.",
+   "date_published": "2026-12-10T00:00:00Z",
+   "date_modified": "2026-12-10T00:00:00Z",
+   "tags": [
+    "exploited",
+    "iis",
+    "CVE-2026-105519"
+   ],
+   "_xenolith": {
+    "c": "iis",
+    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
+    "cves": [
+     "CVE-2026-105519"
+    ],
+    "level": "exploited",
+    "date": "2026-12-10",
+    "kev": "2026-12-10",
+    "epss": 0.09476,
+    "flagged": [
+     {
+      "k": "microsoft/internet-information-services",
+      "s": "Microsoft",
+      "p": "Internet Information Services (IIS)",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 39,
+    "unfixed": 2,
+    "cvss": 8.1,
+    "scores": [
+     {
+      "v": "CVE-2026-105519",
+      "s": 8.1,
+      "e": 0.09476,
+      "k": "2026-12-10",
+      "t": 79
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "kev",
+     "sev": "ssvc",
+     "t": 79,
+     "x": 35.0,
+     "r": 25.0,
+     "p": 8.3,
+     "s": 10.3,
+     "basis": "kev",
+     "dev": "2026-12-10",
+     "devk": "kev",
+     "v": "CVE-2026-105519",
+     "n": 39,
+     "u": 2
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "no",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       14,
+       false
+      ]
+     },
+     "ft": true
     }
    }
   },
@@ -432,85 +511,6 @@
      },
      "ft": true,
      "xp": true
-    }
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/iis/CVE-2026-105519",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-105519",
-   "title": "Path-equivalence access bypass (out-of-band fix, December 2026) (score 76)",
-   "content_text": "Threat score 76 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. EPSS 9.48%. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote… Products named: Microsoft Internet Information Services (IIS). 32 products have a vendor statement, 0 with no fix stated.",
-   "date_published": "2026-12-10T00:00:00Z",
-   "date_modified": "2026-12-10T00:00:00Z",
-   "tags": [
-    "exploited",
-    "iis",
-    "CVE-2026-105519"
-   ],
-   "_xenolith": {
-    "c": "iis",
-    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
-    "cves": [
-     "CVE-2026-105519"
-    ],
-    "level": "exploited",
-    "date": "2026-12-10",
-    "kev": "2026-12-10",
-    "epss": 0.09476,
-    "flagged": [
-     {
-      "k": "microsoft/internet-information-services",
-      "s": "Microsoft",
-      "p": "Internet Information Services (IIS)",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 32,
-    "unfixed": 0,
-    "cvss": 8.1,
-    "scores": [
-     {
-      "v": "CVE-2026-105519",
-      "s": 8.1,
-      "e": 0.09476,
-      "k": "2026-12-10",
-      "t": 76
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "kev",
-     "sev": "ssvc",
-     "t": 76,
-     "x": 35.0,
-     "r": 25.0,
-     "p": 6.1,
-     "s": 10.3,
-     "basis": "kev",
-     "dev": "2026-12-10",
-     "devk": "kev",
-     "v": "CVE-2026-105519",
-     "n": 32,
-     "u": 0
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "no",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       14,
-       false
-      ]
-     },
-     "ft": true
     }
    }
   },
