@@ -9,7 +9,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
    "title": "NemesIIS (score 89)",
-   "content_text": "Threat score 89 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09 and used in ransomware attacks. EPSS 99.06%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework. 43 products have a vendor statement, 4 with no fix stated.",
+   "content_text": "Threat score 89 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09 and used in ransomware attacks. EPSS 99.99%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework. 43 products have a vendor statement, 4 with no fix stated.",
    "date_published": "2026-12-09T00:00:00Z",
    "date_modified": "2026-12-09T00:00:00Z",
    "tags": [
@@ -27,7 +27,7 @@
     "date": "2026-12-09",
     "kev": "2026-12-09",
     "ransomware": true,
-    "epss": 0.99064,
+    "epss": 0.9999,
     "flagged": [
      {
       "k": "microsoft/net-framework",
@@ -44,7 +44,7 @@
      {
       "v": "CVE-2026-142748",
       "s": 9.8,
-      "e": 0.99064,
+      "e": 0.9999,
       "k": "2026-12-09",
       "t": 89
      }
@@ -90,8 +90,8 @@
   {
    "id": "tag:benheise.github.io,2026:xenolith/php/CVE-2026-109618",
    "url": "https://benheise.github.io/Xenolith/#c=php",
-   "title": "PHP2Shell (score 83)",
-   "content_text": "Threat score 83 of 100 (Critical). Exploited in the wild: CVE-2026-109618, CVE-2026-109619 in PHP runtime. In CISA KEV since 2026-10-26. EPSS 100.00%. Products named: Check Point Quantum Security Gateway, Palo Alto Networks PAN-OS. 870 products have a vendor statement, 204 with no fix stated.",
+   "title": "PHP2Shell (score 82)",
+   "content_text": "Threat score 82 of 100 (Critical). Exploited in the wild: CVE-2026-109618, CVE-2026-109619 in PHP runtime. In CISA KEV since 2026-10-26. EPSS 100.00%. Products named: Check Point Quantum Security Gateway, Palo Alto Networks PAN-OS. 870 products have a vendor statement, 204 with no fix stated.",
    "date_published": "2026-10-26T00:00:00Z",
    "date_modified": "2026-11-12T00:00:00Z",
    "tags": [
@@ -135,23 +135,23 @@
       "s": 9.2,
       "e": 0.99999,
       "k": "2026-10-26",
-      "t": 83
+      "t": 82
      },
      {
       "v": "CVE-2026-109619",
       "s": 9.2,
       "e": 0.99999,
       "k": "2026-10-26",
-      "t": 83
+      "t": 82
      }
     ],
     "score": {
      "act": 1.0,
      "actk": "epss",
      "sev": "ssvc",
-     "t": 83,
+     "t": 82,
      "x": 35.0,
-     "r": 16.8,
+     "r": 16.3,
      "p": 19.8,
      "s": 11.3,
      "basis": "kev",
@@ -186,7 +186,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/f5-tmm/CVE-2026-145717",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145717",
    "title": "BIG-IP APM VDI code injection (score 77)",
-   "content_text": "Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-145717 in F5 Traffic Management Microkernel (TMM). In CISA KEV since 2026-12-09. EPSS 4.36%. Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. Products named: F5 BIG-IP APM. 4 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-145717 in F5 Traffic Management Microkernel (TMM). In CISA KEV since 2026-12-09. EPSS 12.46%. Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. Products named: F5 BIG-IP APM. 4 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-09T00:00:00Z",
    "date_modified": "2026-12-09T00:00:00Z",
    "tags": [
@@ -203,7 +203,7 @@
     "level": "exploited",
     "date": "2026-12-09",
     "kev": "2026-12-09",
-    "epss": 0.04357,
+    "epss": 0.1246,
     "flagged": [
      {
       "k": "f5/big-ip-apm",
@@ -220,14 +220,14 @@
      {
       "v": "CVE-2026-145717",
       "s": 9.3,
-      "e": 0.04357,
+      "e": 0.1246,
       "k": "2026-12-09",
       "t": 77
      }
     ],
     "score": {
      "act": 1.0,
-     "actk": "kev",
+     "actk": "epss",
      "sev": "ssvc",
      "t": 77,
      "x": 35.0,
@@ -265,7 +265,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/fortimanager/CVE-2026-147577",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-147577",
    "title": "Administrative interface authentication bypass (December 2026) (score 77)",
-   "content_text": "Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-147577 in Fortinet FortiManager and FortiAnalyzer (shared management codebase). In CISA KEV since 2026-12-10. EPSS 0.99%. A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1 to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected. Products named: Fortinet FortiAnalyzer, Fortinet FortiManager. 4 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-147577 in Fortinet FortiManager and FortiAnalyzer (shared management codebase). In CISA KEV since 2026-12-10. EPSS 4.00%. A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1 to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected. Products named: Fortinet FortiAnalyzer, Fortinet FortiManager. 4 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-10T00:00:00Z",
    "date_modified": "2026-12-10T00:00:00Z",
    "tags": [
@@ -282,7 +282,7 @@
     "level": "exploited",
     "date": "2026-12-10",
     "kev": "2026-12-10",
-    "epss": 0.00991,
+    "epss": 0.04002,
     "flagged": [
      {
       "k": "fortinet/fortianalyzer",
@@ -305,7 +305,7 @@
      {
       "v": "CVE-2026-147577",
       "s": 9.6,
-      "e": 0.00991,
+      "e": 0.04002,
       "k": "2026-12-10",
       "t": 77
      }
@@ -395,7 +395,7 @@
       "s": 8.1,
       "e": 0.16849,
       "k": "2026-11-24",
-      "t": 71
+      "t": 70
      }
     ],
     "score": {
@@ -404,7 +404,7 @@
      "sev": "ssvc",
      "t": 76,
      "x": 35.0,
-     "r": 25.0,
+     "r": 24.5,
      "p": 1.2,
      "s": 14.8,
      "basis": "kev",
@@ -439,7 +439,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/iis/CVE-2026-105519",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-105519",
    "title": "Path-equivalence access bypass (out-of-band fix, December 2026) (score 76)",
-   "content_text": "Threat score 76 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote… Products named: Microsoft Internet Information Services (IIS). 25 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "Threat score 76 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. EPSS 9.48%. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote… Products named: Microsoft Internet Information Services (IIS). 30 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-10T00:00:00Z",
    "date_modified": "2026-12-10T00:00:00Z",
    "tags": [
@@ -456,6 +456,7 @@
     "level": "exploited",
     "date": "2026-12-10",
     "kev": "2026-12-10",
+    "epss": 0.09476,
     "flagged": [
      {
       "k": "microsoft/internet-information-services",
@@ -465,13 +466,14 @@
      }
     ],
     "flagged_total": 1,
-    "products": 25,
+    "products": 30,
     "unfixed": 0,
     "cvss": 8.1,
     "scores": [
      {
       "v": "CVE-2026-105519",
       "s": 8.1,
+      "e": 0.09476,
       "k": "2026-12-10",
       "t": 76
      }
@@ -483,13 +485,13 @@
      "t": 76,
      "x": 35.0,
      "r": 25.0,
-     "p": 5.7,
+     "p": 6.0,
      "s": 10.3,
      "basis": "kev",
      "dev": "2026-12-10",
      "devk": "kev",
      "v": "CVE-2026-105519",
-     "n": 25,
+     "n": 30,
      "u": 0
     },
     "cisa": {
@@ -573,7 +575,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/cisco-asyncos/CVE-2026-131530",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-131530",
    "title": "Anti-Spam engine email-header code injection (score 75)",
-   "content_text": "Threat score 75 of 100 (Critical). Exploited in the wild: CVE-2026-131530 in Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager). In CISA KEV since 2026-12-09. EPSS 2.38%. A crafted email with code hidden in certain SMTP headers makes the Anti-Spam engine on Secure Email Gateway run commands as root, with no login and whatever the configuration. The CVE record scores it 6.5, but Cisco rates it critical: it is a chain of weaknesses that are each medium on their own. Products named: Cisco Secure Email Gateway. 5 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "Threat score 75 of 100 (Critical). Exploited in the wild: CVE-2026-131530 in Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager). In CISA KEV since 2026-12-09. EPSS 9.97%. A crafted email with code hidden in certain SMTP headers makes the Anti-Spam engine on Secure Email Gateway run commands as root, with no login and whatever the configuration. The CVE record scores it 6.5, but Cisco rates it critical: it is a chain of weaknesses that are each medium on their own. Products named: Cisco Secure Email Gateway. 5 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-09T00:00:00Z",
    "date_modified": "2026-12-09T00:00:00Z",
    "tags": [
@@ -590,7 +592,7 @@
     "level": "exploited",
     "date": "2026-12-09",
     "kev": "2026-12-09",
-    "epss": 0.02379,
+    "epss": 0.09974,
     "flagged": [
      {
       "k": "cisco/secure-email-gateway",
@@ -607,7 +609,7 @@
      {
       "v": "CVE-2026-131530",
       "s": 6.5,
-      "e": 0.02379,
+      "e": 0.09974,
       "k": "2026-12-09",
       "t": 75
      }
@@ -652,7 +654,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/openjdk/CVE-2026-114938",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-114938",
    "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow) (score 75)",
-   "content_text": "Threat score 75 of 100 (Critical). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 72.54%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 570 products have a vendor statement, 86 with no fix stated.",
+   "content_text": "Threat score 75 of 100 (Critical). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 63.30%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 571 products have a vendor statement, 86 with no fix stated.",
    "date_published": "2026-11-17T00:00:00Z",
    "date_modified": "2026-11-17T00:00:00Z",
    "tags": [
@@ -668,7 +670,7 @@
     ],
     "level": "demonstrated_preauth",
     "date": "2026-11-17",
-    "epss": 0.72539,
+    "epss": 0.63296,
     "flagged": [
      {
       "k": "atlassian/confluence-data-center",
@@ -708,33 +710,33 @@
      }
     ],
     "flagged_total": 11,
-    "products": 570,
+    "products": 571,
     "unfixed": 86,
     "cvss": 8.1,
     "scores": [
      {
       "v": "CVE-2026-114938",
       "s": 8.1,
-      "e": 0.72539,
+      "e": 0.63296,
       "t": 75,
-      "l": 0.00587
+      "l": 0.00612
      }
     ],
     "score": {
      "like": 0.75,
-     "lev": 0.00587,
-     "lev90": 0.00587,
+     "lev": 0.00612,
+     "lev90": 0.00612,
      "sev": "ssvc",
      "t": 75,
      "x": 21.0,
-     "r": 25.0,
+     "r": 24.5,
      "p": 18.8,
      "s": 10.3,
      "basis": "sold",
      "dev": "2026-11-27",
      "devk": "epss",
      "v": "CVE-2026-114938",
-     "n": 570,
+     "n": 571,
      "u": 86
     },
     "cisa": {
@@ -813,7 +815,7 @@
      {
       "v": "CVE-2024-37079",
       "s": 9.8,
-      "e": 0.22377,
+      "e": 0.193,
       "k": "2026-01-23",
       "t": 52
      }
@@ -824,7 +826,7 @@
      "sev": "ssvc",
      "t": 74,
      "x": 35.0,
-     "r": 21.2,
+     "r": 20.7,
      "p": 3.1,
      "s": 14.8,
      "basis": "kev",
@@ -904,7 +906,7 @@
      "sev": "ssvc",
      "t": 74,
      "x": 35.0,
-     "r": 22.8,
+     "r": 22.3,
      "p": 1.9,
      "s": 14.4,
      "basis": "kev",
@@ -938,8 +940,8 @@
   {
    "id": "tag:benheise.github.io,2026:xenolith/axis1/CVE-2026-90436",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-90436",
-   "title": "Axis 1.x SOAP fault class instantiation RCE (score 74)",
-   "content_text": "Threat score 74 of 100 (High). Exploited in the wild: CVE-2026-90436 in Apache Axis 1.x (SOAP engine). In CISA KEV since 2026-11-18. EPSS 69.49%. Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026. Products named: Atlassian Confluence Data Center, N-able N-central. 3 products have a vendor statement, 1 with no fix stated.",
+   "title": "Axis 1.x SOAP fault class instantiation RCE (score 73)",
+   "content_text": "Threat score 73 of 100 (High). Exploited in the wild: CVE-2026-90436 in Apache Axis 1.x (SOAP engine). In CISA KEV since 2026-11-18. EPSS 67.95%. Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026. Products named: Atlassian Confluence Data Center, N-able N-central. 3 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-11-18T00:00:00Z",
    "date_modified": "2026-11-18T00:00:00Z",
    "tags": [
@@ -956,7 +958,7 @@
     "level": "exploited",
     "date": "2026-11-18",
     "kev": "2026-11-18",
-    "epss": 0.69493,
+    "epss": 0.6795,
     "flagged": [
      {
       "k": "atlassian/confluence-data-center",
@@ -979,18 +981,18 @@
      {
       "v": "CVE-2026-90436",
       "s": 9.8,
-      "e": 0.69493,
+      "e": 0.6795,
       "k": "2026-11-18",
-      "t": 74
+      "t": 73
      }
     ],
     "score": {
      "act": 1.0,
      "actk": "epss",
      "sev": "ssvc",
-     "t": 74,
+     "t": 73,
      "x": 35.0,
-     "r": 20.1,
+     "r": 19.6,
      "p": 3.6,
      "s": 14.8,
      "basis": "kev",
@@ -1018,78 +1020,6 @@
      },
      "ft": true,
      "xp": true
-    }
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/idunno-anticsrf/CVE-2026-131914",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-131914",
-   "title": "Cookie validation deserialization (score 73)",
-   "content_text": "Threat score 73 of 100 (High). Exploited in the wild: CVE-2026-131914 in Idunno.AntiCsrf (ASP.NET module). In CISA KEV since 2026-11-24. EPSS 4.24%. An abandoned ASP.NET anti-CSRF module (last release 0.9.1 beta, 2008) that deserializes untrusted data while comparing the cookie with the form field, so an unauthenticated request can run code. Mandiant saw it exploited (MNDT-2026-0048), and it has been in CISA KEV since 24 November 2026.",
-   "date_published": "2026-11-24T00:00:00Z",
-   "date_modified": "2026-11-24T00:00:00Z",
-   "tags": [
-    "exploited",
-    "idunno-anticsrf",
-    "CVE-2026-131914"
-   ],
-   "_xenolith": {
-    "c": "idunno-anticsrf",
-    "component": "Idunno.AntiCsrf (ASP.NET module)",
-    "cves": [
-     "CVE-2026-131914"
-    ],
-    "level": "exploited",
-    "date": "2026-11-24",
-    "kev": "2026-11-24",
-    "epss": 0.04238,
-    "flagged": [],
-    "flagged_total": 0,
-    "products": 0,
-    "unfixed": 0,
-    "cvss": 9.3,
-    "scores": [
-     {
-      "v": "CVE-2026-131914",
-      "s": 9.3,
-      "e": 0.04238,
-      "k": "2026-11-24",
-      "t": 73
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "kev",
-     "sev": "ssvc",
-     "t": 73,
-     "x": 35.0,
-     "r": 23.4,
-     "p": 0.0,
-     "s": 14.4,
-     "basis": "kev",
-     "dev": "2026-11-24",
-     "devk": "kev",
-     "v": "CVE-2026-131914",
-     "n": 0,
-     "u": 0
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "yes",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       3,
-       true
-      ]
-     },
-     "ft": true
     }
    }
   },
@@ -1227,6 +1157,78 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/idunno-anticsrf/CVE-2026-131914",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-131914",
+   "title": "Cookie validation deserialization (score 72)",
+   "content_text": "Threat score 72 of 100 (High). Exploited in the wild: CVE-2026-131914 in Idunno.AntiCsrf (ASP.NET module). In CISA KEV since 2026-11-24. EPSS 4.24%. An abandoned ASP.NET anti-CSRF module (last release 0.9.1 beta, 2008) that deserializes untrusted data while comparing the cookie with the form field, so an unauthenticated request can run code. Mandiant saw it exploited (MNDT-2026-0048), and it has been in CISA KEV since 24 November 2026.",
+   "date_published": "2026-11-24T00:00:00Z",
+   "date_modified": "2026-11-24T00:00:00Z",
+   "tags": [
+    "exploited",
+    "idunno-anticsrf",
+    "CVE-2026-131914"
+   ],
+   "_xenolith": {
+    "c": "idunno-anticsrf",
+    "component": "Idunno.AntiCsrf (ASP.NET module)",
+    "cves": [
+     "CVE-2026-131914"
+    ],
+    "level": "exploited",
+    "date": "2026-11-24",
+    "kev": "2026-11-24",
+    "epss": 0.04238,
+    "flagged": [],
+    "flagged_total": 0,
+    "products": 0,
+    "unfixed": 0,
+    "cvss": 9.3,
+    "scores": [
+     {
+      "v": "CVE-2026-131914",
+      "s": 9.3,
+      "e": 0.04238,
+      "k": "2026-11-24",
+      "t": 72
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "kev",
+     "sev": "ssvc",
+     "t": 72,
+     "x": 35.0,
+     "r": 22.8,
+     "p": 0.0,
+     "s": 14.4,
+     "basis": "kev",
+     "dev": "2026-11-24",
+     "devk": "kev",
+     "v": "CVE-2026-131914",
+     "n": 0,
+     "u": 0
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "active",
+      "a": "yes",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       true
+      ],
+      "n": [
+       3,
+       true
+      ]
+     },
+     "ft": true
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/geoserver/CVE-2026-129243",
    "url": "https://benheise.github.io/Xenolith/#c=geoserver",
    "title": "November 2026 WFS flaws (score 72)",
@@ -1277,7 +1279,7 @@
      {
       "v": "CVE-2026-129243",
       "s": 8.8,
-      "e": 0.38507,
+      "e": 0.3674,
       "k": "2026-11-27",
       "t": 72
      },
@@ -1286,14 +1288,14 @@
       "s": 9.2,
       "e": 0.21634,
       "t": 42,
-      "l": 0.02163
+      "l": 0.02885
      },
      {
       "v": "CVE-2026-129242",
       "s": 8.6,
       "e": 0.03511,
       "t": 37,
-      "l": 0.00351
+      "l": 0.00468
      }
     ],
     "score": {
@@ -1331,6 +1333,227 @@
      "xp": true
     }
    }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-48356/score/88774804",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-48356",
+   "title": "CVE-2026-48356: Threat score band: High → Medium (54)",
+   "content_text": "CVE-2026-48356 (2026 exploited flaws (StyleSmuggler and two others)): Threat score band: High → Medium (54).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "score",
+    "CVE-2026-48356"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-147577/epss/36299284",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-147577",
+   "title": "CVE-2026-147577: EPSS band: low → medium (4.0%)",
+   "content_text": "CVE-2026-147577 (Administrative interface authentication bypass (December 2026)): EPSS band: low → medium (4.0%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2026-147577"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-145717/epss/41463334",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145717",
+   "title": "CVE-2026-145717: EPSS band: medium → high (12.5%)",
+   "content_text": "CVE-2026-145717 (BIG-IP APM VDI code injection): EPSS band: medium → high (12.5%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2026-145717"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-123890/exploit/15459365",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123890",
+   "title": "CVE-2026-123890: Metasploit module published",
+   "content_text": "CVE-2026-123890 (vCenter 2026 exploited flaws): Metasploit module published.",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "exploit",
+    "CVE-2026-123890"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-119977/epss/33407408",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-119977",
+   "title": "CVE-2026-119977: EPSS band: critical → high (48.8%)",
+   "content_text": "CVE-2026-119977 (Core-upgrade staging race): EPSS band: critical → high (48.8%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2026-119977"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-0342/epss/49205974",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-0342",
+   "title": "CVE-2026-0342: EPSS band: low → medium (1.6%)",
+   "content_text": "CVE-2026-0342 (PAN-OS 2026 exploited flaws): EPSS band: low → medium (1.6%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2026-0342"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2025-68645/epss/78775221",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2025-68645",
+   "title": "CVE-2025-68645: EPSS band: critical → high (46.4%)",
+   "content_text": "CVE-2025-68645 (Exploited flaws without usable version data (CISA KEV)): EPSS band: critical → high (46.4%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2025-68645"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2025-32463/epss/61375078",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2025-32463",
+   "title": "CVE-2025-32463: EPSS band: critical → high (48.2%)",
+   "content_text": "CVE-2025-32463 (sudo chroot privilege escalation): EPSS band: critical → high (48.2%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2025-32463"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2025-2783/epss/20579861",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2025-2783",
+   "title": "CVE-2025-2783: EPSS band: high → medium (9.6%)",
+   "content_text": "CVE-2025-2783 (Exploited flaws (CISA KEV)): EPSS band: high → medium (9.6%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2025-2783"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2024-4761/epss/82230475",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2024-4761",
+   "title": "CVE-2024-4761: EPSS band: high → medium (8.4%)",
+   "content_text": "CVE-2024-4761 (Exploited flaws (CISA KEV)): EPSS band: high → medium (8.4%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2024-4761"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2024-38812/epss/78341766",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2024-38812",
+   "title": "CVE-2024-38812: EPSS band: critical → high (44.9%)",
+   "content_text": "CVE-2024-38812 (Earlier exploited flaws (CISA KEV)): EPSS band: critical → high (44.9%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2024-38812"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2021-22175/epss/61561138",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2021-22175",
+   "title": "CVE-2021-22175: EPSS band: critical → high (47.5%)",
+   "content_text": "CVE-2021-22175 (Earlier exploited flaws (CISA KEV)): EPSS band: critical → high (47.5%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2021-22175"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2020-15999/epss/69796432",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2020-15999",
+   "title": "CVE-2020-15999: EPSS band: critical → high (44.3%)",
+   "content_text": "CVE-2020-15999 (PNG sbit heap overflow (Chrome zero-day)): EPSS band: critical → high (44.3%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2020-15999"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2019-5825/epss/89596012",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2019-5825",
+   "title": "CVE-2019-5825: EPSS band: critical → high (50.0%)",
+   "content_text": "CVE-2019-5825 (Exploited flaws (CISA KEV)): EPSS band: critical → high (50.0%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2019-5825"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2019-5786/epss/14533773",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2019-5786",
+   "title": "CVE-2019-5786: EPSS band: critical → high (48.7%)",
+   "content_text": "CVE-2019-5786 (Exploited flaws (CISA KEV)): EPSS band: critical → high (48.7%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2019-5786"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2018-6065/epss/69065615",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2018-6065",
+   "title": "CVE-2018-6065: EPSS band: critical → high (49.1%)",
+   "content_text": "CVE-2018-6065 (Exploited flaws (CISA KEV)): EPSS band: critical → high (49.1%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2018-6065"
+   ]
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2014-0130/epss/73363896",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2014-0130",
+   "title": "CVE-2014-0130: EPSS band: critical → high (49.0%)",
+   "content_text": "CVE-2014-0130 (Exploited flaws (CISA KEV)): EPSS band: critical → high (49.0%).",
+   "date_published": "2026-12-12T00:00:00Z",
+   "date_modified": "2026-12-12T00:00:00Z",
+   "tags": [
+    "change",
+    "epss",
+    "CVE-2014-0130"
+   ]
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-11/CVE-2026-109619/exploit/97138955",
@@ -1499,227 +1722,6 @@
     "change",
     "ssvc",
     "CVE-2026-129245"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-142748/report/4603412",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
-   "title": "CVE-2026-142748: A vendor or responder reports attacks",
-   "content_text": "CVE-2026-142748 (NemesIIS): A vendor or responder reports attacks.",
-   "date_published": "2026-12-10T00:00:00Z",
-   "date_modified": "2026-12-10T00:00:00Z",
-   "tags": [
-    "change",
-    "report",
-    "CVE-2026-142748"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-94127/score/88774804",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-94127",
-   "title": "CVE-2026-94127: Threat score band: High → Medium (54)",
-   "content_text": "CVE-2026-94127 (BIG-IP APM OAuth heap overflow): Threat score band: High → Medium (54).",
-   "date_published": "2026-12-10T00:00:00Z",
-   "date_modified": "2026-12-10T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-94127"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-90436/score/51269799",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-90436",
-   "title": "CVE-2026-90436: Threat score band: Critical → High (74)",
-   "content_text": "CVE-2026-90436 (Axis 1.x SOAP fault class instantiation RCE): Threat score band: Critical → High (74).",
-   "date_published": "2026-12-10T00:00:00Z",
-   "date_modified": "2026-12-10T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-90436"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-10/CVE-2026-126714/score/88774804",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-126714",
-   "title": "CVE-2026-126714: Threat score band: High → Medium (54)",
-   "content_text": "CVE-2026-126714 (phpAfterShell): Threat score band: High → Medium (54).",
-   "date_published": "2026-12-10T00:00:00Z",
-   "date_modified": "2026-12-10T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-126714"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-08/CVE-2026-136716/epss/45561973",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-136716",
-   "title": "CVE-2026-136716: EPSS band: medium → critical (54.7%)",
-   "content_text": "CVE-2026-136716 (November 2026 highly critical flaws (SA-CORE-2026-017 and -019)): EPSS band: medium → critical (54.7%).",
-   "date_published": "2026-12-08T00:00:00Z",
-   "date_modified": "2026-12-08T00:00:00Z",
-   "tags": [
-    "change",
-    "epss",
-    "CVE-2026-136716"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-08/CVE-2024-36401/euvd/35994298",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2024-36401",
-   "title": "CVE-2024-36401: Listed on the EU exploited-vulnerabilities list (EUVD-2024-2280)",
-   "content_text": "CVE-2024-36401 (Earlier exploited flaws (CISA KEV)): Listed on the EU exploited-vulnerabilities list (EUVD-2024-2280).",
-   "date_published": "2026-12-08T00:00:00Z",
-   "date_modified": "2026-12-08T00:00:00Z",
-   "tags": [
-    "change",
-    "euvd",
-    "CVE-2024-36401"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-08/CVE-2026-76519/score/88774804",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-76519",
-   "title": "CVE-2026-76519: Threat score band: High → Medium (54)",
-   "content_text": "CVE-2026-76519 (Earlier exploited flaws (CISA KEV)): Threat score band: High → Medium (54).",
-   "date_published": "2026-12-08T00:00:00Z",
-   "date_modified": "2026-12-08T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-76519"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-88771/exploit/1511407",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-88771",
-   "title": "CVE-2026-88771: Nuclei detection template published",
-   "content_text": "CVE-2026-88771 (NetScaler 2026 exploited flaws): Nuclei detection template published.",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "exploit",
-    "CVE-2026-88771"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-136716/exploit/1511407",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-136716",
-   "title": "CVE-2026-136716: Nuclei detection template published",
-   "content_text": "CVE-2026-136716 (November 2026 highly critical flaws (SA-CORE-2026-017 and -019)): Nuclei detection template published.",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "exploit",
-    "CVE-2026-136716"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-129243/epss/53863515",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-129243",
-   "title": "CVE-2026-129243: EPSS band: critical → high (38.5%)",
-   "content_text": "CVE-2026-129243 (November 2026 WFS flaws): EPSS band: critical → high (38.5%).",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "epss",
-    "CVE-2026-129243"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-88771/score/88774804",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-88771",
-   "title": "CVE-2026-88771: Threat score band: High → Medium (54)",
-   "content_text": "CVE-2026-88771 (NetScaler 2026 exploited flaws): Threat score band: High → Medium (54).",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-88771"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-136716/report/4603412",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-136716",
-   "title": "CVE-2026-136716: A vendor or responder reports attacks",
-   "content_text": "CVE-2026-136716 (November 2026 highly critical flaws (SA-CORE-2026-017 and -019)): A vendor or responder reports attacks.",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "report",
-    "CVE-2026-136716"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-132165/report/4603412",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-132165",
-   "title": "CVE-2026-132165: A vendor or responder reports attacks",
-   "content_text": "CVE-2026-132165 (November 2026 highly critical flaws (SA-CORE-2026-017 and -019)): A vendor or responder reports attacks.",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "report",
-    "CVE-2026-132165"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-129243/report/4603412",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-129243",
-   "title": "CVE-2026-129243: A vendor or responder reports attacks",
-   "content_text": "CVE-2026-129243 (November 2026 WFS flaws): A vendor or responder reports attacks.",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "report",
-    "CVE-2026-129243"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-120705/report/4603412",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120705",
-   "title": "CVE-2026-120705: A vendor or responder reports attacks",
-   "content_text": "CVE-2026-120705 (November 2026 WFS flaws): A vendor or responder reports attacks.",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "report",
-    "CVE-2026-120705"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-07/CVE-2026-118527/score/88774804",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-118527",
-   "title": "CVE-2026-118527: Threat score band: High → Medium (54)",
-   "content_text": "CVE-2026-118527 (Exploited flaws (CISA KEV)): Threat score band: High → Medium (54).",
-   "date_published": "2026-12-07T00:00:00Z",
-   "date_modified": "2026-12-07T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-118527"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-06/CVE-2026-111497/score/51269799",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-111497",
-   "title": "CVE-2026-111497: Threat score band: Critical → High (74)",
-   "content_text": "CVE-2026-111497 (Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)): Threat score band: Critical → High (74).",
-   "date_published": "2026-12-06T00:00:00Z",
-   "date_modified": "2026-12-06T00:00:00Z",
-   "tags": [
-    "change",
-    "score",
-    "CVE-2026-111497"
    ]
   }
  ]
