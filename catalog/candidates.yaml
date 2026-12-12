@@ -435,19 +435,24 @@ candidates:
       - https://github.com/erlang/otp/security/advisories/GHSA-c27v-55x7-wfvf
 
   - id: sudo-logsrvd-cve-2026-149763
-    name: "sudo_logsrvd crash through a RestartMessage (denial of service)"
-    cves: [CVE-2026-149763]
+    name: "sudo_logsrvd crashes through a RestartMessage or an AlertMessage (denial of service)"
+    cves: [CVE-2026-149763, CVE-2026-150135]
     component: sudo
     status: not-exploited
     why: >-
       Sudo 1.9.8 to 1.9.17p2: anyone who can reach the sudo log server can crash it with no login
-      (8.7, network), dropping sessions and blocking sudo clients that require it. Only hosts that run
-      sudo_logsrvd are exposed. No exploitation or proof of concept reported.
+      (8.7, network), dropping sessions and blocking sudo clients that require it. CVE-2026-149763
+      is reached through a RestartMessage; CVE-2026-150135 (published 11 December, VulnCheck) through
+      an AlertMessage followed by two AcceptMessages, or an AcceptMessage and a RejectMessage, on one
+      connection. Only hosts that run sudo_logsrvd are exposed. No exploitation or proof of concept
+      reported; CISA's assessment of CVE-2026-150135 says no known exploitation.
     recheck: A KEV listing, a named exploitation report or a public proof of concept.
     since: 2026-12-11
     checked: 2026-12-11
     sources:
       - https://github.com/sudo-project/sudo/commit/63745aa5fbdaf808525c088ec314e5075508c1f3
+      - https://github.com/sudo-project/sudo/commit/7d1eeddb41c0fea2ecd9500f35965fa09e8defa3
+      - https://www.vulncheck.com/advisories/sudo-1.9.8-through-1.9-17p2-null-pointer-dereference-in-sudo-logsrvd-via-alertmessage
 
   - id: sap-netweaver-december-2026
     name: "SAP NetWeaver flaws from the December 2026 patch day (CommonCryptoLib, ICF, Message Server, CCMS)"
@@ -509,3 +514,66 @@ candidates:
     checked: 2026-12-11
     sources:
       - https://www.vulncheck.com/blog/openemr-under-siege
+
+  # Daily watch of 11 December 2026: CVE records published 9 to 11 December in watchlist
+  # components without a package purl, and flaws found on the components' own security pages.
+  - id: samba-december-2026
+    name: "Samba security release of 10 December 2026 (4.23.14, 4.24.10, 4.25.3)"
+    cves: [CVE-2026-110538, CVE-2026-120972, CVE-2026-126983]
+    component: samba
+    status: not-exploited
+    why: >-
+      Three high flaws with a network attack vector (Red Hat's records, published 11 December).
+      CVE-2026-110538 (8.8): a low-privileged user of a Samba AD domain controller who can write
+      otherWellKnownObjects can switch off the directory's permission checks and take the domain
+      over. CVE-2026-120972 (8.3): an attacker relays a victim's NTLM or Kerberos login into SMB
+      reauthentication of an anonymous session, so the session becomes the victim's; the victim has
+      to connect to a server the attacker controls. CVE-2026-126983 (7.4): AES-GMAC signing reuses
+      nonces when a session is bound to a second channel, so someone who can intercept the traffic
+      can forge signed SMB messages. CISA's assessment marks CVE-2026-126983 as having a proof of
+      concept, but no public code was found; it says no known exploitation for the other two. The
+      fourth CVE of the release (CVE-2026-120378, a winbindd crash) is medium and not recorded.
+      Fixed in 4.23.14, 4.24.10 and 4.25.3.
+    recheck: >-
+      A KEV listing, a named exploitation report, or public exploit code (for CVE-2026-126983, code
+      that shows the signature forgery). Then add it under `samba` with the record's ranges.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://www.samba.org/samba/history/security.html
+      - https://www.samba.org/samba/security/CVE-2026-110538.html
+      - https://www.samba.org/samba/security/CVE-2026-120972.html
+      - https://www.samba.org/samba/security/CVE-2026-126983.html
+
+  # Needs Ben's decision (11 December 2026): whether the NetWeaver kernel's Extended Passport (EPP)
+  # library, which SAP also ships in Web Dispatcher, HANA, XS Advanced and Content Server, falls
+  # under `sap-netweaver`.
+  - id: sap-epp-web-dispatcher
+    name: "SAP Extended Passport (EPP) memory corruption in the NetWeaver kernel and Web Dispatcher"
+    cves: [CVE-2026-120161, CVE-2026-44756]
+    component: sap-netweaver
+    status: needs-decision
+    why: >-
+      CVE-2026-120161 (8 December 2026, 9.0, AV:N/AC:H/PR:N/S:C): a malformed EPP header in a
+      request with no login corrupts memory in SAP Web Dispatcher, when an undocumented setting is
+      on. The record lists Web Dispatcher 7.53 to 7.93 and WEBDISP 7.22_EXT, HANA (HDB 2.00), XS
+      Advanced Runtime, SAP Extended Application Services and Content Server 7.53. Onapsis says it
+      is the same bug as CVE-2026-44756 (8 September 2026, 10.0, no login), fixed then in the
+      NetWeaver kernel itself (KERNEL 7.22 to 9.16, KRNL64UC and KRNL64NUC 7.22 to 8.04, WEBDISP
+      9.16 to 9.20). Neither is
+      exploited, has public exploit code or is in KEV; CISA's assessments say no known exploitation.
+      Borderline twice over: `sap-netweaver` is scoped to AS ABAP and AS Java, while the 9.0 Web
+      Dispatcher record names other kernel-based products, not NetWeaver; and CVE-2026-44756 dates
+      from before the rule that puts 9.0+ no-login vendor-engine flaws on at publication. Neither
+      record matched the CVE list check, because SAP names the products "SAP Web Dispatcher" and
+      "SAP Extended Passport (EPP) Processing" and `cve_products` only lists "SAP NetWeaver*".
+    recheck: >-
+      Ben's decision. If the kernel and the products built on it count, add both CVEs under
+      `sap-netweaver` (unranged, versions in statements) and add the two product names to its
+      `cve_products`; a KEV listing or exploitation report would also settle it.
+    since: 2026-12-11
+    checked: 2026-12-11
+    sources:
+      - https://www.securityweek.com/sap-patches-critical-flaws-on-december-2026-patch-day/
+      - https://me.sap.com/notes/3808549
+      - https://me.sap.com/notes/3747649

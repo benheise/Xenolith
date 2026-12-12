@@ -1,5 +1,5 @@
 {
- "built": "2026-12-12T00:01:30Z",
+ "built": "2026-12-12T00:46:52Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -23,23 +23,23 @@
     }
    ],
    "flagged_total": 1,
-   "products": 43,
+   "products": 62,
    "unfixed": 4,
    "score": {
     "act": 1.0,
     "actk": "epss",
     "rw": true,
     "sev": "ssvc",
-    "t": 89,
+    "t": 90,
     "x": 40.0,
     "r": 25.0,
-    "p": 9.4,
+    "p": 10.0,
     "s": 14.8,
     "basis": "kev",
     "dev": "2026-12-09",
     "devk": "kev",
     "v": "CVE-2026-142748",
-    "n": 43,
+    "n": 62,
     "u": 4
    },
    "cisa": {
@@ -68,7 +68,7 @@
      "s": 9.8,
      "e": 0.9999,
      "k": "2026-12-09",
-     "t": 89
+     "t": 90
     }
    ],
    "cvss": 9.8
@@ -400,7 +400,7 @@
     }
    ],
    "flagged_total": 1,
-   "products": 30,
+   "products": 32,
    "unfixed": 0,
    "score": {
     "act": 1.0,
@@ -409,13 +409,13 @@
     "t": 76,
     "x": 35.0,
     "r": 25.0,
-    "p": 6.0,
+    "p": 6.1,
     "s": 10.3,
     "basis": "kev",
     "dev": "2026-12-10",
     "devk": "kev",
     "v": "CVE-2026-105519",
-    "n": 30,
+    "n": 32,
     "u": 0
    },
    "cisa": {
@@ -1461,7 +1461,7 @@
     "CVE-2026-0342"
    ],
    "level": "exploited",
-   "date": "2026-12-10",
+   "date": "2026-12-11",
    "kev": "2026-05-06",
    "kev_cves": 4,
    "ransomware": true,
@@ -1487,8 +1487,8 @@
     "p": 2.8,
     "s": 7.5,
     "basis": "kev",
-    "dev": "2026-12-10",
-    "devk": "kev",
+    "dev": "2026-12-11",
+    "devk": "report",
     "v": "CVE-2026-0342",
     "n": 4,
     "u": 0
@@ -2026,7 +2026,7 @@
   }
  ],
  "enrich": {
-  "fetched": "2026-12-11",
+  "fetched": "2026-12-12",
   "kev": {
    "version": "2026.12.11",
    "count": 1826
@@ -2036,28 +2036,28 @@
     "ok": "2026-12-11"
    },
    "cve": {
-    "ok": "2026-12-11"
+    "ok": "2026-12-12"
    },
    "cwe": {
-    "ok": "2026-12-11"
+    "ok": "2026-12-12"
    },
    "edb": {
-    "ok": "2026-12-11"
+    "ok": "2026-12-12"
    },
    "euvd": {
-    "ok": "2026-12-11"
+    "ok": "2026-12-12"
    },
    "kev": {
-    "ok": "2026-12-11"
+    "ok": "2026-12-12"
    },
    "msf": {
-    "ok": "2026-12-11"
+    "ok": "2026-12-12"
    },
    "nuclei": {
-    "ok": "2026-12-11"
+    "ok": "2026-12-12"
    },
    "vulnrichment": {
-    "ok": "2026-12-11"
+    "ok": "2026-12-12"
    }
   }
  },
@@ -2068,18 +2068,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22449,
-  "products_with_data": 9152,
+  "assertions": 22477,
+  "products_with_data": 9156,
   "inventories": 504,
   "inventory_components": 382045,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17222,
   "product_cve_lists": 5679,
-  "spine_only_shown": 4893,
-  "components": 118,
-  "scored_items": 495,
-  "scored_cves": 602,
+  "spine_only_shown": 4891,
+  "components": 119,
+  "scored_items": 498,
+  "scored_cves": 605,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -3274,14 +3274,14 @@
     }
    ],
    "kev": 5,
-   "assertions": 80,
-   "products": 64,
+   "assertions": 99,
+   "products": 83,
    "contains": 51,
    "in_range": 0,
    "verdicts": {
-    "not_affected": 19,
+    "not_affected": 33,
+    "runtime_dependent": 13,
     "affected": 3,
-    "runtime_dependent": 8,
     "fixed": 39,
     "present": 8,
     "workaround": 1,
@@ -3370,15 +3370,16 @@
     }
    ],
    "kev": 4,
-   "assertions": 168,
-   "products": 109,
-   "contains": 112,
+   "assertions": 170,
+   "products": 111,
+   "contains": 113,
    "in_range": 0,
    "verdicts": {
     "runtime_dependent": 56,
     "present": 1,
-    "fixed": 109,
-    "workaround": 2
+    "fixed": 110,
+    "workaround": 2,
+    "under_investigation": 1
    },
    "exploitation": {
     "exploited": 1
@@ -6586,6 +6587,56 @@
    }
   },
   {
+   "id": "fortimail",
+   "name": "Fortinet FortiMail, FortiVoice, FortiRecorder and FortiNDR (shared appliance codebase)",
+   "upstream": "https://fortiguard.fortinet.com/psirt",
+   "purl": "pkg:generic/fortimail",
+   "cpe": "cpe:2.3:a:fortinet:fortimail",
+   "aliases": [
+    "fortivoice",
+    "fortirecorder",
+    "fortindr",
+    "forticamera"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Web interface out-of-bounds write (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-142384"
+     ],
+     "note": "A crafted HTTP request to the web interface writes out of bounds and can run code or commands with no login (FG-IR-26-281, 7.7; the attack is rated hard to pull off). Affects FortiMail 7.4.0 to 7.4.7, 7.6.0 to 7.6.5 and 8.0.0 (fixed in 7.4.8, 7.6.6 and 8.0.2), FortiVoice 7.0 to 8.0.1 (fixed in 7.2.5, 7.4.2 and 8.0.2), FortiRecorder 7.2.0 to 7.2.11 and 7.6.0 (fixed in 7.2.12 and 7.6.1) and FortiNDR 7.1 to 7.6.4 (fixed in 7.6.5). FortiVoice 7.0 and FortiNDR 7.1 to 7.4 get no fix; Fortinet says to move to a fixed release. Fortinet's score says exploit code exists; not reported exploited.",
+     "trackers": []
+    },
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-104286",
+      "CVE-2025-32756"
+     ],
+     "note": "CVE-2026-104286 (FG-IR-26-175, 9.8): a path traversal lets anyone write files on a FortiMail appliance with no login; in CISA KEV since 1 October 2026 with forensic triage. CVE-2025-32756 (FG-IR-25-254, 9.6): a stack overflow through a crafted hash cookie runs code with no login on FortiVoice, FortiMail, FortiNDR, FortiRecorder and FortiCamera; Fortinet saw it exploited on FortiVoice, and it has been in CISA KEV since 14 May 2025. Listed from the KEV catalog so they can be found by CVE; no vendor statements have been read for them yet.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-104286": "2026-10-01",
+      "CVE-2025-32756": "2025-05-14"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 7,
+   "products": 4,
+   "contains": 7,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 7
+   },
+   "exploitation": {
+    "exploited": 3
+   }
+  },
+  {
    "id": "pan-os",
    "name": "Palo Alto Networks PAN-OS",
    "upstream": "https://security.paloaltonetworks.com/",
@@ -7024,7 +7075,7 @@
   {
    "id": "vcenter",
    "name": "VMware vCenter",
-   "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
+   "upstream": "https://support.broadcom.com/web/ecx/security-advisory?segment=VC",
    "purl": "pkg:generic/vmware-vcenter",
    "cpe": "cpe:2.3:a:vmware:vcenter_server",
    "aliases": [
@@ -9695,7 +9746,7 @@
   {
    "id": "vmware-workspace-one",
    "name": "VMware Workspace ONE Access and Identity Manager",
-   "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
+   "upstream": "https://support.broadcom.com/web/ecx/security-advisory?segment=VC",
    "purl": "pkg:generic/vmware-workspace-one",
    "cpe": "cpe:2.3:a:vmware:workspace_one_access",
    "aliases": [
@@ -9977,7 +10028,7 @@
   {
    "id": "vmware-esx",
    "name": "VMware ESX (ESXi)",
-   "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
+   "upstream": "https://support.broadcom.com/web/ecx/security-advisory?segment=VC",
    "purl": "pkg:generic/vmware-esxi",
    "cpe": "cpe:2.3:o:vmware:esxi",
    "aliases": [
@@ -12226,7 +12277,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1313,
+   "assertions": 1341,
    "latest": "2026-12-11",
    "fv": "community",
    "dp": [

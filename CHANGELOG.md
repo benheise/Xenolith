@@ -3,6 +3,69 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-11: Daily watch
+
+No new KEV entries since 10 December. A new vendor-engine entry, `fortimail`, goes on for a
+FortiMail-family flaw that Fortinet marks as having exploit code. Samba's release and a second
+sudo_logsrvd crash are recorded as candidates; SAP's EPP memory corruption waits for Ben. 119
+components, 603 tracked CVEs (504 in CISA KEV) and 2 advisory IDs, 1,207 statements; the
+candidates file has 24 entries (109 CVEs). The top 15 is unchanged; NemesIIS stays first (90).
+
+- **New component `fortimail`** (FortiMail, FortiVoice, FortiRecorder and FortiNDR, one codebase,
+  under Ben's rule of 10 December that product lines on one codebase count as a vendor engine).
+  - CVE-2026-142384 (FG-IR-26-281, 10 December, 7.7, no login): an out-of-bounds write in the web
+    interface can run code. Fortinet's score marks exploit code (E:P), which counts under the
+    rule of 11 December. Not exploited. Scores 38.
+  - Its two KEV flaws, so they can be found by CVE: CVE-2026-104286 (FortiMail path traversal, in
+    KEV since 1 October 2026) and CVE-2025-32756 (the 2025 hash-cookie stack overflow across the
+    family, exploited on FortiVoice). They score 51 and 52.
+  - Seven statements: FG-IR-26-281 per product, and KEV rows for FortiMail, FortiVoice and FortiNDR.
+- **New candidates.**
+  - `samba-december-2026` (`not-exploited`): CVE-2026-110538 (AD domain takeover by a low-privileged
+    user, 8.8), CVE-2026-120972 (NTLM or Kerberos relay into SMB reauthentication, 8.3) and
+    CVE-2026-126983 (AES-GMAC nonce reuse on multichannel, 7.4). CISA's assessment marks a proof of
+    concept for the last, but no public code was found. CVE-2026-120378 is medium and not recorded.
+  - sudo CVE-2026-150135 (another unauthenticated sudo_logsrvd crash, 8.7) joins the existing
+    sudo_logsrvd entry.
+  - `sap-epp-web-dispatcher` (`needs-decision`): CVE-2026-120161 (8 December, 9.0, no login, SAP
+    Web Dispatcher, HANA, XS Advanced, Content Server) and its September twin CVE-2026-44756 (10.0,
+    NetWeaver kernel). Whether the kernel's EPP library and the products built on it fall under
+    `sap-netweaver` is Ben's call; if so, the 9.0 flaw qualifies at publication and `cve_products`
+    needs SAP's other product names (it missed both records).
+- **Statements.**
+  - Citrix CTX697427 (10 December, NemesIIS): Virtual Apps and Desktops (Delivery Controller,
+    Director, Web Studio), StoreFront, Session Recording, Session Remote Start and Cloud Connector
+    rely on the host's .NET Framework (patch and restart); fourteen products not affected.
+  - Microsoft added Visual Studio 2017 to 2026 to CVE-2026-105519 (IIS bypass) on 11 December, fixed
+    in 15.9.87, 16.11.65, 17.14.47, 18.11.6 and 18.13.1.
+  - Trend Micro KA-0025508 now covers CVE-2026-105519 too: under investigation.
+  - PAN-OS CVE-2026-0342: some older hotfix builds are still due on 16 December (date moved to 11
+    December).
+- **Fixed:** the VMware components' `upstream` (vCenter, ESX, Workspace ONE) now opens Broadcom's
+  VMware Cloud Foundation advisory list; without `?segment=VC` the page shows mainframe advisories.
+- **Advisory check (9 to 11 December):** OSV had nothing new. The CVE list gave four lines (sudo
+  and three Samba flaws), all recorded above.
+- **Security pages:** Fortinet's FG-IR-26-281 led to `fortimail`. Cisco gave advance notice of ASA
+  and FTD advisories on 16 December. Check Point added an IPS protection for CODESYS PLC2Shell
+  (CVE-2026-127148, already tracked). Nothing new on the others that could be read.
+- **Change log, 10 to 12 December:**
+  - Metasploit module published for vCenter CVE-2026-123890; Exploit-DB entry for PHP2Shell
+    CVE-2026-109619.
+  - BIG-IP APM CVE-2026-145717 moved into the high EPSS band (12.5%); FortiManager CVE-2026-147577
+    and PAN-OS CVE-2026-0342 into medium.
+  - The 12 December EPSS file moved several older flaws just below 50% (critical to high), among
+    them sudo CVE-2025-32463, Zimbra CVE-2025-68645 and vCenter CVE-2024-38812.
+- **Exploitation search (last 48 hours):** nothing new in watchlist components beyond the KEV
+  additions of 9 and 10 December. vBulletin2Shell (CVE-2026-137330) is a commercial single product
+  with a public proof of concept and no reported exploitation.
+- **Candidates rechecked:** the 15 active entries had no exploitation, KEV listing or public
+  exploit code. Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE.
+- **Not read:** the GitHub advisory pages (the fetch tool returned only copies from October and
+  November), CODESYS (HTTP 429), Cleo and WSO2 (HTTP 403), GNU inetutils (timed out), Juniper (too
+  many redirects), Sophos's NemesIIS advisory (HTTP 502), watchTowr's Cacti FAQ (empty when
+  rendered). `f5-tmm`'s `upstream` (K44525501) is an article about the data plane, not an advisory
+  list.
+
 ## 2026-12-11: Candidates worked through with Ben: four rules, twelve flaws onto the watchlist
 
 Ben went through the candidates file and set four rules, now in CONTRIBUTING.md ("What belongs on

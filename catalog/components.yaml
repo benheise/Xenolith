@@ -2113,6 +2113,47 @@ components:
           (fmg-status) on are exposed too. In CISA KEV since 23 October 2024.
         trackers: []
 
+  # FortiMail, FortiVoice, FortiRecorder and FortiNDR (and FortiCamera, in 2025) are separate
+  # product lines whose web interface comes from one codebase: Fortinet has twice published one
+  # advisory and one CVE for all of them (FG-IR-25-254, FG-IR-26-281). Product lines on one
+  # codebase count as a vendor engine (Ben's decision, 10 December 2026). Added by the daily
+  # watch of 11 December 2026 for CVE-2026-142384, where Fortinet's score marks exploit code.
+  - id: fortimail
+    name: Fortinet FortiMail, FortiVoice, FortiRecorder and FortiNDR (shared appliance codebase)
+    upstream: https://fortiguard.fortinet.com/psirt
+    security_page: "https://filestore.fortinet.com/fortiguard/rss/ir.xml"
+    purl: pkg:generic/fortimail
+    cpe: cpe:2.3:a:fortinet:fortimail
+    cve_products:
+      - {vendor: Fortinet, product: [FortiMail, "FortiMail Cloud", FortiVoice, FortiRecorder, FortiNDR, FortiCamera]}
+    aliases: [fortivoice, fortirecorder, fortindr, forticamera]
+    notices_names: []
+    incidents:
+      - name: Web interface out-of-bounds write (December 2026)
+        year: 2026
+        cves: [CVE-2026-142384]
+        note: >-
+          A crafted HTTP request to the web interface writes out of bounds and can run code or
+          commands with no login (FG-IR-26-281, 7.7; the attack is rated hard to pull off). Affects
+          FortiMail 7.4.0 to 7.4.7, 7.6.0 to 7.6.5 and 8.0.0 (fixed in 7.4.8, 7.6.6 and 8.0.2),
+          FortiVoice 7.0 to 8.0.1 (fixed in 7.2.5, 7.4.2 and 8.0.2), FortiRecorder 7.2.0 to 7.2.11
+          and 7.6.0 (fixed in 7.2.12 and 7.6.1) and FortiNDR 7.1 to 7.6.4 (fixed in 7.6.5). FortiVoice
+          7.0 and FortiNDR 7.1 to 7.4 get no fix; Fortinet says to move to a fixed release.
+          Fortinet's score says exploit code exists; not reported exploited.
+        trackers: []
+      - name: Exploited flaws (CISA KEV)
+        year: 2026
+        cves: [CVE-2026-104286, CVE-2025-32756]
+        note: >-
+          CVE-2026-104286 (FG-IR-26-175, 9.8): a path traversal lets anyone write files on a
+          FortiMail appliance with no login; in CISA KEV since 1 October 2026 with forensic triage.
+          CVE-2025-32756 (FG-IR-25-254, 9.6): a stack overflow through a crafted hash cookie runs
+          code with no login on FortiVoice, FortiMail, FortiNDR, FortiRecorder and FortiCamera;
+          Fortinet saw it exploited on FortiVoice, and it has been in CISA KEV since 14 May 2025.
+          Listed from the KEV catalog so they can be found by CVE; no vendor statements have been
+          read for them yet.
+        trackers: []
+
   # One PAN-OS codebase runs PA-Series and VM-Series firewalls, Panorama, Prisma Access and
   # Cloud NGFW; each advisory says which of them a flaw reaches.
   - id: pan-os
@@ -2320,7 +2361,7 @@ components:
   # vCenter ships on its own and inside Cloud Foundation, vSphere Foundation and Telco Cloud.
   - id: vcenter
     name: VMware vCenter
-    upstream: https://support.broadcom.com/web/ecx/security-advisory
+    upstream: "https://support.broadcom.com/web/ecx/security-advisory?segment=VC"
     purl: pkg:generic/vmware-vcenter
     cpe: cpe:2.3:a:vmware:vcenter_server
     cve_products:
@@ -3268,7 +3309,7 @@ components:
   # Workspace ONE Access, Identity Manager and the products that embed them (vRealize Automation, Cloud Foundation) share this code.
   - id: vmware-workspace-one
     name: "VMware Workspace ONE Access and Identity Manager"
-    upstream: https://support.broadcom.com/web/ecx/security-advisory
+    upstream: "https://support.broadcom.com/web/ecx/security-advisory?segment=VC"
     purl: pkg:generic/vmware-workspace-one
     cpe: cpe:2.3:a:vmware:workspace_one_access
     cve_products:
@@ -3424,7 +3465,7 @@ components:
   # advisories list each. Versions are build strings, so the versions go in each statement.
   - id: vmware-esx
     name: VMware ESX (ESXi)
-    upstream: https://support.broadcom.com/web/ecx/security-advisory
+    upstream: "https://support.broadcom.com/web/ecx/security-advisory?segment=VC"
     purl: pkg:generic/vmware-esxi
     cpe: cpe:2.3:o:vmware:esxi
     cve_products:
