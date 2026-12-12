@@ -5,7 +5,7 @@
   <subtitle>Flaws in widely embedded components and vendor engines with the newest sign of exploitation.</subtitle>
   <link rel="self" href="https://benheise.github.io/Xenolith/data/feed.xml"/>
   <link rel="alternate" href="https://benheise.github.io/Xenolith/"/>
-  <updated>2026-12-10T00:00:00Z</updated>
+  <updated>2026-12-11T00:00:00Z</updated>
   <author><name>Xenolith</name></author>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748</id>
@@ -26,13 +26,22 @@
     <summary>Threat score 82 of 100 (Critical). Exploited in the wild: CVE-2026-109618, CVE-2026-109619 in PHP runtime. In CISA KEV since 2026-10-26. EPSS 100.00%. Products named: Check Point Quantum Security Gateway, Palo Alto Networks PAN-OS. 870 products have a vendor statement, 204 with no fix stated.</summary>
   </entry>
   <entry>
+    <id>tag:benheise.github.io,2026:xenolith/vite/CVE-2026-140097</id>
+    <title>Dev server code injection through virtual module names (December 2026) (score 81)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-140097"/>
+    <published>2026-12-11T00:00:00Z</published>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <category term="exploited"/><category term="vite"/><category term="CVE-2026-140097"/>
+    <summary>Threat score 81 of 100 (Critical). Exploited in the wild: CVE-2026-140097 in Vite (JavaScript build tool and development server). In CISA KEV since 2026-12-11. EPSS 4.62%. A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November). 7 products have a vendor statement, 4 with no fix stated.</summary>
+  </entry>
+  <entry>
     <id>tag:benheise.github.io,2026:xenolith/iis/CVE-2026-105519</id>
     <title>Path-equivalence access bypass (out-of-band fix, December 2026) (score 79)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-105519"/>
     <published>2026-12-10T00:00:00Z</published>
     <updated>2026-12-10T00:00:00Z</updated>
     <category term="exploited"/><category term="iis"/><category term="CVE-2026-105519"/>
-    <summary>Threat score 79 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. EPSS 9.48%. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote… Products named: Microsoft Internet Information Services (IIS). 39 products have a vendor statement, 2 with no fix stated.</summary>
+    <summary>Threat score 79 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. EPSS 55.47%. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authenti… Products named: Microsoft Internet Information Services (IIS). 39 products have a vendor statement, 2 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/f5-tmm/CVE-2026-145717</id>
@@ -134,13 +143,31 @@
     <summary>Threat score 72 of 100 (High). Exploited in the wild: CVE-2026-131914 in Idunno.AntiCsrf (ASP.NET module). In CISA KEV since 2026-11-24. EPSS 4.24%. An abandoned ASP.NET anti-CSRF module (last release 0.9.1 beta, 2008) that deserializes untrusted data while comparing the cookie with the form field, so an unauthenticated request can run code. Mandiant saw it exploited (MNDT-2026-0048), and it has been in CISA KEV since 24 November 2026.</summary>
   </entry>
   <entry>
-    <id>tag:benheise.github.io,2026:xenolith/geoserver/CVE-2026-129243</id>
-    <title>November 2026 WFS flaws (score 72)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#c=geoserver"/>
-    <published>2026-11-27T00:00:00Z</published>
-    <updated>2026-11-27T00:00:00Z</updated>
-    <category term="exploited"/><category term="geoserver"/><category term="CVE-2026-129243"/><category term="CVE-2026-120705"/><category term="CVE-2026-129245"/><category term="CVE-2026-129242"/>
-    <summary>Threat score 72 of 100 (High). Exploited in the wild: CVE-2026-129243, CVE-2026-120705, CVE-2026-129245, CVE-2026-129242 in GeoServer. In CISA KEV since 2026-11-27. EPSS 40.19%. Steps 2 to 5 of a reported chain from no login to code execution (the "WFS stored query chain"). CVE-2026-129243 and CVE-2026-120705 are reachable without logging in and in CISA KEV since 2026-11-27: a prefixed service name (service=x/WFS) slips past service security, so anonymous users can create… Products named: OSGeo GeoServer. 1 products have a vendor statement, 0 with no fix stated.</summary>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-123890/epss/27864005</id>
+    <title>CVE-2026-123890: EPSS band: medium → high (13.8%)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-123890"/>
+    <published>2026-12-12T00:00:00Z</published>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <category term="change"/><category term="epss"/><category term="CVE-2026-123890"/>
+    <summary>CVE-2026-123890 (vCenter 2026 exploited flaws): EPSS band: medium → high (13.8%).</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-105519/epss/60393131</id>
+    <title>CVE-2026-105519: EPSS band: medium → critical (55.5%)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-105519"/>
+    <published>2026-12-12T00:00:00Z</published>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <category term="change"/><category term="epss"/><category term="CVE-2026-105519"/>
+    <summary>CVE-2026-105519 (Path-equivalence access bypass (out-of-band fix, December 2026)): EPSS band: medium → critical (55.5%).</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2023-28434/exploit/1511407</id>
+    <title>CVE-2023-28434: Nuclei detection template published</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-28434"/>
+    <published>2026-12-12T00:00:00Z</published>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <category term="change"/><category term="exploit"/><category term="CVE-2023-28434"/>
+    <summary>CVE-2023-28434 (Exploited flaws without version data (CISA KEV)): Nuclei detection template published.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2026-89126/ssvc/99297292</id>
@@ -384,32 +411,5 @@
     <updated>2026-12-12T00:00:00Z</updated>
     <category term="change"/><category term="kev"/><category term="CVE-2021-22986"/>
     <summary>CVE-2021-22986 (Exploited flaws (CISA KEV)): Added to CISA KEV (2021-11-03).</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2020-5902/score/19743570</id>
-    <title>CVE-2020-5902: Threat score band: Low → High (55)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2020-5902"/>
-    <published>2026-12-12T00:00:00Z</published>
-    <updated>2026-12-12T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2020-5902"/>
-    <summary>CVE-2020-5902 (Exploited flaws (CISA KEV)): Threat score band: Low → High (55).</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2020-5902/exploit/97138955</id>
-    <title>CVE-2020-5902: Exploit-DB entry published</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2020-5902"/>
-    <published>2026-12-12T00:00:00Z</published>
-    <updated>2026-12-12T00:00:00Z</updated>
-    <category term="change"/><category term="exploit"/><category term="CVE-2020-5902"/>
-    <summary>CVE-2020-5902 (Exploited flaws (CISA KEV)): Exploit-DB entry published.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2020-5902/exploit/1511407</id>
-    <title>CVE-2020-5902: Nuclei detection template published</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2020-5902"/>
-    <published>2026-12-12T00:00:00Z</published>
-    <updated>2026-12-12T00:00:00Z</updated>
-    <category term="change"/><category term="exploit"/><category term="CVE-2020-5902"/>
-    <summary>CVE-2020-5902 (Exploited flaws (CISA KEV)): Nuclei detection template published.</summary>
   </entry>
 </feed>

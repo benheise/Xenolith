@@ -209,6 +209,69 @@ components:
               - {introduced: '19.2.0', last_affected: '19.2.7'}
         trackers: []
 
+  # Vite, the JavaScript build tool and development server. Atlassian, Extreme Networks, GitLab,
+  # JetBrains, NetApp, Postman and Red Hat list it in their notices (NetApp and Extreme as
+  # "vitejs"). Its flaws are in the development server, which products normally don't run: they
+  # ship the built files. Exposed dev servers are attacked anyway (CISA KEV, F5 Labs), which is
+  # why it is here, like PHPUnit.
+  - id: vite
+    name: Vite (JavaScript build tool and development server)
+    upstream: https://vite.dev/
+    security_page: "https://github.com/vitejs/vite/security/advisories"
+    purl: pkg:npm/vite
+    osv_packages: [pkg:npm/vite-plus]
+    cpe: cpe:2.3:a:vitejs:vite
+    aliases: [vitejs, vite dev server, vite-plus]
+    keywords: [SvelteKit, Nuxt, Astro, Vitest, React Router, SolidStart, Rolldown]   # frameworks and tools that run the Vite dev server
+    notices_names:
+      - '^(?:vitejs/)?vite(?:js)?$'
+    incidents:
+      - name: Dev server code injection through virtual module names (December 2026)
+        year: 2026
+        cves: [CVE-2026-140097]
+        note: >-
+          A development server reachable over the network puts request-supplied module names into
+          generated JavaScript without escaping, so anyone can read local files and run code in
+          the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1;
+          the fixes shipped on 9 November). In CISA KEV since 11 December 2026 with forensic
+          triage. Only a dev server started with --host or server.host is exposed; built
+          production files are not affected, which Red Hat says covers its products that list
+          Vite. vite-plus is fixed in 1.5.1.
+        affected:   # CVE record (GitHub CNA); 8.2.5 was never published on npm, 8.2.6 is the first fixed 8.2 release
+          - cves: [CVE-2026-140097]
+            ranges:
+              - {introduced: '4.0.0', fixed: '6.4.6'}
+              - {introduced: '7.0.0', fixed: '7.3.8'}
+              - {introduced: '8.0.0', fixed: '8.1.7'}
+              - {introduced: '8.2.0', fixed: '8.2.5'}
+              - {introduced: '8.3.0', fixed: '8.3.7'}
+        trackers: []
+      - name: Dev server file-read flaws used to harvest cloud credentials
+        year: 2026
+        cves: [CVE-2026-39364, CVE-2025-31125]
+        note: >-
+          Query strings such as ?raw or ?import&raw get past server.fs.deny, so an exposed dev
+          server hands out .env files, keys and cloud credentials. CVE-2026-39364 (April 2026, 8.2):
+          Singapore's CSA reported it actively exploited (AL-2026-124, 17 September 2026), and F5
+          Labs saw a credential-harvesting campaign use it against exposed dev servers in August
+          2026. CVE-2025-31125 (March 2025, rated medium) has been in CISA KEV since 22 January
+          2026. Same condition as above: only a dev server started with --host or server.host.
+        affected:   # CVE records (GitHub CNA)
+          - cves: [CVE-2026-39364]
+            ranges:
+              - {introduced: '7.1.0', fixed: '7.3.2'}
+              - {introduced: '8.0.0', fixed: '8.0.5'}
+          - cves: [CVE-2025-31125]
+            ranges:
+              - {introduced: '0', fixed: '4.5.11'}
+              - {introduced: '5.0.0', fixed: '5.4.16'}
+              - {introduced: '6.0.0', fixed: '6.0.13'}
+              - {introduced: '6.1.0', fixed: '6.1.3'}
+              - {introduced: '6.2.0', fixed: '6.2.4'}
+        trackers:
+          - https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-124/
+          - https://www.f5.com/labs/articles/cloud-takeover-mass-scanning-for-exposed-vite-endpoints-cve-2026-39364
+
   - id: log4j-core
     name: Apache Log4j 2 (log4j-core)
     upstream: https://logging.apache.org/log4j/2.x/
@@ -557,8 +620,9 @@ components:
         cves: [CVE-2026-105519]
         note: >-
           A crafted request with no login that IIS resolves to an equivalent path gets past an
-          application's configuration-based access rules. Only applications that use ASP.NET Forms
-          authentication with such rules on a protected endpoint are exposed; depending on the
+          application's configuration-based access rules. Microsoft's FAQ, updated 12 December,
+          says an application is exposed if it uses ASP.NET Forms authentication or URL-based
+          authorization (it first named Forms authentication with such rules); depending on the
           application that leaks data, opens protected functions, crashes it or runs code (8.1,
           high attack complexity). Microsoft fixed it out of band on 10 December 2026, two days
           after NemesIIS (a separate bug), and says it is being exploited; in CISA KEV since 10
@@ -2190,6 +2254,17 @@ components:
           and 7.6.0 (fixed in 7.2.12 and 7.6.1) and FortiNDR 7.1 to 7.6.4 (fixed in 7.6.5). FortiVoice
           7.0 and FortiNDR 7.1 to 7.4 get no fix; Fortinet says to move to a fixed release.
           Fortinet's score says exploit code exists; not reported exploited.
+        trackers: []
+      - name: Web interface resource exhaustion (December 2026)
+        year: 2026
+        cves: [CVE-2026-142385]
+        note: >-
+          Crafted HTTP requests to the web interface tie up the appliance in a loop, so anyone can
+          take it down with no login (FG-IR-26-282, 9 December 2026, 7.3). Affects the same
+          versions as FG-IR-26-281 and is fixed in the same releases: FortiMail 7.4.8, 7.6.6 and
+          8.0.2, FortiVoice 7.2.5, 7.4.2 and 8.0.2, FortiRecorder 7.2.12 and 7.6.1, FortiNDR 7.6.5;
+          FortiVoice 7.0 and FortiNDR 7.1 to 7.4 get no fix. Fortinet's score says functional
+          exploit code exists (E:F); not reported exploited.
         trackers: []
       - name: Exploited flaws (CISA KEV)
         year: 2026
@@ -4104,6 +4179,7 @@ components:
   - id: gitlab
     name: GitLab (Community and Enterprise Edition, self-managed)
     upstream: https://about.gitlab.com/releases/categories/releases/
+    security_page: "https://docs.gitlab.com/releases/patch-releases.xml"   # the releases page now redirects to the docs and lists no posts without a browser
     purl: pkg:generic/gitlab
     cpe: cpe:2.3:a:gitlab:gitlab
     cve_products:

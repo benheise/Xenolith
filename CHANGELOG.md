@@ -3,6 +3,69 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-12: Daily watch
+
+CISA's one new KEV entry since the last run, Vite's dev-server flaw CVE-2026-140097 (11 December),
+brings a new shared component, `vite`, and goes straight to third on the Threats tab (81). A
+FortiMail-family denial of service with vendor-confirmed exploit code joins `fortimail`. 121
+components, 628 tracked CVEs (511 in CISA KEV) and 2 advisory IDs, 1,237 statements; the candidates
+file has 36 entries (166 CVEs). In the top 15, Vite enters at third and GeoServer's November WFS
+flaws (72) drop out; NemesIIS stays first (90).
+
+- **New component `vite`** (the JavaScript build tool and dev server). Seven vendors list it in
+  their notices: Atlassian, Extreme Networks, GitLab, JetBrains, NetApp, Postman and Red Hat. Its
+  flaws are in the development server, which products rarely run; they ship the built files, so
+  the incident notes give that condition. PHPUnit is the precedent.
+  - CVE-2026-140097 (GHSA-p4f5-76q4-ffq7, 30 November, CVSS 4.0 9.1, no login): module names taken
+    from the request are written unescaped into generated code, so anyone can read files and run
+    code on an exposed dev server. In CISA KEV since 11 December, with forensic triage. Ranges from
+    the CVE record; 8.2.5 was never published, so 8.2.6 is the first fixed 8.2 release.
+  - CVE-2026-39364 (April, 8.2) and CVE-2025-31125 (KEV since 22 January 2026, rated medium), the
+    `server.fs.deny` bypasses. Singapore's CSA called CVE-2026-39364 actively exploited
+    (AL-2026-124). F5 Labs saw a credential-harvesting campaign use it in August, on its honeypots
+    only. It scores 9, because no product statement records the exploitation.
+  - Seven Red Hat statements from its CVE page: EAP 8 and Podman Desktop not affected, Trusted
+    Artifact Signer 1.5 fixed, and Keycloak, AMQ Broker 7, streams for Apache Kafka 3 and Ansible
+    Automation Platform 2 affected. Red Hat says built files are not affected.
+- **Added to `fortimail`: CVE-2026-142385** (FG-IR-26-282, 9 December, 7.3, no login). Crafted
+  HTTP requests exhaust the web interface. Fortinet's score marks functional exploit code (E:F).
+  Fixed in the same releases as FG-IR-26-281. Four statements. It scores 38.
+- **New candidates (`not-exploited`):**
+  - `openemr-december-2026-records`: CVE-2026-150666 (token replay, 8.3) and CVE-2026-150680
+    (telehealth settings, 8.7, needs a login), both published 12 December.
+  - `vite-dev-server-other-flaws`: CVE-2026-39363 (WebSocket file read, 8.2; CISA marks a proof of
+    concept, but none is public), and CVE-2026-39365 and CVE-2025-30208, both medium.
+- **Statements:**
+  - Microsoft's FAQ for CVE-2026-105519 (12 December) now says Forms authentication *or* URL-based
+    authorization exposes an application; the IIS incident note says so.
+  - Optimizely's Ruby2Shell advisory (10 December): its hosted infrastructure is not affected, and
+    the Feature Experimentation Ruby SDK runs on the customer's Ruby.
+  - Trend Micro (KA-0025508), Optimizely (NemesIIS and IIS), FG-IR-26-290, F5 K000163963 and Cisco's
+    AsyncOS advisory are unchanged.
+- **Fixed:** `gitlab` now points the daily watch at GitLab's patch-release feed, because the
+  releases page redirects to the docs and lists no posts without a browser.
+- **Advisory check (10 to 12 December):** OSV had nothing new. The CVE list gave three lines:
+  OpenEMR's two records (now candidates) and CVE-2026-142385 (added).
+- **Security pages:** nothing published on 11 or 12 December, apart from Microsoft's FAQ change.
+  Fortinet's 9 December bulletins are all decided. FortiWeb CVE-2026-142383 (FG-IR-26-280, 9.8) is
+  a single product. F5's only new item is K000164585: no F5 product is affected by Apache httpd
+  CVE-2026-137827. It names no products, so it has no statement.
+- **Change log, 11 to 12 December:**
+  - CISA published assessments for the SAP kernel flaws added on 12 December (no exploitation).
+  - Metasploit modules for PHP2Shell (both CVEs).
+  - The F5 control-plane KEV flaws CVE-2023-46747 and CVE-2023-46748 got their KEV and CISA data
+    once they joined `f5-control-plane`.
+  - No EPSS change crossed 10% or 50%.
+- **Exploitation search (last 48 hours):** nothing new in watchlist components beyond Vite. The 27
+  active candidates had no KEV listing, named exploitation or public exploit code.
+  vBulletin2Shell is still a single product. Cacti's GHSA-5X85-G4VC-GQ53 and
+  APEREO-CAS-2026-09-08 still have no CVE (Apereo's CVE-2026-59099 is a different, July flaw).
+- **Not read:**
+  - GitHub's advisory pages: the fetch tool refused them, so Cacti's advisory couldn't be checked
+    for a CVE.
+  - Broadcom, Juniper, glibc (bot check), Cleo and WSO2 (HTTP 403), CODESYS (HTTP 429), exiftool
+    and GNU inetutils (timed out), Sophos (timed out).
+
 ## 2026-12-12: Ben's calls on the three needs-decision candidates
 
 - **`sap-netweaver` now covers the SAP kernel, including Web Dispatcher**, NetWeaver's

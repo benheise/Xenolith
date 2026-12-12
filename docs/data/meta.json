@@ -1,5 +1,5 @@
 {
- "built": "2026-12-12T05:40:04Z",
+ "built": "2026-12-12T19:59:21Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -158,6 +158,68 @@
    "cvss": 9.2
   },
   {
+   "c": "vite",
+   "component": "Vite (JavaScript build tool and development server)",
+   "title": "Dev server code injection through virtual module names (December 2026)",
+   "cves": [
+    "CVE-2026-140097"
+   ],
+   "level": "exploited",
+   "date": "2026-12-11",
+   "kev": "2026-12-11",
+   "kev_cves": 1,
+   "note": "A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November).",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 7,
+   "unfixed": 4,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 81,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 6.4,
+    "s": 14.2,
+    "basis": "kev",
+    "dev": "2026-12-11",
+    "devk": "kev",
+    "v": "CVE-2026-140097",
+    "n": 7,
+    "u": 4
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.04621,
+   "scores": [
+    {
+     "v": "CVE-2026-140097",
+     "s": 9.1,
+     "e": 0.04621,
+     "k": "2026-12-11",
+     "t": 81
+    }
+   ],
+   "cvss": 9.1
+  },
+  {
    "c": "iis",
    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
    "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
@@ -168,7 +230,7 @@
    "date": "2026-12-10",
    "kev": "2026-12-10",
    "kev_cves": 1,
-   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens prote…",
+   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authenti…",
    "flagged": [
     {
      "k": "microsoft/internet-information-services",
@@ -182,7 +244,7 @@
    "unfixed": 2,
    "score": {
     "act": 1.0,
-    "actk": "kev",
+    "actk": "epss",
     "sev": "ssvc",
     "t": 79,
     "x": 35.0,
@@ -214,12 +276,12 @@
     },
     "ft": true
    },
-   "epss": 0.09476,
+   "epss": 0.55467,
    "scores": [
     {
      "v": "CVE-2026-105519",
      "s": 8.1,
-     "e": 0.09476,
+     "e": 0.55467,
      "k": "2026-12-10",
      "t": 79
     }
@@ -688,7 +750,7 @@
    "unfixed": 0,
    "score": {
     "act": 1.0,
-    "actk": "kev",
+    "actk": "epss",
     "sev": "ssvc",
     "t": 74,
     "x": 35.0,
@@ -726,7 +788,7 @@
     {
      "v": "CVE-2026-123890",
      "s": 9.8,
-     "e": 0.0493,
+     "e": 0.13788,
      "k": "2026-11-20",
      "t": 74
     },
@@ -1069,102 +1131,9 @@
     }
    ],
    "cvss": 9.3
-  },
-  {
-   "c": "geoserver",
-   "component": "GeoServer",
-   "title": "November 2026 WFS flaws",
-   "cves": [
-    "CVE-2026-129243",
-    "CVE-2026-120705",
-    "CVE-2026-129245",
-    "CVE-2026-129242"
-   ],
-   "level": "exploited",
-   "date": "2026-11-27",
-   "kev": "2026-11-27",
-   "kev_cves": 2,
-   "note": "Steps 2 to 5 of a reported chain from no login to code execution (the \"WFS stored query chain\"). CVE-2026-129243 and CVE-2026-120705 are reachable without logging in and in CISA KEV since 2026-11-27: a prefixed service name (service=x/WFS) slips past service security, so anonymous users can create…",
-   "flagged": [
-    {
-     "k": "osgeo/geoserver",
-     "s": "OSGeo",
-     "p": "GeoServer",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 72,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 10.9,
-    "basis": "kev",
-    "dev": "2026-12-08",
-    "devk": "published",
-    "v": "CVE-2026-129243",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.40193,
-   "scores": [
-    {
-     "v": "CVE-2026-120705",
-     "s": 8.6,
-     "e": 0.40193,
-     "k": "2026-11-27",
-     "t": 72
-    },
-    {
-     "v": "CVE-2026-129243",
-     "s": 8.8,
-     "e": 0.3674,
-     "k": "2026-11-27",
-     "t": 72
-    },
-    {
-     "v": "CVE-2026-129245",
-     "s": 9.2,
-     "e": 0.21634,
-     "t": 42,
-     "l": 0.02885
-    },
-    {
-     "v": "CVE-2026-129242",
-     "s": 8.6,
-     "e": 0.03511,
-     "t": 37,
-     "l": 0.00468
-    }
-   ],
-   "cvss": 9.2
   }
  ],
- "epss_date": "2026-12-11",
+ "epss_date": "2026-12-12",
  "earlier": [
   {
    "c": "log4j-core",
@@ -1260,6 +1229,99 @@
     }
    ],
    "cvss": 10.0
+  },
+  {
+   "c": "geoserver",
+   "component": "GeoServer",
+   "title": "November 2026 WFS flaws",
+   "cves": [
+    "CVE-2026-129243",
+    "CVE-2026-120705",
+    "CVE-2026-129245",
+    "CVE-2026-129242"
+   ],
+   "level": "exploited",
+   "date": "2026-11-27",
+   "kev": "2026-11-27",
+   "kev_cves": 2,
+   "note": "Steps 2 to 5 of a reported chain from no login to code execution (the \"WFS stored query chain\"). CVE-2026-129243 and CVE-2026-120705 are reachable without logging in and in CISA KEV since 2026-11-27: a prefixed service name (service=x/WFS) slips past service security, so anonymous users can create…",
+   "flagged": [
+    {
+     "k": "osgeo/geoserver",
+     "s": "OSGeo",
+     "p": "GeoServer",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 72,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 10.9,
+    "basis": "kev",
+    "dev": "2026-12-08",
+    "devk": "published",
+    "v": "CVE-2026-129243",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.40193,
+   "scores": [
+    {
+     "v": "CVE-2026-120705",
+     "s": 8.6,
+     "e": 0.40193,
+     "k": "2026-11-27",
+     "t": 72
+    },
+    {
+     "v": "CVE-2026-129243",
+     "s": 8.8,
+     "e": 0.3674,
+     "k": "2026-11-27",
+     "t": 72
+    },
+    {
+     "v": "CVE-2026-129245",
+     "s": 9.2,
+     "e": 0.21634,
+     "t": 42,
+     "l": 0.02885
+    },
+    {
+     "v": "CVE-2026-129242",
+     "s": 8.6,
+     "e": 0.03511,
+     "t": 37,
+     "l": 0.00468
+    }
+   ],
+   "cvss": 9.2
   },
   {
    "c": "vcenter",
@@ -1812,67 +1874,6 @@
     }
    ],
    "cvss": 10.0
-  },
-  {
-   "c": "typo3",
-   "component": "TYPO3 CMS",
-   "title": "Form upload path disclosure",
-   "cves": [
-    "CVE-2026-125160"
-   ],
-   "level": "exploited",
-   "date": "2026-11-30",
-   "kev": "2026-11-30",
-   "kev_cves": 1,
-   "note": "When storing a file uploaded through a form failed, TYPO3 showed the raw error to the visitor, revealing the form's unguessable upload folder. An attacker can then find the public URL of files they upload, which leads to cross-site scripting if the form accepts HTML and the server doesn't apply TYP…",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 0,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 66,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 0.0,
-    "s": 5.7,
-    "basis": "kev",
-    "dev": "2026-11-30",
-    "devk": "kev",
-    "v": "CVE-2026-125160",
-    "n": 0,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.0092,
-   "scores": [
-    {
-     "v": "CVE-2026-125160",
-     "s": 6.3,
-     "e": 0.0092,
-     "k": "2026-11-30",
-     "t": 66
-    }
-   ],
-   "cvss": 6.3
   }
  ],
  "scoring": {
@@ -1942,6 +1943,27 @@
  "changes": [
   {
    "date": "2026-12-12",
+   "cve": "CVE-2026-123890",
+   "kind": "epss",
+   "text": "EPSS band: medium → high (13.8%)",
+   "i": "vCenter 2026 exploited flaws"
+  },
+  {
+   "date": "2026-12-12",
+   "cve": "CVE-2026-105519",
+   "kind": "epss",
+   "text": "EPSS band: medium → critical (55.5%)",
+   "i": "Path-equivalence access bypass (out-of-band fix, December 2026)"
+  },
+  {
+   "date": "2026-12-12",
+   "cve": "CVE-2023-28434",
+   "kind": "exploit",
+   "text": "Nuclei detection template published",
+   "i": "Exploited flaws without version data (CISA KEV)"
+  },
+  {
+   "date": "2026-12-12",
    "cve": "CVE-2026-89126",
    "kind": "ssvc",
    "text": "CISA published its assessment: no known exploitation; automatable: yes; total control",
@@ -2002,27 +2024,6 @@
    "kind": "kev",
    "text": "Added to CISA KEV (2023-10-31)",
    "i": "Exploited flaws (CISA KEV)"
-  },
-  {
-   "date": "2026-12-12",
-   "cve": "CVE-2023-46747",
-   "kind": "score",
-   "text": "Threat score band: Low → High (55)",
-   "i": "Exploited flaws (CISA KEV)"
-  },
-  {
-   "date": "2026-12-12",
-   "cve": "CVE-2023-46747",
-   "kind": "euvd",
-   "text": "Listed on the EU exploited-vulnerabilities list (EUVD-2023-50916)",
-   "i": "Exploited flaws (CISA KEV)"
-  },
-  {
-   "date": "2026-12-12",
-   "cve": "CVE-2023-46747",
-   "kind": "exploit",
-   "text": "Nuclei detection template published",
-   "i": "Exploited flaws (CISA KEV)"
   }
  ],
  "enrich": {
@@ -2068,8 +2069,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22494,
-  "products_with_data": 9163,
+  "assertions": 22541,
+  "products_with_data": 9165,
   "inventories": 504,
   "inventory_components": 382045,
   "cpe_linked_clusters": 22,
@@ -2077,9 +2078,9 @@
   "spine_products": 17222,
   "product_cve_lists": 5680,
   "spine_only_shown": 4890,
-  "components": 120,
-  "scored_items": 507,
-  "scored_cves": 626,
+  "components": 121,
+  "scored_items": 510,
+  "scored_cves": 630,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -2585,6 +2586,142 @@
     "not_affected": 26,
     "absent": 1,
     "fixed": 2
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "vite",
+   "name": "Vite (JavaScript build tool and development server)",
+   "upstream": "https://vite.dev/",
+   "purl": "pkg:npm/vite",
+   "cpe": "cpe:2.3:a:vitejs:vite",
+   "aliases": [
+    "vitejs",
+    "vite dev server",
+    "vite-plus"
+   ],
+   "keywords": [
+    "SvelteKit",
+    "Nuxt",
+    "Astro",
+    "Vitest",
+    "React Router",
+    "SolidStart",
+    "Rolldown"
+   ],
+   "incidents": [
+    {
+     "name": "Dev server code injection through virtual module names (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-140097"
+     ],
+     "note": "A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November). In CISA KEV since 11 December 2026 with forensic triage. Only a dev server started with --host or server.host is exposed; built production files are not affected, which Red Hat says covers its products that list Vite. vite-plus is fixed in 1.5.1.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-140097"
+       ],
+       "ranges": [
+        {
+         "introduced": "4.0.0",
+         "fixed": "6.4.6"
+        },
+        {
+         "introduced": "7.0.0",
+         "fixed": "7.3.8"
+        },
+        {
+         "introduced": "8.0.0",
+         "fixed": "8.1.7"
+        },
+        {
+         "introduced": "8.2.0",
+         "fixed": "8.2.5"
+        },
+        {
+         "introduced": "8.3.0",
+         "fixed": "8.3.7"
+        }
+       ]
+      }
+     ],
+     "trackers": [],
+     "kev": {
+      "CVE-2026-140097": "2026-12-11"
+     }
+    },
+    {
+     "name": "Dev server file-read flaws used to harvest cloud credentials",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-39364",
+      "CVE-2025-31125"
+     ],
+     "note": "Query strings such as ?raw or ?import&raw get past server.fs.deny, so an exposed dev server hands out .env files, keys and cloud credentials. CVE-2026-39364 (April 2026, 8.2): Singapore's CSA reported it actively exploited (AL-2026-124, 17 September 2026), and F5 Labs saw a credential-harvesting campaign use it against exposed dev servers in August 2026. CVE-2025-31125 (March 2025, rated medium) has been in CISA KEV since 22 January 2026. Same condition as above: only a dev server started with --host or server.host.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-39364"
+       ],
+       "ranges": [
+        {
+         "introduced": "7.1.0",
+         "fixed": "7.3.2"
+        },
+        {
+         "introduced": "8.0.0",
+         "fixed": "8.0.5"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2025-31125"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "4.5.11"
+        },
+        {
+         "introduced": "5.0.0",
+         "fixed": "5.4.16"
+        },
+        {
+         "introduced": "6.0.0",
+         "fixed": "6.0.13"
+        },
+        {
+         "introduced": "6.1.0",
+         "fixed": "6.1.3"
+        },
+        {
+         "introduced": "6.2.0",
+         "fixed": "6.2.4"
+        }
+       ]
+      }
+     ],
+     "trackers": [
+      "https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-124/",
+      "https://www.f5.com/labs/articles/cloud-takeover-mass-scanning-for-exposed-vite-endpoints-cve-2026-39364"
+     ],
+     "kev": {
+      "CVE-2025-31125": "2026-01-22"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 41,
+   "products": 15,
+   "contains": 39,
+   "in_range": 34,
+   "verdicts": {
+    "present": 34,
+    "affected": 4,
+    "not_affected": 2,
+    "fixed": 1
    },
    "exploitation": {}
   },
@@ -3324,7 +3461,7 @@
      "cves": [
       "CVE-2026-105519"
      ],
-     "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Only applications that use ASP.NET Forms authentication with such rules on a protected endpoint are exposed; depending on the application that leaks data, opens protected functions, crashes it or runs code (8.1, high attack complexity). Microsoft fixed it out of band on 10 December 2026, two days after NemesIIS (a separate bug), and says it is being exploited; in CISA KEV since 10 December with forensic triage required. Restart after the update. Microsoft advises investigating any server that may have been reached and rotating its ASP.NET machine keys, since stolen keys keep working after the patch.",
+     "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authentication with such rules); depending on the application that leaks data, opens protected functions, crashes it or runs code (8.1, high attack complexity). Microsoft fixed it out of band on 10 December 2026, two days after NemesIIS (a separate bug), and says it is being exploited; in CISA KEV since 10 December with forensic triage required. Restart after the update. Microsoft advises investigating any server that may have been reached and rotating its ASP.NET machine keys, since stolen keys keep working after the patch.",
      "unranged": true,
      "trackers": [],
      "kev": {
@@ -6681,6 +6818,15 @@
      "trackers": []
     },
     {
+     "name": "Web interface resource exhaustion (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-142385"
+     ],
+     "note": "Crafted HTTP requests to the web interface tie up the appliance in a loop, so anyone can take it down with no login (FG-IR-26-282, 9 December 2026, 7.3). Affects the same versions as FG-IR-26-281 and is fixed in the same releases: FortiMail 7.4.8, 7.6.6 and 8.0.2, FortiVoice 7.2.5, 7.4.2 and 8.0.2, FortiRecorder 7.2.12 and 7.6.1, FortiNDR 7.6.5; FortiVoice 7.0 and FortiNDR 7.1 to 7.4 get no fix. Fortinet's score says functional exploit code exists (E:F); not reported exploited.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -6696,12 +6842,12 @@
     }
    ],
    "kev": 2,
-   "assertions": 7,
+   "assertions": 11,
    "products": 4,
-   "contains": 7,
+   "contains": 11,
    "in_range": 0,
    "verdicts": {
-    "fixed": 7
+    "fixed": 11
    },
    "exploitation": {
     "exploited": 3
@@ -9937,15 +10083,16 @@
     }
    ],
    "kev": 1,
-   "assertions": 100,
-   "products": 51,
+   "assertions": 102,
+   "products": 53,
    "contains": 93,
    "in_range": 15,
    "verdicts": {
     "present": 31,
     "fixed": 58,
+    "runtime_dependent": 1,
+    "not_affected": 6,
     "workaround": 4,
-    "not_affected": 5,
     "absent": 2
    },
    "exploitation": {
@@ -12374,7 +12521,7 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 3588,
+   "assertions": 3620,
    "latest": "2026-12-10",
    "fv": "auto-discovered",
    "dp": [
@@ -12388,7 +12535,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1358,
+   "assertions": 1373,
    "latest": "2026-12-11",
    "fv": "community",
    "dp": [

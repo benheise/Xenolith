@@ -760,3 +760,45 @@ candidates:
     checked: 2026-12-11
     sources:
       - https://www.certvde.com/en/advisories/VDE-2026-116/
+
+  # Added 12 December 2026 (daily watch).
+  - id: openemr-december-2026-records
+    name: "OpenEMR records of 12 December 2026: OneTimeAuth token replay and Comlink Telehealth missing authorization"
+    cves: [CVE-2026-150666, CVE-2026-150680]
+    component: openemr
+    status: not-exploited
+    why: >-
+      Two records published 12 December 2026, both network (AV:N). CVE-2026-150666 (8.3 in CVSS
+      4.0, high complexity, no login): a used service_auth token can be replayed, because the
+      one-time and access-count limits are never checked; fixed in 8.4.0. CVE-2026-150680 (8.7, needs
+      a logged-in user): any user can rewrite the telehealth module's settings and redirect video
+      sessions; fixed in 8.6.0. OpenEMR is an open-source server on the watchlist, where a flaw needs
+      exploitation by a named source; none is reported.
+    recheck: VulnCheck or another named source reporting one exploited (decoy compromises count), or a KEV listing. Then add it under `openemr` with the fix from its record.
+    since: 2026-12-12
+    checked: 2026-12-12
+    sources:
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/150xxx/CVE-2026-150666.json
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/150xxx/CVE-2026-150680.json
+
+  - id: vite-dev-server-other-flaws
+    name: "Vite dev server flaws not on the watchlist (WebSocket file read, .map path traversal, ?raw bypass)"
+    cves: [CVE-2026-39363, CVE-2026-39365, CVE-2025-30208]
+    component: vite
+    status: not-exploited
+    why: >-
+      Considered when `vite` joined the watchlist for CVE-2026-140097. CVE-2026-39363 (April 2026,
+      8.2, network, no login): the dev server's WebSocket can be made to read any file when it
+      accepts connections without an Origin header; fixed in 6.4.2, 7.3.2 and 8.0.5. CISA's
+      assessment marks it "poc", but no public exploit code was found (a CVE Reports write-up only
+      labels it). CVE-2026-39365 (6.3) and CVE-2025-30208 (5.3) are rated medium, below the bar;
+      VulnCheck's KEV lists CVE-2026-39365 and F5 Labs saw CVE-2025-30208 among the requests of the
+      August 2026 campaign, but neither is in CISA KEV.
+    recheck: >-
+      For CVE-2026-39363, public exploit code or a named exploitation report; for any of the three,
+      a CISA KEV listing. Then add it to `vite` with the ranges from its record.
+    since: 2026-12-12
+    checked: 2026-12-12
+    sources:
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/39xxx/CVE-2026-39363.json
+      - https://www.f5.com/labs/articles/cloud-takeover-mass-scanning-for-exposed-vite-endpoints-cve-2026-39364
