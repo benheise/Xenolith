@@ -3,6 +3,24 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-12: Ben's calls on the three needs-decision candidates
+
+- **`sap-netweaver` now covers the SAP kernel, including Web Dispatcher**, NetWeaver's
+  internet-facing front. Added: OVERPASS (CVE-2026-44756, 10.0, September) beside S4GET, the
+  Web Dispatcher half of ICM2SHELL (CVE-2026-89126, 10.0, November) beside its ICM half, and the
+  Web Dispatcher EPP flaw (CVE-2026-120161, 9.0, December). Three statements from SAP's patch-day
+  pages and CVE record. `cve_products` gains "SAP Web Dispatcher*" and "SAP Extended Passport*",
+  so the CVE list check catches the kernel's records.
+- **The at-publication rule for vendor engines now also needs no user interaction** (`UI:N`).
+  Click-dependent flaws such as the SAP CSRF CVE-2026-89119 stay ordinary candidates. None of
+  the flaws already added under the rule needs user interaction.
+- **New vendor engine `f5-control-plane`**: BIG-IP and BIG-IQ's management interface (iControl
+  REST, the Configuration utility), apart from the data-plane `f5-tmm`. Its KEV history is now
+  findable: CVE-2020-5902, CVE-2021-22986, CVE-2022-1388, CVE-2023-46747 and CVE-2023-46748. The
+  iControl REST token flaw CVE-2026-120718 waits there as an ordinary candidate. Both F5 entries
+  now point the daily watch at MyF5's security advisory list.
+- No needs-decision candidates remain.
+
 ## 2026-12-11: Daily watch, second run: named SAP flaws, NetScaler's November criticals, a 30-day backfill
 
 A second run of the daily watch (started by hand, alongside the scheduled one below) found that

@@ -1884,11 +1884,13 @@ components:
   - id: f5-tmm
     name: F5 Traffic Management Microkernel (TMM)
     upstream: https://my.f5.com/manage/s/article/K44525501
+    security_page: 'https://my.f5.com/manage/s/new-updated-articles#sort=%40f5_updated_published_date%20descending&f:@f5_document_type=[Security%20Advisory]&periodFilter=0&dateField=0'
     purl: pkg:generic/f5-tmm
     cpe: cpe:2.3:a:f5:big-ip
     cve_products:
       - {vendor: F5, product: "BIG-IP*"}
     aliases: [tmm, traffic management microkernel, BIG-IP data plane]
+    # Data plane only. Management-side flaws (iControl REST, TMUI) are under f5-control-plane.
     notices_names: []
     incidents:
       - name: BIG-IP APM VDI code injection
@@ -1949,6 +1951,38 @@ components:
         note: >-
           Every CVE here is one CISA lists as exploited in this product family. Listed from the KEV catalog (2021 to 2021)
           so they can be found by CVE; no vendor statements have been read for them yet.
+        trackers: []
+
+  # F5's management side, shared by BIG-IP and BIG-IQ: iControl REST and the Configuration utility
+  # (TMUI). A vendor engine of its own (Ben's decision, 12 December 2026), apart from f5-tmm,
+  # which holds data-plane flaws only. Records filed as plain "BIG-IP" reach the CVE list check
+  # through f5-tmm's pattern; the daily watch sorts them by plane.
+  - id: f5-control-plane
+    name: F5 BIG-IP and BIG-IQ management interface (iControl REST, Configuration utility)
+    upstream: https://clouddocs.f5.com/api/icontrol-rest/
+    # MyF5's list of security advisories, newest first (F5 publishes in quarterly notifications and out-of-band alerts)
+    security_page: 'https://my.f5.com/manage/s/new-updated-articles#sort=%40f5_updated_published_date%20descending&f:@f5_document_type=[Security%20Advisory]&periodFilter=0&dateField=0'
+    purl: pkg:generic/f5-control-plane
+    cpe: cpe:2.3:a:f5:big-ip_configuration_utility
+    cve_products:
+      - {vendor: F5, product: "BIG-IQ*"}
+      - {vendor: F5, product: "BIG-IP Configuration Utility"}
+      - {vendor: F5, product: "BIG-IP and BIG-IQ*"}
+    aliases: [icontrol, big-ip configuration utility, big-ip management interface, big-ip control plane]
+    keywords: [iControl REST, TMUI, Configuration utility]
+    notices_names: []
+    incidents:
+      - name: Exploited flaws (CISA KEV)
+        year: 2023
+        cves: [CVE-2020-5902, CVE-2021-22986, CVE-2022-1388, CVE-2023-46747, CVE-2023-46748]
+        note: >-
+          Every CVE here is one CISA lists as exploited in F5's management interface: the TMUI
+          remote code execution of 2020 (CVE-2020-5902), the iControl REST flaws that run
+          commands with no login (CVE-2021-22986 in BIG-IP and BIG-IQ, CVE-2022-1388), and the
+          2023 Configuration utility pair, an authentication bypass and an SQL injection
+          (CVE-2023-46747, CVE-2023-46748). Each needs the management port or self IPs exposed.
+          Listed from the KEV catalog so they can be found by CVE; no vendor statements have been
+          read for them yet.
         trackers: []
 
   # Shared by NetScaler ADC and NetScaler Gateway (one firmware build), and by the NetScaler
@@ -3512,29 +3546,36 @@ components:
 
   # NetWeaver (AS ABAP and AS Java) is the platform under S/4HANA, Enterprise Portal, Solution
   # Manager and Process Integration. SAP's security notes sit behind the support login.
+  # Scope (Ben's decision, 12 December 2026): AS ABAP and AS Java and the SAP kernel under them,
+  # including SAP Web Dispatcher, the kernel-based reverse proxy that is NetWeaver's internet-facing
+  # front. Kernel flaws also list HANA, XS Advanced and Content Server, which ship the same kernel
+  # libraries; their versions go in statements.
   - id: sap-netweaver
-    name: SAP NetWeaver Application Server
+    name: SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)
     upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
     purl: pkg:generic/sap-netweaver
     cpe: cpe:2.3:a:sap:netweaver
     cve_products:
       - {vendor: ["SAP SE", SAP_SE], product: "SAP NetWeaver*"}
-      # The Gateway runs in every AS ABAP instance; SAP files its records as "SAP Gateway". Web
-      # Dispatcher and Extended Passport names wait for Ben's decision (candidate sap-epp-web-dispatcher).
+      # The Gateway runs in every AS ABAP instance; SAP files its records as "SAP Gateway".
       - {vendor: ["SAP SE", SAP_SE], product: "SAP Gateway"}
-    aliases: [netweaver, sap as java, sap as abap]
-    keywords: [Visual Composer, ICM2SHELL, PROXYGATE, S4GET]   # CVE-2025-31324 and CVE-2025-42999 are in the Visual Composer metadata uploader
+      # Kernel records SAP files under the Web Dispatcher or the Extended Passport library.
+      - {vendor: ["SAP SE", SAP_SE], product: "SAP Web Dispatcher*"}
+      - {vendor: ["SAP SE", SAP_SE], product: "SAP Extended Passport*"}
+    aliases: [netweaver, sap as java, sap as abap, sap kernel, sap web dispatcher, web dispatcher]
+    keywords: [Visual Composer, ICM2SHELL, PROXYGATE, S4GET, OVERPASS]   # CVE-2025-31324 and CVE-2025-42999 are in the Visual Composer metadata uploader
     notices_names: []
     incidents:
       - name: ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)
         year: 2026
-        cves: [CVE-2026-76964, CVE-2026-89103, CVE-2026-120017]
+        cves: [CVE-2026-76964, CVE-2026-89126, CVE-2026-89103, CVE-2026-120017]
         note: >-
-          Three AS ABAP flaws rated 10.0 that need no login, fixed on 10 November 2026. ICM2SHELL
-          (CVE-2026-76964, note 3778530) is memory corruption in how the Internet Communication
-          Manager reassembles WebSocket traffic, giving code execution as the SAP system's OS user;
-          its Web Dispatcher half (CVE-2026-89126) waits with the EPP flaws for Ben's decision on
-          the kernel's other products. PROXYGATE (CVE-2026-89103, note 3798345) is a default
+          Four flaws rated 10.0 that need no login, fixed on 10 November 2026. ICM2SHELL is memory
+          corruption in how the Internet Communication Manager reassembles WebSocket traffic,
+          giving code execution as the SAP system's OS user, in two halves: AS ABAP's ICM
+          (CVE-2026-76964, note 3778530) and SAP Web Dispatcher (CVE-2026-89126, note 3778556,
+          also in HANA and XS Advanced; added on 12 December 2026, when Ben widened this entry to
+          the kernel). PROXYGATE (CVE-2026-89103, note 3798345) is a default
           Gateway access list that lets an outside attacker pass as an application server.
           CVE-2026-120017 (note 3849308) lets a forged SAML2 assertion log in as any user where AS
           ABAP is a SAML2 service provider. Onapsis named the first two and gave SAP a working
@@ -3542,15 +3583,28 @@ components:
           2026: named flaws and critical no-login flaws in a vendor engine (Ben's decision of that
           day). They predate the CVE list check, and SAP files PROXYGATE as "SAP Gateway".
         trackers: []
-      - name: S4GET (September 2026 patch day)
+      - name: OVERPASS and S4GET (September 2026 patch day)
         year: 2026
-        cves: [CVE-2026-58240]
+        cves: [CVE-2026-44756, CVE-2026-58240]
         note: >-
-          A named Message Server flaw that needs no login (9.8, note 3759472, 8 September 2026):
-          anyone who can reach the Message Server can register a rogue application server (kernel
-          9.16 to 9.20). No exploitation reported. Added on 11 December 2026 with the November
-          flaws. OVERPASS (CVE-2026-44756), fixed the same day in the kernel's Extended Passport
-          library, waits for Ben's decision with the Web Dispatcher flaws.
+          Two named kernel flaws that need no login, fixed on 8 September 2026. OVERPASS
+          (CVE-2026-44756, 10.0, note 3747649) is a buffer overflow in the kernel library that
+          reads the Extended Passport (EPP), the tracing header SAP clients attach to requests; it
+          is in AS ABAP's kernel and in Web Dispatcher. S4GET (CVE-2026-58240, 9.8, note 3759472)
+          lets anyone who can reach the Message Server register a rogue application server
+          (kernel 9.16 to 9.20). No exploitation reported; Onapsis sells proof-of-concept exploits
+          for both in its own toolkit. S4GET was added on 11 December 2026 and OVERPASS on 12
+          December, when Ben widened this entry to the kernel.
+        trackers: []
+      - name: Web Dispatcher EPP flaw (December 2026 patch day)
+        year: 2026
+        cves: [CVE-2026-120161]
+        note: >-
+          OVERPASS's bug again, in SAP Web Dispatcher (9.0, note 3808549, 8 December 2026): a
+          malformed EPP header in a request with no login corrupts memory, but only where an
+          undocumented parameter is set to TRUE. The record also lists HANA (HDB 2.00), XS
+          Advanced and Content Server 7.53. No exploitation reported. Added on 12 December 2026
+          with Ben's widening of this entry to the kernel.
         trackers: []
       - name: Exploited flaws (CISA KEV)
         year: 2026

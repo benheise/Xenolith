@@ -17,7 +17,8 @@
 #   - Exploit code confirmed by the vendor (its CVSS exploit maturity, or its advisory) or sold as a
 #     commercial exploit module counts like public exploit code, for shared components and vendor
 #     engines; open-source servers still need exploitation.
-#   - A critical (9.0 or higher) flaw with no login in a vendor engine goes on at publication.
+#   - A critical (9.0 or higher) flaw with no login and no user action (UI:N) in a vendor engine
+#     goes on at publication (UI:N added 12 December 2026; click-dependent flaws wait like any other).
 #   - A not-exploited entry is searched for exploitation only in its first 30 days (since `since` or
 #     the last change, whichever is later); after that only KEV listings, the coverage report and
 #     leads bring it back. `python -m xenolith candidates` lists which entries are active.
@@ -551,42 +552,6 @@ candidates:
   # Needs Ben's decision (11 December 2026): whether the NetWeaver kernel's Extended Passport (EPP)
   # library, which SAP also ships in Web Dispatcher, HANA, XS Advanced and Content Server, falls
   # under `sap-netweaver`.
-  - id: sap-epp-web-dispatcher
-    name: "SAP kernel flaws in Web Dispatcher and the Extended Passport (EPP) library (OVERPASS, ICM2SHELL's Web Dispatcher half)"
-    cves: [CVE-2026-120161, CVE-2026-44756, CVE-2026-89126]
-    component: sap-netweaver
-    status: needs-decision
-    why: >-
-      CVE-2026-120161 (8 December 2026, 9.0, AV:N/AC:H/PR:N/S:C): a malformed EPP header in a
-      request with no login corrupts memory in SAP Web Dispatcher, when an undocumented setting is
-      on. The record lists Web Dispatcher 7.53 to 7.93 and WEBDISP 7.22_EXT, HANA (HDB 2.00), XS
-      Advanced Runtime, SAP Extended Application Services and Content Server 7.53. Onapsis says it
-      is the same bug as CVE-2026-44756 (8 September 2026, 10.0, no login), fixed then in the
-      NetWeaver kernel itself (KERNEL 7.22 to 9.16, KRNL64UC and KRNL64NUC 7.22 to 8.04, WEBDISP
-      9.16 to 9.20). Neither is
-      exploited, has public exploit code or is in KEV; CISA's assessments say no known exploitation.
-      Borderline twice over: `sap-netweaver` is scoped to AS ABAP and AS Java, while the 9.0 Web
-      Dispatcher record names other kernel-based products, not NetWeaver; and CVE-2026-44756 dates
-      from before the rule that puts 9.0+ no-login vendor-engine flaws on at publication. Neither
-      record matched the CVE list check, because SAP names the products "SAP Web Dispatcher" and
-      "SAP Extended Passport (EPP) Processing" and `cve_products` only lists "SAP NetWeaver*".
-      Added the same day by a second run: CVE-2026-44756 is OVERPASS, a named flaw (so the
-      at-publication rule isn't needed for it), and CVE-2026-89126 (10.0, no login, note 3778556)
-      is the Web Dispatcher half of ICM2SHELL, named by Onapsis, whose AS ABAP half
-      (CVE-2026-76964) went onto `sap-netweaver` with PROXYGATE, the SAML2 bypass and S4GET. It
-      waits here on the same question.
-    recheck: >-
-      Ben's decision. If the kernel and the products built on it count, add the three CVEs under
-      `sap-netweaver` (unranged, versions in statements) and add the two product names to its
-      `cve_products`; a KEV listing or exploitation report would also settle it.
-    since: 2026-12-11
-    checked: 2026-12-11
-    sources:
-      - https://www.securityweek.com/sap-patches-critical-flaws-on-december-2026-patch-day/
-      - https://me.sap.com/notes/3808549
-      - https://me.sap.com/notes/3747649
-      - https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html
-
   # A 30-day pass of the CVE list check (critical only) and SAP's patch-day pages, run on 11
   # December 2026 after Field Effect's write-up showed named SAP flaws missing. Components without
   # a package purl had no advisory check before that day, so these were never considered. The
@@ -617,17 +582,16 @@ candidates:
     name: "SAP Web Dispatcher and ICM cross-site request forgery (CVE-2026-89119, 9.6)"
     cves: [CVE-2026-89119, CVE-2026-120014]
     component: sap-netweaver
-    status: needs-decision
+    status: not-exploited
     why: >-
       Note 3799117 (10 November 2026): a CSRF flaw in the Web Dispatcher and the Internet
       Communication Manager, 9.6 with AV:N/PR:N but UI:R; CVE-2026-120014 (7.6) is the second CVE
-      on the same note. The record meets the letter of the vendor-engine rule (9.0 or higher,
-      network, no privileges), but it needs a logged-in victim to follow a link, which is not
-      the edge-appliance attack the rule was set for. Ben's call whether UI:R flaws go on at
-      publication. No exploitation or exploit code reported.
-    recheck: Ben's decision, or exploitation or exploit code reported.
+      on the same note. It needs a logged-in victim to follow a link. Ben decided on 12 December
+      2026 that the at-publication rule for vendor engines covers only flaws needing no user
+      action (UI:N), so this waits like any candidate. No exploitation or exploit code reported.
+    recheck: A KEV listing, a named exploitation report, public or vendor-confirmed exploit code, or a name.
     since: 2026-12-11
-    checked: 2026-12-11
+    checked: 2026-12-12
     sources:
       - https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html
 
@@ -647,7 +611,8 @@ candidates:
       Service, plus information disclosure in the Message Server and AS Java EDM. None is named,
       exploited or with exploit code reported. The named and 9.0+ no-login AS ABAP flaws from the
       same patch days (ICM2SHELL's ICM half, PROXYGATE, the SAML2 bypass, S4GET) went onto the
-      watchlist; OVERPASS and the Web Dispatcher flaws are in `sap-epp-web-dispatcher`.
+      watchlist, and OVERPASS and the two Web Dispatcher flaws followed on 12 December when Ben
+      widened `sap-netweaver` to the kernel.
     recheck: >-
       A KEV listing, a named exploitation report, exploit code or a name. Then add it to
       `sap-netweaver` (no ranges; the kernel and SAP_BASIS versions go in statements).
@@ -661,19 +626,17 @@ candidates:
   - id: f5-icontrol-rest-cve-2026-120718
     name: "BIG-IP and BIG-IQ iControl REST token expiry bypass (CVE-2026-120718)"
     cves: [CVE-2026-120718]
-    component: f5-tmm
-    status: needs-decision
+    component: f5-control-plane
+    status: not-exploited
     why: >-
       K000163929 (18 November 2026): iControl REST accepts tokens past their expiry, 9.2 in the
       record's CVSS 4.0 score (8.1 in 3.1; network, no privileges, high complexity), in BIG-IP and
-      BIG-IQ. It reached the CVE list check because `f5-tmm` matches every BIG-IP record, but
-      iControl REST is the control plane, not the Traffic Management Microkernel, and the entry
-      holds only data-plane flaws (its KEV incident leaves out CVE-2022-1388). Whether F5's
-      control plane, shared by BIG-IP and BIG-IQ, counts as an engine of its own is Ben's call. No
-      exploitation reported.
-    recheck: Ben's decision, or a KEV listing (then it is a membership question for sure).
+      BIG-IQ. Abusing an expired token assumes the attacker held a valid one first. Ben made F5's
+      management interface a vendor engine of its own (`f5-control-plane`) on 12 December 2026;
+      this flaw waits there for exploitation. Not exploited, no exploit code reported.
+    recheck: A KEV listing, a named exploitation report, public or vendor-confirmed exploit code, or a name.
     since: 2026-12-11
-    checked: 2026-12-11
+    checked: 2026-12-12
     sources:
       - https://my.f5.com/manage/s/article/K000163929
 
