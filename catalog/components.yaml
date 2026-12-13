@@ -4455,7 +4455,9 @@ components:
   - id: zammad
     name: Zammad
     upstream: https://zammad.com/en/product/releases/
-    security_page: "https://zammad.com/en/advisories"
+    # Zammad stopped publishing advisories on its website after ZAA-2026-07 (8 April 2026); they
+    # are on GitHub since.
+    security_page: "https://github.com/zammad/zammad/security/advisories"
     purl: pkg:github/zammad/zammad
     cpe: cpe:2.3:a:zammad:zammad
     cve_products:

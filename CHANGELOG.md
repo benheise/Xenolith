@@ -3,6 +3,44 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-12: Daily watch, second run
+
+A quiet Saturday. CISA added nothing to KEV after Vite (11 December), the advisory check found
+nothing new, and the exploitation searches turned up nothing new in watchlist components. Six new
+Red Hat statements for Vite and one fixed security page. 121 components, 628 tracked CVEs (511 in
+CISA KEV) and 2 advisory IDs, 1,243 statements; the candidates file is unchanged at 36 entries
+(166 CVEs). The top 15 has the same members; NemesIIS stays first (90) and Vite second (84).
+
+- **Statements:** Red Hat's CVE page for CVE-2026-140097 now lists six more products. Ansible
+  Automation Orchestrator 2026 (its UI image) and OpenShift Serverless 1 (the Logic operator) are
+  affected with no fix yet. Hardened Images, the JBoss EAP Expansion Pack, OpenShift AI and
+  OpenShift Dev Spaces 3 are not affected. Red Hat's seven earlier statements are unchanged.
+- **Fixed:** `zammad`'s security page now points at its GitHub advisories. Zammad's own page says
+  ZAA-2026-07 (8 April 2026) was its last advisory on the website.
+- **Unchanged:** Microsoft (CVE-2026-142748 and CVE-2026-105519; the last revision is the 12
+  December FAQ change), Trend Micro KA-0025508 (still under investigation, 11 December), Citrix
+  CTX697427, F5 K000163963, FG-IR-26-290, Cisco's AsyncOS advisory (1.0 Final), Optimizely and
+  Sitecore (both 11 December), Hyland, and VulnCheck's OpenEMR report. Fortra's NemesIIS page records a Core Impact module (11
+  December) and makes no product statements.
+- **Advisory check (10 to 12 December):** nothing new from OSV or the CVE list.
+- **Security pages:** nothing published since the last run. Fortinet's feed holds only the
+  9 and 10 December bulletins, which are all decided. Cisco's newest item is an update to an older,
+  medium-rated SNMPv3 advisory. Citrix's newest bulletins (CTX697390, CTX697402) are decided.
+  F5's list has no new security advisory after K000164585. Palo Alto's newest changes are the 11
+  December updates to CVE-2026-0342 and CVE-2026-0343.
+- **Advisory IDs:** Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE (OSV
+  has no record of the GHSA; Apereo's 8 September post names none).
+- **Candidates:** the 29 active entries had no KEV listing, no named exploitation and no new
+  public exploit code.
+- **Change log, 12 to 13 December:** no new KEV listings or CISA assessments. CVE-2026-105519's
+  EPSS crossed 50% (55.5%; it is already in KEV) and vCenter's CVE-2026-123890 crossed 10%
+  (13.8%). Java4Shell's score fell from the critical band to high (74) as its last development
+  ages.
+- **Not read:** Sophos (the request failed), Esri, Delinea, Cleo and WSO2 (HTTP 403), CODESYS (HTTP 429),
+  Broadcom (did not render), Juniper (redirect loop), glibc (bot check), libvpx (HTTP 503), GNU
+  inetutils (connection dropped), and Cacti's GitHub advisory page (only a copy from 28 November
+  could be read).
+
 ## 2026-12-12: Daily watch
 
 CISA's one new KEV entry since the last run, Vite's dev-server flaw CVE-2026-140097 (11 December),
