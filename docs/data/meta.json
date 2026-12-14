@@ -1,5 +1,5 @@
 {
- "built": "2026-12-14T00:44:44Z",
+ "built": "2026-12-14T01:16:46Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -9,7 +9,7 @@
     "CVE-2026-142748"
    ],
    "level": "exploited",
-   "date": "2026-12-09",
+   "date": "2026-12-11",
    "kev": "2026-12-09",
    "kev_cves": 1,
    "ransomware": true,
@@ -20,10 +20,40 @@
      "s": "Microsoft",
      "p": ".NET Framework",
      "x": "exploited"
+    },
+    {
+     "k": "microsoft/exchange-server",
+     "s": "Microsoft",
+     "p": "Exchange Server",
+     "x": "exploited"
+    },
+    {
+     "k": "microsoft/remote-desktop-web-access",
+     "s": "Microsoft",
+     "p": "Remote Desktop Web Access",
+     "x": "exploited"
+    },
+    {
+     "k": "microsoft/windows-server-essentials",
+     "s": "Microsoft",
+     "p": "Windows Server Essentials",
+     "x": "exploited"
+    },
+    {
+     "k": "citrix/storefront",
+     "s": "Citrix",
+     "p": "StoreFront",
+     "x": "demonstrated_preauth"
+    },
+    {
+     "k": "microsoft/windows-server-update-services",
+     "s": "Microsoft",
+     "p": "Windows Server Update Services",
+     "x": "demonstrated_preauth"
     }
    ],
-   "flagged_total": 1,
-   "products": 63,
+   "flagged_total": 6,
+   "products": 67,
    "unfixed": 4,
    "score": {
     "act": 1.0,
@@ -33,13 +63,13 @@
     "t": 90,
     "x": 40.0,
     "r": 25.0,
-    "p": 10.0,
+    "p": 10.1,
     "s": 14.8,
     "basis": "kev",
-    "dev": "2026-12-09",
-    "devk": "kev",
+    "dev": "2026-12-11",
+    "devk": "report",
     "v": "CVE-2026-142748",
-    "n": 63,
+    "n": 67,
     "u": 4
    },
    "cisa": {
@@ -2060,8 +2090,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22568,
-  "products_with_data": 9169,
+  "assertions": 22578,
+  "products_with_data": 9171,
   "inventories": 504,
   "inventory_components": 382045,
   "cpe_linked_clusters": 22,
@@ -3379,8 +3409,8 @@
       "CVE-2026-142748"
      ],
      "hp": {
-      "iis": 59,
-      "aspnet-framework": 55
+      "iis": 61,
+      "aspnet-framework": 57
      }
     },
     {
@@ -3404,13 +3434,13 @@
     }
    ],
    "kev": 5,
-   "assertions": 100,
-   "products": 84,
+   "assertions": 106,
+   "products": 89,
    "contains": 52,
    "in_range": 0,
    "verdicts": {
     "not_affected": 33,
-    "runtime_dependent": 13,
+    "runtime_dependent": 19,
     "affected": 3,
     "fixed": 40,
     "present": 8,
@@ -3418,7 +3448,8 @@
     "under_investigation": 2
    },
    "exploitation": {
-    "exploited": 1
+    "demonstrated_preauth": 2,
+    "exploited": 4
    }
   },
   {
@@ -3500,12 +3531,12 @@
     }
    ],
    "kev": 4,
-   "assertions": 177,
-   "products": 117,
+   "assertions": 179,
+   "products": 119,
    "contains": 116,
    "in_range": 0,
    "verdicts": {
-    "runtime_dependent": 59,
+    "runtime_dependent": 61,
     "present": 1,
     "fixed": 111,
     "workaround": 4,
@@ -3537,12 +3568,12 @@
    ],
    "incidents": [],
    "kev": 0,
-   "assertions": 64,
-   "products": 55,
+   "assertions": 66,
+   "products": 57,
    "contains": 20,
    "in_range": 0,
    "verdicts": {
-    "runtime_dependent": 44,
+    "runtime_dependent": 46,
     "present": 20
    },
    "exploitation": {}
@@ -12528,8 +12559,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1379,
-   "latest": "2026-12-12",
+   "assertions": 1389,
+   "latest": "2026-12-13",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/bamboo/downloads/binary/atlassian-bamboo-13.0.1.tar.gz",

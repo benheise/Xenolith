@@ -3,6 +3,44 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-13: NemesIIS products named in exploitation reports
+
+On Ben's request, I went through the NemesIIS exploitation and victim reports for products the census
+didn't track. "ARTEX" is Microsoft's name for an agentic attack framework, not a tracker. No
+public victim list exists: Infrawatch and SOCRadar publish only counts from the operator's logs
+and keep the names in their paid platforms. The only public product list, malwarejake's vendor
+watchlist, is already ingested. Ten new statements; NemesIIS now flags six products instead of
+one, and its score is unchanged (90).
+
+- **Exploited:**
+  - Exchange Server: Microsoft's 11 December analysis shows an artifact from an Exchange Server
+    attack, with code injected through the EWS path exporting the Exchange Server Auth
+    Certificate.
+  - Remote Desktop Web Access: Acronis TRU saw exploitation against RD Web Access gateways.
+  - Windows Server Essentials: Field Effect saw the attackers' follow-up probe pointed at
+    Essentials' web application folder.
+- **Shown exploitable with no login (researchers, as reported by Field Effect):** WSUS, and Citrix
+  StoreFront ("an apparent StoreFront deployment"). No compromise of either is reported.
+- **Added to the host lists:**
+  - Windows Server Essentials on the IIS list (Microsoft's Essentials Best Practices Analyzer
+    rules).
+  - Laserfiche WebLink on the IIS and ASP.NET lists (Laserfiche's IIS docs). SOCRadar's reading of
+    the operator's logs names Laserfiche document portals on affected servers.
+  - WSUS on the ASP.NET list (Microsoft's WSUS planning guide: .NET Framework 4.0 and the
+    Temporary ASP.NET Files folder).
+- **New statement:** SharePoint Server Subscription Edition (`runtime_dependent`, no CVE).
+  Microsoft's KB5002953 says Windows and .NET Framework flaws affect SharePoint Server and asks
+  for those updates on every server in the farm, without naming the CVE.
+- **Left out:**
+  - SharePoint exploitation: Huntress and Cynet describe SharePoint compromises in their NemesIIS
+    reporting, but researchers needed an account with edit rights.
+  - Office Online Server: Microsoft saw an attempt to plant a web shell under an Office Web Apps
+    folder on a server that was already compromised.
+  - Symantec IT Management Suite: Field Effect names it as exposed, but Broadcom's knowledge
+    base can't be read without a browser session; on hold until a vendor page is read.
+  - Attacker tools and post-compromise targets (Azure Arc, HashiCorp Vault, Redis, SentinelOne),
+    which don't host the vulnerable code.
+
 ## 2026-12-13: Daily watch
 
 Another quiet day. CISA added nothing to KEV after Vite (11 December), the advisory check found
