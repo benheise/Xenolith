@@ -802,3 +802,45 @@ candidates:
     sources:
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/39xxx/CVE-2026-39363.json
       - https://www.f5.com/labs/articles/cloud-takeover-mass-scanning-for-exposed-vite-endpoints-cve-2026-39364
+
+  - id: apereo-cas-2026-12-04
+    name: "Apereo CAS disclosure of 4 December 2026 (SAML2 and OAuth/OpenID Connect provider flaws, no CVE yet)"
+    ids: [APEREO-CAS-2026-12-04]
+    component: apereo-cas
+    status: not-exploited
+    why: >-
+      Apereo's 4 December 2026 post announces several flaws, reported from 24 November, in CAS
+      7.3.x and 8.0.x servers that act as a SAML2 identity provider or as an OAuth or OpenID
+      Connect provider. It gives no CVE, no ID, no severity and no details until its grace window
+      ends; fixed in 7.3.9 and 8.0.5. CAS is an open-source server on the watchlist, where a flaw
+      needs exploitation by a named source; none is reported. Found on 13 December: the security
+      pages list skipped Apereo's blog because the component has a Maven purl (fixed the same day).
+    recheck: >-
+      A CVE (VulnCheck has assigned Apereo's earlier ones) or published details, and a named
+      exploitation report or a KEV listing. Then add it under `apereo-cas` (its CVE, or this ID
+      with an advisories entry), fixed in 7.3.9 and 8.0.5.
+    since: 2026-12-13
+    checked: 2026-12-13
+    sources:
+      - https://apereo.github.io/2026/12/04/vuln/
+
+  - id: apereo-cas-cve-2026-59099
+    name: "Apereo CAS webflow state AES-GCM nonce reuse (CVE-2026-59099)"
+    cves: [CVE-2026-59099]
+    component: apereo-cas
+    status: not-exploited
+    why: >-
+      From Apereo's 18 June 2026 disclosure; VulnCheck's record (2 July 2026, 9.1, network, no
+      login, no user action): CAS 7.3.0 before 8.0.0-RC6 encrypts the login webflow state with a
+      fixed all-zero IV, so anyone who collects tokens from the public login page can decrypt
+      it. CISA's assessment marks a proof of concept (a researcher's write-up is linked from the
+      record). Not recorded when `apereo-cas` joined the watchlist; found on 13 December. The
+      October CAS compromises CrowdStrike reported are tied to the September theme header flaw,
+      not to this one.
+    recheck: A KEV listing or a named exploitation report. Then add it under `apereo-cas` with
+      the record's range (7.3.0 up to 8.0.0-RC6).
+    since: 2026-12-13
+    checked: 2026-12-13
+    sources:
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/59xxx/CVE-2026-59099.json
+      - https://apereo.github.io/2026/06/18/vuln/

@@ -42,6 +42,24 @@ def package_purl(purl: str) -> str | None:
     return f"{head}/{last.split('@', 1)[0]}"
 
 
+def security_pages(components) -> dict[str, list[str]]:
+    """Advisory page -> component ids, for the pages the daily watch reads by hand: every
+    component OSV doesn't cover (its `security_page`, else its `upstream`), and a component OSV
+    does cover when it names a `security_page` outside GitHub's advisory pages, since a project
+    that posts its own advisories without a GHSA or CVE (Apereo CAS's blog) never reaches OSV."""
+    pages: dict[str, list[str]] = {}
+    for comp in components:
+        if package_purl(comp.purl or "") is None:
+            url = comp.security_page or comp.upstream
+        elif comp.security_page and not comp.security_page.startswith("https://github.com/"):
+            url = comp.security_page
+        else:
+            url = ""
+        if url:
+            pages.setdefault(url, []).append(comp.id)
+    return pages
+
+
 def queryable(components) -> list[tuple[str, str]]:
     """(component id, package purl) for each package of each watchlist component OSV can answer
     for: the component's purl, then its `osv_packages`."""

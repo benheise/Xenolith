@@ -638,8 +638,12 @@ components:
           Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a
           request with no login leaks server memory, which can include web.config contents, and
           can crash the system (7.5). Fixed in Microsoft's 8 December 2026 Windows updates, the
-          same day as NemesIIS (tracked under `dotnet-framework`). No exploitation reported as of
-          10 December.
+          same day as NemesIIS (tracked under `dotnet-framework`). The researchers turned the leak
+          into code execution in a lab (a leaked machineKey lets them forge ViewState) but have not
+          published that exploit. Previdian's decoys logged 74 exploitation attempts from eight
+          addresses on 10 and 11 December, which it says show neither a vulnerable target nor
+          success; no compromise is reported, and Microsoft still marks it not exploited (13
+          December).
         unranged: true
         trackers: []
       - name: HTTP protocol stack trailer-parsing RCE

@@ -3,6 +3,60 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-13: Daily watch
+
+Another quiet day. CISA added nothing to KEV after Vite (11 December), the advisory check found
+nothing new, and no named source reports new exploitation in a watchlist component. An Apereo CAS
+disclosure from 4 December was missed because the security pages list skipped Apereo's blog; the
+list is fixed and the disclosure is now a candidate. 121 components, 628 tracked CVEs (511 in CISA
+KEV) and 2 advisory IDs, 1,243 statements; the candidates file has 38 entries (167 CVEs). In the
+top 15, GeoServer's November WFS flaws (72) come back in and Idunno.AntiCsrf (71) drops out;
+NemesIIS stays first (90) and Vite second (84).
+
+- **Fixed:** `python -m xenolith security-pages` skipped every component with a package purl,
+  so Apereo's blog, the only place CAS posts its disclosures, was never read; OSV never sees those
+  posts, because they have no GHSA or CVE. A component with a package purl is now listed when its
+  `security_page` isn't a GitHub advisory page (only `apereo-cas` today). A test and a sentence in
+  CONTRIBUTING.md cover the change.
+- **New candidates:**
+  - `apereo-cas-2026-12-04` (not-exploited, under APEREO-CAS-2026-12-04): Apereo's 4 December
+    disclosure covers several flaws in CAS 7.3.x and 8.0.x servers acting as a SAML2 identity
+    provider or an OAuth/OpenID Connect provider, fixed in 7.3.9 and 8.0.5. It has no CVE, no
+    severity and no details yet, and no exploitation is reported.
+  - `apereo-cas-cve-2026-59099` (not-exploited): VulnCheck's record for Apereo's 18 June flaw
+    (webflow state encrypted with a fixed AES-GCM IV, 9.1, no login). CISA marks a proof of
+    concept, and CAS needs named exploitation. It wasn't recorded when `apereo-cas` joined.
+- **Changed:** IIS2Bleed's note (`iis`, CVE-2026-145705, EPSS now 74%). The note now covers
+  Previdian's decoys, which logged 74 exploitation attempts from eight addresses on 10 and
+  11 December; Previdian says these show neither a vulnerable target nor success. It also
+  covers the researchers' unpublished lab chain to code execution. Microsoft still marks it not
+  exploited and it isn't in KEV, so no level is set.
+- **Unchanged:** Microsoft (CVE-2026-142748 and CVE-2026-105519: no revision since the
+  12 December FAQ change), Trend Micro KA-0025508 (still under investigation, 11 December),
+  Citrix CTX697427 (10 December), F5 K000163963, FG-IR-26-290, Cisco's AsyncOS advisory (1.0
+  Final), Optimizely and Sitecore (11 December), Hyland, Red Hat's Vite page (the same 13
+  products), and VulnCheck's OpenEMR report. Later OpenEMR write-ups (Corgea, BleepingComputer,
+  CyberScoop) name only the eight tracked CVEs.
+- **Advisory check (11 to 13 December):** nothing new from OSV or the CVE list.
+- **Security pages:** nothing published since the last run. Microsoft's 12 and 13 December
+  revisions are Azure Linux records for third-party packages. Check Point's 13 December entries
+  are IPS protections, one of them for Vite. Fortinet, Cisco, Palo Alto, F5 and Citrix have
+  nothing new; Cisco has announced advisories for 16 December. The GitHub advisory pages could
+  only be read as stored copies (git's from 13 December and rsync's from 12 December are current;
+  the rest are older), and none showed anything newer.
+- **Advisory IDs:** Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE (OSV
+  has no record of the GHSA). VulnCheck's only new-looking CAS CVE, CVE-2026-59099, is the June
+  flaw above.
+- **Candidates:** the 29 active entries had no KEV listing, no named exploitation and no new
+  public exploit code. A check of their CVE records found no new CISA exploitation marks.
+- **Change log, 13 to 14 December:** no new KEV listings or CISA assessments. IIS2Bleed's EPSS
+  crossed 50% (74.0%) and CVE-2023-28434 crossed 10% (32.6%). Java4Shell and Drupal's
+  CVE-2026-136716 fell from the critical band to high (74) as their developments age.
+- **Not read:** Esri, Delinea, WSO2 and Cleo (HTTP 403), CODESYS (HTTP 429), Sophos (the request
+  failed), Broadcom (did not render), Juniper (no advisory list without a browser session), glibc
+  (bot check), GNU inetutils (connection failed), CISA's news and advisory feeds (HTTP 403), and
+  the live GitHub advisory pages (only stored copies; Brotli's page didn't come up in a search).
+
 ## 2026-12-12: Daily watch, second run
 
 A quiet Saturday. CISA added nothing to KEV after Vite (11 December), the advisory check found

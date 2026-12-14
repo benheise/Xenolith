@@ -24,6 +24,29 @@ class PackagePurl(unittest.TestCase):
         self.assertIsNone(advisories.package_purl(""))
 
 
+class SecurityPages(unittest.TestCase):
+    def test_pages_osv_does_not_cover(self):
+        comps = [
+            SimpleNamespace(id="nginx", purl="pkg:github/nginx/nginx", security_page="",
+                            upstream="https://nginx.org/en/security_advisories.html"),
+            SimpleNamespace(id="fortios", purl="", security_page="https://example.com/ir.xml", upstream=""),
+            SimpleNamespace(id="fortimail", purl="", security_page="https://example.com/ir.xml", upstream=""),
+            # a package purl with its own non-GitHub advisory page: OSV never sees those posts
+            SimpleNamespace(id="apereo-cas", purl="pkg:maven/org.apereo.cas/cas-server-core",
+                            security_page="https://apereo.github.io/", upstream="https://apereo.github.io/cas/"),
+            # GitHub advisory pages reach OSV through the GitHub Advisory Database
+            SimpleNamespace(id="vite", purl="pkg:npm/vite",
+                            security_page="https://github.com/vitejs/vite/security/advisories", upstream=""),
+            SimpleNamespace(id="log4j", purl="pkg:maven/org.apache.logging.log4j/log4j-core",
+                            security_page="", upstream="https://logging.apache.org/security.html"),
+        ]
+        self.assertEqual(advisories.security_pages(comps), {
+            "https://nginx.org/en/security_advisories.html": ["nginx"],
+            "https://example.com/ir.xml": ["fortios", "fortimail"],
+            "https://apereo.github.io/": ["apereo-cas"],
+        })
+
+
 class Gaps(unittest.TestCase):
     since = date(2026, 11, 1)
 

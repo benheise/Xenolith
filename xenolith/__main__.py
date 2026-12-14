@@ -257,13 +257,8 @@ def cmd_kev(args) -> int:
 
 def cmd_security_pages(args) -> int:
     """The advisory pages the daily watch reads for components OSV doesn't cover, one line per page."""
-    from .advisories import package_purl
-    pages: dict[str, list[str]] = {}
-    for comp in catalog_mod.load().components.values():
-        if package_purl(comp.purl or "") is None:
-            url = comp.security_page or comp.upstream
-            if url:
-                pages.setdefault(url, []).append(comp.id)
+    from .advisories import security_pages
+    pages = security_pages(catalog_mod.load().components.values())
     for url, ids in sorted(pages.items(), key=lambda kv: kv[1][0]):
         note = "  (github.com: read with the web-fetch tool)" if url.startswith("https://github.com/") else ""
         print(f"{', '.join(ids)}: {url}{note}")
