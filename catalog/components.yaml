@@ -1779,7 +1779,7 @@ components:
 
   - id: net-snmp
     name: Net-SNMP
-    upstream: http://www.net-snmp.org/
+    upstream: https://www.net-snmp.org/
     security_page: "https://github.com/net-snmp/net-snmp/security/advisories"
     purl: pkg:generic/net-snmp
     cpe: cpe:2.3:a:net-snmp:net-snmp
@@ -3256,13 +3256,16 @@ components:
       - name: Exploited flaws (CISA KEV)
         unranged: true
         year: 2025
-        cves: [CVE-2019-8720, CVE-2021-1870, CVE-2021-1871, CVE-2021-1879, CVE-2021-30661,
+        cves: [CVE-2016-4657, CVE-2019-8720, CVE-2021-1870, CVE-2021-1871, CVE-2021-1879, CVE-2021-30661,
                CVE-2021-30663, CVE-2021-30665, CVE-2021-30666, CVE-2021-30761,
-               CVE-2021-30762, CVE-2023-23529, CVE-2023-28204, CVE-2023-28205,
+               CVE-2021-30762, CVE-2022-22620, CVE-2023-23529, CVE-2023-28204, CVE-2023-28205,
                CVE-2023-32373, CVE-2023-32409, CVE-2023-32435, CVE-2023-32439,
                CVE-2023-37450, CVE-2023-41993, CVE-2023-42916, CVE-2023-42917,
                CVE-2024-23222, CVE-2025-24201, CVE-2025-43529]
-        note: Every CVE here is one CISA lists as exploited in this product family (2019 to 2025).
+        note: >-
+          Every CVE here is one CISA lists as exploited in this product family (2016 to 2025).
+          CVE-2016-4657 and CVE-2022-22620 were added on 15 December 2026: KEV files them under
+          "Apple iOS", not WebKit, so the first pass missed them.
         trackers: []
 
   # Mozilla's engine, shared by Firefox, Firefox ESR and Thunderbird and by browsers built on them.
@@ -3375,7 +3378,7 @@ components:
     incidents:
       - name: Exploited flaws (CISA KEV)
         year: 2026
-        cves: [CVE-2019-11510, CVE-2019-11539, CVE-2020-8243, CVE-2020-8260, CVE-2021-22893,
+        cves: [CVE-2019-11510, CVE-2019-11539, CVE-2020-8218, CVE-2020-8243, CVE-2020-8260, CVE-2021-22893,
                CVE-2021-22894, CVE-2021-22899, CVE-2021-22900, CVE-2023-46805,
                CVE-2024-21887, CVE-2024-21893, CVE-2025-0282, CVE-2025-22457,
                CVE-2026-104935, CVE-2026-111357, CVE-2026-118527]

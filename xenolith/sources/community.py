@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import re
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from ..catalog import Catalog
@@ -15,6 +16,20 @@ COLUMNS = ["component", "supplier", "product", "versions", "status", "cves",
 LEGACY_COLUMNS = COLUMNS[:-1]   # files written before the exploitation column existed still load
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REPO_FILE_URL = "https://github.com/benheise/Xenolith/blob/main/community/assertions.csv"
+
+
+def bad_date(text: str, today: date | None = None) -> str | None:
+    """Why a statement date is not usable, or None. A real calendar day, not after tomorrow
+    (a source in a time zone ahead of UTC can be a day ahead)."""
+    if not DATE_RE.match(text):
+        return "must be YYYY-MM-DD"
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        return f"{text} is not a calendar day"
+    if day > (today or datetime.now(timezone.utc).date()) + timedelta(days=1):
+        return f"{text} is in the future"
+    return None
 
 
 def load(path: Path, catalog: Catalog) -> tuple[list[dict], list[str]]:
@@ -51,8 +66,9 @@ def load(path: Path, catalog: Catalog) -> tuple[list[dict], list[str]]:
             if not row["source_url"].startswith("https://"):
                 errors.append(f"{where}: source_url must be an https:// link to the evidence")
                 continue
-            if not DATE_RE.match(row["date"]):
-                errors.append(f"{where}: date must be YYYY-MM-DD (when the source made the statement)")
+            why = bad_date(row["date"])
+            if why:
+                errors.append(f"{where}: date {why} (it is when the source made the statement)")
                 continue
             # CVE IDs, or advisory IDs for flaws tracked before they have a CVE (catalog.ADVISORY_ID_RE)
             cves = [c.upper() for c in re.split(r"[\s,;]+", row["cves"].strip()) if c]
@@ -84,4 +100,14 @@ def load(path: Path, catalog: Catalog) -> tuple[list[dict], list[str]]:
                 discovery_path=[f"{REPO_FILE_URL}#L{n}"],
                 exploitation=row["exploitation"],
             ))
+    # Rows with the same source, product, versions and component merge into one statement. That
+    # is fine for one row per CVE, but an exploitation level would spread to the merged row's
+    # other CVEs, so those rows must differ in the versions column.
+    first: dict[str, dict] = {}
+    for a in out:
+        prev = first.setdefault(a["id"], a)
+        if prev is not a and prev.get("exploitation") != a.get("exploitation"):
+            line = lambda x: x["discovery_path"][0].rsplit("#L", 1)[-1]
+            errors.append(f"{path.name} line {line(a)}: same source, product and versions as line {line(prev)} "
+                          f"with a different exploitation level; give the rows different versions")
     return out, errors

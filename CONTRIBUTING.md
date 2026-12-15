@@ -100,7 +100,7 @@ What the statuses mean:
 | `demonstrated_preauth` | A researcher has a working exploit for this product that needs no login, even if it is private | A crash-only proof of concept |
 | `demonstrated_postauth` | The same, but the exploit needs a login | |
 
-Put the level on a row whose `source_url` is the report itself (usually a `community` evidence row beside the vendor's own row), with the CVE in `cves`. The site shows the strongest level on every statement for that product and lists those products first. Raise a level when a better source appears; never lower `exploited`.
+Put the level on a row whose `source_url` is the report itself (usually a `community` evidence row beside the vendor's own row), with the CVE in `cves`. The site shows the strongest level on every statement for that product and lists those products first. Raise a level when a better source appears; never lower `exploited` because attacks went quiet. Do correct a row whose source turns out not to say the product was compromised, and say so in its note.
 
 Examples:
 
@@ -235,15 +235,17 @@ The census doesn't check every stored component against every CVE. That would bu
 
 **Report a wrong statement.** Open an issue with the product, the statement, and a link to the vendor's current advisory.
 
-**Code.** The pipeline is Python with three dependencies (PyYAML, pypdf, standard library otherwise). Add a test for any parser or rule you change.
+**Code.** The pipeline is Python with two dependencies (PyYAML and pypdf; standard library otherwise). The tests need pytest (`pip install -r requirements-dev.txt`, then `python -m pytest -q`). Add a test for any parser or rule you change.
 
 ## Before you open the pull request
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python -m xenolith community --check     # validates assertions.csv and every file in community/sboms/
-python -m xenolith kev --coverage         # how much of CISA KEV the census covers (prints only)
-python -m unittest discover -s tests
+python -m xenolith kev --coverage         # how much of CISA KEV the census covers, and KEV entries that name a watched component (prints only)
+python -m xenolith bar                    # watchlist components with no flaw that meets the entry rule (prints only)
+python -m pytest -q
+python tools/csp_hash.py --write          # only after editing docs/index.html: its script must match the page's policy hash
 ```
 
 The same checks run on the pull request. The pull request template has a short checklist.

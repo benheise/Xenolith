@@ -17,9 +17,12 @@ Method version: 1.3
 | --- | --- | --- |
 | Exploitation | Is it being used in attacks, or likely to be? | 40 |
 | Recency | How new is the latest development? | 25 |
-| Reach | How many products carry it, and how many have no fix? | 20 |
+| Reach | How many products have a statement on it, and how many have no fix? | 20 |
 | Severity | How bad is it if it lands, and how easily? | 15 |
 | **Total** | | **100** |
+
+Each part is rounded to one decimal place, and the total to a whole number with halves rounded up
+(74.5 shows as 75).
 
 | Band | Score |
 | --- | --- |
@@ -120,7 +123,9 @@ The clock starts at the newest dated development:
 - the newest day a commercial exploit went on sale (`catalog/exploits.yaml`)
 - for a flaw outside KEV, the day CISA assessed it as actively exploited or an EU source listed it
 - for a flaw that is not confirmed, the newest day in the stored 90 on which its EPSS score rose by
-  10 points or more in a day **and** went above every score it had in the 90 days before. A score
+  10 points or more in a day **and** went above every score it had in the 90 days before (for a
+  rise near the start of the stored 90 days, the days before it come from the LEV history, one
+  score per 30 days). A score
   that falls and recovers is not a development: FIRST's scores for about 110 watchlist CVEs dropped
   on 25 and 26 November 2026 and returned to the same values on 1 December, which the old rule read
   as jumps.
@@ -142,10 +147,14 @@ in `scoring.py`.
 
 ## Reach (20)
 
-Reach counts products in the census, so it measures how much of an enterprise estate could carry
-the flaw.
+Reach counts products in the census, so it measures how much of an enterprise estate had to ask
+the question.
 
-- **Products with a vendor statement about the flaw:** up to 12 points, all of them at 1,000 products.
+- **Products with a statement about the flaw:** up to 12 points, all of them at 1,000 products.
+  A statement is any verdict from a vendor or an incident tracker, **including "not affected"**:
+  about two thirds of the counted product and CVE pairs are products that say they are not
+  affected. The number shows how widely the component is embedded, not how many products are
+  vulnerable. Products only listed as running on a host component (IIS, ASP.NET) are not counted.
 - **Products with no fix stated** (affected, or workaround only): up to 8 points, all of them at 100 products.
 
 Both use a logarithmic scale: points = maximum × log(1 + products) ÷ log(1 + the full-marks number).
@@ -195,7 +204,7 @@ before rounding, then the newer development.
 ## What the score does not know
 
 - Your environment: whether you run the product, whether it faces the internet, what controls sit in front of it.
-- Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products, and exploited flaws in widely deployed open-source servers such as WordPress, are scored. A flaw exploited before it has a CVE (Cacti's 4HTTP2SHELL, for one) can't be scored until it gets one; it waits in `catalog/candidates.yaml`.
+- Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products, and exploited flaws in widely deployed open-source servers such as WordPress, are scored. A flaw exploited before it has a CVE is tracked under its advisory ID, with the advisory's own CVSS score and no EPSS or KEV data (Cacti's 4HTTP2SHELL, `GHSA-5X85-G4VC-GQ53`, for one); a flaw with neither a CVE nor a public advisory waits in `catalog/candidates.yaml`.
 - Unreported attacks. KEV, vendor statements and EPSS all lag real activity.
 
 ## Running it
@@ -221,7 +230,7 @@ hand.
 | --- | --- |
 | `data/spine/epss.json` | today's EPSS scores; `jumps`, the day of each recent jump (method 1.2); and `highs`, the newest jump to a new 90-day high (1.3) |
 | `catalog/exploits.yaml` | exploits sold commercially: CVE, seller, date, the seller's announcement, and whether a login is needed |
-| `data/spine/epss_daily.json` | the daily EPSS score of every watchlist CVE for the newest 90 days, one CVE per line; `python -m xenolith epss` adds each day |
+| `data/spine/epss_daily.json` | the daily EPSS score of every watchlist CVE for the newest 90 days, one CVE per line; `python -m xenolith epss` adds each day (the store began on 31 October 2026 and was filled back to 90 days on 15 December with `tools/backfill_epss_daily.py`) |
 | `data/spine/epss_history.json` | per CVE outside KEV: first scored day and the EPSS score at each window start |
 | `data/spine/kev_watchlist.json` | KEV listing dates and ransomware flags |
 | `data/spine/enrich.json` | per CVE: CISA SSVC, the Vulnrichment repository's copy, KEV due date and forensic triage, exploit entries, EU listing, CWE; and when each source was last reached |
@@ -296,7 +305,10 @@ still computes the old method, and switching back is one constant (`VERSION`).
 - **Sightings.** Counts from CIRCL's Vulnerability-Lookup for the CVEs on the Threats tab only
   (about 75 requests a day, under CIRCL's published limit of 20 a minute). Sightings are
   unverified reports; honeypot hits are attempts. CIRCL states no licence for sightings, so only
-  counts are shown, with a link back.
+  counts are shown, with a link back. One exception is scored: an *exploitation* sighting in the
+  last 30 days counts as current activity for a flaw that is already confirmed (Exploitation,
+  above). It can move such a flaw by 5 points at most, and because sightings are looked up only
+  for flaws already on the Threats tab, it can only help a flaw stay there, never reach it.
 
 ## Enrichment sources and their terms
 

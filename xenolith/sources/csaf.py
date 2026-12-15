@@ -18,6 +18,7 @@ import csv
 import io
 import json
 import re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,7 +33,11 @@ from ..model import VERDICT_PRIORITY, make_assertion, read_ndjson, slug, stamp, 
 SOURCE_ID = "csaf"
 # Bump when parse_advisory extracts more: documents that matched the watchlist
 # are re-fetched once so their stored statements pick up the new fields.
-PARSER_VERSION = 3   # 2: CPEs from product_identification_helper; 3: CPE 2.2 URIs
+PARSER_VERSION = 4   # 2: CPEs from product_identification_helper; 3: CPE 2.2 URIs; 4: installed_on names the installed product, A-B product IDs
+# Relationship categories where product_reference can be the product the statement is about
+# (see _installed_is_the_product). For the component categories (default_component_of and the
+# like, Red Hat's package-in-a-product) the product is always relates_to_product_reference.
+INSTALLED = {"installed_on", "installed_with"}
 
 CSAF_STATUS = {
     "known_affected": "affected",
@@ -67,8 +72,35 @@ def _from_path(path: list[tuple[str, str]], full_name: str, helper: dict | None 
             "cpe": _cpe_vp((helper or {}).get("cpe"))}
 
 
-def index_product_tree(pt: dict) -> tuple[dict[str, dict], dict[str, list[str]]]:
-    """Return (product_id -> {vendor, product, version}, group_id -> [product_id])."""
+def _is_issuer(vendor: str | None, issuer: str) -> bool:
+    """True when the vendor is the one the advisory comes from (its publisher, or for a
+    coordinator's republication the vendor its title starts with)."""
+    v = re.sub(r"[^a-z0-9 ]+", " ", (vendor or "").lower()).split()
+    text = f" {re.sub(r'[^a-z0-9 ]+', ' ', issuer.lower())} "
+    return bool(v) and (f" {' '.join(v)} " in text or (len(v[0]) >= 3 and f" {v[0]} " in text))
+
+
+def _installed_is_the_product(comp: dict, plat: dict | None, issuer: str) -> bool:
+    """For "A installed on B", whether the statement is about A.
+
+    It is about the advisory vendor's own product. Schneider's appliance installed on Hyper-V is
+    about the appliance; FortiOS installed on a Siemens RUGGEDCOM, in a Siemens advisory, is
+    about the RUGGEDCOM. When both sides are the vendor's (firmware on its own device, Cisco
+    software on Cisco hardware) the device or platform stays the product, as before.
+    """
+    if plat is None:
+        return True
+    mine, theirs = _is_issuer(comp.get("vendor"), issuer), _is_issuer(plat.get("vendor"), issuer)
+    if mine != theirs:
+        return mine
+    return bool(comp.get("vendor")) and not plat.get("vendor")
+
+
+def index_product_tree(pt: dict, issuer: str = "") -> tuple[dict[str, dict], dict[str, list[str]]]:
+    """Return (product_id -> {vendor, product, version}, group_id -> [product_id]).
+
+    `issuer` is the advisory's publisher and title, used to tell whose product an
+    "installed on" relationship is about."""
     names: dict[str, dict] = {}
 
     def walk(branches, path):
@@ -91,7 +123,15 @@ def index_product_tree(pt: dict) -> tuple[dict[str, dict], dict[str, list[str]]]
             continue
         comp = names.get(rel.get("product_reference"))
         plat = names.get(rel.get("relates_to_product_reference"))
-        if plat:
+        if rel.get("category") in INSTALLED and comp and _installed_is_the_product(comp, plat, issuer):
+            # "P installed on H" where P is the advisory vendor's own product and H another
+            # vendor's platform (Hyper-V, a ProLiant server): the statement is about P, and H
+            # goes in the version label.
+            on = " ".join(x for x in ((plat or {}).get("product"), (plat or {}).get("version")) if x)
+            names[pid] = {"vendor": comp["vendor"], "product": comp["product"],
+                          "version": " ".join(x for x in (comp["version"], f"on {on}" if on else "") if x),
+                          "cpe": comp.get("cpe")}
+        elif plat:
             comp_label = ""
             if comp:
                 comp_label = " ".join(x for x in (comp["product"], comp["version"]) if x)
@@ -103,6 +143,29 @@ def index_product_tree(pt: dict) -> tuple[dict[str, dict], dict[str, list[str]]]
             names.setdefault(pid, {"vendor": None, "product": fp.get("name", ""), "version": "", "cpe": None})
     groups = {g["group_id"]: list(g.get("product_ids") or []) for g in pt.get("product_groups") or [] if g.get("group_id")}
     return names, groups
+
+
+def _composites(pids: set[str], names: dict[str, dict]) -> dict[str, dict]:
+    """Names for "A-B" product IDs that no relationship defines (Microsoft's 2021 to 2025 VEX files
+    for Azure Linux write "18987-16820" for package 18987 in release 16820, in either order).
+
+    The release is the half that turns up in more of the document's IDs; with one ID to go on,
+    the half with the shorter version label ("1.0" against "cm1 httpd 2.4.51-1").
+    """
+    pairs = {}
+    for pid in pids:
+        a, _, b = pid.partition("-")
+        if pid not in names and a in names and b in names:
+            pairs[pid] = (a, b)
+    seen = Counter(x for pair in pairs.values() for x in pair)
+    out = {}
+    for pid, (a, b) in pairs.items():
+        plat, comp = sorted((a, b), key=lambda x: (-seen[x], len(names[x]["version"]), x))
+        p, c = names[plat], names[comp]
+        label = " ".join(x for x in (c["product"], c["version"]) if x)
+        out[pid] = {"vendor": p["vendor"] or c["vendor"], "product": p["product"],
+                    "version": " ".join(x for x in (p["version"], label) if x), "cpe": p.get("cpe")}
+    return out
 
 
 def _expand(ids: list[str] | None, group_ids: list[str] | None, groups: dict[str, list[str]]) -> set[str]:
@@ -132,7 +195,9 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str) 
     tracking = document.get("tracking") or {}
     updated = str(tracking.get("current_release_date") or tracking.get("initial_release_date") or "")[:10]
     title = document.get("title") or tracking.get("id") or ""
-    names, groups = index_product_tree(doc.get("product_tree") or {})
+    names, groups = index_product_tree(doc.get("product_tree") or {}, f"{publisher} {title}")
+    used = {pid for v in doc.get("vulnerabilities") or [] for pids in (v.get("product_status") or {}).values() for pid in pids or []}
+    names.update(_composites(used, names))
 
     all_cves: list[str] = []
     # (component, supplier, product) -> {cve: {version: status}}

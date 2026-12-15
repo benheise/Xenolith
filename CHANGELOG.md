@@ -3,6 +3,63 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-15: Independent review, and its fixes
+
+A reviewer with no part in building the census audited the repository and the live site. The
+full findings are in the project note `xenolith-independent-review-2026-12-15`. What changed:
+
+- **Site security.** A crafted `#all=` link could run script on the site: the filter names from
+  the address bar were written into the page unescaped. They are now checked against the known
+  filters and escaped, and the page carries a Content-Security-Policy that allows only its own
+  script (`tools/csp_hash.py` keeps the hash in step; the publish job runs it).
+- **Version checks.** `1.10` and `1.10.0` now compare as the same release. Before, commons-text
+  1.10 (the fixed release) was flagged as vulnerable to Text4Shell for BMC Helix Innovation Suite,
+  and five Extreme Networks rows with Axis 1.4.0 were marked outside the range of the exploited
+  CVE-2026-90436. A commit hash is no longer read as a version.
+- **CSAF product names.** "A installed on B" named B as the product whoever made it, so a
+  Schneider Electric advisory about its appliance on Hyper-V, ESXi and a ProLiant server became
+  statements about Microsoft, Broadcom and HPE products, and ABB products showed as "AlmaLinux"
+  and "CentOS". The statement now goes to the advisory vendor's own product. Microsoft's older
+  Azure Linux files, whose product IDs had no names, produced 27 rows called things like
+  "16820-1"; they resolve to Azure Linux now. Every matched advisory was fetched again.
+- **Scores.** Totals round halves up (Python rounded 74.5 down to 74 and 71.5 up to 72); Cacti's
+  4HTTP2SHELL moves from 74 to 75. The daily EPSS store is filled back to its full 90 days, which
+  removes five "new highs" of 1 December that were only recoveries from FIRST's November dip
+  (commons-configuration CVE-2022-33980 falls from 61 to 36) and finds older ones. An exact
+  10-point rise now counts (a floating-point comparison missed it). Reach falls a point or two
+  for eleven CVEs whose Azure Linux rows had been counted as several products. 43 scores moved,
+  30 of them by one point from rounding. In the top 15, rsync (70) leaves and Axis 1.x (71) returns.
+- **Bad input.** A statement date must be a real day and not in the future (one mistyped year
+  lowered PHP2Shell from 81 to 72 in a test). An empty answer from FIRST no longer replaces the
+  stored EPSS scores. The IIS inventory, read from one person's repository, is refused when it
+  loses more than a quarter of its products, and malformed entries are skipped.
+- **Host lists.** The count of products that run on IIS now matches the list it links to (59),
+  the line no longer says none of them has a vendor statement (8 do), the ASP.NET page no longer
+  claims 57 "products with statements", and the VEX link is shown only where a file exists.
+- **Wording.** A threat card lists each flagged product under what its report says: named in
+  attacks, attack attempts seen, or working exploit shown. Windows Server Essentials is corrected
+  from exploited to attempted for NemesIIS: Field Effect saw a probe aimed at it and does not say
+  it was compromised. Reach is described as products with a statement, including "not affected".
+  Advisories from CISA are labelled as CISA's. The Threats tab says when its feeds were last read
+  and warns when one is more than a few days old.
+- **Watchlist.** Three KEV entries were missing because KEV files them under another product
+  name: Pulse Connect Secure CVE-2020-8218, and WebKit CVE-2016-4657 and CVE-2022-22620.
+  `python -m xenolith kev --coverage` now lists such entries. Three more went to the candidates
+  file (GeoServer's JAI-EXT flaw and ServiceDesk Plus for a decision; NetScaler SD-WAN out of
+  scope). `python -m xenolith bar` lists components with no flaw that meets the written entry
+  rule: Squid, Tika, and ten whose CVE records carry no CVSS score.
+- **Pipeline.** The workflow runs the tests (all of them: the old command skipped 47) and the
+  statement checks before any refresh or publish. Jobs hold only the permissions they need,
+  actions are pinned to commits, a refresh that loses a push race rebases and rebuilds instead
+  of failing, a re-run deploy no longer trips over the first attempt's artifact, and failed feeds
+  raise warnings. The GitHub token is no longer carried across a redirect to another host.
+- **Housekeeping.** The statement schema includes `exploitation` and advisory IDs and is tested
+  against every stored row; the licence table lists the IIS inventory; README and CONTRIBUTING
+  no longer describe a missing directory or a third dependency.
+
+121 components, 631 tracked CVEs (514 in CISA KEV) and 2 advisory IDs, 1,256 statements; the
+candidates file has 44 entries (176 CVEs). 271 tests.
+
 ## 2026-12-14: Daily watch
 
 A quiet Monday. CISA has added nothing to KEV since Vite (11 December), and no named source

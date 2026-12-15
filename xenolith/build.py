@@ -178,6 +178,7 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
     items: list[dict] = []
     watching: list[dict] = []
     this_year = datetime.now(timezone.utc).year
+    now_day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for comp in catalog.components.values():
         for inc in comp.incidents:
             cves = [c.upper() for c in inc.get("cves", [])]
@@ -199,6 +200,7 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
                 # per-CVE dates are used for those instead.
                 dates = [k["added"] for k in kev.values()] + [a["updated"] for a in rows if "cisagov/kev-data" not in a["source_url"]]
                 dates = dates or [a["updated"] for a in rows]
+                dates = [d for d in dates if d[:10] <= now_day] or dates    # a mistyped future date is never the newest
                 seen: dict[str, dict] = {}
                 for a in sorted(rows, key=lambda a: (rank[a["exploitation"]], a["supplier"], a["product"])):
                     seen.setdefault(a["product_key"], {"k": a["product_key"], "s": a["supplier"], "p": a["product"], "x": a["exploitation"]})
@@ -573,18 +575,31 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
 
     # Products that run on a host component (IIS, say) the customer installs or the product embeds.
     # An incident with `hosts:` points at them: the flaw is reached through that server.
-    host_products = {cid: len({a["product_key"] for a in rows if a["verdict"] in HOST_VERDICTS})
-                     for cid, rows in by_component.items()}
+    # Only rows with no CVE are hosting rows (the same test as the site's "Runs on it" filter):
+    # a runtime_dependent verdict on a CVE is a statement, and is counted as one.
+    # Only for components an incident names as a host: everywhere else a `present` row with no CVE
+    # is an ordinary composition fact from a notices file.
+    host_ids = {cid for comp in catalog.components.values() for inc in comp.incidents for cid in inc.get("hosts", [])}
+    host_products = {cid: {a["product_key"] for a in by_component.get(cid, []) if a["verdict"] in HOST_VERDICTS and not a["cves"]}
+                     for cid in host_ids}
+    stated_on: dict[tuple[str, str], set[str]] = defaultdict(set)     # (component, CVE) -> products with a statement
+    for a in assertions:
+        for cve in a["cves"]:
+            stated_on[(a["component"], cve)].add(a["product_key"])
 
-    def hosts_of(inc: dict) -> dict:
-        return {cid: host_products.get(cid, 0) for cid in inc.get("hosts", [])}
+    def hosts_of(inc: dict, comp_id: str) -> dict:
+        """{host component: [products listed as running on it, how many of those also have a
+        statement on this incident's CVEs]}."""
+        stated = {k for c in inc.get("cves", []) for k in stated_on.get((comp_id, c.upper()), ())}
+        return {cid: [len(host_products.get(cid, ())), len(host_products.get(cid, set()) & stated)]
+                for cid in inc.get("hosts", [])}
 
-    def with_kev(incidents: list[dict]) -> list[dict]:
+    def with_kev(incidents: list[dict], comp_id: str) -> list[dict]:
         out = []
         for inc in incidents:
             listed = {c: kev_cves[c]["added"] for c in inc.get("cves", []) if c in kev_cves}
             ransom = sorted(c for c in listed if kev_cves[c].get("ransomware"))
-            hp = hosts_of(inc)
+            hp = hosts_of(inc, comp_id)
             out.append({**{k: v for k, v in inc.items() if k != "hosts"}, **({"kev": listed} if listed else {}),
                         **({"kev_ransomware": ransom} if ransom else {}), **({"hp": hp} if hp else {})})
         return out
@@ -621,9 +636,13 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         verdicts = Counter(a["verdict"] for a in rows)
         components_meta.append({
             "id": comp.id, "name": comp.name, "upstream": comp.upstream, "purl": comp.purl,
-            "cpe": comp.cpe, "aliases": comp.aliases, "keywords": comp.keywords, "incidents": with_kev(comp.incidents),
+            "cpe": comp.cpe, "aliases": comp.aliases, "keywords": comp.keywords, "incidents": with_kev(comp.incidents, comp.id),
             "kev": sum(1 for c in comp.cves if c in kev_cves),
             "assertions": len(rows), "products": len({a["product_key"] for a in rows}),
+            # products with a statement of their own, apart from those only listed as running on it
+            "stated": len({a["product_key"] for a in rows if comp.id not in host_ids or a["cves"] or a["verdict"] not in HOST_VERDICTS}),
+            **({"hosted": len(host_products[comp.id])} if host_products.get(comp.id) else {}),
+            **({"vex": True} if any(v in VEX_STATE for a in rows for v in a["cves"].values()) else {}),
             "contains": sum(1 for a in rows if a["contains"] is True),
             "in_range": in_range,
             "verdicts": dict(verdicts),
@@ -728,7 +747,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             if status in ("affected", "workaround"):
                 by_cve_open[key].add(a["product_key"])
             level = a.get("exploitation")
-            if level and "cisagov/kev-data" not in a["source_url"]:
+            if level and "cisagov/kev-data" not in a["source_url"] and a["updated"][:10] <= today:
                 by_cve_report[key] = max(by_cve_report.get(key, ""), a["updated"][:10])
             if level and (key not in by_cve_level or exploit_rank[level] < exploit_rank[by_cve_level[key]]):
                 by_cve_level[key] = level
@@ -753,7 +772,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     **({"rw": True} if kev and kev.get("ransomware") else {}),
                     **({"x": by_cve_level[key]} if key in by_cve_level else {}),
                     "n": len(by_cve_products.get(key, ())), "u": len(by_cve_open.get(key, ())),
-                    **({"hp": hosts_of(inc)} if inc.get("hosts") else {}),
+                    **({"hp": hosts_of(inc, comp.id)} if inc.get("hosts") else {}),
                     **({"adv": adv["url"]} if adv else {}),
                 }
                 # The threat score. LEV is worked out only for flaws outside KEV: a KEV listing

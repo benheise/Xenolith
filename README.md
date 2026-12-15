@@ -19,7 +19,7 @@ In geology, a xenolith is a fragment of foreign rock sealed inside a host rock: 
 
 ## Contribute
 
-Everything is contributed by pull request and checked automatically. Pick whichever matches what you have:
+Outside contributions come by pull request and are checked automatically (tests, the statement checks and a site build). The maintainer's own changes and the daily refresh go straight to `main`; the same tests must pass before the site is published. Pick whichever matches what you have:
 
 | You have | Add it to | Format | Effort |
 |---|---|---|---|
@@ -117,7 +117,6 @@ Incident trackers are ingested from local clones: `git clone --depth 1 https://g
 | `data/notices/`, `data/community_sboms/` | Full component inventories, one JSON file per document or SBOM |
 | `data/spine/products.ndjson` | Product registry |
 | `data/state/` | Crawl state so documents are only re-fetched when they change |
-| `design/` | Design notes, including the recommended scanning tool |
 | `docs/` | The GitHub Pages site (`index.html` + generated `data/`) and `presentations/`, the conference deck (PowerPoint and PDF) |
 | `schema/assertion.schema.json` | JSON Schema for one statement |
 | `xenolith/` | Pipeline code (standard library + PyYAML + pypdf) |

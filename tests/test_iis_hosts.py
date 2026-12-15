@@ -37,7 +37,7 @@ def test_ingest_records_hosting_not_cve_status(tmp_path):
     _catalog_file(tmp_path)
     (tmp_path / "iis-vendor-inventory.cdx.json").write_text("{}")     # older v1 is ignored
     rows, stats = iis_inventory.ingest(tmp_path, catalog=catalog.load(), commit="abc123")
-    assert stats == {"products": 3, "skipped_weak_evidence": 1, "assertions": 3}
+    assert stats == {"products": 3, "skipped_weak_evidence": 1, "skipped_malformed": 0, "assertions": 3}
     by = {r["product"]: r for r in rows if r["component"] == "iis"}
     assert set(by) == {"StoreFront", "Grafana"}                      # reverse-proxy wording leaves the name
     # Only the product whose installer turns on ASP.NET also goes on the ASP.NET host list.
@@ -80,12 +80,18 @@ def test_build_links_nemesiis_to_iis_hosts(tmp_path):
     write_ndjson(data / "spine" / "products.ndjson", [])
     build.build(catalog.load(), data, out)
     card = json.loads((out / "cves.json").read_text())["cves"]["CVE-2026-142748"]
-    assert card["hp"] == {"iis": 2, "aspnet-framework": 1}   # Windows' own fixed row is not a hosted product
+    # [listed as running on it, of which have their own statement on this CVE]; Windows' own fixed row is not a hosted product
+    assert card["hp"] == {"iis": [2, 0], "aspnet-framework": [1, 0]}
     assert card["n"] == 0                        # hosting rows are not statements on the CVE
     meta = json.loads((out / "meta.json").read_text())
     (dotnet,) = [c for c in meta["components"] if c["id"] == "dotnet-framework"]
     (inc,) = [i for i in dotnet["incidents"] if i["name"] == "NemesIIS"]
-    assert inc["hp"] == {"iis": 2, "aspnet-framework": 1} and "hosts" not in inc
+    assert inc["hp"] == {"iis": [2, 0], "aspnet-framework": [1, 0]} and "hosts" not in inc
+    (iis,) = [c for c in meta["components"] if c["id"] == "iis"]
+    assert (iis["products"], iis["stated"], iis["hosted"]) == (3, 1, 2)     # host-only products are not "with statements"
+    (asp,) = [c for c in meta["components"] if c["id"] == "aspnet-framework"]
+    assert asp["stated"] == 0 and "vex" not in asp and iis["vex"] is True   # no VEX link where no VEX file is written
+    assert not (out / "vex" / "aspnet-framework.cdx.json").exists() and (out / "vex" / "iis.cdx.json").exists()
 
 
 def test_system_web_packages_mark_aspnet_hosts():
@@ -96,3 +102,41 @@ def test_system_web_packages_mark_aspnet_hosts():
     # ASP.NET Core and self-hosted OWIN or Web API don't run on System.Web.
     for name in ("microsoft.aspnetcore.mvc", "microsoft.owin.host.httplistener", "microsoft.aspnet.webapi.selfhost", "asp.net core"):
         assert cat.match_component(name) != "aspnet-framework", name
+
+
+def test_host_count_matches_the_site_filter_and_counts_products_with_their_own_statement(tmp_path):
+    """A runtime_dependent verdict on a CVE is a statement, not a hosting row; and a hosted product
+    that also has a statement on the incident's CVE is counted in the second number."""
+    data, out = tmp_path / "data", tmp_path / "out"
+    _catalog_file(tmp_path)
+    rows, _ = iis_inventory.ingest(tmp_path, catalog=catalog.load())
+    base = {"version": "", "contains": None, "evidence": "community", "source": "community", "publisher": "",
+            "source_url": "https://example.com/x", "references": [], "notes": "", "updated": "2026-12-10"}
+    on_cve = {**base, "id": "s1", "component": "iis", "supplier": "Acme", "product": "Portal", "product_key": "acme/portal",
+              "cves": {"CVE-2026-145705": "runtime_dependent"}, "verdict": "runtime_dependent"}
+    storefront = {**base, "id": "s2", "component": "dotnet-framework", "supplier": "Citrix", "product": "StoreFront",
+                  "product_key": identity.product_key("Citrix", "StoreFront"), "cves": {"CVE-2026-142748": "runtime_dependent"},
+                  "verdict": "runtime_dependent"}
+    write_ndjson(data / "assertions" / "x.ndjson", rows + [on_cve, storefront])
+    write_ndjson(data / "spine" / "products.ndjson", [])
+    build.build(catalog.load(), data, out)
+    card = json.loads((out / "cves.json").read_text())["cves"]["CVE-2026-142748"]
+    assert card["hp"] == {"iis": [2, 1], "aspnet-framework": [1, 1]}
+    hosted = [r for r in json.loads((out / "components" / "iis.json").read_text())
+              if not r["c"] and r["st"] in ("runtime_dependent", "present")]
+    assert len({r["k"] for r in hosted}) == card["hp"]["iis"][0]
+
+
+def test_malformed_inventory_rows_are_skipped_and_a_gutted_catalog_is_refused(tmp_path):
+    doc = {"bomFormat": "CycloneDX", "metadata": {"timestamp": "2026-12-10T00:00:00Z"},
+           "components": [{"type": "application", "bom-ref": "a", "name": "StoreFront", "supplier": {"name": "Citrix"}},
+                          {"type": "application", "bom-ref": "b", "name": "x" * 400, "supplier": {"name": "Evil"}},
+                          {"type": "application", "bom-ref": "c", "name": "Undated", "supplier": {"name": "Acme"}}],
+           "vulnerabilities": [_vex("a", "1"), _vex("b", "1"), {**_vex("c", "1"), "analysis": {"lastUpdated": "not-a-date"}}]}
+    (tmp_path / "iis-vendor-inventory-v2.cdx.json").write_text(json.dumps(doc))
+    rows, stats = iis_inventory.ingest(tmp_path, catalog=catalog.load())
+    assert stats["skipped_malformed"] == 2 and {r["product"] for r in rows} == {"StoreFront"}
+    stored = [{"product_key": f"v/p{i}"} for i in range(10)]
+    assert iis_inventory.shrunk(stored[:8], stored) is None                     # a few products dropped: fine
+    assert "only 2 of the 10" in iis_inventory.shrunk(stored[:2], stored)       # emptied or replaced: keep the stored rows
+    assert iis_inventory.shrunk(stored, []) is None                             # first ingest

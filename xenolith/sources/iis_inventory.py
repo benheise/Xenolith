@@ -22,6 +22,7 @@ from pathlib import Path
 
 from ..catalog import Catalog
 from ..model import make_assertion
+from .community import bad_date
 
 SOURCE_ID = "iis-inventory"
 REPO_URL = "https://github.com/malwarejake/nemesiis-vendor-watchlist"
@@ -80,7 +81,7 @@ def note(props: dict[str, str], proxy: bool) -> str:
 
 
 def ingest(repo: Path, *, catalog: Catalog, commit: str = "main", as_of: str = "") -> tuple[list[dict], dict]:
-    stats = {"products": 0, "skipped_weak_evidence": 0, "assertions": 0}
+    stats = {"products": 0, "skipped_weak_evidence": 0, "skipped_malformed": 0, "assertions": 0}
     path = newest_catalog(repo)
     if path is None or COMPONENT not in catalog.components:
         return [], stats
@@ -102,6 +103,11 @@ def ingest(repo: Path, *, catalog: Catalog, commit: str = "main", as_of: str = "
                 stats["skipped_weak_evidence"] += 1
                 continue
             name = str(comp.get("name") or "").strip()
+            supplier = str((comp.get("supplier") or {}).get("name") or "").strip()
+            updated = str((vuln.get("analysis") or {}).get("lastUpdated") or fallback_date)[:10]
+            if not name or not supplier or len(name) > 160 or len(supplier) > 120 or bad_date(updated):
+                stats["skipped_malformed"] += 1     # an unnamed product, an absurd name or an impossible date
+                continue
             proxy = bool(PROXY.search(name))
             refs = [str(r.get("url")) for r in (vuln.get("advisories") or []) + (comp.get("externalReferences") or [])
                     if str(r.get("url", "")).startswith("https://")]
@@ -110,7 +116,7 @@ def ingest(repo: Path, *, catalog: Catalog, commit: str = "main", as_of: str = "
             for host in hosts:
                 out.append(make_assertion(
                     component=host,
-                    supplier=str((comp.get("supplier") or {}).get("name") or ""),
+                    supplier=supplier,
                     product=PROXY.sub("", name),
                     version=props.get("versions-documented", ""),
                     cves={},
@@ -120,9 +126,23 @@ def ingest(repo: Path, *, catalog: Catalog, commit: str = "main", as_of: str = "
                     source_url=f"{REPO_URL}/blob/{commit}/{path.name}",
                     references=list(dict.fromkeys(refs)),
                     notes=note(props, proxy),
-                    updated=str((vuln.get("analysis") or {}).get("lastUpdated") or fallback_date)[:10],
+                    updated=updated,
                     found_via="hand-listed",
                     discovery_path=[REPO_URL],
                 ))
     stats["assertions"] = len(out)
     return out, stats
+
+
+def shrunk(new: list[dict], old: list[dict], share: float = 0.75) -> str | None:
+    """Why a fresh ingest should not replace the stored rows, or None when it may.
+
+    The catalog is one person's repository, read at its newest commit. A file that was emptied,
+    truncated or replaced would otherwise wipe the host lists on the next refresh, so an ingest
+    that keeps fewer than three quarters of the stored products is refused until someone looks.
+    """
+    had = {a["product_key"] for a in old}
+    got = {a["product_key"] for a in new}
+    if had and len(got & had) < share * len(had):
+        return f"only {len(got & had)} of the {len(had)} stored products are still listed"
+    return None

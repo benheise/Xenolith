@@ -33,6 +33,9 @@ _DISTRO = re.compile(
     re.I)
 
 
+_HASH = re.compile(r"^[0-9a-f]{7,40}$")
+
+
 def is_distro_version(v: str) -> bool:
     """True when the version string is a distribution package version (backports possible)."""
     return bool(v) and bool(_DISTRO.search(v.strip()))
@@ -47,6 +50,8 @@ def version_key(v: str) -> list[tuple] | None:
     s = re.sub(r"^v(?=\d)", "", s)
     if not re.match(r"^\d", s):
         return None
+    if _HASH.match(s) and not s.isdigit():
+        return None                      # a commit hash (3839ecf), not a version
     key: list[tuple] = []
     for tok in re.findall(r"\d+|[a-z]+", s):
         if tok.isdigit():
@@ -55,6 +60,17 @@ def version_key(v: str) -> list[tuple] | None:
             key.append((0, tok))
         else:
             key.append((2, tok))         # post-release letters: 1.1.1g, 8.0p1
+    # 1.10 and 1.10.0 are the same release: drop trailing zeros from the leading run of numbers
+    # when the release ends there or a pre-release tag follows (2.0-beta9 and 2.0.0-beta9).
+    # A post-release letter keeps its zeros (1.0g sorts below 1.1).
+    n = 0
+    while n < len(key) and key[n][0] == 1:
+        n += 1
+    if n == len(key) or key[n][0] == 0:
+        m = n
+        while m > 1 and key[m - 1] == (1, 0):
+            m -= 1
+        key = key[:m] + key[n:]
     key.append(_END)
     return key
 

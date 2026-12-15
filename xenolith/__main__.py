@@ -61,6 +61,11 @@ def cmd_trackers(args) -> int:
             rows, stats = cisa_log4j.ingest(path, catalog=cat, commit=commit)
         elif source_id == "iis-inventory":
             rows, stats = iis_inventory.ingest(path, catalog=cat, commit=commit, as_of=as_of)
+            store = DATA / "assertions" / "trackers" / f"{source_id}.ndjson"
+            why = iis_inventory.shrunk(rows, list(read_ndjson(store)))
+            if why:
+                print(f"::warning::{source_id} @ {commit[:10]}: {why}; keeping the stored rows until it is reviewed")
+                continue
         else:
             rows, stats = ncsc_markdown.ingest(
                 path, source_id=source_id, repo_url=f"https://github.com/{repo}",
@@ -80,7 +85,9 @@ def cmd_csaf(args) -> int:
                          only=args.only, max_fetch=args.max_fetch, discover=not args.no_discover)
     failed = [r for r in results if "error" in r]
     print(f"{len(results) - len(failed)} providers crawled, {len(failed)} unreachable")
-    return 0
+    for r in failed:
+        print(f"::warning::CSAF provider {r['provider']} unreachable; its stored statements are kept")
+    return 1 if results and len(failed) == len(results) else 0
 
 
 def cmd_notices(args) -> int:
@@ -152,6 +159,27 @@ def cmd_community(args) -> int:
     return 0
 
 
+def cmd_bar(args) -> int:
+    """Report watchlist entries outside the written entry rule. Changes nothing, fails nothing."""
+    from . import bar
+    spine = DATA / "spine"
+    details = json.loads((spine / "cve_details.json").read_text(encoding="utf-8")) if (spine / "cve_details.json").exists() else {}
+    kev = json.loads((spine / "kev_watchlist.json").read_text(encoding="utf-8"))["cves"] if (spine / "kev_watchlist.json").exists() else {}
+    from .build import load_assertions
+    exploited = {c for a in load_assertions(DATA) if a.get("exploitation") == "exploited" for c in a["cves"]}
+    out = bar.outside(catalog_mod.load(), details, kev, exploited)
+    print("Components with no flaw that is exploited, or high or critical with a network vector in its record:")
+    for c in out["components"]:
+        flaws = ", ".join(f"{r['cve']} ({'no CVSS' if r['score'] is None else r['score']}{', AV:' + r['av'] if r['av'] else ''})" for r in c["cves"])
+        print(f"  {c['id']}: {flaws}")
+    if not out["components"]:
+        print("  none")
+    print(f"CVEs whose record has no CVSS score (scored as 5.0): {len(out['no_cvss'])}")
+    for cve in out["no_cvss"]:
+        print(f"  {cve}")
+    return 0
+
+
 def _write_watchlist_kev(kev: list[dict]) -> int:
     tracked = set(catalog_mod.load().cve_ids)
     found = cvelist.watchlist_kev(kev, tracked)
@@ -209,6 +237,26 @@ def kev_coverage(kev: list[dict], *, tracked: set[str] | None = None, products: 
     def label(g: dict) -> str:
         return " / ".join(lbl for lbl, _ in g["labels"].most_common())
 
+    # KEV files some flaws under another product name than the watchlist's ("Apple | iOS" for a
+    # WebKit bug, "OSGeo | JAI-EXT" for GeoServer), so product grouping never surfaces them.
+    import re
+    cat = catalog_mod.load()
+    watched: dict[str, str] = {}
+    for comp in cat.components.values():
+        for n in [comp.name, *comp.aliases]:
+            n = re.sub(r"\s*\(.*?\)", "", n).strip().lower()
+            if len(n) >= 5:
+                watched[n] = comp.id
+    named = []
+    for r in kev:
+        cve = (r.get("cveID") or "").upper()
+        if cve in tracked:
+            continue
+        text = f"{r.get('vendorProject', '')} {r.get('product', '')} {r.get('vulnerabilityName', '')}".lower()
+        hit = next((cid for n, cid in watched.items() if re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", text)), None)
+        if hit:
+            named.append({"component": hit, "cve": cve, "added": r.get("dateAdded", ""), "name": r.get("vulnerabilityName", ""),
+                          "candidate": candidates.get(cve)})
     top = sorted(groups.values(), key=lambda g: (-g["all"], label(g)))[:40]
     recent = sorted((g for g in groups.values() if g["recent"]),
                     key=lambda g: (-len(g["recent"]), -int(max(e["added"] for e in g["recent"]).replace("-", "")), label(g)))
@@ -218,6 +266,7 @@ def kev_coverage(kev: list[dict], *, tracked: set[str] | None = None, products: 
         "products_missing": sorted(missing, key=lambda m: -m[2])[:25],
         "top_untracked": [(label(g), g["all"]) for g in top],
         "recent_days": recent_days,
+        "named_watched": sorted(named, key=lambda e: (e["component"], e["cve"])),
         "recent_untracked": [{"product": label(g), "entries": sorted(g["recent"], key=lambda e: e["added"], reverse=True)}
                              for g in recent],
     }
@@ -249,6 +298,11 @@ def cmd_kev(args) -> int:
             print(f"  {len(g['entries']):4d}  {g['product']}")
             for e in g["entries"]:
                 print(f"          {e['added']}  {e['cve']}{mark(e)}")
+        print("KEV entries that name a watched component and are not on the watchlist (any age):")
+        for e in c["named_watched"]:
+            print(f"  {e['component']}: {e['cve']} ({e['added']}) {e['name']}{mark(e)}")
+        if not c["named_watched"]:
+            print("  none")
         return 0
     n = _write_watchlist_kev(kev)
     print(f"kev: {n} watchlist CVEs are in CISA KEV")
@@ -343,6 +397,11 @@ def cmd_epss(args) -> int:
     spine = DATA / "spine"
     spine.mkdir(parents=True, exist_ok=True)
     scores = epss.fetch_epss(cves)
+    epath = spine / "epss.json"
+    why = epss.plausible(scores, json.loads(epath.read_text(encoding="utf-8")) if epath.exists() else {})
+    if why:
+        print(f"epss: {why}; keeping data/spine/epss.json")
+        return 1
     (spine / "epss.json").write_text(json.dumps(scores, separators=(",", ":")) + "\n", encoding="utf-8")
     path = spine / "cve_details.json"
     cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -478,6 +537,9 @@ def main(argv: list[str] | None = None) -> int:
     t = sub.add_parser("trackers", help="ingest NCSC-NL and CISA incident trackers from local clones")
     t.add_argument("--src", default="src", help="directory holding clones named Owner_repo")
     t.set_defaults(fn=cmd_trackers)
+
+    c = sub.add_parser("bar", help="list watchlist entries outside the written entry rule (CONTRIBUTING.md); writes nothing")
+    c.set_defaults(fn=cmd_bar)
 
     c = sub.add_parser("csaf", help="crawl CSAF providers for watchlist CVEs (incremental)")
     c.add_argument("--only", nargs="*", help="only providers whose name contains one of these strings")

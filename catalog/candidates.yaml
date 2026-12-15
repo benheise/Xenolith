@@ -924,3 +924,59 @@ candidates:
     sources:
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
       - https://fortiguard.fortinet.com/psirt/FG-IR-26-297
+
+  # Found on 15 December 2026 by matching KEV's vulnerability names against watched components
+  # (`python -m xenolith kev --coverage`, last section). KEV files each under another product name.
+  - id: geoserver-jai-ext-cve-2022-24816
+    name: "JAI-EXT Jiffle code injection, reached through GeoServer"
+    cves: [CVE-2022-24816]
+    component: geoserver
+    status: needs-decision
+    why: >-
+      In CISA KEV since 26 June 2024 as "OSGeo GeoServer JAI-EXT Code Injection", rated 10.0 with
+      no login. The flaw is in the JAI-EXT library (jt-jiffle before 1.1.22), which GeoServer
+      bundles; KEV lists the product as JAI-EXT, so it never showed against GeoServer. The CVE
+      record's affected range is JAI-EXT's, not GeoServer's.
+    recheck: >-
+      For Ben: add it to GeoServer's earlier exploited flaws (needs GeoServer's fixed releases
+      from its advisory), or add JAI-EXT as its own shared component, which GeoTools-based
+      products also embed.
+    since: 2026-12-15
+    checked: 2026-12-15
+    sources:
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+      - https://www.cve.org/CVERecord?id=CVE-2022-24816
+
+  - id: manageengine-servicedesk-plus-2021
+    name: "ManageEngine ServiceDesk Plus 2021 exploited flaws"
+    cves: [CVE-2021-44077, CVE-2021-37415]
+    component: manageengine
+    status: needs-decision
+    why: >-
+      Both in CISA KEV since 1 December 2021. CVE-2021-44077 is code execution with no login in
+      ServiceDesk Plus, ServiceDesk Plus MSP and SupportCenter Plus; CVE-2021-37415 is an
+      authentication bypass in ServiceDesk Plus. The manageengine entry is the shared platform,
+      and these read as flaws in single products, but it already carries ADSelfService Plus's
+      CVE-2021-40539.
+    recheck: >-
+      For Ben: whether the entry is "flaws in the shared platform" (leave these out and say so)
+      or "exploited flaws in ManageEngine products" (add both).
+    since: 2026-12-15
+    checked: 2026-12-15
+    sources:
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+
+  - id: netscaler-sd-wan-cve-2017-6316
+    name: "Citrix NetScaler SD-WAN management interface code execution"
+    cves: [CVE-2017-6316]
+    component: netscaler
+    status: out-of-scope
+    why: >-
+      In CISA KEV since 25 March 2022. It affects NetScaler SD-WAN and CloudBridge Virtual WAN,
+      which are separate products from the ADC and Gateway firmware the netscaler entry covers.
+    recheck: >-
+      Only if SD-WAN is added as its own vendor engine.
+    since: 2026-12-15
+    checked: 2026-12-15
+    sources:
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv

@@ -8,6 +8,7 @@ import os
 import ssl
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -27,8 +28,24 @@ def _context() -> ssl.SSLContext:
 SSL_CONTEXT = _context()
 
 
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    """urllib carries every header over a redirect. The GitHub token must not follow one to
+    another host (GitHub's API redirects file downloads to other domains)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl).hostname != urllib.parse.urlsplit(req.full_url).hostname:
+            for store in (new.headers, new.unredirected_hdrs):
+                for k in [k for k in store if k.lower() == "authorization"]:
+                    del store[k]
+        return new
+
+
+_OPENER = urllib.request.build_opener(urllib.request.HTTPSHandler(context=SSL_CONTEXT), _Redirects())
+
+
 def urlopen(req, timeout: float):
-    return urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT)
+    return _OPENER.open(req, timeout=timeout)
 
 
 class FetchError(RuntimeError):

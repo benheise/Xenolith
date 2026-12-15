@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15T02:47:11Z",
+ "built": "2026-12-15T13:11:39Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -37,7 +37,7 @@
      "k": "microsoft/windows-server-essentials",
      "s": "Microsoft",
      "p": "Windows Server Essentials",
-     "x": "exploited"
+     "x": "attempted"
     },
     {
      "k": "citrix/storefront",
@@ -151,7 +151,8 @@
       true
      ]
     },
-    "ft": true
+    "ft": true,
+    "xp": true
    },
    "epss": 0.04264,
    "scores": [
@@ -193,7 +194,7 @@
     }
    ],
    "flagged_total": 2,
-   "products": 870,
+   "products": 871,
    "unfixed": 204,
    "score": {
     "act": 1.0,
@@ -208,7 +209,7 @@
     "dev": "2026-11-12",
     "devk": "report",
     "v": "CVE-2026-109618",
-    "n": 867,
+    "n": 868,
     "u": 204
    },
    "cisa": {
@@ -533,6 +534,52 @@
    "cvss": 6.5
   },
   {
+   "c": "cacti",
+   "component": "Cacti",
+   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
+   "cves": [
+    "GHSA-5X85-G4VC-GQ53"
+   ],
+   "level": "exploited",
+   "date": "2026-11-29",
+   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
+   "flagged": [
+    {
+     "k": "cacti/cacti",
+     "s": "Cacti",
+     "p": "Cacti",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "statement",
+    "t": 75,
+    "x": 35.0,
+    "r": 23.9,
+    "p": 2.4,
+    "s": 13.2,
+    "basis": "statement",
+    "dev": "2026-11-29",
+    "devk": "report",
+    "v": "GHSA-5X85-G4VC-GQ53",
+    "n": 1,
+    "u": 1
+   },
+   "cisa": {},
+   "scores": [
+    {
+     "v": "GHSA-5X85-G4VC-GQ53",
+     "s": 8.8,
+     "t": 75
+    }
+   ],
+   "cvss": 8.8
+  },
+  {
    "c": "drupal",
    "component": "Drupal core",
    "title": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
@@ -609,52 +656,6 @@
     }
    ],
    "cvss": 9.8
-  },
-  {
-   "c": "cacti",
-   "component": "Cacti",
-   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
-   "cves": [
-    "GHSA-5X85-G4VC-GQ53"
-   ],
-   "level": "exploited",
-   "date": "2026-11-29",
-   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
-   "flagged": [
-    {
-     "k": "cacti/cacti",
-     "s": "Cacti",
-     "p": "Cacti",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "statement",
-    "t": 74,
-    "x": 35.0,
-    "r": 23.9,
-    "p": 2.4,
-    "s": 13.2,
-    "basis": "statement",
-    "dev": "2026-11-29",
-    "devk": "report",
-    "v": "GHSA-5X85-G4VC-GQ53",
-    "n": 1,
-    "u": 1
-   },
-   "cisa": {},
-   "scores": [
-    {
-     "v": "GHSA-5X85-G4VC-GQ53",
-     "s": 8.8,
-     "t": 74
-    }
-   ],
-   "cvss": 8.8
   },
   {
    "c": "openemr",
@@ -820,8 +821,8 @@
     }
    ],
    "flagged_total": 11,
-   "products": 571,
-   "unfixed": 86,
+   "products": 570,
+   "unfixed": 85,
    "score": {
     "like": 0.75,
     "lev": 0.00685,
@@ -830,14 +831,14 @@
     "t": 73,
     "x": 21.0,
     "r": 22.8,
-    "p": 18.8,
+    "p": 18.7,
     "s": 10.3,
     "basis": "sold",
     "dev": "2026-11-27",
     "devk": "epss",
     "v": "CVE-2026-114938",
-    "n": 571,
-    "u": 86
+    "n": 570,
+    "u": 85
    },
    "cisa": {
     "ssvc": {
@@ -1119,61 +1120,77 @@
    "cvss": 9.2
   },
   {
-   "c": "rsync",
-   "component": "rsync",
-   "title": "Daemon checksum-length heap overflow",
+   "c": "axis1",
+   "component": "Apache Axis 1.x (SOAP engine)",
+   "title": "Axis 1.x SOAP fault class instantiation RCE",
    "cves": [
-    "CVE-2024-12084"
+    "CVE-2026-90436"
    ],
-   "note": "Reachable by anyone who can connect to an rsync daemon with anonymous read access. One of six rsync bugs disclosed together in January 2025; fixed in 3.4.0.",
-   "products": 10,
+   "level": "exploited",
+   "date": "2026-11-18",
+   "kev": "2026-11-18",
+   "kev_cves": 1,
+   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
+   "flagged": [
+    {
+     "k": "atlassian/confluence-data-center",
+     "s": "Atlassian",
+     "p": "Confluence Data Center",
+     "x": "exploited"
+    },
+    {
+     "k": "n-able/n-central",
+     "s": "N-able",
+     "p": "N-central",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 3,
    "unfixed": 1,
-   "level": "none",
-   "date": "2026-12-01",
-   "flagged": [],
-   "flagged_total": 0,
    "score": {
-    "like": 0.94,
-    "lev": 0.99952,
-    "lev90": 0.94001,
+    "act": 1.0,
+    "actk": "epss",
     "sev": "ssvc",
-    "t": 72,
-    "x": 26.3,
-    "r": 25.0,
-    "p": 5.4,
+    "t": 71,
+    "x": 35.0,
+    "r": 17.9,
+    "p": 3.6,
     "s": 14.8,
-    "basis": "lev",
-    "dev": "2026-12-01",
-    "devk": "epss",
-    "v": "CVE-2024-12084",
-    "n": 10,
+    "basis": "kev",
+    "dev": "2026-11-18",
+    "devk": "kev",
+    "v": "CVE-2026-90436",
+    "n": 3,
     "u": 1
    },
    "cisa": {
     "ssvc": {
-     "e": "poc",
+     "e": "active",
      "a": "yes",
      "i": "total"
     },
     "bod": {
      "x": [
       3,
-      false
+      true
      ],
      "n": [
-      60,
-      false
+      3,
+      true
      ]
-    }
+    },
+    "ft": true,
+    "xp": true
    },
-   "epss": 0.72959,
+   "epss": 0.6795,
    "scores": [
     {
-     "v": "CVE-2024-12084",
+     "v": "CVE-2026-90436",
      "s": 9.8,
-     "e": 0.72959,
-     "t": 72,
-     "l": 0.99952
+     "e": 0.6795,
+     "k": "2026-11-18",
+     "t": 71
     }
    ],
    "cvss": 9.8
@@ -1275,82 +1292,6 @@
     }
    ],
    "cvss": 10.0
-  },
-  {
-   "c": "axis1",
-   "component": "Apache Axis 1.x (SOAP engine)",
-   "title": "Axis 1.x SOAP fault class instantiation RCE",
-   "cves": [
-    "CVE-2026-90436"
-   ],
-   "level": "exploited",
-   "date": "2026-11-18",
-   "kev": "2026-11-18",
-   "kev_cves": 1,
-   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
-   "flagged": [
-    {
-     "k": "atlassian/confluence-data-center",
-     "s": "Atlassian",
-     "p": "Confluence Data Center",
-     "x": "exploited"
-    },
-    {
-     "k": "n-able/n-central",
-     "s": "N-able",
-     "p": "N-central",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 3,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 71,
-    "x": 35.0,
-    "r": 17.9,
-    "p": 3.6,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-11-18",
-    "devk": "kev",
-    "v": "CVE-2026-90436",
-    "n": 3,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.6795,
-   "scores": [
-    {
-     "v": "CVE-2026-90436",
-     "s": 9.8,
-     "e": 0.6795,
-     "k": "2026-11-18",
-     "t": 71
-    }
-   ],
-   "cvss": 9.8
   },
   {
    "c": "idunno-anticsrf",
@@ -1572,7 +1513,7 @@
      "s": 9.3,
      "e": 0.43259,
      "k": "2026-05-06",
-     "t": 52
+     "t": 53
     }
    ],
    "cvss": 9.3
@@ -1591,7 +1532,7 @@
    "note": "",
    "flagged": [],
    "flagged_total": 0,
-   "products": 312,
+   "products": 314,
    "unfixed": 76,
    "score": {
     "act": 1.0,
@@ -1606,7 +1547,7 @@
     "dev": "2026-10-27",
     "devk": "kev",
     "v": "CVE-2026-111497",
-    "n": 312,
+    "n": 314,
     "u": 76
    },
    "cisa": {
@@ -1637,6 +1578,66 @@
     }
    ],
    "cvss": 9.2
+  },
+  {
+   "c": "rsync",
+   "component": "rsync",
+   "title": "Daemon checksum-length heap overflow",
+   "cves": [
+    "CVE-2024-12084"
+   ],
+   "note": "Reachable by anyone who can connect to an rsync daemon with anonymous read access. One of six rsync bugs disclosed together in January 2025; fixed in 3.4.0.",
+   "products": 8,
+   "unfixed": 0,
+   "level": "none",
+   "date": "2026-12-01",
+   "flagged": [],
+   "flagged_total": 0,
+   "score": {
+    "like": 0.94,
+    "lev": 0.99952,
+    "lev90": 0.94001,
+    "sev": "ssvc",
+    "t": 70,
+    "x": 26.3,
+    "r": 25.0,
+    "p": 3.8,
+    "s": 14.8,
+    "basis": "lev",
+    "dev": "2026-12-01",
+    "devk": "epss",
+    "v": "CVE-2024-12084",
+    "n": 8,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "poc",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    }
+   },
+   "epss": 0.72959,
+   "scores": [
+    {
+     "v": "CVE-2024-12084",
+     "s": 9.8,
+     "e": 0.72959,
+     "t": 70,
+     "l": 0.99952
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "apereo-cas",
@@ -1857,7 +1858,7 @@
     }
    ],
    "flagged_total": 1,
-   "products": 28,
+   "products": 29,
    "unfixed": 2,
    "score": {
     "act": 1.0,
@@ -1872,7 +1873,7 @@
     "dev": "2026-10-29",
     "devk": "kev",
     "v": "CVE-2026-97229",
-    "n": 28,
+    "n": 29,
     "u": 2
    },
    "cisa": {
@@ -1974,6 +1975,48 @@
  "changes": [
   {
    "date": "2026-12-15",
+   "cve": "GHSA-5X85-G4VC-GQ53",
+   "kind": "score",
+   "text": "Threat score band: High → Critical (75)",
+   "i": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)"
+  },
+  {
+   "date": "2026-12-15",
+   "cve": "CVE-2026-47291",
+   "kind": "score",
+   "text": "Threat score band: Medium → High (55)",
+   "i": "HTTP.sys header-parsing integer overflow"
+  },
+  {
+   "date": "2026-12-15",
+   "cve": "CVE-2026-140097",
+   "kind": "exploit",
+   "text": "Nuclei detection template published",
+   "i": "Dev server code injection through virtual module names (December 2026)"
+  },
+  {
+   "date": "2026-12-15",
+   "cve": "CVE-2023-5217",
+   "kind": "score",
+   "text": "Threat score band: Medium → High (55)",
+   "i": "VP8 encoder heap overflow"
+  },
+  {
+   "date": "2026-12-15",
+   "cve": "CVE-2022-33980",
+   "kind": "score",
+   "text": "Threat score band: High → Medium (36)",
+   "i": "Variable interpolation RCE"
+  },
+  {
+   "date": "2026-12-15",
+   "cve": "CVE-2018-0171",
+   "kind": "score",
+   "text": "Threat score band: Medium → High (55)",
+   "i": "Earlier exploited flaws (CISA KEV)"
+  },
+  {
+   "date": "2026-12-15",
    "cve": "CVE-2026-105519",
    "kind": "exploit",
    "text": "Nuclei detection template published",
@@ -2013,48 +2056,6 @@
    "kind": "score",
    "text": "Threat score band: Medium → High (63)",
    "i": "IIS2Bleed"
-  },
-  {
-   "date": "2026-12-13",
-   "cve": "CVE-2026-145705",
-   "kind": "epss",
-   "text": "EPSS band: high → critical (74.0%)",
-   "i": "IIS2Bleed"
-  },
-  {
-   "date": "2026-12-13",
-   "cve": "CVE-2023-28434",
-   "kind": "epss",
-   "text": "EPSS band: medium → high (32.6%)",
-   "i": "Exploited flaws without version data (CISA KEV)"
-  },
-  {
-   "date": "2026-12-13",
-   "cve": "CVE-2026-114938",
-   "kind": "score",
-   "text": "Threat score band: Critical → High (74)",
-   "i": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow)"
-  },
-  {
-   "date": "2026-12-13",
-   "cve": "CVE-2026-111357",
-   "kind": "score",
-   "text": "Threat score band: High → Medium (54)",
-   "i": "Exploited flaws (CISA KEV)"
-  },
-  {
-   "date": "2026-12-12",
-   "cve": "CVE-2026-123890",
-   "kind": "epss",
-   "text": "EPSS band: medium → high (13.8%)",
-   "i": "vCenter 2026 exploited flaws"
-  },
-  {
-   "date": "2026-12-12",
-   "cve": "CVE-2026-105519",
-   "kind": "epss",
-   "text": "EPSS band: medium → critical (55.5%)",
-   "i": "Path-equivalence access bypass (out-of-band fix, December 2026)"
   }
  ],
  "enrich": {
@@ -2100,18 +2101,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22607,
-  "products_with_data": 9173,
+  "assertions": 22593,
+  "products_with_data": 9156,
   "inventories": 507,
   "inventory_components": 383700,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17253,
   "product_cve_lists": 5689,
-  "spine_only_shown": 4898,
+  "spine_only_shown": 4899,
   "components": 121,
-  "scored_items": 510,
-  "scored_cves": 630,
+  "scored_items": 513,
+  "scored_cves": 633,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -2296,12 +2297,14 @@
     }
    ],
    "kev": 5,
-   "assertions": 1113,
-   "products": 935,
-   "contains": 570,
+   "assertions": 1114,
+   "products": 936,
+   "stated": 936,
+   "vex": true,
+   "contains": 571,
    "in_range": 81,
    "verdicts": {
-    "fixed": 276,
+    "fixed": 277,
     "workaround": 11,
     "affected": 199,
     "under_investigation": 76,
@@ -2367,13 +2370,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 500,
-   "products": 346,
-   "contains": 424,
+   "assertions": 502,
+   "products": 348,
+   "stated": 348,
+   "vex": true,
+   "contains": 426,
    "in_range": 45,
    "verdicts": {
     "present": 91,
-    "fixed": 211,
+    "fixed": 213,
     "workaround": 102,
     "not_affected": 43,
     "absent": 33,
@@ -2611,6 +2616,8 @@
    "kev": 1,
    "assertions": 29,
    "products": 11,
+   "stated": 11,
+   "vex": true,
    "contains": 2,
    "in_range": 0,
    "verdicts": {
@@ -2746,6 +2753,8 @@
    "kev": 2,
    "assertions": 73,
    "products": 32,
+   "stated": 32,
+   "vex": true,
    "contains": 54,
    "in_range": 34,
    "verdicts": {
@@ -2875,6 +2884,8 @@
    "kev": 2,
    "assertions": 7432,
    "products": 6153,
+   "stated": 6153,
+   "vex": true,
    "contains": 2614,
    "in_range": 11,
    "verdicts": {
@@ -2926,6 +2937,8 @@
    "kev": 0,
    "assertions": 3940,
    "products": 3829,
+   "stated": 3829,
+   "vex": true,
    "contains": 122,
    "in_range": 27,
    "verdicts": {
@@ -2974,6 +2987,8 @@
    "kev": 0,
    "assertions": 137,
    "products": 51,
+   "stated": 51,
+   "vex": true,
    "contains": 130,
    "in_range": 0,
    "verdicts": {
@@ -3018,6 +3033,8 @@
    "kev": 0,
    "assertions": 168,
    "products": 74,
+   "stated": 74,
+   "vex": true,
    "contains": 156,
    "in_range": 23,
    "verdicts": {
@@ -3066,6 +3083,8 @@
    "kev": 1,
    "assertions": 59,
    "products": 42,
+   "stated": 42,
+   "vex": true,
    "contains": 58,
    "in_range": 6,
    "verdicts": {
@@ -3113,6 +3132,8 @@
    "kev": 0,
    "assertions": 233,
    "products": 96,
+   "stated": 96,
+   "vex": true,
    "contains": 225,
    "in_range": 24,
    "verdicts": {
@@ -3227,6 +3248,8 @@
    "kev": 1,
    "assertions": 968,
    "products": 488,
+   "stated": 488,
+   "vex": true,
    "contains": 637,
    "in_range": 80,
    "verdicts": {
@@ -3285,6 +3308,8 @@
    "kev": 1,
    "assertions": 108,
    "products": 64,
+   "stated": 64,
+   "vex": true,
    "contains": 108,
    "in_range": 24,
    "verdicts": {
@@ -3329,8 +3354,10 @@
    "kev": 0,
    "assertions": 149,
    "products": 79,
+   "stated": 79,
+   "vex": true,
    "contains": 137,
-   "in_range": 5,
+   "in_range": 3,
    "verdicts": {
     "present": 112,
     "fixed": 20,
@@ -3378,6 +3405,8 @@
    "kev": 1,
    "assertions": 171,
    "products": 72,
+   "stated": 72,
+   "vex": true,
    "contains": 169,
    "in_range": 22,
    "verdicts": {
@@ -3419,8 +3448,14 @@
       "CVE-2026-142748"
      ],
      "hp": {
-      "iis": 62,
-      "aspnet-framework": 57
+      "iis": [
+       59,
+       8
+      ],
+      "aspnet-framework": [
+       57,
+       7
+      ]
      }
     },
     {
@@ -3446,6 +3481,8 @@
    "kev": 5,
    "assertions": 110,
    "products": 93,
+   "stated": 93,
+   "vex": true,
    "contains": 55,
    "in_range": 0,
    "verdicts": {
@@ -3458,7 +3495,8 @@
    },
    "exploitation": {
     "demonstrated_preauth": 2,
-    "exploited": 4
+    "exploited": 3,
+    "attempted": 1
    }
   },
   {
@@ -3542,6 +3580,9 @@
    "kev": 4,
    "assertions": 183,
    "products": 123,
+   "stated": 65,
+   "hosted": 59,
+   "vex": true,
    "contains": 119,
    "in_range": 0,
    "verdicts": {
@@ -3579,6 +3620,8 @@
    "kev": 0,
    "assertions": 66,
    "products": 57,
+   "stated": 0,
+   "hosted": 57,
    "contains": 20,
    "in_range": 0,
    "verdicts": {
@@ -3630,11 +3673,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 10,
-   "products": 10,
-   "contains": 10,
+   "assertions": 11,
+   "products": 11,
+   "stated": 11,
+   "vex": true,
+   "contains": 11,
    "in_range": 0,
    "verdicts": {
+    "fixed": 1,
     "workaround": 10
    },
    "exploitation": {}
@@ -3689,6 +3735,8 @@
    "kev": 0,
    "assertions": 20,
    "products": 14,
+   "stated": 14,
+   "vex": true,
    "contains": 15,
    "in_range": 7,
    "verdicts": {
@@ -3805,14 +3853,16 @@
     }
    ],
    "kev": 13,
-   "assertions": 1025,
-   "products": 670,
-   "contains": 684,
+   "assertions": 1023,
+   "products": 669,
+   "stated": 669,
+   "vex": true,
+   "contains": 682,
    "in_range": 68,
    "verdicts": {
     "fixed": 440,
     "runtime_dependent": 23,
-    "workaround": 52,
+    "workaround": 50,
     "not_affected": 254,
     "under_investigation": 32,
     "affected": 49,
@@ -3952,6 +4002,8 @@
    "kev": 0,
    "assertions": 456,
    "products": 255,
+   "stated": 255,
+   "vex": true,
    "contains": 315,
    "in_range": 51,
    "verdicts": {
@@ -4230,6 +4282,8 @@
    "kev": 6,
    "assertions": 314,
    "products": 130,
+   "stated": 130,
+   "vex": true,
    "contains": 265,
    "in_range": 38,
    "verdicts": {
@@ -4309,6 +4363,8 @@
    "kev": 2,
    "assertions": 102,
    "products": 81,
+   "stated": 81,
+   "vex": true,
    "contains": 93,
    "in_range": 17,
    "verdicts": {
@@ -4358,6 +4414,8 @@
    "kev": 1,
    "assertions": 270,
    "products": 180,
+   "stated": 180,
+   "vex": true,
    "contains": 250,
    "in_range": 63,
    "verdicts": {
@@ -4415,14 +4473,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 97,
-   "products": 53,
-   "contains": 97,
+   "assertions": 95,
+   "products": 51,
+   "stated": 51,
+   "vex": true,
+   "contains": 95,
    "in_range": 33,
    "verdicts": {
-    "fixed": 55,
-    "present": 41,
-    "affected": 1
+    "fixed": 54,
+    "present": 41
    },
    "exploitation": {}
   },
@@ -4536,6 +4595,8 @@
    "kev": 3,
    "assertions": 51,
    "products": 41,
+   "stated": 41,
+   "vex": true,
    "contains": 41,
    "in_range": 17,
    "verdicts": {
@@ -4766,6 +4827,8 @@
    "kev": 8,
    "assertions": 67,
    "products": 40,
+   "stated": 40,
+   "vex": true,
    "contains": 8,
    "in_range": 5,
    "verdicts": {
@@ -4942,14 +5005,16 @@
     }
    ],
    "kev": 5,
-   "assertions": 197,
-   "products": 107,
-   "contains": 166,
+   "assertions": 194,
+   "products": 103,
+   "stated": 103,
+   "vex": true,
+   "contains": 163,
    "in_range": 56,
    "verdicts": {
     "present": 62,
-    "fixed": 97,
-    "affected": 4,
+    "fixed": 96,
+    "affected": 2,
     "not_affected": 30,
     "absent": 1,
     "workaround": 3
@@ -4993,6 +5058,8 @@
    "kev": 0,
    "assertions": 10,
    "products": 9,
+   "stated": 9,
+   "vex": true,
    "contains": 10,
    "in_range": 3,
    "verdicts": {
@@ -5045,8 +5112,10 @@
    "kev": 1,
    "assertions": 25,
    "products": 11,
+   "stated": 11,
+   "vex": true,
    "contains": 25,
-   "in_range": 16,
+   "in_range": 21,
    "verdicts": {
     "fixed": 3,
     "present": 21,
@@ -5092,15 +5161,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 242,
-   "products": 116,
-   "contains": 242,
+   "assertions": 240,
+   "products": 114,
+   "stated": 114,
+   "vex": true,
+   "contains": 240,
    "in_range": 105,
    "verdicts": {
     "workaround": 5,
     "present": 181,
-    "fixed": 53,
-    "affected": 3
+    "fixed": 52,
+    "affected": 2
    },
    "exploitation": {}
   },
@@ -5165,15 +5236,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 272,
-   "products": 100,
-   "contains": 265,
+   "assertions": 264,
+   "products": 96,
+   "stated": 96,
+   "vex": true,
+   "contains": 257,
    "in_range": 72,
    "verdicts": {
     "workaround": 9,
     "present": 123,
-    "fixed": 129,
-    "affected": 4,
+    "fixed": 125,
     "not_affected": 7
    },
    "exploitation": {}
@@ -5242,15 +5314,15 @@
     }
    ],
    "kev": 2,
-   "assertions": 118,
-   "products": 76,
-   "contains": 107,
+   "assertions": 113,
+   "products": 71,
+   "stated": 71,
+   "vex": true,
+   "contains": 103,
    "in_range": 33,
    "verdicts": {
     "present": 52,
-    "fixed": 52,
-    "affected": 2,
-    "absent": 1,
+    "fixed": 50,
     "not_affected": 10,
     "workaround": 1
    },
@@ -5295,6 +5367,8 @@
    "kev": 0,
    "assertions": 30,
    "products": 20,
+   "stated": 20,
+   "vex": true,
    "contains": 27,
    "in_range": 4,
    "verdicts": {
@@ -5338,14 +5412,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 82,
-   "products": 35,
-   "contains": 77,
+   "assertions": 80,
+   "products": 33,
+   "stated": 33,
+   "vex": true,
+   "contains": 75,
    "in_range": 1,
    "verdicts": {
     "present": 72,
-    "fixed": 4,
-    "affected": 1,
+    "fixed": 3,
     "not_affected": 5
    },
    "exploitation": {}
@@ -5399,6 +5474,8 @@
    "kev": 1,
    "assertions": 57,
    "products": 52,
+   "stated": 52,
+   "vex": true,
    "contains": 56,
    "in_range": 6,
    "verdicts": {
@@ -5444,14 +5521,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 52,
-   "products": 30,
-   "contains": 40,
+   "assertions": 50,
+   "products": 29,
+   "stated": 29,
+   "vex": true,
+   "contains": 38,
    "in_range": 12,
    "verdicts": {
     "fixed": 12,
     "present": 26,
-    "affected": 2,
     "not_affected": 12
    },
    "exploitation": {}
@@ -5494,6 +5572,8 @@
    "kev": 1,
    "assertions": 31,
    "products": 31,
+   "stated": 31,
+   "vex": true,
    "contains": 30,
    "in_range": 1,
    "verdicts": {
@@ -5541,6 +5621,8 @@
    "kev": 0,
    "assertions": 191,
    "products": 106,
+   "stated": 106,
+   "vex": true,
    "contains": 183,
    "in_range": 34,
    "verdicts": {
@@ -5618,6 +5700,8 @@
    "kev": 0,
    "assertions": 230,
    "products": 139,
+   "stated": 139,
+   "vex": true,
    "contains": 226,
    "in_range": 46,
    "verdicts": {
@@ -5668,6 +5752,8 @@
    "kev": 0,
    "assertions": 189,
    "products": 125,
+   "stated": 125,
+   "vex": true,
    "contains": 186,
    "in_range": 34,
    "verdicts": {
@@ -5716,6 +5802,8 @@
    "kev": 1,
    "assertions": 107,
    "products": 67,
+   "stated": 67,
+   "vex": true,
    "contains": 90,
    "in_range": 13,
    "verdicts": {
@@ -5763,6 +5851,8 @@
    "kev": 0,
    "assertions": 55,
    "products": 44,
+   "stated": 44,
+   "vex": true,
    "contains": 50,
    "in_range": 17,
    "verdicts": {
@@ -5808,6 +5898,8 @@
    "kev": 0,
    "assertions": 48,
    "products": 35,
+   "stated": 35,
+   "vex": true,
    "contains": 42,
    "in_range": 0,
    "verdicts": {
@@ -5873,6 +5965,8 @@
    "kev": 0,
    "assertions": 100,
    "products": 66,
+   "stated": 66,
+   "vex": true,
    "contains": 93,
    "in_range": 17,
    "verdicts": {
@@ -5918,6 +6012,8 @@
    "kev": 0,
    "assertions": 50,
    "products": 25,
+   "stated": 25,
+   "vex": true,
    "contains": 45,
    "in_range": 19,
    "verdicts": {
@@ -5963,6 +6059,8 @@
    "kev": 0,
    "assertions": 58,
    "products": 32,
+   "stated": 32,
+   "vex": true,
    "contains": 47,
    "in_range": 13,
    "verdicts": {
@@ -5974,7 +6072,7 @@
   {
    "id": "net-snmp",
    "name": "Net-SNMP",
-   "upstream": "http://www.net-snmp.org/",
+   "upstream": "https://www.net-snmp.org/",
    "purl": "pkg:generic/net-snmp",
    "cpe": "cpe:2.3:a:net-snmp:net-snmp",
    "aliases": [],
@@ -6006,6 +6104,8 @@
    "kev": 0,
    "assertions": 145,
    "products": 62,
+   "stated": 62,
+   "vex": true,
    "contains": 144,
    "in_range": 97,
    "verdicts": {
@@ -6085,6 +6185,8 @@
    "kev": 0,
    "assertions": 198,
    "products": 149,
+   "stated": 149,
+   "vex": true,
    "contains": 189,
    "in_range": 43,
    "verdicts": {
@@ -6132,6 +6234,8 @@
    "kev": 0,
    "assertions": 83,
    "products": 49,
+   "stated": 49,
+   "vex": true,
    "contains": 82,
    "in_range": 3,
    "verdicts": {
@@ -6185,6 +6289,8 @@
    "kev": 0,
    "assertions": 52,
    "products": 37,
+   "stated": 37,
+   "vex": true,
    "contains": 44,
    "in_range": 7,
    "verdicts": {
@@ -6267,6 +6373,8 @@
    "kev": 1,
    "assertions": 59,
    "products": 42,
+   "stated": 42,
+   "vex": true,
    "contains": 56,
    "in_range": 2,
    "verdicts": {
@@ -6352,6 +6460,8 @@
    "kev": 3,
    "assertions": 51,
    "products": 19,
+   "stated": 19,
+   "vex": true,
    "contains": 50,
    "in_range": 2,
    "verdicts": {
@@ -6455,6 +6565,8 @@
    "kev": 3,
    "assertions": 25,
    "products": 15,
+   "stated": 15,
+   "vex": true,
    "contains": 10,
    "in_range": 0,
    "verdicts": {
@@ -6513,6 +6625,7 @@
    "kev": 5,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -6629,6 +6742,8 @@
    "kev": 18,
    "assertions": 34,
    "products": 4,
+   "stated": 4,
+   "vex": true,
    "contains": 34,
    "in_range": 0,
    "verdicts": {
@@ -6751,6 +6866,8 @@
    "kev": 21,
    "assertions": 53,
    "products": 12,
+   "stated": 12,
+   "vex": true,
    "contains": 50,
    "in_range": 0,
    "verdicts": {
@@ -6817,6 +6934,8 @@
    "kev": 2,
    "assertions": 23,
    "products": 4,
+   "stated": 4,
+   "vex": true,
    "contains": 23,
    "in_range": 0,
    "verdicts": {
@@ -6877,6 +6996,8 @@
    "kev": 2,
    "assertions": 11,
    "products": 4,
+   "stated": 4,
+   "vex": true,
    "contains": 11,
    "in_range": 0,
    "verdicts": {
@@ -6960,6 +7081,8 @@
    "kev": 14,
    "assertions": 37,
    "products": 5,
+   "stated": 5,
+   "vex": true,
    "contains": 29,
    "in_range": 0,
    "verdicts": {
@@ -7043,6 +7166,8 @@
    "kev": 15,
    "assertions": 137,
    "products": 17,
+   "stated": 17,
+   "vex": true,
    "contains": 133,
    "in_range": 0,
    "verdicts": {
@@ -7181,6 +7306,8 @@
    "kev": 40,
    "assertions": 123,
    "products": 33,
+   "stated": 33,
+   "vex": true,
    "contains": 123,
    "in_range": 0,
    "verdicts": {
@@ -7247,6 +7374,8 @@
    "kev": 9,
    "assertions": 28,
    "products": 8,
+   "stated": 8,
+   "vex": true,
    "contains": 28,
    "in_range": 0,
    "verdicts": {
@@ -7311,6 +7440,8 @@
    "kev": 4,
    "assertions": 14,
    "products": 5,
+   "stated": 5,
+   "vex": true,
    "contains": 11,
    "in_range": 0,
    "verdicts": {
@@ -7401,6 +7532,8 @@
    "kev": 13,
    "assertions": 32,
    "products": 5,
+   "stated": 5,
+   "vex": true,
    "contains": 32,
    "in_range": 0,
    "verdicts": {
@@ -7448,6 +7581,8 @@
    "kev": 1,
    "assertions": 10,
    "products": 8,
+   "stated": 8,
+   "vex": true,
    "contains": 10,
    "in_range": 0,
    "verdicts": {
@@ -7498,6 +7633,8 @@
    "kev": 1,
    "assertions": 3,
    "products": 3,
+   "stated": 3,
+   "vex": true,
    "contains": 2,
    "in_range": 0,
    "verdicts": {
@@ -7548,6 +7685,8 @@
    "kev": 1,
    "assertions": 2,
    "products": 2,
+   "stated": 2,
+   "vex": true,
    "contains": 2,
    "in_range": 0,
    "verdicts": {
@@ -7600,6 +7739,8 @@
    "kev": 1,
    "assertions": 20,
    "products": 13,
+   "stated": 13,
+   "vex": true,
    "contains": 17,
    "in_range": 1,
    "verdicts": {
@@ -8492,6 +8633,8 @@
    "kev": 71,
    "assertions": 184,
    "products": 44,
+   "stated": 44,
+   "vex": true,
    "contains": 124,
    "in_range": 0,
    "verdicts": {
@@ -8558,6 +8701,8 @@
    "kev": 2,
    "assertions": 63,
    "products": 22,
+   "stated": 22,
+   "vex": true,
    "contains": 59,
    "in_range": 1,
    "verdicts": {
@@ -8609,6 +8754,8 @@
    "kev": 1,
    "assertions": 14,
    "products": 12,
+   "stated": 12,
+   "vex": true,
    "contains": 6,
    "in_range": 2,
    "verdicts": {
@@ -8644,6 +8791,8 @@
    "kev": 1,
    "assertions": 54,
    "products": 34,
+   "stated": 34,
+   "vex": true,
    "contains": 54,
    "in_range": 0,
    "verdicts": {
@@ -8694,6 +8843,7 @@
    "kev": 1,
    "assertions": 28,
    "products": 4,
+   "stated": 4,
    "contains": 28,
    "in_range": 0,
    "verdicts": {
@@ -8739,6 +8889,8 @@
    "kev": 1,
    "assertions": 10,
    "products": 8,
+   "stated": 8,
+   "vex": true,
    "contains": 10,
    "in_range": 0,
    "verdicts": {
@@ -8774,6 +8926,8 @@
    "kev": 1,
    "assertions": 3,
    "products": 3,
+   "stated": 3,
+   "vex": true,
    "contains": 3,
    "in_range": 0,
    "verdicts": {
@@ -8822,6 +8976,7 @@
    "kev": 1,
    "assertions": 8,
    "products": 2,
+   "stated": 2,
    "contains": 8,
    "in_range": 8,
    "verdicts": {
@@ -8857,6 +9012,8 @@
    "kev": 1,
    "assertions": 31,
    "products": 25,
+   "stated": 25,
+   "vex": true,
    "contains": 29,
    "in_range": 0,
    "verdicts": {
@@ -8947,6 +9104,8 @@
    "kev": 3,
    "assertions": 47,
    "products": 26,
+   "stated": 26,
+   "vex": true,
    "contains": 47,
    "in_range": 0,
    "verdicts": {
@@ -8983,6 +9142,8 @@
    "kev": 1,
    "assertions": 54,
    "products": 36,
+   "stated": 36,
+   "vex": true,
    "contains": 53,
    "in_range": 0,
    "verdicts": {
@@ -9028,6 +9189,8 @@
    "kev": 4,
    "assertions": 21,
    "products": 19,
+   "stated": 19,
+   "vex": true,
    "contains": 20,
    "in_range": 0,
    "verdicts": {
@@ -9065,6 +9228,8 @@
    "kev": 1,
    "assertions": 16,
    "products": 2,
+   "stated": 2,
+   "vex": true,
    "contains": 15,
    "in_range": 0,
    "verdicts": {
@@ -9134,6 +9299,8 @@
    "kev": 4,
    "assertions": 1,
    "products": 1,
+   "stated": 1,
+   "vex": true,
    "contains": 1,
    "in_range": 0,
    "verdicts": {
@@ -9187,6 +9354,8 @@
    "kev": 1,
    "assertions": 16,
    "products": 7,
+   "stated": 7,
+   "vex": true,
    "contains": 12,
    "in_range": 3,
    "verdicts": {
@@ -9221,6 +9390,8 @@
    "kev": 1,
    "assertions": 3,
    "products": 3,
+   "stated": 3,
+   "vex": true,
    "contains": 1,
    "in_range": 0,
    "verdicts": {
@@ -9271,6 +9442,8 @@
    "kev": 1,
    "assertions": 4,
    "products": 2,
+   "stated": 2,
+   "vex": true,
    "contains": 3,
    "in_range": 3,
    "verdicts": {
@@ -9317,6 +9490,8 @@
    "kev": 1,
    "assertions": 4,
    "products": 2,
+   "stated": 2,
+   "vex": true,
    "contains": 3,
    "in_range": 0,
    "verdicts": {
@@ -9353,6 +9528,7 @@
    "kev": 2,
    "assertions": 4,
    "products": 3,
+   "stated": 3,
    "contains": 4,
    "in_range": 0,
    "verdicts": {
@@ -9423,6 +9599,8 @@
    "kev": 2,
    "assertions": 35,
    "products": 25,
+   "stated": 25,
+   "vex": true,
    "contains": 22,
    "in_range": 0,
    "verdicts": {
@@ -9451,6 +9629,7 @@
      "unranged": true,
      "year": 2025,
      "cves": [
+      "CVE-2016-4657",
       "CVE-2019-8720",
       "CVE-2021-1870",
       "CVE-2021-1871",
@@ -9461,6 +9640,7 @@
       "CVE-2021-30666",
       "CVE-2021-30761",
       "CVE-2021-30762",
+      "CVE-2022-22620",
       "CVE-2023-23529",
       "CVE-2023-28204",
       "CVE-2023-28205",
@@ -9476,9 +9656,10 @@
       "CVE-2025-24201",
       "CVE-2025-43529"
      ],
-     "note": "Every CVE here is one CISA lists as exploited in this product family (2019 to 2025).",
+     "note": "Every CVE here is one CISA lists as exploited in this product family (2016 to 2025). CVE-2016-4657 and CVE-2022-22620 were added on 15 December 2026: KEV files them under \"Apple iOS\", not WebKit, so the first pass missed them.",
      "trackers": [],
      "kev": {
+      "CVE-2016-4657": "2022-05-24",
       "CVE-2019-8720": "2022-05-23",
       "CVE-2021-1870": "2021-11-03",
       "CVE-2021-1871": "2021-11-03",
@@ -9489,6 +9670,7 @@
       "CVE-2021-30666": "2021-11-03",
       "CVE-2021-30761": "2021-11-03",
       "CVE-2021-30762": "2021-11-03",
+      "CVE-2022-22620": "2022-02-11",
       "CVE-2023-23529": "2023-02-14",
       "CVE-2023-28204": "2023-05-22",
       "CVE-2023-28205": "2023-04-10",
@@ -9506,14 +9688,16 @@
      }
     }
    ],
-   "kev": 24,
-   "assertions": 280,
+   "kev": 26,
+   "assertions": 284,
    "products": 41,
-   "contains": 251,
+   "stated": 41,
+   "vex": true,
+   "contains": 254,
    "in_range": 0,
    "verdicts": {
-    "fixed": 206,
-    "not_affected": 29,
+    "fixed": 209,
+    "not_affected": 30,
     "workaround": 18,
     "affected": 27
    },
@@ -9578,6 +9762,8 @@
    "kev": 13,
    "assertions": 224,
    "products": 58,
+   "stated": 58,
+   "vex": true,
    "contains": 218,
    "in_range": 0,
    "verdicts": {
@@ -9631,6 +9817,8 @@
    "kev": 7,
    "assertions": 4,
    "products": 1,
+   "stated": 1,
+   "vex": true,
    "contains": 4,
    "in_range": 0,
    "verdicts": {
@@ -9677,6 +9865,8 @@
    "kev": 6,
    "assertions": 7,
    "products": 1,
+   "stated": 1,
+   "vex": true,
    "contains": 7,
    "in_range": 0,
    "verdicts": {
@@ -9729,6 +9919,8 @@
    "kev": 6,
    "assertions": 12,
    "products": 5,
+   "stated": 5,
+   "vex": true,
    "contains": 12,
    "in_range": 0,
    "verdicts": {
@@ -9777,6 +9969,8 @@
    "kev": 6,
    "assertions": 18,
    "products": 15,
+   "stated": 15,
+   "vex": true,
    "contains": 4,
    "in_range": 0,
    "verdicts": {
@@ -9804,6 +9998,7 @@
      "cves": [
       "CVE-2019-11510",
       "CVE-2019-11539",
+      "CVE-2020-8218",
       "CVE-2020-8243",
       "CVE-2020-8260",
       "CVE-2021-22893",
@@ -9824,6 +10019,7 @@
      "kev": {
       "CVE-2019-11510": "2021-11-03",
       "CVE-2019-11539": "2021-11-03",
+      "CVE-2020-8218": "2022-03-07",
       "CVE-2020-8243": "2021-11-03",
       "CVE-2020-8260": "2021-11-03",
       "CVE-2021-22893": "2021-11-03",
@@ -9851,9 +10047,11 @@
      ]
     }
    ],
-   "kev": 16,
+   "kev": 17,
    "assertions": 14,
    "products": 3,
+   "stated": 3,
+   "vex": true,
    "contains": 14,
    "in_range": 0,
    "verdicts": {
@@ -9905,6 +10103,8 @@
    "kev": 6,
    "assertions": 16,
    "products": 7,
+   "stated": 7,
+   "vex": true,
    "contains": 14,
    "in_range": 0,
    "verdicts": {
@@ -9950,6 +10150,7 @@
    "kev": 2,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -9988,6 +10189,7 @@
    "kev": 2,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -10031,6 +10233,8 @@
    "kev": 4,
    "assertions": 4,
    "products": 4,
+   "stated": 4,
+   "vex": true,
    "contains": 4,
    "in_range": 0,
    "verdicts": {
@@ -10116,13 +10320,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 98,
-   "products": 52,
-   "contains": 89,
+   "assertions": 102,
+   "products": 53,
+   "stated": 53,
+   "vex": true,
+   "contains": 93,
    "in_range": 15,
    "verdicts": {
     "present": 31,
-    "fixed": 54,
+    "fixed": 58,
     "runtime_dependent": 1,
     "not_affected": 6,
     "workaround": 4,
@@ -10185,6 +10391,8 @@
    "kev": 0,
    "assertions": 63,
    "products": 39,
+   "stated": 39,
+   "vex": true,
    "contains": 55,
    "in_range": 5,
    "verdicts": {
@@ -10222,6 +10430,8 @@
    "kev": 0,
    "assertions": 31,
    "products": 29,
+   "stated": 29,
+   "vex": true,
    "contains": 29,
    "in_range": 0,
    "verdicts": {
@@ -10271,6 +10481,7 @@
    "kev": 1,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -10332,6 +10543,8 @@
    "kev": 7,
    "assertions": 25,
    "products": 24,
+   "stated": 24,
+   "vex": true,
    "contains": 23,
    "in_range": 0,
    "verdicts": {
@@ -10434,6 +10647,8 @@
    "kev": 11,
    "assertions": 7,
    "products": 6,
+   "stated": 6,
+   "vex": true,
    "contains": 7,
    "in_range": 0,
    "verdicts": {
@@ -10749,6 +10964,8 @@
    "kev": 4,
    "assertions": 2,
    "products": 1,
+   "stated": 1,
+   "vex": true,
    "contains": 0,
    "in_range": 0,
    "verdicts": {
@@ -10830,6 +11047,8 @@
    "kev": 1,
    "assertions": 3,
    "products": 2,
+   "stated": 2,
+   "vex": true,
    "contains": 2,
    "in_range": 0,
    "verdicts": {
@@ -11059,6 +11278,8 @@
    "kev": 7,
    "assertions": 7,
    "products": 2,
+   "stated": 2,
+   "vex": true,
    "contains": 2,
    "in_range": 0,
    "verdicts": {
@@ -11345,6 +11566,8 @@
    "kev": 11,
    "assertions": 13,
    "products": 2,
+   "stated": 2,
+   "vex": true,
    "contains": 2,
    "in_range": 0,
    "verdicts": {
@@ -11464,6 +11687,8 @@
    "kev": 4,
    "assertions": 2,
    "products": 1,
+   "stated": 1,
+   "vex": true,
    "contains": 2,
    "in_range": 0,
    "verdicts": {
@@ -11569,6 +11794,8 @@
    "kev": 5,
    "assertions": 18,
    "products": 12,
+   "stated": 12,
+   "vex": true,
    "contains": 16,
    "in_range": 0,
    "verdicts": {
@@ -11632,6 +11859,7 @@
    "kev": 1,
    "assertions": 1,
    "products": 1,
+   "stated": 1,
    "contains": 1,
    "in_range": 0,
    "verdicts": {
@@ -11813,6 +12041,7 @@
    "kev": 5,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -11930,6 +12159,7 @@
    "kev": 19,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -12056,6 +12286,7 @@
    "kev": 6,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -12107,6 +12338,8 @@
    "kev": 0,
    "assertions": 2,
    "products": 1,
+   "stated": 1,
+   "vex": true,
    "contains": 2,
    "in_range": 0,
    "verdicts": {
@@ -12225,6 +12458,7 @@
    "kev": 6,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -12310,6 +12544,8 @@
    "kev": 4,
    "assertions": 20,
    "products": 9,
+   "stated": 9,
+   "vex": true,
    "contains": 5,
    "in_range": 0,
    "verdicts": {
@@ -12369,6 +12605,7 @@
    "kev": 2,
    "assertions": 0,
    "products": 0,
+   "stated": 0,
    "contains": 0,
    "in_range": 0,
    "verdicts": {},
@@ -12453,6 +12690,8 @@
    "kev": 0,
    "assertions": 1,
    "products": 1,
+   "stated": 1,
+   "vex": true,
    "contains": 1,
    "in_range": 0,
    "verdicts": {
@@ -12527,16 +12766,16 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 6052,
-   "latest": "2026-12-14",
+   "assertions": 6038,
+   "latest": "2026-12-15",
    "publishers": {
-    "Red Hat Product Security": 3698,
+    "Red Hat Product Security": 3707,
     "Siemens ProductCERT": 926,
-    "CISA": 748,
+    "CISA": 747,
     "Cisco": 256,
-    "Microsoft Security Response Center": 235,
-    "ABB PSIRT": 84,
-    "Schneider Electric CPCERT": 77,
+    "Microsoft Security Response Center": 211,
+    "ABB PSIRT": 87,
+    "Schneider Electric CPCERT": 76,
     "SICK PSIRT": 22,
     "Stackable GmbH": 3,
     "Open-Xchange GmbH": 2,

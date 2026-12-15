@@ -18,6 +18,7 @@ Run `python -m xenolith score CVE-2026-114938` to see one CVE's parts.
 from __future__ import annotations
 
 import math
+import re
 from datetime import date, timedelta
 
 VERSION = "1.3"            # the method the site ranks by
@@ -190,7 +191,7 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
     """
     # Exploitation
     out: dict = {}
-    if method >= "1.3":
+    if _ver(method) >= (1, 3):
         return _score_13(today=today, kev_added=kev_added, ransomware=ransomware, level=level, level_date=level_date,
                          epss=epss, lev_value=lev_value, lev_recent_value=lev_recent_value, epss_high=epss_high,
                          published=published, cvss=cvss, products=products, unfixed=unfixed, ssvc=ssvc, listed=listed,
@@ -200,7 +201,7 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
         basis = "kev"
     else:
         options = {"statement": EVIDENCE_FLOOR.get(level or "", 0.0), "epss": epss or 0.0, "lev": lev_value or 0.0}
-        if method >= "1.2":
+        if _ver(method) >= (1, 2):
             # An analyst's assertion of exploitation outside KEV: CISA's own SSVC assessment,
             # or a listing on the EU exploited-vulnerabilities list (`listed` is its date).
             if (ssvc or {}).get("e") == "active":
@@ -218,7 +219,7 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
 
     # Recency: the newest dated development
     events = {"kev": kev_added, "report": level_date if level else None, "epss": None if kev_added else epss_jump, "published": published}
-    if method >= "1.2" and not kev_added:
+    if _ver(method) >= (1, 2) and not kev_added:
         events["euvd"] = listed
         events["ssvc"] = ssvc.get("ts") if (ssvc or {}).get("e") == "active" else None
     events = {k: v for k, v in events.items() if v and v[:10] <= today}
@@ -231,14 +232,14 @@ def score(*, today: str, kev_added: str | None = None, ransomware: bool = False,
 
     # Severity
     share = cvss / 10.0 if cvss is not None else NO_CVSS_SHARE
-    if method >= "1.2" and ssvc:
+    if _ver(method) >= (1, 2) and ssvc:
         s = SEVERITY_CVSS * share + (SEVERITY_AUTOMATABLE if ssvc.get("a") == "yes" else 0) + (SEVERITY_TOTAL if ssvc.get("i") == "total" else 0)
         out["sev"] = "ssvc"
     else:
         s = WEIGHTS["severity"] * share
 
     parts = {"x": round(x, 1), "r": round(r, 1), "p": round(p, 1), "s": round(s, 1)}
-    out.update({"t": round(sum(parts.values())), **parts, "basis": basis})
+    out.update({"t": _whole(sum(parts.values())), **parts, "basis": basis})
     if dev:
         out.update({"dev": dev, "devk": devk})
     return out
@@ -317,10 +318,21 @@ def _score_13(*, today, kev_added, ransomware, level, level_date, epss, lev_valu
     p = _reach(products, unfixed)
     s = _severity(cvss, ssvc, out)
     parts = {"x": round(x, 1), "r": round(r, 1), "p": round(p, 1), "s": round(s, 1)}
-    out.update({"t": round(sum(parts.values())), **parts, "basis": basis})
+    out.update({"t": _whole(sum(parts.values())), **parts, "basis": basis})
     if dev:
         out.update({"dev": dev, "devk": devk})
     return out
+
+
+def _ver(method: str) -> tuple:
+    """A method version as numbers, so 1.10 sorts after 1.3."""
+    return tuple(int(x) for x in re.findall(r"\d+", method))
+
+
+def _whole(total: float) -> int:
+    """The total as a whole number, halves rounded up. Python's round() goes to the even
+    neighbour, which sent 74.5 to 74 (High) and 71.5 to 72."""
+    return math.floor(round(total, 1) + 0.5)
 
 
 def listable(development: str | None, today: str) -> bool:
@@ -337,7 +349,7 @@ def method() -> dict:
     """The numbers the site's method page prints, so the page always matches this file."""
     return {
         "version": VERSION, "shadow": SHADOW, "weights": WEIGHTS, "severity_split": [SEVERITY_CVSS, SEVERITY_AUTOMATABLE, SEVERITY_TOTAL], "kev": KEV_POINTS, "ransomware": RANSOMWARE_POINTS,
-        "not_kev_max": NOT_KEV_MAX, "floors": {k: v for k, v in EVIDENCE_FLOOR.items() if VERSION < "1.3" or k != "exploited"}, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS, "list_days": LIST_DAYS,
+        "not_kev_max": NOT_KEV_MAX, "floors": {k: v for k, v in EVIDENCE_FLOOR.items() if _ver(VERSION) < (1, 3) or k != "exploited"}, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS, "list_days": LIST_DAYS,
         "epss_jump": EPSS_JUMP, "reach_products": [REACH_PRODUCT_POINTS, REACH_PRODUCT_FULL],
         "reach_open": [REACH_OPEN_POINTS, REACH_OPEN_FULL], "no_cvss_share": NO_CVSS_SHARE,
         "bands": [["Critical", 75], ["High", 55], ["Medium", 35], ["Low", 0]], "lev_window": LEV_WINDOW,

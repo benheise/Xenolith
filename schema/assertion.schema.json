@@ -52,11 +52,12 @@
     "cves": {
       "type": "object",
       "propertyNames": {
-        "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+        "pattern": "^(CVE-[0-9]{4}-[0-9]{4,}|[A-Z][A-Z0-9]*(-[A-Z0-9]+)+)$"
       },
       "additionalProperties": {
         "$ref": "#/$defs/status"
-      }
+      },
+      "description": "Status per CVE ID, or per advisory ID (a GHSA, say) for a flaw tracked before it has a CVE."
     },
     "verdict": {
       "$ref": "#/$defs/status",
@@ -100,7 +101,7 @@
     },
     "notes": {
       "type": "string",
-      "maxLength": 600
+      "maxLength": 1200
     },
     "category": {
       "type": [
@@ -147,6 +148,15 @@
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
       "description": "SHA-256 of the bytes the statement was read from: the notices document, the submitted SBOM or the scanned artifact."
+    },
+    "exploitation": {
+      "enum": [
+        "exploited",
+        "attempted",
+        "demonstrated_preauth",
+        "demonstrated_postauth"
+      ],
+      "description": "What the source reports about attacks on this product through the row's CVEs (CONTRIBUTING.md, exploitation levels). Absent when the source says nothing."
     }
   },
   "$defs": {

@@ -30,6 +30,22 @@ def fetch_epss(cves: list[str]) -> dict:
     return {"date": date, "scores": dict(sorted(scores.items()))}
 
 
+def plausible(new: dict, old: dict, share: float = 0.9) -> str | None:
+    """Why a fetched EPSS file should not replace the stored one, or None when it may.
+
+    FIRST's API answers 200 with an empty list when it is unwell. Writing that would strip the
+    EPSS basis from every unconfirmed flaw, so a fetch that returns no date, or loses more than a
+    tenth of the CVEs scored yesterday, is refused and the stored file is kept.
+    """
+    had = set((old or {}).get("scores") or {})
+    got = set(new.get("scores") or {})
+    if not new.get("date") or not got:
+        return "the API returned no scores"
+    if had and len(got & had) < share * len(had):
+        return f"only {len(got & had)} of the {len(had)} CVEs scored before came back"
+    return None
+
+
 def _cvss(record: dict) -> dict:
     """The newest CVSS score in the record: the CNA's own if present, otherwise an ADP's (CISA Vulnrichment)."""
     containers = [record["containers"].get("cna", {})] + list(record["containers"].get("adp", []))
@@ -213,7 +229,7 @@ def highs_from(daily: dict, threshold: float, history: dict | None = None, days:
                 known.setdefault(d, v)
         for i in range(len(seq) - 1, 0, -1):
             day, now = seq[i]
-            if now - seq[i - 1][1] < threshold:
+            if round(now - seq[i - 1][1], 5) < threshold:    # 0.3 - 0.2 is 0.09999… in floats
                 continue
             start = (date.fromisoformat(day) - timedelta(days=days)).isoformat()
             before = [v for d, v in known.items() if start <= d < day]

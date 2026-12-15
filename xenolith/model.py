@@ -245,6 +245,8 @@ def dedupe(assertions: Iterable[dict]) -> list[dict]:
                 prev["references"].append(ref)
         if a["updated"] > prev["updated"]:
             prev["updated"] = a["updated"]
+        if a.get("notes") and a["notes"] not in prev.get("notes", ""):   # one row per CVE: keep each row's note
+            prev["notes"] = clean_text(f"{prev.get('notes', '')} {a['notes']}".strip(), 1200)
     return sorted(merged.values(), key=lambda a: (a["component"], a["product_key"], a["version"], a["id"]))
 
 

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fzbQozIPdsvSgTGi/Dncy+I2IJ6xagMBhP9h5JRJs1s='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -389,6 +390,22 @@ function relDate(iso) {
   const d = daysAgo(iso);
   return d == null || d < 0 || d > 30 ? "" : d === 0 ? "Today" : d === 1 ? "Yesterday" : `${d} days ago`;
 }
+// Which feeds behind the scores are out of date. A push rebuilds the site without fetching anything,
+// so the build date alone says nothing about how fresh the feeds are.
+const FEED_NAMES = { kev: "CISA KEV", vulnrichment: "CISA SSVC", msf: "Metasploit", nuclei: "Nuclei", edb: "Exploit-DB",
+  euvd: "the EU exploited list", circl: "CIRCL sightings", cve: "CVE records", cwe: "CWE names" };
+function staleFeeds(now = Date.now()) {
+  const days = iso => iso ? Math.floor((now - Date.parse(String(iso).slice(0, 10))) / 864e5) : Infinity;
+  const out = [];
+  for (const [k, v] of Object.entries((META.enrich || {}).sources || {}))
+    if (days(v.ok) > 3) out.push(`${FEED_NAMES[k] || k} (last read ${v.ok ? fmtDate(v.ok) : "never"})`);
+  if (META.epss_date && days(META.epss_date) > 4) out.push(`EPSS (scores of ${fmtDate(META.epss_date)})`);
+  return out;
+}
+function staleNote() {
+  const s = staleFeeds();
+  return s.length ? `<p class="small" role="status"><b>Some feeds are out of date:</b> ${esc(s.join(", "))}. Scores may lag; check the sources before you act.</p>` : "";
+}
 function dateEl(iso) { return `<time datetime="${esc(String(iso).slice(0, 10))}">${esc(fmtDate(iso))}</time>`; }
 function norm(s) { return String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, ""); }
 // Spacing and punctuation dropped, so "next.js", "nextjs" and "Next JS" all compare equal.
@@ -668,10 +685,11 @@ const HOSTS = {
     "On IIS or their own web server (Reporting Services, ScreenConnect, IIS Express). Patch .NET Framework on the server."],
 };
 function hostName(id) { return (HOSTS[id] || [compName(id)])[0]; }
-function hostLink(id, n) {
+function hostLink(id, hp) {
   const h = HOSTS[id] || [compName(id), `run on ${compName(id)}`, ""];
+  const [n, stated] = [].concat(hp);     // [listed, of which have their own statement on this flaw]
   return `<a href="#c=${encodeURIComponent(id)}&f=hosted">${fmt(n)} product${n === 1 ? "" : "s"} that ${esc(h[1])}</a>
-    <span class="small muted">from vendor docs and notices, with no vendor statement on this CVE. ${esc(h[2])}</span>`;
+    <span class="small muted">listed from vendor docs and notices, not from statements on this CVE${stated ? `; ${fmt(stated)} of them also ${stated === 1 ? "has" : "have"} a vendor statement on it` : ""}. ${esc(h[2])}</span>`;
 }
 function compName(id) { const c = META.components.find(x => x.id === id); return c ? c.id : id; }
 function bindCards() {
@@ -703,7 +721,7 @@ async function showComponent(id, filterKey, text) {
       <h2>${best >= 0 ? scoreChip(best, true) + " " : ""}${esc(i.name)} <span class="small muted" style="font-weight:400">${esc(i.year)}</span></h2>
       ${rows.length ? cveMetrics(rows, (i.kev_ransomware || []).length ? `<span class="hot">Ransomware<b>Known use</b></span>` : "") : ""}
       ${i.note ? `<div class="meta">${esc(i.note)}</div>` : ""}
-      ${Object.entries(i.hp || {}).filter(([, n]) => n).map(([hc, n]) => `<div class="meta">Also check the servers of ${hostLink(hc, n)}</div>`).join("")}
+      ${Object.entries(i.hp || {}).filter(([, n]) => [].concat(n)[0]).map(([hc, n]) => `<div class="meta">Also check the servers of ${hostLink(hc, n)}</div>`).join("")}
       ${rows.length ? cveTable(rows, i.name) : ""}
       ${(i.trackers || []).length ? `<div class="meta">Trackers: ${i.trackers.map(u => link(u)).join(", ")}</div>` : ""}
     </section>`;
@@ -712,11 +730,12 @@ async function showComponent(id, filterKey, text) {
     <button class="back" id="back">← All components</button>
     <h1>${esc(c.name)}</h1>
     <div class="small muted">Upstream: ${link(c.upstream)}${c.purl ? ` · <span class="kbd">${esc(c.purl)}</span>` : ""}</div>
-    ${c.products ? `<div class="small"><a href="data/vex/${encodeURIComponent(c.id)}.cdx.json" download>Download these statements as VEX (CycloneDX 1.6)</a>
+    ${c.vex ? `<div class="small"><a href="data/vex/${encodeURIComponent(c.id)}.cdx.json" download>Download these statements as VEX (CycloneDX 1.6)</a>
       <span class="muted">compiled by the census from vendor statements, not issued by the vendors</span></div>` : ""}
     ${incidents}
     <div class="stats">
-      <div class="stat"><b>${fmt(c.products)}</b><span>products with statements</span></div>
+      <div class="stat"><b>${fmt(c.stated ?? c.products)}</b><span>products with statements</span></div>
+      ${c.hosted ? `<div class="stat"><b>${fmt(c.hosted)}</b><span>listed as running on it</span></div>` : ""}
       <div class="stat"><b>${fmt(c.contains)}</b><span>confirmed to contain it</span></div>
       <div class="stat"><b>${fmt((c.verdicts || {}).affected || 0)}</b><span>affected, no fix stated</span></div>
       ${c.in_range ? `<div class="stat"><b>${fmt(c.in_range)}</b><span>list a vulnerable version</span></div>` : ""}
@@ -725,7 +744,7 @@ async function showComponent(id, filterKey, text) {
     <div class="chips" role="group" aria-label="Filter by status">
       ${FILTERS.filter(f => (!EXPLOIT_FILTERS.has(f[0]) || counts[f[0]] || f[0] === filt[0]) && (f[0] !== "hosted" || HOSTS[id] || f[0] === filt[0])).map(f => `<button class="chip" data-f="${f[0]}" aria-pressed="${f[0] === filt[0]}">${esc(f[1])} <span class="muted">${fmt(counts[f[0]])}</span></button>`).join("")}
     </div>
-    <input class="filter" id="tfilter" type="search" placeholder="Filter by vendor or product…" value="${esc(text)}">
+    <input class="filter" id="tfilter" type="search" aria-label="Filter by vendor or product" placeholder="Filter by vendor or product…" value="${esc(text)}">
     <div class="list" id="rows"></div>
     <button class="chip more" id="more" hidden>Show more</button>`;
   $("#back").addEventListener("click", () => go({ census: 1 }));
@@ -807,7 +826,7 @@ function statementCard(r, opts = {}) {
       version change. The listed versions were not checked against CVE ranges; check the distribution's security tracker.</div>` : ""}
     ${r.rc === "outside" ? `<div class="meta">Listed version is outside the affected ranges in the CVE record. Older, end-of-life branches are often missing from those ranges.</div>` : ""}
     ${cves ? `<div class="cves">${cves}</div>` : ""}
-    <div class="meta">${esc(EVIDENCE[r.e] || r.e)} · ${link(r.u, who)}${r.d ? ` · as of ${dateEl(r.d)}` : ""}${r.cat && r.src !== "csaf" ? ` · ${esc(r.cat)}` : ""}</div>
+    <div class="meta">${esc(r.src === "csaf" && r.pub === "CISA" ? "Advisory republished or written by CISA" : EVIDENCE[r.e] || r.e)} · ${link(r.u, who)}${r.d ? ` · as of ${dateEl(r.d)}` : ""}${r.cat && r.src !== "csaf" ? ` · ${esc(r.cat)}` : ""}</div>
     ${opts.inProduct ? (() => { const pv = rowProv(r), line = provParts(pv.fv, pv.dp, pv.h, r.e, false);
       return line ? `<div class="meta">${line}</div>` : ""; })() : ""}
     ${(r.n || refs) ? `<details><summary>Notes and references</summary>
@@ -915,7 +934,7 @@ async function renderInventory(key) {
     <p class="small muted">From the vendor's own open source notices. Pick a product version, then filter.</p>
     <div class="chips" role="group" aria-label="Product version">${docs.map((d, i) =>
       `<button class="chip" data-doc="${i}" aria-pressed="${i === 0}">${esc(d.v || "all")} <span class="muted">${fmt(d.c.length)}</span></button>`).join("")}</div>
-    <input class="filter" id="invfilter" type="search" placeholder="Filter components…">
+    <input class="filter" id="invfilter" type="search" aria-label="Filter components" placeholder="Filter components…">
     <div class="meta" id="invsrc"></div>
     <button class="chip" id="cdx" style="margin:8px 0">Download as CycloneDX</button>
     <div class="card"><table class="small" style="width:100%;border-collapse:collapse" id="invtable"></table></div>`;
@@ -1032,7 +1051,7 @@ function showScore() {
     <table><thead><tr><th scope="col">Part</th><th scope="col">Question</th><th scope="col" class="n">Points</th></tr></thead><tbody>
       <tr><td>Exploitation</td><td>Is it being used in attacks, or likely to be?</td><td class="n">${w.exploitation}</td></tr>
       <tr><td>Recency</td><td>How new is the latest development?</td><td class="n">${w.recency}</td></tr>
-      <tr><td>Reach</td><td>How many products carry it, and how many have no fix?</td><td class="n">${w.reach}</td></tr>
+      <tr><td>Reach</td><td>How many products have a statement on it, and how many have no fix?</td><td class="n">${w.reach}</td></tr>
       <tr><td>Severity</td><td>How bad is it if it lands, and how easily?</td><td class="n">${w.severity}</td></tr>
       <tr><th scope="row">Total</th><td></td><td class="n"><b>100</b></td></tr></tbody></table>
     <table><thead><tr><th scope="col">Band</th><th scope="col" class="n">Score</th></tr></thead><tbody>${bands}</tbody></table>
@@ -1091,9 +1110,9 @@ function showScore() {
       If fewer than 15 flaws qualify, the list is shorter.</p>
 
     <h2>Reach: up to ${w.reach} points</h2>
-    <p>Reach counts products in the census, so it measures how much of an enterprise estate could carry the flaw.</p>
+    <p>Reach counts products in the census, so it measures how much of an enterprise estate had to ask the question. A statement is any verdict from a vendor or an incident tracker, including “not affected”: the number shows how widely the component is embedded, not how many products are vulnerable.</p>
     <ul>
-      <li><b>Products with a vendor statement about the flaw:</b> up to ${m.reach_products[0]} points, all of them at ${fmt(m.reach_products[1])} products.</li>
+      <li><b>Products with a statement about the flaw:</b> up to ${m.reach_products[0]} points, all of them at ${fmt(m.reach_products[1])} products.</li>
       <li><b>Products with no fix stated</b> (affected, or workaround only): up to ${m.reach_open[0]} points, all of them at ${fmt(m.reach_open[1])} products.</li>
     </ul>
     <p>Both use a logarithmic scale, so going from 1 product to 10 counts as much as going from 10 to 100. Points = maximum × log(1 + products) ÷ log(1 + the full-marks number).</p>
@@ -1234,13 +1253,14 @@ let allShown = 50;
 async function showAll(sel) {
   let data;
   try { data = await cves(); } catch (e) { app.innerHTML = `<p class="muted">Could not load CVE data (${esc(e.message)}).</p>`; return; }
-  const on = new Set((sel || "").split(",").filter(Boolean));
+  // Only known filter names: the value comes from the address bar and is written back into links.
+  const on = new Set((sel || "").split(",").filter(k => ALL_FILTERS.some(f => f[0] === k)));
   const tests = ALL_FILTERS.filter(f => on.has(f[0]));
   const rows = Object.entries(data.cves).map(([id, r]) => ({ id, ...r })).filter(r => tests.every(f => f[2](r)))
     .sort((a, b) => ((b.sc || {}).t ?? -1) - ((a.sc || {}).t ?? -1) || a.id.localeCompare(b.id));
   statusEl.textContent = `${fmt(rows.length)} of ${fmt(Object.keys(data.cves).length)} scored CVEs`;
   const chip = f => { const next = new Set(on); next.has(f[0]) ? next.delete(f[0]) : next.add(f[0]);
-    return `<a class="flag${on.has(f[0]) ? " hot" : ""}" role="button" aria-pressed="${on.has(f[0])}" href="#all=${[...next].join(",")}" style="padding:5px 12px;margin:0 6px 8px 0;text-decoration:none">${on.has(f[0]) ? "✓ " : ""}${f[1]}</a>`; };
+    return `<a class="flag${on.has(f[0]) ? " hot" : ""}" role="button" aria-pressed="${on.has(f[0])}" href="#all=${esc([...next].join(","))}" style="padding:5px 12px;margin:0 6px 8px 0;text-decoration:none">${on.has(f[0]) ? "✓ " : ""}${f[1]}</a>`; };
   const body = rows.slice(0, allShown).map(r => `<tr><td>${cveLink(r.id)}<div class="small muted">${esc(r.i)}</div>
       <div class="small">${r.k ? `<span class="flag hot">KEV</span> ` : ""}${r.kx && r.kx.ft ? `<span class="flag hot">Forensic triage</span> ` : ""}${r.xp ? `<span class="flag">Public exploit</span> ` : ""}</div></td>
     <td class="n"><b>${r.sc ? r.sc.t : "n/a"}</b></td>
@@ -1372,7 +1392,7 @@ async function showCve(id) {
   if (r.pub) row("Published", dateEl(r.pub));
   row("Component", `<a href="#c=${encodeURIComponent(r.c)}">${esc(comp ? comp.name : r.c)}</a>`);
   row("Products", r.n ? `<a href="#c=${encodeURIComponent(r.c)}">${fmt(r.n)} with a vendor statement</a>${r.u ? `, ${fmt(r.u)} with no fix stated` : ""}` : `<span class="small muted">no vendor statements yet</span>`);
-  for (const [hc, hn] of Object.entries(r.hp || {})) if (hn) row(hc === "iis" ? "Runs on IIS" : `Serves ${esc(hostName(hc))}`, hostLink(hc, hn));
+  for (const [hc, hn] of Object.entries(r.hp || {})) if ([].concat(hn)[0]) row(hc === "iis" ? "Runs on IIS" : `Serves ${esc(hostName(hc))}`, hostLink(hc, hn));
   if (r.cvss && r.cvss.vector) row("CVSS vector", `<span class="hash">${esc(r.cvss.vector)}</span>`);
   // Evidence of attacks outranks a forecast, so it leads the card when there is any.
   const lead = r.k || r.x === "exploited" ? `<span class="badge x-exploited">Exploited in the wild</span>` : r.x ? exploitBadge(r.x) : "";
@@ -1469,10 +1489,18 @@ const THREAT_WHY = {
   demonstrated_postauth: "A working exploit exists that needs a login. Not seen in attacks yet.",
 };
 function threatCard(t, i) {
-  const flagged = (t.flagged || []).map(f =>
-    `<a href="#p=${encodeURIComponent(f.k)}" data-p="${esc(f.k)}">${esc(f.p.toLowerCase().startsWith(f.s.toLowerCase()) ? f.p : `${f.s} ${f.p}`)}</a>`).join(", ");
-  const more = t.flagged_total > (t.flagged || []).length ? ` and ${t.flagged_total - t.flagged.length} more` : "";
-  const named = t.level === "exploited" ? "Products named in attacks" : "Products with a working exploit";
+  // Each product under the heading its own report earns: a flaw exploited somewhere does not make
+  // every flagged product one that was attacked.
+  const NAMED = { exploited: "Products named in attacks", attempted: "Attack attempts seen against",
+    demonstrated_preauth: "Working exploit shown for", demonstrated_postauth: "Working exploit shown for" };
+  const byHeading = new Map();
+  for (const f of t.flagged || []) {
+    const h = NAMED[f.x] || NAMED.demonstrated_preauth;
+    byHeading.set(h, (byHeading.get(h) || []).concat(
+      `<a href="#p=${encodeURIComponent(f.k)}" data-p="${esc(f.k)}">${esc(f.p.toLowerCase().startsWith(f.s.toLowerCase()) ? f.p : `${f.s} ${f.p}`)}</a>`));
+  }
+  const more = t.flagged_total > (t.flagged || []).length ? ` and ${t.flagged_total - t.flagged.length} more flagged` : "";
+  const flagged = [...byHeading].map(([h, links]) => `<b>${h}:</b> ${links.join(", ")}`).join(" · ");
   const sc = t.score || {};
   const rel = relDate(sc.dev || t.date);
   const filter = t.flagged_total ? `&f=${t.level === "exploited" ? "exploited" : t.level === "attempted" ? "attempted" : "demonstrated"}` : "";
@@ -1495,7 +1523,7 @@ function threatCard(t, i) {
           ${cz.bod ? `<br><b>Federal deadline (BOD 26-04).</b> ${bodLine(cz.bod)}` : ""}</div>` : ""}
         <div class="meta">${esc(THREAT_WHY[t.level] || "")}${t.note ? ` ${esc(t.note)}` : ""}</div>
         ${cveTable(scores, t.title)}
-        ${flagged ? `<div class="meta"><b>${named}:</b> ${flagged}${more}</div>` : ""}
+        ${flagged ? `<div class="meta">${flagged}${more}</div>` : ""}
         <div class="meta"><a class="act" href="#c=${encodeURIComponent(t.c)}${filter}">
           ${t.products ? `${fmt(t.products)} product${t.products === 1 ? "" : "s"} with a vendor statement` : "See the component"}${t.unfixed ? `, ${fmt(t.unfixed)} with no fix stated` : ""}</a></div>
       </details>
@@ -1505,7 +1533,7 @@ function threatCard(t, i) {
 function showThreats() {
   const all = META.threats || [];
   const m = META.scoring;
-  statusEl.textContent = `Top ${all.length} of ${fmt(META.counts.scored_items || all.length)} scored flaws, updated ${fmtDate(META.built)}`;
+  statusEl.textContent = `Top ${all.length} of ${fmt(META.counts.scored_items || all.length)} scored flaws, feeds read ${fmtDate((META.enrich || {}).fetched || META.built)}`;
   const earlier = (META.earlier || []).map(t => {
     const sc = t.score || {};
     const why = t.level === "none" ? "No exploitation report" : sc.dev ? `Last development ${dateEl(sc.dev)}` : "";
@@ -1517,6 +1545,7 @@ function showThreats() {
     <p>Flaws in shared components and vendor engines with a development in the last ${m.list_days} days, ranked by threat score. The score runs
       from 0 to 100 and rewards confirmed exploitation, a development in the last ${m.fresh_days} days, wide reach across products, and severity.</p>
     <p><a class="act" href="#score">How the score works</a></p>
+    ${staleNote()}
     ${all.length ? `<ol class="tlist" style="margin-top:12px">${all.map(threatCard).join("")}</ol>` : `<p class="muted">No scored flaws in the current data.</p>`}
     <p class="small">Follow this list: <a href="data/feed.xml">Atom feed</a>, <a href="data/feed.json">JSON feed</a> ·
       <a href="#all">Browse and filter all ${fmt(META.counts.scored_cves || 0)} scored CVEs</a> · <a href="data/cves.csv" download>Download CSV</a></p>
@@ -2022,7 +2051,8 @@ function renderFooter() {
     <p>All data is in the repository as NDJSON under <a href="${REPO}/tree/main/data" target="_blank" rel="noopener">data/</a>,
     refreshed daily. Contribute notices links, statements or SBOMs through <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">pull requests</a>.
     Statements are reproduced from their sources, with links. Always confirm against the vendor's own advisory before you act.</p>
-    <p>Built ${dateEl(META.built)} · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
+    <p>Built ${dateEl(META.built)}. Exploitation feeds last read ${dateEl((META.enrich || {}).fetched || META.built)}; EPSS scores of ${dateEl(META.epss_date || META.built)}.
+      <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>${staleNote()}`;
 }
 
 // ---------------------------------------------------------------- boot
