@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15T00:47:35Z",
+ "built": "2026-12-15T02:47:11Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -53,7 +53,7 @@
     }
    ],
    "flagged_total": 6,
-   "products": 68,
+   "products": 71,
    "unfixed": 3,
    "score": {
     "act": 1.0,
@@ -69,7 +69,7 @@
     "dev": "2026-12-11",
     "devk": "report",
     "v": "CVE-2026-142748",
-    "n": 68,
+    "n": 71,
     "u": 3
    },
    "cisa": {
@@ -304,7 +304,8 @@
       false
      ]
     },
-    "ft": true
+    "ft": true,
+    "xp": true
    },
    "epss": 0.55467,
    "scores": [
@@ -1178,7 +1179,7 @@
    "cvss": 9.8
   }
  ],
- "epss_date": "2026-12-13",
+ "epss_date": "2026-12-14",
  "earlier": [
   {
    "c": "log4j-core",
@@ -1742,7 +1743,7 @@
     },
     {
      "v": "CVE-2023-50164",
-     "e": 0.77622,
+     "e": 0.77335,
      "t": 44,
      "l": 1.0
     }
@@ -1973,6 +1974,13 @@
  "changes": [
   {
    "date": "2026-12-15",
+   "cve": "CVE-2026-105519",
+   "kind": "exploit",
+   "text": "Nuclei detection template published",
+   "i": "Path-equivalence access bypass (out-of-band fix, December 2026)"
+  },
+  {
+   "date": "2026-12-15",
    "cve": "GHSA-5X85-G4VC-GQ53",
    "kind": "score",
    "text": "Threat score band: Critical → High (74)",
@@ -2047,48 +2055,41 @@
    "kind": "epss",
    "text": "EPSS band: medium → critical (55.5%)",
    "i": "Path-equivalence access bypass (out-of-band fix, December 2026)"
-  },
-  {
-   "date": "2026-12-12",
-   "cve": "CVE-2023-28434",
-   "kind": "exploit",
-   "text": "Nuclei detection template published",
-   "i": "Exploited flaws without version data (CISA KEV)"
   }
  ],
  "enrich": {
-  "fetched": "2026-12-13",
+  "fetched": "2026-12-15",
   "kev": {
    "version": "2026.12.11",
    "count": 1826
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    },
    "cve": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    },
    "cwe": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    },
    "edb": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    },
    "euvd": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    },
    "kev": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    },
    "msf": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    },
    "nuclei": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    },
    "vulnrichment": {
-    "ok": "2026-12-13"
+    "ok": "2026-12-15"
    }
   }
  },
@@ -2099,10 +2100,10 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 22580,
-  "products_with_data": 9172,
-  "inventories": 504,
-  "inventory_components": 382045,
+  "assertions": 22607,
+  "products_with_data": 9173,
+  "inventories": 507,
+  "inventory_components": 383700,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17253,
@@ -2872,9 +2873,9 @@
     }
    ],
    "kev": 2,
-   "assertions": 7430,
+   "assertions": 7432,
    "products": 6153,
-   "contains": 2612,
+   "contains": 2614,
    "in_range": 11,
    "verdicts": {
     "not_affected": 4258,
@@ -2883,7 +2884,7 @@
     "fixed": 1357,
     "under_investigation": 159,
     "workaround": 250,
-    "present": 79
+    "present": 81
    },
    "exploitation": {
     "exploited": 1
@@ -3282,12 +3283,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 106,
+   "assertions": 108,
    "products": 64,
-   "contains": 106,
+   "contains": 108,
    "in_range": 24,
    "verdicts": {
-    "present": 75,
+    "present": 77,
     "fixed": 26,
     "workaround": 5
    },
@@ -3326,12 +3327,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 147,
+   "assertions": 149,
    "products": 79,
-   "contains": 135,
+   "contains": 137,
    "in_range": 5,
    "verdicts": {
-    "present": 110,
+    "present": 112,
     "fixed": 20,
     "not_affected": 12,
     "workaround": 5
@@ -3443,15 +3444,15 @@
     }
    ],
    "kev": 5,
-   "assertions": 107,
-   "products": 90,
-   "contains": 52,
+   "assertions": 110,
+   "products": 93,
+   "contains": 55,
    "in_range": 0,
    "verdicts": {
     "not_affected": 33,
     "runtime_dependent": 20,
     "affected": 3,
-    "fixed": 41,
+    "fixed": 44,
     "present": 8,
     "under_investigation": 2
    },
@@ -3539,14 +3540,14 @@
     }
    ],
    "kev": 4,
-   "assertions": 180,
-   "products": 120,
-   "contains": 116,
+   "assertions": 183,
+   "products": 123,
+   "contains": 119,
    "in_range": 0,
    "verdicts": {
     "runtime_dependent": 62,
     "present": 1,
-    "fixed": 112,
+    "fixed": 115,
     "workaround": 3,
     "not_affected": 1,
     "under_investigation": 1
@@ -3804,10 +3805,10 @@
     }
    ],
    "kev": 13,
-   "assertions": 1024,
+   "assertions": 1025,
    "products": 670,
-   "contains": 683,
-   "in_range": 67,
+   "contains": 684,
+   "in_range": 68,
    "verdicts": {
     "fixed": 440,
     "runtime_dependent": 23,
@@ -3815,7 +3816,7 @@
     "not_affected": 254,
     "under_investigation": 32,
     "affected": 49,
-    "present": 142,
+    "present": 143,
     "absent": 32
    },
    "exploitation": {
@@ -4355,12 +4356,12 @@
     }
    ],
    "kev": 1,
-   "assertions": 269,
+   "assertions": 270,
    "products": 180,
-   "contains": 249,
+   "contains": 250,
    "in_range": 63,
    "verdicts": {
-    "present": 159,
+    "present": 160,
     "workaround": 15,
     "fixed": 75,
     "not_affected": 20
@@ -5538,12 +5539,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 189,
+   "assertions": 191,
    "products": 106,
-   "contains": 181,
+   "contains": 183,
    "in_range": 34,
    "verdicts": {
-    "present": 137,
+    "present": 139,
     "affected": 18,
     "not_affected": 8,
     "fixed": 26
@@ -5615,12 +5616,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 228,
+   "assertions": 230,
    "products": 139,
-   "contains": 224,
-   "in_range": 44,
+   "contains": 226,
+   "in_range": 46,
    "verdicts": {
-    "present": 155,
+    "present": 157,
     "fixed": 47,
     "workaround": 12,
     "affected": 10,
@@ -5665,12 +5666,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 187,
+   "assertions": 189,
    "products": 125,
-   "contains": 184,
-   "in_range": 32,
+   "contains": 186,
+   "in_range": 34,
    "verdicts": {
-    "present": 114,
+    "present": 116,
     "fixed": 64,
     "affected": 6,
     "not_affected": 3
@@ -5805,12 +5806,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 47,
+   "assertions": 48,
    "products": 35,
-   "contains": 41,
+   "contains": 42,
    "in_range": 0,
    "verdicts": {
-    "present": 31,
+    "present": 32,
     "not_affected": 6,
     "fixed": 3,
     "affected": 7
@@ -5870,12 +5871,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 98,
+   "assertions": 100,
    "products": 66,
-   "contains": 91,
+   "contains": 93,
    "in_range": 17,
    "verdicts": {
-    "present": 63,
+    "present": 65,
     "fixed": 21,
     "workaround": 7,
     "not_affected": 7
@@ -5915,12 +5916,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 49,
+   "assertions": 50,
    "products": 25,
-   "contains": 44,
+   "contains": 45,
    "in_range": 19,
    "verdicts": {
-    "present": 42,
+    "present": 43,
     "fixed": 2,
     "absent": 1,
     "not_affected": 4
@@ -5960,12 +5961,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 57,
+   "assertions": 58,
    "products": 32,
-   "contains": 46,
+   "contains": 47,
    "in_range": 13,
    "verdicts": {
-    "present": 46,
+    "present": 47,
     "not_affected": 11
    },
    "exploitation": {}
@@ -6082,12 +6083,12 @@
     }
    ],
    "kev": 0,
-   "assertions": 196,
+   "assertions": 198,
    "products": 149,
-   "contains": 187,
+   "contains": 189,
    "in_range": 43,
    "verdicts": {
-    "present": 78,
+    "present": 80,
     "fixed": 75,
     "affected": 14,
     "workaround": 20,
@@ -12526,11 +12527,11 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 6046,
-   "latest": "2026-12-13",
+   "assertions": 6052,
+   "latest": "2026-12-14",
    "publishers": {
     "Red Hat Product Security": 3698,
-    "Siemens ProductCERT": 920,
+    "Siemens ProductCERT": 926,
     "CISA": 748,
     "Cisco": 256,
     "Microsoft Security Response Center": 235,
@@ -12553,8 +12554,8 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 3620,
-   "latest": "2026-12-10",
+   "assertions": 3641,
+   "latest": "2026-12-15",
    "fv": "auto-discovered",
    "dp": [
     "https://docs.paloaltonetworks.com/oss-listings"
