@@ -844,3 +844,83 @@ candidates:
     sources:
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/59xxx/CVE-2026-59099.json
       - https://apereo.github.io/2026/06/18/vuln/
+
+  # Daily watch of 14 December 2026: CVE records published 12 to 14 December in watchlist
+  # components without a package purl, and a vendor advisory touching an earlier decision.
+  - id: net-snmp-5-10-prerelease
+    name: "Net-SNMP 5.10 pre-release snmpd: VACM modules dropped and writable NET-SNMP-EXTEND-MIB"
+    cves: [CVE-2026-151973, CVE-2026-151974]
+    ids: [GHSA-6wr7-vrc6-9j96]
+    component: net-snmp
+    status: not-exploited
+    why: >-
+      Two VulnCheck records of 14 December 2026, both network (AV:N). CVE-2026-151973 (9.8 in CVSS
+      3.1, 9.3 in 4.0, no login): Linux builds of snmpd 5.10.pre2 to 5.10.rc1 made without
+      netlink/route/addr.h silently leave out the VACM access-control modules, so any community
+      string can GET and SET, including an nsExtendConfigTable row that runs commands as the snmpd
+      user. CVE-2026-151974 (8.8, needs a writable community or SNMPv3 user): 5.10.pre1 to
+      5.10.rc1 let SNMP write users create nsExtendConfigTable rows without the
+      ENABLE_EXTEND_WRITE_ACCESS guard, running commands as snmpd (usually root). Both affect only
+      the 5.10 pre-releases, fixed in 5.10.rc2; released 5.9.x builds are not affected. Net-SNMP is
+      a third-party component, which needs exploitation, exploit code or a name; none is reported,
+      and CISA has not assessed either record yet. Net-SNMP's GitHub advisory couldn't be read from
+      here, so whether it carries a reproducer is unchecked.
+    recheck: >-
+      A KEV listing, a named exploitation report, public exploit code or a name. Then add it under
+      `net-snmp` with the records' ranges (CVE-2026-151973 from 5.10.pre2, CVE-2026-151974 from
+      5.10.pre1, both fixed in 5.10.rc2); check that the version matching handles pre-release
+      tags first.
+    since: 2026-12-14
+    checked: 2026-12-14
+    sources:
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/151xxx/CVE-2026-151973.json
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/151xxx/CVE-2026-151974.json
+      - https://github.com/net-snmp/net-snmp/security/advisories/GHSA-6wr7-vrc6-9j96
+
+  - id: imagemagick-december-2026-dos
+    name: "ImageMagick 7.1.2-38 and 6.9.13-63 fixes: FITS decoder infinite loop and MVG pattern resource exhaustion"
+    cves: [CVE-2026-151153, CVE-2026-151767]
+    ids: [GHSA-fcp7-h6cg-gm9g, GHSA-2cx6-mprq-r5j6]
+    component: imagemagick
+    status: not-exploited
+    why: >-
+      Two VulnCheck records of 14 December 2026, both high (7.5 in CVSS 3.1, 8.7 in 4.0) and rated
+      network with no login and no user action. A crafted FITS image (CVE-2026-151153) or MVG file
+      with nested pattern references (CVE-2026-151767) hangs the decoding thread, so a service that
+      converts untrusted uploads with ImageMagick can be tied up. Denial of service counts under
+      the bar, but neither has exploitation, exploit code or a name: CISA's assessment of
+      CVE-2026-151153 says no known exploitation, and CVE-2026-151767 is not assessed yet.
+      ImageMagick's GitHub advisories couldn't be read from here. Fixed in 7.1.2-38 and 6.9.13-63.
+    recheck: >-
+      A KEV listing, a named exploitation report, public exploit code (a reproducer file in the
+      advisory counts) or a name. Then add it under `imagemagick` with the records' ranges (before
+      6.9.13-63, and 7.0.0 up to 7.1.2-38).
+    since: 2026-12-14
+    checked: 2026-12-14
+    sources:
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/151xxx/CVE-2026-151153.json
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/151xxx/CVE-2026-151767.json
+      - https://github.com/ImageMagick/ImageMagick/security/advisories/GHSA-fcp7-h6cg-gm9g
+      - https://github.com/ImageMagick/ImageMagick/security/advisories/GHSA-2cx6-mprq-r5j6
+
+  - id: openssh-musl-cve-2026-123158
+    name: "OpenSSH sshd password authentication bypass on musl libc without PAM (SSHole)"
+    cves: [CVE-2026-123158]
+    component: openssh
+    status: out-of-scope
+    why: >-
+      In CISA KEV. sshd before 10.6p2 on Linux built against musl libc without PAM (Alpine Linux,
+      for one) accepts any password of 256 to 1,024 characters for some accounts. Left out in
+      November 2026 under CONTRIBUTING.md's first limit: whether a product is exposed depends on
+      its C library and build options, not on the OpenSSH version, so a version range would flag
+      nearly every product. It had no entry here because it was decided before this file existed;
+      recorded on 14 December, when Fortinet published FG-IR-26-297 about it (the advisory names no
+      affected Fortinet product).
+    recheck: >-
+      A vendor advisory wave naming musl-based products, or a way to tell musl builds apart in the
+      inventories; either goes back to Ben.
+    since: 2026-12-14
+    checked: 2026-12-14
+    sources:
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+      - https://fortiguard.fortinet.com/psirt/FG-IR-26-297

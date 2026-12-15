@@ -3,6 +3,76 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-14: Daily watch
+
+A quiet Monday. CISA has added nothing to KEV since Vite (11 December), and no named source
+reports new exploitation in a watchlist component. The CVE list check found four new records:
+two Net-SNMP flaws that affect only 5.10 pre-releases, and two ImageMagick denial-of-service flaws.
+All four are now candidates. Optimizely's revised NemesIIS advisory gives per-product status, and
+Palo Alto has released every CVE-2026-0342 hotfix. 121 components, 628 tracked CVEs (511 in
+CISA KEV) and 2 advisory IDs, 1,256 statements; the candidates file has 41 entries (172 CVEs). In
+the top 15, rsync's CVE-2024-12084 (72) comes in and Axis 1.x (71) drops out; NemesIIS stays
+first (90) and Vite second (84).
+
+- **New candidates:**
+  - `net-snmp-5-10-prerelease` (not-exploited): CVE-2026-151973 (9.8, no login) and
+    CVE-2026-151974 (8.8, needs a writable community), from VulnCheck's records. snmpd 5.10.pre1 to
+    5.10.rc1 can let SNMP SET requests create NET-SNMP-EXTEND-MIB rows that run commands; fixed in
+    5.10.rc2. Released 5.9.x builds are not affected. No exploitation or exploit code is reported.
+  - `imagemagick-december-2026-dos` (not-exploited): CVE-2026-151153 (FITS decoder infinite
+    loop) and CVE-2026-151767 (MVG pattern resource exhaustion). Both are high and rated network
+    with no login; fixed in 7.1.2-38 and 6.9.13-63. CISA's assessment of the first says no known
+    exploitation.
+  - `openssh-musl-cve-2026-123158` (out-of-scope): the musl-only sshd password bypass, left out in
+    November under the version-check limit. It is now recorded because Fortinet published
+    FG-IR-26-297 about it on 14 December (no affected Fortinet product named).
+- **Statements changed:**
+  - Optimizely's NemesIIS advisory (updated 14 December) now gives per-product status. Hosted
+    infrastructure goes from `workaround` to `fixed` for NemesIIS: DXP is patched with a final
+    check under way, and Configured Commerce production was patched on 12 December. It also goes
+    to `fixed` for CVE-2026-105519 (Configured Commerce isn't affected). A new `not_affected` row
+    covers IIS2Bleed (HTTP/1.1 only to the origin). There are two new `runtime_dependent` rows for
+    self-hosted CMS and Commerce Connect. The source link is now the article's stable ID.
+  - PAN-OS CVE-2026-0342: Palo Alto removed the last hotfix ETAs on 14 December. Every
+    maintenance release now has a fixed build.
+- **Unchanged:** Microsoft (CVE-2026-105519 went to revision 2.2 on 14 December with no stated
+  change, and the affected products and fixed builds are the same; CVE-2026-142748 has had no
+  revision since 9 December). Also unchanged: Trend Micro KA-0025508 (it added IIS2Bleed
+  protections on 13 December, and products are still under investigation), Citrix CTX697427
+  (10 December), F5 K000163963, FG-IR-26-290, Cisco's AsyncOS advisory (1.0), Sitecore
+  (11 December), Hyland, and Red Hat's Vite page (the same 13 products).
+- **Advisory check (12 to 14 December):** OSV had nothing new. The CVE list gave the four records
+  above.
+- **Security pages:**
+  - Fortinet: FG-IR-26-280 (FortiWeb, a single product) was revised. FG-IR-26-297 is above.
+  - F5: K000164598 says no F5 product is affected by httpd CVE-2026-141404 (a candidate), so it
+    has no statement.
+  - Check Point's 13 and 14 December entries are IPS protections for tracked flaws.
+  - Cisco updated its nginx advisory (tracked CVEs).
+  - Apple's 14 December releases mark no WebKit flaw as exploited.
+  - nginx's page lists seven CVEs from November and December that the census doesn't track.
+    All seven are medium or low (5.3 to 6.5, and one local), so they are below the bar.
+  - The rest had nothing new.
+- **Leads checked:** IIS2Bleed (CVE-2026-145705, EPSS 74%). Blumira's post title says "active
+  exploitation of IIS servers", but its own 10 December update says it hasn't seen IIS2Bleed
+  exploited. Armis, Orca and BleepingComputer report none either. "PitScaler" is Tenable's name
+  for the September NetScaler zero-days (CVE-2026-88771 and CVE-2026-88772), which are already
+  tracked. The December Apereo CAS coverage is CrowdStrike's report on the tracked September flaw.
+- **Advisory IDs:** Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE. OSV
+  has no record of the GHSA, and Debian tracks it under a TEMP ID.
+- **Candidates:** the 31 active entries had no KEV listing, no named exploitation report and no
+  new public exploit code. CISA's assessments of the candidate CVEs match what the entries say.
+- **Change log, 13 to 15 December:** no new KEV listings or CISA assessments. IIS2Bleed's EPSS
+  crossed 50% (74.0%) and its score rose to high (63). CVE-2023-28434 crossed 10% (32.6%).
+  Java4Shell, Drupal's CVE-2026-136716 and Cacti's chain fell from the critical score band to high
+  as their developments age.
+- **Not read:**
+  - The GitHub advisory pages: fetches of github.com were refused.
+  - Esri and WSO2 (HTTP 403), Cleo (HTTP 403), CODESYS (HTTP 429).
+  - Delinea's trust page: a bot check.
+  - Sophos: the request failed.
+  - Broadcom: did not render. Juniper: no list without a browser session. glibc: bot check.
+
 ## 2026-12-13: NemesIIS products named in exploitation reports
 
 On Ben's request, I went through the NemesIIS exploitation and victim reports for products the census

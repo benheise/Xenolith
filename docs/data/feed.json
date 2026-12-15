@@ -9,7 +9,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
    "title": "NemesIIS (score 90)",
-   "content_text": "Threat score 90 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09 and used in ransomware attacks. EPSS 99.99%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework, Microsoft Exchange Server, Microsoft Remote Desktop Web Access, Microsoft Windows Server Essentials, Citrix StoreFront, Microsoft Windows Server Update Services. 67 products have a vendor statement, 4 with no fix stated.",
+   "content_text": "Threat score 90 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09 and used in ransomware attacks. EPSS 99.99%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework, Microsoft Exchange Server, Microsoft Remote Desktop Web Access, Microsoft Windows Server Essentials, Citrix StoreFront, Microsoft Windows Server Update Services. 68 products have a vendor statement, 3 with no fix stated.",
    "date_published": "2026-12-09T00:00:00Z",
    "date_modified": "2026-12-11T00:00:00Z",
    "tags": [
@@ -67,8 +67,8 @@
      }
     ],
     "flagged_total": 6,
-    "products": 67,
-    "unfixed": 4,
+    "products": 68,
+    "unfixed": 3,
     "cvss": 9.8,
     "scores": [
      {
@@ -87,14 +87,14 @@
      "t": 90,
      "x": 40.0,
      "r": 25.0,
-     "p": 10.1,
+     "p": 9.8,
      "s": 14.8,
      "basis": "kev",
      "dev": "2026-12-11",
      "devk": "report",
      "v": "CVE-2026-142748",
-     "n": 67,
-     "u": 4
+     "n": 68,
+     "u": 3
     },
     "cisa": {
      "ssvc": {
@@ -253,7 +253,7 @@
      "sev": "ssvc",
      "t": 81,
      "x": 35.0,
-     "r": 15.2,
+     "r": 14.7,
      "p": 19.8,
      "s": 11.3,
      "basis": "kev",
@@ -287,8 +287,8 @@
   {
    "id": "tag:benheise.github.io,2026:xenolith/iis/CVE-2026-105519",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-105519",
-   "title": "Path-equivalence access bypass (out-of-band fix, December 2026) (score 79)",
-   "content_text": "Threat score 79 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. EPSS 55.47%. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authenti… Products named: Microsoft Internet Information Services (IIS). 39 products have a vendor statement, 2 with no fix stated.",
+   "title": "Path-equivalence access bypass (out-of-band fix, December 2026) (score 78)",
+   "content_text": "Threat score 78 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. EPSS 55.47%. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authenti… Products named: Microsoft Internet Information Services (IIS). 40 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-12-10T00:00:00Z",
    "date_modified": "2026-12-10T00:00:00Z",
    "tags": [
@@ -315,8 +315,8 @@
      }
     ],
     "flagged_total": 1,
-    "products": 39,
-    "unfixed": 2,
+    "products": 40,
+    "unfixed": 1,
     "cvss": 8.1,
     "scores": [
      {
@@ -324,24 +324,24 @@
       "s": 8.1,
       "e": 0.55467,
       "k": "2026-12-10",
-      "t": 79
+      "t": 78
      }
     ],
     "score": {
      "act": 1.0,
      "actk": "epss",
      "sev": "ssvc",
-     "t": 79,
+     "t": 78,
      "x": 35.0,
      "r": 25.0,
-     "p": 8.3,
+     "p": 7.7,
      "s": 10.3,
      "basis": "kev",
      "dev": "2026-12-10",
      "devk": "kev",
      "v": "CVE-2026-105519",
-     "n": 39,
-     "u": 2
+     "n": 40,
+     "u": 1
     },
     "cisa": {
      "ssvc": {
@@ -607,63 +607,6 @@
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/cacti/GHSA-5X85-G4VC-GQ53",
-   "url": "https://benheise.github.io/Xenolith/#v=GHSA-5X85-G4VC-GQ53",
-   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet) (score 75)",
-   "content_text": "Threat score 75 of 100 (Critical). Exploited in the wild: GHSA-5X85-G4VC-GQ53 in Cacti. A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server. Products named: Cacti. 1 products have a vendor statement, 1 with no fix stated.",
-   "date_published": "2026-11-29T00:00:00Z",
-   "date_modified": "2026-11-29T00:00:00Z",
-   "tags": [
-    "exploited",
-    "cacti",
-    "GHSA-5X85-G4VC-GQ53"
-   ],
-   "_xenolith": {
-    "c": "cacti",
-    "component": "Cacti",
-    "cves": [
-     "GHSA-5X85-G4VC-GQ53"
-    ],
-    "level": "exploited",
-    "date": "2026-11-29",
-    "flagged": [
-     {
-      "k": "cacti/cacti",
-      "s": "Cacti",
-      "p": "Cacti",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 1,
-    "unfixed": 1,
-    "cvss": 8.8,
-    "scores": [
-     {
-      "v": "GHSA-5X85-G4VC-GQ53",
-      "s": 8.8,
-      "t": 75
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "statement",
-     "t": 75,
-     "x": 35.0,
-     "r": 24.5,
-     "p": 2.4,
-     "s": 13.2,
-     "basis": "statement",
-     "dev": "2026-11-29",
-     "devk": "report",
-     "v": "GHSA-5X85-G4VC-GQ53",
-     "n": 1,
-     "u": 1
-    },
-    "cisa": {}
-   }
-  },
-  {
    "id": "tag:benheise.github.io,2026:xenolith/drupal/CVE-2026-132165",
    "url": "https://benheise.github.io/Xenolith/#c=drupal",
    "title": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019) (score 74)",
@@ -721,7 +664,7 @@
      "sev": "ssvc",
      "t": 74,
      "x": 35.0,
-     "r": 23.4,
+     "r": 22.8,
      "p": 1.2,
      "s": 14.8,
      "basis": "kev",
@@ -753,111 +696,60 @@
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/openjdk/CVE-2026-114938",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-114938",
-   "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow) (score 74)",
-   "content_text": "Threat score 74 of 100 (High). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 63.30%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 571 products have a vendor statement, 86 with no fix stated.",
-   "date_published": "2026-11-17T00:00:00Z",
-   "date_modified": "2026-11-17T00:00:00Z",
+   "id": "tag:benheise.github.io,2026:xenolith/cacti/GHSA-5X85-G4VC-GQ53",
+   "url": "https://benheise.github.io/Xenolith/#v=GHSA-5X85-G4VC-GQ53",
+   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet) (score 74)",
+   "content_text": "Threat score 74 of 100 (High). Exploited in the wild: GHSA-5X85-G4VC-GQ53 in Cacti. A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server. Products named: Cacti. 1 products have a vendor statement, 1 with no fix stated.",
+   "date_published": "2026-11-29T00:00:00Z",
+   "date_modified": "2026-11-29T00:00:00Z",
    "tags": [
-    "demonstrated_preauth",
-    "openjdk",
-    "CVE-2026-114938"
+    "exploited",
+    "cacti",
+    "GHSA-5X85-G4VC-GQ53"
    ],
    "_xenolith": {
-    "c": "openjdk",
-    "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+    "c": "cacti",
+    "component": "Cacti",
     "cves": [
-     "CVE-2026-114938"
+     "GHSA-5X85-G4VC-GQ53"
     ],
-    "level": "demonstrated_preauth",
-    "date": "2026-11-17",
-    "epss": 0.63296,
+    "level": "exploited",
+    "date": "2026-11-29",
     "flagged": [
      {
-      "k": "atlassian/confluence-data-center",
-      "s": "Atlassian",
-      "p": "Confluence Data Center",
-      "x": "demonstrated_preauth"
-     },
-     {
-      "k": "atlassian/jira-data-center",
-      "s": "Atlassian",
-      "p": "Jira Data Center",
-      "x": "demonstrated_preauth"
-     },
-     {
-      "k": "jfrog/artifactory",
-      "s": "JFrog",
-      "p": "Artifactory",
-      "x": "demonstrated_preauth"
-     },
-     {
-      "k": "jenkins-project/jenkins",
-      "s": "Jenkins Project",
-      "p": "Jenkins",
-      "x": "demonstrated_preauth"
-     },
-     {
-      "k": "keycloak/keycloak",
-      "s": "Keycloak",
-      "p": "Keycloak",
-      "x": "demonstrated_preauth"
-     },
-     {
-      "k": "ping-identity/pingfederate",
-      "s": "Ping Identity",
-      "p": "PingFederate",
-      "x": "demonstrated_preauth"
+      "k": "cacti/cacti",
+      "s": "Cacti",
+      "p": "Cacti",
+      "x": "exploited"
      }
     ],
-    "flagged_total": 11,
-    "products": 571,
-    "unfixed": 86,
-    "cvss": 8.1,
+    "flagged_total": 1,
+    "products": 1,
+    "unfixed": 1,
+    "cvss": 8.8,
     "scores": [
      {
-      "v": "CVE-2026-114938",
-      "s": 8.1,
-      "e": 0.63296,
-      "t": 74,
-      "l": 0.00661
+      "v": "GHSA-5X85-G4VC-GQ53",
+      "s": 8.8,
+      "t": 74
      }
     ],
     "score": {
-     "like": 0.75,
-     "lev": 0.00661,
-     "lev90": 0.00661,
-     "sev": "ssvc",
+     "act": 1.0,
+     "actk": "statement",
      "t": 74,
-     "x": 21.0,
-     "r": 23.4,
-     "p": 18.8,
-     "s": 10.3,
-     "basis": "sold",
-     "dev": "2026-11-27",
-     "devk": "epss",
-     "v": "CVE-2026-114938",
-     "n": 571,
-     "u": 86
+     "x": 35.0,
+     "r": 23.9,
+     "p": 2.4,
+     "s": 13.2,
+     "basis": "statement",
+     "dev": "2026-11-29",
+     "devk": "report",
+     "v": "GHSA-5X85-G4VC-GQ53",
+     "n": 1,
+     "u": 1
     },
-    "cisa": {
-     "ssvc": {
-      "e": "none",
-      "a": "no",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       14,
-       false
-      ],
-      "n": [
-       0,
-       false
-      ]
-     }
-    }
+    "cisa": {}
    }
   },
   {
@@ -994,6 +886,114 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/openjdk/CVE-2026-114938",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-114938",
+   "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow) (score 73)",
+   "content_text": "Threat score 73 of 100 (High). Working exploit, no login needed: CVE-2026-114938 in OpenJDK / HotSpot Java runtime (JDK, JRE). EPSS 63.30%. Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3. Products named: Atlassian Confluence Data Center, Atlassian Jira Data Center, JFrog Artifactory, Jenkins Project Jenkins, Keycloak, Ping Identity PingFederate and 5 more. 571 products have a vendor statement, 86 with no fix stated.",
+   "date_published": "2026-11-17T00:00:00Z",
+   "date_modified": "2026-11-17T00:00:00Z",
+   "tags": [
+    "demonstrated_preauth",
+    "openjdk",
+    "CVE-2026-114938"
+   ],
+   "_xenolith": {
+    "c": "openjdk",
+    "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+    "cves": [
+     "CVE-2026-114938"
+    ],
+    "level": "demonstrated_preauth",
+    "date": "2026-11-17",
+    "epss": 0.63296,
+    "flagged": [
+     {
+      "k": "atlassian/confluence-data-center",
+      "s": "Atlassian",
+      "p": "Confluence Data Center",
+      "x": "demonstrated_preauth"
+     },
+     {
+      "k": "atlassian/jira-data-center",
+      "s": "Atlassian",
+      "p": "Jira Data Center",
+      "x": "demonstrated_preauth"
+     },
+     {
+      "k": "jfrog/artifactory",
+      "s": "JFrog",
+      "p": "Artifactory",
+      "x": "demonstrated_preauth"
+     },
+     {
+      "k": "jenkins-project/jenkins",
+      "s": "Jenkins Project",
+      "p": "Jenkins",
+      "x": "demonstrated_preauth"
+     },
+     {
+      "k": "keycloak/keycloak",
+      "s": "Keycloak",
+      "p": "Keycloak",
+      "x": "demonstrated_preauth"
+     },
+     {
+      "k": "ping-identity/pingfederate",
+      "s": "Ping Identity",
+      "p": "PingFederate",
+      "x": "demonstrated_preauth"
+     }
+    ],
+    "flagged_total": 11,
+    "products": 571,
+    "unfixed": 86,
+    "cvss": 8.1,
+    "scores": [
+     {
+      "v": "CVE-2026-114938",
+      "s": 8.1,
+      "e": 0.63296,
+      "t": 73,
+      "l": 0.00685
+     }
+    ],
+    "score": {
+     "like": 0.75,
+     "lev": 0.00685,
+     "lev90": 0.00685,
+     "sev": "ssvc",
+     "t": 73,
+     "x": 21.0,
+     "r": 22.8,
+     "p": 18.8,
+     "s": 10.3,
+     "basis": "sold",
+     "dev": "2026-11-27",
+     "devk": "epss",
+     "v": "CVE-2026-114938",
+     "n": 571,
+     "u": 86
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "none",
+      "a": "no",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       14,
+       false
+      ],
+      "n": [
+       0,
+       false
+      ]
+     }
+    }
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/vcenter/CVE-2026-123890",
    "url": "https://benheise.github.io/Xenolith/#c=vcenter",
    "title": "vCenter 2026 exploited flaws (score 72)",
@@ -1061,7 +1061,7 @@
      "sev": "ssvc",
      "t": 72,
      "x": 35.0,
-     "r": 19.6,
+     "r": 19.0,
      "p": 3.1,
      "s": 14.8,
      "basis": "kev",
@@ -1141,7 +1141,7 @@
      "sev": "ssvc",
      "t": 72,
      "x": 35.0,
-     "r": 21.2,
+     "r": 20.7,
      "p": 1.9,
      "s": 14.4,
      "basis": "kev",
@@ -1150,92 +1150,6 @@
      "v": "CVE-2026-16232",
      "n": 2,
      "u": 0
-    },
-    "cisa": {
-     "ssvc": {
-      "e": "active",
-      "a": "yes",
-      "i": "total"
-     },
-     "bod": {
-      "x": [
-       3,
-       true
-      ],
-      "n": [
-       3,
-       true
-      ]
-     },
-     "ft": true,
-     "xp": true
-    }
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/axis1/CVE-2026-90436",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-90436",
-   "title": "Axis 1.x SOAP fault class instantiation RCE (score 72)",
-   "content_text": "Threat score 72 of 100 (High). Exploited in the wild: CVE-2026-90436 in Apache Axis 1.x (SOAP engine). In CISA KEV since 2026-11-18. EPSS 67.95%. Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026. Products named: Atlassian Confluence Data Center, N-able N-central. 3 products have a vendor statement, 1 with no fix stated.",
-   "date_published": "2026-11-18T00:00:00Z",
-   "date_modified": "2026-11-18T00:00:00Z",
-   "tags": [
-    "exploited",
-    "axis1",
-    "CVE-2026-90436"
-   ],
-   "_xenolith": {
-    "c": "axis1",
-    "component": "Apache Axis 1.x (SOAP engine)",
-    "cves": [
-     "CVE-2026-90436"
-    ],
-    "level": "exploited",
-    "date": "2026-11-18",
-    "kev": "2026-11-18",
-    "epss": 0.6795,
-    "flagged": [
-     {
-      "k": "atlassian/confluence-data-center",
-      "s": "Atlassian",
-      "p": "Confluence Data Center",
-      "x": "exploited"
-     },
-     {
-      "k": "n-able/n-central",
-      "s": "N-able",
-      "p": "N-central",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 2,
-    "products": 3,
-    "unfixed": 1,
-    "cvss": 9.8,
-    "scores": [
-     {
-      "v": "CVE-2026-90436",
-      "s": 9.8,
-      "e": 0.6795,
-      "k": "2026-11-18",
-      "t": 72
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "epss",
-     "sev": "ssvc",
-     "t": 72,
-     "x": 35.0,
-     "r": 18.5,
-     "p": 3.6,
-     "s": 14.8,
-     "basis": "kev",
-     "dev": "2026-11-18",
-     "devk": "kev",
-     "v": "CVE-2026-90436",
-     "n": 3,
-     "u": 1
     },
     "cisa": {
      "ssvc": {
@@ -1304,7 +1218,7 @@
       "s": 8.6,
       "e": 0.40193,
       "k": "2026-11-27",
-      "t": 72
+      "t": 71
      },
      {
       "v": "CVE-2026-129243",
@@ -1318,14 +1232,14 @@
       "s": 9.2,
       "e": 0.21634,
       "t": 42,
-      "l": 0.04327
+      "l": 0.05048
      },
      {
       "v": "CVE-2026-129242",
       "s": 8.6,
       "e": 0.03511,
       "t": 37,
-      "l": 0.00702
+      "l": 0.00819
      }
     ],
     "score": {
@@ -1334,7 +1248,7 @@
      "sev": "ssvc",
      "t": 72,
      "x": 35.0,
-     "r": 25.0,
+     "r": 24.5,
      "p": 1.2,
      "s": 10.9,
      "basis": "kev",
@@ -1363,6 +1277,90 @@
      "xp": true
     }
    }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/rsync/CVE-2024-12084",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2024-12084",
+   "title": "Daemon checksum-length heap overflow (score 72)",
+   "content_text": "Threat score 72 of 100 (High). No exploitation report: CVE-2024-12084 in rsync. EPSS 72.96%. Reachable by anyone who can connect to an rsync daemon with anonymous read access. One of six rsync bugs disclosed together in January 2025; fixed in 3.4.0. 10 products have a vendor statement, 1 with no fix stated.",
+   "date_published": "2026-12-01T00:00:00Z",
+   "date_modified": "2026-12-01T00:00:00Z",
+   "tags": [
+    "none",
+    "rsync",
+    "CVE-2024-12084"
+   ],
+   "_xenolith": {
+    "c": "rsync",
+    "component": "rsync",
+    "cves": [
+     "CVE-2024-12084"
+    ],
+    "level": "none",
+    "date": "2026-12-01",
+    "epss": 0.72959,
+    "flagged": [],
+    "flagged_total": 0,
+    "products": 10,
+    "unfixed": 1,
+    "cvss": 9.8,
+    "scores": [
+     {
+      "v": "CVE-2024-12084",
+      "s": 9.8,
+      "e": 0.72959,
+      "t": 72,
+      "l": 0.99952
+     }
+    ],
+    "score": {
+     "like": 0.94,
+     "lev": 0.99952,
+     "lev90": 0.94001,
+     "sev": "ssvc",
+     "t": 72,
+     "x": 26.3,
+     "r": 25.0,
+     "p": 5.4,
+     "s": 14.8,
+     "basis": "lev",
+     "dev": "2026-12-01",
+     "devk": "epss",
+     "v": "CVE-2024-12084",
+     "n": 10,
+     "u": 1
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "poc",
+      "a": "yes",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       3,
+       false
+      ],
+      "n": [
+       60,
+       false
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-15/GHSA-5X85-G4VC-GQ53/score/51269799",
+   "url": "https://benheise.github.io/Xenolith/#v=GHSA-5X85-G4VC-GQ53",
+   "title": "GHSA-5X85-G4VC-GQ53: Threat score band: Critical → High (74)",
+   "content_text": "GHSA-5X85-G4VC-GQ53 (4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)): Threat score band: Critical → High (74).",
+   "date_published": "2026-12-15T00:00:00Z",
+   "date_modified": "2026-12-15T00:00:00Z",
+   "tags": [
+    "change",
+    "score",
+    "GHSA-5X85-G4VC-GQ53"
+   ]
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-14/CVE-2026-136716/score/51269799",
@@ -1733,19 +1731,6 @@
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2022-1388",
    "title": "CVE-2022-1388: Nuclei detection template published",
    "content_text": "CVE-2022-1388 (Exploited flaws (CISA KEV)): Nuclei detection template published.",
-   "date_published": "2026-12-12T00:00:00Z",
-   "date_modified": "2026-12-12T00:00:00Z",
-   "tags": [
-    "change",
-    "exploit",
-    "CVE-2022-1388"
-   ]
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-12/CVE-2022-1388/exploit/15459365",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2022-1388",
-   "title": "CVE-2022-1388: Metasploit module published",
-   "content_text": "CVE-2022-1388 (Exploited flaws (CISA KEV)): Metasploit module published.",
    "date_published": "2026-12-12T00:00:00Z",
    "date_modified": "2026-12-12T00:00:00Z",
    "tags": [
