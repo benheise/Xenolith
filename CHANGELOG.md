@@ -3,6 +3,115 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-16: Daily watch
+
+CISA added 21 flaws to KEV on 16 December and the vCenter vmdir bypass on 15 December. The
+largest new item is a Cisco ASA and FTD VPN web server flaw (CVE-2026-131524, 10.0, no login),
+which Cisco published today and says has been attacked since November. Of the 16 December
+entries, seven fall in watchlist components and are added. SAP's was already tracked. Seven
+KEV entries are now candidates: ONLYOFFICE's of 15 December, three for Liferay, and one each
+for ADOdb, Argo CD and Next.js. All but Argo CD's are for Ben to decide. Two are Apple OS flaws
+and five are single products, all left out.
+Separately, a fix to 25 Chromium ranges that had matched nothing flags two Electron apps.
+
+121 components, 639 tracked CVEs (524 in CISA KEV) and 2 advisory IDs, 1,275 statements; the
+candidates file has 53 entries (189 CVEs).
+
+**Top 15.** NemesIIS stays first (90) and Vite second (85). Six entries come in: Zyxel's
+CVE-2022-0342 (78, newly in KEV), Cisco ASA and FTD's VPN web server flaw (77), SAP's November
+patch-day group (76, its SAML2 bypass is newly in KEV), IIS2Bleed (76, CISA's assessment now
+says exploited), and F5's iControl REST CVE-2026-41225 (73). The vCenter vmdir bypass rises from
+72 to 78 after its KEV listing. Five drop out: OpenEMR, Java4Shell, Check Point Gaia, GeoServer
+and Axis 1.x.
+
+- **Added to the watchlist:**
+  - From KEV (16 December):
+    - `cisco-asa`: new incident for CVE-2026-131524. Crafted HTTP requests to the VPN web
+      server run code as root. It is exposed where the SSL VPN or IKEv2 remote access with
+      client services is on, and there is no workaround. Firewall Management Center isn't
+      affected.
+    - `f5-control-plane`: CVE-2026-41225. A Manager-role user can make iControl REST objects
+      that run commands; F5's K000160916 was last updated 20 November.
+    - `zyxel-zld`: CVE-2022-0342, the 2022 web authentication bypass.
+    - `apache-httpd`: CVE-2024-38474, a mod_rewrite encoded question mark flaw. It joins its
+      sibling CVE-2024-38475.
+    - `tomcat`: CVE-2023-45648, trailer header request smuggling. It is rated medium. The record
+      says "through 9.0.81", so the ranges use Tomcat's own per-branch fixes.
+    - `grafana`: CVE-2025-4123, an open redirect to cross-site scripting that needs a click. The
+      ranges end at the next plain release after each +security-01 build.
+    - `chromium`: CVE-2024-3157.
+  - `webkit`: CVE-2024-27834, a Pointer Authentication bypass that KEV has listed under "Apple
+    Multiple Products" since 4 November. Apple's notes file it under WebKit, so it had been
+    missed.
+  - The other two Apple KEV entries of 16 December are OS components and stay out: GPU Drivers
+    (CVE-2022-32793) and IOSurfaceAccelerator (CVE-2022-26771). So does CoreGraphics
+    (CVE-2026-86950, from September).
+- **Chromium ranges fixed.** Google's records give "version X, lessThan X", and 25 ranges for the
+  2023 to 2026 KEV entries had been copied as introduced X, fixed X. Those ranges matched no
+  version. They now start at 0. Two contributed binary scans are flagged as a result:
+  - 1Password 8.12.46 (Chromium 150.0.7871.250): CVE-2026-85046, CVE-2026-87491 and
+    CVE-2026-125350.
+  - Signal Desktop 8.36.0 (Chromium 156.0.8078.100): CVE-2026-125350.
+
+  Electron can backport fixes without changing the Chromium version, so these flags are a
+  prompt to check, not proof.
+- **CVE list matching:** `exiftool` gains `{package: Image-ExifTool}`. CPANSec's record for
+  CVE-2026-151084 names only the CPAN distribution, so the check had missed it.
+- **New candidates:**
+  - For Ben (needs-decision):
+    - `onlyoffice`: Workspace CVE-2026-142119, 9.8, in KEV since 15 December; Docs
+      CVE-2021-3199, in KEV since October.
+    - `liferay-portal`: three medium KEV flaws of 16 December, plus the 2020 critical
+      CVE-2020-7961. Liferay is in two stored inventories.
+    - `adodb-pg-insert-id-sqli`: CVE-2025-46337, 10.0, in KEV. It is a PHP library that no
+      stored inventory lists.
+  - Out of scope: `argo-cd-cve-2024-37152` (KEV, but medium).
+  - Not exploited:
+    - `cisco-asa-ssl-vpn-december-2026`: CVE-2026-131525, 7.4.
+    - `exiftool-cve-2026-151084`: Perl eval from JSON metadata, 9.8 by CISA. GitLab shipped a
+      critical patch release for it on 15 December. No exploitation or public code.
+    - `expat-cve-2026-154165`: 8.2/8.8.
+    - `check-point-cve-2026-146477`: 8.7.
+    - `samba-cve-2026-58221`: 8.8, needs a domain login. Samba fixed it in July; the record came
+      out on 15 December.
+- **Candidates changed:**
+  - `nextjs-framework-flaws` goes from out-of-scope to needs-decision. CVE-2025-29927 entered
+    KEV, the case the entry was waiting for. The decision is the same as for ADOdb.
+  - `net-snmp-5-10-prerelease`: CISA's assessment of CVE-2026-151973 changed to "proof of
+    concept", but no public code was found. It stays not-exploited.
+- **Statements:**
+  - New:
+    - Cisco ASA and FTD for CVE-2026-131524 (`fixed`, `exploited`), and FMC `not_affected`.
+    - F5 BIG-IP for CVE-2026-41225 (`fixed`, with a KEV row marked `exploited`), and BIG-IQ
+      `not_affected`.
+    - KEV rows marked `exploited`: vCenter Server for CVE-2026-123903, and SAP NetWeaver AS ABAP
+      (SAML2) for CVE-2026-120017.
+    - Apple: five WebKit rows for CVE-2024-27834.
+    - Zyxel: five firewall series for CVE-2022-0342.
+    - Sitecore: patched XP, XM and XC container images for CVE-2026-105519 (15 December).
+  - Changed:
+    - Red Hat Ansible Automation Platform (Vite) stays `affected`. The 2.6 and 2.7 gateway
+      images were fixed on 16 December, but the platform UI is still affected.
+    - FortiManager, FortiAnalyzer and their cloud editions for CVE-2026-149134 go from
+      `affected` to `workaround`. On 15 December Fortinet added a prefork web server mode for
+      branches without a fix.
+    - Sitecore's NemesIIS container images now include 10.4.0, which Sitecore's 11 December
+      update lists.
+  - Unchanged: Microsoft (both CVEs), Broadcom VMSA-2026-0011, F5 K000163963 (updated 15
+    December, with the same fixes), FG-IR-26-290, Cisco AsyncOS, Citrix CTX697427, Trend Micro
+    (still investigating as of 15 December) and Optimizely.
+- **Leads:**
+  - IIS2Bleed (CVE-2026-145705): CISA's assessment changed to "exploited in the wild" late on 16
+    December, but it is not in KEV. The only report found is Previdian's honeypot probing,
+    through The Hacker News, 11 December. Orca and Armis report none. No product level is set.
+  - ESXi CVE-2026-123910: the EU list marks it exploited since 24 November. CISA says no known
+    exploitation, Broadcom's advisory says nothing about it, and no report was found.
+- **Advisory IDs:** Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE.
+- **Not read:**
+  - The GitHub advisory pages. Only cached copies came back, some weeks old.
+  - exiftool.org (connection reset), Cleo and WSO2 (HTTP 403), CODESYS (HTTP 429), Sophos (the
+    request failed), and inetutils and rarlab (no response).
+
 ## 2026-12-15: Independent review, and its fixes
 
 A reviewer with no part in building the census audited the repository and the live site. The
