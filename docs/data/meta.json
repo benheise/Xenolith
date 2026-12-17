@@ -1,5 +1,5 @@
 {
- "built": "2026-12-16T22:59:34Z",
+ "built": "2026-12-17T00:38:28Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -202,7 +202,7 @@
     "sev": "ssvc",
     "t": 80,
     "x": 35.0,
-    "r": 14.1,
+    "r": 13.6,
     "p": 19.8,
     "s": 11.3,
     "basis": "kev",
@@ -743,22 +743,22 @@
      "v": "CVE-2026-76964",
      "s": 10.0,
      "e": 0.00976,
-     "t": 30,
-     "l": 0.00658
+     "t": 29,
+     "l": 0.0069
     },
     {
      "v": "CVE-2026-89126",
      "s": 10.0,
      "e": 0.00811,
      "t": 29,
-     "l": 0.00619
+     "l": 0.00646
     },
     {
      "v": "CVE-2026-89103",
      "s": 10.0,
      "e": 0.00598,
      "t": 29,
-     "l": 0.00463
+     "l": 0.00483
     }
    ],
    "cvss": 10.0
@@ -891,52 +891,6 @@
    "cvss": 6.5
   },
   {
-   "c": "cacti",
-   "component": "Cacti",
-   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
-   "cves": [
-    "GHSA-5X85-G4VC-GQ53"
-   ],
-   "level": "exploited",
-   "date": "2026-11-29",
-   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
-   "flagged": [
-    {
-     "k": "cacti/cacti",
-     "s": "Cacti",
-     "p": "Cacti",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "statement",
-    "t": 74,
-    "x": 35.0,
-    "r": 23.4,
-    "p": 2.4,
-    "s": 13.2,
-    "basis": "statement",
-    "dev": "2026-11-29",
-    "devk": "report",
-    "v": "GHSA-5X85-G4VC-GQ53",
-    "n": 1,
-    "u": 1
-   },
-   "cisa": {},
-   "scores": [
-    {
-     "v": "GHSA-5X85-G4VC-GQ53",
-     "s": 8.8,
-     "t": 74
-    }
-   ],
-   "cvss": 8.8
-  },
-  {
    "c": "drupal",
    "component": "Drupal core",
    "title": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
@@ -966,7 +920,7 @@
     "sev": "ssvc",
     "t": 73,
     "x": 35.0,
-    "r": 22.3,
+    "r": 21.7,
     "p": 1.2,
     "s": 14.8,
     "basis": "kev",
@@ -1082,104 +1036,6 @@
     }
    ],
    "cvss": 8.6
-  }
- ],
- "epss_date": "2026-12-16",
- "earlier": [
-  {
-   "c": "log4j-core",
-   "component": "Apache Log4j 2 (log4j-core)",
-   "title": "Log4Shell",
-   "cves": [
-    "CVE-2021-44228",
-    "CVE-2021-45046",
-    "CVE-2021-45105",
-    "CVE-2021-44832"
-   ],
-   "level": "exploited",
-   "date": "2023-05-01",
-   "kev": "2021-12-10",
-   "kev_cves": 2,
-   "ransomware": true,
-   "note": "",
-   "flagged": [
-    {
-     "k": "vmware/horizon",
-     "s": "VMware",
-     "p": "Horizon",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5796,
-   "unfixed": 952,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "rw": true,
-    "sev": "ssvc",
-    "t": 75,
-    "x": 40.0,
-    "r": 0.0,
-    "p": 20.0,
-    "s": 15.0,
-    "basis": "kev",
-    "dev": "2023-05-01",
-    "devk": "kev",
-    "v": "CVE-2021-44228",
-    "n": 5765,
-    "u": 902
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.99999,
-   "scores": [
-    {
-     "v": "CVE-2021-45046",
-     "s": 9.0,
-     "e": 0.99978,
-     "k": "2023-05-01",
-     "t": 71
-    },
-    {
-     "v": "CVE-2021-44228",
-     "s": 10.0,
-     "e": 0.99999,
-     "k": "2021-12-10",
-     "t": 75
-    },
-    {
-     "v": "CVE-2021-45105",
-     "s": 5.9,
-     "e": 0.99999,
-     "t": 53,
-     "l": 1.0
-    },
-    {
-     "v": "CVE-2021-44832",
-     "s": 6.6,
-     "e": 0.97906,
-     "t": 49,
-     "l": 1.0
-    }
-   ],
-   "cvss": 10.0
   },
   {
    "c": "openemr",
@@ -1295,6 +1151,150 @@
     }
    ],
    "cvss": 10.0
+  }
+ ],
+ "epss_date": "2026-12-16",
+ "earlier": [
+  {
+   "c": "log4j-core",
+   "component": "Apache Log4j 2 (log4j-core)",
+   "title": "Log4Shell",
+   "cves": [
+    "CVE-2021-44228",
+    "CVE-2021-45046",
+    "CVE-2021-45105",
+    "CVE-2021-44832"
+   ],
+   "level": "exploited",
+   "date": "2023-05-01",
+   "kev": "2021-12-10",
+   "kev_cves": 2,
+   "ransomware": true,
+   "note": "",
+   "flagged": [
+    {
+     "k": "vmware/horizon",
+     "s": "VMware",
+     "p": "Horizon",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5796,
+   "unfixed": 952,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "rw": true,
+    "sev": "ssvc",
+    "t": 75,
+    "x": 40.0,
+    "r": 0.0,
+    "p": 20.0,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2023-05-01",
+    "devk": "kev",
+    "v": "CVE-2021-44228",
+    "n": 5765,
+    "u": 902
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.99999,
+   "scores": [
+    {
+     "v": "CVE-2021-45046",
+     "s": 9.0,
+     "e": 0.99978,
+     "k": "2023-05-01",
+     "t": 71
+    },
+    {
+     "v": "CVE-2021-44228",
+     "s": 10.0,
+     "e": 0.99999,
+     "k": "2021-12-10",
+     "t": 75
+    },
+    {
+     "v": "CVE-2021-45105",
+     "s": 5.9,
+     "e": 0.99999,
+     "t": 53,
+     "l": 1.0
+    },
+    {
+     "v": "CVE-2021-44832",
+     "s": 6.6,
+     "e": 0.97906,
+     "t": 49,
+     "l": 1.0
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
+   "c": "cacti",
+   "component": "Cacti",
+   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
+   "cves": [
+    "GHSA-5X85-G4VC-GQ53"
+   ],
+   "level": "exploited",
+   "date": "2026-11-29",
+   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
+   "flagged": [
+    {
+     "k": "cacti/cacti",
+     "s": "Cacti",
+     "p": "Cacti",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "statement",
+    "t": 73,
+    "x": 35.0,
+    "r": 22.8,
+    "p": 2.4,
+    "s": 13.2,
+    "basis": "statement",
+    "dev": "2026-11-29",
+    "devk": "report",
+    "v": "GHSA-5X85-G4VC-GQ53",
+    "n": 1,
+    "u": 1
+   },
+   "cisa": {},
+   "scores": [
+    {
+     "v": "GHSA-5X85-G4VC-GQ53",
+     "s": 8.8,
+     "t": 73
+    }
+   ],
+   "cvss": 8.8
   },
   {
    "c": "openjdk",
@@ -1349,12 +1349,12 @@
    "unfixed": 85,
    "score": {
     "like": 0.75,
-    "lev": 0.0071,
-    "lev90": 0.0071,
+    "lev": 0.00734,
+    "lev90": 0.00734,
     "sev": "ssvc",
-    "t": 73,
+    "t": 72,
     "x": 21.0,
-    "r": 22.3,
+    "r": 21.7,
     "p": 18.9,
     "s": 10.3,
     "basis": "sold",
@@ -1387,213 +1387,11 @@
      "v": "CVE-2026-114938",
      "s": 8.1,
      "e": 0.71965,
-     "t": 73,
-     "l": 0.0071
+     "t": 72,
+     "l": 0.00734
     }
    ],
    "cvss": 8.1
-  },
-  {
-   "c": "axis1",
-   "component": "Apache Axis 1.x (SOAP engine)",
-   "title": "Axis 1.x SOAP fault class instantiation RCE",
-   "cves": [
-    "CVE-2026-90436"
-   ],
-   "level": "exploited",
-   "date": "2026-11-18",
-   "kev": "2026-11-18",
-   "kev_cves": 1,
-   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
-   "flagged": [
-    {
-     "k": "atlassian/confluence-data-center",
-     "s": "Atlassian",
-     "p": "Confluence Data Center",
-     "x": "exploited"
-    },
-    {
-     "k": "n-able/n-central",
-     "s": "N-able",
-     "p": "N-central",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 4,
-   "unfixed": 2,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 72,
-    "x": 35.0,
-    "r": 17.4,
-    "p": 4.7,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-11-18",
-    "devk": "kev",
-    "v": "CVE-2026-90436",
-    "n": 4,
-    "u": 2
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.71864,
-   "scores": [
-    {
-     "v": "CVE-2026-90436",
-     "s": 9.8,
-     "e": 0.71864,
-     "k": "2026-11-18",
-     "t": 72
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "rsync",
-   "component": "rsync",
-   "title": "Daemon checksum-length heap overflow",
-   "cves": [
-    "CVE-2024-12084"
-   ],
-   "note": "Reachable by anyone who can connect to an rsync daemon with anonymous read access. One of six rsync bugs disclosed together in January 2025; fixed in 3.4.0.",
-   "products": 28,
-   "unfixed": 0,
-   "level": "none",
-   "date": "2026-12-01",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "like": 0.9419,
-    "lev": 0.99954,
-    "lev90": 0.94188,
-    "sev": "ssvc",
-    "t": 72,
-    "x": 26.4,
-    "r": 24.5,
-    "p": 5.8,
-    "s": 14.8,
-    "basis": "lev",
-    "dev": "2026-12-01",
-    "devk": "epss",
-    "v": "CVE-2024-12084",
-    "n": 28,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "poc",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    }
-   },
-   "epss": 0.72959,
-   "scores": [
-    {
-     "v": "CVE-2024-12084",
-     "s": 9.8,
-     "e": 0.72959,
-     "t": 72,
-     "l": 0.99954
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "vmware-esx",
-   "component": "VMware ESX (ESXi)",
-   "title": "I/O filter service flaws (VMSA-2026-0011)",
-   "cves": [
-    "CVE-2026-123910",
-    "CVE-2026-123911"
-   ],
-   "note": "A heap out-of-bounds write (CVE-2026-123910) and a use-after-free (CVE-2026-123911) in the ESX I/O filter service, each rated 9.8, published in VMSA-2026-0011 with the vCenter vmdir flaw.",
-   "products": 0,
-   "unfixed": 0,
-   "level": "none",
-   "date": "2026-11-26",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "euvd",
-    "sev": "ssvc",
-    "t": 72,
-    "x": 35.0,
-    "r": 21.7,
-    "p": 0.0,
-    "s": 14.8,
-    "basis": "euvd",
-    "dev": "2026-11-26",
-    "devk": "published",
-    "v": "CVE-2026-123910",
-    "n": 0,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    }
-   },
-   "epss": 0.01406,
-   "scores": [
-    {
-     "v": "CVE-2026-123910",
-     "s": 9.8,
-     "e": 0.01406,
-     "t": 72
-    },
-    {
-     "v": "CVE-2026-123911",
-     "s": 9.8,
-     "e": 0.01406,
-     "t": 37,
-     "l": 0.00255
-    }
-   ],
-   "cvss": 9.8
   },
   {
    "c": "vcenter",
@@ -1627,7 +1425,7 @@
     "sev": "ssvc",
     "t": 71,
     "x": 35.0,
-    "r": 18.5,
+    "r": 17.9,
     "p": 3.1,
     "s": 14.8,
     "basis": "kev",
@@ -1711,7 +1509,7 @@
     "sev": "ssvc",
     "t": 71,
     "x": 35.0,
-    "r": 20.1,
+    "r": 19.6,
     "p": 1.9,
     "s": 14.4,
     "basis": "kev",
@@ -1753,6 +1551,82 @@
    "cvss": 9.3
   },
   {
+   "c": "axis1",
+   "component": "Apache Axis 1.x (SOAP engine)",
+   "title": "Axis 1.x SOAP fault class instantiation RCE",
+   "cves": [
+    "CVE-2026-90436"
+   ],
+   "level": "exploited",
+   "date": "2026-11-18",
+   "kev": "2026-11-18",
+   "kev_cves": 1,
+   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
+   "flagged": [
+    {
+     "k": "atlassian/confluence-data-center",
+     "s": "Atlassian",
+     "p": "Confluence Data Center",
+     "x": "exploited"
+    },
+    {
+     "k": "n-able/n-central",
+     "s": "N-able",
+     "p": "N-central",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 4,
+   "unfixed": 2,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 71,
+    "x": 35.0,
+    "r": 16.8,
+    "p": 4.7,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-11-18",
+    "devk": "kev",
+    "v": "CVE-2026-90436",
+    "n": 4,
+    "u": 2
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.71864,
+   "scores": [
+    {
+     "v": "CVE-2026-90436",
+     "s": 9.8,
+     "e": 0.71864,
+     "k": "2026-11-18",
+     "t": 71
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
    "c": "geoserver",
    "component": "GeoServer",
    "title": "November 2026 WFS flaws",
@@ -1784,7 +1658,7 @@
     "sev": "ssvc",
     "t": 71,
     "x": 35.0,
-    "r": 23.9,
+    "r": 23.4,
     "p": 1.2,
     "s": 10.9,
     "basis": "kev",
@@ -1819,7 +1693,7 @@
      "s": 8.6,
      "e": 0.39686,
      "k": "2026-11-27",
-     "t": 71
+     "t": 70
     },
     {
      "v": "CVE-2026-129243",
@@ -1833,17 +1707,143 @@
      "s": 9.2,
      "e": 0.24242,
      "t": 43,
-     "l": 0.05769
+     "l": 0.0649
     },
     {
      "v": "CVE-2026-129242",
      "s": 8.6,
      "e": 0.03511,
      "t": 37,
-     "l": 0.00936
+     "l": 0.01053
     }
    ],
    "cvss": 9.2
+  },
+  {
+   "c": "rsync",
+   "component": "rsync",
+   "title": "Daemon checksum-length heap overflow",
+   "cves": [
+    "CVE-2024-12084"
+   ],
+   "note": "Reachable by anyone who can connect to an rsync daemon with anonymous read access. One of six rsync bugs disclosed together in January 2025; fixed in 3.4.0.",
+   "products": 28,
+   "unfixed": 0,
+   "level": "none",
+   "date": "2026-12-01",
+   "flagged": [],
+   "flagged_total": 0,
+   "score": {
+    "like": 0.9437,
+    "lev": 0.99955,
+    "lev90": 0.94375,
+    "sev": "ssvc",
+    "t": 71,
+    "x": 26.4,
+    "r": 23.9,
+    "p": 5.8,
+    "s": 14.8,
+    "basis": "lev",
+    "dev": "2026-12-01",
+    "devk": "epss",
+    "v": "CVE-2024-12084",
+    "n": 28,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "poc",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    }
+   },
+   "epss": 0.72959,
+   "scores": [
+    {
+     "v": "CVE-2024-12084",
+     "s": 9.8,
+     "e": 0.72959,
+     "t": 71,
+     "l": 0.99955
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "vmware-esx",
+   "component": "VMware ESX (ESXi)",
+   "title": "I/O filter service flaws (VMSA-2026-0011)",
+   "cves": [
+    "CVE-2026-123910",
+    "CVE-2026-123911"
+   ],
+   "note": "A heap out-of-bounds write (CVE-2026-123910) and a use-after-free (CVE-2026-123911) in the ESX I/O filter service, each rated 9.8, published in VMSA-2026-0011 with the vCenter vmdir flaw.",
+   "products": 0,
+   "unfixed": 0,
+   "level": "none",
+   "date": "2026-11-26",
+   "flagged": [],
+   "flagged_total": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "euvd",
+    "sev": "ssvc",
+    "t": 71,
+    "x": 35.0,
+    "r": 21.2,
+    "p": 0.0,
+    "s": 14.8,
+    "basis": "euvd",
+    "dev": "2026-11-26",
+    "devk": "published",
+    "v": "CVE-2026-123910",
+    "n": 0,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    }
+   },
+   "epss": 0.01406,
+   "scores": [
+    {
+     "v": "CVE-2026-123910",
+     "s": 9.8,
+     "e": 0.01406,
+     "t": 71
+    },
+    {
+     "v": "CVE-2026-123911",
+     "s": 9.8,
+     "e": 0.01406,
+     "t": 36,
+     "l": 0.00268
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "chromium",

@@ -3,6 +3,42 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-16: Daily watch (second run)
+
+A short run a few hours after the first. KEV has added nothing since 16 December, and the
+advisory check found nothing new in OSV or the CVE list. The only change is Cisco's Java4Shell
+advisory, revised to version 1.7 on 16 December.
+
+121 components, 639 tracked CVEs (524 in CISA KEV) and 2 advisory IDs, 1,275 statements; the
+candidates file has 53 entries (189 CVEs). None of these changed.
+
+**Top 15.** In the local build, Cacti's 4HTTP2ROOT drops from 74 to 73 and leaves the list.
+OpenEMR's decoy-exploitation group (73) takes 15th place. Neither change comes from this run's
+edits: the build date moved to 17 December, so the recency points of older entries fell.
+
+- **Statements changed (Cisco, Java4Shell CVE-2026-114938, advisory v1.7):** all four stay
+  `affected`.
+  - Smart Software Manager On-Prem: the 10-202701 fix is now dated February 2027.
+  - Optical Networking Controller: a fix is planned in 26.4.1, and the bug ID is now CSCwx86823.
+  - Unified Contact Center Express: a fix is planned in 15.0(1)SU2.
+  - Private 5G: the planned fix moves from 11.95.0 to 11.86.0.
+
+  Cisco also says some products have workarounds and lists them in each product's bug.
+- **Checked, unchanged:**
+  - Vendor sources: Red Hat's Vite page, Microsoft's three IIS and ASP.NET CVEs, F5 K000163963
+    (updated 15 December) and K000160916, FG-IR-26-290, Citrix CTX697427, Broadcom's advisory
+    list, and Cisco's ASA and AsyncOS advisories.
+  - Candidates: grouped searches for the active `not-exploited` entries found no new
+    exploitation or exploit code.
+  - IIS2Bleed: Armis's update and GovInfoSecurity's article both say it has no confirmed
+    exploitation.
+- **Advisory IDs:** Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE.
+- **Not read:**
+  - The GitHub advisory pages: the fetch was refused.
+  - Cleo and WSO2 (HTTP 403), CODESYS (HTTP 429), and inetutils (no response).
+  - F5's advisory list page (timed out), though its two articles were read, and Juniper's portal
+    (redirect loop).
+
 ## 2026-12-16: Daily watch
 
 CISA added 21 flaws to KEV on 16 December and the vCenter vmdir bypass on 15 December. The

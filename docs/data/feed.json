@@ -254,7 +254,7 @@
      "sev": "ssvc",
      "t": 80,
      "x": 35.0,
-     "r": 14.1,
+     "r": 13.6,
      "p": 19.8,
      "s": 11.3,
      "basis": "kev",
@@ -817,22 +817,22 @@
       "v": "CVE-2026-76964",
       "s": 10.0,
       "e": 0.00976,
-      "t": 30,
-      "l": 0.00658
+      "t": 29,
+      "l": 0.0069
      },
      {
       "v": "CVE-2026-89126",
       "s": 10.0,
       "e": 0.00811,
       "t": 29,
-      "l": 0.00619
+      "l": 0.00646
      },
      {
       "v": "CVE-2026-89103",
       "s": 10.0,
       "e": 0.00598,
       "t": 29,
-      "l": 0.00463
+      "l": 0.00483
      }
     ],
     "score": {
@@ -1020,63 +1020,6 @@
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/cacti/GHSA-5X85-G4VC-GQ53",
-   "url": "https://benheise.github.io/Xenolith/#v=GHSA-5X85-G4VC-GQ53",
-   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet) (score 74)",
-   "content_text": "Threat score 74 of 100 (High). Exploited in the wild: GHSA-5X85-G4VC-GQ53 in Cacti. A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server. Products named: Cacti. 1 products have a vendor statement, 1 with no fix stated.",
-   "date_published": "2026-11-29T00:00:00Z",
-   "date_modified": "2026-11-29T00:00:00Z",
-   "tags": [
-    "exploited",
-    "cacti",
-    "GHSA-5X85-G4VC-GQ53"
-   ],
-   "_xenolith": {
-    "c": "cacti",
-    "component": "Cacti",
-    "cves": [
-     "GHSA-5X85-G4VC-GQ53"
-    ],
-    "level": "exploited",
-    "date": "2026-11-29",
-    "flagged": [
-     {
-      "k": "cacti/cacti",
-      "s": "Cacti",
-      "p": "Cacti",
-      "x": "exploited"
-     }
-    ],
-    "flagged_total": 1,
-    "products": 1,
-    "unfixed": 1,
-    "cvss": 8.8,
-    "scores": [
-     {
-      "v": "GHSA-5X85-G4VC-GQ53",
-      "s": 8.8,
-      "t": 74
-     }
-    ],
-    "score": {
-     "act": 1.0,
-     "actk": "statement",
-     "t": 74,
-     "x": 35.0,
-     "r": 23.4,
-     "p": 2.4,
-     "s": 13.2,
-     "basis": "statement",
-     "dev": "2026-11-29",
-     "devk": "report",
-     "v": "GHSA-5X85-G4VC-GQ53",
-     "n": 1,
-     "u": 1
-    },
-    "cisa": {}
-   }
-  },
-  {
    "id": "tag:benheise.github.io,2026:xenolith/drupal/CVE-2026-132165",
    "url": "https://benheise.github.io/Xenolith/#c=drupal",
    "title": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019) (score 73)",
@@ -1134,7 +1077,7 @@
      "sev": "ssvc",
      "t": 73,
      "x": 35.0,
-     "r": 22.3,
+     "r": 21.7,
      "p": 1.2,
      "s": 14.8,
      "basis": "kev",
@@ -1241,6 +1184,139 @@
       ]
      },
      "ft": true
+    }
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/openemr/CVE-2026-124469",
+   "url": "https://benheise.github.io/Xenolith/#c=openemr",
+   "title": "Flaws exploited against VulnCheck's decoys (November 2026) (score 73)",
+   "content_text": "Threat score 73 of 100 (High). Exploited in the wild: CVE-2026-124469, CVE-2026-124450, CVE-2026-124490, CVE-2026-124446, CVE-2026-24849, CVE-2026-126443, CVE-2026-32238, CVE-2026-124488 in OpenEMR. EPSS 3.60%. VulnCheck (4 December 2026) recorded more than 1,000 attacks from 9 to 27 November on real OpenEMR instances it ran as decoys, through these eight CVEs, with test and working web shells planted. Products named: OpenEMR. 1 products have a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-12-04T00:00:00Z",
+   "date_modified": "2026-12-04T00:00:00Z",
+   "tags": [
+    "exploited",
+    "openemr",
+    "CVE-2026-124469",
+    "CVE-2026-124450",
+    "CVE-2026-124490",
+    "CVE-2026-124446",
+    "CVE-2026-24849",
+    "CVE-2026-126443",
+    "CVE-2026-32238",
+    "CVE-2026-124488"
+   ],
+   "_xenolith": {
+    "c": "openemr",
+    "component": "OpenEMR",
+    "cves": [
+     "CVE-2026-124469",
+     "CVE-2026-124450",
+     "CVE-2026-124490",
+     "CVE-2026-124446",
+     "CVE-2026-24849",
+     "CVE-2026-126443",
+     "CVE-2026-32238",
+     "CVE-2026-124488"
+    ],
+    "level": "exploited",
+    "date": "2026-12-04",
+    "epss": 0.03597,
+    "flagged": [
+     {
+      "k": "openemr/openemr",
+      "s": "OpenEMR",
+      "p": "OpenEMR",
+      "x": "exploited"
+     }
+    ],
+    "flagged_total": 1,
+    "products": 1,
+    "unfixed": 0,
+    "cvss": 10.0,
+    "scores": [
+     {
+      "v": "CVE-2026-124450",
+      "s": 9.3,
+      "e": 0.03597,
+      "t": 73
+     },
+     {
+      "v": "CVE-2026-32238",
+      "s": 9.1,
+      "e": 0.02664,
+      "t": 72
+     },
+     {
+      "v": "CVE-2026-24849",
+      "s": 10.0,
+      "e": 0.02142,
+      "t": 73
+     },
+     {
+      "v": "CVE-2026-124490",
+      "s": 9.4,
+      "e": 0.00701,
+      "t": 73
+     },
+     {
+      "v": "CVE-2026-124446",
+      "s": 8.7,
+      "e": 0.00535,
+      "t": 72
+     },
+     {
+      "v": "CVE-2026-124469",
+      "s": 9.4,
+      "e": 0.00473,
+      "t": 73
+     },
+     {
+      "v": "CVE-2026-124488",
+      "s": 8.6,
+      "e": 0.00393,
+      "t": 72
+     },
+     {
+      "v": "CVE-2026-126443",
+      "s": 7.1,
+      "e": 0.00379,
+      "t": 68
+     }
+    ],
+    "score": {
+     "act": 1.0,
+     "actk": "statement",
+     "sev": "ssvc",
+     "t": 73,
+     "x": 35.0,
+     "r": 25.0,
+     "p": 1.2,
+     "s": 12.0,
+     "basis": "statement",
+     "dev": "2026-12-04",
+     "devk": "report",
+     "v": "CVE-2026-24849",
+     "n": 1,
+     "u": 0
+    },
+    "cisa": {
+     "ssvc": {
+      "e": "poc",
+      "a": "no",
+      "i": "total"
+     },
+     "bod": {
+      "x": [
+       14,
+       false
+      ],
+      "n": [
+       0,
+       false
+      ]
+     },
+     "xp": true
     }
    }
   },
