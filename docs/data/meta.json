@@ -1,5 +1,5 @@
 {
- "built": "2026-12-17T00:38:28Z",
+ "built": "2026-12-17T13:51:38Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -53,23 +53,23 @@
     }
    ],
    "flagged_total": 6,
-   "products": 71,
+   "products": 134,
    "unfixed": 3,
    "score": {
     "act": 1.0,
     "actk": "epss",
     "rw": true,
     "sev": "ssvc",
-    "t": 90,
+    "t": 91,
     "x": 40.0,
     "r": 25.0,
-    "p": 9.8,
+    "p": 10.9,
     "s": 14.8,
     "basis": "kev",
     "dev": "2026-12-11",
     "devk": "report",
     "v": "CVE-2026-142748",
-    "n": 71,
+    "n": 134,
     "u": 3
    },
    "cisa": {
@@ -98,7 +98,7 @@
      "s": 9.8,
      "e": 0.99986,
      "k": "2026-12-09",
-     "t": 90
+     "t": 91
     }
    ],
    "cvss": 9.8
@@ -165,6 +165,68 @@
     }
    ],
    "cvss": 9.1
+  },
+  {
+   "c": "tomcat",
+   "component": "Apache Tomcat",
+   "title": "Trailer header request smuggling",
+   "cves": [
+    "CVE-2023-45648"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 58,
+   "unfixed": 25,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 81,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 12.7,
+    "s": 7.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2023-45648",
+    "n": 58,
+    "u": 25
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.05883,
+   "scores": [
+    {
+     "v": "CVE-2023-45648",
+     "s": 5.3,
+     "e": 0.05883,
+     "k": "2026-12-16",
+     "t": 81
+    }
+   ],
+   "cvss": 5.3
   },
   {
    "c": "php",
@@ -251,6 +313,150 @@
    "cvss": 9.2
   },
   {
+   "c": "cisco-asa",
+   "component": "Cisco Secure Firewall ASA (also inside FTD)",
+   "title": "VPN web server remote code execution (December 2026)",
+   "cves": [
+    "CVE-2026-131524"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "A heap buffer overflow in the VPN web server of ASA and FTD (10.0): crafted HTTP requests with no login run code as root or reload the device. Cisco learned of attacks in November 2026 and published on 16 December; CISA added it to KEV the same day.",
+   "flagged": [
+    {
+     "k": "cisco/secure-firewall-adaptive-security-appliance",
+     "s": "Cisco",
+     "p": "Secure Firewall Adaptive Security Appliance (ASA) Software",
+     "x": "exploited"
+    },
+    {
+     "k": "cisco/secure-firewall-threat-defense",
+     "s": "Cisco",
+     "p": "Secure Firewall Threat Defense (FTD) Software",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 16,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 80,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 4.9,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2026-131524",
+    "n": 16,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "scores": [
+    {
+     "v": "CVE-2026-131524",
+     "s": 10.0,
+     "k": "2026-12-16",
+     "t": 80
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
+   "c": "apache-httpd",
+   "component": "Apache HTTP Server",
+   "title": "mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)",
+   "cves": [
+    "CVE-2024-38475",
+    "CVE-2024-38474"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2025-05-01",
+   "kev_cves": 2,
+   "note": "Two of the July 2024 mod_rewrite \"confusion\" flaws, both in CISA KEV (CVE-2024-38474 since 16 December 2026). CVE-2024-38475 needs rules whose substitution starts with a backreference or variable; CVE-2024-38474 needs rules that capture and substitute unsafely, so an encoded question mark reaches s…",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 43,
+   "unfixed": 2,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 79,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 8.5,
+    "s": 10.3,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2024-38474",
+    "n": 43,
+    "u": 2
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.99957,
+   "scores": [
+    {
+     "v": "CVE-2024-38474",
+     "s": 8.1,
+     "e": 0.02456,
+     "k": "2026-12-16",
+     "t": 79
+    },
+    {
+     "v": "CVE-2024-38475",
+     "s": 9.1,
+     "e": 0.99957,
+     "k": "2025-05-01",
+     "t": 58
+    }
+   ],
+   "cvss": 9.1
+  },
+  {
    "c": "iis",
    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
    "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
@@ -271,22 +477,22 @@
     }
    ],
    "flagged_total": 1,
-   "products": 41,
+   "products": 79,
    "unfixed": 1,
    "score": {
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
-    "t": 78,
+    "t": 79,
     "x": 35.0,
     "r": 25.0,
-    "p": 7.7,
+    "p": 8.8,
     "s": 10.3,
     "basis": "kev",
     "dev": "2026-12-10",
     "devk": "kev",
     "v": "CVE-2026-105519",
-    "n": 41,
+    "n": 79,
     "u": 1
    },
    "cisa": {
@@ -315,7 +521,7 @@
      "s": 8.1,
      "e": 0.95761,
      "k": "2026-12-10",
-     "t": 78
+     "t": 79
     }
    ],
    "cvss": 8.1
@@ -598,77 +804,65 @@
    "cvss": 9.6
   },
   {
-   "c": "cisco-asa",
-   "component": "Cisco Secure Firewall ASA (also inside FTD)",
-   "title": "VPN web server remote code execution (December 2026)",
+   "c": "iis",
+   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
+   "title": "IIS2Bleed",
    "cves": [
-    "CVE-2026-131524"
+    "CVE-2026-145705"
    ],
    "level": "exploited",
    "date": "2026-12-16",
    "kev": "2026-12-16",
    "kev_cves": 1,
-   "note": "A heap buffer overflow in the VPN web server of ASA and FTD (10.0): crafted HTTP requests with no login run code as root or reload the device. Cisco learned of attacks in November 2026 and published on 16 December; CISA added it to KEV the same day.",
-   "flagged": [
-    {
-     "k": "cisco/secure-firewall-adaptive-security-appliance",
-     "s": "Cisco",
-     "p": "Secure Firewall Adaptive Security Appliance (ASA) Software",
-     "x": "exploited"
-    },
-    {
-     "k": "cisco/secure-firewall-threat-defense",
-     "s": "Cisco",
-     "p": "Secure Firewall Threat Defense (FTD) Software",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 3,
+   "note": "Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a request with no login leaks server memory, which can include web.config contents, and can crash the system (7.5).",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 70,
    "unfixed": 0,
    "score": {
     "act": 1.0,
-    "actk": "kev",
+    "actk": "epss",
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
     "r": 25.0,
-    "p": 2.4,
-    "s": 15.0,
+    "p": 7.4,
+    "s": 9.8,
     "basis": "kev",
     "dev": "2026-12-16",
     "devk": "kev",
-    "v": "CVE-2026-131524",
-    "n": 3,
+    "v": "CVE-2026-145705",
+    "n": 70,
     "u": 0
    },
    "cisa": {
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "partial"
     },
     "bod": {
      "x": [
       3,
-      true
+      false
      ],
      "n": [
-      3,
-      true
+      14,
+      false
      ]
-    },
-    "ft": true
+    }
    },
+   "epss": 0.76908,
    "scores": [
     {
-     "v": "CVE-2026-131524",
-     "s": 10.0,
+     "v": "CVE-2026-145705",
+     "s": 7.5,
+     "e": 0.76908,
      "k": "2026-12-16",
      "t": 77
     }
    ],
-   "cvss": 10.0
+   "cvss": 7.5
   },
   {
    "c": "sap-netweaver",
@@ -762,64 +956,6 @@
     }
    ],
    "cvss": 10.0
-  },
-  {
-   "c": "iis",
-   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
-   "title": "IIS2Bleed",
-   "cves": [
-    "CVE-2026-145705"
-   ],
-   "note": "Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a request with no login leaks server memory, which can include web.config contents, and can crash the system (7.5).",
-   "products": 32,
-   "unfixed": 0,
-   "level": "none",
-   "date": "2026-12-16",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 6.1,
-    "s": 9.8,
-    "basis": "ssvc",
-    "dev": "2026-12-16",
-    "devk": "ssvc",
-    "v": "CVE-2026-145705",
-    "n": 32,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    }
-   },
-   "epss": 0.76908,
-   "scores": [
-    {
-     "v": "CVE-2026-145705",
-     "s": 7.5,
-     "e": 0.76908,
-     "t": 76
-    }
-   ],
-   "cvss": 7.5
   },
   {
    "c": "cisco-asyncos",
@@ -967,6 +1103,104 @@
     }
    ],
    "cvss": 9.8
+  }
+ ],
+ "epss_date": "2026-12-16",
+ "earlier": [
+  {
+   "c": "log4j-core",
+   "component": "Apache Log4j 2 (log4j-core)",
+   "title": "Log4Shell",
+   "cves": [
+    "CVE-2021-44228",
+    "CVE-2021-45046",
+    "CVE-2021-45105",
+    "CVE-2021-44832"
+   ],
+   "level": "exploited",
+   "date": "2023-05-01",
+   "kev": "2021-12-10",
+   "kev_cves": 2,
+   "ransomware": true,
+   "note": "",
+   "flagged": [
+    {
+     "k": "vmware/horizon",
+     "s": "VMware",
+     "p": "Horizon",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5796,
+   "unfixed": 952,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "rw": true,
+    "sev": "ssvc",
+    "t": 75,
+    "x": 40.0,
+    "r": 0.0,
+    "p": 20.0,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2023-05-01",
+    "devk": "kev",
+    "v": "CVE-2021-44228",
+    "n": 5765,
+    "u": 902
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.99999,
+   "scores": [
+    {
+     "v": "CVE-2021-45046",
+     "s": 9.0,
+     "e": 0.99978,
+     "k": "2023-05-01",
+     "t": 71
+    },
+    {
+     "v": "CVE-2021-44228",
+     "s": 10.0,
+     "e": 0.99999,
+     "k": "2021-12-10",
+     "t": 75
+    },
+    {
+     "v": "CVE-2021-45105",
+     "s": 5.9,
+     "e": 0.99999,
+     "t": 53,
+     "l": 1.0
+    },
+    {
+     "v": "CVE-2021-44832",
+     "s": 6.6,
+     "e": 0.97906,
+     "t": 49,
+     "l": 1.0
+    }
+   ],
+   "cvss": 10.0
   },
   {
    "c": "f5-control-plane",
@@ -1036,6 +1270,68 @@
     }
    ],
    "cvss": 8.6
+  },
+  {
+   "c": "grafana",
+   "component": "Grafana",
+   "title": "Open redirect to a malicious frontend plugin (cross-site scripting)",
+   "cves": [
+    "CVE-2025-4123"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "In CISA KEV since 16 December 2026. A client path traversal and an open redirect send a user to a page that loads an attacker's frontend plugin; it needs no editor rights, and with the Image Renderer plugin installed the redirect gives a full read SSRF.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 32,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 73,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 6.1,
+    "s": 6.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2025-4123",
+    "n": 32,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "partial"
+    },
+    "bod": {
+     "x": [
+      14,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.97396,
+   "scores": [
+    {
+     "v": "CVE-2025-4123",
+     "s": 7.6,
+     "e": 0.97396,
+     "k": "2026-12-16",
+     "t": 73
+    }
+   ],
+   "cvss": 7.6
   },
   {
    "c": "openemr",
@@ -1151,104 +1447,6 @@
     }
    ],
    "cvss": 10.0
-  }
- ],
- "epss_date": "2026-12-16",
- "earlier": [
-  {
-   "c": "log4j-core",
-   "component": "Apache Log4j 2 (log4j-core)",
-   "title": "Log4Shell",
-   "cves": [
-    "CVE-2021-44228",
-    "CVE-2021-45046",
-    "CVE-2021-45105",
-    "CVE-2021-44832"
-   ],
-   "level": "exploited",
-   "date": "2023-05-01",
-   "kev": "2021-12-10",
-   "kev_cves": 2,
-   "ransomware": true,
-   "note": "",
-   "flagged": [
-    {
-     "k": "vmware/horizon",
-     "s": "VMware",
-     "p": "Horizon",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5796,
-   "unfixed": 952,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "rw": true,
-    "sev": "ssvc",
-    "t": 75,
-    "x": 40.0,
-    "r": 0.0,
-    "p": 20.0,
-    "s": 15.0,
-    "basis": "kev",
-    "dev": "2023-05-01",
-    "devk": "kev",
-    "v": "CVE-2021-44228",
-    "n": 5765,
-    "u": 902
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.99999,
-   "scores": [
-    {
-     "v": "CVE-2021-45046",
-     "s": 9.0,
-     "e": 0.99978,
-     "k": "2023-05-01",
-     "t": 71
-    },
-    {
-     "v": "CVE-2021-44228",
-     "s": 10.0,
-     "e": 0.99999,
-     "k": "2021-12-10",
-     "t": 75
-    },
-    {
-     "v": "CVE-2021-45105",
-     "s": 5.9,
-     "e": 0.99999,
-     "t": 53,
-     "l": 1.0
-    },
-    {
-     "v": "CVE-2021-44832",
-     "s": 6.6,
-     "e": 0.97906,
-     "t": 49,
-     "l": 1.0
-    }
-   ],
-   "cvss": 10.0
   },
   {
    "c": "cacti",
@@ -1295,6 +1493,67 @@
     }
    ],
    "cvss": 8.8
+  },
+  {
+   "c": "chromium",
+   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
+   "title": "Google Chromium Out-of-Bounds Write",
+   "cves": [
+    "CVE-2024-3157"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 72,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 10.5,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2024-3157",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    }
+   },
+   "epss": 0.00857,
+   "scores": [
+    {
+     "v": "CVE-2024-3157",
+     "s": 8.3,
+     "e": 0.00857,
+     "k": "2026-12-16",
+     "t": 72
+    }
+   ],
+   "cvss": 8.3
   },
   {
    "c": "openjdk",
@@ -1345,8 +1604,8 @@
     }
    ],
    "flagged_total": 11,
-   "products": 608,
-   "unfixed": 85,
+   "products": 613,
+   "unfixed": 90,
    "score": {
     "like": 0.75,
     "lev": 0.00734,
@@ -1355,14 +1614,14 @@
     "t": 72,
     "x": 21.0,
     "r": 21.7,
-    "p": 18.9,
+    "p": 19.0,
     "s": 10.3,
     "basis": "sold",
     "dev": "2026-11-27",
     "devk": "epss",
     "v": "CVE-2026-114938",
-    "n": 608,
-    "u": 85
+    "n": 613,
+    "u": 90
    },
    "cisa": {
     "ssvc": {
@@ -1625,286 +1884,6 @@
     }
    ],
    "cvss": 9.8
-  },
-  {
-   "c": "geoserver",
-   "component": "GeoServer",
-   "title": "November 2026 WFS flaws",
-   "cves": [
-    "CVE-2026-129243",
-    "CVE-2026-120705",
-    "CVE-2026-129245",
-    "CVE-2026-129242"
-   ],
-   "level": "exploited",
-   "date": "2026-11-27",
-   "kev": "2026-11-27",
-   "kev_cves": 2,
-   "note": "Steps 2 to 5 of a reported chain from no login to code execution (the \"WFS stored query chain\"). CVE-2026-129243 and CVE-2026-120705 are reachable without logging in and in CISA KEV since 2026-11-27: a prefixed service name (service=x/WFS) slips past service security, so anonymous users can create…",
-   "flagged": [
-    {
-     "k": "osgeo/geoserver",
-     "s": "OSGeo",
-     "p": "GeoServer",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 71,
-    "x": 35.0,
-    "r": 23.4,
-    "p": 1.2,
-    "s": 10.9,
-    "basis": "kev",
-    "dev": "2026-12-08",
-    "devk": "published",
-    "v": "CVE-2026-129243",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.39686,
-   "scores": [
-    {
-     "v": "CVE-2026-120705",
-     "s": 8.6,
-     "e": 0.39686,
-     "k": "2026-11-27",
-     "t": 70
-    },
-    {
-     "v": "CVE-2026-129243",
-     "s": 8.8,
-     "e": 0.39579,
-     "k": "2026-11-27",
-     "t": 71
-    },
-    {
-     "v": "CVE-2026-129245",
-     "s": 9.2,
-     "e": 0.24242,
-     "t": 43,
-     "l": 0.0649
-    },
-    {
-     "v": "CVE-2026-129242",
-     "s": 8.6,
-     "e": 0.03511,
-     "t": 37,
-     "l": 0.01053
-    }
-   ],
-   "cvss": 9.2
-  },
-  {
-   "c": "rsync",
-   "component": "rsync",
-   "title": "Daemon checksum-length heap overflow",
-   "cves": [
-    "CVE-2024-12084"
-   ],
-   "note": "Reachable by anyone who can connect to an rsync daemon with anonymous read access. One of six rsync bugs disclosed together in January 2025; fixed in 3.4.0.",
-   "products": 28,
-   "unfixed": 0,
-   "level": "none",
-   "date": "2026-12-01",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "like": 0.9437,
-    "lev": 0.99955,
-    "lev90": 0.94375,
-    "sev": "ssvc",
-    "t": 71,
-    "x": 26.4,
-    "r": 23.9,
-    "p": 5.8,
-    "s": 14.8,
-    "basis": "lev",
-    "dev": "2026-12-01",
-    "devk": "epss",
-    "v": "CVE-2024-12084",
-    "n": 28,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "poc",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    }
-   },
-   "epss": 0.72959,
-   "scores": [
-    {
-     "v": "CVE-2024-12084",
-     "s": 9.8,
-     "e": 0.72959,
-     "t": 71,
-     "l": 0.99955
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "vmware-esx",
-   "component": "VMware ESX (ESXi)",
-   "title": "I/O filter service flaws (VMSA-2026-0011)",
-   "cves": [
-    "CVE-2026-123910",
-    "CVE-2026-123911"
-   ],
-   "note": "A heap out-of-bounds write (CVE-2026-123910) and a use-after-free (CVE-2026-123911) in the ESX I/O filter service, each rated 9.8, published in VMSA-2026-0011 with the vCenter vmdir flaw.",
-   "products": 0,
-   "unfixed": 0,
-   "level": "none",
-   "date": "2026-11-26",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "euvd",
-    "sev": "ssvc",
-    "t": 71,
-    "x": 35.0,
-    "r": 21.2,
-    "p": 0.0,
-    "s": 14.8,
-    "basis": "euvd",
-    "dev": "2026-11-26",
-    "devk": "published",
-    "v": "CVE-2026-123910",
-    "n": 0,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    }
-   },
-   "epss": 0.01406,
-   "scores": [
-    {
-     "v": "CVE-2026-123910",
-     "s": 9.8,
-     "e": 0.01406,
-     "t": 71
-    },
-    {
-     "v": "CVE-2026-123911",
-     "s": 9.8,
-     "e": 0.01406,
-     "t": 36,
-     "l": 0.00268
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "chromium",
-   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
-   "title": "Google Chromium Out-of-Bounds Write",
-   "cves": [
-    "CVE-2024-3157"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 0,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 71,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 0.0,
-    "s": 10.5,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2024-3157",
-    "n": 0,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.00857,
-   "scores": [
-    {
-     "v": "CVE-2024-3157",
-     "s": 8.3,
-     "e": 0.00857,
-     "k": "2026-12-16",
-     "t": 71
-    }
-   ],
-   "cvss": 8.3
   }
  ],
  "scoring": {
@@ -1973,6 +1952,41 @@
  },
  "changes": [
   {
+   "date": "2026-12-17",
+   "cve": "CVE-2026-145705",
+   "kind": "bod",
+   "text": "Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days",
+   "i": "IIS2Bleed"
+  },
+  {
+   "date": "2026-12-17",
+   "cve": "CVE-2026-145705",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-16)",
+   "i": "IIS2Bleed"
+  },
+  {
+   "date": "2026-12-17",
+   "cve": "CVE-2024-38474",
+   "kind": "score",
+   "text": "Threat score band: High → Critical (79)",
+   "i": "mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)"
+  },
+  {
+   "date": "2026-12-17",
+   "cve": "CVE-2024-27834",
+   "kind": "score",
+   "text": "Threat score band: Medium → High (58)",
+   "i": "Exploited flaws (CISA KEV)"
+  },
+  {
+   "date": "2026-12-17",
+   "cve": "CVE-2023-45648",
+   "kind": "score",
+   "text": "Threat score band: High → Critical (81)",
+   "i": "Trailer header request smuggling"
+  },
+  {
    "date": "2026-12-16",
    "cve": "CVE-2026-120017",
    "kind": "report",
@@ -2020,76 +2034,41 @@
    "kind": "ssvc",
    "text": "CISA exploitation assessment: no known exploitation → exploited in the wild",
    "i": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)"
-  },
-  {
-   "date": "2026-12-16",
-   "cve": "CVE-2026-120017",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-16)",
-   "i": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)"
-  },
-  {
-   "date": "2026-12-16",
-   "cve": "CVE-2026-94127",
-   "kind": "exploit",
-   "text": "Metasploit module published",
-   "i": "BIG-IP APM OAuth heap overflow"
-  },
-  {
-   "date": "2026-12-16",
-   "cve": "CVE-2026-142748",
-   "kind": "exploit",
-   "text": "Metasploit module published",
-   "i": "NemesIIS"
-  },
-  {
-   "date": "2026-12-16",
-   "cve": "CVE-2026-140097",
-   "kind": "epss",
-   "text": "EPSS band: medium → critical (56.4%)",
-   "i": "Dev server code injection through virtual module names (December 2026)"
-  },
-  {
-   "date": "2026-12-16",
-   "cve": "CVE-2026-132165",
-   "kind": "exploit",
-   "text": "Nuclei detection template published",
-   "i": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)"
   }
  ],
  "enrich": {
-  "fetched": "2026-12-16",
+  "fetched": "2026-12-17",
   "kev": {
    "version": "2026.12.16",
    "count": 1850
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    },
    "cve": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    },
    "cwe": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    },
    "edb": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    },
    "euvd": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    },
    "kev": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    },
    "msf": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    },
    "nuclei": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    },
    "vulnrichment": {
-    "ok": "2026-12-16"
+    "ok": "2026-12-17"
    }
   }
  },
@@ -2100,15 +2079,15 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 25948,
-  "products_with_data": 9698,
+  "assertions": 26180,
+  "products_with_data": 9759,
   "inventories": 514,
-  "inventory_components": 398590,
+  "inventory_components": 398329,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17253,
-  "product_cve_lists": 5689,
-  "spine_only_shown": 4899,
+  "product_cve_lists": 5692,
+  "spine_only_shown": 4898,
   "components": 121,
   "scored_items": 520,
   "scored_cves": 641,
@@ -2987,14 +2966,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 160,
+   "assertions": 159,
    "products": 71,
    "stated": 71,
    "vex": true,
-   "contains": 133,
+   "contains": 132,
    "in_range": 0,
    "verdicts": {
-    "present": 133,
+    "present": 132,
     "not_affected": 27
    },
    "exploitation": {}
@@ -3132,14 +3111,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 251,
+   "assertions": 250,
    "products": 110,
    "stated": 110,
    "vex": true,
-   "contains": 236,
+   "contains": 235,
    "in_range": 24,
    "verdicts": {
-    "present": 173,
+    "present": 172,
     "fixed": 50,
     "not_affected": 11,
     "workaround": 13,
@@ -3248,16 +3227,16 @@
     }
    ],
    "kev": 1,
-   "assertions": 1070,
+   "assertions": 1069,
    "products": 541,
    "stated": 541,
    "vex": true,
-   "contains": 683,
+   "contains": 682,
    "in_range": 80,
    "verdicts": {
     "workaround": 259,
     "fixed": 165,
-    "present": 248,
+    "present": 247,
     "not_affected": 138,
     "under_investigation": 1,
     "affected": 11,
@@ -3405,14 +3384,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 190,
+   "assertions": 189,
    "products": 91,
    "stated": 91,
    "vex": true,
-   "contains": 183,
+   "contains": 182,
    "in_range": 22,
    "verdicts": {
-    "present": 140,
+    "present": 139,
     "fixed": 29,
     "not_affected": 7,
     "workaround": 14
@@ -3481,17 +3460,17 @@
     }
    ],
    "kev": 5,
-   "assertions": 137,
-   "products": 119,
-   "stated": 119,
+   "assertions": 200,
+   "products": 182,
+   "stated": 182,
    "vex": true,
-   "contains": 65,
+   "contains": 128,
    "in_range": 0,
    "verdicts": {
     "not_affected": 50,
     "runtime_dependent": 20,
     "affected": 4,
-    "fixed": 53,
+    "fixed": 116,
     "present": 8,
     "under_investigation": 2
    },
@@ -3549,7 +3528,10 @@
      ],
      "note": "Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a request with no login leaks server memory, which can include web.config contents, and can crash the system (7.5). Fixed in Microsoft's 8 December 2026 Windows updates, the same day as NemesIIS (tracked under `dotnet-framework`). The researchers turned the leak into code execution in a lab (a leaked machineKey lets them forge ViewState) but have not published that exploit. Previdian's decoys logged 74 exploitation attempts from eight addresses on 10 and 11 December, which it says show neither a vulnerable target nor success; no compromise is reported, and Microsoft still marks it not exploited (13 December).",
      "unranged": true,
-     "trackers": []
+     "trackers": [],
+     "kev": {
+      "CVE-2026-145705": "2026-12-16"
+     }
     },
     {
      "name": "HTTP protocol stack trailer-parsing RCE",
@@ -3579,18 +3561,18 @@
      }
     }
    ],
-   "kev": 4,
-   "assertions": 184,
-   "products": 124,
-   "stated": 66,
+   "kev": 5,
+   "assertions": 222,
+   "products": 162,
+   "stated": 104,
    "hosted": 59,
    "vex": true,
-   "contains": 120,
+   "contains": 158,
    "in_range": 0,
    "verdicts": {
     "runtime_dependent": 62,
     "present": 1,
-    "fixed": 116,
+    "fixed": 154,
     "workaround": 3,
     "not_affected": 1,
     "under_investigation": 1
@@ -3856,16 +3838,16 @@
     }
    ],
    "kev": 13,
-   "assertions": 1186,
-   "products": 752,
-   "stated": 752,
+   "assertions": 1191,
+   "products": 757,
+   "stated": 757,
    "vex": true,
-   "contains": 839,
+   "contains": 844,
    "in_range": 68,
    "verdicts": {
     "fixed": 567,
     "runtime_dependent": 23,
-    "workaround": 50,
+    "workaround": 55,
     "not_affected": 260,
     "under_investigation": 32,
     "affected": 78,
@@ -4320,18 +4302,18 @@
     }
    ],
    "kev": 7,
-   "assertions": 472,
-   "products": 192,
-   "stated": 192,
+   "assertions": 531,
+   "products": 230,
+   "stated": 230,
    "vex": true,
-   "contains": 379,
+   "contains": 421,
    "in_range": 38,
    "verdicts": {
-    "fixed": 245,
+    "fixed": 262,
     "present": 61,
+    "not_affected": 89,
     "absent": 21,
-    "workaround": 60,
-    "not_affected": 72,
+    "workaround": 85,
     "affected": 13
    },
    "exploitation": {}
@@ -5048,17 +5030,17 @@
     }
    ],
    "kev": 6,
-   "assertions": 325,
-   "products": 173,
-   "stated": 173,
+   "assertions": 369,
+   "products": 174,
+   "stated": 174,
    "vex": true,
-   "contains": 241,
+   "contains": 281,
    "in_range": 56,
    "verdicts": {
     "present": 62,
-    "fixed": 163,
-    "not_affected": 82,
-    "workaround": 11,
+    "fixed": 202,
+    "not_affected": 86,
+    "workaround": 12,
     "affected": 5,
     "absent": 2
    },
@@ -5279,15 +5261,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 344,
+   "assertions": 343,
    "products": 133,
    "stated": 133,
    "vex": true,
-   "contains": 319,
+   "contains": 318,
    "in_range": 72,
    "verdicts": {
     "workaround": 28,
-    "present": 123,
+    "present": 122,
     "fixed": 168,
     "not_affected": 25
    },
@@ -5665,17 +5647,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 257,
-   "products": 165,
-   "stated": 165,
+   "assertions": 223,
+   "products": 131,
+   "stated": 131,
    "vex": true,
-   "contains": 240,
+   "contains": 212,
    "in_range": 34,
    "verdicts": {
     "present": 143,
-    "affected": 56,
-    "fixed": 41,
-    "not_affected": 17
+    "affected": 32,
+    "not_affected": 11,
+    "fixed": 37
    },
    "exploitation": {}
   },
@@ -7232,14 +7214,14 @@
     }
    ],
    "kev": 16,
-   "assertions": 140,
+   "assertions": 153,
    "products": 17,
    "stated": 17,
    "vex": true,
-   "contains": 135,
+   "contains": 148,
    "in_range": 0,
    "verdicts": {
-    "fixed": 134,
+    "fixed": 147,
     "not_affected": 5,
     "workaround": 1
    },
@@ -8715,7 +8697,7 @@
     }
    ],
    "kev": 72,
-   "assertions": 271,
+   "assertions": 272,
    "products": 80,
    "stated": 80,
    "vex": true,
@@ -8725,7 +8707,7 @@
     "present": 6,
     "affected": 11,
     "fixed": 165,
-    "not_affected": 70,
+    "not_affected": 71,
     "absent": 8,
     "workaround": 11
    },
@@ -9734,17 +9716,17 @@
     }
    ],
    "kev": 3,
-   "assertions": 87,
-   "products": 64,
-   "stated": 64,
+   "assertions": 119,
+   "products": 86,
+   "stated": 86,
    "vex": true,
-   "contains": 43,
+   "contains": 73,
    "in_range": 3,
    "verdicts": {
     "present": 6,
+    "fixed": 53,
     "affected": 14,
-    "not_affected": 44,
-    "fixed": 23
+    "not_affected": 46
    },
    "exploitation": {}
   },
@@ -9828,16 +9810,16 @@
     }
    ],
    "kev": 27,
-   "assertions": 612,
-   "products": 85,
-   "stated": 85,
+   "assertions": 629,
+   "products": 86,
+   "stated": 86,
    "vex": true,
-   "contains": 507,
+   "contains": 524,
    "in_range": 0,
    "verdicts": {
-    "fixed": 359,
+    "fixed": 371,
     "not_affected": 105,
-    "workaround": 55,
+    "workaround": 60,
     "affected": 93
    },
    "exploitation": {
@@ -10461,7 +10443,7 @@
     }
    ],
    "kev": 1,
-   "assertions": 166,
+   "assertions": 165,
    "products": 83,
    "stated": 83,
    "vex": true,
@@ -10471,7 +10453,7 @@
     "present": 34,
     "fixed": 110,
     "runtime_dependent": 1,
-    "not_affected": 5,
+    "not_affected": 4,
     "absent": 8,
     "workaround": 8
    },
@@ -12915,17 +12897,17 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 9297,
-   "latest": "2026-12-16",
+   "assertions": 9534,
+   "latest": "2026-12-17",
    "publishers": {
-    "Red Hat Product Security": 6932,
-    "Siemens ProductCERT": 926,
-    "CISA": 781,
-    "Cisco": 256,
-    "Microsoft Security Response Center": 211,
+    "Red Hat Product Security": 7046,
+    "Siemens ProductCERT": 1033,
+    "CISA": 782,
+    "Cisco": 269,
+    "Microsoft Security Response Center": 212,
     "ABB PSIRT": 87,
     "Schneider Electric CPCERT": 76,
-    "SICK PSIRT": 22,
+    "SICK PSIRT": 23,
     "Stackable GmbH": 3,
     "Open-Xchange GmbH": 2,
     "Intevation GmbH": 1
@@ -12942,8 +12924,8 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 3719,
-   "latest": "2026-12-16",
+   "assertions": 3714,
+   "latest": "2026-12-17",
    "fv": "auto-discovered",
    "dp": [
     "https://docs.paloaltonetworks.com/oss-listings"
