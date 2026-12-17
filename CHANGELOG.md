@@ -3,6 +3,31 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-17: Keycloak joins the watchlist
+
+- **New component `keycloak` (the Keycloak server).** CVE-2026-127227 (Red Hat, 9.6, network,
+  published 15 December): in a realm that brokers logins to an external identity provider, anyone
+  with an account there can log in as any local user, realm administrators included, with only the
+  victim's username. It meets the ordinary bar for a shared third-party component: the server is in
+  three stored vendor inventories (Greenbone Lookout and OPENVAS Security Intelligence, NetApp
+  Astra Control Center), and public proof-of-concept code from 16 December reproduces the takeover
+  against 26.8.2 and fails against 26.8.3. Not in CISA KEV, and no exploitation is reported.
+- Fixed in Keycloak 26.8.3, Red Hat build of Keycloak 26.4.19 and 26.6.10, and RH-SSO 7.6.15.
+  The CVE record lists only Red Hat's builds, so the range (before 26.8.3) comes from Keycloak's
+  release notes. Red Hat's VEX file adds 15 fixed statements.
+- Matching takes only the server (`keycloak-services`, `keycloak-quarkus-server`, the distribution
+  and its image). Client adapters, SPI and SAML libraries and `keycloak-js` are left out, and so
+  are Red Hat's `.redhat-` builds, whose fixes carry Red Hat's own version numbers. Seven product
+  versions are flagged in range: Lookout 1.1.10 and 1.1.11 (Keycloak 26.6.3, 26.7.2), OPENVAS
+  Security Intelligence 1.6.1 and 1.7.0 (26.8.2) and Astra Control Center 23.04, 23.04.2 and
+  24.02 (20.0.2, 21.1.2). Only realms with identity brokering are exposed.
+- **Candidate:** the two other login flaws fixed in 26.8.3, CVE-2026-114461 (WebAuthn passwordless,
+  8.1) and CVE-2026-133222 (link-only provider bypass through token exchange, 7.4), wait for
+  exploit code or an exploitation report.
+
+122 components, 640 tracked CVEs (525 in CISA KEV) and 2 advisory IDs, 1,275 statements; the
+candidates file has 54 entries.
+
 ## 2026-12-16: Daily watch (second run)
 
 A short run a few hours after the first. KEV has added nothing since 16 December, and the

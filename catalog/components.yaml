@@ -3768,6 +3768,50 @@ components:
           security notes need a support login, so per-product statements can't be read from them.
         trackers: []
 
+  # Keycloak's server, the open-source identity and single sign-on server (CNCF). On as a shared
+  # third-party component, not as an open-source server: products from different vendors bundle the
+  # server itself (NetApp Astra Control Center lists keycloak 20 and 21; Greenbone's OpenSight
+  # products ship an opensight-keycloak image), so the ordinary bar applies. Added 17 December 2026.
+  # Only the server matches (keycloak-services, keycloak-quarkus-server, the distribution or its
+  # image): client adapters, SPI and SAML libraries and keycloak-js are left out (Red Hat
+  # Satellite lists keycloak-server-spi-private without a server), and so are Red Hat's builds (.redhat-NNNNN), whose fixes are backported under Red Hat's
+  # own version numbers; Red Hat's VEX files give those products their status. Greenbone's image
+  # tags are its own release numbers, not Keycloak's, so they aren't range-checked either.
+  - id: keycloak
+    name: Keycloak (server)
+    upstream: https://www.keycloak.org/
+    security_page: "https://github.com/keycloak/keycloak/releases"
+    purl: pkg:maven/org.keycloak/keycloak-services
+    cpe: cpe:2.3:a:redhat:keycloak
+    aliases: [keycloak server, red hat build of keycloak, rhbk]
+    keywords: [RH-SSO, Red Hat Single Sign-On, identity brokering]
+    notices_names:
+      - {pattern: '^(?:org\.keycloak:)?keycloak[-_ ](?:services|quarkus[-_ ]server)$', version: '^\d+\.\d+\.\d+(?:[.-]final)?$'}
+      - {pattern: '^(?:quay\.io/keycloak/|docker\.io/keycloak/|jboss/)?keycloak$', version: '^\d+\.\d+\.\d+(?:[.-]final)?$'}
+    incidents:
+      - name: Post-broker-login account takeover
+        year: 2026
+        cves: [CVE-2026-127227]
+        note: >-
+          Critical (9.6). In a realm that brokers logins to an external identity provider, anyone
+          with an account at that provider can finish a login as any local user, realm
+          administrators included, without the victim's password or MFA; only the victim's
+          username is needed. Keycloak records that the post-broker-login flow finished without
+          recording which user finished it. Only realms with identity brokering configured are
+          exposed; the public proof of concept also needs "Forgot password" enabled and a
+          username-only step in the browser flow. Fixed in Keycloak 26.8.3 (no fix on older
+          community lines), Red Hat build of Keycloak 26.4.19 and 26.6.10, and Red Hat Single
+          Sign-On 7.6.15. Public proof-of-concept code published on 16 December 2026 reproduces it
+          against 26.8.2 and fails against 26.8.3. Not in CISA KEV, and no exploitation is reported.
+        # The CVE record lists only Red Hat's builds. Keycloak's 26.8.3 release notes carry the fix
+        # (issue #56244, which names 26.8.2); Red Hat lists RH-SSO 7.6 (Keycloak 18) as affected and
+        # gives no earlier bound.
+        affected:
+          - cves: [CVE-2026-127227]
+            ranges:
+              - {introduced: '0', fixed: '26.8.3'}
+        trackers: []
+
   # Widely deployed open-source servers (the third kind of watchlist entry, see CONTRIBUTING.md):
   # self-hosted by many organisations and repackaged by hosting panels, container catalogs and
   # NAS app stores, but listed in no stored vendor inventory. They qualify only with exploitation
