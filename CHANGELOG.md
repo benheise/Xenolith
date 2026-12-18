@@ -3,6 +3,35 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-18: Component and product pages as tables, one status palette
+
+The census pages were the last card lists on the site. They are built from the sketch on the
+design canvas.
+
+- **A component page is its flaws, then one table.** Four figures (products with a statement,
+  affected with no fix, named in exploitation reports, confirmed to contain it), then each
+  watched flaw as a block with its score, parts bar, CVEs, the evidence line the Threats table
+  uses and the note, then a bar of the statements by status and a table: product, status,
+  version or fix, exploitation reports, source, updated. Selecting a row shows the whole
+  statement in a pane beside the table at 1200 pixels and wider, and under the row below that.
+  Nothing was dropped from the old cards; it moved into the pane.
+- **A product page is one table.** Component, flaw, status, version or fix, source, updated,
+  with the rows that want attention first: no fix, investigating, a listed version in a
+  vulnerable range, then the rest. Status filters work in place. The exploitation mark shows
+  only on a row whose own CVEs the report names. The notices list opens at its first 30 rows.
+- **One palette for a status.** The colour question is settled as the sketch recommended: the
+  five hues of the statement bar (Okabe-Ito: vermillion affected, amber host runtime, blue fixed,
+  sky blue not affected, grey investigating), with every status written as a word in ink beside
+  a small square. Workaround-only is the affected hue hatched, investigating is hatched grey,
+  "contains" is an outline. The seven badge colours they replace came within 0.6 of each other
+  for a reader with deuteranopia (OKLab distance times 100; under 6 cannot be told apart); the
+  bar's five stay at 12.8 or more. Fixed is blue everywhere now; no status is green.
+- Status words: "Affected" is "Affected, no fix" and "Contains it" is "Contains, not assessed",
+  so a row reads without its filter.
+- Component and product pages use the full page width, as Threats does.
+- The old status colours remain only on the Why page's prose and on the provenance and
+  confidence chips, which are not statement statuses.
+
 ## 2026-12-18: One page for a flaw, sorting, short names and a short footer
 
 A second pass on the redesign, after it shipped.

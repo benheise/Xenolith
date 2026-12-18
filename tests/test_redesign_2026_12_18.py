@@ -166,7 +166,8 @@ def test_a_feed_id_outlives_a_rewording(tmp_path):
 
 def test_the_page_follows_the_redesign_rules():
     assert not re.search(r"epssBand|epssTag|EPSS_HELP|EPSS band", PAGE)                # EPSS is a probability and a percentile
-    assert 'class="thr" role="table"' in PAGE and PAGE.count('role="columnheader" scope="col"') == 7
+    threats = PAGE[PAGE.index("function showThreats("):PAGE.index("async function showChanges(")]
+    assert 'class="thr" role="table"' in PAGE and threats.count('role="columnheader" scope="col"') == 7
     assert 'role="rowheader" scope="row"' in PAGE
     assert '.band.critical { color: var(--crit); }' in PAGE                            # the band word is the only red
     assert ".tscore.critical" not in PAGE and ".thr .mv.new { font-weight: 700; color: var(--ink); }" in PAGE
@@ -339,3 +340,38 @@ def test_source_lists_keep_their_rule():
     numbered sources use it, and without it their addresses ran off a phone."""
     assert ".sources li { margin: 4px 0; overflow-wrap: anywhere; }" in PAGE
     assert PAGE.count('class="small sources"') == 2
+
+
+# ---------------------------------------------------------------- census pages: one status palette, tables with a detail pane
+
+def test_a_status_is_a_word_beside_one_palette():
+    """The colour decision: the statement bar's five hues everywhere, and the word in ink."""
+    mark = _fn("statusMark")
+    assert 'class="sw sw-${esc(st)}" aria-hidden="true"' in mark and "esc(VERDICTS[st] || st)" in mark
+    for name in ("affected", "runtime_dependent", "fixed", "not_affected", "absent", "workaround", "under_investigation", "present", "unknown"):
+        assert f".sw-{name}" in PAGE, name
+    order = re.search(r"const STATUS_ORDER = \[(.*?)\];", PAGE).group(1)
+    assert [x.strip('" ') for x in order.split(",")][:3] == ["affected", "workaround", "under_investigation"]      # worst first
+    # the old seven badge colours no longer colour a statement, and the coloured-text badges are gone
+    for gone in ("function badge(", "function statementCard(", ".v-affected", ".v-fixed", 'class="incident"'):
+        assert gone not in PAGE, gone
+    for token in ("investigating", "runtime"):
+        assert f"var(--{token})" not in PAGE, token
+    sw = PAGE[PAGE.index("  .sw-affected {"):PAGE.index("  .sw-present, .sw-unknown {")]
+    assert set(re.findall(r"var\(--([a-z-]+)\)", sw)) == {"st-aff", "st-run", "st-fix", "st-not", "st-inv", "surface"}
+
+
+def test_component_and_product_pages_are_tables_with_a_detail():
+    comp, prod = _fn("showComponent"), _fn("showProduct")
+    assert '<table class="thr stt" role="table">' in comp and 'id="st-detail"' in comp and 'class="inc"' in comp and "statusBar(" in comp
+    assert '<table class="thr stt prod" role="table">' in prod and 'data-pf="vr"' in prod and 'id="pst-all"' in prod
+    assert PAGE.count("statementsTable(") == 3                              # the function and its two pages
+    detail = _fn("statementDetail")
+    for section in ("Version or fix", "Flaw by flaw", "What the source says", "Exploitation reports", "Source, and how it reached the census"):
+        assert f"<h3>{section}</h3>" in detail, section
+    assert 'view.startsWith("c:") || view.startsWith("p:") ? "" : "narrow"' in PAGE      # full width, like Threats
+
+
+def test_a_long_notices_list_opens_short():
+    inv = PAGE[PAGE.index('id="invall"') - 2500:PAGE.index('id="invall"') + 1800]
+    assert "const cap = whole || t ? 400 : 30;" in inv and "all.hidden = rows.length <= cap || cap === 400;" in inv
