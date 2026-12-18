@@ -17,25 +17,58 @@ A second pass on the redesign, after it shipped.
 - **The table can be re-sorted.** By federal due date, unfixed products, products or EPSS, from
   the column headings or a "Sort by" list, with the choice kept in the address (`#ts=due`). Rank
   stays printed on each row, and pressing a heading again gives the ranking back.
-- **Phone rows are shorter.** A name, a score line and one or two lines of facts: the Threats
-  page at 390 pixels wide went from about 7,100 pixels tall to about 4,600.
+- **Phone rows are shorter.** A name, a score line and two or three lines of facts (three or
+  four at 320 pixels). The evidence basis and the EPSS sparkline are not on a phone row; they are
+  on the flaw's page. The Threats page at 390 pixels wide went from about 7,100 pixels tall to
+  about 4,600, and about half of that drop is the footer.
 - **Row names can be set by hand.** An optional `short:` on a component or an incident in
-  `catalog/components.yaml`. Set for four components (SAP NetWeaver and SAP kernel, F5 BIG-IP
-  management interface, F5 BIG-IP TMM, Zyxel ZLD firewalls) and one incident (Apache's
-  mod_rewrite pair). A CVE filed under a catch-all KEV incident now takes its KEV name without
-  the vendor and product it opens with, so "F5 BIG-IP Incorrect Use of Privileged APIs" under
-  "F5 BIG-IP management interface" reads "Incorrect Use of Privileged APIs". Every CVE card
-  carries its row names (`hd`), its statement counts (`st`) and its newest report date (`rep`).
+  `catalog/components.yaml`. Set for three components (SAP NetWeaver and SAP kernel, F5 BIG-IP
+  TMM, Zyxel ZLD firewalls) and one incident (Apache's mod_rewrite pair). A CVE filed under a
+  catch-all KEV incident takes its KEV name without the vendor and product it opens with, but
+  only when the component's name already says every word dropped: "F5 BIG-IP Incorrect Use of
+  Privileged APIs" under "F5 BIG-IP and BIG-IQ management interface" reads "Incorrect Use of
+  Privileged APIs", while "Microsoft HTTP Protocol Stack Remote Code Execution" under "Microsoft
+  IIS and HTTP.sys" keeps "HTTP Protocol Stack". Every CVE card carries its row names (`hd`);
+  cards with statements carry their counts (`st`), and cards with a dated report its date (`rep`).
+- **Published names changed.** The feeds, `top15.json` and `top15.csv` use the same names, so
+  entries already published were retitled (69 of 128 feed entries on the day; four `product`
+  values in the top 15, such as "F5 Traffic Management Microkernel" to "F5 BIG-IP TMM"). Entry
+  IDs did not change. The feed's own `updated` now moves when a title does, not only when an
+  entry is added or removed; each entry's own `updated` stays the date of its event.
 - **The Method page draws the score.** After the points table: what the bar is, and today's
   highest score worked through with the same bar and the reason for each part.
 - **The footer is three lines.** Scope, the services that cover packages, the sources with
   their licences and the CSAF publishers moved to a page of their own (`#about`), linked from
   every page.
-- Headings: a page title is 28 pixels on every page again (the first pass had left prose pages
-  with a title the size of their section headings).
+- Headings: a page title is 28 pixels again (the first pass had left prose pages with a title
+  the size of their section headings). A flaw's page is the exception on a phone, at 20.
+- The detail pane gained one line on five rows: the note that EPSS can lag a flaw this new.
 
-Not built: the component and product pages. They are sketched on the design canvas, with the
-status colour question set out for a decision.
+An independent review of this pass found eighteen things, none of them high. Fixed before it
+went out:
+
+- A flaw the score counts as confirmed by the EU exploited list or CISA's assessment read "None
+  known" on the evidence line beside "Exploitation 35 of 40". The evidence line now follows the
+  score's own basis.
+- "Open full page" on a row with several CVEs gave different product counts, and lost the
+  products named in reports. The CVE that leads a row is now drawn from the row. Another CVE of
+  the same flaw says which one CISA lists and reads "None reported for this CVE".
+- Ten pages had lost their published date (a timeline with one event was not drawn).
+- KEV names could be cut to a clause ("and Java SE Embedded Remote Code Execution") or lose the
+  word that named the flaw (the first rule above). The F5 short name that dropped BIG-IQ is gone.
+- On a phone "Sort by" was off the right edge of a row that scrolls without saying so, and four
+  hidden column headings took the Tab key. It has its own line, the headings are skipped there,
+  and the filter row fades at its edge. Between 761 and about 840 pixels the table now scrolls in
+  its own box, not the page.
+- A list that arrives sorted opens on its first row. Going back to rank order is announced.
+- The host-list sentence said none of the listed products had a statement; some do, and it now
+  says how many. The Method example's line about rounding was false for one sum in two hundred
+  and is gone; tenths are added as tenths.
+- Section headings on a flaw's page are level two (they skipped a level). Values that reach the
+  page from CISA's assessment and the statement counts are escaped or made numbers.
+
+Left as they are: Chromium names still open "Google Chromium V8" (the rule drops a word only if
+the component's name has it), and twenty of those cards share one name.
 
 ## 2026-12-18: Threats table, What changed page and event feeds
 

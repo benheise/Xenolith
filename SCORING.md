@@ -242,7 +242,7 @@ hand.
 | `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev` and `lev90`, activity `act` and what showed it `actk`, ransomware `rw`, newest development `dev`; sold exploits under `xs` |
 | `docs/data/meta.json` | `threats` (top 15, each with what its table row and detail pane print), `earlier` (next 10), `scoring` (the weights the site prints), `kpi` (the four figures above the table), `since` (the earlier day the list is compared with, and what left it) |
 | `docs/data/changes.json` | the last 30 days of the change log, as the site's What changed page shows it |
-| `docs/data/feed.xml`, `docs/data/feed.json` | the newest 60 log entries as Atom and JSON Feed 1.1, one entry per event; each JSON entry carries the flaw's score, parts, evidence, KEV and due dates, EPSS and product counts under `_xenolith` |
+| `docs/data/feed.xml`, `docs/data/feed.json` | the last seven days of log entries, and never fewer than the newest 60, as Atom and JSON Feed 1.1, one entry per event; each JSON entry carries the flaw's score, parts, evidence, KEV and due dates, EPSS and product counts under `_xenolith` |
 | `docs/data/top15.json`, `docs/data/top15.csv` | the ranked list as flat records, with CISA KEV's field names (`cveID`, `dateAdded`, `dueDate`, `knownRansomwareCampaignUse`) where the meaning is the same |
 
 ## Why 1.3, and what was tested

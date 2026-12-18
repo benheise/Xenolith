@@ -407,15 +407,26 @@ def short_names(component: str, title: str, component_short: str = "", title_sho
     return [component_short or strip(component) or component, title_short or strip(title) or title]
 
 
-def kev_flaw_name(kev: dict) -> str:
+def kev_flaw_name(kev: dict, product: str = "") -> str:
     """A KEV entry's name as a flaw name: without "Vulnerability", and without the vendor and
-    product it opens with, which the row already gives ("F5 BIG-IP Incorrect Use of Privileged
-    APIs Vulnerability" becomes "Incorrect Use of Privileged APIs")."""
+    product it opens with when the row's own product name already says them ("F5 BIG-IP Incorrect
+    Use of Privileged APIs Vulnerability" under "F5 BIG-IP and BIG-IQ management interface" becomes
+    "Incorrect Use of Privileged APIs").
+
+    Words are dropped only if every one of them is in `product`, so the name never loses what
+    told this flaw from the component's others: under "Microsoft IIS and HTTP.sys" the entry
+    "Microsoft HTTP Protocol Stack Remote Code Execution" keeps "HTTP Protocol Stack". What is
+    left must start a name, not a clause ("and Java SE Embedded ..."), and still be two words.
+    """
     name = re.sub(r"\s+Vulnerabilit(?:y|ies)$", "", kev.get("name") or "")
+    words = lambda text: re.findall(r"[a-z0-9][a-z0-9.+#-]*", (text or "").lower())
+    have = set(words(product))
     for lead in (f"{kev.get('vendor', '')} {kev.get('product', '')}".strip(), kev.get("vendor", "")):
-        rest = name[len(lead) + 1:] if lead and name.lower().startswith(lead.lower() + " ") else ""
-        if " " in rest.strip():             # what is left must still name a weakness, not just a product
-            return rest.strip()
+        if not lead or not name.lower().startswith(lead.lower() + " ") or not set(words(lead)) <= have:
+            continue
+        rest = name[len(lead) + 1:].strip()
+        if " " in rest and rest[:1].isupper() and rest.split()[0].lower() not in ("and", "for", "or", "software", "in", "of"):
+            return rest
     return name
 
 
@@ -609,12 +620,13 @@ def build_feeds(threats: list[dict], out_dir: Path, changes: list[dict] | None =
             "tags": [e["kind"], e["cve"], *([card["c"]] if card.get("c") else [])],
             "_xenolith": rec,
         })
-    # The feed's own date: the build that last changed the set of entries. A rebuild with the same
-    # entries keeps the date, so the file does not change for nothing.
+    # The feed's own date: the build that last changed an entry's ID or title. A rebuild with the
+    # same entries keeps the date, so the file does not change for nothing; the summaries, which
+    # carry the day's score and EPSS, do not count.
     newest = built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         old = json.loads((out_dir / "feed.json").read_text(encoding="utf-8"))
-        if [i["id"] for i in old.get("items", [])] == [i["id"] for i in items] and old.get("_xenolith", {}).get("updated"):
+        if [(i["id"], i.get("title")) for i in old.get("items", [])] == [(i["id"], i["title"]) for i in items] and old.get("_xenolith", {}).get("updated"):
             newest = old["_xenolith"]["updated"]
     except (OSError, ValueError, KeyError, TypeError):
         pass
@@ -624,7 +636,7 @@ def build_feeds(threats: list[dict], out_dir: Path, changes: list[dict] | None =
         "home_page_url": SITE_URL, "feed_url": SITE_URL + "data/feed.json",
         "description": "What changed for flaws in widely embedded components and vendor engines: KEV listings, federal deadlines, "
                        "exploitation reports, and moves in rank, threat score and EPSS. One entry per event.",
-        "_xenolith": {"about": "updated is when the set of entries last changed; each entry's _xenolith is the flaw as it stood at that build",
+        "_xenolith": {"about": "updated is when an entry was last added, removed or retitled; each entry's _xenolith is the flaw as it stood at that build",
                       "updated": newest},
         "items": items,
     }
@@ -960,7 +972,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                 }
                 # A CVE filed under a catch-all incident is named by its KEV entry.
                 bulk = inc.get("name") in BULK_INCIDENTS
-                flaw = kev_flaw_name(kev) if bulk and kev and kev.get("name") else inc.get("name", "") or cve
+                row_product = short_names(comp.name, "", comp.short)[0]
+                flaw = kev_flaw_name(kev, row_product) if bulk and kev and kev.get("name") else inc.get("name", "") or cve
                 cve_cards[cve]["hd"] = short_names(comp.name, flaw, comp.short, "" if bulk else str(inc.get("short", "") or ""))
                 counts = Counter(STATUS_BUCKETS[s] for s in by_cve_status.get(key, {}).values())
                 if counts:

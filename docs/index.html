@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QKvPKTE7WkoSyRvFgdjLzPsGvVA3rhJX7cuQlltAvQg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sKMZl17ENg2Mf/+zJ9XhZv9pSdwL1UmgmQ7kIAHly7Q='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -228,7 +228,6 @@
   .bars .track { flex: 1; background: var(--chip); border-radius: 4px; height: 14px; }
   .bars .fill { height: 14px; border-radius: 4px; min-width: 3px; }
   .bars .val { width: 40px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .sources li { margin: 4px 0; overflow-wrap: anywhere; }
   .scroll-hint { display: none; color: var(--muted); font-size: 13px; margin: 0 0 4px; }
   @media (max-width: 640px) {
     .hero { grid-template-columns: 1fr; } .hero .art { display: none; }
@@ -274,14 +273,14 @@
   .split { display: flex; gap: 24px; align-items: flex-start; margin: 24px 0 0; }
   .ranked { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .filters .lab, .filters .count { font-size: 13px; color: var(--ink-3); }
+  .filters .lab { font-size: 13px; color: var(--ink-3); }
   .btn { font: inherit; font-size: 13px; padding: 9px 12px; min-height: 44px; border: 1px solid var(--ink-3); border-radius: 6px; background: var(--surface);
     color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
   .btn:hover { border-color: var(--ink); }
   .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .btn[aria-pressed="true"] .muted { color: inherit; opacity: .8; }
   .thr .c-prod .sub { white-space: nowrap; }
-  .tscroll { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+  .tscroll { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; }
   .thr { width: 100%; border-collapse: collapse; }
   .thr th, .thr td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; font-weight: 400; }
   .thr thead th { font-size: 13px; font-weight: 600; color: var(--ink-2); vertical-align: bottom; border-bottom-color: var(--ink-3); white-space: nowrap; }
@@ -320,8 +319,8 @@
   /* the selected flaw, beside the table on a wide screen */
   .pane { display: none; }
   .fl section { padding: 16px 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
-  .fl h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-  .fl h3 span { font-weight: 400; color: var(--ink-3); }
+  .fl h3, .fpage section > h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+  .fl h3 span, .fpage section > h2 span { font-weight: 400; color: var(--ink-3); }
   .fl h2 { margin: 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
   .fl p { margin: 0; line-height: 1.5; }
   .fl .top { display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; }
@@ -392,7 +391,8 @@
   .thbtn:hover { color: var(--ink); } .thbtn svg { visibility: hidden; flex: none; }
   th[aria-sort] .thbtn { color: var(--ink); } th[aria-sort] .thbtn svg { visibility: visible; }
   th[aria-sort="descending"] .thbtn svg { transform: rotate(180deg); }
-  .sortby { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); margin-left: auto; }
+  .frow { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .sortby { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); }
   .sortby select { font: inherit; font-size: 13px; min-height: 44px; padding: 9px 10px; border: 1px solid var(--ink-3); border-radius: 6px; background: var(--surface); color: var(--ink); max-width: 100%; }
   #thr-count:empty { display: none; }
   /* the Method page's worked example */
@@ -434,7 +434,9 @@
     .thr [data-l]::before { content: attr(data-l) " "; color: var(--ink-3); }
     .thr .c-prod .sub::before, .thr .c-due .sub::before, .thr .c-ev .rw::before { content: "· "; }
     .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; } .filters::-webkit-scrollbar { display: none; }
-    .filters > * { flex: none; } .sortby { margin-left: 0; }
+    .filters > * { flex: none; } .frow { display: block; } .sortby { margin-top: 8px; }
+    /* a row of chips that runs off the edge fades there, so it reads as more to come */
+    .filters { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); padding-right: 36px; }
     .fpage { margin-left: -16px; margin-right: -16px; border-left: 0; border-right: 0; border-radius: 0; padding: 16px 16px 4px; } .fpage h1 { font-size: 20px; }
   }
   @media print {
@@ -573,7 +575,7 @@ async function loadJSON(path) {
 }
 let cveData = null;
 function cves() { return cveData || (cveData = loadJSON("data/cves.json")); }
-function cveLink(v) { return `<a class="cve" href="#v=${encodeURIComponent(v)}" title="Score card for ${esc(v)}">${esc(v)}</a>`; }
+function cveLink(v) { return `<a class="cve" href="#v=${encodeURIComponent(v)}" title="Open ${esc(v)}">${esc(v)}</a>`; }
 async function component(id) {
   if (!compCache.has(id)) compCache.set(id, loadJSON(`data/components/${encodeURIComponent(id)}.json`));
   return compCache.get(id);
@@ -770,7 +772,7 @@ async function showSearch(q) {
   statusEl.textContent = `${comps.length} component${comps.length === 1 ? "" : "s"}, ${fmt(prods.total)} product${prods.total === 1 ? "" : "s"}, ${nhits.length} notices name${nhits.length === 1 ? "" : "s"} match`;
   let html = `<h1 class="sr-only">Search results for ${esc(q)}</h1>`;
   if (/^(CVE-\d{4}-\d{4,}|GHSA(-[a-z0-9]{4}){3})$/i.test(q.trim())) {
-    html += `<div class="notice">Score card for ${cveLink(q.trim().toUpperCase())}: EPSS, CVSS, CISA KEV and affected products.</div>`;
+    html += `<div class="notice">Open ${cveLink(q.trim().toUpperCase())}: its score, evidence of exploitation, EPSS, CVSS and the products that have made a statement.</div>`;
   }
   if (exact) {
     html += `<div class="notice">“${esc(q)}” is <b>${esc(exact.name)}</b>. <a href="#c=${encodeURIComponent(exact.id)}">See every product that embeds it</a></div>`;
@@ -1184,7 +1186,7 @@ function scoreParts(sc, r = {}) {
   const cv = r.cvss ? r.cvss.score : r.s;
   const sv = r.ssvc || (r.cisa || {}).ssvc;
   const sev = (cv != null ? `CVSS ${cv.toFixed(1)}` : "no CVSS score in the CVE record")
-    + (sc.sev === "ssvc" && sv ? `; CISA: ${sv.a === "yes" ? "automatable" : "not automatable"}, ${sv.i} control` : sc.sev === "ssvc" ? "; plus CISA's automatable and impact answers" : "; no CISA assessment, so CVSS alone");
+    + (sc.sev === "ssvc" && sv ? `; CISA: ${sv.a === "yes" ? "automatable" : "not automatable"}, ${esc(sv.i)} control` : sc.sev === "ssvc" ? "; plus CISA's automatable and impact answers" : "; no CISA assessment, so CVSS alone");
   const line = (name, got, max, why) => `<div>${name}</div><div class="pt"><b>${got}</b> of ${max}</div><div class="why">${why}</div>`;
   return `<div class="sparts">
     ${line("Exploitation", sc.x, w.exploitation, basis)}
@@ -1204,7 +1206,8 @@ function showScore() {
   const ex = top && top.score && top.score.t != null ? top : null, es = ex ? ex.score : null;
   const slot = (label, got, max) => `<div style="flex:${max} 1 0"><div class="bar"><i style="width:${Math.round(Math.min(1, got / max) * 100)}%"></i></div>
     <div class="lab">${label}<b>${+(+got).toFixed(1)} of ${max}</b></div></div>`;
-  const sum = es ? es.x + es.r + es.p + es.s : 0;
+  // The score is the sum of the parts as printed, rounded to a whole number with halves up; tenths are added as tenths.
+  const sum = es ? Math.round((es.x + es.r + es.p + es.s) * 10) / 10 : 0;
   const worked = !ex ? "" : `<h2>Reading the score bar</h2>
     <p>Wherever a score is shown with a bar, the bar is the table above drawn to scale: four slots as wide as their maximum points,
       in the same order, each filled as far as the flaw earned. A full slot is a part that can go no higher; an empty one is where a
@@ -1214,7 +1217,7 @@ function showScore() {
       <div class="sc"><span class="big">${es.t}</span>${bandWord(es.t)}</div>
       <div class="parts">${slot("Exploitation", es.x, w.exploitation)}${slot("Recency", es.r, w.recency)}${slot("Reach", es.p, w.reach)}${slot("Severity", es.s, w.severity)}</div>
       ${scoreParts(es, { x: ex.level, s: (ex.cv || {}).score, cisa: ex.cisa || {} })}
-      <p class="sub">${[es.x, es.r, es.p, es.s].map(x => +(+x).toFixed(1)).join(" + ")} = ${sum.toFixed(1)}, shown as ${es.t}.${Math.round(sum) !== es.t ? " The parts are printed to one decimal; the score is rounded from the sum before that." : ""}
+      <p class="sub">${[es.x, es.r, es.p, es.s].map(x => +(+x).toFixed(1)).join(" + ")} = ${sum.toFixed(1)}${Math.round(sum) === es.t ? `, shown as ${es.t}` : ""}.
         The sections below say how each part is worked out.</p>
     </figure>`;
   const bands = m.bands.map((b, i) => `<tr><td>${b[0]}</td><td class="n">${b[1]} to ${i ? m.bands[i - 1][1] - 1 : 100}</td></tr>`).join("");
@@ -1360,7 +1363,7 @@ function bodText(d) { return d[0] === 0 ? "next system upgrade" : `${d[0]} days$
 function cisaMore(r) {
   const s = r.ssvc;
   if (!s) return "";
-  const said = x => ({ active: "exploited in the wild", poc: "public proof of concept", none: "no known exploitation" })[x] || x;
+  const said = x => ({ active: "exploited in the wild", poc: "public proof of concept", none: "no known exploitation" })[x] || esc(x);
   const notes = [];
   if (r.k && s.e !== "active") notes.push(`CISA's assessment of ${dateEl(s.ts)} says “${said(s.e)}”, but the CVE was added to KEV on ${dateEl(r.k)}. KEV takes precedence.`);
   if (s.vr) notes.push(`Sources differ: the CVE record says “${said(s.e)}, automatable ${esc(s.a)}, ${esc(s.i)} impact” (${dateEl(s.ts)}); CISA's Vulnrichment repository says
@@ -1566,8 +1569,8 @@ async function showCve(id) {
       ${s.head}
       <div class="cols"><div>${s.score}${s.evid}${s.timeline}</div><div>${s.odds}${s.cisa}${s.statements}</div></div>
       ${r.e != null ? `<section><div class="epss" id="epsstrend"></div></section>` : ""}
-      ${rows.length ? `<section><h3>From the ${r.adv ? "advisory" : "CVE record"} and the exploit indexes</h3><div class="kv">${rows.join("")}</div></section>` : ""}
-      ${r.h ? `<section><h3>What changed</h3><ul class="hist">${r.h.map(([d, x]) => `<li>${dateEl(d)}<span>${eventText({ text: x })}</span></li>`).join("")}</ul>
+      ${rows.length ? `<section><h2>From the ${r.adv ? "advisory" : "CVE record"} and the exploit indexes</h2><div class="kv">${rows.join("")}</div></section>` : ""}
+      ${r.h ? `<section><h2>What changed</h2><ul class="hist">${r.h.map(([d, x]) => `<li>${dateEl(d)}<span>${eventText({ text: x })}</span></li>`).join("")}</ul>
         <p class="sub"><a href="#changes">Every change, and the feeds that carry them</a></p></section>` : ""}
       <section>
         ${r.adv ? `<p class="sub">${link(r.adv, "Advisory")}. No CVE has been assigned yet, so this flaw is tracked under the advisory's ID,
@@ -1582,7 +1585,8 @@ async function showCve(id) {
     </article>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
   const trend = $("#epsstrend");
-  if (trend) epssSeries().then(d => { if (trend.isConnected && d.s[id]) epssSection(trend, d.dates, d.s[id], d.wide || {}); else if (trend.isConnected) trend.closest("section").remove(); }).catch(() => {});
+  if (trend) epssSeries().then(d => { if (trend.isConnected && d.s[id]) epssSection(trend, d.dates, d.s[id], d.wide || {}); else if (trend.isConnected) trend.closest("section").remove(); })
+    .catch(() => { if (trend.isConnected) trend.closest("section").remove(); });
 }
 
 // ---------------------------------------------------------------- scored CVE lists
@@ -1698,7 +1702,12 @@ const EVIDENCE_WORDS = { exploited: ["exploited", "Exploited"], attempted: ["att
   demonstrated_preauth: ["poc", "Working exploit"], demonstrated_postauth: ["poc", "Working exploit"] };
 function evidence(t) {
   const cz = t.cisa || {}, sc = t.score || {};
-  const [mark, word] = EVIDENCE_WORDS[t.level] || (cz.xp ? ["poc", "Public exploit"] : ["none", "None known"]);
+  // The score treats a KEV listing, CISA's own assessment, an EU listing or a vendor or responder
+  // report as confirmation. The evidence line must say what the score says.
+  const confirmed = !!t.k || sc.basis === "kev" || sc.basis === "ssvc" || sc.basis === "euvd" || (sc.basis === "statement" && sc.act != null);
+  const level = confirmed ? "exploited" : t.level;
+  t = { ...t, level };
+  const [mark, word] = EVIDENCE_WORDS[level] || (cz.xp ? ["poc", "Public exploit"] : ["none", t.kev ? "None reported for this CVE" : "None known"]);
   const why = t.k ? `CISA KEV, ${shortEl(t.k)}`
     : t.level === "exploited" ? `${sc.basis === "ssvc" ? "CISA assessment" : sc.basis === "euvd" ? "EU exploited list" : "vendor or responder report"}${t.rep ? `, ${shortEl(t.rep)}` : ""}`
     : t.level === "attempted" ? `reported${t.rep ? ` ${shortEl(t.rep)}` : ""}, no confirmed compromise`
@@ -1750,7 +1759,13 @@ function applyThreatSort() {
   app.querySelectorAll(".thr thead th").forEach(th => { if (th.dataset.col === sort[0] && sort[3]) th.setAttribute("aria-sort", sort[3]); else th.removeAttribute("aria-sort"); });
   const pick = $("#thr-sort");
   if (pick) pick.value = sort[0];
+  headingStops();
 }
+// Under 760 pixels the heading row is kept for screen readers but not drawn, so its sort buttons
+// must not take the Tab key: "Sort by" does their job there.
+const ROWS_AS_BLOCKS = window.matchMedia("(max-width: 760px)");
+function headingStops() { app.querySelectorAll(".thr thead .thbtn").forEach(b => { b.tabIndex = ROWS_AS_BLOCKS.matches ? -1 : 0; }); }
+ROWS_AS_BLOCKS.addEventListener("change", headingStops);
 const THREAT_FILTERS = [
   ["rw", "Ransomware known", t => !!t.ransomware],
   ["due7", "Due in 7 days", t => { const d = itemDue(t); return !!d && d.k >= 0 && d.k <= 7; }],
@@ -1801,7 +1816,7 @@ function eventName(e) {
 function flawSections(t, page) {
   const sc = t.score || {}, cz = t.cisa || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights;
   const [product, flaw] = t.head || [t.component, t.title];
-  const due = itemDue(t), scored = sc.t != null;
+  const due = itemDue(t), scored = sc.t != null, H = page ? "h2" : "h3";
   const part = (label, got, max) => `<div style="flex:${max} 1 0"><div class="bar"><i style="width:${Math.round(Math.min(1, got / max) * 100)}%"></i></div>
     <div class="lab">${label}<b>${+(+got).toFixed(1)} of ${max}</b></div></div>`;
   // Each product under the heading its own report earns: a flaw exploited somewhere does not make
@@ -1822,24 +1837,25 @@ function flawSections(t, page) {
   if (t.pub) events.push([t.pub, "none", t.adv ? "Advisory published" : "CVE published"]);
   if (t.k) events.push([t.k, "gov", "Added to CISA KEV"]);
   if (t.euvd) events.push([t.euvd.added, "gov", "On the EU exploited list"]);
-  if (t.rep) events.push([t.rep, t.level === "exploited" ? "exploited" : t.level === "attempted" ? "attempted" : "poc",
-    t.level === "exploited" ? "Newest report of attacks" : t.level === "attempted" ? "Newest report of attempts" : "Working exploit shown"]);
+  const said = t.card ? t.card.x : t.level;      // the strongest thing a dated report says, not what a listing implies
+  if (t.rep) events.push([t.rep, said === "exploited" ? "exploited" : said === "attempted" ? "attempted" : "poc", "Newest exploitation report"]);
   if (due) events.push([due.day, "gov", "Federal due date"]);
   events.sort((a, b) => a[0].localeCompare(b[0]));
   const used = new Set(events.map(x => x[1]));
-  const KEY = { none: "disclosure", exploited: "exploitation", attempted: "attempts", poc: "exploit shown", gov: "government action" };
-  const st = t.st || {}, total = Object.values(st).reduce((a, b) => a + b, 0);
+  const KEY = { none: "disclosure", exploited: "report of attacks", attempted: "report of attempts", poc: "report of a working exploit", gov: "government action" };
+  const st = Object.fromEntries(Object.entries(t.st || {}).map(([k, n]) => [k, Number(n) || 0])), total = Object.values(st).reduce((a, b) => a + b, 0);
   const ST = [["a", "affected, no fix"], ["i", "investigating"], ["r", "depend on your runtime"], ["f", "fixed"], ["n", "not affected"], ["o", "other"]].filter(([k]) => st[k]);
   const hosts = Object.entries(t.hp || {}).filter(([, n]) => [].concat(n)[0]).map(([id, n]) => {
     const h = HOSTS[id] || [compName(id), `run on ${compName(id)}`];
-    return `<a href="#c=${encodeURIComponent(id)}&f=hosted">${fmt([].concat(n)[0])} products ${esc(h[1])}</a>`;
+    const [listed, stated] = [].concat(n);
+    return `<a href="#c=${encodeURIComponent(id)}&f=hosted">${fmt(listed)} products ${esc(h[1])}</a>${stated ? ` (${fmt(stated)} of them have a statement on this flaw)` : ""}`;
   });
   const tree = t.tree ? (t.tree[0] === t.tree[2] ? `<b>${esc(t.tree[0])}</b> whatever your mission impact`
     : `<b>${esc(t.tree[0])}</b> if it is low, <b>${esc(t.tree[1])}</b> if medium and <b>${esc(t.tree[2])}</b> if high`) : "";
   const was = t.prev && t.prev[1] !== sc.t ? `was ${t.prev[1]} ${META.since ? (sinceWord(META.since.day) === "yesterday" ? "yesterday" : `on ${sinceWord(META.since.day)}`) : "before"}` : "";
   const cv = t.cv && typeof t.cv.score === "number" ? t.cv : null, d = (ev && ev.d) || [];
   const delta = [["1 day", d[0]], ["7 days", d[1]], ["30 days", d[2]]].filter(([, x]) => x != null)
-    .map(([n, x]) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${ptsText(x)} in ${n}`).join(" · ");
+    .map(([n, x]) => Math.abs(x) < 5e-6 ? `no change in ${n}` : `${x > 0 ? "+" : "−"}${ptsText(x)} in ${n}`).join(" · ");
   const rankLine = t.rank ? `Rank ${t.rank}${page ? ` on the <a href="#">threat list</a>` : ""}${t.prev && t.prev[0] !== t.rank ? `, was ${t.prev[0]}` : !t.prev && META.since ? ", new in the list" : ""}` : "";
   const others = t.cves.filter(c => c !== cve).concat(t.sibs || []);
   const acts = `<button type="button" class="btn" data-copy="link">Copy link</button><button type="button" class="btn" data-copy="md">Copy as Markdown</button>`;
@@ -1850,24 +1866,24 @@ function flawSections(t, page) {
       ${t.d ? `<p>${esc(t.d)}</p>` : t.note ? `<p>${esc(t.note)}</p>` : ""}
       <div class="acts">${acts}${page ? `<a class="btn" href="#c=${encodeURIComponent(t.c)}">${esc(t.component)}: all statements</a>` : `<a class="btn" href="${threatLink(t)}">Open full page</a>`}</div>
     </div>`;
-  const score = `<section><h3>Threat score <span>out of 100</span></h3>
+  const score = `<section><${H}>Threat score <span>out of 100</span></${H}>
       ${scored ? `<div class="sc"><span class="big">${sc.t}</span>${bandWord(sc.t)}${was ? `<span class="sub">${esc(was)}</span>` : ""}</div>
       <div class="parts">${part("Exploitation", sc.x, w.exploitation)}${part("Recency", sc.r, w.recency)}${part("Reach", sc.p, w.reach)}${part("Severity", sc.s, w.severity)}</div>
       <details${page ? " open" : ""}><summary>Why these points</summary>${scoreParts(sc, t.card ? t.card : { x: t.level, s: cv ? cv.score : undefined, cisa: cz })}</details>
       <p class="sub">A ranking aid: not a probability, and it knows nothing about your systems. <a href="#score">How the score works</a></p>`
       : `<p class="sub">Not scored.</p>`}
     </section>`;
-  const evid = `<section><h3>Evidence of exploitation</h3>
+  const evid = `<section><${H}>Evidence of exploitation</${H}>
       <p><b>${ico(e.mark)} ${e.word}.</b> ${facts}</p>
       ${named ? `<p class="sub">${named}</p>` : ""}
     </section>`;
-  const timeline = events.length > 1 ? `<section><h3>Timeline</h3>
+  const timeline = events.length ? `<section><${H}>Timeline</${H}>
       <ol class="tl">${events.map(([day, mark, what]) => `<li><span class="mk">${ico(mark, 13)}</span>${shortEl(day)}<span class="what${dayOf(day) > todayUTC() ? " ahead" : ""}">${what}</span></li>`).join("")}</ol>
       <p class="key">${Object.keys(KEY).filter(k => used.has(k)).map(k => `<span>${ico(k, 10)} ${KEY[k]}</span>`).join("")}</p>
     </section>` : "";
   // Evidence of attacks outranks a forecast: say so where the two disagree.
   const lag = t.k && ev && ev.e < 0.1 ? `<p class="sub">EPSS is a forecast and often lags a fresh disclosure; a KEV listing is evidence that attacks have happened. Where the two disagree, go with KEV.</p>` : "";
-  const odds = `<section><h3>Likelihood and severity</h3>
+  const odds = `<section><${H}>Likelihood and severity</${H}>
       <div class="two">
         <div><span class="sub">EPSS, chance of exploitation in the next 30 days</span>${ev ? `<span class="mid">${epssPct(ev.e)}${ev.pc != null ? ` <span>${percentile(ev.pc)} percentile</span>` : ""}</span>
           ${page ? "" : spark(ev.s, 150, 28, 3)}<span class="sub">${page ? "" : `${esc(sparkWords(ev))}${delta ? "<br>" : ""}`}${delta}</span>` : `<span class="mid"><span>${t.adv ? "none until a CVE is assigned" : "not scored yet"}</span></span>`}</div>
@@ -1875,7 +1891,7 @@ function flawSections(t, page) {
           ${cv.vector ? `<span class="id" style="white-space:normal;overflow-wrap:anywhere;color:var(--ink-2)">${esc(cv.vector)}</span>` : ""}` : `<span class="mid"><span>${t.adv ? "none in the advisory" : "none in the CVE record"}</span></span>`}</div>
       </div>${lag}
     </section>`;
-  const cisa = `<section><h3>CISA assessment and deadline</h3>
+  const cisa = `<section><${H}>CISA assessment and deadline</${H}>
       ${cz.ssvc ? `<div class="facts"><span>Exploitation: <b>${esc(cz.ssvc.e)}</b></span><span>Automatable: <b>${esc(cz.ssvc.a)}</b></span><span>Technical impact: <b>${esc(cz.ssvc.i)}</b></span></div>
         <p class="sub">CISA publishes these three answers${cz.ssvc.ts ? ` (assessed ${shortEl(cz.ssvc.ts)})` : ""}, not a decision.${tree ? ` With your own mission impact its tree gives ${tree}.` : ""}</p>`
         : `<p class="sub">${t.adv ? "CISA assesses CVEs, and this flaw has no CVE yet, so there is no assessment or federal deadline." : "CISA has not published an assessment for this CVE."} Nothing is assumed in its place.</p>`}
@@ -1883,10 +1899,10 @@ function flawSections(t, page) {
         : due ? `<p><b>CISA's due date:</b> ${dateEl(due.day)}, ${due.rel}.</p>` : ""}
       ${page && t.card ? cisaMore(t.card) : ""}
     </section>`;
-  const statements = `<section><h3>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></h3>
+  const statements = `<section><${H}>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></${H}>
       ${total ? `<div class="stbar" role="img" aria-label="${ST.map(([k, n]) => `${st[k]} ${n}`).join(", ")}">${ST.map(([k]) => `<i class="st-${k}" style="flex:${st[k]} 1 0"></i>`).join("")}</div>
         <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">No vendor has made a statement yet.</p>`}
-      <p class="sub"><a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents without a statement of their own.` : ""}</p>
+      <p class="sub"><a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents and notices. Patch the server they run on.` : ""}</p>
     </section>`;
   return { head, score, evid, timeline, odds, cisa, statements };
 }
@@ -1899,24 +1915,27 @@ function paneHtml(t) {
 function flawFromCard(id, r) {
   const comp = META.components.find(x => x.id === r.c);
   const idx = (META.threats || []).findIndex(t => (t.score || {}).v === id);
+  // The CVE that leads a row of the Threats table is that row: the same names, counts and products
+  // named in reports as the pane shows, so the page and the pane cannot disagree.
+  if (idx >= 0) return { ...META.threats[idx], rank: idx + 1, id, card: r, adv: r.adv };
   const item = (META.threats || []).concat(META.earlier || []).find(t => t.cves.includes(id));
-  const own = item && item.cves.length === 1;
   return {
     id, card: r, adv: r.adv, c: r.c, component: comp ? comp.name : r.c, title: r.i, head: r.hd || [comp ? comp.name : r.c, r.i || id],
     cves: [id], sibs: item ? item.cves.filter(c => c !== id) : [],
     level: r.k || r.x === "exploited" ? "exploited" : r.x || "none", k: r.k, ransomware: !!r.rw,
+    // Another CVE of the same flaw may be the one CISA lists: say so, not "none known".
+    kev: !r.k && item && item.kev ? item.kev : undefined,
     score: { ...(r.sc || {}), v: id, n: r.n, u: r.u },
     cisa: { ...(r.ssvc ? { ssvc: r.ssvc } : {}), ...(r.bod ? { bod: r.bod } : {}), ...(r.kx && r.kx.ft ? { ft: true } : {}), ...(r.xp ? { xp: true } : {}) },
     ev: r.e != null ? { e: r.e, pc: r.pc, d: r.ev } : null,
     dues: r.kx && r.kx.due ? [r.kx.due] : [], d: r.d, pub: r.pub, tree: r.tree, euvd: r.euvd, cv: r.cvss, sight30: (r.sight || {}).x30, hp: r.hp, rep: r.rep, st: r.st,
-    products: r.n || 0, unfixed: r.u || 0, flagged: own ? item.flagged : [], flagged_total: own ? item.flagged_total : 0,
-    rank: idx >= 0 ? idx + 1 : null, prev: idx >= 0 ? META.threats[idx].prev : null,
+    products: r.n || 0, unfixed: r.u || 0, flagged: [], flagged_total: 0, rank: null, prev: null,
   };
 }
 function threatMarkdown(t) {
   const sc = t.score || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights, [product, flaw] = t.head || [t.component, t.title];
   return [`**${product}: ${flaw}** (${[cve, ...t.cves.filter(c => c !== cve)].join(", ")})`,
-    `- Threat score: ${sc.t} of 100 (${scoreBand(sc.t)}): exploitation ${sc.x} of ${w.exploitation}, recency ${sc.r} of ${w.recency}, reach ${sc.p} of ${w.reach}, severity ${sc.s} of ${w.severity}`,
+    sc.t != null ? `- Threat score: ${sc.t} of 100 (${scoreBand(sc.t)}): exploitation ${sc.x} of ${w.exploitation}, recency ${sc.r} of ${w.recency}, reach ${sc.p} of ${w.reach}, severity ${sc.s} of ${w.severity}` : "- Threat score: not scored",
     `- Evidence: ${e.word}${t.k ? `; in CISA KEV since ${t.k}` : ""}${t.k || t.kev ? `; ransomware use ${t.ransomware ? "known" : "unknown"}` : ""}`,
     ev ? `- EPSS: ${epssPct(ev.e)}${ev.pc != null ? ` (${percentile(ev.pc)} percentile)` : ""}` : "",
     t.cv && typeof t.cv.score === "number" ? `- CVSS ${t.cv.version || ""} base: ${t.cv.score.toFixed(1)}`.replace("  ", " ") : "",
@@ -1957,7 +1976,7 @@ function applyThreatFilters() {
   app.querySelectorAll("[data-tf]").forEach(b => b.setAttribute("aria-pressed", String(threatState.on.has(b.dataset.tf))));
   const count = $("#thr-count");
   const sort = THREAT_SORTS.find(x => x[0] === threatState.sort) || THREAT_SORTS[0];
-  if (count) count.textContent = [tests.length ? `Showing ${shown} of ${all.length}` : "", sort[0] !== "rank" ? `${tests.length ? "sorted" : "Sorted"} by ${sort[2]}` : ""].filter(Boolean).join(", ");
+  if (count) count.textContent = [tests.length ? `Showing ${shown} of ${all.length}` : "", sort[0] !== "rank" ? `${tests.length ? "sorted" : "Sorted"} by ${sort[2]}` : threatState.sorted ? `${tests.length ? "in" : "In"} rank order` : ""].filter(Boolean).join(", ");
   const none = $("#thr-none");
   if (none) none.hidden = shown > 0;
   // The pane never shows a flaw the filters have hidden: the selection moves to the first row left.
@@ -1997,6 +2016,7 @@ function showThreats(tf, sel, ts) {
   threatState = { sel: Math.min(Math.max((parseInt(sel, 10) || 1) - 1, 0), Math.max(all.length - 1, 0)),
     on: new Set(String(tf || "").split(",").filter(x => THREAT_FILTERS.some(f => f[0] === x))),
     sort: THREAT_SORTS.some(x => x[0] === ts) ? ts : "rank" };
+  if (ts && threatState.sort !== ts) threatHash();      // an order the page does not know is dropped from the address too
   const when = since ? sinceWord(since.day) : "";
   const entered = all.filter(t => !t.prev);
   // Deadlines are counted from the reader's day, out of the due dates the build sends by day.
@@ -2037,9 +2057,11 @@ function showThreats(tf, sel, ts) {
     </section>` : ""}
     <div class="split">
       <section class="ranked" aria-label="Ranked flaws">
-        <div class="filters" role="group" aria-label="Filter the list"><span class="lab">Filter</span>
+        <div class="frow"><div class="filters" role="group" aria-label="Filter the list"><span class="lab">Filter</span>
           ${THREAT_FILTERS.map(f => `<button type="button" class="btn" data-tf="${f[0]}" aria-pressed="false">${f[1]}</button>`).join("")}
-          <label class="sortby" for="thr-sort">Sort by <select id="thr-sort">${THREAT_SORTS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label></div>
+</div>
+        <label class="sortby" for="thr-sort">Sort by <select id="thr-sort">${THREAT_SORTS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label>
+</div>
         <p class="note13" id="thr-count" role="status" aria-live="polite"></p>
         ${all.length ? `<div class="tscroll"><table class="thr" role="table">
           <caption class="sr-only">The ${all.length} highest threat scores among flaws with a development in the last ${m.list_days} days</caption>
@@ -2063,10 +2085,11 @@ function showThreats(tf, sel, ts) {
       </section>
       <aside class="pane fl" id="detail" aria-labelledby="pane-h" tabindex="-1"></aside>
     </div>`;
-  selectThreat(threatState.sel, false);
   applyThreatSort();
+  const first = app.querySelector(".thr tbody tr");
+  selectThreat(threatState.sort !== "rank" && !sel && first ? +first.dataset.i : threatState.sel, false);
   applyThreatFilters();
-  $("#thr-sort").addEventListener("change", ev => { threatState.sort = ev.target.value; applyThreatSort(); applyThreatFilters(); threatHash(); });
+  $("#thr-sort").addEventListener("change", ev => { threatState.sort = ev.target.value; threatState.sorted = true; applyThreatSort(); applyThreatFilters(); threatHash(); });
   bindCards();
 }
 app.addEventListener("click", ev => {
@@ -2080,6 +2103,7 @@ app.addEventListener("click", ev => {
   const th = ev.target.closest(".thbtn[data-sort]");
   if (th) {
     threatState.sort = threatState.sort === th.dataset.sort ? "rank" : th.dataset.sort;
+    threatState.sorted = true;       // so that going back to the ranking is announced too
     applyThreatSort(); applyThreatFilters(); threatHash();
     return;
   }
@@ -2689,6 +2713,7 @@ function showAbout() {
     <ul>${comp}</ul>
     <h2>Sources</h2>
     <p>${fmt(k.assertions)} sourced statements about ${fmt(k.products_with_data)} products. Each is one claim from one source and links back to it.</p>
+    <p class="scroll-hint">Swipe the table sideways to see every column.</p>
     <div class="scroll"><table class="tbl"><caption class="sr-only">Sources, their licences and how much each contributes</caption>
       <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col">Holds</th><th scope="col">Newest</th></tr></thead><tbody>${src}</tbody></table></div>
     ${pubs.length ? `<p>CSAF publishers so far: ${pubs.map(([n, c]) => `${esc(n)} (${fmt(c)})`).join(", ")}.</p>` : ""}
@@ -2698,9 +2723,7 @@ function showAbout() {
     <p>All data is in the repository as NDJSON under <a href="${REPO}/tree/main/data" target="_blank" rel="noopener">data/</a>, refreshed daily;
       <a href="${REPO}/blob/main/DATA_LICENSE.md" target="_blank" rel="noopener">DATA_LICENSE.md</a> says what may be reused and how.
       Contribute notices links, statements or SBOMs through <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">pull requests</a>.
-      Statements are reproduced from their sources, with links. Always confirm against the vendor's own advisory before you act.</p>
-    <p>Built ${dateEl(META.built)}. Exploitation feeds last read ${dateEl((META.enrich || {}).fetched || META.built)}; EPSS scores of ${dateEl(META.epss_date || META.built)}.</p>
-    ${staleNote()}</div>`;
+      </p></div>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
 }
 

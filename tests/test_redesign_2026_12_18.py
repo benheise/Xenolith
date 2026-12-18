@@ -212,18 +212,39 @@ def test_a_short_name_set_by_hand_wins_and_kev_names_lose_their_vendor():
     assert build.short_names("SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)", "Long title (2026)",
                              "SAP NetWeaver and SAP kernel", "") == ["SAP NetWeaver and SAP kernel", "Long title"]
     assert build.short_names("Apache HTTP Server", "mod_rewrite filesystem mapping (x)", "", "mod_rewrite code execution") == ["Apache HTTP Server", "mod_rewrite code execution"]
-    kev = {"vendor": "F5", "product": "BIG-IP", "name": "F5 BIG-IP Incorrect Use of Privileged APIs Vulnerability"}
-    assert build.kev_flaw_name(kev) == "Incorrect Use of Privileged APIs"
-    assert build.kev_flaw_name({"vendor": "Zyxel", "product": "Multiple Firewalls", "name": "Zyxel Multiple Firewalls Improper Authentication Vulnerability"}) == "Improper Authentication"
-    assert build.kev_flaw_name({"vendor": "Apache", "product": "HTTP Server", "name": "Apache Log4j2 Remote Code Execution Vulnerability"}) == "Log4j2 Remote Code Execution"
-    assert build.kev_flaw_name({"vendor": "Acme", "product": "Widget", "name": "Acme Widget Vulnerability"}) == "Acme Widget"   # never stripped to nothing
+    f5 = {"vendor": "F5", "product": "BIG-IP", "name": "F5 BIG-IP Incorrect Use of Privileged APIs Vulnerability"}
+    assert build.kev_flaw_name(f5, "F5 BIG-IP and BIG-IQ management interface") == "Incorrect Use of Privileged APIs"
+    assert build.kev_flaw_name(f5) == "F5 BIG-IP Incorrect Use of Privileged APIs"          # nothing known about the row: nothing dropped
+    assert build.kev_flaw_name({"vendor": "Acme", "product": "Widget", "name": "Acme Widget Vulnerability"}, "Acme Widget") == "Acme Widget"   # never stripped to nothing
     assert build.kev_flaw_name({"name": "Something Vulnerabilities"}) == "Something"
+
+
+def test_a_kev_name_keeps_the_words_that_tell_the_flaw_apart():
+    """Review of 487148b, F5: the lead is dropped only when the row's product name already says
+    every word of it, and never down to a clause."""
+    name = build.kev_flaw_name
+    # the flaw is in another product than the row's: the product stays
+    assert name({"vendor": "Check Point", "product": "SmartConsole", "name": "Check Point SmartConsole Improper Authentication Vulnerability"},
+                "Check Point Gaia") == "SmartConsole Improper Authentication"
+    assert name({"vendor": "Microsoft", "product": "HTTP Protocol Stack", "name": "Microsoft HTTP Protocol Stack Remote Code Execution Vulnerability"},
+                "Microsoft IIS and HTTP.sys") == "HTTP Protocol Stack Remote Code Execution"
+    assert name({"vendor": "Google", "product": "Chromium V8", "name": "Google Chromium V8 Type Confusion Vulnerability"}, "Chromium") == "Google Chromium V8 Type Confusion"
+    # what is left would start as a clause: drop less, or nothing
+    java = {"vendor": "Oracle", "product": "Java SE", "name": "Oracle Java SE and Java SE Embedded Remote Code Execution Vulnerability"}
+    assert name(java, "Oracle Java SE") == "Java SE and Java SE Embedded Remote Code Execution"          # only the vendor goes
+    assert name(java, "OpenJDK / HotSpot Java runtime") == "Oracle Java SE and Java SE Embedded Remote Code Execution"
+    ios = {"vendor": "Cisco", "product": "IOS", "name": "Cisco IOS Software for Cisco Integrated Services Routers Denial-of-Service Vulnerability"}
+    assert name(ios, "Cisco IOS and IOS XE") == "IOS Software for Cisco Integrated Services Routers Denial-of-Service"
+    assert name({"vendor": "Acme", "product": "Widget", "name": "Acme Widget for the cloud Code Execution Vulnerability"}, "Acme Widget") == "Widget for the cloud Code Execution"
+    cards = json.loads((ROOT / "docs" / "data" / "cves.json").read_text(encoding="utf-8"))["cves"]
+    assert not [c["hd"][1] for c in cards.values() if re.match(r"(and|for|or|software|of|in)\s", c["hd"][1], re.I)]
 
 
 def test_the_catalog_carries_short_names_and_every_card_has_row_names():
     from xenolith import catalog
     cat = catalog.load()
-    assert cat.components["f5-control-plane"].short == "F5 BIG-IP management interface"
+    assert cat.components["f5-tmm"].short == "F5 BIG-IP TMM"
+    assert cat.components["f5-control-plane"].short == ""          # a short name must not drop BIG-IQ, which the component covers
     assert all(len(c.short) < len(c.name) for c in cat.components.values() if c.short)
     cards = json.loads((ROOT / "docs" / "data" / "cves.json").read_text(encoding="utf-8"))["cves"]
     assert all(len(c.get("hd", [])) == 2 and all(c["hd"]) for c in cards.values())
@@ -250,3 +271,64 @@ def test_the_footer_is_short_and_the_long_lists_have_a_page():
     assert "<ul>" not in foot and "META.sources" not in foot and 'href="#about"' in foot and foot.count("<p") == 2
     about = PAGE[PAGE.index("function showAbout() {"):PAGE.index("// ---------------------------------------------------------------- boot")]
     assert "META.sources" in about and "META.comparables" in about and "DATA_LICENSE.md" in about
+
+
+# ---------------------------------------------------------------- review of the second pass (487148b)
+
+def _fn(name: str) -> str:
+    start = PAGE.index(f"function {name}(")
+    return PAGE[start:PAGE.index("\n}\n", start)]
+
+
+def test_the_evidence_line_follows_what_the_score_counted_as_confirmed():
+    """F1: a flaw on the EU exploited list scored 35 of 40 as confirmed and read "None known"."""
+    ev = _fn("evidence")
+    for basis in ('sc.basis === "kev"', 'sc.basis === "ssvc"', 'sc.basis === "euvd"', 'sc.basis === "statement" && sc.act != null'):
+        assert basis in ev, basis
+    assert 'const level = confirmed ? "exploited" : t.level;' in ev
+    cards = json.loads((ROOT / "docs" / "data" / "cves.json").read_text(encoding="utf-8"))["cves"]
+    known = {"kev", "ssvc", "euvd", "statement", "lev", "epss", "weaponized", "sold", "none", "poc", "attempted"}
+    assert {c["sc"].get("basis") for c in cards.values() if "sc" in c} <= known          # a new basis must be given its words here
+
+
+def test_the_cve_that_leads_a_row_is_drawn_from_the_row():
+    """F2, F15: the pane and the page must not give different counts or names for one flaw."""
+    fn = _fn("flawFromCard")
+    assert "if (idx >= 0) return { ...META.threats[idx], rank: idx + 1, id, card: r, adv: r.adv };" in fn
+    assert "kev: !r.k && item && item.kev ? item.kev : undefined" in fn
+
+
+def test_a_cve_page_keeps_its_dates_and_its_heading_order():
+    """F6, F13, F16."""
+    fs = _fn("flawSections")
+    assert "events.length ? `<section>" in fs and "events.length > 1" not in fs
+    assert 'H = page ? "h2" : "h3"' in fs and "<section><h3>" not in fs
+    assert "<section><h3>" not in _fn("showCve")
+    assert "`no change in ${n}`" in PAGE
+
+
+def test_sorting_on_a_phone_and_on_a_tablet():
+    """F3, F4, F12."""
+    assert '<label class="sortby" for="thr-sort">' in PAGE and ".frow { display: block; }" in PAGE
+    assert "b.tabIndex = ROWS_AS_BLOCKS.matches ? -1 : 0" in PAGE
+    assert re.search(r"\.tscroll \{[^}]*overflow-x: auto", PAGE)
+    assert 'threatState.sort !== "rank" && !sel && first ? +first.dataset.i : threatState.sel' in PAGE
+
+
+def test_values_from_the_data_are_escaped_or_made_numbers():
+    """F9."""
+    assert "|| esc(x);" in PAGE and "${esc(sv.i)} control" in PAGE and "[k, Number(n) || 0]" in PAGE
+
+
+def test_the_worked_example_adds_tenths_as_tenths():
+    """F8: 40 + 22.8 + 9.6 + 12.1 is 84.5 and the score is 85; the page said otherwise."""
+    assert "Math.round((es.x + es.r + es.p + es.s) * 10) / 10" in PAGE
+    assert "rounded from the sum before that" not in PAGE
+    from xenolith import scoring
+    assert scoring._whole(40 + 22.8 + 9.6 + 12.1) == 85
+
+
+def test_the_feed_date_moves_when_a_title_does(tmp_path):
+    """F10: a retitled entry is a changed entry."""
+    src = (ROOT / "xenolith" / "build.py").read_text(encoding="utf-8")
+    assert '[(i["id"], i.get("title")) for i in old.get("items", [])] == [(i["id"], i["title"]) for i in items]' in src
