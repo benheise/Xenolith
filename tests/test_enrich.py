@@ -129,7 +129,7 @@ class ChangeLog(unittest.TestCase):
         self.assertIn("CISA exploitation assessment: no known exploitation → exploited in the wild", text)
         self.assertIn("Federal deadline (BOD 26-04): internet-facing 14 days → 3 days and forensic triage; internal next system upgrade → 14 days", text)
         self.assertIn("Metasploit module published", text)
-        self.assertIn("EPSS band: medium → high (30.0%)", text)
+        self.assertIn("EPSS rose from 2.00% to 30.0%", text)                                        # a move of ten points or more, as a probability
         self.assertIn("Threat score band: Medium → Critical (78)", text)
         self.assertEqual(history.diff(self.new, self.new), [])
 

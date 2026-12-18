@@ -2,414 +2,549 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>https://benheise.github.io/Xenolith/</id>
   <title>Xenolith: exploited flaws in shared components</title>
-  <subtitle>Flaws in widely embedded components and vendor engines with the newest sign of exploitation.</subtitle>
+  <subtitle>What changed for flaws in widely embedded components and vendor engines: KEV listings, federal deadlines, exploitation reports, and moves in rank, threat score and EPSS. One entry per event.</subtitle>
   <link rel="self" href="https://benheise.github.io/Xenolith/data/feed.xml"/>
   <link rel="alternate" href="https://benheise.github.io/Xenolith/"/>
-  <updated>2026-12-16T00:00:00Z</updated>
+  <updated>2026-12-18T00:00:00Z</updated>
   <author><name>Xenolith</name></author>
   <entry>
-    <id>tag:benheise.github.io,2026:xenolith/dotnet-framework/CVE-2026-142748</id>
-    <title>NemesIIS (score 91)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-142748"/>
-    <published>2026-12-09T00:00:00Z</published>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <category term="exploited"/><category term="dotnet-framework"/><category term="CVE-2026-142748"/>
-    <summary>Threat score 91 of 100 (Critical). Exploited in the wild: CVE-2026-142748 in Microsoft .NET Framework. In CISA KEV since 2026-12-09 and used in ransomware attacks. EPSS 99.80%. Code injection in the ASP.NET dynamic compilation pipeline: a crafted request path lets anyone run code on a Windows server that hosts an ASP.NET application (9.8, no login). Products named: Microsoft .NET Framework, Microsoft Exchange Server, Microsoft Remote Desktop Web Access, Microsoft Windows Server Essentials, Citrix StoreFront, Microsoft Windows Server Update Services. 134 products have a vendor statement, 3 with no fix stated.</summary>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-18/CVE-2026-136716/rank/27312529</id>
+    <title>November 2026 highly critical flaws (Drupal core): Left the top 15 (was rank 15; score 73 to 72)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-136716"/>
+    <published>2026-12-18T00:00:00Z</published>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <category term="rank"/><category term="CVE-2026-136716"/><category term="drupal"/>
+    <summary>CVE-2026-136716, November 2026 highly critical flaws (Drupal core). Left the top 15 (was rank 15; score 73 to 72). Threat score 72 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-27, due 2026-11-30. EPSS 55.3%, 99.1 percentile. 1 product has a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
-    <id>tag:benheise.github.io,2026:xenolith/vite/CVE-2026-140097</id>
-    <title>Dev server code injection through virtual module names (December 2026) (score 85)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-140097"/>
-    <published>2026-12-11T00:00:00Z</published>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <category term="exploited"/><category term="vite"/><category term="CVE-2026-140097"/>
-    <summary>Threat score 85 of 100 (Critical). Exploited in the wild: CVE-2026-140097 in Vite (JavaScript build tool and development server). In CISA KEV since 2026-12-11. EPSS 59.48%. A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November). 29 products have a vendor statement, 13 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/tomcat/CVE-2023-45648</id>
-    <title>Trailer header request smuggling (score 81)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-45648"/>
-    <published>2026-12-16T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <category term="exploited"/><category term="tomcat"/><category term="CVE-2023-45648"/>
-    <summary>Threat score 81 of 100 (Critical). Exploited in the wild: CVE-2023-45648 in Apache Tomcat. In CISA KEV since 2026-12-16. EPSS 25.19%. In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important. 58 products have a vendor statement, 25 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/cisco-asa/CVE-2026-131524</id>
-    <title>VPN web server remote code execution (December 2026) (score 80)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-131524"/>
-    <published>2026-12-16T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <category term="exploited"/><category term="cisco-asa"/><category term="CVE-2026-131524"/>
-    <summary>Threat score 80 of 100 (Critical). Exploited in the wild: CVE-2026-131524 in Cisco Secure Firewall ASA (also inside FTD). In CISA KEV since 2026-12-16. EPSS 9.44%. A heap buffer overflow in the VPN web server of ASA and FTD (10.0): crafted HTTP requests with no login run code as root or reload the device. Cisco learned of attacks in November 2026 and published on 16 December; CISA added it to KEV the same day. Products named: Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software. 16 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/php/CVE-2026-109618</id>
-    <title>PHP2Shell (score 79)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#c=php"/>
-    <published>2026-10-26T00:00:00Z</published>
-    <updated>2026-11-12T00:00:00Z</updated>
-    <category term="exploited"/><category term="php"/><category term="CVE-2026-109618"/><category term="CVE-2026-109619"/>
-    <summary>Threat score 79 of 100 (Critical). Exploited in the wild: CVE-2026-109618, CVE-2026-109619 in PHP runtime. In CISA KEV since 2026-10-26. EPSS 100.00%. Products named: Check Point Quantum Security Gateway, Palo Alto Networks PAN-OS. 891 products have a vendor statement, 206 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/apache-httpd/CVE-2024-38475</id>
-    <title>mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure) (score 79)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#c=apache-httpd"/>
-    <published>2025-05-01T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <category term="exploited"/><category term="apache-httpd"/><category term="CVE-2024-38475"/><category term="CVE-2024-38474"/>
-    <summary>Threat score 79 of 100 (Critical). Exploited in the wild: CVE-2024-38475, CVE-2024-38474 in Apache HTTP Server. In CISA KEV since 2025-05-01. EPSS 99.96%. Two of the July 2024 mod_rewrite "confusion" flaws, both in CISA KEV (CVE-2024-38474 since 16 December 2026). CVE-2024-38475 needs rules whose substitution starts with a backreference or variable; CVE-2024-38474 needs rules that capture and substitute unsafely, so an encoded question mark reaches s… 43 products have a vendor statement, 2 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/iis/CVE-2026-105519</id>
-    <title>Path-equivalence access bypass (out-of-band fix, December 2026) (score 79)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-105519"/>
-    <published>2026-12-10T00:00:00Z</published>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <category term="exploited"/><category term="iis"/><category term="CVE-2026-105519"/>
-    <summary>Threat score 79 of 100 (Critical). Exploited in the wild: CVE-2026-105519 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-10. EPSS 98.57%. A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authenti… Products named: Microsoft Internet Information Services (IIS). 79 products have a vendor statement, 1 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/zyxel-zld/CVE-2022-0342</id>
-    <title>Zyxel Multiple Firewalls Improper Authentication (score 78)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2022-0342"/>
-    <published>2026-12-16T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <category term="exploited"/><category term="zyxel-zld"/><category term="CVE-2022-0342"/>
-    <summary>Threat score 78 of 100 (Critical). Exploited in the wild: CVE-2022-0342 in Zyxel ZLD firewall firmware. In CISA KEV since 2026-12-16. EPSS 99.93%. 5 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/vcenter/CVE-2026-123903</id>
-    <title>vmdir LDAP authentication bypass (VMSA-2026-0011) (score 78)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-123903"/>
-    <published>2026-12-15T00:00:00Z</published>
-    <updated>2026-12-15T00:00:00Z</updated>
-    <category term="exploited"/><category term="vcenter"/><category term="CVE-2026-123903"/>
-    <summary>Threat score 78 of 100 (Critical). Exploited in the wild: CVE-2026-123903 in VMware vCenter. In CISA KEV since 2026-12-15. EPSS 85.56%. A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround. Products named: VMware vCenter Server. 5 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/f5-tmm/CVE-2026-145717</id>
-    <title>BIG-IP APM VDI code injection (score 77)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-145717"/>
-    <published>2026-12-09T00:00:00Z</published>
-    <updated>2026-12-09T00:00:00Z</updated>
-    <category term="exploited"/><category term="f5-tmm"/><category term="CVE-2026-145717"/>
-    <summary>Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-145717 in F5 Traffic Management Microkernel (TMM). In CISA KEV since 2026-12-09. EPSS 12.46%. Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. Products named: F5 BIG-IP APM. 4 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/fortimanager/CVE-2026-147577</id>
-    <title>Administrative interface authentication bypass (December 2026) (score 77)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-147577"/>
-    <published>2026-12-10T00:00:00Z</published>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <category term="exploited"/><category term="fortimanager"/><category term="CVE-2026-147577"/>
-    <summary>Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-147577 in Fortinet FortiManager and FortiAnalyzer (shared management codebase). In CISA KEV since 2026-12-10. EPSS 4.00%. A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1 to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected. Products named: Fortinet FortiAnalyzer, Fortinet FortiManager. 4 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/iis/CVE-2026-145705</id>
-    <title>IIS2Bleed (score 77)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-145705"/>
-    <published>2026-12-16T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <category term="exploited"/><category term="iis"/><category term="CVE-2026-145705"/>
-    <summary>Threat score 77 of 100 (Critical). Exploited in the wild: CVE-2026-145705 in Microsoft IIS and HTTP.sys (Windows web server stack). In CISA KEV since 2026-12-16. EPSS 74.58%. Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a request with no login leaks server memory, which can include web.config contents, and can crash the system (7.5). 70 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/sap-netweaver/CVE-2026-76964</id>
-    <title>ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day) (score 76)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#c=sap-netweaver"/>
-    <published>2026-12-16T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <category term="exploited"/><category term="sap-netweaver"/><category term="CVE-2026-76964"/><category term="CVE-2026-89126"/><category term="CVE-2026-89103"/><category term="CVE-2026-120017"/>
-    <summary>Threat score 76 of 100 (Critical). Exploited in the wild: CVE-2026-76964, CVE-2026-89126, CVE-2026-89103, CVE-2026-120017 in SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher). In CISA KEV since 2026-12-16. EPSS 0.98%. Four flaws rated 10.0 that need no login, fixed on 10 November 2026. ICM2SHELL is memory corruption in how the Internet Communication Manager reassembles WebSocket traffic, giving code execution as the SAP system's OS user, in two halves: AS ABAP's ICM (CVE-2026-76964, note 3778530) and SAP Web Dis… Products named: SAP NetWeaver AS ABAP and ABAP Platform (SAML2 Service Provider). 4 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/cisco-asyncos/CVE-2026-131530</id>
-    <title>Anti-Spam engine email-header code injection (score 75)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-131530"/>
-    <published>2026-12-09T00:00:00Z</published>
-    <updated>2026-12-09T00:00:00Z</updated>
-    <category term="exploited"/><category term="cisco-asyncos"/><category term="CVE-2026-131530"/>
-    <summary>Threat score 75 of 100 (Critical). Exploited in the wild: CVE-2026-131530 in Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager). In CISA KEV since 2026-12-09. EPSS 10.18%. A crafted email with code hidden in certain SMTP headers makes the Anti-Spam engine on Secure Email Gateway run commands as root, with no login and whatever the configuration. The CVE record scores it 6.5, but Cisco rates it critical: it is a chain of weaknesses that are each medium on their own. Products named: Cisco Secure Email Gateway. 5 products have a vendor statement, 0 with no fix stated.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/f5-control-plane/CVE-2026-41225</id>
-    <title>F5 BIG-IP Incorrect Use of Privileged APIs (score 73)</title>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-18/CVE-2026-41225/rank/81134913</id>
+    <title>F5 BIG-IP Incorrect Use of Privileged APIs (F5 BIG-IP and BIG-IQ management interface): Entered the top 15 at rank 15 (score 73)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-41225"/>
-    <published>2026-12-16T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <category term="exploited"/><category term="f5-control-plane"/><category term="CVE-2026-41225"/>
-    <summary>Threat score 73 of 100 (High). Exploited in the wild: CVE-2026-41225 in F5 BIG-IP and BIG-IQ management interface (iControl REST, Configuration utility). In CISA KEV since 2026-12-16. EPSS 0.79%. Products named: F5 BIG-IP (all modules). 2 products have a vendor statement, 0 with no fix stated.</summary>
+    <published>2026-12-18T00:00:00Z</published>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <category term="rank"/><category term="CVE-2026-41225"/><category term="f5-control-plane"/>
+    <summary>CVE-2026-41225, F5 BIG-IP Incorrect Use of Privileged APIs (F5 BIG-IP and BIG-IQ management interface). Entered the top 15 at rank 15 (score 73). Threat score 73 of 100 (High), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.79%, 58.0 percentile. 2 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2026-94127/epss/22350474</id>
-    <title>CVE-2026-94127: EPSS band: high → critical (66.6%)</title>
+    <title>BIG-IP APM OAuth heap overflow (F5 Traffic Management Microkernel): EPSS rose from 34.9% to 66.6%</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-94127"/>
     <published>2026-12-17T00:00:00Z</published>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="epss"/><category term="CVE-2026-94127"/>
-    <summary>CVE-2026-94127 (BIG-IP APM OAuth heap overflow): EPSS band: high → critical (66.6%).</summary>
+    <category term="epss"/><category term="CVE-2026-94127"/><category term="f5-tmm"/>
+    <summary>CVE-2026-94127, BIG-IP APM OAuth heap overflow (F5 Traffic Management Microkernel). EPSS rose from 34.9% to 66.6%. Threat score 52 of 100 (Medium). Exploited in the wild; in CISA KEV since 2026-09-22, due 2026-09-25. EPSS 66.6%, 99.3 percentile. 4 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2026-132165/epss/22858356</id>
-    <title>CVE-2026-132165: EPSS band: high → critical (77.3%)</title>
+    <title>November 2026 highly critical flaws (Drupal core): EPSS rose from 16.8% to 77.3%</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-132165"/>
     <published>2026-12-17T00:00:00Z</published>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="epss"/><category term="CVE-2026-132165"/>
-    <summary>CVE-2026-132165 (November 2026 highly critical flaws (SA-CORE-2026-017 and -019)): EPSS band: high → critical (77.3%).</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2026-131530/epss/2918083</id>
-    <title>CVE-2026-131530: EPSS band: medium → high (10.2%)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-131530"/>
-    <published>2026-12-17T00:00:00Z</published>
-    <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="epss"/><category term="CVE-2026-131530"/>
-    <summary>CVE-2026-131530 (Anti-Spam engine email-header code injection): EPSS band: medium → high (10.2%).</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2024-3157/epss/49205974</id>
-    <title>CVE-2024-3157: EPSS band: low → medium (1.6%)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2024-3157"/>
-    <published>2026-12-17T00:00:00Z</published>
-    <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="epss"/><category term="CVE-2024-3157"/>
-    <summary>CVE-2024-3157 (Exploited flaws (CISA KEV)): EPSS band: low → medium (1.6%).</summary>
+    <category term="epss"/><category term="CVE-2026-132165"/><category term="drupal"/>
+    <summary>CVE-2026-132165, November 2026 highly critical flaws (Drupal core). EPSS rose from 16.8% to 77.3%. Threat score 67 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-24, due 2026-11-27. EPSS 77.3%, 99.6 percentile. 1 product has a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2023-45648/epss/64753181</id>
-    <title>CVE-2023-45648: EPSS band: medium → high (25.2%)</title>
+    <title>Trailer header request smuggling (Apache Tomcat): EPSS rose from 5.88% to 25.2%</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-45648"/>
     <published>2026-12-17T00:00:00Z</published>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="epss"/><category term="CVE-2023-45648"/>
-    <summary>CVE-2023-45648 (Trailer header request smuggling): EPSS band: medium → high (25.2%).</summary>
+    <category term="epss"/><category term="CVE-2023-45648"/><category term="tomcat"/>
+    <summary>CVE-2023-45648, Trailer header request smuggling (Apache Tomcat). EPSS rose from 5.88% to 25.2%. Threat score 81 of 100 (Critical), rank 3 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 25.2%, 98.0 percentile. 58 products have a vendor statement, 25 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2026-145705/bod/94839085</id>
-    <title>CVE-2026-145705: Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days</title>
+    <title>IIS2Bleed (Microsoft IIS and HTTP.sys): Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-145705"/>
     <published>2026-12-17T00:00:00Z</published>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="bod"/><category term="CVE-2026-145705"/>
-    <summary>CVE-2026-145705 (IIS2Bleed): Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days.</summary>
+    <category term="bod"/><category term="CVE-2026-145705"/><category term="iis"/>
+    <summary>CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days. Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 74.6%, 99.5 percentile. 70 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2026-145705/kev/28633221</id>
-    <title>CVE-2026-145705: Added to CISA KEV (2026-12-16)</title>
+    <title>IIS2Bleed (Microsoft IIS and HTTP.sys): Added to CISA KEV (2026-12-16)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-145705"/>
     <published>2026-12-17T00:00:00Z</published>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="kev"/><category term="CVE-2026-145705"/>
-    <summary>CVE-2026-145705 (IIS2Bleed): Added to CISA KEV (2026-12-16).</summary>
+    <category term="kev"/><category term="CVE-2026-145705"/><category term="iis"/>
+    <summary>CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Added to CISA KEV (2026-12-16). Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 74.6%, 99.5 percentile. 70 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2024-38474/score/50735497</id>
-    <title>CVE-2024-38474: Threat score band: High → Critical (79)</title>
+    <title>mod_rewrite filesystem mapping and encoded question marks (Apache HTTP Server): Threat score band: High → Critical (79)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2024-38474"/>
     <published>2026-12-17T00:00:00Z</published>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2024-38474"/>
-    <summary>CVE-2024-38474 (mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)): Threat score band: High → Critical (79).</summary>
+    <category term="score"/><category term="CVE-2024-38474"/><category term="apache-httpd"/>
+    <summary>CVE-2024-38474, mod_rewrite filesystem mapping and encoded question marks (Apache HTTP Server). Threat score band: High → Critical (79). Threat score 79 of 100 (Critical), rank 6 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 4.12%, 91.3 percentile. 43 products have a vendor statement, 2 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2024-27834/score/74231583</id>
-    <title>CVE-2024-27834: Threat score band: Medium → High (58)</title>
+    <title>Apple Multiple Products Improper Authentication (WebKit): Threat score band: Medium → High (58)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2024-27834"/>
     <published>2026-12-17T00:00:00Z</published>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2024-27834"/>
-    <summary>CVE-2024-27834 (Exploited flaws (CISA KEV)): Threat score band: Medium → High (58).</summary>
+    <category term="score"/><category term="CVE-2024-27834"/><category term="webkit"/>
+    <summary>CVE-2024-27834, Apple Multiple Products Improper Authentication (WebKit). Threat score band: Medium → High (58). Threat score 57 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-04, due 2026-11-18. EPSS 1.03%, 65.4 percentile. 22 products have a vendor statement, 5 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2023-45648/score/46447804</id>
-    <title>CVE-2023-45648: Threat score band: High → Critical (81)</title>
+    <title>Trailer header request smuggling (Apache Tomcat): Threat score band: High → Critical (81)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-45648"/>
     <published>2026-12-17T00:00:00Z</published>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2023-45648"/>
-    <summary>CVE-2023-45648 (Trailer header request smuggling): Threat score band: High → Critical (81).</summary>
+    <category term="score"/><category term="CVE-2023-45648"/><category term="tomcat"/>
+    <summary>CVE-2023-45648, Trailer header request smuggling (Apache Tomcat). Threat score band: High → Critical (81). Threat score 81 of 100 (Critical), rank 3 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 25.2%, 98.0 percentile. 58 products have a vendor statement, 25 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/report/4603412</id>
-    <title>CVE-2026-120017: A vendor or responder reports attacks</title>
+    <title>ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel): A vendor or responder reports attacks</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-120017"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="report"/><category term="CVE-2026-120017"/>
-    <summary>CVE-2026-120017 (ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)): A vendor or responder reports attacks.</summary>
+    <category term="report"/><category term="CVE-2026-120017"/><category term="sap-netweaver"/>
+    <summary>CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel). A vendor or responder reports attacks. Threat score 76 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.97%, 63.6 percentile. 1 product has a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-145705/score/38590278</id>
-    <title>CVE-2026-145705: Threat score band: High → Critical (76)</title>
+    <title>IIS2Bleed (Microsoft IIS and HTTP.sys): Threat score band: High → Critical (76)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-145705"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2026-145705"/>
-    <summary>CVE-2026-145705 (IIS2Bleed): Threat score band: High → Critical (76).</summary>
+    <category term="score"/><category term="CVE-2026-145705"/><category term="iis"/>
+    <summary>CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Threat score band: High → Critical (76). Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 74.6%, 99.5 percentile. 70 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-145705/ssvc/68552320</id>
-    <title>CVE-2026-145705: CISA exploitation assessment: no known exploitation → exploited in the wild</title>
+    <title>IIS2Bleed (Microsoft IIS and HTTP.sys): CISA exploitation assessment: no known exploitation → exploited in the wild</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-145705"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="ssvc"/><category term="CVE-2026-145705"/>
-    <summary>CVE-2026-145705 (IIS2Bleed): CISA exploitation assessment: no known exploitation → exploited in the wild.</summary>
+    <category term="ssvc"/><category term="CVE-2026-145705"/><category term="iis"/>
+    <summary>CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). CISA exploitation assessment: no known exploitation → exploited in the wild. Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 74.6%, 99.5 percentile. 70 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-123903/report/4603412</id>
-    <title>CVE-2026-123903: A vendor or responder reports attacks</title>
+    <title>vmdir LDAP authentication bypass (VMware vCenter): A vendor or responder reports attacks</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-123903"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="report"/><category term="CVE-2026-123903"/>
-    <summary>CVE-2026-123903 (vmdir LDAP authentication bypass (VMSA-2026-0011)): A vendor or responder reports attacks.</summary>
+    <category term="report"/><category term="CVE-2026-123903"/><category term="vcenter"/>
+    <summary>CVE-2026-123903, vmdir LDAP authentication bypass (VMware vCenter). A vendor or responder reports attacks. Threat score 78 of 100 (Critical), rank 9 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-15, due 2026-12-18. EPSS 85.6%, 99.7 percentile. 5 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/score/7670757</id>
-    <title>CVE-2026-120017: Threat score band: Low → Critical (76)</title>
+    <title>ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel): Threat score band: Low → Critical (76)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-120017"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2026-120017"/>
-    <summary>CVE-2026-120017 (ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)): Threat score band: Low → Critical (76).</summary>
+    <category term="score"/><category term="CVE-2026-120017"/><category term="sap-netweaver"/>
+    <summary>CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel). Threat score band: Low → Critical (76). Threat score 76 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.97%, 63.6 percentile. 1 product has a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/bod/34441110</id>
-    <title>CVE-2026-120017: Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage</title>
+    <title>ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel): Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-120017"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="bod"/><category term="CVE-2026-120017"/>
-    <summary>CVE-2026-120017 (ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)): Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage.</summary>
+    <category term="bod"/><category term="CVE-2026-120017"/><category term="sap-netweaver"/>
+    <summary>CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel). Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage. Threat score 76 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.97%, 63.6 percentile. 1 product has a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/ssvc/68552320</id>
-    <title>CVE-2026-120017: CISA exploitation assessment: no known exploitation → exploited in the wild</title>
+    <title>ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel): CISA exploitation assessment: no known exploitation → exploited in the wild</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-120017"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="ssvc"/><category term="CVE-2026-120017"/>
-    <summary>CVE-2026-120017 (ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)): CISA exploitation assessment: no known exploitation → exploited in the wild.</summary>
+    <category term="ssvc"/><category term="CVE-2026-120017"/><category term="sap-netweaver"/>
+    <summary>CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel). CISA exploitation assessment: no known exploitation → exploited in the wild. Threat score 76 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.97%, 63.6 percentile. 1 product has a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/kev/28633221</id>
-    <title>CVE-2026-120017: Added to CISA KEV (2026-12-16)</title>
+    <title>ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel): Added to CISA KEV (2026-12-16)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-120017"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="kev"/><category term="CVE-2026-120017"/>
-    <summary>CVE-2026-120017 (ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)): Added to CISA KEV (2026-12-16).</summary>
+    <category term="kev"/><category term="CVE-2026-120017"/><category term="sap-netweaver"/>
+    <summary>CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver Application Server and SAP kernel). Added to CISA KEV (2026-12-16). Threat score 76 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.97%, 63.6 percentile. 1 product has a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-94127/exploit/15459365</id>
-    <title>CVE-2026-94127: Metasploit module published</title>
+    <title>BIG-IP APM OAuth heap overflow (F5 Traffic Management Microkernel): Metasploit module published</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-94127"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="exploit"/><category term="CVE-2026-94127"/>
-    <summary>CVE-2026-94127 (BIG-IP APM OAuth heap overflow): Metasploit module published.</summary>
+    <category term="exploit"/><category term="CVE-2026-94127"/><category term="f5-tmm"/>
+    <summary>CVE-2026-94127, BIG-IP APM OAuth heap overflow (F5 Traffic Management Microkernel). Metasploit module published. Threat score 52 of 100 (Medium). Exploited in the wild; in CISA KEV since 2026-09-22, due 2026-09-25. EPSS 66.6%, 99.3 percentile. 4 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-142748/exploit/15459365</id>
-    <title>CVE-2026-142748: Metasploit module published</title>
+    <title>NemesIIS (Microsoft .NET Framework): Metasploit module published</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-142748"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="exploit"/><category term="CVE-2026-142748"/>
-    <summary>CVE-2026-142748 (NemesIIS): Metasploit module published.</summary>
+    <category term="exploit"/><category term="CVE-2026-142748"/><category term="dotnet-framework"/>
+    <summary>CVE-2026-142748, NemesIIS (Microsoft .NET Framework). Metasploit module published. Threat score 91 of 100 (Critical), rank 1 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. Known ransomware use. EPSS 99.8%, 100.0 percentile. 134 products have a vendor statement, 3 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-140097/epss/51126604</id>
-    <title>CVE-2026-140097: EPSS band: medium → critical (56.4%)</title>
+    <title>Dev server code injection through virtual module names (Vite): EPSS rose from 4.78% to 56.4%</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-140097"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="epss"/><category term="CVE-2026-140097"/>
-    <summary>CVE-2026-140097 (Dev server code injection through virtual module names (December 2026)): EPSS band: medium → critical (56.4%).</summary>
+    <category term="epss"/><category term="CVE-2026-140097"/><category term="vite"/>
+    <summary>CVE-2026-140097, Dev server code injection through virtual module names (Vite). EPSS rose from 4.78% to 56.4%. Threat score 85 of 100 (Critical), rank 2 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-11, due 2026-12-14. EPSS 59.5%, 99.2 percentile. 29 products have a vendor statement, 13 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-132165/exploit/1511407</id>
-    <title>CVE-2026-132165: Nuclei detection template published</title>
+    <title>November 2026 highly critical flaws (Drupal core): Nuclei detection template published</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-132165"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="exploit"/><category term="CVE-2026-132165"/>
-    <summary>CVE-2026-132165 (November 2026 highly critical flaws (SA-CORE-2026-017 and -019)): Nuclei detection template published.</summary>
-  </entry>
-  <entry>
-    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-132092/epss/29281771</id>
-    <title>CVE-2026-132092: EPSS band: low → medium (1.9%)</title>
-    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-132092"/>
-    <published>2026-12-16T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="epss"/><category term="CVE-2026-132092"/>
-    <summary>CVE-2026-132092 (Django4shell and the range/in lookup SQL injection): EPSS band: low → medium (1.9%).</summary>
+    <category term="exploit"/><category term="CVE-2026-132165"/><category term="drupal"/>
+    <summary>CVE-2026-132165, November 2026 highly critical flaws (Drupal core). Nuclei detection template published. Threat score 67 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-24, due 2026-11-27. EPSS 77.3%, 99.6 percentile. 1 product has a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-131530/euvd/73519923</id>
-    <title>CVE-2026-131530: Listed on the EU exploited-vulnerabilities list (EUVD-2026-151655)</title>
+    <title>Anti-Spam engine email-header code injection (Cisco AsyncOS): Listed on the EU exploited-vulnerabilities list (EUVD-2026-151655)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-131530"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="euvd"/><category term="CVE-2026-131530"/>
-    <summary>CVE-2026-131530 (Anti-Spam engine email-header code injection): Listed on the EU exploited-vulnerabilities list (EUVD-2026-151655).</summary>
+    <category term="euvd"/><category term="CVE-2026-131530"/><category term="cisco-asyncos"/>
+    <summary>CVE-2026-131530, Anti-Spam engine email-header code injection (Cisco AsyncOS). Listed on the EU exploited-vulnerabilities list (EUVD-2026-151655). Threat score 75 of 100 (Critical), rank 14 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. EPSS 10.2%, 95.9 percentile. 5 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-123910/score/45132283</id>
-    <title>CVE-2026-123910: Threat score band: Medium → High (72)</title>
+    <title>I/O filter service flaws (VMware ESX): Threat score band: Medium → High (72)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-123910"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2026-123910"/>
-    <summary>CVE-2026-123910 (I/O filter service flaws (VMSA-2026-0011)): Threat score band: Medium → High (72).</summary>
+    <category term="score"/><category term="CVE-2026-123910"/><category term="vmware-esx"/>
+    <summary>CVE-2026-123910, I/O filter service flaws (VMware ESX). Threat score band: Medium → High (72). Threat score 71 of 100 (High). No exploitation report. EPSS 1.41%, 74.0 percentile.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-123910/euvd/75485551</id>
-    <title>CVE-2026-123910: Listed on the EU exploited-vulnerabilities list (EUVD-2026-136173)</title>
+    <title>I/O filter service flaws (VMware ESX): Listed on the EU exploited-vulnerabilities list (EUVD-2026-136173)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-123910"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="euvd"/><category term="CVE-2026-123910"/>
-    <summary>CVE-2026-123910 (I/O filter service flaws (VMSA-2026-0011)): Listed on the EU exploited-vulnerabilities list (EUVD-2026-136173).</summary>
+    <category term="euvd"/><category term="CVE-2026-123910"/><category term="vmware-esx"/>
+    <summary>CVE-2026-123910, I/O filter service flaws (VMware ESX). Listed on the EU exploited-vulnerabilities list (EUVD-2026-136173). Threat score 71 of 100 (High). No exploitation report. EPSS 1.41%, 74.0 percentile.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-123903/epss/80983286</id>
-    <title>CVE-2026-123903: EPSS band: high → critical (85.2%)</title>
+    <title>vmdir LDAP authentication bypass (VMware vCenter): EPSS rose from 20.7% to 85.2%</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-123903"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="epss"/><category term="CVE-2026-123903"/>
-    <summary>CVE-2026-123903 (vmdir LDAP authentication bypass (VMSA-2026-0011)): EPSS band: high → critical (85.2%).</summary>
+    <category term="epss"/><category term="CVE-2026-123903"/><category term="vcenter"/>
+    <summary>CVE-2026-123903, vmdir LDAP authentication bypass (VMware vCenter). EPSS rose from 20.7% to 85.2%. Threat score 78 of 100 (Critical), rank 9 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-15, due 2026-12-18. EPSS 85.6%, 99.7 percentile. 5 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-111497/euvd/59324957</id>
-    <title>CVE-2026-111497: Listed on the EU exploited-vulnerabilities list (EUVD-2026-108169)</title>
+    <title>Brotli decoder RCE (Google Brotli): Listed on the EU exploited-vulnerabilities list (EUVD-2026-108169)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-111497"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="euvd"/><category term="CVE-2026-111497"/>
-    <summary>CVE-2026-111497 (Brotli decoder RCE (Node2Shell / HTTP2Shell / Broccoli2Shell)): Listed on the EU exploited-vulnerabilities list (EUVD-2026-108169).</summary>
+    <category term="euvd"/><category term="CVE-2026-111497"/><category term="brotli"/>
+    <summary>CVE-2026-111497, Brotli decoder RCE (Google Brotli). Listed on the EU exploited-vulnerabilities list (EUVD-2026-108169). Threat score 69 of 100 (High). Exploited in the wild; in CISA KEV since 2026-10-27, due 2026-11-10. EPSS 99.9%, 100.0 percentile. 408 products have a vendor statement, 81 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2025-6558/score/82334802</id>
-    <title>CVE-2025-6558: Threat score band: Medium → High (55)</title>
+    <title>Google Chromium ANGLE and GPU Improper Input Validation (Chromium): Threat score band: Medium → High (55)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2025-6558"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2025-6558"/>
-    <summary>CVE-2025-6558 (Exploited flaws (CISA KEV)): Threat score band: Medium → High (55).</summary>
+    <category term="score"/><category term="CVE-2025-6558"/><category term="chromium"/>
+    <summary>CVE-2025-6558, Google Chromium ANGLE and GPU Improper Input Validation (Chromium). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2025-07-22, due 2025-08-12. EPSS 17.1%, 97.2 percentile. 46 products have a vendor statement, 4 with no fix stated.</summary>
   </entry>
   <entry>
     <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2025-43529/score/82334802</id>
-    <title>CVE-2025-43529: Threat score band: Medium → High (55)</title>
+    <title>Apple Multiple Products Use-After-Free WebKit (WebKit): Threat score band: Medium → High (55)</title>
     <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2025-43529"/>
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
-    <category term="change"/><category term="score"/><category term="CVE-2025-43529"/>
-    <summary>CVE-2025-43529 (Exploited flaws (CISA KEV)): Threat score band: Medium → High (55).</summary>
+    <category term="score"/><category term="CVE-2025-43529"/><category term="webkit"/>
+    <summary>CVE-2025-43529, Apple Multiple Products Use-After-Free WebKit (WebKit). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2025-12-15, due 2026-01-05. EPSS 18.9%, 97.4 percentile. 41 products have a vendor statement, 4 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2025-27363/score/99387793</id>
+    <title>Variable-font subglyph out-of-bounds write (FreeType): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2025-27363"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2025-27363"/><category term="freetype"/>
+    <summary>CVE-2025-27363, Variable-font subglyph out-of-bounds write (FreeType). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2025-05-06, due 2025-05-27. EPSS 28.3%, 98.2 percentile. 68 products have a vendor statement, 5 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2025-24813/score/99387793</id>
+    <title>Tomcat partial PUT remote code execution (Apache Tomcat): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2025-24813"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2025-24813"/><category term="tomcat"/>
+    <summary>CVE-2025-24813, Tomcat partial PUT remote code execution (Apache Tomcat). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2025-04-01, due 2025-04-22. EPSS 99.8%, 100.0 percentile. 43 products have a vendor statement, 3 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2025-24201/score/99387793</id>
+    <title>Apple Multiple Products WebKit Out-of-Bounds Write (WebKit): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2025-24201"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2025-24201"/><category term="webkit"/>
+    <summary>CVE-2025-24201, Apple Multiple Products WebKit Out-of-Bounds Write (WebKit). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2025-03-13, due 2025-04-03. EPSS 3.85%, 90.7 percentile. 39 products have a vendor statement, 4 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2024-23222/score/82334802</id>
+    <title>Apple Multiple Products WebKit Type Confusion (WebKit): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2024-23222"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2024-23222"/><category term="webkit"/>
+    <summary>CVE-2024-23222, Apple Multiple Products WebKit Type Confusion (WebKit). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2024-01-23, due 2024-02-13. EPSS 11.4%, 96.2 percentile. 38 products have a vendor statement, 4 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-4911/score/99387793</id>
+    <title>Looney Tunables (GNU C Library): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-4911"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-4911"/><category term="glibc"/>
+    <summary>CVE-2023-4911, Looney Tunables (GNU C Library). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2023-11-21, due 2023-12-12. EPSS 63.8%, 99.3 percentile. 43 products have a vendor statement, 9 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-4863/score/13852112</id>
+    <title>libwebp heap overflow (libwebp): Threat score band: Medium → High (57)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-4863"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-4863"/><category term="libwebp"/>
+    <summary>CVE-2023-4863, libwebp heap overflow (libwebp). Threat score band: Medium → High (57). Threat score 57 of 100 (High). Exploited in the wild; in CISA KEV since 2023-09-13, due 2023-10-04. EPSS 99.9%, 100.0 percentile. 57 products have a vendor statement, 12 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-42917/score/82334802</id>
+    <title>Apple Multiple Products WebKit Memory Corruption (WebKit): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-42917"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-42917"/><category term="webkit"/>
+    <summary>CVE-2023-42917, Apple Multiple Products WebKit Memory Corruption (WebKit). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2023-12-04, due 2023-12-25. EPSS 9.64%, 95.7 percentile. 37 products have a vendor statement, 5 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-41993/score/82334802</id>
+    <title>Apple Multiple Products WebKit Code Execution (WebKit): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-41993"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-41993"/><category term="webkit"/>
+    <summary>CVE-2023-41993, Apple Multiple Products WebKit Code Execution (WebKit). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2023-09-25, due 2023-10-16. EPSS 23.7%, 97.9 percentile. 20 products have a vendor statement, 7 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-32439/score/99387793</id>
+    <title>Apple Multiple Products WebKit Type Confusion (WebKit): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-32439"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-32439"/><category term="webkit"/>
+    <summary>CVE-2023-32439, Apple Multiple Products WebKit Type Confusion (WebKit). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2023-06-23, due 2023-07-14. EPSS 24.0%, 97.9 percentile. 24 products have a vendor statement, 9 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-32435/score/99387793</id>
+    <title>Apple Multiple Products WebKit Memory Corruption (WebKit): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-32435"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-32435"/><category term="webkit"/>
+    <summary>CVE-2023-32435, Apple Multiple Products WebKit Memory Corruption (WebKit). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2023-06-23, due 2023-07-14. EPSS 23.0%, 97.8 percentile. 24 products have a vendor statement, 9 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-32373/score/99387793</id>
+    <title>Apple Multiple Products WebKit Use-After-Free (WebKit): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-32373"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-32373"/><category term="webkit"/>
+    <summary>CVE-2023-32373, Apple Multiple Products WebKit Use-After-Free (WebKit). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2023-05-22, due 2023-06-12. EPSS 12.3%, 96.4 percentile. 28 products have a vendor statement, 10 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-28205/score/99387793</id>
+    <title>Apple Multiple Products WebKit Use-After-Free (WebKit): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-28205"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-28205"/><category term="webkit"/>
+    <summary>CVE-2023-28205, Apple Multiple Products WebKit Use-After-Free (WebKit). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2023-04-10, due 2023-05-01. EPSS 27.1%, 98.1 percentile. 25 products have a vendor statement, 15 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2023-23529/score/82334802</id>
+    <title>Apple Multiple Products WebKit Type Confusion (WebKit): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2023-23529"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2023-23529"/><category term="webkit"/>
+    <summary>CVE-2023-23529, Apple Multiple Products WebKit Type Confusion (WebKit). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2023-02-14, due 2023-03-07. EPSS 9.50%, 95.7 percentile. 21 products have a vendor statement, 11 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2022-26485/score/82334802</id>
+    <title>Mozilla Firefox Use-After-Free (Mozilla Gecko): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2022-26485"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2022-26485"/><category term="gecko"/>
+    <summary>CVE-2022-26485, Mozilla Firefox Use-After-Free (Mozilla Gecko). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2022-03-07, due 2022-03-21. EPSS 14.3%, 96.8 percentile. 26 products have a vendor statement, 6 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2021-3156/score/99387793</id>
+    <title>Baron Samedit (sudo): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2021-3156"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2021-3156"/><category term="sudo"/>
+    <summary>CVE-2021-3156, Baron Samedit (sudo). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2022-04-06, due 2022-04-27. EPSS 99.9%, 100.0 percentile. 65 products have a vendor statement, 6 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2021-30762/score/82334802</id>
+    <title>Apple iOS WebKit Use-After-Free (WebKit): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2021-30762"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2021-30762"/><category term="webkit"/>
+    <summary>CVE-2021-30762, Apple iOS WebKit Use-After-Free (WebKit). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2021-11-03, due 2021-11-17. EPSS 11.0%, 96.1 percentile. 30 products have a vendor statement, 5 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2021-30761/score/82334802</id>
+    <title>Apple iOS WebKit Memory Corruption (WebKit): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2021-30761"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2021-30761"/><category term="webkit"/>
+    <summary>CVE-2021-30761, Apple iOS WebKit Memory Corruption (WebKit). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2021-11-03, due 2021-11-17. EPSS 10.5%, 96.0 percentile. 30 products have a vendor statement, 5 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2021-1871/score/13852112</id>
+    <title>Apple iOS, iPadOS, and macOS WebKit Remote Code Execution (WebKit): Threat score band: Medium → High (57)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2021-1871"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2021-1871"/><category term="webkit"/>
+    <summary>CVE-2021-1871, Apple iOS, iPadOS, and macOS WebKit Remote Code Execution (WebKit). Threat score band: Medium → High (57). Threat score 57 of 100 (High). Exploited in the wild; in CISA KEV since 2021-11-03, due 2021-11-17. EPSS 7.00%, 94.4 percentile. 16 products have a vendor statement, 6 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2020-8840/score/15023866</id>
+    <title>Polymorphic deserialization RCE (jackson-databind): Threat score band: Low → Medium (37)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2020-8840"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2020-8840"/><category term="jackson-databind"/>
+    <summary>CVE-2020-8840, Polymorphic deserialization RCE (jackson-databind). Threat score band: Low → Medium (37). Threat score 37 of 100 (Medium). No exploitation report. EPSS 26.6%, 98.1 percentile. 56 products have a vendor statement, 27 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2020-11023/score/99387793</id>
+    <title>jQuery &lt;option&gt; HTML injection (jQuery): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2020-11023"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2020-11023"/><category term="jquery"/>
+    <summary>CVE-2020-11023, jQuery &lt;option&gt; HTML injection (jQuery). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2025-01-23, due 2025-02-13. EPSS 84.9%, 99.7 percentile. 186 products have a vendor statement, 34 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2019-7609/score/99387793</id>
+    <title>Kibana Arbitrary Code Execution (Kibana): Threat score band: Medium → High (56)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2019-7609"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2019-7609"/><category term="kibana"/>
+    <summary>CVE-2019-7609, Kibana Arbitrary Code Execution (Kibana). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2022-01-10, due 2022-07-10. EPSS 95.3%, 99.9 percentile. 22 products have a vendor statement, 1 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2019-17026/score/82334802</id>
+    <title>Mozilla Firefox And Thunderbird Type Confusion (Mozilla Gecko): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2019-17026"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2019-17026"/><category term="gecko"/>
+    <summary>CVE-2019-17026, Mozilla Firefox And Thunderbird Type Confusion (Mozilla Gecko). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2021-11-03, due 2022-05-03. EPSS 46.3%, 98.9 percentile. 32 products have a vendor statement, 4 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2019-11708/score/82334802</id>
+    <title>Mozilla Firefox and Thunderbird Sandbox Escape (Mozilla Gecko): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2019-11708"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2019-11708"/><category term="gecko"/>
+    <summary>CVE-2019-11708, Mozilla Firefox and Thunderbird Sandbox Escape (Mozilla Gecko). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2022-05-23, due 2022-06-13. EPSS 55.9%, 99.1 percentile. 29 products have a vendor statement, 2 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2019-10086/score/83474808</id>
+    <title>Class-loader access through the class property (Apache Commons BeanUtils): Threat score band: Low → Medium (35)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2019-10086"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2019-10086"/><category term="commons-beanutils"/>
+    <summary>CVE-2019-10086, Class-loader access through the class property (Apache Commons BeanUtils). Threat score band: Low → Medium (35). Threat score 35 of 100 (Medium). No exploitation report. EPSS 29.1%, 98.2 percentile. 69 products have a vendor statement, 30 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2018-10933/exploit/1511407</id>
+    <title>Server authentication bypass (libssh): Nuclei detection template published</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2018-10933"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="exploit"/><category term="CVE-2018-10933"/><category term="libssh"/>
+    <summary>CVE-2018-10933, Server authentication bypass (libssh). Nuclei detection template published. Threat score 50 of 100 (Medium). No exploitation report. EPSS 95.2%, 99.9 percentile. 20 products have a vendor statement, 6 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2017-12617/score/82334802</id>
+    <title>JSP upload through HTTP PUT (Apache Tomcat): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2017-12617"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2017-12617"/><category term="tomcat"/>
+    <summary>CVE-2017-12617, JSP upload through HTTP PUT (Apache Tomcat). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2022-03-25, due 2022-04-15. EPSS 99.9%, 100.0 percentile. 40 products have a vendor statement, 5 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2017-1000353/score/82334802</id>
+    <title>Jenkins Remote Code Execution (Jenkins core): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2017-1000353"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2017-1000353"/><category term="jenkins"/>
+    <summary>CVE-2017-1000353, Jenkins Remote Code Execution (Jenkins core). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2025-10-02, due 2025-10-23. EPSS 99.7%, 100.0 percentile. 4 products have a vendor statement, 2 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2010-4344/score/82334802</id>
+    <title>Exim Heap-Based Buffer Overflow (Exim): Threat score band: Medium → High (55)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2010-4344"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2010-4344"/><category term="exim"/>
+    <summary>CVE-2010-4344, Exim Heap-Based Buffer Overflow (Exim). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2022-03-25, due 2022-04-15. EPSS 71.7%, 99.4 percentile. 19 products have a vendor statement, 0 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/GHSA-5X85-G4VC-GQ53/score/51269799</id>
+    <title>4HTTP2ROOT / 4HTTP2SHELL guest-session chain (Cacti): Threat score band: Critical → High (74)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=GHSA-5X85-G4VC-GQ53"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="GHSA-5X85-G4VC-GQ53"/><category term="cacti"/>
+    <summary>GHSA-5X85-G4VC-GQ53, 4HTTP2ROOT / 4HTTP2SHELL guest-session chain (Cacti). Threat score band: Critical → High (74). Threat score 73 of 100 (High). Exploited in the wild. 1 product has a vendor statement, 1 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-47291/score/88774804</id>
+    <title>HTTP.sys header-parsing integer overflow (Microsoft IIS and HTTP.sys): Threat score band: High → Medium (54)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-47291"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2026-47291"/><category term="iis"/>
+    <summary>CVE-2026-47291, HTTP.sys header-parsing integer overflow (Microsoft IIS and HTTP.sys). Threat score band: High → Medium (54). Threat score 53 of 100 (Medium). No exploitation report. EPSS 25.4%, 98.0 percentile. 27 products have a vendor statement, 0 with no fix stated.</summary>
+  </entry>
+  <entry>
+    <id>tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-123903/score/63347912</id>
+    <title>vmdir LDAP authentication bypass (VMware vCenter): Threat score band: High → Critical (78)</title>
+    <link rel="alternate" href="https://benheise.github.io/Xenolith/#v=CVE-2026-123903"/>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <category term="score"/><category term="CVE-2026-123903"/><category term="vcenter"/>
+    <summary>CVE-2026-123903, vmdir LDAP authentication bypass (VMware vCenter). Threat score band: High → Critical (78). Threat score 78 of 100 (Critical), rank 9 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-15, due 2026-12-18. EPSS 85.6%, 99.7 percentile. 5 products have a vendor statement, 0 with no fix stated.</summary>
   </entry>
 </feed>

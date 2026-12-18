@@ -234,12 +234,16 @@ hand.
 | `data/spine/epss_history.json` | per CVE outside KEV: first scored day and the EPSS score at each window start |
 | `data/spine/kev_watchlist.json` | KEV listing dates and ransomware flags |
 | `data/spine/enrich.json` | per CVE: CISA SSVC, the Vulnrichment repository's copy, KEV due date and forensic triage, exploit entries, EU listing, CWE; and when each source was last reached |
-| `data/history/changes.jsonl` | append-only log of what changed for each CVE |
+| `data/history/changes.jsonl` | append-only log of what changed for each CVE, and of flaws entering, leaving or moving in the top 15 |
+| `data/history/ranks.json` | the top 15 of each of the last 35 days (the list of that day's last build), so the site can say what moved since the day before; filled back from git history on 18 December 2026 with `tools/backfill_ranks.py` |
 | `docs/data/epss_series.json` | the same daily scores for the site's trend chart, plus `wide`: days on which a quarter or more of the CVEs moved by a point or more |
 | `docs/data/cves.csv` | one row per CVE with every score and flag, including what set the exploitation points, LEV over 90 days, activity and sold exploits |
 | `docs/data/vex/<component>.cdx.json` | the component's vendor statements as CycloneDX 1.6 VEX |
 | `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev` and `lev90`, activity `act` and what showed it `actk`, ransomware `rw`, newest development `dev`; sold exploits under `xs` |
-| `docs/data/meta.json` | `threats` (top 15), `earlier` (next 10), `scoring` (the weights the site prints) |
+| `docs/data/meta.json` | `threats` (top 15, each with what its table row and detail pane print), `earlier` (next 10), `scoring` (the weights the site prints), `kpi` (the four figures above the table), `since` (the earlier day the list is compared with, and what left it) |
+| `docs/data/changes.json` | the last 30 days of the change log, as the site's What changed page shows it |
+| `docs/data/feed.xml`, `docs/data/feed.json` | the newest 60 log entries as Atom and JSON Feed 1.1, one entry per event; each JSON entry carries the flaw's score, parts, evidence, KEV and due dates, EPSS and product counts under `_xenolith` |
+| `docs/data/top15.json`, `docs/data/top15.csv` | the ranked list as flat records, with CISA KEV's field names (`cveID`, `dateAdded`, `dueDate`, `knownRansomwareCampaignUse`) where the meaning is the same |
 
 ## Why 1.3, and what was tested
 
@@ -328,7 +332,24 @@ Checked 1 December 2026. Every source is free and needs no login.
 | CIRCL Vulnerability-Lookup | sighting counts for the Threats-tab CVEs | no licence stated for sightings; API policy of 20 requests a minute, identify the client, do not enumerate. Counts only, linked back |
 
 The change log was seeded on 1 December 2026 from the cards published since 21 November
-(`tools/backfill_history.py`); entries before that date cover EPSS bands and exploitation reports only.
+(`tools/backfill_history.py`); entries before that date cover EPSS and exploitation reports only.
+
+### What the log counts as a change
+
+Daily drift is not logged. An entry is written for: a KEV listing; a new or changed CISA assessment; a
+changed BOD 26-04 deadline; new public exploit code; an EU listing; a changed CVSS score; a new
+exploitation report; a threat score moving to another band; an EPSS score moving by ten points or more
+between two builds (the size of move the score itself counts as a development); and a flaw entering or
+leaving the top 15, or moving three or more places in it since the day before.
+
+Until 18 December 2026 the log recorded EPSS by four bands this project drew itself (under 1%, 1 to 10%,
+10 to 50%, over 50%). EPSS publishes a probability and a percentile and no bands, so the site no longer
+prints them. The old entries stay in the log as written. What the site and the feeds show is worked out
+from them at build time (`history.present`): an old entry that was a ten-point move is restated as that
+move, read from the daily EPSS series, and the others are not shown. A feed entry's ID is made from the
+logged words, so restating an entry does not make a reader show it again.
+
+The first build of a day decides that day's rank events; later builds on the same day leave them alone.
 
 EPSS history comes from the FIRST.org API, with FIRST's daily score files as the fallback for days
 the API has no answer for.

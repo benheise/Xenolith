@@ -85,8 +85,11 @@ Tracker rows are only as current as the tracker (the Log4j trackers were archive
 Every watchlist CVE gets a score from 0 to 100 built from exploitation (CISA KEV, sourced reports,
 EPSS and LEV), recency, reach across census products, and severity (CVSS plus CISA's automatable
 and technical-impact answers). Each CVE card also shows CISA's SSVC assessment, the BOD 26-04
-deadline pair, public exploit code and a change history. The Threats tab is the 15
-highest scores. The method, its limits and the commands are in [SCORING.md](SCORING.md).
+deadline pair, public exploit code and a change history. The Threats tab is one ranked table of the 15
+highest scores, and the What changed page lists every logged event (a KEV listing, a deadline,
+a move in rank, score or EPSS). The same events are an Atom and a JSON feed (`data/feed.xml`,
+`data/feed.json`); the list itself is `data/top15.json` and `data/top15.csv`. The method, its limits
+and the commands are in [SCORING.md](SCORING.md).
 
 ## Running it locally
 

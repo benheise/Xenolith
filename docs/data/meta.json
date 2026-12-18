@@ -1,5 +1,5 @@
 {
- "built": "2026-12-18T00:46:50Z",
+ "built": "2026-12-18T03:30:04Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -76,7 +76,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-07"
     },
     "bod": {
      "x": [
@@ -101,7 +102,72 @@
      "t": 91
     }
    ],
-   "cvss": 9.8
+   "cvss": 9.8,
+   "head": [
+    "Microsoft .NET Framework",
+    "NemesIIS"
+   ],
+   "ev": {
+    "e": 0.99797,
+    "pc": 0.99957,
+    "s": [
+     0.0918,
+     0.9906,
+     0.9999,
+     0.9999,
+     0.9999,
+     0.9999,
+     0.9999,
+     0.9999,
+     0.998
+    ],
+    "d": [
+     -0.00189,
+     0.00733,
+     null
+    ]
+   },
+   "due": "2026-12-12",
+   "d": "Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker to execute code over a network.",
+   "pub": "2026-12-08",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-149816",
+    "added": "2026-12-09"
+   },
+   "cv": {
+    "score": 9.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C"
+   },
+   "k": "2026-12-09",
+   "sight30": 38,
+   "hp": {
+    "iis": [
+     59,
+     8
+    ],
+    "aspnet-framework": [
+     57,
+     7
+    ]
+   },
+   "rep": "2026-12-11",
+   "st": {
+    "a": 3,
+    "i": 2,
+    "r": 18,
+    "f": 82,
+    "n": 29
+   },
+   "prev": [
+    1,
+    91
+   ]
   },
   {
    "c": "vite",
@@ -139,7 +205,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-12"
     },
     "bod": {
      "x": [
@@ -164,7 +231,63 @@
      "t": 85
     }
    ],
-   "cvss": 9.1
+   "cvss": 9.1,
+   "head": [
+    "Vite",
+    "Dev server code injection through virtual module names"
+   ],
+   "ev": {
+    "e": 0.59478,
+    "pc": 0.9916,
+    "s": [
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0233,
+     0.0233,
+     0.0462,
+     0.0426,
+     0.0426,
+     0.0478,
+     0.5638,
+     0.5948
+    ],
+    "d": [
+     0.03096,
+     0.57148,
+     null
+    ]
+   },
+   "due": "2026-12-14",
+   "d": "Vite is a frontend tooling framework for JavaScript. From 4.0.0 until 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7 in Vite, and prior to 1.5.1 in vite-plus, a network-exposed development server embeds request-derived module identifiers from the __vite-browser-external:<suffix> and __vite-optional-peer-dep:<suffix> virtual modules into trusted generated JavaScript without escaping.",
+   "pub": "2026-11-30",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.1,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-12-11",
+   "sight30": 14,
+   "st": {
+    "a": 13,
+    "f": 5,
+    "n": 11
+   },
+   "prev": [
+    2,
+    85
+   ]
   },
   {
    "c": "tomcat",
@@ -202,7 +325,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "partial"
+     "i": "partial",
+     "ts": "2026-12-16"
     },
     "bod": {
      "x": [
@@ -226,7 +350,80 @@
      "t": 81
     }
    ],
-   "cvss": 5.3
+   "cvss": 5.3,
+   "head": [
+    "Apache Tomcat",
+    "Trailer header request smuggling"
+   ],
+   "ev": {
+    "e": 0.25193,
+    "pc": 0.98023,
+    "s": [
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0683,
+     0.0683,
+     0.0683,
+     0.0683,
+     0.0683,
+     0.0683,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0588,
+     0.0588,
+     0.2519
+    ],
+    "d": [
+     0.1931,
+     0.1931,
+     0.1931
+    ]
+   },
+   "due": "2026-12-19",
+   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
+   "pub": "2023-10-10",
+   "tree": [
+    "Attend",
+    "Attend",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2023-2799",
+    "added": "2026-11-23"
+   },
+   "cv": {
+    "score": 5.3,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+   },
+   "k": "2026-12-16",
+   "sight30": 3,
+   "st": {
+    "a": 25,
+    "f": 16,
+    "n": 17
+   },
+   "prev": [
+    3,
+    81
+   ]
   },
   {
    "c": "cisco-asa",
@@ -277,7 +474,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-16"
     },
     "bod": {
      "x": [
@@ -301,7 +499,42 @@
      "t": 80
     }
    ],
-   "cvss": 10.0
+   "cvss": 10.0,
+   "head": [
+    "Cisco Secure Firewall ASA",
+    "VPN web server remote code execution"
+   ],
+   "ev": {
+    "e": 0.09441,
+    "pc": 0.95638,
+    "s": [
+     0.0944
+    ]
+   },
+   "due": "2026-12-19",
+   "d": "A vulnerability in the VPN web server of Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Cisco Secure Firewall Threat Defense (FTD) Software could allow an unauthenticated, remote attacker to execute arbitrary code on an affected device. This vulnerability is due to improper handling of an internal buffer.",
+   "pub": "2026-12-16",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 10.0,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+   },
+   "k": "2026-12-16",
+   "sight30": 2,
+   "rep": "2026-12-16",
+   "st": {
+    "f": 15,
+    "n": 1
+   },
+   "prev": [
+    5,
+    80
+   ]
   },
   {
    "c": "php",
@@ -353,7 +586,8 @@
     "ssvc": {
      "e": "active",
      "a": "no",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-10-21"
     },
     "bod": {
      "x": [
@@ -385,7 +619,83 @@
      "t": 79
     }
    ],
-   "cvss": 9.2
+   "cvss": 9.2,
+   "head": [
+    "PHP runtime",
+    "PHP2Shell"
+   ],
+   "ev": {
+    "e": 0.99999,
+    "pc": 0.99999,
+    "s": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.4508,
+     0.4508,
+     0.4508,
+     0.4508,
+     0.4508,
+     0.4508,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "due": "2026-10-29",
+   "d": "PHP uses longjmp() for out-of-memory (OOM) errors to exit the current context and abort handling of the request. Some contexts may not properly account for this scenario and leave request memory in an uninitialized state before performing an allocation. The subsequent request cleanup procedure may read or branch on this memory.",
+   "pub": "2026-10-21",
+   "tree": [
+    "Track",
+    "Attend",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-107260",
+    "added": "2026-10-26"
+   },
+   "cv": {
+    "score": 9.2,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-10-26",
+   "sight30": 32,
+   "rep": "2026-11-12",
+   "st": {
+    "a": 206,
+    "i": 76,
+    "r": 2,
+    "f": 197,
+    "n": 410
+   },
+   "prev": [
+    4,
+    80
+   ]
   },
   {
    "c": "apache-httpd",
@@ -424,7 +734,8 @@
     "ssvc": {
      "e": "active",
      "a": "no",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-16"
     },
     "bod": {
      "x": [
@@ -456,7 +767,80 @@
      "t": 58
     }
    ],
-   "cvss": 9.1
+   "cvss": 9.1,
+   "head": [
+    "Apache HTTP Server",
+    "mod_rewrite filesystem mapping and encoded question marks"
+   ],
+   "ev": {
+    "e": 0.04115,
+    "pc": 0.91256,
+    "s": [
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0241,
+     0.0241,
+     0.0241,
+     0.0241,
+     0.0241,
+     0.0241,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0189,
+     0.0189,
+     0.0189,
+     0.0189,
+     0.0246,
+     0.0246,
+     0.0411
+    ],
+    "d": [
+     0.01659,
+     0.01659,
+     0.01659
+    ]
+   },
+   "due": "2026-12-19",
+   "d": "Substitution encoding issue in mod_rewrite in Apache HTTP Server 2.4.59 and earlier allows attacker to execute scripts in directories permitted by the configuration but not directly reachable by any URL or source disclosure of scripts meant to only to be executed as CGI. Users are recommended to upgrade to version 2.4.60, which fixes this issue.",
+   "pub": "2024-07-01",
+   "tree": [
+    "Track",
+    "Attend",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2024-37355",
+    "added": "2026-11-23"
+   },
+   "cv": {
+    "score": 8.1,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H"
+   },
+   "k": "2026-12-16",
+   "sight30": 3,
+   "st": {
+    "a": 2,
+    "f": 37,
+    "n": 4
+   },
+   "prev": [
+    6,
+    79
+   ]
   },
   {
    "c": "iis",
@@ -501,7 +885,8 @@
     "ssvc": {
      "e": "active",
      "a": "no",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-10"
     },
     "bod": {
      "x": [
@@ -526,7 +911,60 @@
      "t": 79
     }
    ],
-   "cvss": 8.1
+   "cvss": 8.1,
+   "head": [
+    "Microsoft IIS and HTTP.sys",
+    "Path-equivalence access bypass"
+   ],
+   "ev": {
+    "e": 0.98573,
+    "pc": 0.99922,
+    "s": [
+     0.0948,
+     0.5547,
+     0.5547,
+     0.5547,
+     0.8794,
+     0.9576,
+     0.9857
+    ],
+    "d": [
+     0.02812,
+     null,
+     null
+    ]
+   },
+   "due": "2026-12-13",
+   "d": "Improper resolution of path equivalence in Microsoft Internet Information Services allows an unauthorized attacker to execute code over a network.",
+   "pub": "2026-12-10",
+   "tree": [
+    "Track",
+    "Attend",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-153468",
+    "added": "2026-12-10"
+   },
+   "cv": {
+    "score": 8.1,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C"
+   },
+   "k": "2026-12-10",
+   "sight30": 13,
+   "rep": "2026-12-10",
+   "st": {
+    "a": 1,
+    "i": 1,
+    "r": 4,
+    "f": 72,
+    "n": 1
+   },
+   "prev": [
+    7,
+    79
+   ]
   },
   {
    "c": "zyxel-zld",
@@ -564,7 +1002,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-16"
     },
     "bod": {
      "x": [
@@ -589,7 +1028,78 @@
      "t": 78
     }
    ],
-   "cvss": 9.8
+   "cvss": 9.8,
+   "head": [
+    "Zyxel ZLD firewall firmware",
+    "Zyxel Multiple Firewalls Improper Authentication"
+   ],
+   "ev": {
+    "e": 0.99931,
+    "pc": 0.9997,
+    "s": [
+     0.9513,
+     0.9513,
+     0.9513,
+     0.9513,
+     0.9513,
+     0.9513,
+     0.9513,
+     0.1207,
+     0.1207,
+     0.1207,
+     0.1207,
+     0.1207,
+     0.1207,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9993
+    ],
+    "d": [
+     0.05057,
+     0.05057,
+     0.04797
+    ]
+   },
+   "due": "2026-12-19",
+   "d": "An authentication bypass vulnerability in the CGI program of Zyxel USG/ZyWALL series firmware versions 4.20 through 4.70, USG FLEX series firmware versions 4.50 through 5.20, ATP series firmware versions 4.32 through 5.20, VPN series firmware versions 4.30 through 5.20, and NSG series firmware versions V1.20 through V1.33 Patch 4, which could allow an attacker to bypass the web authentication and obtain administrati…",
+   "pub": "2022-03-28",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2022-15502",
+    "added": "2026-11-23"
+   },
+   "cv": {
+    "score": 9.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "k": "2026-12-16",
+   "sight30": 3,
+   "st": {
+    "f": 5
+   },
+   "prev": [
+    8,
+    78
+   ]
   },
   {
    "c": "vcenter",
@@ -634,7 +1144,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-11-24"
     },
     "bod": {
      "x": [
@@ -659,7 +1170,67 @@
      "t": 78
     }
    ],
-   "cvss": 9.8
+   "cvss": 9.8,
+   "head": [
+    "VMware vCenter",
+    "vmdir LDAP authentication bypass"
+   ],
+   "ev": {
+    "e": 0.85561,
+    "pc": 0.99727,
+    "s": [
+     0.0061,
+     0.0245,
+     0.0923,
+     0.0923,
+     0.0923,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.8524,
+     0.8556
+    ],
+    "d": [
+     0.00321,
+     0.64852,
+     null
+    ]
+   },
+   "due": "2026-12-18",
+   "d": "VMware vCenter contains an authentication bypass vulnerability in the VMware Directory Service. Broadcom has evaluated the severity of this issue to be in the Critical severity range with a maximum CVSSv3 base score of 9.8.",
+   "pub": "2026-11-26",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "k": "2026-12-15",
+   "sight30": 2,
+   "rep": "2026-11-25",
+   "st": {
+    "f": 5
+   },
+   "prev": [
+    9,
+    78
+   ]
   },
   {
    "c": "f5-tmm",
@@ -704,7 +1275,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-09"
     },
     "bod": {
      "x": [
@@ -728,7 +1300,58 @@
      "t": 77
     }
    ],
-   "cvss": 9.3
+   "cvss": 9.3,
+   "head": [
+    "F5 Traffic Management Microkernel",
+    "BIG-IP APM VDI code injection"
+   ],
+   "ev": {
+    "e": 0.1246,
+    "pc": 0.96406,
+    "s": [
+     0.0436,
+     0.1246,
+     0.1246,
+     0.1246,
+     0.1246,
+     0.1246,
+     0.1246,
+     0.1246
+    ],
+    "d": [
+     0.0,
+     0.08103,
+     null
+    ]
+   },
+   "due": "2026-12-12",
+   "d": "When BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured on a virtual server, undisclosed requests may lead to remote code execution (RCE). Impact: An unauthenticated remote attacker can make the Traffic Management Microkernel (TMM) run attacker-supplied code. There is no control plane exposure; this is a data plane issue only.",
+   "pub": "2026-12-09",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-151540",
+    "added": "2024-12-05"
+   },
+   "cv": {
+    "score": 9.3,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-12-09",
+   "sight30": 4,
+   "rep": "2026-12-09",
+   "st": {
+    "f": 1,
+    "n": 3
+   },
+   "prev": [
+    10,
+    77
+   ]
   },
   {
    "c": "fortimanager",
@@ -779,7 +1402,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-08"
     },
     "bod": {
      "x": [
@@ -803,7 +1427,57 @@
      "t": 77
     }
    ],
-   "cvss": 9.6
+   "cvss": 9.6,
+   "head": [
+    "Fortinet FortiManager and FortiAnalyzer",
+    "Administrative interface authentication bypass"
+   ],
+   "ev": {
+    "e": 0.04002,
+    "pc": 0.91034,
+    "s": [
+     0.0099,
+     0.04,
+     0.04,
+     0.04,
+     0.04,
+     0.04,
+     0.04,
+     0.04
+    ],
+    "d": [
+     0.0,
+     0.03011,
+     null
+    ]
+   },
+   "due": "2026-12-13",
+   "d": "An improper authentication vulnerability in Fortinet FortiAnalyzer 8.0.1 through 8.0.2, FortiAnalyzer 7.6.8, FortiAnalyzer Cloud 8.0.1 through 8.0.2, FortiAnalyzer Cloud 7.6.8, FortiManager 8.0.1 through 8.0.2, FortiManager 7.6.8, FortiManager Cloud 8.0.1 through 8.0.2, FortiManager Cloud 7.6.8 may allow an unauthenticated attacker to execute unauthorized code or commands via crafted HTTP or HTTPS requests.",
+   "pub": "2026-12-09",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-152089",
+    "added": "2026-12-09"
+   },
+   "cv": {
+    "score": 9.6,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C"
+   },
+   "k": "2026-12-10",
+   "sight30": 12,
+   "rep": "2026-12-09",
+   "st": {
+    "f": 4
+   },
+   "prev": [
+    11,
+    77
+   ]
   },
   {
    "c": "iis",
@@ -841,7 +1515,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "partial"
+     "i": "partial",
+     "ts": "2026-12-16"
     },
     "bod": {
      "x": [
@@ -864,7 +1539,55 @@
      "t": 77
     }
    ],
-   "cvss": 7.5
+   "cvss": 7.5,
+   "head": [
+    "Microsoft IIS and HTTP.sys",
+    "IIS2Bleed"
+   ],
+   "ev": {
+    "e": 0.74583,
+    "pc": 0.99513,
+    "s": [
+     0.0132,
+     0.109,
+     0.1293,
+     0.1293,
+     0.7398,
+     0.7398,
+     0.729,
+     0.7691,
+     0.7458
+    ],
+    "d": [
+     -0.02325,
+     0.6368,
+     null
+    ]
+   },
+   "due": "2026-12-19",
+   "d": "Out-of-bounds read in Windows HTTP.sys allows an unauthorized attacker to disclose information over a network.",
+   "pub": "2026-12-08",
+   "tree": [
+    "Attend",
+    "Attend",
+    "Act"
+   ],
+   "cv": {
+    "score": 7.5,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N/E:U/RL:O/RC:C"
+   },
+   "k": "2026-12-16",
+   "sight30": 6,
+   "st": {
+    "r": 1,
+    "f": 68,
+    "n": 1
+   },
+   "prev": [
+    12,
+    77
+   ]
   },
   {
    "c": "sap-netweaver",
@@ -912,7 +1635,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-17"
     },
     "bod": {
      "x": [
@@ -957,7 +1681,74 @@
      "l": 0.00503
     }
    ],
-   "cvss": 10.0
+   "cvss": 10.0,
+   "head": [
+    "SAP NetWeaver Application Server and SAP kernel",
+    "ICM2SHELL, PROXYGATE and the SAML2 bypass"
+   ],
+   "ev": {
+    "e": 0.00968,
+    "pc": 0.63557,
+    "s": [
+     0.0026,
+     0.0026,
+     0.0026,
+     0.0041,
+     0.0041,
+     0.0041,
+     0.0041,
+     0.0043,
+     0.0043,
+     0.0043,
+     0.0043,
+     0.0043,
+     0.0043,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0044,
+     0.0097
+    ],
+    "d": [
+     0.00528,
+     0.00528,
+     0.00709
+    ]
+   },
+   "due": "2026-12-19",
+   "d": "SAP NetWeaver AS ABAP and ABAP Platform does not perform sufficient verification of incoming authentication assertions under certain configurations. An unauthenticated attacker could submit specially crafted data to bypass authentication and impersonate arbitrary users, including privileged accounts.",
+   "pub": "2026-11-10",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 10.0,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+   },
+   "k": "2026-12-16",
+   "sight30": 2,
+   "st": {
+    "f": 4
+   },
+   "prev": [
+    13,
+    76
+   ]
   },
   {
    "c": "cisco-asyncos",
@@ -1002,7 +1793,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-09"
     },
     "bod": {
      "x": [
@@ -1026,7 +1818,58 @@
      "t": 75
     }
    ],
-   "cvss": 6.5
+   "cvss": 6.5,
+   "head": [
+    "Cisco AsyncOS",
+    "Anti-Spam engine email-header code injection"
+   ],
+   "ev": {
+    "e": 0.10178,
+    "pc": 0.95875,
+    "s": [
+     0.0238,
+     0.0997,
+     0.0997,
+     0.0997,
+     0.0997,
+     0.0997,
+     0.0997,
+     0.1018
+    ],
+    "d": [
+     0.00204,
+     0.07799,
+     null
+    ]
+   },
+   "due": "2026-12-12",
+   "d": "A vulnerability in the Anti-Spam engine of Cisco AsyncOS Software for Cisco Secure Email Gateway could allow an unauthenticated, remote attacker to inject arbitrary code and execute arbitrary commands with root privileges on the underlying operating system. This vulnerability is due to insufficient protections in the email headers parsing logic.",
+   "pub": "2026-12-09",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-151655",
+    "added": "2026-12-09"
+   },
+   "cv": {
+    "score": 6.5,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N"
+   },
+   "k": "2026-12-09",
+   "sight30": 7,
+   "rep": "2026-12-09",
+   "st": {
+    "f": 3,
+    "n": 2
+   },
+   "prev": [
+    14,
+    75
+   ]
   },
   {
    "c": "f5-control-plane",
@@ -1071,7 +1914,8 @@
     "ssvc": {
      "e": "active",
      "a": "no",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-05-13"
     },
     "bod": {
      "x": [
@@ -1095,7 +1939,75 @@
      "t": 73
     }
    ],
-   "cvss": 8.6
+   "cvss": 8.6,
+   "head": [
+    "F5 BIG-IP and BIG-IQ management interface",
+    "F5 BIG-IP Incorrect Use of Privileged APIs"
+   ],
+   "ev": {
+    "e": 0.00788,
+    "pc": 0.57987,
+    "s": [
+     0.0027,
+     0.0027,
+     0.0027,
+     0.0027,
+     0.0027,
+     0.0027,
+     0.0027,
+     0.0046,
+     0.0046,
+     0.0046,
+     0.0046,
+     0.0046,
+     0.0046,
+     0.0035,
+     0.0035,
+     0.0035,
+     0.0035,
+     0.0035,
+     0.0035,
+     0.0035,
+     0.0035,
+     0.0035,
+     0.0037,
+     0.0037,
+     0.0037,
+     0.0037,
+     0.0037,
+     0.0037,
+     0.0037,
+     0.0079
+    ],
+    "d": [
+     0.00421,
+     0.00421,
+     0.00516
+    ]
+   },
+   "due": "2026-12-19",
+   "d": "A vulnerability exists in iControl REST where a highly privileged, authenticated attacker with at least the Manager role can create configuration objects that allow running arbitrary commands. Note: Software versions which have reached End of Technical Support (EoTS) are not evaluated.",
+   "pub": "2026-05-13",
+   "tree": [
+    "Track",
+    "Attend",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-29986",
+    "added": "2026-11-23"
+   },
+   "cv": {
+    "score": 8.6,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-12-16",
+   "sight30": 3,
+   "st": {
+    "f": 1,
+    "n": 1
+   }
   }
  ],
  "epss_date": "2026-12-17",
@@ -1923,90 +2835,177 @@
  },
  "changes": [
   {
+   "date": "2026-12-18",
+   "cve": "CVE-2026-136716",
+   "kind": "rank",
+   "text": "Left the top 15 (was rank 15; score 73 to 72)",
+   "i": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
+   "c": "drupal",
+   "head": [
+    "Drupal core",
+    "November 2026 highly critical flaws"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "cve": "CVE-2026-41225",
+   "kind": "rank",
+   "text": "Entered the top 15 at rank 15 (score 73)",
+   "i": "Exploited flaws (CISA KEV)",
+   "c": "f5-control-plane",
+   "head": [
+    "F5 BIG-IP and BIG-IQ management interface",
+    "F5 BIG-IP Incorrect Use of Privileged APIs"
+   ]
+  },
+  {
    "date": "2026-12-17",
    "cve": "CVE-2026-94127",
    "kind": "epss",
-   "text": "EPSS band: high → critical (66.6%)",
-   "i": "BIG-IP APM OAuth heap overflow"
+   "text": "EPSS rose from 34.9% to 66.6%",
+   "i": "BIG-IP APM OAuth heap overflow",
+   "c": "f5-tmm",
+   "head": [
+    "F5 Traffic Management Microkernel",
+    "BIG-IP APM OAuth heap overflow"
+   ]
   },
   {
    "date": "2026-12-17",
    "cve": "CVE-2026-132165",
    "kind": "epss",
-   "text": "EPSS band: high → critical (77.3%)",
-   "i": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)"
-  },
-  {
-   "date": "2026-12-17",
-   "cve": "CVE-2026-131530",
-   "kind": "epss",
-   "text": "EPSS band: medium → high (10.2%)",
-   "i": "Anti-Spam engine email-header code injection"
-  },
-  {
-   "date": "2026-12-17",
-   "cve": "CVE-2024-3157",
-   "kind": "epss",
-   "text": "EPSS band: low → medium (1.6%)",
-   "i": "Exploited flaws (CISA KEV)"
+   "text": "EPSS rose from 16.8% to 77.3%",
+   "i": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
+   "c": "drupal",
+   "head": [
+    "Drupal core",
+    "November 2026 highly critical flaws"
+   ]
   },
   {
    "date": "2026-12-17",
    "cve": "CVE-2023-45648",
    "kind": "epss",
-   "text": "EPSS band: medium → high (25.2%)",
-   "i": "Trailer header request smuggling"
+   "text": "EPSS rose from 5.88% to 25.2%",
+   "i": "Trailer header request smuggling",
+   "c": "tomcat",
+   "head": [
+    "Apache Tomcat",
+    "Trailer header request smuggling"
+   ]
   },
   {
    "date": "2026-12-17",
    "cve": "CVE-2026-145705",
    "kind": "bod",
    "text": "Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days",
-   "i": "IIS2Bleed"
+   "i": "IIS2Bleed",
+   "c": "iis",
+   "head": [
+    "Microsoft IIS and HTTP.sys",
+    "IIS2Bleed"
+   ]
   },
   {
    "date": "2026-12-17",
    "cve": "CVE-2026-145705",
    "kind": "kev",
    "text": "Added to CISA KEV (2026-12-16)",
-   "i": "IIS2Bleed"
+   "i": "IIS2Bleed",
+   "c": "iis",
+   "head": [
+    "Microsoft IIS and HTTP.sys",
+    "IIS2Bleed"
+   ]
   },
   {
    "date": "2026-12-17",
    "cve": "CVE-2024-38474",
    "kind": "score",
    "text": "Threat score band: High → Critical (79)",
-   "i": "mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)"
+   "i": "mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)",
+   "c": "apache-httpd",
+   "head": [
+    "Apache HTTP Server",
+    "mod_rewrite filesystem mapping and encoded question marks"
+   ]
   },
   {
    "date": "2026-12-17",
    "cve": "CVE-2024-27834",
    "kind": "score",
    "text": "Threat score band: Medium → High (58)",
-   "i": "Exploited flaws (CISA KEV)"
+   "i": "Exploited flaws (CISA KEV)",
+   "c": "webkit",
+   "head": [
+    "WebKit",
+    "Apple Multiple Products Improper Authentication"
+   ]
   },
   {
    "date": "2026-12-17",
    "cve": "CVE-2023-45648",
    "kind": "score",
    "text": "Threat score band: High → Critical (81)",
-   "i": "Trailer header request smuggling"
+   "i": "Trailer header request smuggling",
+   "c": "tomcat",
+   "head": [
+    "Apache Tomcat",
+    "Trailer header request smuggling"
+   ]
   },
   {
    "date": "2026-12-16",
    "cve": "CVE-2026-120017",
    "kind": "report",
    "text": "A vendor or responder reports attacks",
-   "i": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)"
+   "i": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
+   "c": "sap-netweaver",
+   "head": [
+    "SAP NetWeaver Application Server and SAP kernel",
+    "ICM2SHELL, PROXYGATE and the SAML2 bypass"
+   ]
   },
   {
    "date": "2026-12-16",
    "cve": "CVE-2026-145705",
    "kind": "score",
    "text": "Threat score band: High → Critical (76)",
-   "i": "IIS2Bleed"
+   "i": "IIS2Bleed",
+   "c": "iis",
+   "head": [
+    "Microsoft IIS and HTTP.sys",
+    "IIS2Bleed"
+   ]
   }
  ],
+ "since": {
+  "day": "2026-12-17",
+  "left": [
+   {
+    "c": "drupal",
+    "v": "CVE-2026-136716",
+    "title": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
+    "head": [
+     "Drupal core",
+     "November 2026 highly critical flaws"
+    ],
+    "rank": 15
+   }
+  ]
+ },
+ "kpi": {
+  "new": 1,
+  "kev7": 11,
+  "kev7_before": 12,
+  "due7": 10,
+  "due_peak": [
+   "2026-12-19",
+   7
+  ],
+  "rw": 1,
+  "watched": 646
+ },
  "enrich": {
   "fetched": "2026-12-18",
   "kev": {

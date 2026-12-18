@@ -3,6 +3,46 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-18: Threats table, What changed page and event feeds
+
+A reader said the Threats tab "made their eyes bleed". Fourteen of its fifteen cards carried a
+filled red chip, a red badge and red figures, so red no longer said anything. The site is
+redrawn from a research pass and a design sketch.
+
+- **Threats is one table.** Fifteen rows in place of fifteen cards: rank and movement since
+  the day before, product and flaw, threat score, evidence, EPSS, products and the federal due
+  date. On a wide screen the selected flaw opens beside the table; on a narrow one each flaw is
+  a block and its link opens the CVE page.
+- **Grey by default.** Numbers are in ink. The one colour in a row is the word that names the
+  band. Deadlines are stressed by weight, and evidence by a drawn mark and a word (exploited,
+  attempts seen, working or public exploit, none known).
+- **A score shows its parts.** A bar of four slots sized 40, 25, 20 and 15, filled to the points
+  earned, replaces the four-row table.
+- **EPSS is a probability, then a percentile, then 30 days of history.** The Low, Medium, High
+  and Critical EPSS labels are gone from the site: FIRST publishes no such bands, and they were
+  easy to mistake for the threat score's.
+- **Above the table:** a sentence on what the list is about today, four figures (new in the
+  list, KEV additions in seven days, federal deadlines in the next seven days, known ransomware
+  use) and the day's changes.
+- **What changed** is its own page: every logged event of the last 30 days by day and kind,
+  with a mark for what is new since the reader last marked the page as seen (kept in the
+  browser, never sent anywhere).
+- **Feeds carry events.** `data/feed.xml` and `data/feed.json` keep their addresses and now
+  hold one entry per event with an ID that does not change. The ranked list has left the feeds
+  for `data/top15.json` and `data/top15.csv`, which use CISA KEV's field names where the
+  meaning is the same. Ransomware use is "Known" or "Unknown", never "No".
+- **The log changed with it.** An EPSS event is a move of ten points or more, the size the
+  score already counts as a development. A flaw entering or leaving the top 15, or moving three
+  or more places, is logged. The top 15 of each day is kept in `data/history/ranks.json`,
+  filled back to 4 December from git history. Old "EPSS band" entries stay in the log; the site
+  restates the ones that were ten-point moves and leaves out the rest. SCORING.md has the rules.
+- **Type and layout.** Five type sizes. The system font for prose and figures, and Atkinson
+  Hyperlegible Mono for identifiers only. The two data pages use up to 1440 pixels; prose pages
+  keep a reading width. Light and dark themes, a print stylesheet, and search in the header.
+
+Not changed: the scoring method (1.3), the census pages' layout, and the status colours on
+vendor statements.
+
 ## 2026-12-17: Daily watch
 
 CISA added three flaws to KEV on 17 December. Drupal's JSON:API access bypass goes on the

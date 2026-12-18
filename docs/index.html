@@ -2,77 +2,71 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fzbQozIPdsvSgTGi/Dncy+I2IJ6xagMBhP9h5JRJs1s='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2NtDRDUqSyMo3T+CnPVJpgVFb+FteByvba5/YkPQWjo='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Xenolith: exploited flaws and the products that embed them">
 <meta property="og:description" content="A feed of exploited flaws in shared components and vendor engines, and a census of which commercial products embed them, with sourced vendor statements.">
 <meta property="og:type" content="website">
-<link rel="alternate" type="application/atom+xml" title="Xenolith: exploited flaws (Atom)" href="data/feed.xml">
-<link rel="alternate" type="application/feed+json" title="Xenolith: exploited flaws (JSON Feed)" href="data/feed.json">
-<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" type="application/atom+xml" title="Xenolith: what changed (Atom)" href="data/feed.xml">
+<link rel="alternate" type="application/feed+json" title="Xenolith: what changed (JSON Feed)" href="data/feed.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 2 29 9v14L16 30 3 23V9z%22 fill=%22%232f6f6a%22/%3E%3Cpath d=%22M12 12h8v8h-8z%22 fill=%22%23f7f7f5%22/%3E%3C/svg%3E">
 <meta name="description" content="A feed of exploited flaws in shared components and vendor engines, and an open census of which commercial products embed them, with sourced vendor and tracker statements.">
 <style>
-  /* Atkinson Hyperlegible: drawn so that 0/O, 1/l/I and similar pairs cannot be confused, which matters
-     for CVE IDs, versions and hashes. Self-hosted (SIL OFL 1.1, fonts/OFL.txt); no third-party request. */
-  @font-face { font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 200 800; font-display: swap;
-    src: url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2-variations"); }
+  /* Atkinson Hyperlegible Mono: drawn so that 0/O, 1/l/I and similar pairs cannot be confused, which matters
+     for CVE IDs, versions and hashes. Self-hosted (SIL OFL 1.1, fonts/OFL.txt); no third-party request.
+     Prose and figures use the reader's own system font. */
   @font-face { font-family: "Atkinson Hyperlegible Mono"; font-style: normal; font-weight: 200 800; font-display: swap;
     src: url(fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2) format("woff2-variations"); }
   :root {
-    --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", sans-serif;
     --mono: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    --bg: #f7f7f5; --panel: #ffffff; --ink: #1b1d1f; --muted: #5d636a; --line: #e3e3df;
-    --accent: #2f6f6a; --accent-ink: #ffffff; --chip: #eeeeea; --edge: #7f858b;
+    /* Contrast against --surface is noted for each text colour (WCAG 2.2 AA needs 4.5). */
+    --bg: #F7F7F5; --surface: #FFFFFF; --ink: #1A1A1A /* 17.4 */; --ink-2: #555555 /* 7.5 */; --ink-3: #6B6B6B /* 5.3 */;
+    --accent: #2F6F6A /* 5.8 */; --accent-ink: #FFFFFF; --sel: #EAF3F2; --rule: #E4E4E0; --track: #DCDCD7;
+    --crit: #B42318 /* 6.6 */; --high: #B54708 /* 5.4 */; --medium: #8E6A00 /* 5.0 */; --low: #57606A /* 6.4 */;
+    /* Vendor-statement bar: Okabe-Ito hues, always printed with their counts. */
+    --st-aff: #D55E00; --st-inv: #8A8A8A; --st-run: #E69F00; --st-fix: #0072B2; --st-not: #56B4E9;
+    /* Names the census views use. */
+    --panel: var(--surface); --muted: var(--ink-2); --line: var(--rule); --chip: #EEEEEA; --edge: var(--ink-3);
+    --affected: var(--crit); --workaround: var(--high); --fixed: #067647; --investigating: var(--medium);
+    --series: var(--accent); --runtime: #175CD3; --present: #6941C6; --neutral: var(--low);
+    --radius: 8px;
     color-scheme: light dark;
-    --affected: #b42318; --workaround: #b54708; --fixed: #067647; --investigating: #8a6a00;
-    --series: #0b8f7f; --runtime: #175cd3; --present: #6941c6; --neutral: #667085;
-    --radius: 10px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #121416; --panel: #1b1e21; --ink: #e8e9ea; --muted: #a0a6ad; --line: #2c3035;
-      --accent: #5fb3ab; --accent-ink: #0d1f1d; --chip: #262a2e; --edge: #6f767d;
-      --affected: #f97066; --workaround: #fdb022; --fixed: #47cd89; --investigating: #e5c454;
-      --series: #1fa896; --runtime: #84adff; --present: #b692f6; --neutral: #98a2b3;
+      --bg: #15171A; --surface: #1E2125; --ink: #E8E8E6 /* 13.2 */; --ink-2: #A8ADB3 /* 7.2 */; --ink-3: #A8ADB3;
+      --accent: #6FC2B9 /* 7.8 */; --accent-ink: #0D1F1D; --sel: #1F302F; --rule: #2C3035; --track: #3A3F45;
+      --crit: #F97066 /* 5.8 */; --high: #F5A05A /* 7.7 */; --medium: #D9B44A /* 8.1 */; --low: #A8ADB3;
+      --chip: #262A2E; --fixed: #47CD89; --runtime: #84ADFF; --present: #B692F6;
     }
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.5 var(--sans); }
+    font: 15px/1.5 var(--sans); }
   a { color: var(--accent); }
   a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   [tabindex="-1"]:focus { outline: none; }
   .skip { position: absolute; left: 8px; top: -60px; z-index: 10; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: 0 0 8px 8px; }
   .skip:focus { top: 0; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
-  header { padding: 28px 0 8px; }
-  .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .brand .site { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
-  .brand .site a { color: inherit; text-decoration: none; }
-  .brand p { margin: 0; color: var(--muted); }
-  .searchlabel { display: block; margin-top: 12px; }
-  .search { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0 8px; }
-  .search input { width: 100%; font: inherit; font-size: 17px; padding: 13px 14px; border-radius: var(--radius);
-    border: 1px solid var(--edge); background: var(--panel); color: var(--ink); }
-  .hint { color: var(--muted); font-size: 14px; margin: 0 2px; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 32px; }
   main { padding-bottom: 40px; min-height: 50vh; }
-  h1 { font-size: 22px; margin: 18px 0 8px; letter-spacing: -0.01em; line-height: 1.25; }
-  h2 { font-size: 19px; margin: 22px 0 8px; letter-spacing: -0.01em; }
+  h1 { font-size: 20px; margin: 18px 0 8px; letter-spacing: -0.01em; line-height: 1.25; }
+  h2 { font-size: 20px; margin: 22px 0 8px; letter-spacing: -0.01em; }
   :where(#app, footer) a { padding-block: 4px; }   /* inline links get a 24px-tall hit area without moving the text */
-  h3 { font-size: 16px; margin: 0; }
+  h3 { font-size: 15px; margin: 0; }
   .muted { color: var(--muted); }
-  .small { font-size: 14px; }
+  .small { font-size: 15px; }
   .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
   button.card { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
   button.card:hover { border-color: var(--accent); }
   .stats { display: flex; gap: 18px; flex-wrap: wrap; margin: 6px 0 2px; }
-  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-  .stat span { color: var(--muted); font-size: 14px; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 15px; }
   button.stat { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
   button.stat span { text-decoration: underline; text-underline-offset: 3px; }
   .cvelist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
@@ -81,38 +75,37 @@
   .cvelist a { font-family: var(--mono); font-weight: 600; min-height: 24px; display: inline-flex; align-items: center; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
   .chip { border: 1px solid var(--edge); background: var(--chip); color: var(--ink); border-radius: 999px;
-    padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    padding: 6px 12px; font: inherit; font-size: 15px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .chip[aria-pressed="true"] .muted { color: inherit; opacity: .85; }
   .badge { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
     border: 1px solid currentColor; white-space: nowrap; }
   .v-affected { color: var(--affected); } .v-workaround { color: var(--workaround); }
-  .badge.x-exploited { background: var(--affected); border-color: var(--affected); color: var(--bg); }
-  .badge.x-attempted, .badge.x-demonstrated_preauth { color: var(--affected); }
-  .badge.x-demonstrated_postauth { color: var(--workaround); }
+  .badge.x-exploited { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .badge.x-attempted, .badge.x-demonstrated_preauth, .badge.x-demonstrated_postauth { color: var(--ink); }
   .badge[class*="x-"] { white-space: normal; border-radius: 12px; }
   .v-fixed { color: var(--fixed); } .v-under_investigation { color: var(--investigating); }
   .v-runtime_dependent { color: var(--runtime); } .v-present { color: var(--present); }
   .v-not_affected, .v-absent, .v-unknown { color: var(--neutral); }
   .row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
   .row .grow { min-width: 0; flex: 1; }
-  .supplier { color: var(--muted); font-size: 14px; }
+  .supplier { color: var(--muted); font-size: 15px; }
   .product { font-weight: 600; overflow-wrap: anywhere; }
-  .meta { color: var(--muted); font-size: 13.5px; margin-top: 6px; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 6px; overflow-wrap: anywhere; }
   .hash { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
   .badge.fv { color: var(--accent); font-weight: 600; }
   .prov-missing { color: var(--workaround); }
-  .guess { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 2px 10px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 13.5px; }
+  .guess { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 2px 10px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 13px; }
   .guess:first-of-type { border-top: 0; }
-  .conf { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); margin-left: 4px; }
+  .conf { display: inline-block; font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); margin-left: 4px; }
   .conf-named { color: var(--present); border-color: var(--present); }
   .conf-likely { color: var(--workaround); border-color: var(--workaround); }
   .conf-possible { color: var(--neutral); }
-  .wanted-flag { border-left: 3px solid var(--workaround); padding: 8px 12px; margin: 12px 0; background: var(--panel); border-radius: 6px; font-size: 14px; }
+  .wanted-flag { border-left: 3px solid var(--workaround); padding: 8px 12px; margin: 12px 0; background: var(--panel); border-radius: 6px; font-size: 15px; }
   .cves { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .cve { display: inline-block; white-space: nowrap; font-size: 13px; line-height: 18px; font-family: var(--mono); background: var(--chip);
     border-radius: 6px; padding: 3px 7px; }
-  details { margin-top: 6px; } summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 3px 0; }
+  details { margin-top: 6px; } summary { cursor: pointer; color: var(--muted); font-size: 15px; padding: 3px 0; }
   a.product, a.act { display: inline-block; padding: 2px 0; }
   #app > p, #app > details, #app .meta, #app .notice, #app .card > p, footer p, footer li { max-width: 76ch; }
   .list { display: grid; gap: 8px; }
@@ -121,53 +114,42 @@
   .more { margin: 14px auto 0; display: block; }
   .back { background: none; border: 0; color: var(--accent); font: inherit; padding: 4px 0; min-height: 32px; cursor: pointer; margin-top: 4px; }
   .notice { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--panel); border-radius: 0 var(--radius) var(--radius) 0; }
-  footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--muted); font-size: 14px; }
-  footer h2 { color: var(--ink); font-size: 16px; }
+  footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--muted); font-size: 15px; }
+  footer h2 { color: var(--ink); font-size: 15px; }
   footer ul { padding-left: 18px; margin: 6px 0; }
   .comp-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .kbd { font-family: var(--mono); font-size: 13px; background: var(--chip); padding: 1px 5px; border-radius: 5px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* tabs */
-  .tabs { display: flex; gap: 2px; margin-top: 14px; border-bottom: 1px solid var(--line); }
-  .tabs a { padding: 10px 12px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 15px;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; }
-  .tabs a:hover { color: var(--ink); }
-  .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
   /* CVE card */
-  .cvecard h1 { font-family: var(--mono); font-weight: 500; font-size: 26px; margin: 0; overflow-wrap: anywhere; }
+  .cvecard h1 { font-family: var(--mono); font-weight: 500; font-size: 28px; margin: 0; overflow-wrap: anywhere; }
   .cvecard .head { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
-  .pill { display: inline-block; font-size: 14px; font-weight: 700;
+  .pill { display: inline-block; font-size: 15px; font-weight: 700;
     padding: 5px 12px; border-radius: 999px; border: 1px solid currentColor; }
   .pill.low { color: var(--fixed); } .pill.medium { color: var(--investigating); } .pill.high { color: var(--workaround); }
   .pill.critical, .pill.yes { color: var(--affected); } .pill.no { color: var(--neutral); }
   .kv { display: grid; grid-template-columns: minmax(9em, 14em) 1fr; gap: 0; }
   .kv > div { padding: 12px 0; border-top: 1px solid var(--line); }
   .kv > div:nth-child(-n+2) { border-top: 0; }
-  .kv .k { color: var(--muted); font-size: 14.5px; padding-right: 10px; }
-  .kv .v { font-size: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .kv .k { color: var(--muted); font-size: 15px; padding-right: 10px; }
+  .kv .v { font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .kv .v .small { font-family: inherit; }
   a.cve { text-decoration: none; color: inherit; } a.cve:hover { text-decoration: underline; }
   /* Threats tab */
-  .threat { display: flex; gap: 12px; align-items: flex-start; }
-  .threat > .grow { flex: 1; min-width: 0; }
-  .threat .rank { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 56px; font-size: 13px; color: var(--muted); line-height: 1.2; }
-  .tscore { display: inline-flex; flex-direction: column; align-items: center; min-width: 56px; padding: 5px 6px 4px; border-radius: 8px; border: 1px solid var(--edge);
-    line-height: 1.15; text-decoration: none; color: var(--ink); background: var(--bg); }
-  .tscore b { font-size: 24px; font-variant-numeric: tabular-nums; } .tscore span { font-size: 12px; color: var(--muted); }
-  .tscore.critical { background: var(--affected); border-color: var(--affected); color: var(--bg); } .tscore.critical span { color: var(--bg); }
-  .tscore.high b { color: var(--affected); } .tscore.medium b { color: var(--workaround); }
-  .tscore.sm { flex-direction: row; gap: 5px; min-width: 0; padding: 1px 8px; vertical-align: middle; } .tscore.sm b { font-size: 15px; }
-  .sparts { display: grid; grid-template-columns: auto auto 1fr; gap: 3px 10px; margin-top: 8px; font-size: 14px; align-items: baseline; max-width: 620px; }
+  /* A score is a number in ink and its band as a word; only the word takes a colour. */
+  .tscore { display: inline-flex; align-items: baseline; gap: 6px; text-decoration: none; color: var(--ink); white-space: nowrap; }
+  .tscore b { font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .tscore.sm b { font-size: 15px; }
+  .sparts { display: grid; grid-template-columns: auto auto 1fr; gap: 3px 10px; margin-top: 8px; font-size: 15px; align-items: baseline; max-width: 620px; }
   .sparts .pt { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; } .sparts .pt b { color: var(--ink); }
   .sparts .why { color: var(--muted); } .sparts .sum { border-top: 1px solid var(--line); padding-top: 3px; font-weight: 700; }
   .elist { list-style: none; margin: 8px 0 0; padding: 0; } .elist li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); }
-  .elist li > div { min-width: 0; } .elist .tscore { flex: none; min-width: 82px; justify-content: center; margin-top: 2px; }
+  .elist li > div { min-width: 0; } .elist .tscore { flex: none; min-width: 96px; margin-top: 2px; }
   .cisa { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
-  .cisa h2 { margin: 0 0 6px; font-size: 16px; } .cisa dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 8px; }
+  .cisa h2 { margin: 0 0 6px; font-size: 15px; } .cisa dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 8px; }
   .cisa dt { color: var(--muted); } .cisa dd { margin: 0; } .cisa .mk { display: inline-block; width: 1.2em; font-weight: 700; }
   .cisa .dl { font-weight: 600; } .cisa p { margin: 6px 0 0; } .cisa details { margin-top: 6px; }
   .flag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--edge); font-size: 13px; white-space: nowrap; }
-  .flag.hot { border-color: var(--affected); color: var(--affected); font-weight: 600; }
+  .flag.hot { border-color: var(--ink); color: var(--ink); font-weight: 700; }
   .atab { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; }
   .atab th, .atab td { text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
   .atab th { font-weight: 600; font-size: 13px; color: var(--muted); } .atab .n { text-align: right; width: 52px; }
@@ -176,30 +158,22 @@
   .method th, .method td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
   .method th { font-weight: 600; } .method td.n, .method th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .method h2 { margin-top: 26px; } .method p, .method li { max-width: 68ch; }
-  .threat h2 { font-size: 16px; margin: 0; flex: 1; min-width: 0; line-height: 1.35; }
-  .threat .tline { margin-top: 5px; display: flex; gap: 6px 8px; flex-wrap: wrap; align-items: center; }
-  .threat details { margin-top: 4px; } .threat summary { padding: 4px 0; }
-  .threat .when { white-space: nowrap; text-align: right; color: var(--muted); padding-top: 2px; }
-  .threat .when b { color: var(--ink); font-weight: 600; }
-  ol.tlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   /* scored CVE list */
-  .metrics { display: flex; gap: 4px 16px; flex-wrap: wrap; margin-top: 6px; font-size: 14px; }
+  .metrics { display: flex; gap: 4px 16px; flex-wrap: wrap; margin-top: 6px; font-size: 15px; }
   .metrics span { color: var(--muted); } .metrics b { color: var(--ink); font-variant-numeric: tabular-nums; margin-left: 4px; }
-  .metrics .hot b { color: var(--affected); }
-  .ctab { border-collapse: collapse; margin-top: 8px; font-size: 14px; width: 100%; max-width: 560px; }
+  .ctab { border-collapse: collapse; margin-top: 8px; font-size: 15px; width: 100%; max-width: 560px; }
   .ctab th { text-align: left; font-weight: 400; color: var(--muted); font-size: 13px; padding: 2px 12px 4px 0; border-bottom: 1px solid var(--line); }
   .ctab td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: middle; }
   .ctab tr:last-child td { border-bottom: 0; } .ctab th.n, .ctab td.n { text-align: right; }
   .ctab .cve { background: none; padding: 3px 0; text-decoration: underline; color: var(--accent); }
   .ctab .sev { color: var(--muted); font-size: 13px; margin-left: 4px; }
-  .ebar { display: inline-block; width: 44px; height: 6px; border-radius: 3px; background: var(--chip); margin-left: 8px; vertical-align: middle; overflow: hidden; }
-  .ebar i { display: block; height: 100%; min-width: 2px; background: var(--neutral); }
-  .ebar.high i, .ebar.critical i { background: var(--affected); } .ebar.medium i { background: var(--workaround); }
-  .epss { margin: 14px 0 6px; } .epss h2 { font-size: 16px; margin: 0 0 2px; }
+  .ebar { display: inline-block; width: 44px; height: 6px; border-radius: 3px; background: var(--track); margin-left: 8px; vertical-align: middle; overflow: hidden; }
+  .ebar i { display: block; height: 100%; min-width: 2px; background: var(--ink-2); }
+  .epss { margin: 14px 0 6px; } .epss h2 { font-size: 15px; margin: 0 0 2px; }
   .edelta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
   .edelta div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0; }
-  .edelta .lab { color: var(--muted); font-size: 13px; } .edelta b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; } .edelta .sub { color: var(--muted); font-size: 13px; }
-  @media (max-width: 640px) { .edelta { gap: 6px; } .edelta div { padding: 6px 7px; } .edelta b { font-size: 14px; white-space: nowrap; } }
+  .edelta .lab { color: var(--muted); font-size: 13px; } .edelta b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; } .edelta .sub { color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) { .edelta { gap: 6px; } .edelta div { padding: 6px 7px; } .edelta b { font-size: 15px; white-space: nowrap; } }
   .echart { position: relative; } .echart svg { display: block; width: 100%; touch-action: pan-y; border-radius: 6px; }
   .echart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .echart .eline { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -215,52 +189,47 @@
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 4px; }
   @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
   .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
-  .tile .lab { color: var(--muted); font-size: 13px; } .tile .val { font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .tile .sub { color: var(--muted); font-size: 13px; line-height: 1.35; } .tile.hot .val { color: var(--affected); }
+  .tile .lab { color: var(--muted); font-size: 13px; } .tile .val { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .tile .sub { color: var(--muted); font-size: 13px; line-height: 1.35; } 
   .tile .ebar { display: block; width: 100%; margin: 4px 0; }
   .cvecard .desc { margin: 14px 0 6px; max-width: 76ch; }
   .kv > div:nth-child(-n+2) { border-top: 1px solid var(--line); }
   @media (max-width: 640px) {
-    .ctab .ebar, .ctab .sev { display: none; } .ctab th, .ctab td { padding-right: 7px; } .ctab .cve { font-size: 12.5px; } .ctab .etag { padding: 0 5px; } .ctab .yr.cur { display: none; } .ctab .etag { display: none; } .threat .rank, .tscore:not(.sm) { min-width: 50px; } .kv { grid-template-columns: minmax(7.5em, 36%) 1fr; }
+    .ctab .ebar, .ctab .sev { display: none; } .ctab th, .ctab td { padding-right: 7px; } .ctab .cve { font-size: 13px; } .ctab .yr.cur { display: none; } .threat .rank, .tscore:not(.sm) { min-width: 50px; } .kv { grid-template-columns: minmax(7.5em, 36%) 1fr; }
     .threat details > :not(summary) { margin-left: -62px; }
-    .tile { padding: 8px 9px; } .tile .val { font-size: 22px; }
+    .tile { padding: 8px 9px; } .tile .val { font-size: 20px; }
   }
-  .etag { display: inline-block; font-size: 12.5px; font-weight: 700; line-height: 1.3; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor;
-    vertical-align: middle; color: var(--neutral); letter-spacing: 0; }
-  .etag.medium { color: var(--investigating); } .etag.high { color: var(--workaround); }
-  .etag.critical { color: var(--bg); background: var(--affected); border-color: var(--affected); }
-  .tile .val .etag { vertical-align: 5px; margin-left: 2px; }
-  .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 14px; text-decoration: underline; padding: 6px 0; cursor: pointer; min-height: 32px; }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 15px; text-decoration: underline; padding: 6px 0; cursor: pointer; min-height: 32px; }
   .incident { border-top: 1px solid var(--line); padding: 10px 0 4px; margin-top: 10px; }
-  .incident h2 { font-size: 16px; margin: 0; }
+  .incident h2 { font-size: 15px; margin: 0; }
   /* "Why it matters" tab */
   .why section { margin: 34px 0 0; }
-  .why h2 { font-size: 22px; margin: 2px 0 10px; }
-  .why h3 { font-size: 16px; }
-  .kicker { margin: 0; color: var(--accent); font-size: 14px; font-weight: 700; }
-  .lede { font-size: 18px; }
+  .why h2 { font-size: 20px; margin: 2px 0 10px; }
+  .why h3 { font-size: 15px; }
+  .kicker { margin: 0; color: var(--accent); font-size: 15px; font-weight: 700; }
+  .lede { font-size: 20px; }
   .grid3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .hero { display: grid; grid-template-columns: 1fr 170px; gap: 24px; align-items: center; margin-top: 18px; }
-  .hero h1 { font-size: 30px; letter-spacing: -0.02em; margin: 4px 0 8px; }
+  .hero h1 { font-size: 28px; letter-spacing: -0.02em; margin: 4px 0 8px; }
   .art { width: 100%; height: auto; }
-  .fact b { display: block; font-size: 30px; line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-  .fact.risk b { color: var(--affected); } .fact.good b { color: var(--accent); }
+  .fact b { display: block; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .fact.good b { color: var(--accent); }
   .fact .src { color: var(--muted); font-size: 13px; margin-top: 8px; }
-  .num { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
-  .cite { font-size: 12px; vertical-align: super; line-height: 0; text-decoration: none; margin-left: 1px; }
+  .num { font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .cite { font-size: 13px; vertical-align: super; line-height: 0; text-decoration: none; margin-left: 1px; }
   .callout { background: var(--ink); color: var(--bg); border-radius: var(--radius); padding: 14px 16px; margin-top: 10px; }
   .callout b { color: inherit; }
   .callout .cite { color: inherit; opacity: .8; }
-  .quote { font-size: 21px; font-style: italic; line-height: 1.35; margin: 4px 0 8px; }
+  .quote { font-size: 20px; font-style: italic; line-height: 1.35; margin: 4px 0 8px; }
   .timeline { list-style: none; margin: 4px 0 0 7px; padding: 0; border-left: 2px solid var(--line); }
   .timeline li { position: relative; padding: 0 0 16px 22px; }
   .timeline li::before { content: ""; position: absolute; left: -8px; top: 5px; width: 14px; height: 14px; border-radius: 50%;
-    background: var(--affected); border: 2px solid var(--bg); }
+    background: var(--ink); border: 2px solid var(--bg); }
   .timeline .year { font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
   .timeline .tag { color: var(--accent); font-size: 13px; font-weight: 600; }
-  .takeaway { font-style: italic; font-size: 18px; color: var(--accent); margin: 4px 0 0; }
+  .takeaway { font-style: italic; font-size: 20px; color: var(--accent); margin: 4px 0 0; }
   .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .tbl { width: 100%; min-width: 660px; border-collapse: collapse; font-size: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .tbl { width: 100%; min-width: 660px; border-collapse: collapse; font-size: 15px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
   .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   .tbl thead th { background: var(--chip); font-size: 13px; }
   .tbl tr:last-child td { border-bottom: 0; }
@@ -273,7 +242,7 @@
   .meter i.on { background: var(--accent); }
   .lvl-top { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .bars { display: grid; gap: 8px; margin-top: 6px; }
-  .bars .row { align-items: center; font-size: 14px; }
+  .bars .row { align-items: center; font-size: 15px; }
   .bars .lab { width: 170px; flex: none; }
   .bars .track { flex: 1; background: var(--chip); border-radius: 4px; height: 14px; }
   .bars .fill { height: 14px; border-radius: 4px; min-width: 3px; }
@@ -282,12 +251,180 @@
   .scroll-hint { display: none; color: var(--muted); font-size: 13px; margin: 0 0 4px; }
   @media (max-width: 640px) {
     .hero { grid-template-columns: 1fr; } .hero .art { display: none; }
-    .hero h1 { font-size: 26px; } .bars .lab { width: 120px; } .scroll-hint { display: block; }
-    header { padding: 16px 0 4px; } .brand .site { font-size: 22px; } .brand p { font-size: 14px; }
-    .tabs { margin-top: 8px; } .tabs a { padding: 11px 12px; }
+    .hero h1 { font-size: 28px; } .bars .lab { width: 120px; } .scroll-hint { display: block; }
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; } .stat b { font-size: 20px; }
     .chips[role="group"] { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding: 2px 16px 2px 2px; scrollbar-width: none; }
     .chips[role="group"]::-webkit-scrollbar { display: none; } .chips[role="group"] .chip { flex: none; }
+  }
+  /* ---------------------------------------------------------------- redesign, December 2026
+     Grey by default: ink carries the numbers, and colour is kept for the one word that names a
+     band. Five type sizes (13, 15, 20, 28, 36). Prose and figures use the system font; the
+     monospace face is for identifiers only. */
+  header { display: flex; align-items: center; gap: 4px 28px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .site { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; padding: 10px 0; }
+  .tabs { display: flex; gap: 0 20px; flex-wrap: wrap; }
+  .tabs a { padding: 11px 2px; text-decoration: none; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+  .tabs a:hover { color: var(--ink); }
+  .tabs a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+  .search { flex: 1 1 260px; max-width: 420px; margin-left: auto; }
+  .search input { width: 100%; min-height: 44px; font: inherit; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--ink-3); background: var(--surface); color: var(--ink); }
+  .hint { color: var(--ink-3); font-size: 13px; margin: 10px 0 0; min-height: 20px; }
+  main.narrow, footer { max-width: 980px; }
+  .lead { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 0; }
+  .lead h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+  .lead .sum { margin: 0; max-width: 68ch; }
+  .lead .asof { margin: 0; font-size: 13px; color: var(--ink-3); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; }
+  .kpi { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .kpi b { font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kpi .sub { font-size: 13px; color: var(--ink-3); }
+  .sect { margin: 24px 0 0; }
+  .sect > .hd { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+  .sect > .hd h2 { margin: 0; font-size: 20px; }
+  .sect > .hd a { font-size: 13px; }
+  .events { list-style: none; margin: 6px 0 0; padding: 0; border-bottom: 1px solid var(--rule); max-width: 900px; }
+  .events li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .events .g { width: 16px; flex: none; color: var(--ink-2); display: inline-flex; justify-content: center; align-self: center; }
+  .events .tx { flex: 1; min-width: 0; line-height: 1.45; }
+  .events .kd { width: 72px; flex: none; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .events .dot { width: 8px; height: 8px; flex: none; align-self: center; border-radius: 50%; }
+  .events .dot.new { background: var(--accent); }
+  .id { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+  .split { display: flex; gap: 24px; align-items: flex-start; margin: 24px 0 0; }
+  .ranked { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filters .lab, .filters .count { font-size: 13px; color: var(--ink-3); }
+  .btn { font: inherit; font-size: 13px; padding: 9px 12px; min-height: 44px; border: 1px solid var(--ink-3); border-radius: 6px; background: var(--surface);
+    color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: var(--ink); }
+  .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn[aria-pressed="true"] .muted { color: inherit; opacity: .8; }
+  .thr .c-prod .sub { white-space: nowrap; }
+  .tscroll { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+  .thr { width: 100%; border-collapse: collapse; }
+  .thr th, .thr td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; font-weight: 400; }
+  .thr thead th { font-size: 13px; font-weight: 600; color: var(--ink-2); vertical-align: bottom; border-bottom-color: var(--ink-3); white-space: nowrap; }
+  .thr thead th span { font-weight: 400; color: var(--ink-3); }
+  .thr thead th:nth-child(2) { width: 30%; } .thr thead th:nth-child(4) { width: 16%; }
+  .thr tbody tr:last-child > * { border-bottom: 0; }
+  .thr tbody tr[hidden] { display: none; }
+  .thr .stack { display: flex; flex-direction: column; gap: 2px; }
+  .thr .sub, .pane .sub { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
+  .thr .fig { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .thr .c-rank b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .thr .mv { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .thr .mv.new { font-weight: 700; color: var(--accent); }
+  .thr .name { font-weight: 600; color: var(--ink); text-decoration: none; line-height: 1.3; }
+  .thr .name:hover { text-decoration: underline; }
+  .thr .flaw { color: var(--ink-2); line-height: 1.35; }
+  .thr .id { color: var(--ink-3); white-space: normal; }
+  .thr .c-prod { text-align: right; } .thr thead .c-prod { text-align: right; }
+  .thr .soon { font-weight: 700; }
+  .sc { display: flex; align-items: baseline; gap: 8px; }
+  .sc b { font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .band { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .band.critical { color: var(--crit); } .band.high { color: var(--high); } .band.medium { color: var(--medium); } .band.low { color: var(--low); }
+  .anat { display: flex; gap: 2px; width: 150px; max-width: 100%; height: 8px; margin-top: 6px; }
+  .anat i { display: block; background: var(--track); border-radius: 1px; overflow: hidden; }
+  .anat i i { height: 100%; background: var(--ink-2); border-radius: 0; }
+  .ev { font-weight: 600; white-space: nowrap; }
+  .ic { flex: none; vertical-align: -1px; }
+  .spark { display: block; overflow: visible; margin-top: 4px; }
+  .spark polyline { fill: none; stroke: var(--ink-3); stroke-width: 1.25; stroke-linejoin: round; }
+  .spark circle { fill: var(--ink); }
+  .note13 { margin: 0; font-size: 13px; color: var(--ink-3); line-height: 1.5; max-width: 90ch; }
+  .take { display: flex; gap: 6px 20px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+  .take span { color: var(--ink-3); }
+  /* the selected flaw, beside the table on a wide screen */
+  .pane { display: none; }
+  .pane section { padding: 16px 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+  .pane h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .pane h3 span { font-weight: 400; color: var(--ink-3); }
+  .pane h2 { margin: 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+  .pane p { margin: 0; line-height: 1.5; }
+  .pane .top { display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; }
+  .pane .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .pane .big { font-size: 36px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .pane .mid { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pane .mid span { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+  .pane details { margin: 0; } .pane summary { font-size: 13px; color: var(--accent); min-height: 24px; }
+  .pane .sparts { font-size: 13px; grid-template-columns: auto auto; } .pane .sparts .why { grid-column: 1 / -1; margin-bottom: 4px; }
+  .parts { display: flex; gap: 3px; }
+  .parts > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .parts .bar { height: 12px; background: var(--track); border-radius: 2px; overflow: hidden; }
+  .parts .bar i { display: block; height: 100%; background: var(--ink-2); }
+  .parts .lab { font-size: 13px; color: var(--ink-2); line-height: 1.3; overflow-wrap: anywhere; }
+  .parts .lab b { display: block; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tl { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; position: relative; }
+  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1px; background: var(--ink-3); }
+  .tl li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; font-size: 13px; line-height: 1.3; }
+  .tl .mk { display: flex; align-items: center; height: 16px; background: var(--surface); padding-right: 6px; position: relative; color: var(--ink); }
+  .tl time { font-weight: 600; font-variant-numeric: tabular-nums; } .tl .what { color: var(--ink-2); }
+  .tl .ahead { color: var(--ink-3); }
+  .key { margin: 0; font-size: 13px; color: var(--ink-3); display: flex; gap: 4px 14px; flex-wrap: wrap; }
+  .two { display: flex; gap: 20px; flex-wrap: wrap; } .two > div { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .facts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .facts span { font-size: 13px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 6px; white-space: nowrap; }
+  .facts b, .pane p b { font-weight: 600; color: var(--ink); }
+  .stbar { display: flex; gap: 2px; height: 14px; border-radius: 3px; overflow: hidden; }
+  .stbar i { display: block; min-width: 4px; }
+  .st-a { background: var(--st-aff); } .st-r { background: var(--st-run); } .st-f { background: var(--st-fix); } .st-n { background: var(--st-not); } .st-o { background: var(--track); }
+  .st-i { background: var(--st-inv); background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 5px); }
+  .stkey { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+  .stkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .stkey b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  @media (min-width: 1200px) {
+    .pane { display: flex; flex-direction: column; flex: 0 0 440px; min-width: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+      padding: 20px 22px 8px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+    .thr tbody tr.sel > * { background: var(--sel); }
+  }
+  /* earlier flaws, below the list */
+  .elist .sc { flex: none; min-width: 96px; margin-top: 2px; }
+  /* "What changed" page */
+  .chg { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; margin-top: 24px; }
+  .chg > section { flex: 999 1 560px; min-width: 0; }
+  .chg > aside { flex: 1 1 360px; min-width: 0; max-width: 460px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 22px; }
+  .chg aside h2 { margin: 0 0 4px; font-size: 20px; } .chg aside p { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); }
+  .chg h2.day { margin: 20px 0 0; font-size: 20px; }
+  .chg .events { max-width: none; }
+  .seen { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-top: 12px; }
+  .seen .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .seen .btn { margin-left: auto; }
+  .feeds { list-style: none; margin: 8px 0 0; padding: 0; border-bottom: 1px solid var(--rule); }
+  .feeds li { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
+  .feeds a { font-size: 15px; font-weight: 600; } .feeds .id { color: var(--ink-2); white-space: normal; overflow-wrap: anywhere; }
+  pre.sample { margin: 8px 0 0; padding: 12px 14px; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; font-family: var(--mono); font-size: 13px;
+    line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    header { padding: 4px 0 8px; } .search { max-width: none; flex-basis: 100%; }
+    .tabs { gap: 0 16px; }
+    .kpi { padding: 12px; } .kpi b { font-size: 28px; }
+    .events li { flex-wrap: wrap; } .events .tx { flex-basis: calc(100% - 26px); } .events .cve { margin-left: 26px; }
+    .chg .events .tx { flex-basis: calc(100% - 100px); } .chg .events .cve { margin-left: 100px; }
+    /* the table becomes one block per flaw; the roles in the markup keep it a table to a screen reader */
+    .tscroll { border-left: 0; border-right: 0; border-radius: 0; margin: 0 -16px; }
+    .thr, .thr tbody { display: block; }
+    .thr thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .thr tbody tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+    .thr tbody tr:last-child { border-bottom: 0; }
+    .thr tbody tr > * { padding: 0; border: 0; }
+    .thr .c-rank { grid-row: 1 / span 4; } .thr .c-name, .thr .c-score { grid-column: 2 / 4; }
+    .thr .c-prod { text-align: left; }
+    .thr [data-l]::before { content: attr(data-l); display: block; font-size: 13px; color: var(--ink-3); }
+    .thr .c-score .stack { flex-direction: row; align-items: center; gap: 10px; } .anat { width: 112px; margin-top: 0; }
+    .thr .c-prod .stack, .thr .c-due .stack { flex-direction: row; align-items: baseline; gap: 6px; }
+    .lead h1 { font-size: 20px; } h1 { font-size: 20px; }
+  }
+  @media print {
+    :root { --bg: #fff; --surface: #fff; --ink: #000; --ink-2: #333; --ink-3: #444; --rule: #bbb; --track: #ccc; --sel: #fff; --accent: #000; }
+    header .tabs, .search, .hint, .filters, .pane, .take, .acts, .seen .btn, .skip, footer > *, .chg aside, #more-changes { display: none !important; }
+    footer > p:last-of-type { display: block !important; }
+    .wrap { max-width: none; padding: 0; } body { font-size: 11pt; }
+    .tscroll, .kpi { border-color: #999; } .thr tbody tr, .events li, .kpi { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; } .anat i i, .parts .bar i { background: #333; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    details.next > :not(summary) { display: block; }
   }
 </style>
 </head>
@@ -295,21 +432,20 @@
 <a class="skip" href="#" id="skip">Skip to content</a>
 <div class="wrap">
   <header>
-    <div class="brand">
-      <p class="site"><a href="#" id="home-link">Xenolith</a></p>
-      <p>Exploited flaws, and the commercial products that embed them</p>
-    </div>
+    <a class="site" href="#" id="home-link">Xenolith</a>
     <nav class="tabs" aria-label="Sections">
       <a href="#" data-tab="threats" id="tab-threats">Threats</a>
+      <a href="#changes" data-tab="changes">What changed</a>
       <a href="#census" data-tab="census" id="tab-census">Census</a>
+      <a href="#score" data-tab="method">Method</a>
       <a href="#why" data-tab="why">Why it matters</a>
     </nav>
+    <div class="search" role="search">
+      <label for="q" class="sr-only">Search a component, CVE, vendor or product</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+             placeholder="Search a component, CVE, vendor or product">
+    </div>
   </header>
-  <label for="q" class="muted small searchlabel">Search a component, CVE, vendor or product</label>
-  <div class="search" role="search">
-    <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
-           placeholder="php, brotli, CVE-2021-44228, Cisco, FortiGate…">
-  </div>
   <p class="hint" id="status" role="status">Loading…</p>
   <main id="app" tabindex="-1"><noscript><p>Xenolith draws its pages with JavaScript. The same data is in the
     <a href="https://github.com/benheise/Xenolith/tree/main/data">repository</a> as plain files.</p></noscript></main>
@@ -427,7 +563,8 @@ async function component(id) {
 // ---------------------------------------------------------------- routing
 function parseHash() {
   const h = new URLSearchParams(location.hash.replace(/^#/, ""));
-  return { c: h.get("c"), p: h.get("p"), q: h.get("q"), w: h.get("w"), v: h.get("v"), why: h.has("why"), score: h.has("score"), all: h.has("all") ? (h.get("all") || "") : null, census: h.has("census"), f: h.get("f") || "all", t: h.get("t") || "" };
+  return { c: h.get("c"), p: h.get("p"), q: h.get("q"), w: h.get("w"), v: h.get("v"), why: h.has("why"), score: h.has("score"), all: h.has("all") ? (h.get("all") || "") : null, census: h.has("census"), f: h.get("f") || "all", t: h.get("t") || "",
+    changes: h.has("changes") ? (h.get("changes") || "all") : null, tf: h.get("tf") || "", sel: h.get("sel") || "" };
 }
 function setTab(name) {
   document.querySelectorAll(".tabs a").forEach(a => {
@@ -449,14 +586,16 @@ const HOME_TITLE = document.title;
 async function route() {
   if (!META) return;
   const seq = ++routeSeq;
-  const { c, p, q, w, v, why, score, all, census, f, t } = parseHash();
-  const view = v ? `v:${v}` : c ? `c:${c}` : p ? `p:${p}` : q ? "q" : w ? "wanted" : why ? "why" : score ? "score" : all != null ? "all" : census ? "home" : "threats";
+  const { c, p, q, w, v, why, score, all, census, f, t, changes, tf, sel } = parseHash();
+  const view = v ? `v:${v}` : c ? `c:${c}` : p ? `p:${p}` : q ? "q" : w ? "wanted" : why ? "why" : score ? "score" : all != null ? "all" : changes != null ? "changes" : census ? "home" : "threats";
   const changed = view !== lastView;
   if (changed) { window.scrollTo(0, 0); lastView = view; }
   // A CVE card keeps the tab it was opened from; everything else belongs to one tab.
-  if (!v) lastTab = view === "why" ? "why" : view === "threats" || view === "score" || view === "all" ? "threats" : "census";
+  if (!v) lastTab = view === "why" ? "why" : view === "threats" || view === "all" ? "threats" : view === "score" ? "method" : view === "changes" ? "changes" : "census";
   setTab(lastTab);
-  if (view !== "threats" && view !== "score" && view !== "all" && !v) {
+  // The two data views use the full width; pages that are mostly prose keep a readable measure.
+  app.className = view === "threats" || view === "changes" ? "" : "narrow";
+  if (view !== "threats" && view !== "score" && view !== "all" && view !== "changes" && !v) {
     if (!PRODUCTS.length) statusEl.textContent = "Loading the census…";
     try { await productsReady; }
     catch (e) { statusEl.textContent = "Could not load the product list. Check your connection and reload."; return; }
@@ -464,7 +603,8 @@ async function route() {
   }
   if (!q) input.value = "";
   if (view === "why") await showWhy();
-  else if (view === "threats") await showThreats();
+  else if (view === "threats") showThreats(tf, sel);
+  else if (view === "changes") await showChanges(changes);
   else if (view === "score") showScore();
   else if (view === "all") await showAll(all);
   else if (v) await showCve(v.toUpperCase());
@@ -994,7 +1134,7 @@ function scoreBand(t) { const b = (META.scoring.bands.find(x => t >= x[1]) || ["
 function scoreChip(t, small) {
   if (t == null) return "";
   const b = scoreBand(t);
-  return `<a class="tscore ${b.toLowerCase()}${small ? " sm" : ""}" href="#score" title="Threat score ${t} of 100, ${b}. How the score works"><b>${t}</b><span>${b}</span></a>`;
+  return `<a class="tscore${small ? " sm" : ""}" href="#score" title="Threat score ${t} of 100, ${b}. How the score works"><b>${t}</b><span class="band ${b.toLowerCase()}">${b}</span></a>`;
 }
 const LEVEL_WORDS = { exploited: "a vendor or responder reports attacks", attempted: "exploit attempts seen", demonstrated_preauth: "working exploit shown, no login needed", demonstrated_postauth: "working exploit shown, login needed" };
 const DEV_WORDS = { kev: "added to CISA KEV", report: "newest exploitation report", epss: "EPSS score jumped to a new 90-day high", published: "CVE published",
@@ -1279,9 +1419,6 @@ async function showAll(sel) {
 
 // ---------------------------------------------------------------- CVE card
 function epssPct(e) { const p = e * 100; return (p >= 10 ? p.toFixed(1) : p.toFixed(2)) + "%"; }
-function epssBand(e) { return e >= 0.5 ? "critical" : e >= 0.1 ? "high" : e >= 0.01 ? "medium" : "low"; }
-const EPSS_HELP = "EPSS band: under 1% low, 1 to 10% medium, 10 to 50% high, 50% and over critical";
-function epssTag(e) { const b = epssBand(e); return `<span class="etag ${b}" title="${EPSS_HELP}">${b[0].toUpperCase() + b.slice(1)}</span>`; }
 function ordinal(pc) { const n = (pc * 100).toFixed(1); return `${n}th`; }
 // EPSS trend: the daily scores kept for each CVE (up to 90 days), loaded only when a card is opened.
 let seriesData;
@@ -1385,7 +1522,6 @@ async function showCve(id) {
   }
   const comp = META.components.find(x => x.id === r.c);
   statusEl.textContent = `${id}, scores as of ${fmtDate(data.epss_date || META.built)}`;
-  const band = r.e != null ? epssBand(r.e) : null;
   const rows = [];
   const row = (k, v) => rows.push(`<div class="k">${k}</div><div class="v">${v}</div>`);
   if (r.x) row("Products named", exploitBadge(r.x));
@@ -1397,7 +1533,7 @@ async function showCve(id) {
   // Evidence of attacks outranks a forecast, so it leads the card when there is any.
   const lead = r.k || r.x === "exploited" ? `<span class="badge x-exploited">Exploited in the wild</span>` : r.x ? exploitBadge(r.x) : "";
   const mismatch = r.k && r.e != null && r.e < 0.1
-    ? `<div class="notice" style="margin-top:12px">EPSS rates this ${band} (${epssPct(r.e)}), but it is in CISA KEV. EPSS is a forecast and often lags a fresh disclosure;
+    ? `<div class="notice" style="margin-top:12px">EPSS gives this ${epssPct(r.e)}, but it is in CISA KEV. EPSS is a forecast and often lags a fresh disclosure;
        a KEV listing is evidence that attacks have happened. When the two disagree, go with KEV.</div>` : "";
   // The three scores sit side by side so they can be read against each other: how bad if it
   // lands (CVSS), how likely (EPSS), and whether it already has (KEV).
@@ -1411,8 +1547,8 @@ async function showCve(id) {
   const tiles = [
     tile(`<a href="#score">Threat score</a>`, sc.t != null ? sc.t : "n/a", sc.t != null ? `${scoreBand(sc.t)}, out of 100` : "not scored", sc.t >= 75),
     tile("CVSS severity", r.cvss ? r.cvss.score.toFixed(1) : "n/a", r.cvss ? `${esc(r.cvss.severity || sevWord(r.cvss.score))}, v${esc(r.cvss.version)}` : (r.adv ? "none in the advisory" : "none in the CVE record"), r.cvss && r.cvss.score >= 9),
-    tile("EPSS likelihood", r.e != null ? `${epssPct(r.e)} ${epssTag(r.e)}` : "n/a",
-      r.e != null ? `<span class="ebar ${band}" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>${r.pc != null ? `higher than ${(r.pc * 100).toFixed(0)}% of CVEs` : "chance of exploitation in 30 days"}${r.ev && r.ev[0] != null ? `<br>${Math.abs(r.ev[0]) < 5e-6 ? "no change in a day" : `${r.ev[0] > 0 ? "▲ up" : "▼ down"} ${ptsText(r.ev[0])} in a day`}` : ""}` : (r.adv ? "EPSS scores CVEs only" : "not scored yet"), r.e != null && r.e >= 0.1),
+    tile("EPSS likelihood", r.e != null ? epssPct(r.e) : "n/a",
+      r.e != null ? `<span class="ebar" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>${r.pc != null ? `${percentile(r.pc)} percentile of all CVEs` : "chance of exploitation in 30 days"}${r.ev && r.ev[0] != null ? `<br>${Math.abs(r.ev[0]) < 5e-6 ? "no change in a day" : `${r.ev[0] > 0 ? "▲ up" : "▼ down"} ${ptsText(r.ev[0])} in a day`}` : ""}` : (r.adv ? "EPSS scores CVEs only" : "not scored yet"), r.e != null && r.e >= 0.1),
     tile("CISA KEV", r.k ? "Listed" : "No", r.k ? `since ${dateEl(r.k)}${r.rw ? ", ransomware use known" : ""}${r.kx && r.kx.ft ? ", forensic triage required" : ""}` : "not in the catalog", !!r.k),
   ].join("");
   app.innerHTML = `${back}
@@ -1426,15 +1562,15 @@ async function showCve(id) {
       ${sc.t != null ? `<details><summary>How this score of ${sc.t} adds up</summary>${scoreParts(sc, r)}</details>` : ""}
       ${r.d ? `<p class="desc">${esc(r.d)}</p>` : ""}
       <div class="kv">${rows.join("")}</div>
-      ${r.h ? `<h2 style="font-size:16px;margin:16px 0 4px">What changed</h2><ul class="small" style="margin:0;padding-left:18px">${r.h.map(([d, t]) => `<li>${dateEl(d)}: ${esc(t)}</li>`).join("")}</ul>` : ""}
+      ${r.h ? `<h2 style="font-size:15px;margin:16px 0 4px">What changed</h2><ul class="small" style="margin:0;padding-left:18px">${r.h.map(([d, t]) => `<li>${dateEl(d)}: ${esc(t)}</li>`).join("")}</ul>` : ""}
     </div>
     ${r.adv ? `<p class="small">${link(r.adv, "Advisory")}. No CVE has been assigned yet, so this flaw is tracked under the advisory's ID,
       with no EPSS score, KEV status or CISA assessment until a CVE exists.</p>`
     : `<p class="small">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}
       ${r.k ? ` · ${link(`https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=${id}`, "CISA KEV entry")}` : ""}
       · ${link(`https://api.first.org/data/v1/epss?cve=${id}`, "EPSS (FIRST.org)")}</p>`}
-    <p class="small muted">EPSS is FIRST.org's estimate of the chance of exploitation in the next 30 days, refreshed daily: under 1% is low,
-      1 to 10% medium, 10 to 50% high, 50% and over critical. The description, CVSS score, weakness and tagged links are from the CVE record.
+    <p class="small muted">EPSS is FIRST.org's estimate of the chance of exploitation in the next 30 days, refreshed daily;
+      the percentile says how it compares with every other CVE. The description, CVSS score, weakness and tagged links are from the CVE record.
       Exploit entries come from the Metasploit, Nuclei and Exploit-DB indexes.
       The threat score combines exploitation, recency, reach and severity: <a href="#score">how the score works</a>.</p>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
@@ -1457,7 +1593,7 @@ function cveTable(rows, label) {
     <td>${cveLink(r.v)}</td>
     <td class="n"><b>${r.t != null ? r.t : `<span class="muted">n/a</span>`}</b></td>
     <td class="n">${r.s != null ? `${r.s.toFixed(1)}<span class="sev">${sevWord(r.s)}</span>` : `<span class="muted">n/a</span>`}</td>
-    <td class="n">${r.e != null ? `${epssPct(r.e)} ${epssTag(r.e)}<span class="ebar ${epssBand(r.e)}" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>` : `<span class="muted">n/a</span>`}</td>
+    <td class="n">${r.e != null ? `${epssPct(r.e)}<span class="ebar" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>` : `<span class="muted">n/a</span>`}</td>
     <td>${r.k ? dateEl(r.k).replace(/ (\d{4})</, (m, y) => `<span class="yr${y === thisYear ? " cur" : ""}"> ${y}</span><`) : `<span class="muted">No</span>`}</td></tr>`;
   return `<table class="ctab"><caption class="sr-only">${esc(label)}: CVEs with scores, highest threat score first</caption>
     <thead><tr><th scope="col">CVE</th><th scope="col" class="n">Score</th><th scope="col" class="n">CVSS</th><th scope="col" class="n">EPSS</th><th scope="col">KEV since</th></tr></thead>
@@ -1469,7 +1605,7 @@ function cveMetrics(rows, extra = "") {
   const e = Math.max(-1, ...rows.map(r => r.e ?? -1)), s = Math.max(-1, ...rows.map(r => r.s ?? -1));
   return `<div class="metrics">
     ${s >= 0 ? `<span${s >= 9 ? ' class="hot"' : ""}>${rows.length > 1 ? "Highest CVSS" : "CVSS"}<b>${s.toFixed(1)}</b></span>` : ""}
-    ${e >= 0 ? `<span${e >= 0.1 ? ' class="hot"' : ""}>${rows.length > 1 ? "Highest EPSS" : "EPSS"}<b>${epssPct(e)}</b> ${epssTag(e)}</span>` : ""}
+    ${e >= 0 ? `<span${e >= 0.1 ? ' class="hot"' : ""}>${rows.length > 1 ? "Highest EPSS" : "EPSS"}<b>${epssPct(e)}</b></span>` : ""}
     <span${kev ? ' class="hot"' : ""}>CISA KEV<b>${kev ? (rows.length > 1 ? `${kev} of ${rows.length} CVEs` : "Listed") : "No"}</b></span>${extra}</div>`;
 }
 app.addEventListener("click", ev => {
@@ -1482,79 +1618,461 @@ app.addEventListener("click", ev => {
 });
 
 // ---------------------------------------------------------------- Threats tab (default)
-const THREAT_WHY = {
-  exploited: "Being used in real attacks.",
-  attempted: "Attackers are trying it; no confirmed compromise yet.",
-  demonstrated_preauth: "A working exploit exists that needs no login. Not seen in attacks yet.",
-  demonstrated_postauth: "A working exploit exists that needs a login. Not seen in attacks yet.",
+// One ranked table. Ink carries the numbers; the only colour in a row is the word that names the
+// band. Marks are drawn, not typed, so they do not depend on a font having the glyph.
+const MARKS = {
+  exploited: '<circle cx="6" cy="6" r="5" fill="currentColor"/>',
+  attempted: '<circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 1.6a4.4 4.4 0 0 0 0 8.8z" fill="currentColor"/>',
+  poc: '<path d="M6 1 11 6 6 11 1 6z" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+  none: '<circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+  gov: '<rect x="1.5" y="1.5" width="9" height="9" fill="currentColor"/>',
+  up: '<path d="M6 1.5 11 10H1z" fill="currentColor"/>',
+  down: '<path d="M6 10.5 1 2h10z" fill="currentColor"/>',
 };
-function threatCard(t, i) {
+function ico(kind, size = 11) {
+  return `<svg class="ic" viewBox="0 0 12 12" width="${size}" height="${size}" aria-hidden="true">${MARKS[kind] || MARKS.none}</svg>`;
+}
+function todayUTC() { const n = new Date(); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()); }
+function dayOf(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? Date.UTC(m[1], m[2] - 1, m[3]) : NaN; }
+function shortDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
+  if (!m) return String(iso || "");
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}${Number(m[1]) === new Date().getUTCFullYear() ? "" : ` ${m[1]}`}`;
+}
+function shortEl(iso) { return `<time datetime="${esc(String(iso).slice(0, 10))}">${esc(shortDate(iso))}</time>`; }
+// A due date as the reader meets it: today, tomorrow, in 5 days, or passed.
+function dueInfo(iso) {
+  const k = Math.round((dayOf(iso) - todayUTC()) / 864e5);
+  return { k, rel: k === 0 ? "today" : k === 1 ? "tomorrow" : k > 1 ? `in ${k} days` : "passed" };
+}
+// "yesterday" only when the earlier list really is yesterday's for the reader.
+function sinceWord(iso) { return Math.round((todayUTC() - dayOf(iso)) / 864e5) === 1 ? "yesterday" : shortDate(iso); }
+const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"];
+function countWord(n) { return NUMBER_WORDS[n] || String(n); }
+function listWords(names) { return names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`; }
+function percentile(pc) {
+  const p = pc * 100;
+  if (p >= 99) return `${(Math.floor(p * 10) / 10).toFixed(1)}th`;
+  const n = Math.floor(p), t = n % 100;
+  return `${n}${t >= 11 && t <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
+}
+function bandWord(t) { const b = scoreBand(t); return `<span class="band ${b.toLowerCase()}">${b}</span>`; }
+function anatomy(sc) {
+  const w = META.scoring.weights;
+  const parts = [[sc.x, w.exploitation, "exploitation"], [sc.r, w.recency, "recency"], [sc.p, w.reach, "reach"], [sc.s, w.severity, "severity"]];
+  return `<span class="anat" role="img" aria-label="Score parts: ${parts.map(([v, m, n]) => `${n} ${+(+v).toFixed(1)} of ${m}`).join(", ")}">${
+    parts.map(([v, m]) => `<i style="flex:${m} 1 0"><i style="width:${Math.round(Math.min(1, v / m) * 100)}%"></i></i>`).join("")}</span>`;
+}
+// Thirty days of EPSS as a line with its last point marked. A flaw scored for the first time has one point and no trend.
+function spark(vals, w = 72, h = 18, pad = 2) {
+  const v = (vals || []).filter(x => x != null);
+  if (!v.length) return "";
+  const head = `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">`;
+  if (v.length < 2) return `${head}<circle cx="${w - pad}" cy="${h / 2}" r="2.25"/></svg>`;
+  const lo = Math.min(...v), hi = Math.max(...v), rng = hi - lo || 1;
+  const pts = v.map((x, i) => [pad + i * (w - 2 * pad) / (v.length - 1), hi === lo ? h / 2 : h - pad - (x - lo) / rng * (h - 2 * pad)]);
+  const [x, y] = pts[pts.length - 1];
+  return `${head}<polyline points="${pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.25"/></svg>`;
+}
+function sparkWords(ev) {
+  const s = (ev.s || []).filter(x => x != null);
+  if (s.length < 2) return "scored for the first time, no trend yet";
+  return `${epssPct(s[0])} ${s.length} days ago, ${epssPct(s[s.length - 1])} now`;
+}
+// The evidence ladder, strongest first: exploited, attempts seen, a working or public exploit, none known.
+// "Attempts seen" is this census's own rung, for reports of attempts with no confirmed compromise.
+const EVIDENCE_WORDS = { exploited: ["exploited", "Exploited"], attempted: ["attempted", "Attempts seen"],
+  demonstrated_preauth: ["poc", "Working exploit"], demonstrated_postauth: ["poc", "Working exploit"] };
+function evidence(t) {
+  const cz = t.cisa || {}, sc = t.score || {};
+  const [mark, word] = EVIDENCE_WORDS[t.level] || (cz.xp ? ["poc", "Public exploit"] : ["none", "None known"]);
+  const why = t.k ? `CISA KEV, ${shortEl(t.k)}`
+    : t.level === "exploited" ? `${sc.basis === "ssvc" ? "CISA assessment" : sc.basis === "euvd" ? "EU exploited list" : "vendor or responder report"}${t.rep ? `, ${shortEl(t.rep)}` : ""}`
+    : t.level === "attempted" ? `reported${t.rep ? ` ${shortEl(t.rep)}` : ""}, no confirmed compromise`
+    : t.level === "demonstrated_preauth" ? "no login needed, no attacks reported"
+    : t.level === "demonstrated_postauth" ? "login needed, no attacks reported"
+    : cz.xp ? "code is public, no attacks reported" : "no exploitation report";
+  return { mark, word, why };
+}
+function threatLink(t) { return `#v=${encodeURIComponent((t.score || {}).v || t.cves[0])}`; }
+function moveCell(t) {
+  if (!META.since) return "";
+  if (!t.prev) return `<span class="mv new">NEW<span class="sr-only"> in the list since ${esc(sinceWord(META.since.day))}</span></span>`;
+  const k = t.prev[0] - t.rank;
+  if (!k) return `<span class="mv" aria-hidden="true">–</span><span class="sr-only">same rank as ${esc(sinceWord(META.since.day))}</span>`;
+  return `<span class="mv">${ico(k > 0 ? "up" : "down", 9)}${Math.abs(k)}<span class="sr-only"> ${k > 0 ? "up" : "down"} ${Math.abs(k)} place${Math.abs(k) === 1 ? "" : "s"}</span></span>`;
+}
+function threatRow(t) {
+  const sc = t.score || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0];
+  const [product, flaw] = t.head || [t.component, t.title];
+  const due = t.due ? dueInfo(t.due) : null;
+  return `<tr role="row" data-i="${t.rank - 1}">
+    <td role="cell" class="c-rank"><div class="stack"><b>${t.rank}</b>${moveCell(t)}</div></td>
+    <th role="rowheader" scope="row" class="c-name"><div class="stack"><a class="name" href="${threatLink(t)}" data-row="${t.rank - 1}">${esc(product)}</a>
+      <span class="flaw">${esc(flaw)}</span><span class="id">${esc(cve)}${t.cves.length > 1 ? ` +${t.cves.length - 1} more` : ""}</span></div></th>
+    <td role="cell" class="c-score"><div class="stack"><span class="sc"><b>${sc.t}</b>${bandWord(sc.t)}</span>${anatomy(sc)}</div></td>
+    <td role="cell" class="c-ev"><div class="stack"><span class="ev">${ico(e.mark)} ${e.word}</span><span class="sub">${e.why}${t.ransomware ? " · ransomware known" : ""}</span></div></td>
+    <td role="cell" class="c-epss" data-l="EPSS">${ev ? `<span class="fig">${epssPct(ev.e)}</span>${ev.pc != null ? ` <span class="sub">${percentile(ev.pc)}</span>` : ""}
+      ${spark(ev.s)}<span class="sr-only">${ev.pc != null ? " percentile; " : ""}${esc(sparkWords(ev))}</span>` : `<span class="sub">not scored</span>`}</td>
+    <td role="cell" class="c-prod" data-l="Products"><div class="stack"><span class="fig">${fmt(t.products || 0)}</span><span class="sub">${fmt(t.unfixed || 0)} unfixed</span></div></td>
+    <td role="cell" class="c-due" data-l="Federal due">${due ? `<div class="stack"><span class="fig${due.k === 0 || due.k === 1 ? " soon" : ""}">${shortEl(t.due)}</span><span class="sub">${due.rel}</span></div>`
+      : `<span class="sub">none set</span>`}</td>
+  </tr>`;
+}
+const THREAT_FILTERS = [
+  ["rw", "Ransomware known", t => !!t.ransomware],
+  ["due7", "Due in 7 days", t => { if (!t.due) return false; const k = dueInfo(t.due).k; return k >= 0 && k <= 7; }],
+  ["new", "New in the list", t => !!META.since && !t.prev],
+  ["open", "Unfixed products", t => t.unfixed > 0],
+  ["xp", "Public exploit code", t => !!(t.cisa || {}).xp],
+];
+// What the list is about today, in one or two sentences a reader can repeat.
+function threatSummary(all) {
+  const out = [];
+  if (META.since) {
+    const when = sinceWord(META.since.day), entered = all.filter(t => !t.prev);
+    const names = [...new Set(entered.map(t => (t.head || [t.component])[0]))];
+    out.push(entered.length ? `${countWord(entered.length)} flaw${entered.length === 1 ? "" : "s"} entered the top ${all.length} since ${when}: ${listWords(names)}.`
+      : `The same ${all.length} flaws as ${when === "yesterday" ? "yesterday" : `on ${when}`}.`);
+  }
+  const ahead = {};
+  for (const t of all) if (t.due && dueInfo(t.due).k >= 0) ahead[t.due] = (ahead[t.due] || 0) + 1;
+  // The day with the most deadlines still ahead; the nearest one when days tie.
+  const next = Object.keys(ahead).sort((a, b) => ahead[b] - ahead[a] || a.localeCompare(b))[0];
+  if (next) {
+    const n = ahead[next], rel = dueInfo(next).rel;
+    out.push(`${countWord(n)} of the ${all.length} ${n === 1 ? "has" : "have"} a federal deadline ${rel === "today" || rel === "tomorrow" ? `${rel}, ${shortDate(next)}` : `on ${shortDate(next)}`}.`);
+  }
+  const crit = all.filter(t => (t.score || {}).t >= META.scoring.bands[0][1]).length;
+  if (!out.length) out.push(`${countWord(crit)} of the ${all.length} score Critical.`);
+  return out.join(" ");
+}
+const EVENT_KINDS = { kev: "KEV", bod: "Deadline", rank: "Rank", epss: "EPSS", score: "Score", report: "Report", exploit: "Exploit", ssvc: "CISA", euvd: "EU list", cvss: "CVSS" };
+const EVENT_ORDER = ["kev", "report", "rank", "bod", "exploit", "euvd", "ssvc", "score", "epss", "cvss"];
+function eventMark(e) {
+  const down = /^(Left|Fell)|fell from/.test(e.text);
+  return ico(e.kind === "rank" || e.kind === "epss" || e.kind === "score" ? (down ? "down" : "up")
+    : e.kind === "report" ? (/attempt/i.test(e.text) ? "attempted" : "exploited") : e.kind === "exploit" ? "poc" : e.kind === "cvss" ? "none" : "gov");
+}
+// The log keeps ISO dates and arrows; the page prints dates the way the rest of it does.
+function eventText(e) {
+  return esc(e.text).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, m => shortDate(m)).replace(/ → /g, " to ");
+}
+function eventName(e) {
+  const [product, flaw] = e.head || ["", e.i || e.cve];
+  return `<b>${esc(flaw || product)}</b>${product && flaw ? ` <span class="muted">(${esc(product)})</span>` : ""}`;
+}
+function paneHtml(t) {
+  const sc = t.score || {}, cz = t.cisa || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights;
+  const [product, flaw] = t.head || [t.component, t.title];
+  const due = t.due ? dueInfo(t.due) : null;
+  const part = (label, got, max) => `<div style="flex:${max} 1 0"><div class="bar"><i style="width:${Math.round(Math.min(1, got / max) * 100)}%"></i></div>
+    <div class="lab">${label}<b>${+(+got).toFixed(1)} of ${max}</b></div></div>`;
   // Each product under the heading its own report earns: a flaw exploited somewhere does not make
   // every flagged product one that was attacked.
-  const NAMED = { exploited: "Products named in attacks", attempted: "Attack attempts seen against",
-    demonstrated_preauth: "Working exploit shown for", demonstrated_postauth: "Working exploit shown for" };
-  const byHeading = new Map();
+  const NAMED = { exploited: ["exploited", "Named in attacks"], attempted: ["attempted", "Attempts seen against"],
+    demonstrated_preauth: ["poc", "Working exploit shown for"], demonstrated_postauth: ["poc", "Working exploit shown for"] };
+  const groups = new Map();
   for (const f of t.flagged || []) {
     const h = NAMED[f.x] || NAMED.demonstrated_preauth;
-    byHeading.set(h, (byHeading.get(h) || []).concat(
-      `<a href="#p=${encodeURIComponent(f.k)}" data-p="${esc(f.k)}">${esc(f.p.toLowerCase().startsWith(f.s.toLowerCase()) ? f.p : `${f.s} ${f.p}`)}</a>`));
+    groups.set(h, (groups.get(h) || []).concat(`<a href="#p=${encodeURIComponent(f.k)}">${esc(f.p.toLowerCase().startsWith(f.s.toLowerCase()) ? f.p : `${f.s} ${f.p}`)}</a>`));
   }
-  const more = t.flagged_total > (t.flagged || []).length ? ` and ${t.flagged_total - t.flagged.length} more flagged` : "";
-  const flagged = [...byHeading].map(([h, links]) => `<b>${h}:</b> ${links.join(", ")}`).join(" · ");
-  const sc = t.score || {};
-  const rel = relDate(sc.dev || t.date);
-  const filter = t.flagged_total ? `&f=${t.level === "exploited" ? "exploited" : t.level === "attempted" ? "attempted" : "demonstrated"}` : "";
-  const scores = t.scores || t.cves.map(v => ({ v }));
-  const one = t.cves.length === 1;
-  const top = scores.find(r => r.v === sc.v) || {};
-  const cz = t.cisa || {};
-  // Collapsed, a card says where it ranks, its score, what it is and how new. The score sits
-  // beside the rank because the score is what set the rank.
-  return `<li class="card threat">
-    <div class="rank"><span>No. ${i + 1}</span>${scoreChip(sc.t)}</div>
-    <div class="grow">
-      <div class="row"><h2><a href="#c=${encodeURIComponent(t.c)}">${esc(t.title)}</a></h2>
-        <div class="small when">${rel ? `<b>${rel}</b>` : dateEl(sc.dev || t.date)}</div></div>
-      <div class="tline">${t.level === "none" ? `<span class="badge">No exploitation report</span>` : exploitBadge(t.level)} <span class="small muted">${esc(t.component)}</span>${cz.ft ? ` <span class="flag hot">Forensic triage</span>` : ""}${cz.xp ? ` <span class="flag">Public exploit</span>` : ""}</div>
-      ${cveMetrics(scores, t.ransomware ? `<span class="hot">Ransomware<b>Known use</b></span>` : "")}
-      <details${i === 0 ? " open" : ""}><summary>${one ? esc(t.cves[0]) : `${t.cves.length} CVEs`}, score breakdown and affected products<span class="sr-only">: ${esc(t.title)}</span></summary>
-        ${scoreParts(sc, { x: t.level, s: top.s, cisa: cz })}
-        ${cz.ssvc ? `<div class="meta"><b>CISA assessment</b> of ${cveLink(sc.v)}: ${SSVC_WORDS.e[cz.ssvc.e][1].toLowerCase()}; automatable: ${cz.ssvc.a}; ${cz.ssvc.i} control.
-          ${cz.bod ? `<br><b>Federal deadline (BOD 26-04).</b> ${bodLine(cz.bod)}` : ""}</div>` : ""}
-        <div class="meta">${esc(THREAT_WHY[t.level] || "")}${t.note ? ` ${esc(t.note)}` : ""}</div>
-        ${cveTable(scores, t.title)}
-        ${flagged ? `<div class="meta">${flagged}${more}</div>` : ""}
-        <div class="meta"><a class="act" href="#c=${encodeURIComponent(t.c)}${filter}">
-          ${t.products ? `${fmt(t.products)} product${t.products === 1 ? "" : "s"} with a vendor statement` : "See the component"}${t.unfixed ? `, ${fmt(t.unfixed)} with no fix stated` : ""}</a></div>
-      </details>
+  const more = t.flagged_total > (t.flagged || []).length ? ` and ${t.flagged_total - t.flagged.length} more` : "";
+  const named = [...groups].map(([[mark, head], links], i, a) => `${ico(mark)} <b>${head}:</b> ${links.join(", ")}${i === a.length - 1 ? more : ""}`).join("<br>");
+  const facts = [t.k ? `In CISA KEV since ${dateEl(t.k)}.` : t.kev ? `Another CVE of this flaw is in CISA KEV since ${dateEl(t.kev)}.` : `Not in CISA KEV; ${e.why}.`,
+    t.k || t.kev ? `Ransomware use: ${t.ransomware ? "known" : "unknown"}.` : "", cz.ft ? "Forensic triage required." : "",
+    cz.xp ? "Exploit code is public." : "", t.sight30 ? `${fmt(t.sight30)} exploitation sighting${t.sight30 === 1 ? "" : "s"} in the last 30 days (CIRCL, unverified).` : ""].filter(Boolean).join(" ");
+  const events = [];
+  if (t.pub) events.push([t.pub, "none", "CVE published"]);
+  if (t.k) events.push([t.k, "gov", "Added to CISA KEV"]);
+  if (t.euvd) events.push([t.euvd.added, "gov", "On the EU exploited list"]);
+  if (t.rep) events.push([t.rep, t.level === "exploited" ? "exploited" : t.level === "attempted" ? "attempted" : "poc",
+    t.level === "exploited" ? "Newest report of attacks" : t.level === "attempted" ? "Newest report of attempts" : "Working exploit shown"]);
+  if (t.due) events.push([t.due, "gov", "Federal due date"]);
+  events.sort((a, b) => a[0].localeCompare(b[0]));
+  if (events.length > 5) events.splice(events.findIndex(x => x[2] === "On the EU exploited list"), 1);
+  const used = new Set(events.map(x => x[1]));
+  const KEY = { none: "disclosure", exploited: "exploitation", attempted: "attempts", poc: "exploit shown", gov: "government action" };
+  const st = t.st || {}, total = Object.values(st).reduce((a, b) => a + b, 0);
+  const ST = [["a", "affected, no fix"], ["i", "investigating"], ["r", "depend on your runtime"], ["f", "fixed"], ["n", "not affected"], ["o", "other"]].filter(([k]) => st[k]);
+  const hosts = Object.entries(t.hp || {}).filter(([, n]) => [].concat(n)[0]).map(([id, n]) => {
+    const h = HOSTS[id] || [compName(id), `run on ${compName(id)}`];
+    return `<a href="#c=${encodeURIComponent(id)}&f=hosted">${fmt([].concat(n)[0])} products ${esc(h[1])}</a>`;
+  });
+  const tree = t.tree ? (t.tree[0] === t.tree[2] ? `<b>${t.tree[0]}</b> whatever your mission impact`
+    : `<b>${t.tree[0]}</b> if it is low, <b>${t.tree[1]}</b> if medium and <b>${t.tree[2]}</b> if high`) : "";
+  const was = t.prev && t.prev[1] !== sc.t ? `was ${t.prev[1]} ${META.since ? (sinceWord(META.since.day) === "yesterday" ? "yesterday" : `on ${sinceWord(META.since.day)}`) : "before"}` : "";
+  const cv = t.cv, d = (ev && ev.d) || [];
+  const delta = [["1 day", d[0]], ["7 days", d[1]], ["30 days", d[2]]].filter(([, x]) => x != null)
+    .map(([n, x]) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${ptsText(x)} in ${n}`).join(" · ");
+  return `<div class="top">
+      <span class="sub">Rank ${t.rank}${t.prev && t.prev[0] !== t.rank ? `, was ${t.prev[0]}` : !t.prev && META.since ? ", new in the list" : ""}</span>
+      <h2 id="pane-h">${esc(product)}: ${esc(flaw)}</h2>
+      <span class="id">${cveLink(cve)}${t.cves.filter(c => c !== cve).map(c => ` ${cveLink(c)}`).join("")}</span>
+      ${t.d ? `<p>${esc(t.d)}</p>` : t.note ? `<p>${esc(t.note)}</p>` : ""}
+      <div class="acts"><button type="button" class="btn" data-copy="link">Copy link</button><button type="button" class="btn" data-copy="md">Copy as Markdown</button>
+        <a class="btn" href="${threatLink(t)}">Open full page</a></div>
     </div>
-  </li>`;
+    <section><h3>Threat score <span>out of 100</span></h3>
+      <div class="sc"><span class="big">${sc.t}</span>${bandWord(sc.t)}${was ? `<span class="sub">${esc(was)}</span>` : ""}</div>
+      <div class="parts">${part("Exploitation", sc.x, w.exploitation)}${part("Recency", sc.r, w.recency)}${part("Reach", sc.p, w.reach)}${part("Severity", sc.s, w.severity)}</div>
+      <details><summary>Why these points</summary>${scoreParts(sc, { x: t.level, s: cv ? cv.score : undefined, cisa: cz })}</details>
+      <p class="sub">A ranking aid: not a probability, and it knows nothing about your systems. <a href="#score">How the score works</a></p>
+    </section>
+    <section><h3>Evidence of exploitation</h3>
+      <p><b>${ico(e.mark)} ${e.word}.</b> ${facts}</p>
+      ${named ? `<p class="sub">${named}</p>` : ""}
+    </section>
+    ${events.length > 1 ? `<section><h3>Timeline</h3>
+      <ol class="tl">${events.map(([day, mark, what]) => `<li><span class="mk">${ico(mark, 13)}</span>${shortEl(day)}<span class="what${dayOf(day) > todayUTC() ? " ahead" : ""}">${what}</span></li>`).join("")}</ol>
+      <p class="key">${Object.keys(KEY).filter(k => used.has(k)).map(k => `<span>${ico(k, 10)} ${KEY[k]}</span>`).join("")}</p>
+    </section>` : ""}
+    <section><h3>Likelihood and severity</h3>
+      <div class="two">
+        <div><span class="sub">EPSS, chance of exploitation in the next 30 days</span>${ev ? `<span class="mid">${epssPct(ev.e)}${ev.pc != null ? ` <span>${percentile(ev.pc)} percentile</span>` : ""}</span>
+          ${spark(ev.s, 150, 28, 3)}<span class="sub">${esc(sparkWords(ev))}${delta ? `<br>${delta}` : ""}</span>` : `<span class="mid"><span>not scored yet</span></span>`}</div>
+        <div><span class="sub">${cv ? `CVSS ${esc(cv.version)} base` : "CVSS"}</span>${cv ? `<span class="mid">${cv.score.toFixed(1)} <span>${sevWord(cv.score)}</span></span>
+          ${cv.vector ? `<span class="id" style="white-space:normal;overflow-wrap:anywhere;color:var(--ink-2)">${esc(cv.vector)}</span>` : ""}` : `<span class="mid"><span>none in the CVE record</span></span>`}</div>
+      </div>
+    </section>
+    <section><h3>CISA assessment and deadline</h3>
+      ${cz.ssvc ? `<div class="facts"><span>Exploitation: <b>${esc(cz.ssvc.e)}</b></span><span>Automatable: <b>${esc(cz.ssvc.a)}</b></span><span>Technical impact: <b>${esc(cz.ssvc.i)}</b></span></div>
+        <p class="sub">CISA publishes these three answers${cz.ssvc.ts ? ` (assessed ${shortEl(cz.ssvc.ts)})` : ""}, not a decision.${tree ? ` With your own mission impact its tree gives ${tree}.` : ""}</p>`
+        : `<p class="sub">CISA has not published an assessment for this CVE. Nothing is assumed in its place.</p>`}
+      ${cz.bod ? `<p><b>Federal deadline (BOD 26-04):</b> ${bodText(cz.bod.x)} if internet-facing, ${bodText(cz.bod.n)} if internal.${t.due ? ` CISA's due date: ${dateEl(t.due)}, ${due.rel}.` : ""}</p>`
+        : t.due ? `<p><b>CISA's due date:</b> ${dateEl(t.due)}, ${due.rel}.</p>` : ""}
+    </section>
+    <section><h3>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></h3>
+      ${total ? `<div class="stbar" role="img" aria-label="${ST.map(([k, n]) => `${st[k]} ${n}`).join(", ")}">${ST.map(([k]) => `<i class="st-${k}" style="flex:${st[k]} 1 0"></i>`).join("")}</div>
+        <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">No vendor has made a statement yet.</p>`}
+      <p class="sub"><a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents without a statement of their own.` : ""}</p>
+    </section>`;
 }
-function showThreats() {
+function threatMarkdown(t) {
+  const sc = t.score || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights, [product, flaw] = t.head || [t.component, t.title];
+  return [`**${product}: ${flaw}** (${[cve, ...t.cves.filter(c => c !== cve)].join(", ")})`,
+    `- Threat score: ${sc.t} of 100 (${scoreBand(sc.t)}): exploitation ${sc.x} of ${w.exploitation}, recency ${sc.r} of ${w.recency}, reach ${sc.p} of ${w.reach}, severity ${sc.s} of ${w.severity}`,
+    `- Evidence: ${e.word}${t.k ? `; in CISA KEV since ${t.k}` : ""}${t.k || t.kev ? `; ransomware use ${t.ransomware ? "known" : "unknown"}` : ""}`,
+    ev ? `- EPSS: ${epssPct(ev.e)}${ev.pc != null ? ` (${percentile(ev.pc)} percentile)` : ""}` : "",
+    t.cv ? `- CVSS ${t.cv.version} base: ${t.cv.score.toFixed(1)}` : "",
+    t.due ? `- CISA due date: ${t.due}` : "",
+    `- Products: ${t.products || 0} with a vendor statement, ${t.unfixed || 0} unfixed`,
+    `- Source: ${location.origin}${location.pathname}${threatLink(t)} (Xenolith, data as of ${String(META.built).slice(0, 10)})`].filter(Boolean).join("\n");
+}
+function copyText(text, button) {
+  const done = ok => {
+    const old = button.textContent;
+    button.textContent = ok ? "Copied" : "Copy failed";
+    statusEl.textContent = ok ? "Copied to the clipboard" : "Could not copy to the clipboard";
+    setTimeout(() => { button.textContent = old; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+  else done(false);
+}
+const WIDE = window.matchMedia("(min-width: 1200px)");
+let threatState = { sel: 0, on: new Set() };
+function threatHash() {
+  const h = new URLSearchParams();
+  if (threatState.on.size) h.set("tf", [...threatState.on].join(","));
+  if (threatState.sel > 0) h.set("sel", String(threatState.sel + 1));
+  const s = h.toString();
+  history.replaceState(null, "", s ? `#${s}` : location.pathname + location.search);
+}
+function applyThreatFilters() {
   const all = META.threats || [];
-  const m = META.scoring;
-  statusEl.textContent = `Top ${all.length} of ${fmt(META.counts.scored_items || all.length)} scored flaws, feeds read ${fmtDate((META.enrich || {}).fetched || META.built)}`;
-  const earlier = (META.earlier || []).map(t => {
+  const tests = THREAT_FILTERS.filter(f => threatState.on.has(f[0]));
+  let shown = 0;
+  app.querySelectorAll(".thr tbody tr").forEach(tr => {
+    const keep = tests.every(f => f[2](all[+tr.dataset.i]));
+    tr.hidden = !keep;
+    shown += keep ? 1 : 0;
+  });
+  app.querySelectorAll("[data-tf]").forEach(b => b.setAttribute("aria-pressed", String(threatState.on.has(b.dataset.tf))));
+  const count = $("#thr-count");
+  if (count) count.textContent = tests.length ? `Showing ${shown} of ${all.length}` : "";
+  const none = $("#thr-none");
+  if (none) none.hidden = shown > 0;
+}
+function selectThreat(i, focus) {
+  const all = META.threats || [], pane = $("#detail");
+  if (!pane || !all[i]) return;
+  threatState.sel = i;
+  app.querySelectorAll(".thr tbody tr").forEach(tr => {
+    const on = +tr.dataset.i === i;
+    tr.classList.toggle("sel", on);
+    const a = tr.querySelector(".name");
+    if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  });
+  pane.innerHTML = paneHtml(all[i]);
+  pane.scrollTop = 0;
+  if (focus) pane.focus({ preventScroll: true });
+}
+function showThreats(tf, sel) {
+  const all = (META.threats || []).map((t, i) => ({ ...t, rank: i + 1 }));
+  META.threats = all;
+  const m = META.scoring, k = META.kpi || {}, since = META.since;
+  statusEl.textContent = "";
+  threatState = { sel: Math.min(Math.max((parseInt(sel, 10) || 1) - 1, 0), Math.max(all.length - 1, 0)),
+    on: new Set(String(tf || "").split(",").filter(x => THREAT_FILTERS.some(f => f[0] === x))) };
+  const when = since ? sinceWord(since.day) : "";
+  const entered = all.filter(t => !t.prev);
+  const peak = k.due_peak ? dueInfo(k.due_peak[0]) : null;
+  const tile = (n, label, sub) => `<div class="kpi"><b>${n}</b><span>${label}</span><span class="sub">${sub}</span></div>`;
+  const tiles = [
+    since ? tile(entered.length, `new in the top ${all.length}`, entered.length ? esc(listWords([...new Set(entered.map(t => (t.head || [t.component])[0]))])) : `same list as ${when === "yesterday" ? "yesterday" : `on ${esc(when)}`}`)
+      : tile("–", `new in the top ${all.length}`, "no earlier list to compare with yet"),
+    tile(fmt(k.kev7 || 0), "watched CVEs added to CISA KEV in 7 days", `${fmt(k.kev7_before || 0)} a day earlier`),
+    tile(fmt(k.due7 || 0), "federal deadlines in the next 7 days", `${peak ? `${fmt(k.due_peak[1])} of them ${peak.rel === "today" || peak.rel === "tomorrow" ? peak.rel : `on ${esc(shortDate(k.due_peak[0]))}`} · ` : ""}across ${fmt(k.watched || 0)} watched CVEs`),
+    tile(fmt(k.rw || 0), `of the top ${all.length} with known ransomware use`, `unknown for the other ${all.length - (k.rw || 0)}`),
+  ].join("");
+  const changes = META.changes || [], newest = changes.length ? changes[0].date : "";
+  const fresh = changes.filter(e => e.date === newest).sort((a, b) => EVENT_ORDER.indexOf(a.kind) - EVENT_ORDER.indexOf(b.kind)).slice(0, 5);
+  const freshHead = newest && Math.round((todayUTC() - dayOf(newest)) / 864e5) <= 0 ? "What changed since yesterday" : newest ? `Latest changes, ${shortDate(newest)}` : "";
+  const earlier = (META.earlier || []);
+  const lo = Math.min(...earlier.map(t => (t.score || {}).t || 0)), hi = Math.max(...earlier.map(t => (t.score || {}).t || 0));
+  const earlierRows = earlier.map(t => {
     const sc = t.score || {};
     const why = t.level === "none" ? "No exploitation report" : sc.dev ? `Last development ${dateEl(sc.dev)}` : "";
     return `<li>${scoreChip(sc.t, true)}<div><a href="#c=${encodeURIComponent(t.c)}"><b>${esc(t.title)}</b></a> <span class="small muted">${esc(t.component)}</span>
       <div class="small muted">${why}${t.cves.length ? ` · ${t.cves.slice(0, 2).map(cveLink).join(" ")}${t.cves.length > 2 ? ` +${t.cves.length - 2}` : ""}` : ""}${t.products ? ` · ${fmt(t.products)} product${t.products === 1 ? "" : "s"} with statements` : ""}</div></div></li>`;
   }).join("");
   app.innerHTML = `
-    <h1>The ${all.length} flaws that matter most right now</h1>
-    <p>Flaws in shared components and vendor engines with a development in the last ${m.list_days} days, ranked by threat score. The score runs
-      from 0 to 100 and rewards confirmed exploitation, a development in the last ${m.fresh_days} days, wide reach across products, and severity.</p>
-    <p><a class="act" href="#score">How the score works</a></p>
-    ${staleNote()}
-    ${all.length ? `<ol class="tlist" style="margin-top:12px">${all.map(threatCard).join("")}</ol>` : `<p class="muted">No scored flaws in the current data.</p>`}
-    <p class="small">Follow this list: <a href="data/feed.xml">Atom feed</a>, <a href="data/feed.json">JSON feed</a> ·
-      <a href="#all">Browse and filter all ${fmt(META.counts.scored_cves || 0)} scored CVEs</a> · <a href="data/cves.csv" download>Download CSV</a></p>
-    ${earlier ? `<h2>Next in line</h2>
-      <p class="small muted">The ${(META.earlier || []).length} highest scores outside the list above: flaws passed by newer ones, flaws whose last development is more
-        than ${m.list_days} days old, and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlier}</ol>` : ""}
-    ${(META.changes || []).length ? `<h2>What changed</h2><ul class="small" style="padding-left:18px">${META.changes.map(e =>
-      `<li>${dateEl(e.date)}: ${cveLink(e.cve)} <span class="muted">${esc(e.i)}</span>: ${esc(e.text)}</li>`).join("")}</ul>` : ""}`;
+    <div class="lead">
+      <h1>The ${all.length} flaws that matter most right now</h1>
+      <p class="sum">${esc(threatSummary(all))}</p>
+      <p class="asof">Data as of ${dateEl(META.built)}, ${esc(String(META.built).slice(11, 16))} UTC · feeds read ${shortEl((META.enrich || {}).fetched || META.built)} · EPSS scores of ${shortEl(META.epss_date || META.built)} ·
+        top ${all.length} of ${fmt(META.counts.scored_items || all.length)} scored flaws · <a href="#score">How the score works</a></p>
+      ${staleNote()}
+    </div>
+    <div class="kpis">${tiles}</div>
+    ${fresh.length ? `<section class="sect" aria-labelledby="fresh-h">
+      <div class="hd"><h2 id="fresh-h">${esc(freshHead)}</h2><a href="#changes">All changes and feeds</a></div>
+      <ul class="events">${fresh.map(e => `<li><span class="g">${eventMark(e)}</span><span class="tx">${eventName(e)}: ${eventText(e)}</span>${cveLink(e.cve)}</li>`).join("")}</ul>
+    </section>` : ""}
+    <div class="split">
+      <section class="ranked" aria-label="Ranked flaws">
+        <div class="filters" role="group" aria-label="Filter the list"><span class="lab">Filter</span>
+          ${THREAT_FILTERS.map(f => `<button type="button" class="btn" data-tf="${f[0]}" aria-pressed="false">${f[1]}</button>`).join("")}
+          <span class="count" id="thr-count" role="status" aria-live="polite"></span></div>
+        ${all.length ? `<div class="tscroll"><table class="thr" role="table">
+          <caption class="sr-only">The ${all.length} highest threat scores among flaws with a development in the last ${m.list_days} days</caption>
+          <thead role="rowgroup"><tr role="row">
+            <th role="columnheader" scope="col">Rank</th><th role="columnheader" scope="col">Product and flaw</th>
+            <th role="columnheader" scope="col">Threat score <span>of 100</span></th><th role="columnheader" scope="col">Evidence</th>
+            <th role="columnheader" scope="col">EPSS <span>30 days</span></th><th role="columnheader" scope="col" class="c-prod">Products</th>
+            <th role="columnheader" scope="col">Federal due</th></tr></thead>
+          <tbody role="rowgroup">${all.map(threatRow).join("")}</tbody></table>
+          <p class="note13" id="thr-none" hidden style="padding:14px 16px">No flaw in the list matches every filter. Turn one off.</p></div>` : `<p class="muted">No scored flaws in the current data.</p>`}
+        <p class="note13">Score bar: four slots sized to their maximum points, in the order exploitation (${m.weights.exploitation}), recency (${m.weights.recency}), reach (${m.weights.reach})
+          and severity (${m.weights.severity}); the dark part is what the flaw earned. EPSS is the probability, then its percentile among all CVEs, then 30 days of history.
+          Unfixed counts products whose vendor says affected with no fix, or a workaround only. Federal due is the date in CISA's KEV entry.</p>
+        <div class="take"><span>Take this list with you:</span><a href="data/feed.xml">Atom</a><a href="data/feed.json">JSON Feed</a><a href="data/top15.json">top15.json</a>
+          <a href="data/top15.csv" download>top15.csv</a><a href="#all">All ${fmt(META.counts.scored_cves || 0)} scored CVEs</a></div>
+        ${earlierRows ? `<details class="next"><summary>${earlier.length} next in line, scored ${lo === hi ? lo : `${lo} to ${hi}`}</summary>
+          <p class="small muted">The highest scores outside the list: flaws passed by newer ones, flaws whose last development is more than ${m.list_days} days old,
+            and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlierRows}</ol></details>` : ""}
+      </section>
+      <aside class="pane" id="detail" aria-labelledby="pane-h" tabindex="-1"></aside>
+    </div>`;
+  applyThreatFilters();
+  selectThreat(threatState.sel, false);
   bindCards();
+}
+app.addEventListener("click", ev => {
+  const tf = ev.target.closest("[data-tf]");
+  if (tf) {
+    if (threatState.on.has(tf.dataset.tf)) threatState.on.delete(tf.dataset.tf); else threatState.on.add(tf.dataset.tf);
+    applyThreatFilters(); threatHash();
+    return;
+  }
+  const copy = ev.target.closest("[data-copy]");
+  if (copy) {
+    const t = (META.threats || [])[threatState.sel];
+    if (t) copyText(copy.dataset.copy === "md" ? threatMarkdown(t) : `${location.origin}${location.pathname}${threatLink(t)}`, copy);
+    return;
+  }
+  // Beside the table when there is room for the pane; otherwise the link opens the flaw's own page.
+  const row = ev.target.closest("a[data-row]");
+  if (row && WIDE.matches && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey && ev.button === 0) {
+    ev.preventDefault();
+    selectThreat(+row.dataset.row, ev.detail === 0);     // from the keyboard, move focus to what just opened
+    threatHash();
+  }
+});
+
+// ---------------------------------------------------------------- What changed
+// Every logged event of the last weeks, newest first, with the feeds that carry the same entries.
+let changesData = null, changesShown = 60;
+function changesFeed() { return changesData || (changesData = loadJSON("data/changes.json")); }
+const SEEN_KEY = "xenolith.seen";
+function seenDay() { try { return localStorage.getItem(SEEN_KEY) || ""; } catch { return ""; } }
+function markSeen(day) { try { localStorage.setItem(SEEN_KEY, day); return true; } catch { return false; } }
+async function showChanges(kind) {
+  statusEl.textContent = "Loading the change log…";
+  let data;
+  try { data = await changesFeed(); } catch (e) { statusEl.textContent = ""; app.innerHTML = `<p class="muted">Could not load the change log (${esc(e.message)}).</p>`; return; }
+  const all = data.changes || [];
+  kind = EVENT_KINDS[kind] ? kind : "";
+  const rows = kind ? all.filter(e => e.kind === kind) : all;
+  const seen = seenDay(), newest = all.length ? all[0].date : "";
+  // A first visit has nothing to compare with, so nothing is marked; the newest day becomes the mark.
+  if (!seen && newest) markSeen(newest);
+  const isNew = e => !!seen && e.date > seen;
+  const fresh = all.filter(isNew).length;
+  const counts = {};
+  for (const e of all) counts[e.kind] = (counts[e.kind] || 0) + 1;
+  const days = [];
+  for (const e of rows.slice(0, changesShown)) {
+    if (!days.length || days[days.length - 1][0] !== e.date) days.push([e.date, []]);
+    days[days.length - 1][1].push(e);
+  }
+  const longDay = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso); return m ? new Date(Date.UTC(m[1], m[2] - 1, m[3])).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : iso; };
+  statusEl.textContent = `${fmt(rows.length)} change${rows.length === 1 ? "" : "s"} since ${fmtDate(data.from)}`;
+  app.innerHTML = `
+    <div class="lead">
+      <h1>What changed</h1>
+      <p class="sum">Every change to a watched flaw, newest first: KEV listings, federal deadlines, exploitation reports, and moves in rank, threat score and EPSS. One line per event.</p>
+      <p class="asof">Data as of ${dateEl(META.built)}, ${esc(String(META.built).slice(11, 16))} UTC · the last ${Math.round((dayOf(META.built) - dayOf(data.from)) / 864e5)} days ·
+        an EPSS move is listed at ${Math.round(META.scoring.epss_jump * 100)} points or more, a threat score when it changes band, a rank at three places or more</p>
+    </div>
+    <div class="chg">
+      <section aria-label="Changes">
+        <div class="filters" role="group" aria-label="Show one kind of change"><span class="lab">Show</span>
+          <button type="button" class="btn" data-kind="" aria-pressed="${!kind}">All <span class="muted">${fmt(all.length)}</span></button>
+          ${EVENT_ORDER.filter(x => counts[x]).map(x => `<button type="button" class="btn" data-kind="${x}" aria-pressed="${kind === x}">${EVENT_KINDS[x]} <span class="muted">${fmt(counts[x])}</span></button>`).join("")}</div>
+        ${seen ? `<div class="seen"><span class="dot" aria-hidden="true"></span><span role="status">${fresh ? `${fmt(fresh)} new since you marked ${esc(shortDate(seen))} as seen` : `Nothing new since ${esc(shortDate(seen))}`}</span>
+          ${fresh ? `<button type="button" class="btn" id="mark-seen">Mark all as seen</button>` : ""}</div>` : ""}
+        ${days.map(([day, list]) => `<h2 class="day"><time datetime="${esc(day)}">${esc(longDay(day))}</time></h2>
+          <ul class="events">${list.map(e => `<li><span class="dot${isNew(e) ? " new" : ""}">${isNew(e) ? `<span class="sr-only">New since your last visit</span>` : ""}</span>
+            <span class="kd">${EVENT_KINDS[e.kind] || esc(e.kind)}</span><span class="tx">${eventName(e)}: ${eventText(e)}</span>${cveLink(e.cve)}</li>`).join("")}</ul>`).join("")
+          || `<p class="muted">Nothing of this kind in the last weeks.</p>`}
+        ${rows.length > changesShown ? `<button type="button" class="btn more" id="more-changes">Show earlier changes (${fmt(rows.length - changesShown)} more)</button>` : ""}
+      </section>
+      <aside aria-labelledby="feeds-h">
+        <h2 id="feeds-h">Take it with you</h2>
+        <p>Static files, rebuilt with the site each day. A feed entry is one event with an ID that never changes, so a reader does not show it twice.</p>
+        <ul class="feeds">
+          <li><a href="data/feed.xml">Atom feed</a><span class="id">data/feed.xml</span><span>Feed readers, Slack and Teams</span></li>
+          <li><a href="data/feed.json">JSON Feed 1.1</a><span class="id">data/feed.json</span><span>Scripts and automations; each entry carries the flaw's score, evidence and dates</span></li>
+          <li><a href="data/top15.json">The top 15</a><span class="id">data/top15.json · <a href="data/top15.csv" download style="font-size:13px;font-weight:400">data/top15.csv</a></span><span>The ranked list, with CISA KEV's field names where the meaning is the same</span></li>
+          <li><a href="data/cves.csv" download>Every scored CVE</a><span class="id">data/cves.csv</span><span>Spreadsheets and data tools</span></li>
+        </ul>
+        <details id="sample"><summary>See one feed entry</summary><pre class="sample" tabindex="0" aria-label="One entry of the JSON feed">Loading…</pre></details>
+        <p style="margin-top:10px">Ransomware use is “Known” or “Unknown”, as CISA records it; never “No”.</p>
+      </aside>
+    </div>`;
+  app.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => { changesShown = 60; go({ changes: b.dataset.kind || "all" }); }));
+  const mark = $("#mark-seen");
+  if (mark) mark.addEventListener("click", () => { markSeen(newest); showChanges(kind); });
+  const moreBtn = $("#more-changes");
+  if (moreBtn) moreBtn.addEventListener("click", () => { changesShown += 120; showChanges(kind); });
+  $("#sample").addEventListener("toggle", ev => {
+    const pre = ev.target.querySelector("pre");
+    if (!ev.target.open || pre.dataset.done) return;
+    pre.dataset.done = "1";
+    loadJSON("data/feed.json").then(f => { pre.textContent = f.items && f.items.length ? JSON.stringify(f.items[0], null, 1) : "The feed has no entries yet."; },
+      () => { pre.textContent = "Could not load the feed."; });
+  });
 }
 
 function showHome() {

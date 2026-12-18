@@ -219,15 +219,22 @@ class ThreatFeedTest(unittest.TestCase):
         self.assertEqual((threats[0]["level"], threats[0]["date"], threats[0]["flagged_total"]), ("attempted", "2026-11-19", 2))
         self.assertEqual((threats[1]["level"], threats[1]["kev"], threats[1].get("ransomware")), ("exploited", "2021-12-10", True))
         self.assertTrue(all(w["c"] != "openjdk" for w in watching))                      # a flaw with a signal is not "watching"
+        # The feeds carry one entry per logged event, not the list itself.
         import tempfile, xml.etree.ElementTree as ET
         with tempfile.TemporaryDirectory() as tmp:
-            build_mod.build_feeds(threats, Path(tmp))
+            changes = [{"date": "2026-11-19", "cve": "CVE-2026-114938", "kind": "report", "text": "Exploit attempts reported", "head": ["OpenJDK", "Java4Shell"]},
+                       {"date": "2021-12-10", "cve": "CVE-2021-44228", "kind": "kev", "text": "Added to CISA KEV (2021-12-10)", "head": ["Log4j", "Log4Shell"]}]
+            cards = {"CVE-2021-44228": {"c": "log4j-core", "i": "Log4Shell", "k": "2021-12-10", "rw": True, "n": 3, "u": 1, "sc": {"t": 60, "x": 30, "r": 0, "p": 15, "s": 15}}}
+            build_mod.build_feeds(threats, Path(tmp), changes, cards)
             feed = json.loads((Path(tmp) / "feed.json").read_text())
             self.assertEqual([i["date_modified"] for i in feed["items"]], ["2026-11-19T00:00:00Z", "2021-12-10T00:00:00Z"])
             self.assertIn("CVE-2021-44228", feed["items"][1]["content_text"])
+            self.assertEqual(feed["items"][1]["title"], "Log4Shell (Log4j): Added to CISA KEV (2021-12-10)")
+            self.assertEqual((feed["items"][1]["_xenolith"]["ransomware"], feed["items"][0]["_xenolith"]["ransomware"]), ("Known", "Unknown"))   # never "No"
             ns = {"a": "http://www.w3.org/2005/Atom"}
             entries = ET.parse(Path(tmp) / "feed.xml").getroot().findall("a:entry", ns)
             self.assertEqual([e.find("a:id", ns).text for e in entries], [i["id"] for i in feed["items"]])
+            self.assertEqual(len({i["id"] for i in feed["items"]}), 2)
         relay = [mk("Portal", "CVE-2021-44228", "2026-11-20", "exploited", "https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv")]
         self.assertEqual(build_mod.build_threats(cat, relay, kev)[0][0]["date"], "2021-12-10")   # a KEV relay row keeps KEV's date
 
