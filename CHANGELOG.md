@@ -3,6 +3,53 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-18: Daily watch
+
+A quiet day for the watchlist: CISA added nothing on 18 December, and the advisory check found
+nothing new in watchlist components. The one serious new flaw is in a component that isn't on the
+watchlist: Node.js 26's JSON.parse memory corruption (CVE-2026-143945, 9.8, no login), for which
+the Node.js project confirms a working code-execution exploit. It meets the bar, but adding Node.js
+needs a change in xenolith-scanner first, so it waits for Ben as needs-decision.
+
+122 components, 644 tracked CVEs and 2 advisory IDs (unchanged), 1,282 statements; the candidates
+file has 63 entries (237 CVEs). The top 15 is unchanged; NemesIIS stays first (91).
+
+- **Statements (3 new), from Zimbra's own pages:** Zimbra Collaboration 10.1.23 (17 December)
+  fixes Java4Shell (bundled OpenJDK updated to 17.0.21.1) and PHP2Shell (bundled zimbra-php
+  updated to 8.3.37), and 10.1.22 (2 December) fixed CVE-2026-123007, -123633 and -113425 of
+  NGINX2Root by backporting the patches into its nginx proxy, so the proxy's version number does
+  not show the fix.
+- **Candidates:**
+  - New, needs-decision: `nodejs-cve-2026-143945`. Node.js is listed in nine suppliers' stored
+    inventories, and NI SystemLink Enterprise 2026-10 and 2026-11 bundle node 26.10.0 and 26.13.0.
+    The scanner's fingerprint pack marks `nodejs` as detect-only (`watchlist: false`), so the
+    pipeline test fails until that flag flips there; the entry says what to add afterwards. F5
+    says no F5 product is affected (K000164659).
+  - New, needs-decision: `netscaler-svm-cve-2026-141110`, split out of the adjacent-vector entry.
+    Defused Cyber reported on 15 December that an actor used the public proof of concept against
+    one of its NetScaler SVM decoys. The record still rates it adjacent (AV:A), and neither Citrix
+    nor CISA has confirmed exploitation.
+  - `zimbra-december-2026`: Zimbra's 10.1.23 fixes most of Rapid7's 3 December flaws. Five more
+    Rapid7 records are added: four stored XSS flaws that need a mailbox account (8.7) and the
+    GrantPermissionRequest delegation bypass (8.1). Four flaws in 10.1.23 have no CVE yet. Nothing
+    is reported exploited.
+  - `struts2-november-2026`: adds CVE-2026-133637 (S2-081, an OGNL injection through the Bean
+    Validation plugin; CISA scores it 8.8 and it needs a login). It is not exploited.
+- **Catalog:** `apache-httpd` gets the keyword H2oodwink, the name striga.ai gave CVE-2026-137827.
+- **Checked, unchanged:**
+  - The advisory IDs: Cacti's GHSA-5X85-G4VC-GQ53 has no CVE (OSV has no record). APEREO-CAS-2026-09-08
+    has none from Apereo; a scanner vendor maps its check to Thymeleaf's CVE-2026-41901, which is
+    not an assignment for the CAS flaw.
+  - Exploitation searches for the active not-exploited candidates. The OpenEMR, Vite, GeoServer,
+    vCenter, SAP and ASA reports found are about flaws already on the watchlist. PHP's 17 December
+    flaws are confirmed unexploited (Phoenix Security, 18 December). H2oodwink names only
+    CVE-2026-137827, so CVE-2026-130807 stays a candidate.
+  - Mitel MiCollab CVE-2026-146868, reported exploited, is a single product.
+- **Not read:** Cleo and WSO2 (HTTP 403), CODESYS and WordPress (HTTP 429), glibc (sourceware's bot
+  challenge), inetutils and ExifTool (no response), Juniper (redirect loop), Broadcom's advisory
+  list (it didn't render), ManageEngine and Ivanti (lists didn't load), and the 13 GitHub
+  advisory pages (the fetch waited for an approval no one was there to give).
+
 ## 2026-12-18: Component and product pages as tables, one status palette
 
 The census pages were the last card lists on the site. They are built from the sketch on the

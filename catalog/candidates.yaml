@@ -320,27 +320,54 @@ candidates:
       - https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
 
   - id: netscaler-december-2026-adjacent
-    name: "NetScaler SVM authentication bypass and routing-daemon memory bugs (adjacent network)"
-    cves: [CVE-2026-141110, CVE-2026-141114, CVE-2026-120866]
+    name: "NetScaler routing-daemon memory bugs (adjacent network)"
+    cves: [CVE-2026-141114, CVE-2026-120866]
     ids: [CTX697390, CTX697305]
     component: netscaler
     status: out-of-scope
     why: >-
-      Same bulletin. The records rate both with an adjacent attack vector (AV:A), and the watchlist
-      takes only network (AV:N) records: CVE-2026-141110 is an authentication bypass on the
-      NetScaler SVM management interface (9.4), CVE-2026-141114 memory bugs in the OSPFv3, IS-IS and
+      Same bulletin. The records rate them with an adjacent attack vector (AV:A), and the watchlist
+      takes only network (AV:N) records: CVE-2026-141114 is memory bugs in the OSPFv3, IS-IS and
       RIP routing daemon (7.7). NetScaler Console's CVE-2026-141122 and CVE-2026-141123
       (CTX697402) are adjacent too and in a separate product, so they are not recorded here.
       CVE-2026-120866 (BGP with a neighbour and no TCP-MD5, 7.7, adjacent) is from November's
-      CTX697305 and was added on 11 December 2026.
+      CTX697305 and was added on 11 December 2026. CVE-2026-141110 (the SVM authentication bypass)
+      moved to its own entry on 18 December 2026, when a decoy compromise was reported.
     recheck: >-
       A record revised to a network vector, or exploitation in the wild (KEV or a named source),
       which puts it to Ben.
     since: 2026-12-10
-    checked: 2026-12-11
+    checked: 2026-12-18
     sources:
       - https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
       - https://support.citrix.com/external/article/CTX697305
+
+  - id: netscaler-svm-cve-2026-141110
+    name: "NetScaler SVM management interface authentication bypass (CVE-2026-141110, adjacent network)"
+    cves: [CVE-2026-141110]
+    ids: [CTX697390]
+    component: netscaler
+    status: needs-decision
+    why: >-
+      Citrix's record rates it 9.4 with an adjacent attack vector (CVSS 4.0 AV:A, no login, no user
+      action; unchanged at its 15 December revision), so it was left out under the network-vector
+      rule on 10 December. Since then: a public proof of concept is reported from 13 December, and
+      Defused Cyber said on X on 15 December that an actor it assesses as an AI agent used it
+      against one of its NetScaler SVM decoys and spent about six hours on reconnaissance,
+      configuration theft and tampering. The reports come through Field Effect's blog (15
+      December) and Rescana; Citrix and CISA have not confirmed exploitation, CISA's assessment
+      still says none, and it is not in KEV. Borderline twice over: the record's vector keeps it
+      out under Ben's 9 December rule however it is exploited, and the only report is a vendor's
+      social post about a decoy, relayed by others. Fixed in 14.1-73.64 and 13.1-64.43.
+    recheck: >-
+      Ben's call. A KEV listing, a Citrix or CERT confirmation, or a record revised to a network
+      vector would settle it; if added, it goes under `netscaler` with the SVM builds as the fix.
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
+      - https://fieldeffect.com/blog/ai-driven-exploit-of-citrix-netscaler-vulnerability
+      - https://rescana.com/post/citrix-netscaler-ctx697390-flaws-need-no-login-to-crash-appliances-or-possibly-run-code-update-now
 
   # Apache HTTP Server 2.4.72 (9 December 2026). `apache-httpd` has a generic purl, so the
   # `advisories` check doesn't see its flaws; these were found on 11 December after Ben asked.
@@ -666,19 +693,22 @@ candidates:
       - https://www.darkreading.com/application-security/critical-php-flaws-code-execution-panic-php2shell
 
   - id: struts2-november-2026
-    name: "Apache Struts 6.13.0 and 7.5.0 access-control bypasses (S2-079, S2-086, S2-088)"
-    cves: [CVE-2026-133642, CVE-2026-133644, CVE-2026-133649]
+    name: "Apache Struts 6.13.0 and 7.5.0 fixes: access-control bypasses (S2-079, S2-086, S2-088) and Bean Validation OGNL injection (S2-081)"
+    cves: [CVE-2026-133642, CVE-2026-133644, CVE-2026-133649, CVE-2026-133637]
     component: struts2
     status: not-exploited
     why: >-
       Published 30 November 2026, scored by CISA (no CNA score): an action-path mapping bypass of
       path-based access rules (S2-086, 9.1) and two HTTP method restrictions that are not enforced
       (S2-088 and S2-079, 9.8). Each only matters where an application relies on that restriction.
-      Apache reports no attacks and no public exploit is reported. The rest of the batch (S2-080 to
-      S2-087, including an OGNL injection through the Bean Validation plugin) was not checked here.
+      Added 18 December: CVE-2026-133637 (S2-081; Apache rates it moderate, CISA 8.8, network,
+      needs a login), an OGNL injection where a Bean Validation constraint message includes the
+      submitted value; only applications using struts2-bean-validation-plugin are exposed. Apache
+      reports no attacks and no public exploit is reported for any of them. The rest of the batch
+      (S2-080, S2-082 to S2-085, S2-087) was not checked here.
     recheck: A KEV listing, a named exploitation report, public exploit code or a name.
     since: 2026-12-11
-    checked: 2026-12-11
+    checked: 2026-12-18
     sources:
       - https://cwiki.apache.org/confluence/display/WW/S2-088
       - https://securityonline.info/apache-struts-7-5-0-vulnerabilities-cve-2026-133642/
@@ -700,22 +730,37 @@ candidates:
       - https://openssl-library.org/news/secadv/20261201.txt
 
   - id: zimbra-december-2026
-    name: "Zimbra Collaboration Suite: OnlyOffice authorization bypass and stored XSS flaws (3 December 2026)"
+    name: "Zimbra Collaboration Suite: OnlyOffice authorization bypass, delegation bypass and stored XSS flaws (Rapid7, 3 December 2026; most fixed in 10.1.23)"
     cves: [CVE-2026-93646, CVE-2026-93648, CVE-2026-137834, CVE-2026-137835, CVE-2026-137836,
-           CVE-2026-137837]
+           CVE-2026-137837, CVE-2026-137838, CVE-2026-137839, CVE-2026-137840, CVE-2026-137841,
+           CVE-2026-137843]
     component: zimbra
     status: not-exploited
     why: >-
-      Records from Rapid7 (3 December 2026): an authorization bypass through the OnlyOffice
-      DocBuilder editor session token (9.8, no login) and five stored cross-site scripting flaws in
-      the Classic web client, the Attach Mail zimlet and the XML sanitizer (9.3, a victim opens the
-      message). Zimbra is an open-source server on the watchlist, where a flaw needs exploitation in
-      the wild reported by a named source; none is reported.
-    recheck: A KEV listing or a named exploitation report.
+      Records from Rapid7 (3 December 2026, all network): an authorization bypass through the
+      OnlyOffice DocBuilder editor session token (93646, 9.8, no login); five stored cross-site
+      scripting flaws in the Classic web client, the Attach Mail zimlet and the XML sanitizer that
+      an outside sender can plant (9.3, a victim opens the message); four more that need a mailbox
+      account (137838 to 137841, 8.7, print views, document previews, shared address books); and a
+      delegation bypass through the legacy GrantPermissionRequest handler (137843, 8.1, needs
+      authority over the mailbox). Zimbra's 10.1.23 (17 December 2026) fixes 93648, 137834 to
+      137836, 137838 to 137841 and 137843; its advisory list doesn't name 93646 or 137837. The same
+      release fixes four flaws with no CVE yet: command injection in zmauditswatch when
+      zimbra_additional_logging is on, two remote code execution flaws that need an admin login
+      (the zimbraMtaMyNetworks and zimbraSpamSubjectTag attributes) and a critical stored XSS in
+      HTML mail reported by CERT-In. Zimbra is an open-source server on the watchlist, where a flaw
+      needs exploitation in the wild reported by a named source; none is reported for any of them.
+      Left out: CVE-2026-93638 (reflected XSS on the login page, 6.1) and CVE-2026-93640 (local
+      privilege escalation, 7.8).
+    recheck: >-
+      A KEV listing or a named exploitation report. Then add the flaw under `zimbra`: the records
+      give 10.1.0 through 10.1.21, and Zimbra's fix is 10.1.23.
     since: 2026-12-11
-    checked: 2026-12-11
+    checked: 2026-12-18
     sources:
       - https://github.com/jburgess-r7/zimbra-vulnerability-tracker
+      - https://wiki.zimbra.com/wiki/Zimbra_Security_Advisories
+      - https://wiki.zimbra.com/wiki/Zimbra_Releases/10.1.23
 
   - id: erlang-otp-cve-2026-124286
     name: "Erlang/OTP TLS 1.2 client completes a handshake without a server certificate"
@@ -1391,3 +1436,41 @@ candidates:
     checked: 2026-12-17
     sources:
       - https://apereo.github.io/2026/12/17/vuln/
+
+  # Daily watch of 18 December 2026: Node.js, a shared runtime that is not on the watchlist yet.
+  - id: nodejs-cve-2026-143945
+    name: "Node.js 26 JSON.parse memory corruption with a demonstrated code-execution exploit (CVE-2026-143945)"
+    cves: [CVE-2026-143945]
+    component: nodejs
+    status: needs-decision
+    why: >-
+      Published 17 December 2026 by the OpenJS CNA: 9.8, network, no login, no user action. When
+      JSON.parse() rejects certain deeply nested, malformed documents, V8 14.6 releases memory it is
+      still using and the process runs on with corrupted memory, even if the error is caught, so any
+      Node.js 26 service that parses JSON from a request is exposed. The Node.js advisory says a
+      working code-execution exploit against an official 26.15.0 binary was reported to the project
+      and reproduced (it needed a response echoing the parsed data, the exact binary and no reverse
+      proxy; behind nginx it failed). Only 26.x (26.0.0 to 26.15.0, fixed in 26.15.1) and the 27
+      alpha (fixed in 27.0.0-alpha.0.4.0) are affected; 24 and 22 are not. Not in KEV; CISA's
+      assessment says no exploitation, automatable, total impact. F5 says no F5 product is affected
+      (K000164659). The flaw meets the bar for a shared component (vendor-confirmed exploit code,
+      like Samba's on 17 December), and Node.js is shared: nine suppliers' stored inventories list
+      it, and NI SystemLink Enterprise 2026-10 and 2026-11 list node 26.10.0 and 26.13.0, which
+      would be flagged. It was not added because Node.js is a new component and
+      benheise/xenolith-scanner's fingerprint pack marks `nodejs` as detect-only (watchlist:
+      false): tests/test_pipeline.py fails until that flag flips there, the publish workflow runs
+      the tests, and this run may not change the scanner or the synced copy.
+    recheck: >-
+      Ben: set `watchlist: true` on the `nodejs` fingerprint in xenolith-scanner, run
+      `python tools/sync_fingerprints.py`, then add a `nodejs` component (purl
+      pkg:github/nodejs/node, cpe cpe:2.3:a:nodejs:node.js, cve_products {vendor: nodejs, product:
+      node}, security_page https://nodejs.org/en/blog/vulnerability, notices_names
+      '^node(?:\.?js)?$' and '^node[-_ ]js$') with ranges 26.0.0 to 26.15.1 and 27.0.0-alpha.0 to
+      27.0.0-alpha.0.4.0, plus a demonstrated_preauth statement for Node.js and F5's not-affected
+      row. Or decide Node.js stays off the watchlist.
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
+      - https://www.openwall.com/lists/oss-security/2026/12/17/12
+      - https://my.f5.com/manage/s/article/K000164659
