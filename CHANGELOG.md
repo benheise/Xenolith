@@ -3,7 +3,7 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
-## 2026-12-18: Daily watch
+## 2026-12-17: Daily watch
 
 CISA added three flaws to KEV on 17 December. Drupal's JSON:API access bypass goes on the
 watchlist; Barracuda's Email Security Gateway and Ping Identity's PingAM are single products and
@@ -17,8 +17,8 @@ in the list.
 candidates file has 61 entries (230 CVEs).
 
 **Top 15.** No new entry from this run: Drupal's JSON:API flaw scores 69 and Samba's svcctl
-flaw 51. With the build date moving to 18 December, F5's iControl REST CVE-2026-41225 (73) comes
-in at 15th and Drupal's November group (72) drops out. NemesIIS stays first (91).
+flaw 51. With the build date moving to 18 December (UTC), F5's iControl REST CVE-2026-41225
+(73) comes in at 15th and Drupal's November group (72) drops out. NemesIIS stays first (91).
 
 - **Added to the watchlist:**
   - `drupal`: CVE-2026-154269 (SA-CORE-2026-020, 16 December). The core JSON:API module leaks

@@ -1215,7 +1215,7 @@ candidates:
       - https://access.redhat.com/security/cve/CVE-2026-133222
 
 
-  # Daily watch of 18 December 2026: the PHP, Samba and Tomcat releases of 15 to 17 December,
+  # Daily watch of 17 December 2026: the PHP, Samba and Tomcat releases of 15 to 17 December,
   # Broadcom's VMSA-2026-0012 and Apereo's 17 December disclosure. Tomcat's 15 December batch was
   # missed by the 16 December runs: OSV had no advisories for it and Tomcat had no security page
   # in the list (added the same day).
@@ -1242,8 +1242,8 @@ candidates:
       A KEV listing, a named exploitation report, public exploit code, a name, or an advisory wave
       (several unrelated vendors). Then add the flaw to `php` with the records' per-branch fixes
       (8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1).
-    since: 2026-12-18
-    checked: 2026-12-18
+    since: 2026-12-17
+    checked: 2026-12-17
     sources:
       - https://www.php.net/ChangeLog-8.php
       - https://my.f5.com/manage/s/article/K000164643
@@ -1256,7 +1256,7 @@ candidates:
     status: not-exploited
     why: >-
       From the release that put CVE-2026-125632 and the KDC chain (CVE-2026-142147,
-      CVE-2026-154254) on the watchlist. The CVE records weren't published on 18 December, so the
+      CVE-2026-154254) on the watchlist. The CVE records weren't published when checked, so the
       scores are Samba's own (all network). Unauthenticated, AD domain controllers only: a heap
       overflow in the LDAP server through an LDAP length above 4 GB (135113, 9.8, may allow code
       execution as root, default configuration), a double free from one RootDSE search (142149,
@@ -1272,8 +1272,8 @@ candidates:
       A KEV listing, a named exploitation report or public exploit code (135113 is the likeliest);
       also check each record's vector once published. Then add it under `samba`, fixed in 4.23.15,
       4.24.11 and 4.25.4 (talloc: 2.6.0).
-    since: 2026-12-18
-    checked: 2026-12-18
+    since: 2026-12-17
+    checked: 2026-12-17
     sources:
       - https://www.samba.org/samba/history/security.html
       - https://www.samba.org/samba/security/CVE-2026-135113.html
@@ -1304,8 +1304,8 @@ candidates:
       A KEV listing, a named exploitation report or public exploit code. Then add it to `tomcat`
       with the per-branch ranges from Tomcat's security pages (fixed in 11.0.30, 10.1.63 and
       9.0.125; each page gives the first affected release).
-    since: 2026-12-18
-    checked: 2026-12-18
+    since: 2026-12-17
+    checked: 2026-12-17
     sources:
       - https://tomcat.apache.org/security-11.html
       - https://tomcat.apache.org/security-10.html
@@ -1324,8 +1324,8 @@ candidates:
     recheck: >-
       For Ben: likely out of scope at Apache's "low". A CVSS score in the record (CISA's) settles it
       like the rest of the batch (entry `tomcat-december-2026-disclosures`).
-    since: 2026-12-18
-    checked: 2026-12-18
+    since: 2026-12-17
+    checked: 2026-12-17
     sources:
       - https://tomcat.apache.org/security-11.html
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/136xxx/CVE-2026-136824.json
@@ -1348,8 +1348,8 @@ candidates:
     recheck: >-
       A KEV listing, a named exploitation report or public exploit code. Then add it under
       `vcenter` (first-party, no ranges; versions go in the statements).
-    since: 2026-12-18
-    checked: 2026-12-18
+    since: 2026-12-17
+    checked: 2026-12-17
     sources:
       - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937
 
@@ -1367,8 +1367,8 @@ candidates:
     recheck: >-
       Exploitation in the wild (a KEV listing or a named report; ESX guest escapes have been
       exploited before) puts it back to Ben as needs-decision.
-    since: 2026-12-18
-    checked: 2026-12-18
+    since: 2026-12-17
+    checked: 2026-12-17
     sources:
       - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937
 
@@ -1387,7 +1387,7 @@ candidates:
     recheck: >-
       A CVE or published details, and a named exploitation report or a KEV listing. Then add it
       under `apereo-cas` (its CVE, or this ID with an advisories entry), fixed in 7.3.10 and 8.0.6.
-    since: 2026-12-18
-    checked: 2026-12-18
+    since: 2026-12-17
+    checked: 2026-12-17
     sources:
       - https://apereo.github.io/2026/12/17/vuln/
