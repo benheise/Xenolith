@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from xenolith import build, history, scoring
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -343,35 +345,118 @@ def test_source_lists_keep_their_rule():
 
 
 # ---------------------------------------------------------------- census pages: one status palette, tables with a detail pane
+#
+# The review of the census pages changed five behaviours (hues swapped, order reversed, a mark on
+# every row, selection off, a filter that hides nothing) and every test still passed: they only
+# looked for strings. The tests below run the page's own functions under Node, and the two that
+# need a browser run where Playwright is installed.
 
-def test_a_status_is_a_word_beside_one_palette():
-    """The colour decision: the statement bar's five hues everywhere, and the word in ink."""
-    mark = _fn("statusMark")
-    assert 'class="sw sw-${esc(st)}" aria-hidden="true"' in mark and "esc(VERDICTS[st] || st)" in mark
-    for name in ("affected", "runtime_dependent", "fixed", "not_affected", "absent", "workaround", "under_investigation", "present", "unknown"):
-        assert f".sw-{name}" in PAGE, name
-    order = re.search(r"const STATUS_ORDER = \[(.*?)\];", PAGE).group(1)
-    assert [x.strip('" ') for x in order.split(",")][:3] == ["affected", "workaround", "under_investigation"]      # worst first
-    # the old seven badge colours no longer colour a statement, and the coloured-text badges are gone
-    for gone in ("function badge(", "function statementCard(", ".v-affected", ".v-fixed", 'class="incident"'):
+import shutil
+import subprocess
+
+NODE = shutil.which("node")
+
+
+def _js(names, expr):
+    """Evaluate `expr` with the named top-level declarations of the page's script in scope."""
+    parts = []
+    for name in names:
+        m = re.search(rf"^(?:function {re.escape(name)}\(|const {re.escape(name)} = )", PAGE, re.M)
+        assert m, name
+        end = PAGE.index("\n}\n", m.start()) + 2 if PAGE.startswith("function", m.start()) else PAGE.index(";\n", m.start()) + 1
+        if PAGE.startswith("const", m.start()) and PAGE[m.end()] == "{":                 # an object literal over several lines
+            end = PAGE.index("\n};\n", m.start()) + 3
+        parts.append(PAGE[m.start():end])
+    stubs = 'const esc = s => String(s ?? ""); const fmt = n => String(n); const ico = () => "";'
+    out = subprocess.run([NODE, "-e", stubs + "\n".join(parts) + f"\nconsole.log(JSON.stringify({expr}))"], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed")
+
+
+def _token(name: str, dark: bool = False) -> str:
+    block = PAGE[PAGE.index("@media (prefers-color-scheme: dark)"):] if dark else PAGE
+    return re.search(rf"--{name}: (#[0-9A-Fa-f]{{6}})", block).group(1).upper()
+
+
+def test_each_status_has_its_own_hue_and_none_is_green():
+    """One palette: the statement bar's five Okabe-Ito hues. A swap of two hues must fail here."""
+    assert {k: _token(k) for k in ("st-aff", "st-run", "st-fix", "st-not", "st-inv")} == {
+        "st-aff": "#D55E00", "st-run": "#E69F00", "st-fix": "#0072B2", "st-not": "#56B4E9", "st-inv": "#8A8A8A"}
+    rule = lambda status: re.search(rf"\.sw-{status}[^{{]*\{{([^}}]*)\}}", PAGE).group(1)
+    assert "var(--st-aff)" in rule("affected") and "gradient" not in rule("affected")
+    assert "var(--st-fix)" in rule("fixed") and "var(--st-run)" in rule("runtime_dependent") and "var(--st-not)" in rule("not_affected")
+    assert "var(--st-aff)" in rule("workaround") and "repeating-linear-gradient" in rule("workaround")          # the affected hue, hatched
+    assert "var(--st-inv)" in rule("under_investigation") and "repeating-linear-gradient" in rule("under_investigation")
+    assert "background" not in rule("present")                                                                   # an outline: nothing is claimed
+    for token in ("st-aff", "st-run", "st-fix", "st-not", "st-inv"):
+        r, g, b = (int(_token(token)[i:i + 2], 16) for i in (1, 3, 5))
+        assert not (g > r and g > b), token                                                                      # no status is green
+    for gone in ("function badge(", "function statementCard(", ".v-affected", ".v-fixed", "--investigating", "--runtime:"):
         assert gone not in PAGE, gone
-    for token in ("investigating", "runtime"):
-        assert f"var(--{token})" not in PAGE, token
-    sw = PAGE[PAGE.index("  .sw-affected {"):PAGE.index("  .sw-present, .sw-unknown {")]
-    assert set(re.findall(r"var\(--([a-z-]+)\)", sw)) == {"st-aff", "st-run", "st-fix", "st-not", "st-inv", "surface"}
+
+
+@needs_node
+def test_a_status_is_a_word_beside_its_square():
+    marks = _js(["VERDICTS", "statusMark"], '["affected","workaround","fixed","under_investigation","runtime_dependent","present","not_affected","absent","unknown"].map(k => statusMark(k))')
+    words = ["Affected, no fix", "Workaround only", "Fix released", "Investigating", "Uses host runtime", "Contains, not assessed", "Not affected", "Not present", "No status"]
+    for key, word, html in zip("affected workaround fixed under_investigation runtime_dependent present not_affected absent unknown".split(), words, marks):
+        assert f'class="sw sw-{key}"' in html and html.endswith(f"</i>{word}</span>"), html
+
+
+@needs_node
+def test_rows_that_want_attention_come_first_and_a_cve_under_investigation_counts():
+    rows = {"nofix": {"st": "affected", "c": {"CVE-1": "affected"}}, "work": {"st": "workaround", "c": {"CVE-1": "workaround"}},
+            "looking": {"st": "under_investigation", "c": {"CVE-1": "under_investigation"}},
+            "fixed_but": {"st": "fixed", "c": {"CVE-1": "fixed", "CVE-2": "under_investigation"}},       # the Citrix Log4Shell row
+            "range": {"st": "present", "rc": "in_range"}, "fixed": {"st": "fixed", "c": {"CVE-1": "fixed"}}, "contains": {"st": "present"}}
+    got = _js(["STATUS_ORDER", "statusOrder", "VERDICTS", "statusMark", "statuses", "hasStatus", "attention", "mixedStatuses", "statusCell"],
+              f"(rows => ({{rank: Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, attention(r)])), cell: statusCell(rows.fixed_but), plain: statusCell(rows.fixed), has: hasStatus(rows.fixed_but, 'under_investigation')}}))({json.dumps(rows)})")
+    assert got["rank"] == {"nofix": 0, "work": 0, "looking": 1, "fixed_but": 1, "range": 2, "fixed": 3, "contains": 4}
+    assert "Fix released" in got["cell"] and "1 CVE investigating" in got["cell"] and "CVE" not in got["plain"] and got["has"] is True
+    assert 'attention(a) - attention(b)' in _fn("showProduct") and 'r => hasStatus(r, "under_investigation")' in PAGE
+
+
+@needs_node
+def test_an_exploitation_mark_belongs_to_the_row_the_report_is_about():
+    rows = {"named": {"c": {"CVE-1": "affected"}, "px": "exploited", "pxc": ["CVE-1"]},
+            "other_flaw": {"c": {"CVE-2": "not_affected"}, "px": "exploited", "pxc": ["CVE-1"]},        # F5: not affected by another CVE
+            "no_flaw": {"px": "exploited", "pxc": ["CVE-1"]},
+            "own_weaker": {"c": {"CVE-3": "affected"}, "x": "demonstrated_postauth", "px": "demonstrated_preauth", "pxc": ["CVE-9"]},   # Samba
+            "none": {"c": {"CVE-1": "fixed"}}}
+    got = _js(["ownReport"], f"Object.fromEntries(Object.entries({json.dumps(rows)}).map(([k, r]) => [k, ownReport(r)]))")
+    assert got == {"named": "exploited", "other_flaw": None, "no_flaw": None, "own_weaker": "demonstrated_postauth", "none": None}
+    flaw = _fn("showProduct")
+    assert "In CISA KEV</span>` : \"\"}${rm ?" in flaw                       # both marks when both apply, not one or the other
+
+
+@needs_node
+def test_the_version_column_says_whose_version_it_is():
+    """A notices row read "11.1 / lists a vulnerable version": 11.1 was the product, the vulnerable version the component's."""
+    got = _js(["versionCell"], '[{e: "notices-file", v: "11.1", cv: "7.0.69", rc: "in_range", rcv: ["7.0.69"]}, {e: "advisory", v: "14.1 before 14.1-73.64"}, {e: "notices-file", v: "11.1"}, {}].map(versionCell)')
+    assert "component 7.0.69" in got[0] and "product version 11.1" in got[0] and "in a vulnerable range" in got[0]
+    assert got[0].index("component 7.0.69") < got[0].index("product version 11.1")
+    assert ">14.1 before 14.1-73.64<" in got[1] and "product version" not in got[1]
+    assert "product version 11.1" in got[2] and "not stated" in got[3]
+
+
+def test_only_host_components_offer_the_runs_on_it_filter():
+    assert '(f[0] !== "hosted" || HOSTS[id] || f[0] === filt[0])' in _fn("showComponent")
 
 
 def test_component_and_product_pages_are_tables_with_a_detail():
     comp, prod = _fn("showComponent"), _fn("showProduct")
-    assert '<table class="thr stt" role="table">' in comp and 'id="st-detail"' in comp and 'class="inc"' in comp and "statusBar(" in comp
+    assert '<table class="thr stt" role="table">' in comp and 'id="st-detail"' in comp and 'class="inc"' in comp and "statusBar(" in comp and "statusKey(" in comp
     assert '<table class="thr stt prod" role="table">' in prod and 'data-pf="vr"' in prod and 'id="pst-all"' in prod
-    assert PAGE.count("statementsTable(") == 3                              # the function and its two pages
     detail = _fn("statementDetail")
     for section in ("Version or fix", "Flaw by flaw", "What the source says", "Exploitation reports", "Source, and how it reached the census"):
         assert f"<h3>{section}</h3>" in detail, section
     assert 'view.startsWith("c:") || view.startsWith("p:") ? "" : "narrow"' in PAGE      # full width, like Threats
+    assert "[hidden] { display: none !important; }" in PAGE                               # a hidden button is hidden, whatever its class
 
 
 def test_a_long_notices_list_opens_short():
-    inv = PAGE[PAGE.index('id="invall"') - 2500:PAGE.index('id="invall"') + 1800]
+    inv = PAGE[PAGE.index('id="invall"') - 2500:PAGE.index('id="invall"') + 2200]
     assert "const cap = whole || t ? 400 : 30;" in inv and "all.hidden = rows.length <= cap || cap === 400;" in inv

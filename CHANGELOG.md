@@ -8,29 +8,62 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 The census pages were the last card lists on the site. They are built from the sketch on the
 design canvas.
 
-- **A component page is its flaws, then one table.** Four figures (products with a statement,
-  affected with no fix, named in exploitation reports, confirmed to contain it), then each
-  watched flaw as a block with its score, parts bar, CVEs, the evidence line the Threats table
-  uses and the note, then a bar of the statements by status and a table: product, status,
-  version or fix, exploitation reports, source, updated. Selecting a row shows the whole
-  statement in a pane beside the table at 1200 pixels and wider, and under the row below that.
-  Nothing was dropped from the old cards; it moved into the pane.
+- **A component page is its flaws, then one table.** Four figures (products with a statement;
+  affected with no fix; named in exploitation reports; and one of "listed as running on it",
+  "list a vulnerable version" or "confirmed to contain it", whichever the component has). Then
+  each watched flaw as a block with its score, parts bar, CVEs, the evidence line the Threats
+  table uses and the note. Then a bar of the statements by status with its key, and a table:
+  product, status, version or fix, reports on this flaw, source, updated. Selecting a row shows
+  the whole statement beside the table at 1440 pixels and wider, and under the row below that.
+  Every field of the old statement card is in that detail.
 - **A product page is one table.** Component, flaw, status, version or fix, source, updated,
-  with the rows that want attention first: no fix, investigating, a listed version in a
-  vulnerable range, then the rest. Status filters work in place. The exploitation mark shows
-  only on a row whose own CVEs the report names. The notices list opens at its first 30 rows.
+  with the rows that want attention first: no fix, anything still under investigation, a
+  component version in a vulnerable range, then the rest. Status filters work in place. The
+  notices list opens at its first 30 rows.
 - **One palette for a status.** The colour question is settled as the sketch recommended: the
   five hues of the statement bar (Okabe-Ito: vermillion affected, amber host runtime, blue fixed,
   sky blue not affected, grey investigating), with every status written as a word in ink beside
   a small square. Workaround-only is the affected hue hatched, investigating is hatched grey,
   "contains" is an outline. The seven badge colours they replace came within 0.6 of each other
   for a reader with deuteranopia (OKLab distance times 100; under 6 cannot be told apart); the
-  bar's five stay at 12.8 or more. Fixed is blue everywhere now; no status is green.
-- Status words: "Affected" is "Affected, no fix" and "Contains it" is "Contains, not assessed",
-  so a row reads without its filter.
+  bar's five stay at 12.5 or more for deuteranopia, protanopia and tritanopia. Fixed is blue
+  everywhere now; no status is green. Each square has an edge in the text colour, because amber
+  and sky blue alone are under 3:1 against white.
+- Status words: "Affected" is "Affected, no fix" and "Contains (not assessed)" is "Contains, not
+  assessed". The component page's filter chips keep their own names ("Contains it", "Affected"):
+  they are groups of statuses, not statuses.
 - Component and product pages use the full page width, as Threats does.
-- The old status colours remain only on the Why page's prose and on the provenance and
-  confidence chips, which are not statement statuses.
+- The old status colours remain on the Why page's prose, the wanted-list note on a product page
+  and the provenance and confidence chips, none of which is a statement's status.
+
+Behaviour that changed on purpose:
+
+- **A row's status no longer hides its CVEs'.** A row can be "Fix released" while one of its
+  CVEs is still under investigation (four rows today, all Log4j). The row says so under its
+  status, and the product page's order, counts and filters, and the component page's
+  "Investigating" filter, take the row for any status one of its CVEs has.
+- **The version column says whose version it is.** A notices row has the product's version and
+  the component's; the vulnerable one is the component's. It reads "component 7.0.69, product
+  version 11.1, in a vulnerable range".
+- **An exploitation mark is on the row the report is about.** A row gets the mark when it makes
+  the report itself or the product's report names one of its CVEs, and "for another flaw" when
+  the product is named for a different one. The old cards marked every row of a named product,
+  including "Not affected" rows about other CVEs. A row in CISA KEV shows both marks when both
+  apply.
+
+An independent review of these pages before they went out found six medium things and
+twenty smaller ones, none high; the three points above are its findings M3, M1 and M2/L7/L8.
+Also from it: the "Runs on it" filter had spread from the two host components to 75 others and
+is back to two; from the keyboard, opening a row moves focus to the pane, which has a way back
+to the row; a hidden "Show all" button was still drawn; product pages scrolled sideways between
+761 and about 870 pixels; a long source address ran out of the detail; the pane hid three
+columns between 1200 and 1366 pixels, so it now needs 1440; the notices count said "266 shown"
+over 30 rows. The first tests for these pages only looked for strings in the page, and five
+deliberate breakages passed them. They now run the page's own functions under Node, and three
+more run in a browser where Playwright is installed (not in CI).
+
+Found on the way and older than this change: a script error if the reader left a product page
+while its notices list was loading.
 
 ## 2026-12-18: One page for a flaw, sorting, short names and a short footer
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IhgdwNHSoFmCB6ljxKSS2H0zmFRjP4wHFVfqK+/ZWnc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aS8MP8DkPz5qAXItRrvSCTl8zZ387UhyYehz3lnyEB8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -31,8 +31,8 @@
     /* Names the census views use. */
     --panel: var(--surface); --muted: var(--ink-2); --line: var(--rule); --chip: #EEEEEA; --edge: var(--ink-3);
     /* Warm and cool accents the Why it matters page and the wanted list use. A vendor's status has its own squares (.sw). */
-    --affected: #B42318; --workaround: #B54708; --fixed: #067647; --investigating: #8A6A00;
-    --series: var(--accent); --runtime: #175CD3; --present: #6941C6; --neutral: #667085;
+    --affected: #B42318; --workaround: #B54708; --fixed: #067647;
+    --series: var(--accent); --present: #6941C6; --neutral: #667085;
     --radius: 8px;
     color-scheme: light dark;
   }
@@ -41,8 +41,8 @@
       --bg: #15171A; --surface: #1E2125; --ink: #E8E8E6 /* 13.2 */; --ink-2: #A8ADB3 /* 7.2 */; --ink-3: #A8ADB3;
       --accent: #6FC2B9 /* 7.8 */; --accent-ink: #0D1F1D; --sel: #1F302F; --rule: #2C3035; --track: #3A3F45;
       --crit: #F97066 /* 5.8 */; --high: #F5A05A /* 7.7 */; --medium: #D9B44A /* 8.1 */; --low: #A8ADB3;
-      --chip: #262A2E; --affected: #F97066; --workaround: #FDB022; --fixed: #47CD89; --investigating: #E5C454;
-      --runtime: #84ADFF; --present: #B692F6; --neutral: #98A2B3;
+      --chip: #262A2E; --affected: #F97066; --workaround: #FDB022; --fixed: #47CD89;
+      --present: #B692F6; --neutral: #98A2B3;
     }
   }
   * { box-sizing: border-box; }
@@ -69,8 +69,6 @@
   .stats { display: flex; gap: 18px; flex-wrap: wrap; margin: 6px 0 2px; }
   .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: 15px; }
-  button.stat { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
-  button.stat span { text-decoration: underline; text-underline-offset: 3px; }
   .cvelist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
   .cvelist li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 9px 12px;
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -86,7 +84,6 @@
   .badge.x-attempted, .badge.x-demonstrated_preauth, .badge.x-demonstrated_postauth { color: var(--ink); }
   .badge[class*="x-"] { white-space: normal; border-radius: 12px; }
   .row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-  .row .grow { min-width: 0; flex: 1; }
   .supplier { color: var(--muted); font-size: 15px; }
   .product { font-weight: 600; overflow-wrap: anywhere; }
   .meta { color: var(--muted); font-size: 13px; margin-top: 6px; overflow-wrap: anywhere; }
@@ -100,11 +97,10 @@
   .conf-likely { color: var(--workaround); border-color: var(--workaround); }
   .conf-possible { color: var(--neutral); }
   .wanted-flag { border-left: 3px solid var(--workaround); padding: 8px 12px; margin: 12px 0; background: var(--panel); border-radius: 6px; font-size: 15px; }
-  .cves { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .cve { display: inline-block; white-space: nowrap; font-size: 13px; line-height: 18px; font-family: var(--mono); background: var(--chip);
     border-radius: 6px; padding: 3px 7px; }
   details { margin-top: 6px; } summary { cursor: pointer; color: var(--muted); font-size: 15px; padding: 3px 0; }
-  a.product, a.act { display: inline-block; padding: 2px 0; }
+  a.act { display: inline-block; padding: 2px 0; }
   #app > p, #app > details, #app .meta, #app .notice, #app .card > p, footer p, footer li { max-width: 76ch; }
   .list { display: grid; gap: 8px; }
   .filter { width: 100%; font: inherit; padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--edge);
@@ -146,8 +142,6 @@
   .method th { font-weight: 600; } .method td.n, .method th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .method h2 { margin-top: 26px; } .method p, .method li { max-width: 68ch; }
   /* scored CVE list */
-  .metrics { display: flex; gap: 4px 16px; flex-wrap: wrap; margin-top: 6px; font-size: 15px; }
-  .metrics span { color: var(--muted); } .metrics b { color: var(--ink); font-variant-numeric: tabular-nums; margin-left: 4px; }
   .ctab { border-collapse: collapse; margin-top: 8px; font-size: 15px; width: 100%; max-width: 560px; }
   .ctab th { text-align: left; font-weight: 400; color: var(--muted); font-size: 13px; padding: 2px 12px 4px 0; border-bottom: 1px solid var(--line); }
   .ctab td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: middle; }
@@ -277,7 +271,7 @@
   .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .btn[aria-pressed="true"] .muted { color: inherit; opacity: .8; }
   .thr .c-prod .sub { white-space: nowrap; }
-  .tscroll { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; }
+  .tscroll { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; position: relative; }
   .thr { width: 100%; border-collapse: collapse; }
   .thr th, .thr td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; font-weight: 400; }
   .thr thead th { font-size: 13px; font-weight: 600; color: var(--ink-2); vertical-align: bottom; border-bottom-color: var(--ink-3); white-space: nowrap; }
@@ -314,6 +308,7 @@
   .take { display: flex; gap: 6px 20px; flex-wrap: wrap; align-items: center; font-size: 13px; }
   .take span { color: var(--ink-3); }
   /* the selected flaw, beside the table on a wide screen */
+  [hidden] { display: none !important; }
   .pane { display: none; }
   .fl section { padding: 16px 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
   .fl h3, .fpage section > h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
@@ -350,6 +345,7 @@
   .st-i { background: var(--st-inv); background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 5px); }
   .stkey { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
   .stkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .stkey .stw { font-weight: 400; gap: 0; } .sect > .stkey { margin: 0 0 12px; }
   .stkey b { color: var(--ink); font-variant-numeric: tabular-nums; }
   @media (min-width: 1200px) {
     .pane { display: flex; flex-direction: column; flex: 0 0 440px; min-width: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
@@ -385,12 +381,16 @@
   .hist li { display: flex; gap: 12px; padding: 5px 0; line-height: 1.4; } .hist time { flex: none; width: 92px; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
   /* a vendor's status: a word in ink beside a square that takes its colour from the statement bar */
   .stw { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
-  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  /* A square is told from its background by an edge in the text colour, whatever its hue and whatever it sits on. */
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px var(--ink-3);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .stbar i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .sw-affected { background: var(--st-aff); } .sw-runtime_dependent { background: var(--st-run); } .sw-fixed { background: var(--st-fix); }
   .sw-not_affected, .sw-absent { background: var(--st-not); }
   .sw-workaround { background: var(--st-aff) repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 5px); }
   .sw-under_investigation { background: var(--st-inv) repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 5px); }
-  .sw-present, .sw-unknown { box-shadow: inset 0 0 0 1.5px var(--ink-3); } .sw-unknown { opacity: .55; }
+  .sw-present, .sw-unknown { box-shadow: inset 0 0 0 1.5px var(--ink-3); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 70%, transparent); }
+  .sw.sw-unknown { box-shadow: none; border: 1.5px dotted var(--ink-3); border-color: color-mix(in srgb, currentColor 70%, transparent); }
   .cst { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 6px; }
   .btn .sw { margin-right: 1px; }
   .hotword { font-size: 13px; font-weight: 700; }
@@ -409,6 +409,13 @@
   .stt .ver { color: var(--ink-2); overflow-wrap: anywhere; } .stt .ev.sm { font-size: 13px; font-weight: 400; } .stt .c-upd { white-space: nowrap; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .stt .c-more { text-align: right; white-space: nowrap; } .stt .linkbtn { font-size: 13px; min-height: 24px; padding: 2px 0; }
   .stt tr.drow > td { background: var(--bg); padding: 4px 16px 6px; } .stt tr.sel > * { background: var(--sel); }
+  .fl section p a, .fl .cvst a { overflow-wrap: anywhere; } .stt .mix { font-size: 13px; color: var(--ink-2); font-weight: 400; white-space: normal; }
+  .stt .c-st .stack { gap: 2px; }
+  /* the statements pane needs more room than the Threats pane: under 1440 pixels the detail opens under its row */
+  @media (max-width: 1439px) { .pane.stp { display: none; } }
+  /* between a phone and a laptop the source column gives its room to the others; the source is in each row's detail */
+  @media (min-width: 761px) and (max-width: 1023px) { .stt .c-src, .stt .h-src { display: none; } .stt .stw { white-space: normal; } .thr.stt th, .thr.stt td { padding-left: 10px; padding-right: 10px; }
+    .thr.stt thead th { white-space: normal; } .stt .c-name .name, .stt .c-name .sub { overflow-wrap: anywhere; } }
   .acc { max-width: 760px; } .acc .top { padding: 12px 0 14px; } .acc h3:first-of-type { font-size: 13px; }
   .fl h3 { margin: 0; } .fl .top h3 { font-size: 20px; color: var(--ink); line-height: 1.25; }
   .cvst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; } .cvst li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -465,6 +472,7 @@
     .thr .c-prod .sub::before, .thr .c-due .sub::before, .thr .c-ev .rw::before { content: "· "; }
     .thr.stt tbody tr { padding-left: 16px; } .stt .c-st, .stt .c-ver, .stt .c-flaw { flex: 0 0 100%; min-width: 0; }
     .stt .c-rep, .stt .c-src, .stt .c-upd, .stt .c-more { font-size: 13px; color: var(--ink-2); white-space: nowrap; text-align: left; } .stt .c-src { white-space: normal; }
+    .thr.stt tbody tr.sel { background: var(--sel); }
     .thr.stt tbody tr.drow { display: block; padding: 0 16px 10px; } .stt tr.drow > td { display: block; padding: 0; background: none; }
     .inc-sc { flex-basis: 100%; flex-direction: row; align-items: center; gap: 12px; }
     .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; } .filters::-webkit-scrollbar { display: none; }
@@ -475,7 +483,8 @@
   }
   @media print {
     :root { --bg: #fff; --surface: #fff; --ink: #000; --ink-2: #333; --ink-3: #444; --rule: #bbb; --track: #ccc; --sel: #fff; --accent: #000; }
-    header .tabs, .search, .hint, .filters, .pane, .take, .acts, .seen .btn, .skip, footer > *, .chg aside, #more-changes, .back { display: none !important; }
+    header .tabs, .search, .hint, .filters, .pane, .take, .acts, .seen .btn, .skip, footer > *, .chg aside, #more-changes, .back,
+    .more, input.filter, .stt .c-more, .stt tr.drow, #invall, #cdx, .crumb { display: none !important; }
     footer > .built { display: block !important; }
     .wrap { max-width: none; padding: 0; } body { font-size: 11pt; }
     .tscroll, .kpi { border-color: #999; } .thr tbody tr, .events li, .kpi { break-inside: avoid; }
@@ -535,7 +544,7 @@ const FILTERS = [
   ["contains", "Contains it", r => CONTAINS.has(r.st)],
   ["affected", "Affected", r => r.st === "affected" || r.st === "workaround"],
   ["fixed", "Fix released", r => r.st === "fixed"],
-  ["under_investigation", "Investigating", r => r.st === "under_investigation"],
+  ["under_investigation", "Investigating", r => hasStatus(r, "under_investigation")],
   ["not_affected", "Not affected / not present", r => r.st === "not_affected" || r.st === "absent"],
   ["runtime_dependent", "Host runtime", r => r.st === "runtime_dependent"],
   // Products listed as running on, or embedding, a host component (IIS, ASP.NET) with no CVE assessed.
@@ -545,7 +554,6 @@ const FILTERS = [
   ["attempted", "Exploit attempts seen", r => r.px === "attempted"],
   ["demonstrated", "Exploit shown", r => r.px === "demonstrated_preauth" || r.px === "demonstrated_postauth"],
 ];
-const EXPLOIT_FILTERS = new Set(["exploited", "attempted", "demonstrated"]);   // hidden when a component has none
 const PAGE = 50;
 const REPO = "https://github.com/benheise/Xenolith";
 
@@ -919,10 +927,11 @@ async function showComponent(id, filterKey, text) {
       f.k ? `Ransomware use: ${(i.kev_ransomware || []).length || f.ransomware ? "known" : "unknown"}.` : "",
       due ? `Federal due date ${dateEl(due.day)}, ${due.rel}.` : ""].filter(Boolean).join(" ");
     return `<section class="inc">
-      <div class="inc-sc">${sc && sc.t != null ? `<a class="sc" href="#score" title="Threat score ${sc.t} of 100. How the score works"><b>${sc.t}</b>${bandWord(sc.t)}</a>${anatomy(sc)}` : `<span class="sub">not scored</span>`}</div>
+      <div class="inc-sc">${sc && sc.t != null ? `<a class="sc" href="#score" title="Threat score ${Number(sc.t)} of 100. How the score works"><b>${Number(sc.t)}</b>${bandWord(sc.t)}</a>${anatomy(sc)}` : `<span class="sub">not scored</span>`}</div>
       <div class="inc-main">
         <h2>${best ? `<a href="#v=${encodeURIComponent(best.v)}">${esc(i.name)}</a>` : esc(i.name)} <span class="sub">${esc(i.year)}</span></h2>
-        ${list.length ? `<span class="id">${list.slice(0, 3).map(r => cveLink(r.v)).join(" ")}${list.length > 3 ? ` <span class="sub">+${list.length - 3} more</span>` : ""}</span>` : ""}
+        ${list.length ? `<span class="id">${list.slice(0, 3).map(r => cveLink(r.v)).join(" ")}${list.length > 3 ? ` <span class="sub">+${list.length - 3} more</span>` : ""}${list.length === 1 && (typeof best.s === "number" || best.e != null)
+          ? ` <span class="sub">${[typeof best.s === "number" ? `CVSS ${best.s.toFixed(1)}` : "", best.e != null ? `EPSS ${epssPct(best.e)}` : ""].filter(Boolean).join(" · ")}</span>` : ""}</span>` : ""}
         ${f ? `<p><b>${ico(e.mark)} ${e.word}.</b> ${facts}</p>` : ""}
         ${i.note ? `<p class="sub">${esc(i.note)}</p>` : ""}
         ${Object.entries(i.hp || {}).filter(([, n]) => [].concat(n)[0]).map(([hc, n]) => `<p class="sub">Also check the servers of ${hostLink(hc, n)}</p>`).join("")}
@@ -935,7 +944,8 @@ async function showComponent(id, filterKey, text) {
   const named = Object.values(x).reduce((a, b) => a + b, 0);
   const tile = (n, label, sub) => `<div class="kpi"><b>${fmt(n)}</b><span>${label}</span><span class="sub">${sub}</span></div>`;
   const tiles = [
-    tile(c.stated ?? c.products, "products with a statement", `${fmt(rows.length)} statement${rows.length === 1 ? "" : "s"}`),
+    tile(c.stated ?? c.products, "products with a statement", (c.stated ?? c.products) ? `${fmt(rows.length)} statement${rows.length === 1 ? "" : "s"}`
+      : `${fmt(rows.length)} listing${rows.length === 1 ? "" : "s"} from vendor documents, none a statement on a flaw`),
     tile(v.affected || 0, "affected, no fix stated", [v.workaround ? `${fmt(v.workaround)} with a workaround only` : "", `${fmt(v.under_investigation || 0)} under investigation`].filter(Boolean).join(" · ")),
     tile(named, "named in exploitation reports", named ? [x.exploited ? `${fmt(x.exploited)} in attacks` : "", x.attempted ? `${fmt(x.attempted)} attempts` : "",
       (x.demonstrated_preauth || 0) + (x.demonstrated_postauth || 0) ? `${fmt((x.demonstrated_preauth || 0) + (x.demonstrated_postauth || 0))} exploit shown` : ""].filter(Boolean).join(", ") : "none reported for a product"),
@@ -943,7 +953,6 @@ async function showComponent(id, filterKey, text) {
       : c.in_range ? tile(c.in_range, "list a vulnerable version", "in their own notices; the vendor may have backported a fix")
       : tile(c.contains, "confirmed to contain it", "by a statement or the vendor's own notices"),
   ].join("");
-  const SWATCH = { affected: "affected", fixed: "fixed", under_investigation: "under_investigation", not_affected: "not_affected", runtime_dependent: "runtime_dependent" };
   app.innerHTML = `
     <div class="lead">
       <a class="crumb" href="#census" id="back">Census, all components</a>
@@ -955,9 +964,9 @@ async function showComponent(id, filterKey, text) {
     ${incidents}
     <section class="sect" aria-labelledby="st-title">
       <div class="hd"><h2 id="st-title">Vendor statements</h2><span class="sub13">Each row is one claim from one source, linked back to it</span></div>
-      ${statusBar(rows)}
-      <div class="filters" role="group" aria-label="Filter by status">
-        ${FILTERS.filter(f => f[0] === "all" || f[0] === filt[0] || counts[f[0]]).map(f => `<button type="button" class="btn" data-f="${f[0]}" aria-pressed="${f[0] === filt[0]}">${SWATCH[f[0]] ? `<i class="sw sw-${SWATCH[f[0]]}" aria-hidden="true"></i>` : ""}${f[1]} <span class="muted">${fmt(counts[f[0]])}</span></button>`).join("")}
+      ${statusBar(rows)}${rows.length ? statusKey(rows) : ""}
+      <div class="filters" role="group" aria-label="Filter the statements">
+        ${FILTERS.filter(f => (f[0] === "all" || f[0] === filt[0] || counts[f[0]]) && (f[0] !== "hosted" || HOSTS[id] || f[0] === filt[0])).map(f => `<button type="button" class="btn" data-f="${f[0]}" aria-pressed="${f[0] === filt[0]}">${f[1]} <span class="muted">${fmt(counts[f[0]])}</span></button>`).join("")}
       </div>
       <div class="split">
         <div class="ranked">
@@ -965,11 +974,11 @@ async function showComponent(id, filterKey, text) {
           ${visible.length ? `<div class="tscroll"><table class="thr stt" role="table">
             <caption class="sr-only">Statements about ${esc(c.name)}, products named in exploitation reports first</caption>
             <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Product</th><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Version or fix</th>
-              <th role="columnheader" scope="col">Exploitation reports</th><th role="columnheader" scope="col">Source</th><th role="columnheader" scope="col">Updated</th></tr></thead>
-            <tbody role="rowgroup" id="rows"></tbody></table></div>` : `<p class="muted">No statements match this filter.</p>`}
+              <th role="columnheader" scope="col">Reports on this flaw</th><th role="columnheader" scope="col" class="h-src">Source</th><th role="columnheader" scope="col">Updated</th></tr></thead>
+            <tbody role="rowgroup" id="rows"></tbody></table></div>` : `<p class="muted">${rows.length ? "No statements match this filter." : "The census has no statement about this component yet."}</p>`}
           <button type="button" class="btn more" id="more" hidden>Show more</button>
         </div>
-        <aside class="pane fl" id="st-detail" aria-labelledby="st-h" tabindex="-1"></aside>
+        <aside class="pane fl stp" id="st-detail" aria-labelledby="st-h" tabindex="-1"${rows.length ? "" : " hidden"}></aside>
       </div>
     </section>`;
   $("#back").addEventListener("click", ev => { ev.preventDefault(); go({ census: 1 }); });
@@ -980,12 +989,12 @@ async function showComponent(id, filterKey, text) {
     tt = setTimeout(() => go({ c: id, f: filt[0], t: e.target.value.trim() }, true), 200);
   });
   const row = (r, i) => {
-    const rm = REPORT_MARKS[r.px];
+    const rm = REPORT_MARKS[ownReport(r)];
     return `<tr role="row" data-i="${i}">
       <th role="rowheader" scope="row" class="c-name"><div class="stack"><span class="sub">${esc(r.s)}</span><a class="name" href="#p=${encodeURIComponent(r.k)}" data-st="${i}">${esc(r.p)}</a></div></th>
-      <td role="cell" class="c-st">${statusMark(r.st)}</td>
+      <td role="cell" class="c-st">${statusCell(r)}</td>
       <td role="cell" class="c-ver">${versionCell(r)}</td>
-      <td role="cell" class="c-rep" data-l="Reports">${rm ? `<span class="ev">${ico(rm[0])} ${rm[1]}</span>` : `<span class="sub">none</span>`}</td>
+      <td role="cell" class="c-rep" data-l="Reports">${rm ? `<span class="ev">${ico(rm[0])} ${rm[1]}</span>` : `<span class="sub">${r.px ? "for another flaw" : "none"}</span>`}</td>
       <td role="cell" class="c-src" data-l="Source"><span class="sub">${esc(EVIDENCE[r.e] || r.e)}${r.src === "csaf" ? `, ${esc(statementSource(r))}` : ""}</span></td>
       <td role="cell" class="c-upd" data-l="Updated">${r.d ? shortEl(r.d) : `<span class="sub">no date</span>`}</td>
     </tr>`;
@@ -1000,7 +1009,7 @@ async function showComponent(id, filterKey, text) {
     more.textContent = `Show more (${fmt(visible.length - shown)} left)`;
   }
   more.addEventListener("click", page);
-  if (table) { page(); if (WIDE.matches) table.open(0, false); }
+  if (table) { page(); table.clear(); if (WIDE_ST.matches) table.open(0, false); }
   else pane.innerHTML = `<h2 id="st-h">No statement selected</h2><p class="sub">No statement matches this filter.</p>`;
   const on = app.querySelector('.filters .btn[aria-pressed="true"]');
   if (on) on.parentElement.scrollLeft = Math.max(0, on.offsetLeft - on.parentElement.offsetLeft - 16);
@@ -1041,7 +1050,7 @@ function rowProv(r) {
 // ---------------------------------------------------------------- product view
 async function showProduct(key) {
   const p = PBYKEY.get(key);
-  if (!p) { app.innerHTML = `<p class="muted">Unknown product.</p>`; return; }
+  if (!p) { statusEl.textContent = ""; app.innerHTML = `<h1>Unknown product</h1><p class="muted">The census has no product with this address. <a href="#census">Browse the census</a> or use the search box.</p>`; return; }
   statusEl.textContent = `Loading ${p.p}…`;
   const comps = Object.keys(p.c || {});
   const sections = await Promise.all(comps.map(async cid => {
@@ -1052,19 +1061,19 @@ async function showProduct(key) {
   }));
   // What needs a decision first: no fix, then still being looked into, then a vulnerable version in the
   // vendor's own notices, then the other statements on a flaw, then the plain "contains it" rows. Newest first within each.
-  const need = r => r.st === "affected" || r.st === "workaround" ? 0 : r.st === "under_investigation" ? 1 : r.rc === "in_range" ? 2 : Object.keys(r.c || {}).length ? 3 : 4;
-  const all = sections.flat().sort((a, b) => need(a) - need(b) || (b.d || "").localeCompare(a.d || "") || a.cname.localeCompare(b.cname));
+  const all = sections.flat().sort((a, b) => attention(a) - attention(b) || (b.d || "").localeCompare(a.d || "") || a.cname.localeCompare(b.cname));
   statusEl.textContent = `${comps.length} component${comps.length === 1 ? "" : "s"} with statements`;
-  const count = st => all.filter(r => r.st === st).length;
-  const open = count("affected") + count("workaround"), vuln = all.filter(r => r.rc === "in_range").length;
+  // A chip and a count take a row for any status it carries, its CVEs' included; the bar draws each row once, by its own word.
+  const count = st => all.filter(r => hasStatus(r, st)).length, own = st => all.filter(r => r.st === st).length;
+  const open = all.filter(r => attention(r) === 0).length, vuln = all.filter(r => r.rc === "in_range").length;
   const aka = akaShown(p);
   const tile = (n, label, sub, jump) => jump ? `<button type="button" class="kpi" data-jump="${jump}"><b>${fmt(n)}</b><span>${label}</span><span class="sub">${sub}</span></button>`
     : `<div class="kpi"><b>${fmt(n)}</b><span>${label}</span><span class="sub">${sub}</span></div>`;
   const tiles = [
     comps.length || p.inv ? tile(comps.length, `watched component${comps.length === 1 ? "" : "s"} inside`, `${fmt(all.length)} statement${all.length === 1 ? "" : "s"}`) : "",
-    all.length ? tile(open, "statements with no fix", [[count("fixed"), "fixed"], [count("not_affected") + count("absent"), "not affected"],
-      [count("under_investigation"), "under investigation"], [count("runtime_dependent"), "on the host's runtime"], [count("present") + count("unknown"), "not assessed"]]
-      .filter(x => x[0]).map(x => `${fmt(x[0])} ${x[1]}`).concat(vuln ? [`${fmt(vuln)} list${vuln === 1 ? "s" : ""} a vulnerable version`] : []).join(", ")) : "",
+    all.length ? tile(open, "statements with no fix", [[own("fixed"), "fixed"], [own("not_affected") + own("absent"), "not affected"],
+      [count("under_investigation"), "still under investigation"], [own("runtime_dependent"), "on the host's runtime"], [own("present") + own("unknown"), "not assessed"]]
+      .filter(x => x[0]).map(x => `${fmt(x[0])} ${x[1]}`).concat(vuln ? [`${fmt(vuln)} with a component version in a vulnerable range`] : []).join(", ")) : "",
     p.cv ? tile(p.cv, `CVE${p.cv === 1 ? "" : "s"} name this product`, `${fmt(p.kev || 0)} of them in CISA KEV`, p.kev ? "kev" : "all") : "",
     p.inv ? tile(p.inv, "components in its notices", "from the vendor's own third-party notices", "inv") : "",
   ].join("");
@@ -1074,21 +1083,21 @@ async function showProduct(key) {
     if (!ids.length) return `<span class="sub">no statement on a flaw</span>`;
     const inc = r.incidents.find(i => (i.cves || []).includes(ids[0]));
     // A report names this product for particular CVEs: the mark belongs on the rows about those, not on every row of the component.
-    const listed = inc && ids.some(v => (inc.kev || {})[v]), rm = (r.pxc || []).some(v => ids.includes(v)) ? REPORT_MARKS[r.px] : null;
+    const listed = inc && ids.some(v => (inc.kev || {})[v]), rm = REPORT_MARKS[ownReport(r)];
     return `<div class="stack">${inc ? `<span>${esc(inc.name.replace(/\s*\([^()]*\)/g, "") || inc.name)}</span>` : ""}
       <span class="id">${cveLink(ids[0])}${ids.length > 1 ? ` <span class="sub">+${ids.length - 1} more</span>` : ""}</span>
-      ${listed ? `<span class="ev sm">${ico("exploited")} In CISA KEV</span>` : rm ? `<span class="ev sm">${ico(rm[0])} ${rm[1]}</span>` : ""}</div>`;
+      ${listed ? `<span class="ev sm">${ico("exploited")} In CISA KEV</span>` : ""}${rm ? `<span class="ev sm">${ico(rm[0])} ${rm[1]}: this product</span>` : ""}</div>`;
   };
-  const row = (r, i) => `<tr role="row" data-i="${i}" data-s="${esc(r.st)}"${r.rc === "in_range" ? " data-vr" : ""}${i >= PAGE ? " hidden" : ""}>
+  const row = (r, i) => `<tr role="row" data-i="${i}" data-s="${esc([...new Set(statuses(r))].join(" "))}"${r.rc === "in_range" ? " data-vr" : ""}${i >= PAGE ? " hidden" : ""}>
       <th role="rowheader" scope="row" class="c-name"><a class="name" href="#c=${encodeURIComponent(r.cid)}">${esc(r.cname)}</a></th>
       <td role="cell" class="c-flaw">${flawOf(r)}</td>
-      <td role="cell" class="c-st">${statusMark(r.st)}</td>
+      <td role="cell" class="c-st">${statusCell(r)}</td>
       <td role="cell" class="c-ver">${versionCell(r)}</td>
       <td role="cell" class="c-src" data-l="Source"><span class="sub">${esc(EVIDENCE[r.e] || r.e)}${r.src === "csaf" ? `, ${esc(statementSource(r))}` : ""}</span></td>
       <td role="cell" class="c-upd" data-l="Updated">${r.d ? shortEl(r.d) : `<span class="sub">no date</span>`}</td>
       <td role="cell" class="c-more"><button type="button" class="linkbtn" data-st="${i}" aria-expanded="false">Details<span class="sr-only">: ${esc(r.cname)}, ${esc(VERDICTS[r.st] || r.st)}</span></button></td>
     </tr>`;
-  const present = STATUS_ORDER.filter(count);
+  const present = statusOrder(Object.fromEntries(all.flatMap(statuses).map(k => [k, 1])));
   const issue = `${REPO}/issues/new?title=${encodeURIComponent(`Composition data: ${p.s} ${p.p}`)}&body=${encodeURIComponent(`Product: ${p.s} — ${p.p}\nComponent:\nStatus:\nSource link (vendor advisory, notices document or SBOM):\n`)}`;
   app.innerHTML = `
     <button class="back" id="back">← Back</button>
@@ -1104,13 +1113,13 @@ async function showProduct(key) {
       ${statusBar(all)}
       <div class="filters" role="group" aria-label="Filter by status">
         <button type="button" class="btn" data-pf="" aria-pressed="true">All <span class="muted">${fmt(all.length)}</span></button>
-        ${present.map(k => `<button type="button" class="btn" data-pf="${k}" aria-pressed="false"><i class="sw sw-${k}" aria-hidden="true"></i>${esc(VERDICTS[k])} <span class="muted">${fmt(count(k))}</span></button>`).join("")}
-        ${vuln ? `<button type="button" class="btn" data-pf="vr" aria-pressed="false">Lists a vulnerable version <span class="muted">${fmt(vuln)}</span></button>` : ""}
+        ${present.map(k => `<button type="button" class="btn" data-pf="${esc(k)}" aria-pressed="false"><i class="sw sw-${esc(k)}" aria-hidden="true"></i>${esc(VERDICTS[k] || k)} <span class="muted">${fmt(count(k))}</span></button>`).join("")}
+        ${vuln ? `<button type="button" class="btn" data-pf="vr" aria-pressed="false">Vulnerable version listed <span class="muted">${fmt(vuln)}</span></button>` : ""}
       </div>
       <div class="tscroll"><table class="thr stt prod" role="table">
         <caption class="sr-only">Statements about watched components in ${esc(p.p)}</caption>
         <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Component</th><th role="columnheader" scope="col">Flaw</th><th role="columnheader" scope="col">Status</th>
-          <th role="columnheader" scope="col">Version or fix</th><th role="columnheader" scope="col">Source</th><th role="columnheader" scope="col">Updated</th><th role="columnheader" scope="col"><span class="sr-only">Details</span></th></tr></thead>
+          <th role="columnheader" scope="col">Version or fix</th><th role="columnheader" scope="col" class="h-src">Source</th><th role="columnheader" scope="col">Updated</th><th role="columnheader" scope="col"><span class="sr-only">Details</span></th></tr></thead>
         <tbody role="rowgroup" id="prows">${all.map(row).join("")}</tbody></table></div>
       <div class="take"><span id="pst-count" role="status" aria-live="polite"></span>${all.length > PAGE ? `<button type="button" class="btn" id="pst-all">Show all ${fmt(all.length)}</button>` : ""}</div>
     </section>` : ""}
@@ -1127,7 +1136,7 @@ async function showProduct(key) {
       table.clear();
       let n = 0, total = 0;
       body.querySelectorAll("tr[data-i]").forEach(tr => {
-        const match = !filter || (filter === "vr" ? tr.hasAttribute("data-vr") : tr.dataset.s === filter);
+        const match = !filter || (filter === "vr" ? tr.hasAttribute("data-vr") : tr.dataset.s.split(" ").includes(filter));
         total += match ? 1 : 0;
         tr.hidden = !match || (capped && n >= PAGE);
         n += tr.hidden ? 0 : 1;
@@ -1139,7 +1148,12 @@ async function showProduct(key) {
     };
     app.querySelectorAll("[data-pf]").forEach(b => b.addEventListener("click", () => { filter = b.dataset.pf; apply(); }));
     const more = $("#pst-all");
-    if (more) more.addEventListener("click", () => { capped = false; apply(); const first = body.querySelector(`tr[data-i="${PAGE}"] .name`); if (first) first.focus(); });
+    if (more) more.addEventListener("click", () => {
+      const waiting = [...body.querySelectorAll("tr[data-i][hidden]")];
+      capped = false; apply();
+      const first = waiting.find(tr => !tr.hidden);          // the first row the button brought in
+      if (first) first.querySelector(".name").focus();
+    });
     apply();
   }
   if (p.inv) renderInventory(key);
@@ -1206,7 +1220,7 @@ async function renderInventory(key) {
   let docs;
   try { docs = await loadJSON(`data/inventory/${encodeURIComponent(key.replace("/", "__"))}.json`); }
   catch { return; }
-  if (!box || !docs.length) return;
+  if (!box || !box.isConnected || !docs.length) return;      // the reader may have gone to another page while the list loaded
   box.innerHTML = `<h2>Components in its notices</h2>
     <p class="small muted">Everything the vendor lists in its own open source notices. Pick a product version, then filter.</p>
     <div class="chips" role="group" aria-label="Product version">${docs.map((d, i) =>
@@ -1221,7 +1235,7 @@ async function renderInventory(key) {
     const d = docs[cur], t = norm($("#invfilter").value);
     const rows = d.c.filter(([n]) => !t || norm(n).includes(t));
     const prov = provParts(d.fv, d.dp, d.h, d.e, true);
-    $("#invsrc").innerHTML = `Source: ${link(d.u)}${d.a ? ` (scan of ${esc(d.a)})` : ""} · retrieved ${dateEl(d.d)} · ${fmt(rows.length)} of ${fmt(d.c.length)} shown`
+    $("#invsrc").innerHTML = `Source: ${link(d.u)}${d.a ? ` (scan of ${esc(d.a)})` : ""} · retrieved ${dateEl(d.d)} · ${fmt(Math.min(rows.length, whole || t ? 400 : 30))} of ${fmt(d.c.length)} shown${t ? `, ${fmt(rows.length)} match the filter` : ""}`
       + (prov ? `<br>${prov}` : "");
     const cap = whole || t ? 400 : 30;
     $("#invtable").innerHTML = rows.slice(0, cap).map(([n, v]) =>
@@ -1229,7 +1243,7 @@ async function renderInventory(key) {
       + (rows.length > 400 && cap === 400 ? `<tr><td colspan="2" class="muted">… ${fmt(rows.length - 400)} more; use the filter</td></tr>` : "");
     const all = $("#invall");
     all.hidden = rows.length <= cap || cap === 400;
-    all.textContent = `Show all ${fmt(rows.length)}`;
+    all.textContent = rows.length > 400 ? `Show the first 400 of ${fmt(rows.length)}` : `Show all ${fmt(rows.length)}`;
   };
   box.querySelectorAll("[data-doc]").forEach(el => el.addEventListener("click", () => {
     cur = Number(el.dataset.doc);
@@ -1733,14 +1747,6 @@ function cveTable(rows, label) {
     <tbody>${rows.map(tr).join("")}</tbody></table>
     ${rows.length > CVE_SHOWN ? `<button class="linkbtn" data-all-cves aria-expanded="false" data-n="${rows.length}">Show all ${rows.length} CVEs</button>` : ""}`;
 }
-function cveMetrics(rows, extra = "") {
-  const kev = rows.filter(r => r.k).length;
-  const e = Math.max(-1, ...rows.map(r => r.e ?? -1)), s = Math.max(-1, ...rows.map(r => r.s ?? -1));
-  return `<div class="metrics">
-    ${s >= 0 ? `<span>${rows.length > 1 ? "Highest CVSS" : "CVSS"}<b>${s.toFixed(1)}</b></span>` : ""}
-    ${e >= 0 ? `<span>${rows.length > 1 ? "Highest EPSS" : "EPSS"}<b>${epssPct(e)}</b></span>` : ""}
-    <span>CISA KEV<b>${kev ? (rows.length > 1 ? `${kev} of ${rows.length} CVEs` : "Listed") : "No"}</b></span>${extra}</div>`;
-}
 app.addEventListener("click", ev => {
   const b = ev.target.closest("[data-all-cves]");
   if (!b) return;
@@ -2076,29 +2082,71 @@ function copyText(text, button) {
   else done(false);
 }
 const WIDE = window.matchMedia("(min-width: 1200px)");
+const WIDE_ST = window.matchMedia("(min-width: 1440px)");     // the statements pane: six columns need the room
 // ---------------------------------------------------------------- a vendor's status
 // A status is a word in ink beside a square. The square takes its colour from the statement bar, so
 // the bar, the filter chips and every row say the same thing: five hues and two textures, where
 // hatched means not settled (a workaround, an investigation) and an outline means no verdict.
 const STATUS_ORDER = ["affected", "workaround", "under_investigation", "runtime_dependent", "fixed", "not_affected", "absent", "present", "unknown"];
+// The statuses in `n`, worst first; one the page has no word for goes last and is still shown.
+function statusOrder(n) { return [...STATUS_ORDER.filter(k => n[k]), ...Object.keys(n).filter(k => n[k] && !STATUS_ORDER.includes(k)).sort()]; }
 function statusMark(st) { return `<span class="stw"><i class="sw sw-${esc(st)}" aria-hidden="true"></i>${esc(VERDICTS[st] || st)}</span>`; }
 function statusBar(rows) {
   const n = {};
   for (const r of rows) n[r.st] = (n[r.st] || 0) + 1;
-  const seen = STATUS_ORDER.filter(k => n[k]);
+  const seen = statusOrder(n);
   if (!seen.length) return "";
-  return `<div class="stbar" role="img" aria-label="${seen.map(k => `${n[k]} ${esc((VERDICTS[k] || k).toLowerCase())}`).join(", ")}">${seen.map(k => `<i class="sw-${k}" style="flex:${n[k]} 1 0"></i>`).join("")}</div>`;
+  return `<div class="stbar" role="img" aria-label="${seen.map(k => `${n[k]} ${esc((VERDICTS[k] || k).toLowerCase())}`).join(", ")}">${seen.map(k => `<i class="sw-${esc(k)}" style="flex:${n[k]} 1 0"></i>`).join("")}</div>`;
+}
+// Every status a row carries: its own, and any its CVEs have one by one. A row can read "Fix
+// released" while one of its CVEs is still under investigation; nothing that counts or orders rows
+// may lose that.
+function statuses(r) { return [r.st, ...Object.values(r.c || {})]; }
+function hasStatus(r, k) { return statuses(r).includes(k); }
+// Where a row belongs when the rows that want attention come first (0 is first).
+function attention(r) {
+  if (hasStatus(r, "affected") || hasStatus(r, "workaround")) return 0;
+  if (hasStatus(r, "under_investigation")) return 1;
+  if (r.rc === "in_range") return 2;
+  return Object.keys(r.c || {}).length ? 3 : 4;
+}
+// The statuses a row's CVEs have that its own word does not say, worst first: "1 CVE investigating".
+function mixedStatuses(r) {
+  const n = {};
+  for (const st of Object.values(r.c || {})) if (st !== r.st) n[st] = (n[st] || 0) + 1;
+  return statusOrder(n).map(k => [k, n[k]]);
+}
+function statusCell(r) {
+  const mix = mixedStatuses(r);
+  return `<div class="stack">${statusMark(r.st)}${mix.length ? `<span class="mix">${mix.map(([k, n]) => `${n} CVE${n === 1 ? "" : "s"} ${esc((VERDICTS[k] || k).toLowerCase())}`).join(", ")}</span>` : ""}</div>`;
+}
+function statusKey(rows) {
+  const n = {};
+  for (const r of rows) n[r.st] = (n[r.st] || 0) + 1;
+  return `<div class="stkey">${statusOrder(n).map(k => `<span class="stw"><i class="sw sw-${esc(k)}" aria-hidden="true"></i><b>${fmt(n[k])}</b>&nbsp;${esc((VERDICTS[k] || k).toLowerCase())}</span>`).join("")}</div>`;
 }
 const REPORT_MARKS = { exploited: ["exploited", "Named in attacks"], attempted: ["attempted", "Attempts seen"],
   demonstrated_preauth: ["poc", "Exploit shown"], demonstrated_postauth: ["poc", "Exploit shown"] };
+// The exploitation report that belongs on this row: one the row makes itself, or the product's
+// strongest when it names one of the row's own CVEs. A product named for another flaw is not
+// marked on this row.
+function ownReport(r) {
+  const ids = Object.keys(r.c || {});
+  return (r.pxc || []).some(v => ids.includes(v)) ? r.px : r.x || null;
+}
 function statementSource(r) {
   const src = SOURCES[r.src] || { name: r.src };
   return r.src === "csaf" ? (r.pub || r.cat || "Vendor") : src.name;
 }
+// The version column. A notices row has two versions, the product's and the component's inside it,
+// and the vulnerable one is the component's: each is said by name.
 function versionCell(r) {
-  const text = r.v || (r.cv ? `component version ${r.cv}` : "");
-  const clip = text.length > 96 ? text.slice(0, 95).replace(/[\s,;]+\S*$/, "") + "…" : text;
-  return `<div class="stack">${clip ? `<span class="ver">${esc(clip)}</span>` : `<span class="sub">not stated</span>`}${r.rc === "in_range" ? `<span class="hotword">lists a vulnerable version</span>` : ""}</div>`;
+  const clip = text => text.length > 96 ? text.slice(0, 95).replace(/[\s,;]+\S*$/, "") + "…" : text;
+  const notices = r.e === "notices-file" || !!r.cv;
+  const inRange = r.rc === "in_range", cver = inRange && (r.rcv || []).length ? r.rcv.join(", ") : r.cv;
+  const lines = [cver ? `<span class="ver">component ${esc(clip(String(cver)))}</span>` : "",
+    r.v ? `<span class="${cver ? "sub" : "ver"}">${notices ? "product version " : ""}${esc(clip(String(r.v)))}</span>` : ""].join("");
+  return `<div class="stack">${lines || `<span class="sub">not stated</span>`}${inRange ? `<span class="hotword">${cver ? "in a vulnerable range" : "lists a vulnerable version"}</span>` : ""}</div>`;
 }
 // Everything one statement says, for the pane beside a statements table or the space under its row.
 function statementDetail(r, opts = {}) {
@@ -2106,7 +2154,7 @@ function statementDetail(r, opts = {}) {
   const cves = Object.entries(r.c || {}).map(([cve, st]) => `<li>${cveLink(cve)}${statusMark(st)}</li>`).join("");
   const refs = (r.r || []).map(u => link(u)).join(" · ");
   const pv = rowProv(r), prov = provParts(pv.fv, pv.dp, pv.h, r.e, false);
-  const rm = REPORT_MARKS[r.px], url = safeUrl(r.u);
+  const own = ownReport(r), rm = REPORT_MARKS[own], url = safeUrl(r.u), hit = (r.pxc || []).filter(v => v in (r.c || {}));
   const version = [r.v ? `<p>${r.e === "notices-file" ? "Product version" : "Versions"}: ${esc(r.v)}</p>` : "",
     r.cv ? `<p>Component version: <b>${esc(r.cv)}</b></p>` : "",
     r.rc === "in_range" ? `<p><span class="flag hot">Vulnerable version listed</span> ${esc((r.rcv || []).join(", "))} is in the affected range of ${(r.rcc || []).map(cveLink).join(" ")}.
@@ -2122,8 +2170,9 @@ function statementDetail(r, opts = {}) {
     ${version ? `<section><h3>Version or fix</h3>${version}</section>` : ""}
     ${cves ? `<section><h3>Flaw by flaw</h3><ul class="cvst">${cves}</ul></section>` : ""}
     ${r.n ? `<section><h3>What the source says</h3><p>${esc(r.n)}</p></section>` : ""}
-    ${rm ? `<section><h3>Exploitation reports</h3><p><b>${ico(rm[0])} ${rm[1]}.</b> ${esc(EXPLOIT[r.px][1])}${r.x ? "" : " See the row that reports it for the source."}
-      ${(r.pxc || []).length ? `<span class="id">${r.pxc.map(cveLink).join(" ")}</span>` : ""}</p></section>` : ""}
+    ${rm ? `<section><h3>Exploitation reports</h3><p><b>${ico(rm[0])} ${rm[1]}.</b> ${esc(EXPLOIT[own][1])}${r.x ? "" : " Another row for this product carries the report and its source."}
+      ${hit.length ? `<span class="id">${hit.map(cveLink).join(" ")}</span>` : ""}</p></section>`
+      : REPORT_MARKS[r.px] ? `<section><h3>Exploitation reports</h3><p class="sub">None for the flaws this row is about. Reports name this product for another flaw${(r.pxc || []).length ? `: <span class="id">${r.pxc.map(cveLink).join(" ")}</span>` : "."}</p></section>` : ""}
     <section><h3>Source, and how it reached the census</h3>
       <p>${link(r.u, shortUrl(r.u))}</p>
       <p class="sub">${esc(r.src === "csaf" && r.pub === "CISA" ? "Advisory republished or written by CISA" : EVIDENCE[r.e] || r.e)} · ${esc(who)}${r.cat && r.src !== "csaf" ? ` · ${esc(r.cat)}` : ""}${prov ? `<br>${prov}` : ""}</p>
@@ -2137,11 +2186,13 @@ function statementDetail(r, opts = {}) {
 let openStatements = null;
 function statementsTable(body, pane, rowAt, opts = {}) {
   let sel = -1;
-  const usePane = () => !!pane && WIDE.matches;
+  const usePane = () => !!pane && WIDE_ST.matches;
   const trigger = tr => tr.querySelector("[data-st]");
   const clear = () => {
     body.querySelectorAll("tr.drow").forEach(x => x.remove());
-    body.querySelectorAll("tr.sel").forEach(tr => { tr.classList.remove("sel"); trigger(tr).removeAttribute("aria-current"); trigger(tr).setAttribute("aria-expanded", "false"); });
+    body.querySelectorAll("tr.sel").forEach(tr => { tr.classList.remove("sel"); trigger(tr).removeAttribute("aria-current"); });
+    // A row is "expanded" only where its detail opens under it; beside a pane it is "current".
+    body.querySelectorAll("[data-st]").forEach(el => usePane() ? el.removeAttribute("aria-expanded") : el.setAttribute("aria-expanded", "false"));
   };
   const open = (i, announce) => {
     const tr = body.querySelector(`tr[data-i="${i}"]`), r = rowAt(i);
@@ -2154,7 +2205,7 @@ function statementsTable(body, pane, rowAt, opts = {}) {
     if (usePane()) {
       trigger(tr).removeAttribute("aria-expanded");
       trigger(tr).setAttribute("aria-current", "true");
-      pane.innerHTML = statementDetail(r, { ...opts, h: "h2", id: "st-h" });
+      pane.innerHTML = statementDetail(r, { ...opts, h: "h2", id: "st-h" }) + `<p class="sub"><button type="button" class="linkbtn" data-row>Back to this row in the table</button></p>`;
       pane.scrollTop = 0;
       if (announce) statusEl.textContent = `${opts.inProduct ? r.cname : r.p} is shown in the detail pane`;
     } else {
@@ -2167,18 +2218,30 @@ function statementsTable(body, pane, rowAt, opts = {}) {
     if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
     ev.preventDefault();
     open(+a.dataset.st, true);
+    // From the keyboard (a click with no pointer) the pane is many rows away in tab order: go to it.
+    if (usePane() && ev.detail === 0 && sel >= 0) pane.focus();
+  });
+  if (pane) pane.addEventListener("click", ev => {
+    if (!ev.target.closest("[data-row]")) return;
+    const tr = body.querySelector("tr.sel");
+    if (tr) trigger(tr).focus();
   });
   const api = {
-    open, clear,
-    empty(text) { sel = -1; clear(); if (pane) pane.innerHTML = `<h2 id="st-h">No statement selected</h2><p class="sub">${esc(text)}</p>`; },
+    open,
+    clear() { sel = -1; clear(); },
     // The window crossed the width where the pane appears or goes: show the open statement the other way.
-    relay() { const i = sel; sel = -1; clear(); if (pane && !usePane()) pane.innerHTML = ""; if (i >= 0 || usePane()) open(i >= 0 ? i : 0, false); },
+    relay() {
+      if (!pane) return;
+      const i = sel; sel = -1; clear();
+      if (!usePane()) { pane.innerHTML = ""; if (/detail pane$/.test(statusEl.textContent)) statusEl.textContent = ""; }
+      if (i >= 0 || usePane()) open(i >= 0 ? i : 0, false);
+    },
     get body() { return body; },
   };
   openStatements = api;
   return api;
 }
-WIDE.addEventListener("change", () => { if (openStatements && openStatements.body.isConnected) openStatements.relay(); });
+WIDE_ST.addEventListener("change", () => { if (openStatements && openStatements.body.isConnected) openStatements.relay(); });
 
 let threatState = { sel: 0, on: new Set(), sort: "rank" };
 let currentFlaw = null;       // the flaw the Copy buttons act on: the pane's, or the CVE page's

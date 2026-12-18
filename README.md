@@ -68,15 +68,17 @@ CVE records + CISA KEV ──► data/spine/products.ndjson       (product regis
 
 | Status | Meaning |
 |---|---|
-| Affected | Product contains a vulnerable version; no fix stated |
+| Affected, no fix | Product contains a vulnerable version; no fix stated |
 | Workaround only | Affected; vendor published a mitigation but no fix |
 | Fix released | Product contained the component; vendor has shipped a fixed version |
 | Investigating | Vendor or tracker hasn't concluded |
 | Uses host runtime | Product runs on a copy you install and patch yourself (e.g. a PHP app) |
-| Contains (not assessed) | Component is listed in the vendor's notices, an SBOM or a scan; no CVE assessed |
+| Contains, not assessed | Component is listed in the vendor's notices, an SBOM or a scan; no CVE assessed |
 | Vulnerable version listed | The listed component version falls inside the CVE record's affected range. Confirm with the vendor |
 | Not affected | Vendor says the product isn't affected |
 | Not present | Vendor says the component isn't in the product at all |
+
+On the site each status is that word beside a small square: vermillion for affected (hatched when there is only a workaround), amber for a host runtime, blue for a fix, sky blue for not affected and not present, hatched grey for investigating, an outline for "contains". A row whose CVEs differ says so under its status ("Fix released, 1 CVE investigating"), and the per-CVE statuses are in the row's detail.
 
 Tracker rows are only as current as the tracker (the Log4j trackers were archived in 2022–2023). Always confirm against the vendor's own advisory before acting.
 
