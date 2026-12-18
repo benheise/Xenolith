@@ -56,7 +56,6 @@ class Fingerprint:
     name: str
     group: str = ""
     purl: str = ""
-    watchlist: bool = True              # false: detect-only (reported, not a census watchlist component)
     strings: list = field(default_factory=list)
     symbols: list = field(default_factory=list)
     probes: list = field(default_factory=list)
@@ -68,8 +67,12 @@ def load(path: Path = FINGERPRINTS) -> list[Fingerprint]:
     cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     out = []
     for cid, spec in (cfg.get("components") or {}).items():
-        fp = Fingerprint(id=cid, name=spec["name"], group=spec.get("group", ""), purl=spec.get("purl", ""),
-                         watchlist=spec.get("watchlist", True) is not False)
+        if "watchlist" in spec:
+            # The census decides what is tracked (catalog/components.yaml); the pack only says
+            # how to recognise a component. Same rule as the Go loader in xenolith-scanner.
+            raise ValueError(f"fingerprints: {cid}: the watchlist key is no longer used; "
+                             "catalog/components.yaml decides which components are on the watchlist")
+        fp = Fingerprint(id=cid, name=spec["name"], group=spec.get("group", ""), purl=spec.get("purl", ""))
         for s in spec.get("strings") or []:
             fp.strings.append({**s, "contains": s["contains"].encode(), "regex": re.compile(s["regex"].encode()),
                                "requires_any": [r.encode() for r in s.get("requires_any") or []],
@@ -647,9 +650,21 @@ def summarize(findings: list[Finding]) -> list[dict]:
     return sorted(groups.values(), key=lambda g: (g["component"], g["version"]))
 
 
-def to_cyclonedx(summary: list[dict], fingerprints: list[Fingerprint], target: str) -> dict:
+def census_link(group: str, name: str, version: str, cat=None) -> str | None:
+    """The watchlist component a finding belongs to, as the census itself decides it: with a
+    version, the way a submitted component is matched; without one, by name alone."""
+    if cat is None:
+        from . import catalog
+        cat = catalog.load()
+    full = f"{group}:{name}" if group else name
+    return cat.match_component(full, version, by_name_only=not (version or "").strip())
+
+
+def to_cyclonedx(summary: list[dict], fingerprints: list[Fingerprint], target: str, cat=None) -> dict:
     purls = {fp.id: fp.purl for fp in fingerprints}
-    tracked = {fp.id for fp in fingerprints if fp.watchlist}
+    if cat is None:
+        from . import catalog
+        cat = catalog.load()
     comps = []
     for i, g in enumerate(summary):
         c = {"type": "library", "bom-ref": f"f{i + 1}", "name": g["name"]}
@@ -665,7 +680,8 @@ def to_cyclonedx(summary: list[dict], fingerprints: list[Fingerprint], target: s
                           "methods": [{"technique": t, "confidence": round(g["confidence"], 2)} for t in sorted(g["techniques"])]}],
             "occurrences": [{"location": loc} for loc in g["locations"][:50]],
         }
-        c["properties"] = ([{"name": "xenolith:component", "value": g["component"]}] if g["component"] in tracked else []) + [
+        cid = census_link(g["group"], g["name"], g["version"], cat)
+        c["properties"] = ([{"name": "xenolith:component", "value": cid}] if cid else []) + [
             {"name": "xenolith:found_by", "value": "xenolith-fingerprint"},
             {"name": "xenolith:confidence", "value": f"{g['confidence']:.2f}"}]
         if g["notes"]:

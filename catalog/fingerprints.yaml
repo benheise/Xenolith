@@ -1,13 +1,20 @@
-# Fingerprints for the watchlist components in components.yaml.
+# Fingerprints for the components xenolith-scan identifies. The pack says how to recognise
+# a component, not whether it is tracked: the census decides that (Xenolith's
+# catalog/components.yaml), and findings are linked to it by the embedded snapshot of that
+# file (internal/watchlist), which the Sync from Xenolith workflow refreshes. A component the
+# census adds is linked from the next snapshot, with no change here.
 #
-# Used by `python -m xenolith fingerprint <file or folder>` (see CONTRIBUTING.md
-# section 3) and meant to be shared with the planned xenolith-scan tool
-# (design/xenolith-scan.md). Each one was checked against a real build of the
-# component; tests/test_pipeline.py keeps synthetic samples of every rule.
+# Owned by benheise/xenolith-scanner (see CONTRIBUTING.md and docs/design.md) and
+# embedded in the binary by `make sync`. Xenolith keeps a copy for
+# `python -m xenolith fingerprint`, refreshed by its tools/sync_fingerprints.py.
+# Each rule was checked against a real build of the component, and every rule's
+# synthetic samples run in the Go tests here and in Xenolith's Python tests.
 #
 # Per component:
-#   name, group      what a finding is reported as (must match the component's
-#                    notices_names in components.yaml; a test checks this)
+#   name, group      what a finding is reported as. When the census tracks the component,
+#                    its notices_names must link this name to this entry's id; the Go tests
+#                    check that against the snapshot, so a census change that breaks it
+#                    fails the Sync from Xenolith run and the pack follows the census.
 #   purl             template; {version} is filled in when known
 #   strings          version strings in executables and libraries (ELF, PE, Mach-O).
 #                    contains: literal bytes checked first (fast)
@@ -29,10 +36,6 @@
 #                    path; version from: pom (pom.properties), manifest, package_json,
 #                    content (content_regex with group v, read from the file itself),
 #                    or the regex's group v. confidence 0-1.
-#
-#   watchlist        false for detect-only entries: components the scanner reports (with
-#                    their versions) that are not on the census watchlist, so they carry
-#                    no xenolith:component link. Default true.
 #
 # Pack v2 (December 2026) adds, per rule or component:
 #   in               file classes a string rule or marker applies to: exec (ELF, PE and
@@ -179,7 +182,6 @@ components:
     group: javax.inject
     name: javax.inject
     purl: pkg:maven/javax.inject/javax.inject@{version}
-    watchlist: false
     source: "javax.inject-1.jar (JSR-330) is 6 class files and a manifest: no pom.properties, no version in the manifest"
     checked: ["Zipkin server 2.23.8 and 2.23.16 executable jars (corpus)"]
     paths:
@@ -240,7 +242,7 @@ components:
         regex: '(?:OpenJDK|Java HotSpot\(TM\)) (?:64-Bit )?(?:Server|Client|Minimal|Zero) VM \([^)]{1,80}\) for [\w-]{3,40} JRE \((?:[^)]{1,60}\) \()?(?P<v>\d+(?:\.\d+){0,4}(?:_\d+)?(?:[+-][^)\s]{1,60})?)\)(?: \([^)]{0,60}\))?, built on'
         requires_any: ["JNI_CreateJavaVM"]
 
-  # ---- detect-only (watchlist: false) -------------------------------------------------
+  # ---- libraries the corpus asked for -------------------------------------------------
   # Common native libraries the evaluation corpus showed Syft does not identify in
   # vendor builds (Pillow, psycopg2, Splunk, Wireshark, Electron apps). Each rule was
   # checked against a real build named in its comment.
@@ -257,7 +259,6 @@ components:
   zlib-ng:
     name: zlib-ng
     purl: pkg:generic/zlib-ng@{version}
-    watchlist: false
     strings:
       # (Wireshark 4.4.19's zlib-ng2.dll: " zlib-ng 2.1.5", next to zlib 1.2.13's banners)
       - contains: " zlib-ng "
@@ -266,7 +267,6 @@ components:
   sqlite:
     name: sqlite
     purl: pkg:generic/sqlite@{version}
-    watchlist: false
     probes:
       # returns SQLITE_VERSION_NUMBER (Splunk UF's libsqlite3: 3041002 = 3.41.2)
       - {symbol: sqlite3_libversion_number, decode: sqlite_number}
@@ -274,7 +274,6 @@ components:
   libpng:
     name: libpng
     purl: pkg:generic/libpng@{version}
-    watchlist: false
     strings:
       # png.c's header string; applications quote it too, so require libpng's own
       # version-mismatch messages (1.6.40 in Pillow keeps "Application built with libpng-")
@@ -285,7 +284,6 @@ components:
   libtiff:
     name: libtiff
     purl: pkg:generic/libtiff@{version}
-    watchlist: false
     strings:
       # TIFFGetVersion()'s string (Pillow's libtiff 4.5.1)
       - contains: "LIBTIFF, Version "
@@ -294,7 +292,6 @@ components:
   libjpeg-turbo:
     name: libjpeg-turbo
     purl: pkg:generic/libjpeg-turbo@{version}
-    watchlist: false
     strings:
       # (Pillow's libjpeg 3.0.0: "libjpeg-turbo version 3.0.0 (build 20230915)"; 10.0.0 has 2.1.5.1)
       - contains: "libjpeg-turbo version "
@@ -303,7 +300,6 @@ components:
   lcms2:
     name: lcms2
     purl: pkg:generic/lcms2@{version}
-    watchlist: false
     probes:
       # returns LCMS_VERSION (Pillow's liblcms2: 2150 = 2.15)
       - {symbol: cmsGetEncodedCMMversion, decode: lcms_number}
@@ -311,7 +307,6 @@ components:
   libpq:
     name: libpq
     purl: pkg:generic/postgresql@{version}
-    watchlist: false
     probes:
       # returns PG_VERSION_NUM (psycopg2-binary's libpq: 160000 = 16.0)
       - {symbol: PQlibVersion, decode: pg_number}
@@ -319,7 +314,6 @@ components:
   bzip2:
     name: bzip2
     purl: pkg:generic/bzip2@{version}
-    watchlist: false
     strings:
       # BZ2_bzlibVersion()'s string next to libbzip2's own error text (Splunk UF)
       - contains: "bzip2/libbzip2"
@@ -328,7 +322,6 @@ components:
   libarchive:
     name: libarchive
     purl: pkg:generic/libarchive@{version}
-    watchlist: false
     strings:
       # (Splunk UF's libarchive 3.6.2)
       - contains: "libarchive "
@@ -345,7 +338,6 @@ components:
   electron:
     name: electron
     purl: pkg:generic/electron@{version}
-    watchlist: false
     strings:
       # the user-agent template Electron compiles in, in every Electron app's main binary
       # (VS Code 1.95.3: "Chrome/128.0.6613.186 Electron/32.2.1")
@@ -372,7 +364,6 @@ components:
   qtwebengine:
     name: qtwebengine
     purl: pkg:generic/qtwebengine@{version}
-    watchlist: false
     strings:
       - contains: "QtWebEngine/"
         regex: 'QtWebEngine/(?P<v>\d+\.\d+\.\d+) Chrome/\d+\.\d+\.\d+\.\d+'
@@ -382,7 +373,6 @@ components:
   nodejs:
     name: node.js
     purl: pkg:generic/node.js@{version}
-    watchlist: false
     strings:
       # process.release.headersUrl, compiled into node and into Electron
       - contains: "-headers.tar.gz"
@@ -391,7 +381,6 @@ components:
   harfbuzz:
     name: harfbuzz
     purl: pkg:generic/harfbuzz@{version}
-    watchlist: false
     probes:
       # returns the literal HB_VERSION_STRING (Pillow 10.0.1's libharfbuzz: "8.2.0")
       - {symbol: hb_version_string, decode: string}
@@ -399,7 +388,6 @@ components:
   openjpeg:
     name: openjpeg
     purl: pkg:generic/openjpeg@{version}
-    watchlist: false
     probes:
       # (Pillow's libopenjp2: "2.5.0")
       - {symbol: opj_version, decode: string}
@@ -407,14 +395,12 @@ components:
   opus:
     name: opus
     purl: pkg:generic/opus@{version}
-    watchlist: false
     probes:
       - {symbol: opus_get_version_string, decode: string}
 
   lz4:
     name: lz4
     purl: pkg:generic/lz4@{version}
-    watchlist: false
     probes:
       # returns LZ4_VERSION_NUMBER (Wireshark 4.4.19's lz4.dll: 11000 = 1.10.0)
       - {symbol: LZ4_versionNumber, decode: decimal_mmp}
@@ -422,7 +408,6 @@ components:
   zstd:
     name: zstd
     purl: pkg:generic/zstd@{version}
-    watchlist: false
     probes:
       # returns ZSTD_VERSION_NUMBER (Wireshark's zstd.dll: 10506 = 1.5.6)
       - {symbol: ZSTD_versionNumber, decode: decimal_mmp}
@@ -438,7 +423,6 @@ components:
   gnutls:
     name: gnutls
     purl: pkg:generic/gnutls@{version}
-    watchlist: false
     strings:
       # (Wireshark's libgnutls-30.dll: "Enabled GnuTLS 3.8.13 logging...")
       - contains: "Enabled GnuTLS "
@@ -447,7 +431,6 @@ components:
   lua:
     name: lua
     purl: pkg:generic/lua@{version}
-    watchlist: false
     strings:
       # lua_ident (Wireshark's lua54.dll: "$LuaVersion: Lua 5.4.6  Copyright (C) 1994-2023 ...")
       - contains: "$LuaVersion: Lua "
@@ -456,7 +439,6 @@ components:
   krb5:
     name: krb5
     purl: pkg:generic/krb5@{version}
-    watchlist: false
     strings:
       # MIT Kerberos's build brand (Wireshark's krb5_64.dll: "KRB5_BRAND: krb5-1.22.1-final 1.22.1")
       - contains: "KRB5_BRAND: krb5-"
@@ -465,7 +447,6 @@ components:
   openj9:
     name: eclipse openj9
     purl: pkg:generic/openj9@{version}
-    watchlist: false
     strings:
       # IBM Semeru's lib/default/libj9vm29.so (17.0.15+6 with OpenJ9 0.51.0): a Java runtime
       # that isn't HotSpot, reported so a scan says which JVM it found. The version is
@@ -578,7 +559,7 @@ components:
   # =====================================================================================
   # Pack v2 additions (December 2026). Rules written from each component's own source
   # and checked against distribution builds with xenolith-factory (checked: factory, see
-  # catalog/fingerprint_checks.json). watchlist: false unless the census tracks it.
+  # catalog/fingerprint_checks.json). Linked to the watchlist only if the census tracks them.
   # =====================================================================================
 
   # ---- firmware and embedded userland
@@ -586,7 +567,6 @@ components:
   busybox:
     name: busybox
     purl: pkg:generic/busybox@{version}
-    watchlist: false
     source: "libbb/messages.c BANNER: \"BusyBox \" BB_VER \" (\" BB_EXTRA_VERSION \")\""
     checked: [factory]
     strings:
@@ -599,7 +579,6 @@ components:
   dropbear:
     name: dropbear
     purl: pkg:generic/dropbear@{version}
-    watchlist: false
     source: "sysoptions.h LOCAL_IDENT \"SSH-2.0-dropbear_\" DROPBEAR_VERSION"
     checked: [factory]
     strings:
@@ -617,7 +596,6 @@ components:
   linux:
     name: linux
     purl: pkg:generic/linux@{version}
-    watchlist: false
     source: "init/version.c linux_banner; Debian and Ubuntu append the upstream version after their ABI release name; .modinfo vermagic in modules"
     checked: ["OpenWrt 23.05.5 x86/64 combined image (kernel 5.15.167)", "OpenWrt 23.05.5 ath79 and ramips sysupgrade images (corpus)"]
     strings:
@@ -648,7 +626,6 @@ components:
   u-boot:
     name: u-boot
     purl: pkg:generic/u-boot@{version}
-    watchlist: false
     source: "include/version.h U_BOOT_VERSION_STRING \"U-Boot \" PLAIN_VERSION \" (\" U_BOOT_DATE ..."
     checked: [factory]
     strings:
@@ -663,7 +640,6 @@ components:
   libpcap:
     name: libpcap
     purl: pkg:generic/libpcap@{version}
-    watchlist: false
     source: "pcap.c pcap_lib_version(): PCAP_VERSION_STRING \"libpcap version \" PACKAGE_VERSION"
     checked: [factory]
     strings:
@@ -680,7 +656,6 @@ components:
   iptables:
     name: iptables
     purl: pkg:generic/iptables@{version}
-    watchlist: false
     source: "iptables/xtables-multi.c and xshared.c print XTABLES_VERSION with the backend name"
     checked: [factory]
     strings:
@@ -706,7 +681,6 @@ components:
   ppp:
     name: ppp
     purl: pkg:generic/ppp@{version}
-    watchlist: false
     source: "pppd/pathnames.h PPP_PLUGIN_DIR (the plugin directory is versioned)"
     checked: [factory]
     strings:
@@ -718,7 +692,6 @@ components:
   wpa_supplicant:
     name: wpa_supplicant
     purl: pkg:generic/wpa_supplicant@{version}
-    watchlist: false
     source: "wpa_supplicant/main.c usage(): \"wpa_supplicant v%s\" with VERSION_STR; the version literal sits next to it"
     checked: [factory]
     strings:
@@ -740,7 +713,6 @@ components:
   miniupnpd:
     name: miniupnpd
     purl: pkg:generic/miniupnpd@{version}
-    watchlist: false
     source: "miniupnpd/config.h MINIUPNPD_SERVER_STRING ... \"MiniUPnPd/\" MINIUPNPD_VERSION"
     checked: [factory]
     strings:
@@ -752,7 +724,6 @@ components:
   avahi:
     name: avahi
     purl: pkg:generic/avahi@{version}
-    watchlist: false
     source: "avahi-daemon/main.c PACKAGE_STRING \"avahi \" VERSION"
     checked: [factory]
     strings:
@@ -772,7 +743,6 @@ components:
   chrony:
     name: chrony
     purl: pkg:generic/chrony@{version}
-    watchlist: false
     source: "main.c / client.c print CHRONY_VERSION with \"chronyd (chrony) version %s\"; the version literal sits next to it"
     checked: [factory]
     strings:
@@ -793,7 +763,6 @@ components:
   dhcpcd:
     name: dhcpcd
     purl: pkg:generic/dhcpcd@{version}
-    watchlist: false
     source: "src/defs.h PACKAGE \"-\" VERSION in the start-up message"
     checked: [factory]
     strings:
@@ -805,7 +774,6 @@ components:
   tcpdump:
     name: tcpdump
     purl: pkg:generic/tcpdump@{version}
-    watchlist: false
     source: "tcpdump.c print_version(): \"%s version \" PACKAGE_VERSION"
     checked: [factory]
     strings:
@@ -827,7 +795,6 @@ components:
   lldpd:
     name: lldpd
     purl: pkg:generic/lldpd@{version}
-    watchlist: false
     source: "src/daemon/lldpd.c start-up log: PACKAGE_STRING \" starting...\""
     checked: [factory]
     strings:
@@ -839,7 +806,6 @@ components:
   e2fsprogs:
     name: e2fsprogs
     purl: pkg:generic/e2fsprogs@{version}
-    watchlist: false
     source: "version.h E2FSPROGS_VERSION next to E2FSPROGS_DATE in mke2fs's banner"
     checked: [factory]
     strings:
@@ -855,7 +821,6 @@ components:
   bash:
     name: bash
     purl: pkg:generic/bash@{version}
-    watchlist: false
     source: "version.c sccs_version \"@(#)Bash version \" SCCSVERSION"
     checked: [factory]
     strings:
@@ -867,7 +832,6 @@ components:
   nftables:
     name: nftables
     purl: pkg:generic/nftables@{version}
-    watchlist: false
     source: "src/main.c and src/libnftables.c: PACKAGE_VERSION next to \"nftables\" and RELEASE_NAME"
     checked: [factory]
     strings:
@@ -879,7 +843,6 @@ components:
   systemd:
     name: systemd
     purl: pkg:generic/systemd@{version}
-    watchlist: false
     source: "src/shared/version.c \"systemd \" STRINGIFY(PROJECT_VERSION) \" (\" GIT_VERSION \")\""
     checked: [factory]
     strings:
@@ -896,7 +859,6 @@ components:
   grub:
     name: grub
     purl: pkg:generic/grub@{version}
-    watchlist: false
     source: "SBAT record written by grub-mkimage --sbat (component_name grub)"
     checked: [factory]
     sbat: [grub]
@@ -905,7 +867,6 @@ components:
   shim:
     name: shim
     purl: pkg:generic/shim@{version}
-    watchlist: false
     source: "SBAT record in shim's data/sbat.csv (component_name shim)"
     checked: [factory]
     sbat: [shim]
@@ -914,7 +875,6 @@ components:
   systemd-boot:
     name: systemd-boot
     purl: pkg:generic/systemd@{version}
-    watchlist: false
     source: "SBAT record in sd-boot and sd-stub (component_name systemd-boot); the LoaderInfo marker string (src/boot/efi/boot.c, stub.c) with GIT_VERSION"
     checked: [factory]
     sbat: [systemd-boot]
@@ -933,7 +893,6 @@ components:
   lighttpd:
     name: lighttpd
     purl: pkg:generic/lighttpd@{version}
-    watchlist: false
     source: "src/base.h PACKAGE_DESC \"lighttpd/\" PACKAGE_VERSION"
     checked: [factory]
     strings:
@@ -972,7 +931,6 @@ components:
     name: haproxy
     purl: pkg:generic/haproxy@{version}
     source: "src/version.c haproxy_version and the -v banner \"HAProxy version %s %s - https://haproxy.org/\""
-    watchlist: false
     checked: [factory]
     strings:
       - contains: ", released "
@@ -996,7 +954,6 @@ components:
   mosquitto:
     name: mosquitto
     purl: pkg:generic/mosquitto@{version}
-    watchlist: false
     source: "src/mosquitto.c start-up log: VERSION next to \"mosquitto version %s starting\""
     checked: [factory]
     strings:
@@ -1037,7 +994,6 @@ components:
   postfix:
     name: postfix
     purl: pkg:generic/postfix@{version}
-    watchlist: false
     source: "src/global/mail_version.h DEF_MAIL_VERSION as the mail_version parameter default"
     checked: [factory]
     strings:
@@ -1052,7 +1008,6 @@ components:
   vsftpd:
     name: vsftpd
     purl: pkg:generic/vsftpd@{version}
-    watchlist: false
     source: "vsf_findlibs / banner: \"(vsFTPd \" VSF_VERSION \")\""
     checked: [factory]
     strings:
@@ -1064,7 +1019,6 @@ components:
   proftpd:
     name: proftpd
     purl: pkg:generic/proftpd@{version}
-    watchlist: false
     source: "include/version.h PROFTPD_VERSION_TEXT in \"ProFTPD Version %s\""
     checked: [factory]
     strings:
@@ -1078,7 +1032,6 @@ components:
   openvpn:
     name: openvpn
     purl: pkg:generic/openvpn@{version}
-    watchlist: false
     source: "src/openvpn/options.c title_string: PACKAGE_STRING \" \" TARGET_ALIAS \" [SSL ...] built on\""
     checked: [factory]
     strings:
@@ -1090,7 +1043,6 @@ components:
   strongswan:
     name: strongswan
     purl: pkg:generic/strongswan@{version}
-    watchlist: false
     source: "charon start-up and starter banners: \"strongSwan \" VERSION / \"%sSwan \" VERSION"
     checked: [factory]
     strings:
@@ -1103,7 +1055,6 @@ components:
   frr:
     name: frr
     purl: pkg:generic/frr@{version}
-    watchlist: false
     source: "lib/command.c FRR_FULL_NAME \" \" FRR_VERSION"
     checked: [factory]
     strings:
@@ -1115,7 +1066,6 @@ components:
   libssh2:
     name: libssh2
     purl: pkg:generic/libssh2@{version}
-    watchlist: false
     source: "src/libssh2_priv.h LIBSSH2_SSH_DEFAULT_BANNER \"SSH-2.0-libssh2_\" LIBSSH2_VERSION"
     checked: [factory]
     strings:
@@ -1127,7 +1077,6 @@ components:
   cyrus-sasl:
     name: cyrus-sasl
     purl: pkg:generic/cyrus-sasl@{version}
-    watchlist: false
     source: "lib/common.c sasl_version_info(): implementation \"Cyrus SASL\" next to VERSION"
     checked: [factory]
     strings:
@@ -1139,7 +1088,6 @@ components:
   unbound:
     name: unbound
     purl: pkg:generic/unbound@{version}
-    watchlist: false
     source: "libunbound/libunbound.c ub_version(): return PACKAGE_VERSION"
     checked: [factory]
     probes:
@@ -1149,7 +1097,6 @@ components:
   ntp:
     name: ntp
     purl: pkg:generic/ntp@{version}
-    watchlist: false
     source: "ntpd/ntpd.c Version[] \"ntpd \" VERSION \"@\" ..."
     checked: [factory]
     strings:
@@ -1161,7 +1108,6 @@ components:
   wget:
     name: wget
     purl: pkg:generic/wget@{version}
-    watchlist: false
     source: "src/version.c version_string next to the User-Agent format \"Wget/%s\""
     checked: [factory]
     strings:
@@ -1186,7 +1132,6 @@ components:
   mbedtls:
     name: mbedtls
     purl: pkg:generic/mbedtls@{version}
-    watchlist: false
     source: "include/mbedtls/build_info.h MBEDTLS_VERSION_STRING_FULL \"Mbed TLS \" (2.x: \"mbed TLS \")"
     checked: [factory]
     strings:
@@ -1208,7 +1153,6 @@ components:
   wolfssl:
     name: wolfssl
     purl: pkg:generic/wolfssl@{version}
-    watchlist: false
     source: "src/ssl.c wolfSSL_lib_version(): return LIBWOLFSSL_VERSION_STRING"
     checked: [factory]
     probes:
@@ -1218,7 +1162,6 @@ components:
   libressl:
     name: libressl
     purl: pkg:generic/libressl@{version}
-    watchlist: false
     source: "include/openssl/opensslv.h LIBRESSL_VERSION_TEXT \"LibreSSL \" version"
     checked: [factory]
     strings:
@@ -1230,7 +1173,6 @@ components:
   libgcrypt:
     name: libgcrypt
     purl: pkg:generic/libgcrypt@{version}
-    watchlist: false
     source: "src/global.c: \"This is Libgcrypt \" PACKAGE_VERSION \" - The GNU Crypto Library\""
     checked: [factory]
     strings:
@@ -1242,7 +1184,6 @@ components:
   nss:
     name: nss
     purl: pkg:generic/nss@{version}
-    watchlist: false
     source: "lib/*/*ver.c rcsid/sccsid: \"$Header: NSS \" NSS_VERSION ... / \"Version: NSS \" NSS_VERSION"
     checked: [factory]
     strings:
@@ -1256,7 +1197,6 @@ components:
   libsodium:
     name: libsodium
     purl: pkg:generic/libsodium@{version}
-    watchlist: false
     source: "src/libsodium/sodium/version.c sodium_version_string(): return SODIUM_VERSION_STRING"
     checked: [factory]
     probes:
@@ -1266,7 +1206,6 @@ components:
   gnupg:
     name: gnupg
     purl: pkg:generic/gnupg@{version}
-    watchlist: false
     source: "g10/server.c / agent: \"GNU Privacy Guard's OpenPGP server \" VERSION \" ready\""
     checked: [factory]
     strings:
@@ -1280,7 +1219,6 @@ components:
   libxml2:
     name: libxml2
     purl: pkg:generic/libxml2@{version}
-    watchlist: false
     source: "globals.c xmlParserVersion = LIBXML_VERSION_STRING (\"21108\" for 2.11.8), exported by name"
     checked: [factory]
     strings:
@@ -1298,7 +1236,6 @@ components:
   libxslt:
     name: libxslt
     purl: pkg:generic/libxslt@{version}
-    watchlist: false
     source: "libxslt/xslt.c xsltEngineVersion = LIBXSLT_VERSION_STRING (\"10139\" for 1.1.39), exported by name"
     checked: [factory]
     strings:
@@ -1312,7 +1249,6 @@ components:
   pcre2:
     name: pcre2
     purl: pkg:generic/pcre2@{version}
-    watchlist: false
     source: "src/pcre2_config.c PCRE2_MAJOR.PCRE2_MINOR \" \" PCRE2_DATE; error text from pcre2_error.c"
     checked: [factory]
     strings:
@@ -1324,7 +1260,6 @@ components:
   pcre:
     name: pcre
     purl: pkg:generic/pcre@{version}
-    watchlist: false
     source: "pcre_version.c PCRE_MAJOR.PCRE_MINOR \" \" PCRE_DATE; error text from pcre_compile.c"
     checked: [factory]
     strings:
@@ -1339,7 +1274,6 @@ components:
   libyaml:
     name: libyaml
     purl: pkg:generic/libyaml@{version}
-    watchlist: false
     source: "src/api.c yaml_get_version_string(): return YAML_VERSION_STRING"
     checked: [factory]
     probes:
@@ -1349,7 +1283,6 @@ components:
   json-c:
     name: json-c
     purl: pkg:generic/json-c@{version}
-    watchlist: false
     source: "json_c_version.c json_c_version(): return JSON_C_VERSION"
     checked: [factory]
     probes:
@@ -1359,7 +1292,6 @@ components:
   jansson:
     name: jansson
     purl: pkg:generic/jansson@{version}
-    watchlist: false
     source: "src/version.c jansson_version_str(): return JANSSON_VERSION"
     checked: [factory]
     probes:
@@ -1369,7 +1301,6 @@ components:
   libevent:
     name: libevent
     purl: pkg:generic/libevent@{version}
-    watchlist: false
     source: "event.c event_get_version(): return EVENT__VERSION (\"2.1.12-stable\")"
     checked: [factory]
     probes:
@@ -1384,7 +1315,6 @@ components:
   libuv:
     name: libuv
     purl: pkg:generic/libuv@{version}
-    watchlist: false
     source: "src/version.c uv_version_string(): return UV_VERSION_STRING"
     checked: [factory]
     probes:
@@ -1394,7 +1324,6 @@ components:
   libmicrohttpd:
     name: libmicrohttpd
     purl: pkg:generic/libmicrohttpd@{version}
-    watchlist: false
     source: "src/microhttpd/daemon.c MHD_get_version(): return PACKAGE_VERSION"
     checked: [factory]
     probes:
@@ -1404,7 +1333,6 @@ components:
   libzip:
     name: libzip
     purl: pkg:generic/libzip@{version}
-    watchlist: false
     source: "lib/zip_libzip_version.c zip_libzip_version(): return LIBZIP_VERSION"
     checked: [factory]
     probes:
@@ -1414,7 +1342,6 @@ components:
   dbus:
     name: dbus
     purl: pkg:generic/dbus@{version}
-    watchlist: false
     source: "dbus/dbus-sysdeps.c / symbol version node LIBDBUS_PRIVATE_<version>"
     checked: [factory]
     strings:
@@ -1426,7 +1353,6 @@ components:
   ffmpeg:
     name: ffmpeg
     purl: pkg:generic/ffmpeg@{version}
-    watchlist: false
     source: "libavcodec/utils.c avcodec_configuration/licence banner: \"FFmpeg version \" FFMPEG_VERSION"
     checked: [factory]
     strings:
@@ -1477,7 +1403,6 @@ components:
   libsndfile:
     name: libsndfile
     purl: pkg:generic/libsndfile@{version}
-    watchlist: false
     source: "src/sndfile.c sf_version_string(): PACKAGE_NAME \"-\" PACKAGE_VERSION"
     checked: [factory]
     strings:
@@ -1489,7 +1414,6 @@ components:
   berkeley-db:
     name: berkeley-db
     purl: pkg:generic/berkeley-db@{version}
-    watchlist: false
     source: "dbinc/db.in DB_VERSION_STRING \"Berkeley DB x.y.z: (date)\""
     checked: [factory]
     strings:
@@ -1501,7 +1425,6 @@ components:
   lmdb:
     name: lmdb
     purl: pkg:generic/lmdb@{version}
-    watchlist: false
     source: "lmdb.h MDB_VERSION_STRING \"LMDB x.y.z: (date)\""
     checked: [factory]
     strings:
@@ -1513,7 +1436,6 @@ components:
   luajit:
     name: luajit
     purl: pkg:generic/luajit@{version}
-    watchlist: false
     source: "src/luajit.h LUAJIT_VERSION \"LuaJIT 2.1.x\""
     checked: [factory]
     strings:
@@ -1549,7 +1471,6 @@ components:
   openblas:
     name: openblas
     purl: pkg:generic/openblas@{version}
-    watchlist: false
     source: "driver/others/openblas_get_config.c: \"OpenBLAS \" VERSION followed by the build options"
     checked: [factory]
     strings:
@@ -1563,7 +1484,6 @@ components:
   openldap:
     name: openldap
     purl: pkg:generic/openldap@{version}
-    watchlist: false
     source: "libraries/libldap/options.c features[]: {LDAP_FEATURE_INFO_VERSION, \"X_OPENLDAP\", LDAP_API_FEATURE_X_OPENLDAP}, the last being LDAP_VENDOR_VERSION (20603 for 2.6.3); 2.4 builds also keep \"$OpenLDAP: libldap 2.4.x\""
     checked: [factory, "psycopg2-binary 2.9.9 libldap (corpus)"]
     strings:
@@ -1583,7 +1503,6 @@ components:
   libxcb:
     name: libxcb
     purl: pkg:generic/libxcb@{version}
-    watchlist: false
     source: "libxcb has no version string or version function; its exported connection API is the evidence (presence only)"
     checked: [factory, "Pillow 10.0.x manylinux and macOS wheels (corpus)"]
     symbols: [xcb_connect, xcb_get_setup, xcb_generate_id]
@@ -1591,7 +1510,6 @@ components:
   giflib:
     name: giflib
     purl: pkg:generic/giflib@{version}
-    watchlist: false
     source: "dgif_lib.c DGifOpen/DGifSlurp and gif_err.c GifErrorString() texts; the version (GIFLIB_MAJOR/MINOR/RELEASE) is only in the header (presence only)"
     checked: [factory, "Temurin JRE 17.0.15 libsplashscreen.so (corpus)"]
     symbols: [DGifOpen, DGifSlurp]
@@ -1603,7 +1521,6 @@ components:
   libjpeg:
     name: libjpeg
     purl: pkg:generic/libjpeg@{version}
-    watchlist: false
     source: "IJG jversion.h JVERSION (\"6b  27-Mar-1998\", \"9e  16-Jan-2022\"), emitted in the jerror.h message table (JMSG_VERSION); libjpeg-turbo keeps the same text for its API level and is told apart by its copyright"
     checked: ["Temurin JRE 17.0.15 libjavajpeg.so and libsplashscreen.so (corpus); kept quiet on Pillow's libjpeg-turbo"]
     strings:
@@ -1618,7 +1535,6 @@ components:
   bcg729:
     name: bcg729
     purl: pkg:generic/bcg729@{version}
-    watchlist: false
     source: "bcg729 (Belledonne G.729) exports initBcg729EncoderChannel/initBcg729DecoderChannel; no version string (presence only)"
     checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
     symbols: [initBcg729EncoderChannel, initBcg729DecoderChannel]
@@ -1626,7 +1542,6 @@ components:
   libilbc:
     name: libilbc
     purl: pkg:generic/libilbc@{version}
-    watchlist: false
     source: "libilbc's WebRtcIlbcfix_version(char *) copies the package version into the caller's buffer (inlined as immediate stores by optimising compilers)"
     checked: ["Wireshark 4.4.19 Windows installers (corpus)"]
     symbols: [WebRtcIlbcfix_EncoderCreate, WebRtcIlbcfix_DecoderCreate]
@@ -1636,7 +1551,6 @@ components:
   libmaxminddb:
     name: libmaxminddb
     purl: pkg:generic/libmaxminddb@{version}
-    watchlist: false
     source: "maxminddb.c MMDB_lib_version() { return PACKAGE_VERSION; }"
     checked: [factory, "Wireshark 4.4.19 mmdbresolve.exe (corpus)"]
     probes:
@@ -1645,7 +1559,6 @@ components:
   minizip-ng:
     name: minizip-ng
     purl: pkg:generic/minizip-ng@{version}
-    watchlist: false
     source: "Wireshark's compiled-with list names \"Minizip-ng %s\"; the library itself keeps no version text (MZ_VERSION is not referenced in the code)"
     checked: ["Wireshark 4.4.19 Windows installers (corpus)"]
     markers:
@@ -1656,7 +1569,6 @@ components:
   nghttp3:
     name: nghttp3
     purl: pkg:generic/nghttp3@{version}
-    watchlist: false
     source: "lib/nghttp3_version.c nghttp3_version() returns &{NGHTTP3_VERSION_AGE, NGHTTP3_VERSION_NUM (0xMMmmpp), NGHTTP3_VERSION}"
     checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
     probes:
@@ -1679,7 +1591,6 @@ components:
   opencore-amr:
     name: opencore-amr
     purl: pkg:generic/opencore-amr@{version}
-    watchlist: false
     source: "opencore-amr's AMR-NB interface exports Decoder_Interface_init/Encoder_Interface_init; no version string (presence only)"
     checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
     symbols: [Decoder_Interface_init, Encoder_Interface_init]
@@ -1687,7 +1598,6 @@ components:
   sbc:
     name: sbc
     purl: pkg:generic/sbc@{version}
-    watchlist: false
     source: "BlueZ libsbc exports sbc_init/sbc_encode/sbc_decode; no version string (presence only)"
     checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
     symbols: [sbc_init, sbc_encode, sbc_decode]
@@ -1695,7 +1605,6 @@ components:
   snappy:
     name: snappy
     purl: pkg:generic/snappy@{version}
-    watchlist: false
     source: "snappy-c.h exports snappy_compress/snappy_uncompress; no version string (presence only)"
     checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
     symbols: [snappy_compress, snappy_uncompress]
@@ -1703,7 +1612,6 @@ components:
   spandsp:
     name: spandsp
     purl: pkg:generic/spandsp@{version}
-    watchlist: false
     source: "at_interpreter.c answers +GMI/+GMM/+GMR with \"www.soft-switch.org\", PACKAGE and VERSION"
     checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
     strings:
@@ -1725,7 +1633,6 @@ components:
   speexdsp:
     name: speexdsp
     purl: pkg:generic/speexdsp@{version}
-    watchlist: false
     source: "libspeexdsp exports speex_preprocess_state_init/speex_resampler_init; no version string (presence only; vcpkg builds name the version in their build path)"
     checked: [factory, "Wireshark 4.4.19 Windows installers (corpus)"]
     symbols: [speex_preprocess_state_init, speex_resampler_init]
@@ -1733,7 +1640,6 @@ components:
   7zip:
     name: 7-zip
     purl: pkg:generic/7-zip@{version}
-    watchlist: false
     source: "CPP/7zip/UI/Console/Main.cpp kCopyrightString \"7-Zip \" ... MY_VERSION_CPU \" : \" MY_COPYRIGHT"
     checked: [factory]
     strings:
@@ -1764,7 +1670,6 @@ components:
   jquery-ui:
     name: jquery-ui
     purl: pkg:npm/jquery-ui@{version}
-    watchlist: false
     source: "banners \"/*! jQuery UI - v\" (bundles) and \"jQuery UI Widget \" (ui/widget.js)"
     checked: [factory]
     strings:
@@ -1777,7 +1682,6 @@ components:
   bootstrap:
     name: bootstrap
     purl: pkg:npm/bootstrap@{version}
-    watchlist: false
     source: "dist banners \"Bootstrap v<version> (https://getbootstrap.com/)\""
     checked: [factory]
     strings:
@@ -1790,7 +1694,6 @@ components:
   angularjs:
     name: angularjs
     purl: pkg:npm/angular@{version}
-    watchlist: false
     source: "banner \"@license AngularJS v<version>\""
     checked: [factory]
     strings:
@@ -1803,7 +1706,6 @@ components:
   lodash:
     name: lodash
     purl: pkg:npm/lodash@{version}
-    watchlist: false
     source: "lodash.js var VERSION = '<version>'; minified: <fn>.VERSION=\"<version>\""
     checked: [factory]
     strings:
@@ -1827,7 +1729,6 @@ components:
   moment:
     name: moment
     purl: pkg:npm/moment@{version}
-    watchlist: false
     source: "moment.js hooks.version = '<version>' and the min banner //! version : <version>"
     checked: [factory]
     strings:
@@ -1843,7 +1744,6 @@ components:
   handlebars:
     name: handlebars
     purl: pkg:npm/handlebars@{version}
-    watchlist: false
     source: "dist banner \"handlebars v<version>\" and lib/handlebars/base.js VERSION"
     checked: [factory]
     strings:
@@ -1861,7 +1761,6 @@ components:
   dompurify:
     name: dompurify
     purl: pkg:npm/dompurify@{version}
-    watchlist: false
     source: "dist banner \"@license DOMPurify <version>\" and DOMPurify.version"
     checked: [factory]
     strings:
@@ -1877,7 +1776,6 @@ components:
   vue:
     name: vue
     purl: pkg:npm/vue@{version}
-    watchlist: false
     source: "dist banners \"Vue.js v<version>\" (2.x) and \"vue v<version>\" (3.x)"
     checked: [factory]
     strings:
@@ -1897,7 +1795,6 @@ components:
   underscore:
     name: underscore
     purl: pkg:npm/underscore@{version}
-    watchlist: false
     source: "underscore.js banner \"Underscore.js <version>\" and _.VERSION"
     checked: [factory]
     strings:
@@ -1917,7 +1814,6 @@ components:
   knockout:
     name: knockout
     purl: pkg:npm/knockout@{version}
-    watchlist: false
     source: "build banner \"Knockout JavaScript library v<version>\""
     checked: [factory]
     strings:
@@ -1930,7 +1826,6 @@ components:
   pdfjs:
     name: pdf.js
     purl: pkg:npm/pdfjs-dist@{version}
-    watchlist: false
     source: "src/display/api.js const version = \"<version>\" (pdfjsVersion in builds)"
     checked: [factory]
     strings:
@@ -1950,7 +1845,6 @@ components:
   react-dom:
     name: react-dom
     purl: pkg:npm/react-dom@{version}
-    watchlist: false
     source: "renderer injection injectIntoDevTools({version: ReactVersion, rendererPackageName: \"react-dom\"})"
     checked: [factory]
     strings:
@@ -1974,7 +1868,6 @@ components:
   backbone:
     name: backbone
     purl: pkg:npm/backbone@{version}
-    watchlist: false
     source: "backbone.js banner \"Backbone.js <version>\" and Backbone.VERSION"
     checked: [factory]
     strings:
@@ -1991,7 +1884,6 @@ components:
   chartjs:
     name: chart.js
     purl: pkg:npm/chart.js@{version}
-    watchlist: false
     source: "dist banner \"Chart.js v<version>\""
     checked: [factory]
     strings:
@@ -2004,7 +1896,6 @@ components:
   tinymce:
     name: tinymce
     purl: pkg:npm/tinymce@{version}
-    watchlist: false
     source: "tinymce.js licence header \"TinyMCE version <version> (<date>)\" / \"Version: <version> (<date>)\""
     checked: [factory]
     strings:
@@ -2021,7 +1912,6 @@ components:
   ckeditor4:
     name: ckeditor4
     purl: pkg:npm/ckeditor4@{version}
-    watchlist: false
     source: "core/ckeditor_base.js CKEDITOR = { timestamp, version: '<version> (<preset>)', revision }"
     checked: [factory]
     strings:

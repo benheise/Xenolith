@@ -135,13 +135,17 @@ class Catalog:
                     return a
         return None
 
-    def match_component(self, name: str, version: str = "") -> str | None:
-        """Return the watchlist component id a third-party component name refers to, if any."""
+    def match_component(self, name: str, version: str = "", by_name_only: bool = False) -> str | None:
+        """Return the watchlist component id a third-party component name refers to, if any.
+
+        by_name_only skips the version rules. They tell a component from another project with
+        the same package name (zlib the C library from Ruby's zlib gem); a fingerprint finding
+        without a version is the component's own code, so for it the name is enough."""
         if not hasattr(self, "_matchers"):
             self._matchers = [(c.id, m) for c in self.components.values() for m in c.matchers()]
         for variant in name_variants(name):
             for cid, (pattern, vpattern) in self._matchers:
-                if pattern.fullmatch(variant) and (vpattern is None or vpattern.match(version or "")):
+                if pattern.fullmatch(variant) and (by_name_only or vpattern is None or vpattern.match(version or "")):
                     return cid
         return None
 

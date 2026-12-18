@@ -3859,6 +3859,48 @@ components:
               - {introduced: '0', fixed: '26.8.3'}
         trackers: []
 
+  # Node.js, the JavaScript runtime. On as a shared third-party component: products from
+  # different vendors bundle the runtime itself (nine suppliers' stored inventories list it; NI
+  # SystemLink Enterprise 2026-10 and 2026-11 list node 26.10.0 and 26.13.0). Added 18 December
+  # 2026 for CVE-2026-143945, for which the Node.js project confirms a working code-execution
+  # exploit (Ben's decision). The November 2026 criteria pass had left Node.js out because its
+  # flaws keep coming and a pinned range goes stale; each flaw is added on its own merits.
+  # Electron apps carry Node.js built against Chromium's V8, not the V8 a Node.js release
+  # bundles, so a Node.js version listed for an Electron app is a lead for V8 flaws, not a finding.
+  - id: nodejs
+    name: Node.js
+    upstream: https://nodejs.org/
+    security_page: "https://nodejs.org/en/blog/vulnerability"
+    purl: pkg:github/nodejs/node
+    cpe: cpe:2.3:a:nodejs:node.js
+    cve_products:
+      - {vendor: nodejs, product: node}
+    notices_names:
+      - '^node(?:\.?js)?$'
+      - '^node[-_ ]js$'
+    incidents:
+      - name: JSON.parse memory corruption
+        year: 2026
+        cves: [CVE-2026-143945]
+        note: >-
+          Critical (9.8), no login. When JSON.parse() rejects certain deeply nested, malformed
+          documents, the JSON parser in V8 14.6, which Node.js 26 bundles, leaves the process's
+          memory corrupted even if the error is caught, so any Node.js 26 service that parses JSON
+          from a request, including through a framework's body parser, can be crashed. The Node.js
+          project reproduced code execution against an official 26.15.0 binary with an exploit
+          reported to it; that exploit needed an endpoint that sends the parsed JSON back, the
+          exact binary it was written for, and no reverse proxy (behind nginx it failed). Fixed in
+          26.15.1 and 27.0.0-alpha.0.4.0; Node.js 24 and 22 are not affected. Not in CISA KEV,
+          and no exploitation is reported.
+        # Ranges from the Node.js advisory of 17 December 2026: 26.x up to and including 26.15.0,
+        # and the 27 alpha line up to 27.0.0-alpha.0.3.0.
+        affected:
+          - cves: [CVE-2026-143945]
+            ranges:
+              - {introduced: '26.0.0', fixed: '26.15.1'}
+              - {introduced: '27.0.0-alpha.0', fixed: '27.0.0-alpha.0.4.0'}
+        trackers: []
+
   # Widely deployed open-source servers (the third kind of watchlist entry, see CONTRIBUTING.md):
   # self-hosted by many organisations and repackaged by hosting panels, container catalogs and
   # NAS app stores, but listed in no stored vendor inventory. They qualify only with exploitation

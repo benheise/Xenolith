@@ -802,11 +802,15 @@ class FingerprintTest(unittest.TestCase):
                 ("nodejs", "20.18.0"), ("sqlite", "3.41.2"), ("lcms2", "2.15"), ("libpq", "16.0")}
         self.assertEqual(set(found), want)
         self.assertEqual(found[("libpng", "1.6.40")]["locations"], ["lib/libpng16.so"])
-        # detect-only components carry no watchlist link in the submission
-        doc = fpm.to_cyclonedx(list(found.values()), self.fps, "x")
+        # a finding is linked when, and only when, the census tracks the component it names
+        cat = catalog.load()
+        doc = fpm.to_cyclonedx(list(found.values()), self.fps, "x", cat)
         for c in doc["components"]:
-            linked = "xenolith:component" in {p["name"] for p in c["properties"]}
-            self.assertEqual(linked, c["name"] in ("zlib", "expat", "chromium"), c["name"])     # the three that are on the watchlist
+            linked = {p["value"] for p in c["properties"] if p["name"] == "xenolith:component"}
+            want = cat.match_component(c["name"], c.get("version", ""), by_name_only=not c.get("version"))
+            self.assertEqual(linked, {want} if want else set(), c["name"])
+        self.assertEqual({c["name"] for c in doc["components"] if any(p["name"] == "xenolith:component" for p in c["properties"])},
+                         {"zlib", "expat", "chromium", "node.js"})       # Node.js since 18 December 2026
 
     def test_archives(self):
         log4j = jar({"META-INF/maven/org.apache.logging.log4j/log4j-core/pom.properties": b"groupId=org.apache.logging.log4j\nversion=2.14.1\n",
@@ -924,19 +928,24 @@ class FingerprintTest(unittest.TestCase):
         self.assertTrue(nmod.is_distro_component({"name": "glibc", "version": "2.36-9+deb12u13"}))
         self.assertFalse(nmod.is_distro_component({"name": "zlib", "version": "1.2.13", "found_by": "java-archive-cataloger"}))
 
-    def test_names_match_watchlist(self):
+    def test_findings_are_linked_by_the_census(self):
+        """The census decides what is tracked (Ben, 18 December 2026); the pack has no say. A
+        finding is linked when catalog/components.yaml matches the name it reports."""
         cat = catalog.load()
-        samples = {"brotli": "1.1.0", "xz": "5.4.5", "log4j-1": "1.2.17", "log4j-core": "2.14.1", "samba": "4.17.12"}
-        for fp in self.fps:
-            if not fp.watchlist:
-                self.assertIsNone(cat.match_component(fp.name, "1.0.0"), f"{fp.id} is on the watchlist; drop watchlist: false")
-                continue
-            names = {fp.name} | {s["name"] for s in fp.strings if s.get("name")}
-            if fp.id == "react-server-components":
-                names |= {"react-server-dom-turbopack"}
-            for n in names:
-                full = f"{fp.group}:{n}" if fp.group else n
-                self.assertEqual(cat.match_component(full, samples.get(fp.id, "1.0.0")), fp.id, full)
+        self.assertTrue(all(not hasattr(fp, "watchlist") for fp in self.fps))
+        summary = [{"component": cid, "name": name, "group": "", "version": version, "confidence": 0.9,
+                    "techniques": {"binary-analysis"}, "locations": ["x"], "evidence": [], "notes": set()}
+                   for cid, name, version in (("zlib", "zlib", "1.2.13"), ("zlib", "zlib", ""), ("sqlite", "sqlite", "3.45.1"),
+                                              ("samba", "samba", "4.17.12"))]
+        doc = fpm.to_cyclonedx(summary, self.fps, "x", cat)
+        links = [{p["value"] for p in c["properties"] if p["name"] == "xenolith:component"} for c in doc["components"]]
+        self.assertEqual(links, [{"zlib"}, {"zlib"}, set(), {"samba"}])
+        self.assertIsNone(fpm.census_link("", "zlib", "3.0.0", cat))       # Ruby's zlib gem, by the census's version rule
+        with tempfile.TemporaryDirectory() as d:
+            bad = Path(d) / "pack.yaml"
+            bad.write_text("components:\n  foo:\n    name: foo\n    watchlist: false\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "watchlist key is no longer used"):
+                fpm.load(bad)
 
     def test_findings_become_a_valid_submission(self):
         elf = b"\x7fELF" + b"\x00" * 60 + b"OpenSSL 3.0.13 30 Jan 2024\x00OPENSSLDIR: \"/x\"\x00"

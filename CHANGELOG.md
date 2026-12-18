@@ -3,6 +3,39 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-18: Node.js on the watchlist; the census leads the scanner
+
+**Node.js** joins the watchlist for CVE-2026-143945 (Ben's decision on yesterday's candidate):
+memory corruption in JSON.parse() on malformed, deeply nested input, 9.8 with no login, in
+Node.js 26.0.0 to 26.15.0 (fixed in 26.15.1) and the 27 alpha line (fixed in
+27.0.0-alpha.0.4.0). The Node.js project reproduced code execution against an official 26.15.0
+binary with a reported exploit; it is not in CISA KEV, and CISA's assessment is no exploitation,
+automatable, total impact. 123 components.
+- Component `nodejs` as the candidate described it (purl, CPE, `cve_products`, security page,
+  `notices_names` `node`, `nodejs`, `node.js`, `node-js`, `node js`). Its stored listings: 62
+  statements from 13 suppliers; NI SystemLink Enterprise 2026-10 and 2026-11 list node 26.10.0
+  and 26.13.0, in range.
+- Statements: the Node.js project's own (fixed, `demonstrated_preauth`) and F5's (no F5 product
+  affected, K000164659). Score 59; not in the top 15.
+- Known false matches: Red Hat's SBOMs list the npm package `@types/node` with its scope
+  dropped, so five Red Hat listings (versions such as 13.13.52, 20.11.24 and 25.0.8) read as
+  Node.js. None is in range today; `@types/node` 26.x would be. The fix is to keep the npm
+  scope when reading SBOMs, which re-reads every stored SBOM, so it is left for its own change.
+
+**The census decides what is tracked; the scanner follows** (Ben's decision, 18 December 2026).
+Node.js waited a day because benheise/xenolith-scanner's fingerprint pack marked it
+`watchlist: false`, and a test here failed when the census added a component the pack marked
+that way. That direction is reversed:
+- The pack has no `watchlist:` key any more; the Python and Go loaders refuse one. The synced
+  copy here (`catalog/fingerprints.yaml`) comes from the scanner commit that removed it.
+- `python -m xenolith fingerprint` links a finding to the component `catalog/components.yaml`
+  matches for the name it reports (`fingerprint.census_link`): with a version, exactly as a
+  submitted component is matched; without one, by name alone, since a fingerprint's evidence is
+  the component's own code (`Catalog.match_component(..., by_name_only=True)`).
+- The test that failed for Node.js is gone. The scanner keeps a naming check on its own side,
+  which fails its daily *Sync from Xenolith* run when the census links a fingerprint's name to a
+  different id, so the pack is changed to follow.
+
 ## 2026-12-18: Daily watch
 
 A quiet day for the watchlist: CISA added nothing on 18 December, and the advisory check found
