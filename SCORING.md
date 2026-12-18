@@ -340,16 +340,21 @@ Daily drift is not logged. An entry is written for: a KEV listing; a new or chan
 changed BOD 26-04 deadline; new public exploit code; an EU listing; a changed CVSS score; a new
 exploitation report; a threat score moving to another band; an EPSS score moving by ten points or more
 between two builds (the size of move the score itself counts as a development); and a flaw entering or
-leaving the top 15, or moving three or more places in it since the day before.
+leaving the top 15, or moving three or more places in it since the newest earlier day's list.
 
 Until 18 December 2026 the log recorded EPSS by four bands this project drew itself (under 1%, 1 to 10%,
 10 to 50%, over 50%). EPSS publishes a probability and a percentile and no bands, so the site no longer
-prints them. The old entries stay in the log as written. What the site and the feeds show is worked out
-from them at build time (`history.present`): an old entry that was a ten-point move is restated as that
-move, read from the daily EPSS series, and the others are not shown. A feed entry's ID is made from the
-logged words, so restating an entry does not make a reader show it again.
+prints them. The old entries keep their words. Each also carries the two scores it was written from
+(`was` and `now`, added once on 18 December from the daily EPSS series by `tools/annotate_epss_entries.py`:
+the day the named score arrived, against the nearest earlier score in the band the entry names). What the
+site and the feeds show is worked out from them at build time (`history.present`): an old entry that was
+a ten-point move is restated as that move, and the others are not shown. A feed entry's ID is made from
+the logged words, so restating an entry does not make a reader show it again.
 
-The first build of a day decides that day's rank events; later builds on the same day leave them alone.
+The log is append-only with one exception. A day's top 15 is the list of that day's last build, so a
+later build on the same day replaces the day's rank lines (`history.set_ranks`) and nothing else. The
+feed ID of a rank event is its first word (Entered, Left, Rose, Fell), so it stays one entry if the
+rank changes during the day.
 
 EPSS history comes from the FIRST.org API, with FIRST's daily score files as the fallback for days
 the API has no answer for.

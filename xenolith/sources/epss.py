@@ -203,7 +203,7 @@ def jumps_from(series: dict[str, dict[str, float]], threshold: float) -> dict[st
     for cve, days in series.items():
         seq = sorted(days.items(), reverse=True)
         for (day, now), (_, before) in zip(seq, seq[1:]):
-            if now - before >= threshold:
+            if round(now - before, 5) >= threshold:      # 0.3 - 0.2 is 0.09999… in floats
                 out[cve] = day
                 break
     return dict(sorted(out.items()))

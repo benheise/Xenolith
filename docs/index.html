@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2NtDRDUqSyMo3T+CnPVJpgVFb+FteByvba5/YkPQWjo='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UPg4exdG1nGuE/bU15Z3EXMDX84Mroli4GWPDdNZm3Q='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -25,13 +25,14 @@
     /* Contrast against --surface is noted for each text colour (WCAG 2.2 AA needs 4.5). */
     --bg: #F7F7F5; --surface: #FFFFFF; --ink: #1A1A1A /* 17.4 */; --ink-2: #555555 /* 7.5 */; --ink-3: #6B6B6B /* 5.3 */;
     --accent: #2F6F6A /* 5.8 */; --accent-ink: #FFFFFF; --sel: #EAF3F2; --rule: #E4E4E0; --track: #DCDCD7;
-    --crit: #B42318 /* 6.6 */; --high: #B54708 /* 5.4 */; --medium: #8E6A00 /* 5.0 */; --low: #57606A /* 6.4 */;
+    --crit: #B42318 /* 6.6 */; --high: #B54708 /* 5.4 */; --medium: #7D5D00 /* 6.1 */; --low: #57606A /* 6.4 */;
     /* Vendor-statement bar: Okabe-Ito hues, always printed with their counts. */
     --st-aff: #D55E00; --st-inv: #8A8A8A; --st-run: #E69F00; --st-fix: #0072B2; --st-not: #56B4E9;
     /* Names the census views use. */
     --panel: var(--surface); --muted: var(--ink-2); --line: var(--rule); --chip: #EEEEEA; --edge: var(--ink-3);
-    --affected: var(--crit); --workaround: var(--high); --fixed: #067647; --investigating: var(--medium);
-    --series: var(--accent); --runtime: #175CD3; --present: #6941C6; --neutral: var(--low);
+    /* Status colours on vendor statements: unchanged by the redesign. */
+    --affected: #B42318; --workaround: #B54708; --fixed: #067647; --investigating: #8A6A00;
+    --series: var(--accent); --runtime: #175CD3; --present: #6941C6; --neutral: #667085;
     --radius: 8px;
     color-scheme: light dark;
   }
@@ -40,7 +41,8 @@
       --bg: #15171A; --surface: #1E2125; --ink: #E8E8E6 /* 13.2 */; --ink-2: #A8ADB3 /* 7.2 */; --ink-3: #A8ADB3;
       --accent: #6FC2B9 /* 7.8 */; --accent-ink: #0D1F1D; --sel: #1F302F; --rule: #2C3035; --track: #3A3F45;
       --crit: #F97066 /* 5.8 */; --high: #F5A05A /* 7.7 */; --medium: #D9B44A /* 8.1 */; --low: #A8ADB3;
-      --chip: #262A2E; --fixed: #47CD89; --runtime: #84ADFF; --present: #B692F6;
+      --chip: #262A2E; --affected: #F97066; --workaround: #FDB022; --fixed: #47CD89; --investigating: #E5C454;
+      --runtime: #84ADFF; --present: #B692F6; --neutral: #98A2B3;
     }
   }
   * { box-sizing: border-box; }
@@ -111,7 +113,7 @@
   .list { display: grid; gap: 8px; }
   .filter { width: 100%; font: inherit; padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--edge);
     background: var(--panel); color: var(--ink); margin: 4px 0 10px; }
-  .more { margin: 14px auto 0; display: block; }
+  .more { margin: 14px auto 0; display: block; font: inherit; font-size: 13px; }
   .back { background: none; border: 0; color: var(--accent); font: inherit; padding: 4px 0; min-height: 32px; cursor: pointer; margin-top: 4px; }
   .notice { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--panel); border-radius: 0 var(--radius) var(--radius) 0; }
   footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--muted); font-size: 15px; }
@@ -123,13 +125,8 @@
   /* CVE card */
   .cvecard h1 { font-family: var(--mono); font-weight: 500; font-size: 28px; margin: 0; overflow-wrap: anywhere; }
   .cvecard .head { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
-  .pill { display: inline-block; font-size: 15px; font-weight: 700;
-    padding: 5px 12px; border-radius: 999px; border: 1px solid currentColor; }
-  .pill.low { color: var(--fixed); } .pill.medium { color: var(--investigating); } .pill.high { color: var(--workaround); }
-  .pill.critical, .pill.yes { color: var(--affected); } .pill.no { color: var(--neutral); }
   .kv { display: grid; grid-template-columns: minmax(9em, 14em) 1fr; gap: 0; }
   .kv > div { padding: 12px 0; border-top: 1px solid var(--line); }
-  .kv > div:nth-child(-n+2) { border-top: 0; }
   .kv .k { color: var(--muted); font-size: 15px; padding-right: 10px; }
   .kv .v { font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .kv .v .small { font-family: inherit; }
@@ -196,7 +193,6 @@
   .kv > div:nth-child(-n+2) { border-top: 1px solid var(--line); }
   @media (max-width: 640px) {
     .ctab .ebar, .ctab .sev { display: none; } .ctab th, .ctab td { padding-right: 7px; } .ctab .cve { font-size: 13px; } .ctab .yr.cur { display: none; } .threat .rank, .tscore:not(.sm) { min-width: 50px; } .kv { grid-template-columns: minmax(7.5em, 36%) 1fr; }
-    .threat details > :not(summary) { margin-left: -62px; }
     .tile { padding: 8px 9px; } .tile .val { font-size: 20px; }
   }
   .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 15px; text-decoration: underline; padding: 6px 0; cursor: pointer; min-height: 32px; }
@@ -213,10 +209,10 @@
   .hero h1 { font-size: 28px; letter-spacing: -0.02em; margin: 4px 0 8px; }
   .art { width: 100%; height: auto; }
   .fact b { display: block; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-  .fact.good b { color: var(--accent); }
+  .fact.risk b { color: var(--affected); } .fact.good b { color: var(--accent); }
   .fact .src { color: var(--muted); font-size: 13px; margin-top: 8px; }
   .num { font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
-  .cite { font-size: 13px; vertical-align: super; line-height: 0; text-decoration: none; margin-left: 1px; }
+  .cite { font-size: 13px; vertical-align: super; line-height: 0; margin-left: 1px; }
   .callout { background: var(--ink); color: var(--bg); border-radius: var(--radius); padding: 14px 16px; margin-top: 10px; }
   .callout b { color: inherit; }
   .callout .cite { color: inherit; opacity: .8; }
@@ -224,7 +220,7 @@
   .timeline { list-style: none; margin: 4px 0 0 7px; padding: 0; border-left: 2px solid var(--line); }
   .timeline li { position: relative; padding: 0 0 16px 22px; }
   .timeline li::before { content: ""; position: absolute; left: -8px; top: 5px; width: 14px; height: 14px; border-radius: 50%;
-    background: var(--ink); border: 2px solid var(--bg); }
+    background: var(--affected); border: 2px solid var(--bg); }
   .timeline .year { font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
   .timeline .tag { color: var(--accent); font-size: 13px; font-weight: 600; }
   .takeaway { font-style: italic; font-size: 20px; color: var(--accent); margin: 4px 0 0; }
@@ -313,7 +309,7 @@
   .thr .fig { font-weight: 600; font-variant-numeric: tabular-nums; }
   .thr .c-rank b { font-size: 15px; font-variant-numeric: tabular-nums; }
   .thr .mv { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .thr .mv.new { font-weight: 700; color: var(--accent); }
+  .thr .mv.new { font-weight: 700; color: var(--ink); }
   .thr .name { font-weight: 600; color: var(--ink); text-decoration: none; line-height: 1.3; }
   .thr .name:hover { text-decoration: underline; }
   .thr .flaw { color: var(--ink-2); line-height: 1.35; }
@@ -325,12 +321,13 @@
   .band { font-size: 13px; font-weight: 600; white-space: nowrap; }
   .band.critical { color: var(--crit); } .band.high { color: var(--high); } .band.medium { color: var(--medium); } .band.low { color: var(--low); }
   .anat { display: flex; gap: 2px; width: 150px; max-width: 100%; height: 8px; margin-top: 6px; }
-  .anat i { display: block; background: var(--track); border-radius: 1px; overflow: hidden; }
-  .anat i i { height: 100%; background: var(--ink-2); border-radius: 0; }
+  .anat i { display: block; box-shadow: inset 0 0 0 1px var(--ink-3); border-radius: 1px; overflow: hidden; }
+  .anat i i { height: 100%; background: var(--ink-2); border-radius: 0; box-shadow: none; }
   .ev { font-weight: 600; white-space: nowrap; }
   .ic { flex: none; vertical-align: -1px; }
   .spark { display: block; overflow: visible; margin-top: 4px; }
   .spark polyline { fill: none; stroke: var(--ink-3); stroke-width: 1.25; stroke-linejoin: round; }
+  .spark line { stroke: var(--rule); stroke-width: 1; }
   .spark circle { fill: var(--ink); }
   .note13 { margin: 0; font-size: 13px; color: var(--ink-3); line-height: 1.5; max-width: 90ch; }
   .take { display: flex; gap: 6px 20px; flex-wrap: wrap; align-items: center; font-size: 13px; }
@@ -351,7 +348,7 @@
   .pane .sparts { font-size: 13px; grid-template-columns: auto auto; } .pane .sparts .why { grid-column: 1 / -1; margin-bottom: 4px; }
   .parts { display: flex; gap: 3px; }
   .parts > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .parts .bar { height: 12px; background: var(--track); border-radius: 2px; overflow: hidden; }
+  .parts .bar { height: 12px; box-shadow: inset 0 0 0 1px var(--ink-3); border-radius: 2px; overflow: hidden; }
   .parts .bar i { display: block; height: 100%; background: var(--ink-2); }
   .parts .lab { font-size: 13px; color: var(--ink-2); line-height: 1.3; overflow-wrap: anywhere; }
   .parts .lab b { display: block; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -396,6 +393,11 @@
   pre.sample { margin: 8px 0 0; padding: 12px 14px; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; font-family: var(--mono); font-size: 13px;
     line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; }
   @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* 320 pixels wide is the narrowest a page must reflow to. A card never grows past its column,
+     and the small CVE table gives up its CVSS column, which the CVE's own page still shows. */
+  .list { grid-template-columns: minmax(0, 1fr); } .card { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 400px) { .ctab th:nth-child(3), .ctab td:nth-child(3) { display: none; } .ctab th, .ctab td { padding-right: 5px; }
+    .ctab td:last-child, .badge, .cve { white-space: normal; } }
   @media (max-width: 760px) {
     .wrap { padding: 0 16px; }
     header { padding: 4px 0 8px; } .search { max-width: none; flex-basis: 100%; }
@@ -424,7 +426,6 @@
     .wrap { max-width: none; padding: 0; } body { font-size: 11pt; }
     .tscroll, .kpi { border-color: #999; } .thr tbody tr, .events li, .kpi { break-inside: avoid; }
     a { color: inherit; text-decoration: none; } .anat i i, .parts .bar i { background: #333; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    details.next > :not(summary) { display: block; }
   }
 </style>
 </head>
@@ -859,7 +860,7 @@ async function showComponent(id, filterKey, text) {
     const best = Math.max(-1, ...rows.map(r => r.t ?? -1));
     return `<section class="incident">
       <h2>${best >= 0 ? scoreChip(best, true) + " " : ""}${esc(i.name)} <span class="small muted" style="font-weight:400">${esc(i.year)}</span></h2>
-      ${rows.length ? cveMetrics(rows, (i.kev_ransomware || []).length ? `<span class="hot">Ransomware<b>Known use</b></span>` : "") : ""}
+      ${rows.length ? cveMetrics(rows, (i.kev_ransomware || []).length ? `<span>Ransomware<b>Known use</b></span>` : "") : ""}
       ${i.note ? `<div class="meta">${esc(i.note)}</div>` : ""}
       ${Object.entries(i.hp || {}).filter(([, n]) => [].concat(n)[0]).map(([hc, n]) => `<div class="meta">Also check the servers of ${hostLink(hc, n)}</div>`).join("")}
       ${rows.length ? cveTable(rows, i.name) : ""}
@@ -1418,8 +1419,16 @@ async function showAll(sel) {
 }
 
 // ---------------------------------------------------------------- CVE card
-function epssPct(e) { const p = e * 100; return (p >= 10 ? p.toFixed(1) : p.toFixed(2)) + "%"; }
-function ordinal(pc) { const n = (pc * 100).toFixed(1); return `${n}th`; }
+// A probability is never printed as 100%: FIRST's scores stop short of 1, and so do the feeds.
+function epssPct(e) { const p = Math.min(e * 100, 99.9); return (p >= 10 ? p.toFixed(1) : p.toFixed(2)) + "%"; }
+// A percentile to one decimal, rounded down so 99.96 is not called the 100th: 95.9th, 98th, 91st.
+function percentile(pc) {
+  const v = Math.min(Math.floor(Math.round(pc * 1e5) / 100) / 10, 99.9);
+  if (!Number.isInteger(v)) return `${v.toFixed(1)}th`;
+  const t = v % 100;
+  return `${v}${t >= 11 && t <= 13 ? "th" : ["th", "st", "nd", "rd"][v % 10] || "th"}`;
+}
+function ordinal(pc) { return percentile(pc); }
 // EPSS trend: the daily scores kept for each CVE (up to 90 days), loaded only when a card is opened.
 let seriesData;
 function epssSeries() { return seriesData || (seriesData = loadJSON("data/epss_series.json")); }
@@ -1539,7 +1548,7 @@ async function showCve(id) {
   // lands (CVSS), how likely (EPSS), and whether it already has (KEV).
   r.id = id;
   exploitRows(r, row);
-  const tile = (label, value, sub, hot) => `<div class="tile${hot ? " hot" : ""}"><div class="lab">${label}</div><div class="val">${value}</div><div class="sub">${sub}</div></div>`;
+  const tile = (label, value, sub) => `<div class="tile"><div class="lab">${label}</div><div class="val">${value}</div><div class="sub">${sub}</div></div>`;
   const sc = r.sc || {};
   if (sc.lev != null) row("LEV", `${(sc.lev * 100).toFixed(1)}% since first scored`
     + (sc.lev90 != null ? `, ${(sc.lev90 * 100).toFixed(1)}% over the last ${META.scoring.lev_recent_days} days (the one the score uses)` : "")
@@ -1604,9 +1613,9 @@ function cveMetrics(rows, extra = "") {
   const kev = rows.filter(r => r.k).length;
   const e = Math.max(-1, ...rows.map(r => r.e ?? -1)), s = Math.max(-1, ...rows.map(r => r.s ?? -1));
   return `<div class="metrics">
-    ${s >= 0 ? `<span${s >= 9 ? ' class="hot"' : ""}>${rows.length > 1 ? "Highest CVSS" : "CVSS"}<b>${s.toFixed(1)}</b></span>` : ""}
-    ${e >= 0 ? `<span${e >= 0.1 ? ' class="hot"' : ""}>${rows.length > 1 ? "Highest EPSS" : "EPSS"}<b>${epssPct(e)}</b></span>` : ""}
-    <span${kev ? ' class="hot"' : ""}>CISA KEV<b>${kev ? (rows.length > 1 ? `${kev} of ${rows.length} CVEs` : "Listed") : "No"}</b></span>${extra}</div>`;
+    ${s >= 0 ? `<span>${rows.length > 1 ? "Highest CVSS" : "CVSS"}<b>${s.toFixed(1)}</b></span>` : ""}
+    ${e >= 0 ? `<span>${rows.length > 1 ? "Highest EPSS" : "EPSS"}<b>${epssPct(e)}</b></span>` : ""}
+    <span>CISA KEV<b>${kev ? (rows.length > 1 ? `${kev} of ${rows.length} CVEs` : "Listed") : "No"}</b></span>${extra}</div>`;
 }
 app.addEventListener("click", ev => {
   const b = ev.target.closest("[data-all-cves]");
@@ -1632,7 +1641,17 @@ const MARKS = {
 function ico(kind, size = 11) {
   return `<svg class="ic" viewBox="0 0 12 12" width="${size}" height="${size}" aria-hidden="true">${MARKS[kind] || MARKS.none}</svg>`;
 }
-function todayUTC() { const n = new Date(); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()); }
+// "Today" is the reader's calendar day. A due date is a day on a calendar, and a reader in the US
+// evening is not yet on the UTC day the site was built for.
+function todayUTC() { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); }
+// An item can hold several CVEs with their own due dates: the one that matters is the next still
+// ahead for this reader, and the newest when all have passed.
+function itemDue(t) {
+  const all = t.dues && t.dues.length ? t.dues : t.due ? [t.due] : [];
+  if (!all.length) return null;
+  const day = all.find(d => dayOf(d) >= todayUTC()) || all[all.length - 1];
+  return { day, ...dueInfo(day) };
+}
 function dayOf(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? Date.UTC(m[1], m[2] - 1, m[3]) : NaN; }
 function shortDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
@@ -1650,12 +1669,6 @@ function sinceWord(iso) { return Math.round((todayUTC() - dayOf(iso)) / 864e5) =
 const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"];
 function countWord(n) { return NUMBER_WORDS[n] || String(n); }
 function listWords(names) { return names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`; }
-function percentile(pc) {
-  const p = pc * 100;
-  if (p >= 99) return `${(Math.floor(p * 10) / 10).toFixed(1)}th`;
-  const n = Math.floor(p), t = n % 100;
-  return `${n}${t >= 11 && t <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
-}
 function bandWord(t) { const b = scoreBand(t); return `<span class="band ${b.toLowerCase()}">${b}</span>`; }
 function anatomy(sc) {
   const w = META.scoring.weights;
@@ -1663,21 +1676,23 @@ function anatomy(sc) {
   return `<span class="anat" role="img" aria-label="Score parts: ${parts.map(([v, m, n]) => `${n} ${+(+v).toFixed(1)} of ${m}`).join(", ")}">${
     parts.map(([v, m]) => `<i style="flex:${m} 1 0"><i style="width:${Math.round(Math.min(1, v / m) * 100)}%"></i></i>`).join("")}</span>`;
 }
-// Thirty days of EPSS as a line with its last point marked. A flaw scored for the first time has one point and no trend.
+// Thirty days of EPSS as a line with its last point marked, on a fixed axis from 0 to 100% so that
+// one row can be read against another: half a point of drift stays flat, and a real jump shows.
+// A flaw scored for the first time has one point and no trend.
 function spark(vals, w = 72, h = 18, pad = 2) {
   const v = (vals || []).filter(x => x != null);
   if (!v.length) return "";
-  const head = `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">`;
-  if (v.length < 2) return `${head}<circle cx="${w - pad}" cy="${h / 2}" r="2.25"/></svg>`;
-  const lo = Math.min(...v), hi = Math.max(...v), rng = hi - lo || 1;
-  const pts = v.map((x, i) => [pad + i * (w - 2 * pad) / (v.length - 1), hi === lo ? h / 2 : h - pad - (x - lo) / rng * (h - 2 * pad)]);
-  const [x, y] = pts[pts.length - 1];
-  return `${head}<polyline points="${pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.25"/></svg>`;
+  const y = x => (h - pad - Math.min(1, Math.max(0, x)) * (h - 2 * pad)).toFixed(1);
+  const head = `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><line x1="0" x2="${w}" y1="${h - pad + 1.5}" y2="${h - pad + 1.5}"/>`;
+  if (v.length < 2) return `${head}<circle cx="${w - pad}" cy="${y(v[0])}" r="2.25"/></svg>`;
+  const pts = v.map((x, i) => [(pad + i * (w - 2 * pad) / (v.length - 1)).toFixed(1), y(x)]);
+  const last = pts[pts.length - 1];
+  return `${head}<polyline points="${pts.map(p => p.join(",")).join(" ")}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.25"/></svg>`;
 }
 function sparkWords(ev) {
   const s = (ev.s || []).filter(x => x != null);
   if (s.length < 2) return "scored for the first time, no trend yet";
-  return `${epssPct(s[0])} ${s.length} days ago, ${epssPct(s[s.length - 1])} now`;
+  return `${epssPct(s[0])} ${ev.from ? `on ${shortDate(ev.from)}` : "at the start"}, ${epssPct(s[s.length - 1])} now`;
 }
 // The evidence ladder, strongest first: exploited, attempts seen, a working or public exploit, none known.
 // "Attempts seen" is this census's own rung, for reports of attempts with no confirmed compromise.
@@ -1705,7 +1720,7 @@ function moveCell(t) {
 function threatRow(t) {
   const sc = t.score || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0];
   const [product, flaw] = t.head || [t.component, t.title];
-  const due = t.due ? dueInfo(t.due) : null;
+  const due = itemDue(t);
   return `<tr role="row" data-i="${t.rank - 1}">
     <td role="cell" class="c-rank"><div class="stack"><b>${t.rank}</b>${moveCell(t)}</div></td>
     <th role="rowheader" scope="row" class="c-name"><div class="stack"><a class="name" href="${threatLink(t)}" data-row="${t.rank - 1}">${esc(product)}</a>
@@ -1715,13 +1730,13 @@ function threatRow(t) {
     <td role="cell" class="c-epss" data-l="EPSS">${ev ? `<span class="fig">${epssPct(ev.e)}</span>${ev.pc != null ? ` <span class="sub">${percentile(ev.pc)}</span>` : ""}
       ${spark(ev.s)}<span class="sr-only">${ev.pc != null ? " percentile; " : ""}${esc(sparkWords(ev))}</span>` : `<span class="sub">not scored</span>`}</td>
     <td role="cell" class="c-prod" data-l="Products"><div class="stack"><span class="fig">${fmt(t.products || 0)}</span><span class="sub">${fmt(t.unfixed || 0)} unfixed</span></div></td>
-    <td role="cell" class="c-due" data-l="Federal due">${due ? `<div class="stack"><span class="fig${due.k === 0 || due.k === 1 ? " soon" : ""}">${shortEl(t.due)}</span><span class="sub">${due.rel}</span></div>`
+    <td role="cell" class="c-due" data-l="Federal due">${due ? `<div class="stack"><span class="fig${due.k === 0 || due.k === 1 ? " soon" : ""}">${shortEl(due.day)}</span><span class="sub">${due.rel}</span></div>`
       : `<span class="sub">none set</span>`}</td>
   </tr>`;
 }
 const THREAT_FILTERS = [
   ["rw", "Ransomware known", t => !!t.ransomware],
-  ["due7", "Due in 7 days", t => { if (!t.due) return false; const k = dueInfo(t.due).k; return k >= 0 && k <= 7; }],
+  ["due7", "Due in 7 days", t => { const d = itemDue(t); return !!d && d.k >= 0 && d.k <= 7; }],
   ["new", "New in the list", t => !!META.since && !t.prev],
   ["open", "Unfixed products", t => t.unfixed > 0],
   ["xp", "Public exploit code", t => !!(t.cisa || {}).xp],
@@ -1732,11 +1747,12 @@ function threatSummary(all) {
   if (META.since) {
     const when = sinceWord(META.since.day), entered = all.filter(t => !t.prev);
     const names = [...new Set(entered.map(t => (t.head || [t.component])[0]))];
-    out.push(entered.length ? `${countWord(entered.length)} flaw${entered.length === 1 ? "" : "s"} entered the top ${all.length} since ${when}: ${listWords(names)}.`
+    const left = [...new Set((META.since.left || []).map(x => (x.head || [x.title])[0]))];
+    out.push(entered.length ? `${countWord(entered.length)} flaw${entered.length === 1 ? "" : "s"} entered the top ${all.length} since ${when}: ${listWords(names)}${left.length ? ` (${listWords(left)} left)` : ""}.`
       : `The same ${all.length} flaws as ${when === "yesterday" ? "yesterday" : `on ${when}`}.`);
   }
   const ahead = {};
-  for (const t of all) if (t.due && dueInfo(t.due).k >= 0) ahead[t.due] = (ahead[t.due] || 0) + 1;
+  for (const t of all) { const d = itemDue(t); if (d && d.k >= 0) ahead[d.day] = (ahead[d.day] || 0) + 1; }
   // The day with the most deadlines still ahead; the nearest one when days tie.
   const next = Object.keys(ahead).sort((a, b) => ahead[b] - ahead[a] || a.localeCompare(b))[0];
   if (next) {
@@ -1748,7 +1764,7 @@ function threatSummary(all) {
   return out.join(" ");
 }
 const EVENT_KINDS = { kev: "KEV", bod: "Deadline", rank: "Rank", epss: "EPSS", score: "Score", report: "Report", exploit: "Exploit", ssvc: "CISA", euvd: "EU list", cvss: "CVSS" };
-const EVENT_ORDER = ["kev", "report", "rank", "bod", "exploit", "euvd", "ssvc", "score", "epss", "cvss"];
+function eventOrder() { return META.change_kinds || Object.keys(EVENT_KINDS); }
 function eventMark(e) {
   const down = /^(Left|Fell)|fell from/.test(e.text);
   return ico(e.kind === "rank" || e.kind === "epss" || e.kind === "score" ? (down ? "down" : "up")
@@ -1765,7 +1781,7 @@ function eventName(e) {
 function paneHtml(t) {
   const sc = t.score || {}, cz = t.cisa || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights;
   const [product, flaw] = t.head || [t.component, t.title];
-  const due = t.due ? dueInfo(t.due) : null;
+  const due = itemDue(t);
   const part = (label, got, max) => `<div style="flex:${max} 1 0"><div class="bar"><i style="width:${Math.round(Math.min(1, got / max) * 100)}%"></i></div>
     <div class="lab">${label}<b>${+(+got).toFixed(1)} of ${max}</b></div></div>`;
   // Each product under the heading its own report earns: a flaw exploited somewhere does not make
@@ -1788,9 +1804,8 @@ function paneHtml(t) {
   if (t.euvd) events.push([t.euvd.added, "gov", "On the EU exploited list"]);
   if (t.rep) events.push([t.rep, t.level === "exploited" ? "exploited" : t.level === "attempted" ? "attempted" : "poc",
     t.level === "exploited" ? "Newest report of attacks" : t.level === "attempted" ? "Newest report of attempts" : "Working exploit shown"]);
-  if (t.due) events.push([t.due, "gov", "Federal due date"]);
+  if (due) events.push([due.day, "gov", "Federal due date"]);
   events.sort((a, b) => a[0].localeCompare(b[0]));
-  if (events.length > 5) events.splice(events.findIndex(x => x[2] === "On the EU exploited list"), 1);
   const used = new Set(events.map(x => x[1]));
   const KEY = { none: "disclosure", exploited: "exploitation", attempted: "attempts", poc: "exploit shown", gov: "government action" };
   const st = t.st || {}, total = Object.values(st).reduce((a, b) => a + b, 0);
@@ -1799,10 +1814,10 @@ function paneHtml(t) {
     const h = HOSTS[id] || [compName(id), `run on ${compName(id)}`];
     return `<a href="#c=${encodeURIComponent(id)}&f=hosted">${fmt([].concat(n)[0])} products ${esc(h[1])}</a>`;
   });
-  const tree = t.tree ? (t.tree[0] === t.tree[2] ? `<b>${t.tree[0]}</b> whatever your mission impact`
-    : `<b>${t.tree[0]}</b> if it is low, <b>${t.tree[1]}</b> if medium and <b>${t.tree[2]}</b> if high`) : "";
+  const tree = t.tree ? (t.tree[0] === t.tree[2] ? `<b>${esc(t.tree[0])}</b> whatever your mission impact`
+    : `<b>${esc(t.tree[0])}</b> if it is low, <b>${esc(t.tree[1])}</b> if medium and <b>${esc(t.tree[2])}</b> if high`) : "";
   const was = t.prev && t.prev[1] !== sc.t ? `was ${t.prev[1]} ${META.since ? (sinceWord(META.since.day) === "yesterday" ? "yesterday" : `on ${sinceWord(META.since.day)}`) : "before"}` : "";
-  const cv = t.cv, d = (ev && ev.d) || [];
+  const cv = t.cv && typeof t.cv.score === "number" ? t.cv : null, d = (ev && ev.d) || [];
   const delta = [["1 day", d[0]], ["7 days", d[1]], ["30 days", d[2]]].filter(([, x]) => x != null)
     .map(([n, x]) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${ptsText(x)} in ${n}`).join(" · ");
   return `<div class="top">
@@ -1831,7 +1846,7 @@ function paneHtml(t) {
       <div class="two">
         <div><span class="sub">EPSS, chance of exploitation in the next 30 days</span>${ev ? `<span class="mid">${epssPct(ev.e)}${ev.pc != null ? ` <span>${percentile(ev.pc)} percentile</span>` : ""}</span>
           ${spark(ev.s, 150, 28, 3)}<span class="sub">${esc(sparkWords(ev))}${delta ? `<br>${delta}` : ""}</span>` : `<span class="mid"><span>not scored yet</span></span>`}</div>
-        <div><span class="sub">${cv ? `CVSS ${esc(cv.version)} base` : "CVSS"}</span>${cv ? `<span class="mid">${cv.score.toFixed(1)} <span>${sevWord(cv.score)}</span></span>
+        <div><span class="sub">${cv && cv.version ? `CVSS ${esc(cv.version)} base` : "CVSS base"}</span>${cv ? `<span class="mid">${cv.score.toFixed(1)} <span>${sevWord(cv.score)}</span></span>
           ${cv.vector ? `<span class="id" style="white-space:normal;overflow-wrap:anywhere;color:var(--ink-2)">${esc(cv.vector)}</span>` : ""}` : `<span class="mid"><span>none in the CVE record</span></span>`}</div>
       </div>
     </section>
@@ -1839,8 +1854,8 @@ function paneHtml(t) {
       ${cz.ssvc ? `<div class="facts"><span>Exploitation: <b>${esc(cz.ssvc.e)}</b></span><span>Automatable: <b>${esc(cz.ssvc.a)}</b></span><span>Technical impact: <b>${esc(cz.ssvc.i)}</b></span></div>
         <p class="sub">CISA publishes these three answers${cz.ssvc.ts ? ` (assessed ${shortEl(cz.ssvc.ts)})` : ""}, not a decision.${tree ? ` With your own mission impact its tree gives ${tree}.` : ""}</p>`
         : `<p class="sub">CISA has not published an assessment for this CVE. Nothing is assumed in its place.</p>`}
-      ${cz.bod ? `<p><b>Federal deadline (BOD 26-04):</b> ${bodText(cz.bod.x)} if internet-facing, ${bodText(cz.bod.n)} if internal.${t.due ? ` CISA's due date: ${dateEl(t.due)}, ${due.rel}.` : ""}</p>`
-        : t.due ? `<p><b>CISA's due date:</b> ${dateEl(t.due)}, ${due.rel}.</p>` : ""}
+      ${cz.bod ? `<p><b>Federal deadline (BOD 26-04):</b> ${bodText(cz.bod.x)} if internet-facing, ${bodText(cz.bod.n)} if internal.${due ? ` CISA's due date: ${dateEl(due.day)}, ${due.rel}.` : ""}</p>`
+        : due ? `<p><b>CISA's due date:</b> ${dateEl(due.day)}, ${due.rel}.</p>` : ""}
     </section>
     <section><h3>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></h3>
       ${total ? `<div class="stbar" role="img" aria-label="${ST.map(([k, n]) => `${st[k]} ${n}`).join(", ")}">${ST.map(([k]) => `<i class="st-${k}" style="flex:${st[k]} 1 0"></i>`).join("")}</div>
@@ -1854,8 +1869,8 @@ function threatMarkdown(t) {
     `- Threat score: ${sc.t} of 100 (${scoreBand(sc.t)}): exploitation ${sc.x} of ${w.exploitation}, recency ${sc.r} of ${w.recency}, reach ${sc.p} of ${w.reach}, severity ${sc.s} of ${w.severity}`,
     `- Evidence: ${e.word}${t.k ? `; in CISA KEV since ${t.k}` : ""}${t.k || t.kev ? `; ransomware use ${t.ransomware ? "known" : "unknown"}` : ""}`,
     ev ? `- EPSS: ${epssPct(ev.e)}${ev.pc != null ? ` (${percentile(ev.pc)} percentile)` : ""}` : "",
-    t.cv ? `- CVSS ${t.cv.version} base: ${t.cv.score.toFixed(1)}` : "",
-    t.due ? `- CISA due date: ${t.due}` : "",
+    t.cv && typeof t.cv.score === "number" ? `- CVSS ${t.cv.version || ""} base: ${t.cv.score.toFixed(1)}`.replace("  ", " ") : "",
+    itemDue(t) ? `- CISA due date: ${itemDue(t).day}` : "",
     `- Products: ${t.products || 0} with a vendor statement, ${t.unfixed || 0} unfixed`,
     `- Source: ${location.origin}${location.pathname}${threatLink(t)} (Xenolith, data as of ${String(META.built).slice(0, 10)})`].filter(Boolean).join("\n");
 }
@@ -1892,8 +1907,13 @@ function applyThreatFilters() {
   if (count) count.textContent = tests.length ? `Showing ${shown} of ${all.length}` : "";
   const none = $("#thr-none");
   if (none) none.hidden = shown > 0;
+  // The pane never shows a flaw the filters have hidden: the selection moves to the first row left.
+  const rows = [...app.querySelectorAll(".thr tbody tr")], visible = rows.filter(tr => !tr.hidden);
+  const current = rows.find(tr => +tr.dataset.i === threatState.sel);
+  if (!visible.length) clearThreat();
+  else if (!current || current.hidden || !app.querySelector(".thr tr.sel")) selectThreat(+visible[0].dataset.i, false);
 }
-function selectThreat(i, focus) {
+function selectThreat(i, announce) {
   const all = META.threats || [], pane = $("#detail");
   if (!pane || !all[i]) return;
   threatState.sel = i;
@@ -1901,12 +1921,20 @@ function selectThreat(i, focus) {
     const on = +tr.dataset.i === i;
     tr.classList.toggle("sel", on);
     const a = tr.querySelector(".name");
-    if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    if (on && WIDE.matches) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   });
   pane.innerHTML = paneHtml(all[i]);
   pane.scrollTop = 0;
-  if (focus) pane.focus({ preventScroll: true });
+  // Focus stays on the row, so the arrow of reading is not broken; the pane is a landmark a
+  // screen reader can jump to, and the status line says what it now shows.
+  if (announce) statusEl.textContent = `Rank ${all[i].rank}, ${(all[i].head || [all[i].component])[0]}, is shown in the detail pane`;
 }
+function clearThreat() {
+  const pane = $("#detail");
+  app.querySelectorAll(".thr tbody tr").forEach(tr => { tr.classList.remove("sel"); tr.querySelector(".name").removeAttribute("aria-current"); });
+  if (pane) pane.innerHTML = `<h2 id="pane-h">No flaw selected</h2><p class="sub">No flaw in the list matches every filter.</p>`;
+}
+WIDE.addEventListener("change", () => { if ($("#detail") && app.querySelector(".thr tr.sel")) selectThreat(threatState.sel, false); });
 function showThreats(tf, sel) {
   const all = (META.threats || []).map((t, i) => ({ ...t, rank: i + 1 }));
   META.threats = all;
@@ -1916,18 +1944,21 @@ function showThreats(tf, sel) {
     on: new Set(String(tf || "").split(",").filter(x => THREAT_FILTERS.some(f => f[0] === x))) };
   const when = since ? sinceWord(since.day) : "";
   const entered = all.filter(t => !t.prev);
-  const peak = k.due_peak ? dueInfo(k.due_peak[0]) : null;
+  // Deadlines are counted from the reader's day, out of the due dates the build sends by day.
+  const ahead7 = Object.entries(k.dues || {}).map(([d, n]) => [d, n, dueInfo(d)]).filter(x => x[2].k >= 0 && x[2].k <= 7);
+  const due7 = ahead7.reduce((a, x) => a + x[1], 0);
+  const peak = ahead7.slice().sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   const tile = (n, label, sub) => `<div class="kpi"><b>${n}</b><span>${label}</span><span class="sub">${sub}</span></div>`;
   const tiles = [
     since ? tile(entered.length, `new in the top ${all.length}`, entered.length ? esc(listWords([...new Set(entered.map(t => (t.head || [t.component])[0]))])) : `same list as ${when === "yesterday" ? "yesterday" : `on ${esc(when)}`}`)
       : tile("–", `new in the top ${all.length}`, "no earlier list to compare with yet"),
     tile(fmt(k.kev7 || 0), "watched CVEs added to CISA KEV in 7 days", `${fmt(k.kev7_before || 0)} a day earlier`),
-    tile(fmt(k.due7 || 0), "federal deadlines in the next 7 days", `${peak ? `${fmt(k.due_peak[1])} of them ${peak.rel === "today" || peak.rel === "tomorrow" ? peak.rel : `on ${esc(shortDate(k.due_peak[0]))}`} · ` : ""}across ${fmt(k.watched || 0)} watched CVEs`),
+    tile(fmt(due7), "federal deadlines in the next 7 days", `${peak ? `${fmt(peak[1])} of them ${peak[2].rel === "today" || peak[2].rel === "tomorrow" ? peak[2].rel : `on ${esc(shortDate(peak[0]))}`} · ` : ""}across ${fmt(k.watched || 0)} watched CVEs`),
     tile(fmt(k.rw || 0), `of the top ${all.length} with known ransomware use`, `unknown for the other ${all.length - (k.rw || 0)}`),
   ].join("");
   const changes = META.changes || [], newest = changes.length ? changes[0].date : "";
-  const fresh = changes.filter(e => e.date === newest).sort((a, b) => EVENT_ORDER.indexOf(a.kind) - EVENT_ORDER.indexOf(b.kind)).slice(0, 5);
-  const freshHead = newest && Math.round((todayUTC() - dayOf(newest)) / 864e5) <= 0 ? "What changed since yesterday" : newest ? `Latest changes, ${shortDate(newest)}` : "";
+  const fresh = changes.filter(e => e.date === newest).slice(0, 5);      // the build sends the day's events most telling kind first
+  const freshHead = !newest ? "" : since && newest > since.day ? `What changed since ${when}` : `Latest changes, ${shortDate(newest)}`;
   const earlier = (META.earlier || []);
   const lo = Math.min(...earlier.map(t => (t.score || {}).t || 0)), hi = Math.max(...earlier.map(t => (t.score || {}).t || 0));
   const earlierRows = earlier.map(t => {
@@ -1966,16 +1997,17 @@ function showThreats(tf, sel) {
         <p class="note13">Score bar: four slots sized to their maximum points, in the order exploitation (${m.weights.exploitation}), recency (${m.weights.recency}), reach (${m.weights.reach})
           and severity (${m.weights.severity}); the dark part is what the flaw earned. EPSS is the probability, then its percentile among all CVEs, then 30 days of history.
           Unfixed counts products whose vendor says affected with no fix, or a workaround only. Federal due is the date in CISA's KEV entry.</p>
-        <div class="take"><span>Take this list with you:</span><a href="data/feed.xml">Atom</a><a href="data/feed.json">JSON Feed</a><a href="data/top15.json">top15.json</a>
-          <a href="data/top15.csv" download>top15.csv</a><a href="#all">All ${fmt(META.counts.scored_cves || 0)} scored CVEs</a></div>
+        <div class="take"><span>This list as a file:</span><a href="data/top15.json">top15.json</a><a href="data/top15.csv" download>top15.csv</a>
+          <span>Its changes as a feed:</span><a href="data/feed.xml">Atom</a><a href="data/feed.json">JSON Feed</a>
+          <a href="#all">All ${fmt(META.counts.scored_cves || 0)} scored CVEs</a></div>
         ${earlierRows ? `<details class="next"><summary>${earlier.length} next in line, scored ${lo === hi ? lo : `${lo} to ${hi}`}</summary>
           <p class="small muted">The highest scores outside the list: flaws passed by newer ones, flaws whose last development is more than ${m.list_days} days old,
             and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlierRows}</ol></details>` : ""}
       </section>
       <aside class="pane" id="detail" aria-labelledby="pane-h" tabindex="-1"></aside>
     </div>`;
-  applyThreatFilters();
   selectThreat(threatState.sel, false);
+  applyThreatFilters();
   bindCards();
 }
 app.addEventListener("click", ev => {
@@ -1995,7 +2027,7 @@ app.addEventListener("click", ev => {
   const row = ev.target.closest("a[data-row]");
   if (row && WIDE.matches && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey && ev.button === 0) {
     ev.preventDefault();
-    selectThreat(+row.dataset.row, ev.detail === 0);     // from the keyboard, move focus to what just opened
+    selectThreat(+row.dataset.row, true);
     threatHash();
   }
 });
@@ -2005,23 +2037,32 @@ app.addEventListener("click", ev => {
 let changesData = null, changesShown = 60;
 function changesFeed() { return changesData || (changesData = loadJSON("data/changes.json")); }
 const SEEN_KEY = "xenolith.seen";
-function seenDay() { try { return localStorage.getItem(SEEN_KEY) || ""; } catch { return ""; } }
-function markSeen(day) { try { localStorage.setItem(SEEN_KEY, day); return true; } catch { return false; } }
+// What the reader has seen: the newest day, and that day's entries one by one, because a later
+// build can add to a day. Kept in this browser only.
+function eventKey(e) { return `${e.cve}|${e.kind}|${e.text}`; }
+function seenMark() {
+  try { const m = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); return m && typeof m.day === "string" && Array.isArray(m.keys) ? m : null; } catch { return null; }
+}
+function markSeen(all) {
+  const day = all.length ? all[0].date : "";
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ day, keys: all.filter(e => e.date === day).map(eventKey) })); return true; } catch { return false; }
+}
+let changesFocus = "";
 async function showChanges(kind) {
   statusEl.textContent = "Loading the change log…";
   let data;
   try { data = await changesFeed(); } catch (e) { statusEl.textContent = ""; app.innerHTML = `<p class="muted">Could not load the change log (${esc(e.message)}).</p>`; return; }
   const all = data.changes || [];
-  kind = EVENT_KINDS[kind] ? kind : "";
+  kind = Object.hasOwn(EVENT_KINDS, kind) ? kind : "";
   const rows = kind ? all.filter(e => e.kind === kind) : all;
-  const seen = seenDay(), newest = all.length ? all[0].date : "";
-  // A first visit has nothing to compare with, so nothing is marked; the newest day becomes the mark.
-  if (!seen && newest) markSeen(newest);
-  const isNew = e => !!seen && e.date > seen;
+  const seen = seenMark();
+  // A first visit has nothing to compare with, so nothing is marked new; what is here now becomes the mark.
+  if (!seen && all.length) markSeen(all);
+  const isNew = e => !!seen && (e.date > seen.day || (e.date === seen.day && !seen.keys.includes(eventKey(e))));
   const fresh = all.filter(isNew).length;
   const counts = {};
   for (const e of all) counts[e.kind] = (counts[e.kind] || 0) + 1;
-  const days = [];
+  const days = [], at = new Map(rows.map((e, i) => [e, i]));
   for (const e of rows.slice(0, changesShown)) {
     if (!days.length || days[days.length - 1][0] !== e.date) days.push([e.date, []]);
     days[days.length - 1][1].push(e);
@@ -2039,11 +2080,11 @@ async function showChanges(kind) {
       <section aria-label="Changes">
         <div class="filters" role="group" aria-label="Show one kind of change"><span class="lab">Show</span>
           <button type="button" class="btn" data-kind="" aria-pressed="${!kind}">All <span class="muted">${fmt(all.length)}</span></button>
-          ${EVENT_ORDER.filter(x => counts[x]).map(x => `<button type="button" class="btn" data-kind="${x}" aria-pressed="${kind === x}">${EVENT_KINDS[x]} <span class="muted">${fmt(counts[x])}</span></button>`).join("")}</div>
-        ${seen ? `<div class="seen"><span class="dot" aria-hidden="true"></span><span role="status">${fresh ? `${fmt(fresh)} new since you marked ${esc(shortDate(seen))} as seen` : `Nothing new since ${esc(shortDate(seen))}`}</span>
+          ${eventOrder().filter(x => counts[x] && EVENT_KINDS[x]).map(x => `<button type="button" class="btn" data-kind="${x}" aria-pressed="${kind === x}">${EVENT_KINDS[x]} <span class="muted">${fmt(counts[x])}</span></button>`).join("")}</div>
+        ${seen ? `<div class="seen"><span class="dot" aria-hidden="true"></span><span role="status" id="seen-status" tabindex="-1">${fresh ? `${fmt(fresh)} new since your last mark, ${esc(shortDate(seen.day))}` : `Nothing new since your last mark, ${esc(shortDate(seen.day))}`}</span>
           ${fresh ? `<button type="button" class="btn" id="mark-seen">Mark all as seen</button>` : ""}</div>` : ""}
         ${days.map(([day, list]) => `<h2 class="day"><time datetime="${esc(day)}">${esc(longDay(day))}</time></h2>
-          <ul class="events">${list.map(e => `<li><span class="dot${isNew(e) ? " new" : ""}">${isNew(e) ? `<span class="sr-only">New since your last visit</span>` : ""}</span>
+          <ul class="events">${list.map(e => `<li data-n="${at.get(e)}"><span class="dot${isNew(e) ? " new" : ""}">${isNew(e) ? `<span class="sr-only">New since your last visit</span>` : ""}</span>
             <span class="kd">${EVENT_KINDS[e.kind] || esc(e.kind)}</span><span class="tx">${eventName(e)}: ${eventText(e)}</span>${cveLink(e.cve)}</li>`).join("")}</ul>`).join("")
           || `<p class="muted">Nothing of this kind in the last weeks.</p>`}
         ${rows.length > changesShown ? `<button type="button" class="btn more" id="more-changes">Show earlier changes (${fmt(rows.length - changesShown)} more)</button>` : ""}
@@ -2058,14 +2099,16 @@ async function showChanges(kind) {
           <li><a href="data/cves.csv" download>Every scored CVE</a><span class="id">data/cves.csv</span><span>Spreadsheets and data tools</span></li>
         </ul>
         <details id="sample"><summary>See one feed entry</summary><pre class="sample" tabindex="0" aria-label="One entry of the JSON feed">Loading…</pre></details>
-        <p style="margin-top:10px">Ransomware use is “Known” or “Unknown”, as CISA records it; never “No”.</p>
+        <p style="margin-top:10px">In the feeds and the top 15 files, ransomware use is “Known” or “Unknown”, as CISA records it, and never “No”.</p>
       </aside>
     </div>`;
-  app.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => { changesShown = 60; go({ changes: b.dataset.kind || "all" }); }));
+  // The view is redrawn after each of these, so focus is put back where the reader was working.
+  app.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => { changesShown = 60; changesFocus = `[data-kind="${b.dataset.kind}"]`; go({ changes: b.dataset.kind || "all" }); }));
   const mark = $("#mark-seen");
-  if (mark) mark.addEventListener("click", () => { markSeen(newest); showChanges(kind); });
+  if (mark) mark.addEventListener("click", () => { markSeen(all); changesFocus = "#seen-status"; showChanges(kind); });
   const moreBtn = $("#more-changes");
-  if (moreBtn) moreBtn.addEventListener("click", () => { changesShown += 120; showChanges(kind); });
+  if (moreBtn) moreBtn.addEventListener("click", () => { changesFocus = `.events li[data-n="${changesShown}"] a`; changesShown += 120; showChanges(kind); });
+  if (changesFocus) { const el = app.querySelector(changesFocus); changesFocus = ""; if (el) el.focus(); }
   $("#sample").addEventListener("toggle", ev => {
     const pre = ev.target.querySelector("pre");
     if (!ev.target.open || pre.dataset.done) return;

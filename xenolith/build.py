@@ -390,7 +390,8 @@ STATUS_WORST = ["affected", "workaround", "under_investigation", "runtime_depend
 STATUS_BUCKETS = {"affected": "a", "workaround": "a", "under_investigation": "i", "runtime_dependent": "r", "fixed": "f",
                   "not_affected": "n", "absent": "n", "present": "o", "unknown": "o"}
 SPARK_DAYS = 30
-FEED_EVENTS = 60        # entries in the feeds
+FEED_DAYS = 7           # days of events in the feeds: a count would cut a busy day in half
+FEED_MIN = 60           # and at least this many entries when the week was quiet
 CHANGES_DAYS = 30       # days shown on the site's "What changed" page
 CHANGES_MAX = 400
 
@@ -414,19 +415,24 @@ def row_details(t: dict, cve_cards: dict[str, dict], daily: dict, by_cve_status:
     t["head"] = short_names(t["component"], t["title"])
     if "e" in card:
         row = (daily.get("s") or {}).get(cve) or []
-        series = [round(v, 4) for v in row[-SPARK_DAYS:] if v is not None]
-        t["ev"] = {"e": card["e"], "pc": card.get("pc"), "s": series, **({"d": card["ev"]} if card.get("ev") else {})}
+        days = [(d, round(v, 4)) for d, v in list(zip(daily.get("dates") or [], row))[-SPARK_DAYS:] if v is not None]
+        t["ev"] = {"e": card["e"], "pc": card.get("pc"), "s": [v for _, v in days], **({"from": days[0][0]} if days else {}),
+                   **({"d": card["ev"]} if card.get("ev") else {})}
     # The due date that matters is the next one still ahead; when all have passed, the newest.
     dues = sorted({cve_cards[c]["kx"]["due"] for c in t["cves"] if cve_cards.get(c, {}).get("kx", {}).get("due")})
     if dues:
+        t["dues"] = dues                       # every one, so the page can pick by the reader's own date
         t["due"] = next((d for d in dues if d >= today), dues[-1])
     for src, dst in (("d", "d"), ("pub", "pub"), ("tree", "tree"), ("euvd", "euvd")):
         if card.get(src):
             t[dst] = _clip(card[src], 420) if src == "d" else card[src]
-    if card.get("cvss"):
+    if (card.get("cvss") or {}).get("score") is not None:
         t["cv"] = {k: card["cvss"][k] for k in ("score", "version", "vector") if card["cvss"].get(k) is not None}
     if card.get("k"):
-        t["k"] = card["k"]                     # the scored CVE's own KEV date; "kev" is the item's oldest
+        # The scored CVE's own KEV facts. "kev", "ransomware" and "due" describe the item, which can
+        # hold other CVEs; a record about one CVE must not borrow a sibling's listing.
+        t["k"] = card["k"]
+        t["own"] = {**({"due": card["kx"]["due"]} if (card.get("kx") or {}).get("due") else {}), **({"rw": True} if card.get("rw") else {})}
     if card.get("ssvc"):
         t.setdefault("cisa", {}).setdefault("ssvc", {})["ts"] = card["ssvc"]["ts"]
     if card.get("sight", {}).get("x30"):
@@ -452,6 +458,7 @@ def kpis(threats: list[dict], cve_cards: dict[str, dict], today: str) -> dict:
     kev_days = [c["k"] for c in cve_cards.values() if c.get("k")]
     week = (day + timedelta(days=7)).isoformat()
     due = Counter(c["kx"]["due"] for c in cve_cards.values() if today <= (c.get("kx") or {}).get("due", "") <= week)
+    near = Counter(c["kx"]["due"] for c in cve_cards.values() if back(2) <= (c.get("kx") or {}).get("due", "") <= (day + timedelta(days=21)).isoformat())
     busiest = max(due.items(), key=lambda p: (p[1], p[0]), default=None)
     return {
         "new": sum(1 for t in threats if "prev" not in t),
@@ -459,6 +466,8 @@ def kpis(threats: list[dict], cve_cards: dict[str, dict], today: str) -> dict:
         "kev7_before": sum(1 for d in kev_days if back(8) < d <= back(1)),
         "due7": sum(due.values()),
         **({"due_peak": [busiest[0], busiest[1]]} if busiest else {}),
+        # Due dates by day, so the page counts "the next 7 days" from the reader's date, not the build's.
+        "dues": dict(sorted(near.items())),
         "rw": sum(1 for t in threats if t.get("ransomware")),
         "watched": len(cve_cards),
     }
@@ -487,9 +496,10 @@ def top15_rows(threats: list[dict]) -> list[dict]:
             "component": t["c"], "product": t.get("head", [t["component"]])[0], "vulnerabilityName": t["title"],
             "threatScore": sc["t"], "band": scoring.band(sc["t"]),
             "exploitationPoints": sc["x"], "recencyPoints": sc["r"], "reachPoints": sc["p"], "severityPoints": sc["s"],
-            "evidence": t["level"], "dateAdded": t.get("k") or t.get("kev"), "dueDate": t.get("due"),
+            # KEV's fields are this CVE's own: another CVE of the same flaw being listed does not fill them in.
+            "evidence": t["level"], "dateAdded": t.get("k"), "dueDate": (t.get("own") or {}).get("due"),
             # CISA records "Known" or "Unknown". A flaw outside KEV has no entry to read, so it is Unknown too.
-            "knownRansomwareCampaignUse": "Known" if t.get("ransomware") else "Unknown",
+            "knownRansomwareCampaignUse": "Known" if (t.get("own") or {}).get("rw") else "Unknown",
             "epss": (t.get("ev") or {}).get("e"), "epssPercentile": (t.get("ev") or {}).get("pc"),
             "cvss": (t.get("cv") or {}).get("score"), "cvssVersion": (t.get("cv") or {}).get("version"),
             "productsWithStatement": t.get("products", 0), "productsNoFixStated": t.get("unfixed", 0),
@@ -586,13 +596,23 @@ def build_feeds(threats: list[dict], out_dir: Path, changes: list[dict] | None =
             "tags": [e["kind"], e["cve"], *([card["c"]] if card.get("c") else [])],
             "_xenolith": rec,
         })
-    newest = max((i["date_modified"] for i in items), default=stamp(built or datetime.now(timezone.utc).strftime("%Y-%m-%d")))
+    # The feed's own date: the build that last changed the set of entries. A rebuild with the same
+    # entries keeps the date, so the file does not change for nothing.
+    newest = built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        old = json.loads((out_dir / "feed.json").read_text(encoding="utf-8"))
+        if [i["id"] for i in old.get("items", [])] == [i["id"] for i in items] and old.get("_xenolith", {}).get("updated"):
+            newest = old["_xenolith"]["updated"]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     feed = {
         "version": "https://jsonfeed.org/version/1.1",
         "title": "Xenolith: exploited flaws in shared components",
         "home_page_url": SITE_URL, "feed_url": SITE_URL + "data/feed.json",
         "description": "What changed for flaws in widely embedded components and vendor engines: KEV listings, federal deadlines, "
                        "exploitation reports, and moves in rank, threat score and EPSS. One entry per event.",
+        "_xenolith": {"about": "updated is when the set of entries last changed; each entry's _xenolith is the flaw as it stood at that build",
+                      "updated": newest},
         "items": items,
     }
     (out_dir / "feed.json").write_text(json.dumps(feed, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -995,7 +1015,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     log_path = data_dir / "history" / "changes.jsonl"
     log = changelog.update(log_path, published.get("cves"), cve_cards, today,
                          same_method=published.get("method") == scoring.VERSION)
-    log = changelog.append_ranks(log_path, log, today, changelog.rank_events(
+    log = changelog.set_ranks(log_path, log, today, changelog.rank_events(
         prev_ranks, threats, {changelog.item_id(t): t["score"]["t"] for t in pool}))
     shown = [e for e in (changelog.present(e, daily) for e in log) if e and e["cve"] in cve_cards]
     for cve, entries in changelog.per_cve(shown).items():
@@ -1035,7 +1055,10 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         # A CVE filed under a catch-all incident is named by its KEV entry, as on the Threats list.
         flaw = re.sub(r"\s+Vulnerabilit(?:y|ies)$", "", card["kn"]) if card["i"] in BULK_INCIDENTS and card.get("kn") else card["i"] or e["cve"]
         recent_changes.append({**e, "i": card["i"], "c": card["c"], "head": short_names(comp.name if comp else card["c"], flaw)})
-    build_feeds(threats, out_dir, recent_changes[:FEED_EVENTS], cve_cards, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    feed_cut = (datetime.now(timezone.utc) - timedelta(days=FEED_DAYS)).strftime("%Y-%m-%d")
+    in_feed = [e for e in recent_changes if e["date"] >= feed_cut]
+    build_feeds(threats, out_dir, in_feed if len(in_feed) >= FEED_MIN else recent_changes[:FEED_MIN], cve_cards,
+                built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     write_top15(out_dir, threats, today)
     cut = (datetime.now(timezone.utc) - timedelta(days=CHANGES_DAYS)).strftime("%Y-%m-%d")
     page_changes = [{k: v for k, v in e.items() if k != "id_text"} for e in recent_changes if e["date"] >= cut][:CHANGES_MAX]
@@ -1047,7 +1070,10 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         "epss_date": epss.get("date", ""),
         "earlier": earlier,
         "scoring": scoring.method(),
-        "changes": page_changes[:changelog.RECENT],
+        # The newest day's events, most telling kind first (a KEV listing before a drift in EPSS).
+        "changes": sorted([e for e in page_changes if e["date"] == page_changes[0]["date"]],
+                          key=lambda e: changelog.KIND_ORDER.index(e["kind"]) if e["kind"] in changelog.KIND_ORDER else 99)[:changelog.RECENT] if page_changes else [],
+        "change_kinds": changelog.KIND_ORDER,
         "since": since,
         "kpi": kpis(threats, cve_cards, today),
         "enrich": {"fetched": enrich.get("fetched", ""), "kev": enrich.get("kev", {}), "sources": enrich.get("sources", {})},

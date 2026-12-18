@@ -14,13 +14,16 @@ redrawn from a research pass and a design sketch.
   date. On a wide screen the selected flaw opens beside the table; on a narrow one each flaw is
   a block and its link opens the CVE page.
 - **Grey by default.** Numbers are in ink. The one colour in a row is the word that names the
-  band. Deadlines are stressed by weight, and evidence by a drawn mark and a word (exploited,
-  attempts seen, working or public exploit, none known).
-- **A score shows its parts.** A bar of four slots sized 40, 25, 20 and 15, filled to the points
-  earned, replaces the four-row table.
+  band. Deadlines and a flaw new to the list are stressed by weight, and evidence by a drawn
+  mark and a word (exploited, attempts seen, working or public exploit, none known). "Today"
+  and "tomorrow" beside a due date are the reader's own calendar day, not the build's.
+- **A score shows its parts.** A bar of four outlined slots sized 40, 25, 20 and 15, filled to
+  the points earned, replaces the four-row table.
 - **EPSS is a probability, then a percentile, then 30 days of history.** The Low, Medium, High
   and Critical EPSS labels are gone from the site: FIRST publishes no such bands, and they were
-  easy to mistake for the threat score's.
+  easy to mistake for the threat score's. Every row's history is drawn on the same 0 to 100%
+  axis, so half a point of drift is flat and a real jump shows. A probability is never printed
+  as 100%, and a percentile is rounded down.
 - **Above the table:** a sentence on what the list is about today, four figures (new in the
   list, KEV additions in seven days, federal deadlines in the next seven days, known ransomware
   use) and the day's changes.
@@ -28,20 +31,36 @@ redrawn from a research pass and a design sketch.
   with a mark for what is new since the reader last marked the page as seen (kept in the
   browser, never sent anywhere).
 - **Feeds carry events.** `data/feed.xml` and `data/feed.json` keep their addresses and now
-  hold one entry per event with an ID that does not change. The ranked list has left the feeds
-  for `data/top15.json` and `data/top15.csv`, which use CISA KEV's field names where the
-  meaning is the same. Ransomware use is "Known" or "Unknown", never "No".
+  hold one entry per event, for the last seven days, with an ID that does not change. For
+  anyone already reading them: the ranked list has left the feeds for `data/top15.json` and
+  `data/top15.csv`; an entry's title now starts with the flaw's name, not its CVE ID; the
+  `change` tag is gone and the component is a tag; and the keys under `_xenolith` are new
+  (`event`, `threat_score`, `parts`, `evidence`, `kev_date_added`, `due_date`, `ransomware`,
+  `epss`, `products`). The IDs of entries already published did not change. The top 15 files
+  use CISA KEV's field names where the meaning is the same, and fill them from the scored CVE's
+  own KEV entry. In the feeds and the top 15 files ransomware use is "Known" or "Unknown",
+  never "No" (`data/cves.csv` keeps its yes and no).
 - **The log changed with it.** An EPSS event is a move of ten points or more, the size the
   score already counts as a development. A flaw entering or leaving the top 15, or moving three
-  or more places, is logged. The top 15 of each day is kept in `data/history/ranks.json`,
-  filled back to 4 December from git history. Old "EPSS band" entries stay in the log; the site
-  restates the ones that were ten-point moves and leaves out the rest. SCORING.md has the rules.
-- **Type and layout.** Five type sizes. The system font for prose and figures, and Atkinson
-  Hyperlegible Mono for identifiers only. The two data pages use up to 1440 pixels; prose pages
-  keep a reading width. Light and dark themes, a print stylesheet, and search in the header.
+  or more places, is logged; a day's rank lines follow that day's last build. The top 15 of
+  each day is kept in `data/history/ranks.json`, filled back to 4 December from git history.
+  The 298 old "EPSS band" entries keep their words and gain the two scores behind them
+  (`tools/annotate_epss_entries.py`); the site restates the 229 that were ten-point moves and
+  leaves out the other 69. SCORING.md has the rules.
+- **Type and layout.** Five sizes of text (13, 15, 20, 28 and 36 pixels; axis labels inside the
+  EPSS chart stay smaller). The system font for prose and figures, and Atkinson Hyperlegible
+  Mono for identifiers only. The two data pages use up to 1440 pixels; prose pages keep a
+  reading width. Light and dark themes, a print stylesheet, and search in the header.
 
-Not changed: the scoring method (1.3), the census pages' layout, and the status colours on
-vendor statements.
+Not changed: the scoring method (1.3) and the status colours on vendor statements. The census,
+CVE, Method and Why it matters pages keep their structure and content but take the new type,
+header and spacing; on them the score chip and the "exploited" badge are now ink, not red.
+
+An independent review of this change found 21 points before it shipped, and they are fixed in
+it: among them old EPSS entries matched to the day after their move, rank events frozen by the
+first build of a day, and due-date wording that used the UTC day. Two parts are left as they
+were: after going back from a CVE page on a phone, focus lands on the page heading and not on
+the row; and the Atkinson Hyperlegible Next font file still ships in `docs/fonts`, unused.
 
 ## 2026-12-17: Daily watch
 
