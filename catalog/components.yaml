@@ -3865,8 +3865,12 @@ components:
   # 2026 for CVE-2026-143945, for which the Node.js project confirms a working code-execution
   # exploit (Ben's decision). The November 2026 criteria pass had left Node.js out because its
   # flaws keep coming and a pinned range goes stale; each flaw is added on its own merits.
-  # Electron apps carry Node.js built against Chromium's V8, not the V8 a Node.js release
-  # bundles, so a Node.js version listed for an Electron app is a lead for V8 flaws, not a finding.
+  # Electron apps carry Node.js built against Electron's own V8, the one its Chromium release
+  # ships, so for a V8 flaw it is the app's Chromium version that tells which V8 it has; the
+  # Node.js version only says which Node.js release the runtime is based on (Electron 43.8.4 and
+  # 45.4.1 both carry Node.js 24.22.x, with Chromium 150 and 156). A Node.js version listed for an
+  # Electron app is matched and range-checked like any other, as a lead (CONTRIBUTING.md); open
+  # question for Ben: whether to leave Electron's Node.js out of V8 incidents.
   - id: nodejs
     name: Node.js
     upstream: https://nodejs.org/
@@ -3890,8 +3894,9 @@ components:
           project reproduced code execution against an official 26.15.0 binary with an exploit
           reported to it; that exploit needed an endpoint that sends the parsed JSON back, the
           exact binary it was written for, and no reverse proxy (behind nginx it failed). Fixed in
-          26.15.1 and 27.0.0-alpha.0.4.0; Node.js 24 and 22 are not affected. Not in CISA KEV,
-          and no exploitation is reported.
+          26.15.1 and 27.0.0-alpha.0.4.0; Node.js 24 and 22 are not affected. In an Electron app
+          the Chromium version, not the Node.js version, tells which V8 it carries. Not in CISA
+          KEV, and no exploitation in the wild is reported (CISA's assessment: none).
         # Ranges from the Node.js advisory of 17 December 2026: 26.x up to and including 26.15.0,
         # and the 27 alpha line up to 27.0.0-alpha.0.3.0.
         affected:

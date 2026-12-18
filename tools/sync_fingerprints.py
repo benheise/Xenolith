@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -41,6 +42,20 @@ def main() -> int:
     if not isinstance(pack, dict) or not pack.get("components"):
         print("error: that file is not a fingerprint pack (no components)")
         return 2
+    # Load it the way `python -m xenolith fingerprint` will before writing it: a pack this
+    # checkout cannot read (a `watchlist:` key, a pattern that doesn't compile) is refused here,
+    # not discovered by the tests afterwards.
+    sys.path.insert(0, str(ROOT))
+    from xenolith import fingerprint
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        probe = Path(d) / "fingerprints.yaml"
+        probe.write_bytes(data)
+        try:
+            fingerprint.load(probe)
+        except (ValueError, KeyError, re.error) as e:
+            print(f"error: the pack does not load here, nothing written: {e}")
+            return 2
     if DST.read_bytes() == data:
         print(f"{DST.relative_to(ROOT)} is already current ({len(pack['components'])} components)")
         return 0

@@ -17,10 +17,17 @@ automatable, total impact. 123 components.
   and 26.13.0, in range.
 - Statements: the Node.js project's own (fixed, `demonstrated_preauth`) and F5's (no F5 product
   affected, K000164659). Score 59; not in the top 15.
-- Known false matches: Red Hat's SBOMs list the npm package `@types/node` with its scope
-  dropped, so five Red Hat listings (versions such as 13.13.52, 20.11.24 and 25.0.8) read as
-  Node.js. None is in range today; `@types/node` 26.x would be. The fix is to keep the npm
-  scope when reading SBOMs, which re-reads every stored SBOM, so it is left for its own change.
+- Known false matches: 33 stored entries are named just `node`, 24 of them in five Red Hat
+  SBOMs, which list npm packages with their scope dropped. Those Red Hat versions (13.13.52,
+  20.11.24, 25.0.8 and others) are mostly `@types/node`'s, and 0.16.6 and 0.16.7 match no
+  Node.js release at all, so five Red Hat products read as containing Node.js. None is in range
+  today; a scoped package at 26.x would be. The fix is to keep the npm scope when reading SBOMs,
+  which re-reads every stored SBOM, so it is left for its own change.
+- Electron apps (1Password, Signal Desktop, Postman) carry a Node.js version too. For a V8 flaw
+  it says little: Electron's V8 is its Chromium release's, and 1Password 8.12.46 (Electron
+  43.8.4, Chromium 150) and Signal Desktop 8.36.0 (Electron 45.4.1, Chromium 156) both carry
+  Node.js 24.22.x. They are matched and range-checked as leads, like any listed version, and
+  the incident note says to check the Chromium version; none is in range.
 
 **The census decides what is tracked; the scanner follows** (Ben's decision, 18 December 2026).
 Node.js waited a day because benheise/xenolith-scanner's fingerprint pack marked it
@@ -32,9 +39,15 @@ that way. That direction is reversed:
   matches for the name it reports (`fingerprint.census_link`): with a version, exactly as a
   submitted component is matched; without one, by name alone, since a fingerprint's evidence is
   the component's own code (`Catalog.match_component(..., by_name_only=True)`).
-- The test that failed for Node.js is gone. The scanner keeps a naming check on its own side,
-  which fails its daily *Sync from Xenolith* run when the census links a fingerprint's name to a
-  different id, so the pack is changed to follow.
+- The test that failed for Node.js is gone, and the census-side fingerprint tests read what is
+  tracked from the catalog instead of listing it. The scanner keeps a naming check on its own
+  side, which fails its daily *Sync from Xenolith* run when the census links a fingerprint's name
+  to a different id, so the pack is changed to follow.
+- That sync had never delivered: the scanner repository does not let GitHub Actions open pull
+  requests, so its embedded watchlist stayed at 5 December (104 components). It now commits the
+  new snapshot when the scanner's tests pass and opens an issue when they fail.
+- `tools/sync_fingerprints.py` loads a pack before writing it and refuses one this checkout can't
+  read, such as a pack that still carries `watchlist:`.
 
 ## 2026-12-18: Daily watch
 

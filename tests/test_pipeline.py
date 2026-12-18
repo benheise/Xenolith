@@ -779,7 +779,7 @@ class FingerprintTest(unittest.TestCase):
         self.assertEqual(set(found), {("harfbuzz", "8.2.0"), ("opus", "1.5.1"), ("lz4", "1.10.0"), ("zstd", "1.5.6"),
                                       ("libssh", "0.12.2"), ("gnutls", "3.8.13"), ("lua", "5.4.6"), ("krb5", "1.22.1")})
 
-    def test_detect_only_components(self):
+    def test_common_library_fingerprints(self):
         elf = b"\x7fELF" + b"\x00" * 60
         found = self.scan({
             "lib/libz.so.1": elf + b" deflate 1.2.11 Copyright 1995-2017 Jean-loup Gailly and Mark Adler \x00",
@@ -809,8 +809,6 @@ class FingerprintTest(unittest.TestCase):
             linked = {p["value"] for p in c["properties"] if p["name"] == "xenolith:component"}
             want = cat.match_component(c["name"], c.get("version", ""), by_name_only=not c.get("version"))
             self.assertEqual(linked, {want} if want else set(), c["name"])
-        self.assertEqual({c["name"] for c in doc["components"] if any(p["name"] == "xenolith:component" for p in c["properties"])},
-                         {"zlib", "expat", "chromium", "node.js"})       # Node.js since 18 December 2026
 
     def test_archives(self):
         log4j = jar({"META-INF/maven/org.apache.logging.log4j/log4j-core/pom.properties": b"groupId=org.apache.logging.log4j\nversion=2.14.1\n",
@@ -939,7 +937,14 @@ class FingerprintTest(unittest.TestCase):
                                               ("samba", "samba", "4.17.12"))]
         doc = fpm.to_cyclonedx(summary, self.fps, "x", cat)
         links = [{p["value"] for p in c["properties"] if p["name"] == "xenolith:component"} for c in doc["components"]]
-        self.assertEqual(links, [{"zlib"}, {"zlib"}, set(), {"samba"}])
+        want = [cat.match_component(g["name"], g["version"], by_name_only=not g["version"]) for g in summary]
+        self.assertEqual(links, [{w} if w else set() for w in want])
+        # a catalog that does not track a component leaves its findings unlinked, whatever the pack says
+        class Empty:
+            def match_component(self, *a, **k):
+                return None
+        bare = fpm.to_cyclonedx(summary, self.fps, "x", Empty())
+        self.assertFalse(any(p["name"] == "xenolith:component" for c in bare["components"] for p in c["properties"]))
         self.assertIsNone(fpm.census_link("", "zlib", "3.0.0", cat))       # Ruby's zlib gem, by the census's version rule
         with tempfile.TemporaryDirectory() as d:
             bad = Path(d) / "pack.yaml"

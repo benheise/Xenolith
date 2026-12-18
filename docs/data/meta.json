@@ -1,5 +1,5 @@
 {
- "built": "2026-12-18T19:35:34Z",
+ "built": "2026-12-18T20:03:56Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -3001,18 +3001,6 @@
    "head": [
     "Keycloak",
     "Post-broker-login account takeover"
-   ]
-  },
-  {
-   "date": "2026-12-18",
-   "cve": "CVE-2026-143945",
-   "kind": "score",
-   "text": "Threat score band: Medium → High (59)",
-   "i": "JSON.parse memory corruption",
-   "c": "nodejs",
-   "head": [
-    "Node.js",
-    "JSON.parse memory corruption"
    ]
   }
  ],
@@ -11946,7 +11934,7 @@
      "cves": [
       "CVE-2026-143945"
      ],
-     "note": "Critical (9.8), no login. When JSON.parse() rejects certain deeply nested, malformed documents, the JSON parser in V8 14.6, which Node.js 26 bundles, leaves the process's memory corrupted even if the error is caught, so any Node.js 26 service that parses JSON from a request, including through a framework's body parser, can be crashed. The Node.js project reproduced code execution against an official 26.15.0 binary with an exploit reported to it; that exploit needed an endpoint that sends the parsed JSON back, the exact binary it was written for, and no reverse proxy (behind nginx it failed). Fixed in 26.15.1 and 27.0.0-alpha.0.4.0; Node.js 24 and 22 are not affected. Not in CISA KEV, and no exploitation is reported.",
+     "note": "Critical (9.8), no login. When JSON.parse() rejects certain deeply nested, malformed documents, the JSON parser in V8 14.6, which Node.js 26 bundles, leaves the process's memory corrupted even if the error is caught, so any Node.js 26 service that parses JSON from a request, including through a framework's body parser, can be crashed. The Node.js project reproduced code execution against an official 26.15.0 binary with an exploit reported to it; that exploit needed an endpoint that sends the parsed JSON back, the exact binary it was written for, and no reverse proxy (behind nginx it failed). Fixed in 26.15.1 and 27.0.0-alpha.0.4.0; Node.js 24 and 22 are not affected. In an Electron app the Chromium version, not the Node.js version, tells which V8 it carries. Not in CISA KEV, and no exploitation in the wild is reported (CISA's assessment: none).",
      "affected": [
       {
        "cves": [

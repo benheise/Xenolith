@@ -360,7 +360,8 @@ components:
   # Qt WebEngine names the Chromium release it was forked from ("QtWebEngine/5.15.19
   # Chrome/87.0.4280.144"). Qt then backports security fixes onto that base for years, so
   # the number is not a Chromium patch level and must not be range-checked as one
-  # (TeamViewer 15.83.3 ships exactly that string). Reported, not linked to the watchlist.
+  # (TeamViewer 15.83.3 ships exactly that string). Reported under its own name, which the
+  # census's Chromium patterns do not match.
   qtwebengine:
     name: qtwebengine
     purl: pkg:generic/qtwebengine@{version}
