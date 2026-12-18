@@ -1214,3 +1214,180 @@ candidates:
       - https://access.redhat.com/security/cve/CVE-2026-114461
       - https://access.redhat.com/security/cve/CVE-2026-133222
 
+
+  # Daily watch of 18 December 2026: the PHP, Samba and Tomcat releases of 15 to 17 December,
+  # Broadcom's VMSA-2026-0012 and Apereo's 17 December disclosure. Tomcat's 15 December batch was
+  # missed by the 16 December runs: OSV had no advisories for it and Tomcat had no security page
+  # in the list (added the same day).
+  - id: php-december-2026-release
+    name: "PHP 17 December 2026 releases (8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1)"
+    cves: [CVE-2026-128988, CVE-2026-150630, CVE-2026-150691, CVE-2026-151070, CVE-2026-151113,
+           CVE-2024-8928, CVE-2026-150185, CVE-2026-150739]
+    component: php
+    status: not-exploited
+    why: >-
+      Eight PHP records of 17 December 2026, all network (AV:N) and no login in CVSS 4.0, each
+      needing a condition. Critical: escapeshellarg(), escapeshellcmd() and mail()'s fifth argument
+      can be escaped with a legacy multibyte charset such as GBK, Big5 or Shift_JIS (128988, 9.2);
+      mysqlnd doesn't escape a lone gb18030 lead byte, so SQL can be injected on gb18030
+      connections (151070, 9.3); the Apache module (apache2handler) corrupts memory after an
+      include through virtual() or SSI is aborted (150630, 9.2) and frees memory still in use when
+      a local ErrorDocument 400 handled by PHP meets a malformed chunked multipart request
+      (151113, 9.2); and the OPcache JIT, off by default, reuses stale pointers after a process
+      dies mid-compilation (150691, 9.2). High: denial of service through temporary files that
+      aborted requests leave behind (CVE-2024-8928), a hang in shell escaping on thread-safe
+      builds (150185) and DateTimeZone::getTransitions() (150739). No exploitation and no public
+      exploit reported; F5 has already published K000164643 on them.
+    recheck: >-
+      A KEV listing, a named exploitation report, public exploit code, a name, or an advisory wave
+      (several unrelated vendors). Then add the flaw to `php` with the records' per-branch fixes
+      (8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1).
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://www.php.net/ChangeLog-8.php
+      - https://my.f5.com/manage/s/article/K000164643
+
+  - id: samba-december-17-2026
+    name: "Samba 17 December 2026 security release (4.23.15, 4.24.11, 4.25.4): the flaws not on the watchlist"
+    cves: [CVE-2026-135113, CVE-2026-142149, CVE-2026-125636, CVE-2026-135112, CVE-2026-142144,
+           CVE-2026-151236, CVE-2026-120375, CVE-2026-142145, CVE-2026-154253]
+    component: samba
+    status: not-exploited
+    why: >-
+      From the release that put CVE-2026-125632 and the KDC chain (CVE-2026-142147,
+      CVE-2026-154254) on the watchlist. The CVE records weren't published on 18 December, so the
+      scores are Samba's own (all network). Unauthenticated, AD domain controllers only: a heap
+      overflow in the LDAP server through an LDAP length above 4 GB (135113, 9.8, may allow code
+      execution as root, default configuration), a double free from one RootDSE search (142149,
+      8.1), unbounded allocation on the KDC and other TCP ports (120375, 7.5) and a Heimdal PKINIT
+      heap overflow when PKINIT is on (154253, 7.5, crash shown, code execution not). Needing a
+      domain account: domain takeover through userAccountControl parsing (125636), repeated
+      primaryGroupID values (135112) and duplicate objectClass elements (142144), all 8.8, and a
+      use-after-free in LDAP modify (142145, 7.5). talloc before 2.6.0 truncates array counts
+      above 4G (151236, 8.1), the root of 135113. Samba reports no exploitation and shows a working
+      attack only for the two watched entries. Left out: CVE-2026-135115 (local), CVE-2026-142146
+      and CVE-2026-154252 (medium).
+    recheck: >-
+      A KEV listing, a named exploitation report or public exploit code (135113 is the likeliest);
+      also check each record's vector once published. Then add it under `samba`, fixed in 4.23.15,
+      4.24.11 and 4.25.4 (talloc: 2.6.0).
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://www.samba.org/samba/history/security.html
+      - https://www.samba.org/samba/security/CVE-2026-135113.html
+
+  - id: tomcat-december-2026-disclosures
+    name: "Apache Tomcat flaws fixed in 11.0.30, 10.1.63 and 9.0.125 (made public 15 December 2026)"
+    cves: [CVE-2026-140028, CVE-2026-138046, CVE-2026-137918, CVE-2026-137599, CVE-2026-137115,
+           CVE-2026-136989, CVE-2026-136767, CVE-2026-136450, CVE-2026-135902, CVE-2026-135329,
+           CVE-2026-135281, CVE-2026-135103, CVE-2026-133868, CVE-2026-132614, CVE-2026-118580,
+           CVE-2026-94232, CVE-2026-133325]
+    component: tomcat
+    status: not-exploited
+    why: >-
+      Apache's records carry only its own words (important, moderate, low); CISA scored each 7.5 to
+      9.8, network, no login, which sets them high or critical here. Apache rates important:
+      HTTP/2 request/response mix-up when a stream closes during async processing (136989), AJP
+      request smuggling (135329) and response mix-up (135281), unauthenticated cluster messages
+      over UDP in TLS mode (140028, 11.0.28 to 11.0.29, 10.1.62, 9.0.124 only), and five denial of
+      service flaws in HTTP/2, h2c and async dispatch (137918, 137115, 135103, 133868, 132614).
+      Moderate or low: WebDAV trailing-slash and COPY/MOVE bypasses (138046, 136450), bare-LF
+      request smuggling (136767), RemoteAddrValve and LockOutRealm bypasses (135902, 118580),
+      strict SNI bypass (94232) and cubic CPU in context path normalisation (137599). Also
+      CVE-2026-133325, critical per Apache and public since 19 November (missed then): a node
+      joins a cluster secured with TLS 1.3 and TLS-PSK without proof (same three releases). Most
+      need a feature turned on (AJP, clustering, WebDAV, async, a valve or realm). CISA's
+      assessment says no exploitation for all; no public exploit found.
+    recheck: >-
+      A KEV listing, a named exploitation report or public exploit code. Then add it to `tomcat`
+      with the per-branch ranges from Tomcat's security pages (fixed in 11.0.30, 10.1.63 and
+      9.0.125; each page gives the first affected release).
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://tomcat.apache.org/security-11.html
+      - https://tomcat.apache.org/security-10.html
+      - https://tomcat.apache.org/security-9.html
+
+  - id: tomcat-cve-2026-136824
+    name: "Apache Tomcat WebSocket permessage-deflate window de-sync (CVE-2026-136824)"
+    cves: [CVE-2026-136824]
+    component: tomcat
+    status: needs-decision
+    why: >-
+      Made public with the 15 December 2026 batch (fixed in 11.0.30, 10.1.63, 9.0.125). The record
+      (16 December) has no CVSS score at all, only Apache's "low": a compressed WebSocket message
+      arriving with no handler configured leaves the LZ77 window out of step. Records with no
+      score wait here for Ben by rule.
+    recheck: >-
+      For Ben: likely out of scope at Apache's "low". A CVSS score in the record (CISA's) settles it
+      like the rest of the batch (entry `tomcat-december-2026-disclosures`).
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://tomcat.apache.org/security-11.html
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/136xxx/CVE-2026-136824.json
+
+  - id: vcenter-vmsa-2026-0012
+    name: "VMware vCenter flaws in VMSA-2026-0012 (backup SMB and sendmail command injection, API Gateway SSRF)"
+    cves: [CVE-2026-149565, CVE-2026-149566, CVE-2026-149567]
+    component: vcenter
+    status: not-exploited
+    why: >-
+      Published 17 December 2026, all network (AV:N), none 9.0 or higher, so none goes on at
+      publication. CVE-2026-149565 (8.8, no login, needs user action in CVSS): someone who can
+      write to the file-based backup repository tampers with backup data to run commands on
+      vCenter. CVE-2026-149566 (7.2): an administrator runs commands through the sendmail
+      workflow. CVE-2026-149567 (7.2, no login): the API Gateway reaches certain internal services
+      without authentication. Fixed in vCenter 8.0 U3n and 9.1.2.0100; 9.0, Cloud Foundation 5.x
+      and Telco Cloud Platform get remediation per the advisory. Broadcom reports no exploitation
+      and CISA's assessment says none. The advisory check missed them because the records name
+      the product "VMware vCenter" (added to cve_products the same day).
+    recheck: >-
+      A KEV listing, a named exploitation report or public exploit code. Then add it under
+      `vcenter` (first-party, no ranges; versions go in the statements).
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937
+
+  - id: vmware-esx-cve-2026-149556
+    name: "VMware ESX SVGA out-of-bounds access, guest-to-host escape (VMSA-2026-0012)"
+    cves: [CVE-2026-149556]
+    component: vmware-esx
+    status: out-of-scope
+    why: >-
+      Rated 9.3 by Broadcom (17 December 2026), but local (AV:L): an administrator inside a virtual
+      machine with 3D graphics acceleration runs code on the host. "Reachable over the network"
+      follows the record, so it stays out like librsvg CVE-2026-96889. Workstation and Fusion share
+      it; their other 9.3 escapes in the same advisory (CVE-2026-149557, CVE-2026-149558) are
+      outside the watchlist. No exploitation reported.
+    recheck: >-
+      Exploitation in the wild (a KEV listing or a named report; ESX guest escapes have been
+      exploited before) puts it back to Ben as needs-decision.
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937
+
+  - id: apereo-cas-2026-12-17
+    name: "Apereo CAS disclosure of 17 December 2026 (SAML2, OAuth/OpenID Connect, Git service registry and theme flaws, no CVE yet)"
+    ids: [APEREO-CAS-2026-12-17]
+    component: apereo-cas
+    status: not-exploited
+    why: >-
+      Apereo's 17 December 2026 post announces flaws reported from 9 December, many found with AI
+      tools, in CAS 7.3.x and 8.0.x servers that act as a SAML2 identity provider or an OAuth or
+      OpenID Connect provider, use the Git service registry, or use custom themes or themed
+      protocol responses. No CVE, ID, severity or details yet; fixed in 7.3.10 and 8.0.6. CAS is
+      an open-source server on the watchlist, where a flaw needs exploitation by a named source;
+      none is reported.
+    recheck: >-
+      A CVE or published details, and a named exploitation report or a KEV listing. Then add it
+      under `apereo-cas` (its CVE, or this ID with an advisories entry), fixed in 7.3.10 and 8.0.6.
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://apereo.github.io/2026/12/17/vuln/

@@ -3,6 +3,67 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-18: Daily watch
+
+CISA added three flaws to KEV on 17 December. Drupal's JSON:API access bypass goes on the
+watchlist; Barracuda's Email Security Gateway and Ping Identity's PingAM are single products and
+stay out. Samba's 17 December release adds two entries: anonymous theft of password hashes, and
+a KDC chain to root. In both, Samba's advisory says the reporters showed a working attack. The
+PHP, Tomcat and VMware releases of 15 to 17 December go to the candidates file. Tomcat's 17
+flaws of 15 December had been missed: OSV had nothing on them, and Tomcat had no security page
+in the list.
+
+122 components, 644 tracked CVEs (526 in CISA KEV) and 2 advisory IDs, 1,279 statements; the
+candidates file has 61 entries (230 CVEs).
+
+**Top 15.** No new entry from this run: Drupal's JSON:API flaw scores 69 and Samba's svcctl
+flaw 51. With the build date moving to 18 December, F5's iControl REST CVE-2026-41225 (73) comes
+in at 15th and Drupal's November group (72) drops out. NemesIIS stays first (91).
+
+- **Added to the watchlist:**
+  - `drupal`: CVE-2026-154269 (SA-CORE-2026-020, 16 December). The core JSON:API module leaks
+    restricted data. Drupal says it is exploited in the wild, and it has been in KEV since 17
+    December. The CNA gave no score; CISA's is 5.3. Fixed in 10.6.24, 11.4.15, 11.5.1 and 12.0.1.
+    The record's lower bound of 0.0.0 is narrowed to 8.7.0, the release that brought JSON:API
+    into core.
+  - `samba`, for exploit code the vendor confirms:
+    - CVE-2026-125632 (9.8, no login): the svcctl QueryServiceStatusEx call returns up to 8 KiB
+      of server memory. Samba says the reporters used it to steal NT hashes, a domain
+      controller's machine password and SMB session keys.
+    - CVE-2026-142147 (8.8) and CVE-2026-154254 (7.1): a Heimdal KDC heap overflow and a memory
+      oracle that Samba says the reporter chained into root code execution.
+
+    All three are fixed in 4.23.15, 4.24.11 and 4.25.4. The CVE records weren't published yet,
+    so the ranges come from Samba's advisories.
+- **Statements:** a new `exploited` row for Drupal core, and three Samba rows: two marked
+  `demonstrated_preauth` and `demonstrated_postauth`, and one with no exploitation level.
+- **Candidates (7 new):**
+  - `php-december-2026-release`: eight PHP flaws, five of them 9.2 to 9.3, each needing a
+    condition.
+  - `samba-december-17-2026`: the other nine Samba flaws, including CVE-2026-135113, a 9.8 pre-auth
+    LDAP heap overflow.
+  - `tomcat-december-2026-disclosures`: 17 Tomcat flaws, which CISA scored 7.5 to 9.8, including
+    CVE-2026-133325 of 19 November.
+  - `tomcat-cve-2026-136824`: needs-decision, because its record has no CVSS score.
+  - `vcenter-vmsa-2026-0012`: three vCenter flaws, all below 9.0.
+  - `vmware-esx-cve-2026-149556`: out-of-scope. It is a 9.3 guest escape, but its attack vector is
+    local.
+  - `apereo-cas-2026-12-17`: Apereo's new disclosure, with no CVE or details yet.
+- **Catalog fixes:**
+  - `tomcat` gets a security page (the 11.0 page), so the daily watch reads it.
+  - `vcenter` gets "VMware vCenter" in `cve_products`, the name VMSA-2026-0012's records use.
+  - The test's Samba probe moves, because 4.19.8 is now in range.
+- **Checked, unchanged:**
+  - CISA's assessments for the active candidates (none says active).
+  - Cisco's ASA SSL VPN advisory v1.1, which only clarifies SAML and DefaultRAGroup.
+  - F5 K000163963: only its indicators of compromise were updated, on 17 December.
+  - Microsoft's three IIS and .NET CVEs.
+  - The advisory IDs: Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE.
+- **Not read:**
+  - Cleo and WSO2 (HTTP 403), CODESYS (HTTP 429), inetutils and ExifTool (no response), and
+    Juniper (redirect loop).
+  - The GitHub advisory pages: only cached copies dated before 16 December came back.
+
 ## 2026-12-17: Keycloak joins the watchlist
 
 - **New component `keycloak` (the Keycloak server).** CVE-2026-127227 (Red Hat, 9.6, network,

@@ -567,7 +567,8 @@ class WatchlistAdditionsTest(unittest.TestCase):
                     ("freetype", "2.13.1"): "outside", ("libssh", "0.5.4"): "outside", ("libssh", "0.7.3"): "in_range",
                     ("libssh", "0.8.4"): "outside", ("rsync", "3.1.3"): "outside", ("rsync", "3.3.0"): "in_range",
                     ("rsync", "3.4.0"): "outside", ("samba", "3.0.33"): "outside", ("samba", "4.2.14"): "in_range",
-                    ("samba", "4.19.8"): "outside", ("dnsmasq", "2.81"): "in_range", ("dnsmasq", "2.85"): "outside",
+                    ("samba", "4.19.8"): "in_range",    # past SambaCry, in the December 2026 flaws
+                    ("samba", "4.25.4"): "outside", ("dnsmasq", "2.81"): "in_range", ("dnsmasq", "2.85"): "outside",
                     ("snakeyaml", "1.33"): "in_range", ("snakeyaml", "2.0"): "outside",
                     ("jackson-databind", "2.8.9"): "in_range",        # past CVE-2017-7525, still in CVE-2020-8840
                     ("jackson-databind", "2.9.10.3"): "outside", ("jackson-databind", "2.13.4.2"): "outside",

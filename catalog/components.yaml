@@ -925,6 +925,11 @@ components:
   - id: tomcat
     name: Apache Tomcat
     upstream: https://tomcat.apache.org/
+    # Tomcat publishes its flaws on per-branch pages a week after the fixed releases, and GitHub's
+    # advisories (OSV) can lag further: the 17 flaws made public on 15 December 2026 were in
+    # neither OSV nor the advisory check three days later. The 11.0 page lists every flaw that
+    # affects a supported branch (the 10.1 and 9.0 pages repeat them with their own fixes).
+    security_page: "https://tomcat.apache.org/security-11.html"
     purl: pkg:maven/org.apache.tomcat.embed/tomcat-embed-core
     cpe: cpe:2.3:a:apache:tomcat
     aliases: [tomcat-embed-core, catalina, coyote, Ghostcat]
@@ -1537,6 +1542,44 @@ components:
     notices_names:
       - {pattern: '^samba$', version: '^[34]\.'}
     incidents:
+      - name: Anonymous svcctl memory disclosure (December 2026)
+        year: 2026
+        cves: [CVE-2026-125632]
+        note: >-
+          An anonymous client reads up to 8 KiB of server memory per call through the svcctl
+          QueryServiceStatusEx request, on standalone servers, domain members and domain
+          controllers in their default configuration. Samba's advisory says the reporters used it
+          to steal NT password hashes (Administrator's on an AD domain controller), the domain
+          controller's machine password, and so every hash in the domain, and other users' SMB
+          session keys. Rated 9.8 by Samba; added for that vendor-confirmed working exploit. No
+          exploitation reported. "restrict anonymous = 2" blocks the anonymous attack but not
+          users with an account. Stolen hashes and machine passwords stay valid after patching:
+          rotate them, and krbtgt twice. Fixed in 4.23.15, 4.24.11 and 4.25.4 (17 December 2026).
+        affected:   # Samba's advisory (all versions since 3.4.0); the CVE record wasn't published yet
+          - cves: [CVE-2026-125632]
+            ranges:
+              - {introduced: '3.4.0', fixed: '4.23.15'}
+              - {introduced: '4.24.0', fixed: '4.24.11'}
+              - {introduced: '4.25.0', fixed: '4.25.4'}
+        trackers: []
+      - name: Heimdal KDC transited-field heap overflow and address memory oracle (December 2026)
+        year: 2026
+        cves: [CVE-2026-142147, CVE-2026-154254]
+        note: >-
+          Only Samba AD domain controllers, whose embedded Heimdal KDC runs as root. Any account
+          that knows its own key, such as a computer account, overflows a heap buffer with a crafted
+          transited field in an S4U2Proxy request (CVE-2026-142147, 8.8); crafted Kerberos addresses
+          crash the KDC and leak memory comparisons (CVE-2026-154254, 7.1). Samba's advisory says
+          the reporter chained the two into code execution as root on one build, so both are
+          tracked as one chain. No workaround and no exploitation reported. Fixed in 4.23.15,
+          4.24.11 and 4.25.4.
+        affected:   # Samba's advisories (all versions since 4.0.0); the CVE records weren't published yet
+          - cves: [CVE-2026-142147, CVE-2026-154254]
+            ranges:
+              - {introduced: '4.0.0', fixed: '4.23.15'}
+              - {introduced: '4.24.0', fixed: '4.24.11'}
+              - {introduced: '4.25.0', fixed: '4.25.4'}
+        trackers: []
       - name: SambaCry
         year: 2017
         cves: [CVE-2017-7494]
@@ -2525,7 +2568,7 @@ components:
     purl: pkg:generic/vmware-vcenter
     cpe: cpe:2.3:a:vmware:vcenter_server
     cve_products:
-      - {vendor: [VMware, Broadcom], product: ["VMware vCenter Server", "vCenter Server"]}
+      - {vendor: [VMware, Broadcom], product: ["VMware vCenter Server", "vCenter Server", "VMware vCenter"]}   # VMSA-2026-0012's records say "VMware vCenter"
     aliases: [vcenter server, vcsa]
     notices_names: []
     incidents:
@@ -3982,6 +4025,26 @@ components:
       - '^drupal(?:[-_ ]core)?$'
       - '^drupal/(?:core|drupal)$'
     incidents:
+      - name: JSON:API access bypass (SA-CORE-2026-020)
+        year: 2026
+        cves: [CVE-2026-154269]
+        note: >-
+          The core JSON:API module doesn't check access to restricted data and field values
+          properly, so an attacker can read restricted data over the API. Only sites with
+          JSON:API installed are affected; uninstalling it is Drupal's stopgap. Drupal rates it
+          critical and says it is exploited in the wild (16 December 2026); in CISA KEV since 17
+          December. The record has no CNA score; CISA's is 5.3 (network, no login). Fixed in
+          10.6.24 (an exceptional release for the end-of-life 10 branch), 11.4.15, 11.5.1 and
+          12.0.1; 11.0 to 11.3 are end of life and get no fix. Sites using another web services
+          module such as GraphQL need that module's updates too.
+        affected:   # CVE record (Drupal), lower bound narrowed to 8.7.0, when JSON:API entered core
+          - cves: [CVE-2026-154269]
+            ranges:
+              - {introduced: '8.7.0', fixed: '10.6.24'}
+              - {introduced: '11.0.0', fixed: '11.4.15'}
+              - {introduced: '11.5.0', fixed: '11.5.1'}
+              - {introduced: '12.0.0', fixed: '12.0.1'}
+        trackers: []
       - name: November 2026 highly critical flaws (SA-CORE-2026-017 and -019)
         year: 2026
         cves: [CVE-2026-132165, CVE-2026-136716]
