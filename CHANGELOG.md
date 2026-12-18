@@ -67,6 +67,11 @@ went out:
 - Section headings on a flaw's page are level two (they skipped a level). Values that reach the
   page from CISA's assessment and the statement counts are escaped or made numbers.
 
+One of the review's notes was wrong and was acted on without a check: it called the
+`.sources li` style rule unused, and removing it let the Why page's source addresses run off the
+side of a phone for one build. The rule is back, with a test, and the wanted list's ranking
+sources use it too (their links were under the 24-pixel target size).
+
 Left as they are: Chromium names still open "Google Chromium V8" (the rule drops a word only if
 the component's name has it), and twenty of those cards share one name.
 

@@ -332,3 +332,10 @@ def test_the_feed_date_moves_when_a_title_does(tmp_path):
     """F10: a retitled entry is a changed entry."""
     src = (ROOT / "xenolith" / "build.py").read_text(encoding="utf-8")
     assert '[(i["id"], i.get("title")) for i in old.get("items", [])] == [(i["id"], i["title"]) for i in items]' in src
+
+
+def test_source_lists_keep_their_rule():
+    """The review called `.sources li` unused and it was removed without a check; the Why page's
+    numbered sources use it, and without it their addresses ran off a phone."""
+    assert ".sources li { margin: 4px 0; overflow-wrap: anywhere; }" in PAGE
+    assert PAGE.count('class="small sources"') == 2

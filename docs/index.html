@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sKMZl17ENg2Mf/+zJ9XhZv9pSdwL1UmgmQ7kIAHly7Q='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HsYyVot3Zho7BknPAK+KAFsTccOzgJewE+jUS53RF74='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -274,6 +274,8 @@
   .ranked { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .filters .lab { font-size: 13px; color: var(--ink-3); }
+  /* numbered and bulleted source lists: links a finger can hit, and addresses that wrap */
+  .sources li { margin: 4px 0; overflow-wrap: anywhere; }
   .btn { font: inherit; font-size: 13px; padding: 9px 12px; min-height: 44px; border: 1px solid var(--ink-3); border-radius: 6px; background: var(--surface);
     color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
   .btn:hover { border-color: var(--ink); }
@@ -2321,7 +2323,7 @@ function queueSection(queue) {
     rankings and from products with actively exploited (CISA KEV) vulnerabilities but no component data. Know where one of
     these vendors publishes its notices? <a href="${REPO}/blob/main/catalog/research_queue.yaml" target="_blank" rel="noopener">catalog/research_queue.yaml</a>.</p>
     <div class="list">${rows}</div>
-    <p class="small muted" style="margin-top:10px">Ranking sources:</p><ul class="small">${srcs}</ul>`;
+    <p class="small muted" style="margin-top:10px">Ranking sources:</p><ul class="small sources">${srcs}</ul>`;
 }
 
 // ---------------------------------------------------------------- "Why it matters" tab
