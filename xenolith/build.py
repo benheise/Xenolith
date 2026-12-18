@@ -396,14 +396,27 @@ CHANGES_DAYS = 30       # days shown on the site's "What changed" page
 CHANGES_MAX = 400
 
 
-def short_names(component: str, title: str) -> list[str]:
+def short_names(component: str, title: str, component_short: str = "", title_short: str = "") -> list[str]:
     """[product, flaw] for a table row: both names without their parenthetical notes.
 
     "Cisco Secure Firewall ASA (also inside FTD)" and "VPN web server remote code execution
-    (December 2026)" are right on a component page and too long for a row.
+    (December 2026)" are right on a component page and too long for a row. A `short:` set by
+    hand on the component or the incident in catalog/components.yaml is used as written.
     """
     strip = lambda text: re.sub(r"\s{2,}", " ", re.sub(r"\s*\([^()]*\)", "", text or "")).strip(" ,;")
-    return [strip(component) or component, strip(title) or title]
+    return [component_short or strip(component) or component, title_short or strip(title) or title]
+
+
+def kev_flaw_name(kev: dict) -> str:
+    """A KEV entry's name as a flaw name: without "Vulnerability", and without the vendor and
+    product it opens with, which the row already gives ("F5 BIG-IP Incorrect Use of Privileged
+    APIs Vulnerability" becomes "Incorrect Use of Privileged APIs")."""
+    name = re.sub(r"\s+Vulnerabilit(?:y|ies)$", "", kev.get("name") or "")
+    for lead in (f"{kev.get('vendor', '')} {kev.get('product', '')}".strip(), kev.get("vendor", "")):
+        rest = name[len(lead) + 1:] if lead and name.lower().startswith(lead.lower() + " ") else ""
+        if " " in rest.strip():             # what is left must still name a weakness, not just a product
+            return rest.strip()
+    return name
 
 
 def row_details(t: dict, cve_cards: dict[str, dict], daily: dict, by_cve_status: dict, today: str, reports: dict | None = None) -> None:
@@ -412,7 +425,7 @@ def row_details(t: dict, cve_cards: dict[str, dict], daily: dict, by_cve_status:
     date, the CVE's description and dates, and how many products hold each kind of statement."""
     cve = t["score"].get("v") or t["cves"][0]
     card = cve_cards.get(cve, {})
-    t["head"] = short_names(t["component"], t["title"])
+    t["head"] = card.get("hd") or short_names(t["component"], t["title"])
     if "e" in card:
         row = (daily.get("s") or {}).get(cve) or []
         days = [(d, round(v, 4)) for d, v in list(zip(daily.get("dates") or [], row))[-SPARK_DAYS:] if v is not None]
@@ -945,6 +958,15 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     **({"hp": hosts_of(inc, comp.id)} if inc.get("hosts") else {}),
                     **({"adv": adv["url"]} if adv else {}),
                 }
+                # A CVE filed under a catch-all incident is named by its KEV entry.
+                bulk = inc.get("name") in BULK_INCIDENTS
+                flaw = kev_flaw_name(kev) if bulk and kev and kev.get("name") else inc.get("name", "") or cve
+                cve_cards[cve]["hd"] = short_names(comp.name, flaw, comp.short, "" if bulk else str(inc.get("short", "") or ""))
+                counts = Counter(STATUS_BUCKETS[s] for s in by_cve_status.get(key, {}).values())
+                if counts:
+                    cve_cards[cve]["st"] = {k: counts[k] for k in "airfno" if counts[k]}
+                if by_cve_report.get(key):
+                    cve_cards[cve]["rep"] = by_cve_report[key]
                 # The threat score. LEV is worked out only for flaws outside KEV: a KEV listing
                 # already says the flaw was exploited.
                 hist = history.get(cve) if not kev else None
@@ -1046,15 +1068,13 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         if changelog.item_id(t) in was:
             t["prev"] = list(was[changelog.item_id(t)])
     now_ids = {changelog.item_id(t) for t in threats}
-    since = {"day": prev_day, "left": [{"c": p["c"], "v": p["v"], "title": p["title"], "head": short_names(catalog.components[p["c"]].name if p["c"] in catalog.components else p["c"], p["title"]),
+    since = {"day": prev_day, "left": [{"c": p["c"], "v": p["v"], "title": p["title"],
+                                        "head": cve_cards.get(p["v"], {}).get("hd") or short_names(catalog.components[p["c"]].name if p["c"] in catalog.components else p["c"], p["title"]),
                                         "rank": i + 1} for i, p in enumerate(prev_ranks) if p["id"] not in now_ids]} if prev_day else None
     recent_changes = []
     for e in shown[::-1]:
         card = cve_cards[e["cve"]]
-        comp = catalog.components.get(card["c"])
-        # A CVE filed under a catch-all incident is named by its KEV entry, as on the Threats list.
-        flaw = re.sub(r"\s+Vulnerabilit(?:y|ies)$", "", card["kn"]) if card["i"] in BULK_INCIDENTS and card.get("kn") else card["i"] or e["cve"]
-        recent_changes.append({**e, "i": card["i"], "c": card["c"], "head": short_names(comp.name if comp else card["c"], flaw)})
+        recent_changes.append({**e, "i": card["i"], "c": card["c"], "head": card["hd"]})
     feed_cut = (datetime.now(timezone.utc) - timedelta(days=FEED_DAYS)).strftime("%Y-%m-%d")
     in_feed = [e for e in recent_changes if e["date"] >= feed_cut]
     build_feeds(threats, out_dir, in_feed if len(in_feed) >= FEED_MIN else recent_changes[:FEED_MIN], cve_cards,

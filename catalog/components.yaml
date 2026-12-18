@@ -1291,6 +1291,7 @@ components:
               - {introduced: '2.4.49', fixed: '2.4.51'}
         trackers: []
       - name: mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)
+        short: mod_rewrite code execution or source disclosure
         year: 2024
         cves: [CVE-2024-38475, CVE-2024-38474]
         note: >-
@@ -2012,6 +2013,7 @@ components:
   # Shared by the BIG-IP modules (LTM, APM, DNS, PEM...) and BIG-IP Next for Kubernetes / CNF.
   - id: f5-tmm
     name: F5 Traffic Management Microkernel (TMM)
+    short: F5 BIG-IP TMM
     upstream: https://my.f5.com/manage/s/article/K44525501
     security_page: 'https://my.f5.com/manage/s/new-updated-articles#sort=%40f5_updated_published_date%20descending&f:@f5_document_type=[Security%20Advisory]&periodFilter=0&dateField=0'
     purl: pkg:generic/f5-tmm
@@ -2088,6 +2090,7 @@ components:
   # through f5-tmm's pattern; the daily watch sorts them by plane.
   - id: f5-control-plane
     name: F5 BIG-IP and BIG-IQ management interface (iControl REST, Configuration utility)
+    short: F5 BIG-IP management interface
     upstream: https://clouddocs.f5.com/api/icontrol-rest/
     # MyF5's list of security advisories, newest first (F5 publishes in quarterly notifications and out-of-band alerts)
     security_page: 'https://my.f5.com/manage/s/new-updated-articles#sort=%40f5_updated_published_date%20descending&f:@f5_document_type=[Security%20Advisory]&periodFilter=0&dateField=0'
@@ -3439,6 +3442,7 @@ components:
   # ZLD firmware is shared by the ATP, USG FLEX, USG, VPN and ZyWALL firewall lines.
   - id: zyxel-zld
     name: "Zyxel ZLD firewall firmware"
+    short: Zyxel ZLD firewalls
     upstream: https://www.zyxel.com/global/en/support/security-advisories
     purl: pkg:generic/zyxel-zld
     cpe: cpe:2.3:o:zyxel:zld_firmware
@@ -3744,6 +3748,7 @@ components:
   # libraries; their versions go in statements.
   - id: sap-netweaver
     name: SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)
+    short: SAP NetWeaver and SAP kernel
     upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
     purl: pkg:generic/sap-netweaver
     cpe: cpe:2.3:a:sap:netweaver

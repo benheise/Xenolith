@@ -204,3 +204,49 @@ def test_every_font_shipped_is_used_and_licensed():
     assert all(f"url(fonts/{name})" in PAGE for name in fonts)
     assert "The Atkinson Hyperlegible Mono Project Authors" in (ROOT / "docs" / "fonts" / "OFL.txt").read_text(encoding="utf-8")
     assert "Hyperlegible Next" not in PAGE
+
+
+# ---------------------------------------------------------------- second pass: one flaw renderer, short names, sorting, footer
+
+def test_a_short_name_set_by_hand_wins_and_kev_names_lose_their_vendor():
+    assert build.short_names("SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)", "Long title (2026)",
+                             "SAP NetWeaver and SAP kernel", "") == ["SAP NetWeaver and SAP kernel", "Long title"]
+    assert build.short_names("Apache HTTP Server", "mod_rewrite filesystem mapping (x)", "", "mod_rewrite code execution") == ["Apache HTTP Server", "mod_rewrite code execution"]
+    kev = {"vendor": "F5", "product": "BIG-IP", "name": "F5 BIG-IP Incorrect Use of Privileged APIs Vulnerability"}
+    assert build.kev_flaw_name(kev) == "Incorrect Use of Privileged APIs"
+    assert build.kev_flaw_name({"vendor": "Zyxel", "product": "Multiple Firewalls", "name": "Zyxel Multiple Firewalls Improper Authentication Vulnerability"}) == "Improper Authentication"
+    assert build.kev_flaw_name({"vendor": "Apache", "product": "HTTP Server", "name": "Apache Log4j2 Remote Code Execution Vulnerability"}) == "Log4j2 Remote Code Execution"
+    assert build.kev_flaw_name({"vendor": "Acme", "product": "Widget", "name": "Acme Widget Vulnerability"}) == "Acme Widget"   # never stripped to nothing
+    assert build.kev_flaw_name({"name": "Something Vulnerabilities"}) == "Something"
+
+
+def test_the_catalog_carries_short_names_and_every_card_has_row_names():
+    from xenolith import catalog
+    cat = catalog.load()
+    assert cat.components["f5-control-plane"].short == "F5 BIG-IP management interface"
+    assert all(len(c.short) < len(c.name) for c in cat.components.values() if c.short)
+    cards = json.loads((ROOT / "docs" / "data" / "cves.json").read_text(encoding="utf-8"))["cves"]
+    assert all(len(c.get("hd", [])) == 2 and all(c["hd"]) for c in cards.values())
+    assert sum(sum(c["st"].values()) for c in cards.values() if "st" in c) > 0
+
+
+def test_one_renderer_draws_the_pane_and_the_cve_page():
+    assert PAGE.count("function flawSections(t, page) {") == 1
+    assert "flawSections(t, false)" in PAGE and "flawSections(t, true)" in PAGE and "function flawFromCard(id, r) {" in PAGE
+    for gone in ("cisaBlock", "SSVC_WORDS", 'class="tile"', ".cvecard", 'class="tiles"'):   # the old card and its typed glyphs
+        assert gone not in PAGE, gone
+    assert not re.search(r"[●◐○]", PAGE)                                              # marks are drawn, never typed
+
+
+def test_the_table_sorts_and_says_so():
+    for key in ("rank", "due", "unfixed", "products", "epss"):
+        assert f'["{key}", ' in PAGE
+    assert PAGE.count('class="thbtn" data-sort=') == 4 and 'setAttribute("aria-sort"' in PAGE and '<select id="thr-sort">' in PAGE
+    assert 'h.set("ts", threatState.sort)' in PAGE
+
+
+def test_the_footer_is_short_and_the_long_lists_have_a_page():
+    foot = PAGE[PAGE.index("function renderFooter() {"):PAGE.index("function showAbout() {")]
+    assert "<ul>" not in foot and "META.sources" not in foot and 'href="#about"' in foot and foot.count("<p") == 2
+    about = PAGE[PAGE.index("function showAbout() {"):PAGE.index("// ---------------------------------------------------------------- boot")]
+    assert "META.sources" in about and "META.comparables" in about and "DATA_LICENSE.md" in about

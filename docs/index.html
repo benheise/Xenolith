@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UPg4exdG1nGuE/bU15Z3EXMDX84Mroli4GWPDdNZm3Q='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QKvPKTE7WkoSyRvFgdjLzPsGvVA3rhJX7cuQlltAvQg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -56,7 +56,7 @@
   .skip:focus { top: 0; }
   .wrap { max-width: 1440px; margin: 0 auto; padding: 0 32px; }
   main { padding-bottom: 40px; min-height: 50vh; }
-  h1 { font-size: 20px; margin: 18px 0 8px; letter-spacing: -0.01em; line-height: 1.25; }
+  h1 { font-size: 28px; margin: 18px 0 8px; letter-spacing: -0.01em; line-height: 1.25; }
   h2 { font-size: 20px; margin: 22px 0 8px; letter-spacing: -0.01em; }
   :where(#app, footer) a { padding-block: 4px; }   /* inline links get a 24px-tall hit area without moving the text */
   h3 { font-size: 15px; margin: 0; }
@@ -122,11 +122,9 @@
   .comp-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .kbd { font-family: var(--mono); font-size: 13px; background: var(--chip); padding: 1px 5px; border-radius: 5px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* CVE card */
-  .cvecard h1 { font-family: var(--mono); font-weight: 500; font-size: 28px; margin: 0; overflow-wrap: anywhere; }
-  .cvecard .head { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
   .kv { display: grid; grid-template-columns: minmax(9em, 14em) 1fr; gap: 0; }
-  .kv > div { padding: 12px 0; border-top: 1px solid var(--line); }
+  .kv > div { padding: 10px 0; border-top: 1px solid var(--line); }
+  .kv > div:nth-child(-n+2) { border-top: 0; padding-top: 0; }
   .kv .k { color: var(--muted); font-size: 15px; padding-right: 10px; }
   .kv .v { font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .kv .v .small { font-family: inherit; }
@@ -141,10 +139,6 @@
   .sparts .why { color: var(--muted); } .sparts .sum { border-top: 1px solid var(--line); padding-top: 3px; font-weight: 700; }
   .elist { list-style: none; margin: 8px 0 0; padding: 0; } .elist li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); }
   .elist li > div { min-width: 0; } .elist .tscore { flex: none; min-width: 96px; margin-top: 2px; }
-  .cisa { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
-  .cisa h2 { margin: 0 0 6px; font-size: 15px; } .cisa dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 8px; }
-  .cisa dt { color: var(--muted); } .cisa dd { margin: 0; } .cisa .mk { display: inline-block; width: 1.2em; font-weight: 700; }
-  .cisa .dl { font-weight: 600; } .cisa p { margin: 6px 0 0; } .cisa details { margin-top: 6px; }
   .flag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--edge); font-size: 13px; white-space: nowrap; }
   .flag.hot { border-color: var(--ink); color: var(--ink); font-weight: 700; }
   .atab { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; }
@@ -183,17 +177,8 @@
   .etip b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; } .etip .muted { color: var(--muted); }
   .etable { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .etable th, .etable td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); }
   .etable th:first-child, .etable td:first-child { text-align: left; }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 4px; }
-  @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
-  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
-  .tile .lab { color: var(--muted); font-size: 13px; } .tile .val { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .tile .sub { color: var(--muted); font-size: 13px; line-height: 1.35; } 
-  .tile .ebar { display: block; width: 100%; margin: 4px 0; }
-  .cvecard .desc { margin: 14px 0 6px; max-width: 76ch; }
-  .kv > div:nth-child(-n+2) { border-top: 1px solid var(--line); }
   @media (max-width: 640px) {
     .ctab .ebar, .ctab .sev { display: none; } .ctab th, .ctab td { padding-right: 7px; } .ctab .cve { font-size: 13px; } .ctab .yr.cur { display: none; } .threat .rank, .tscore:not(.sm) { min-width: 50px; } .kv { grid-template-columns: minmax(7.5em, 36%) 1fr; }
-    .tile { padding: 8px 9px; } .tile .val { font-size: 20px; }
   }
   .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 15px; text-decoration: underline; padding: 6px 0; cursor: pointer; min-height: 32px; }
   .incident { border-top: 1px solid var(--line); padding: 10px 0 4px; margin-top: 10px; }
@@ -305,7 +290,7 @@
   .thr tbody tr:last-child > * { border-bottom: 0; }
   .thr tbody tr[hidden] { display: none; }
   .thr .stack { display: flex; flex-direction: column; gap: 2px; }
-  .thr .sub, .pane .sub { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
+  .thr .sub, .fl .sub { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
   .thr .fig { font-weight: 600; font-variant-numeric: tabular-nums; }
   .thr .c-rank b { font-size: 15px; font-variant-numeric: tabular-nums; }
   .thr .mv { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -334,18 +319,18 @@
   .take span { color: var(--ink-3); }
   /* the selected flaw, beside the table on a wide screen */
   .pane { display: none; }
-  .pane section { padding: 16px 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
-  .pane h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-  .pane h3 span { font-weight: 400; color: var(--ink-3); }
-  .pane h2 { margin: 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
-  .pane p { margin: 0; line-height: 1.5; }
-  .pane .top { display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; }
-  .pane .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  .pane .big { font-size: 36px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-  .pane .mid { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .pane .mid span { font-size: 13px; font-weight: 400; color: var(--ink-3); }
-  .pane details { margin: 0; } .pane summary { font-size: 13px; color: var(--accent); min-height: 24px; }
-  .pane .sparts { font-size: 13px; grid-template-columns: auto auto; } .pane .sparts .why { grid-column: 1 / -1; margin-bottom: 4px; }
+  .fl section { padding: 16px 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+  .fl h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .fl h3 span { font-weight: 400; color: var(--ink-3); }
+  .fl h2 { margin: 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+  .fl p { margin: 0; line-height: 1.5; }
+  .fl .top { display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; }
+  .fl .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .fl .big { font-size: 36px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .fl .mid { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .fl .mid span { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+  .fl details { margin: 0; } .fl summary { font-size: 13px; color: var(--accent); min-height: 24px; }
+  .fl .sparts { font-size: 13px; grid-template-columns: auto auto; } .fl .sparts .why { grid-column: 1 / -1; margin-bottom: 4px; }
   .parts { display: flex; gap: 3px; }
   .parts > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .parts .bar { height: 12px; box-shadow: inset 0 0 0 1px var(--ink-3); border-radius: 2px; overflow: hidden; }
@@ -362,7 +347,7 @@
   .two { display: flex; gap: 20px; flex-wrap: wrap; } .two > div { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .facts { display: flex; gap: 6px; flex-wrap: wrap; }
   .facts span { font-size: 13px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 6px; white-space: nowrap; }
-  .facts b, .pane p b { font-weight: 600; color: var(--ink); }
+  .facts b, .fl p b { font-weight: 600; color: var(--ink); }
   .stbar { display: flex; gap: 2px; height: 14px; border-radius: 3px; overflow: hidden; }
   .stbar i { display: block; min-width: 4px; }
   .st-a { background: var(--st-aff); } .st-r { background: var(--st-run); } .st-f { background: var(--st-fix); } .st-n { background: var(--st-not); } .st-o { background: var(--track); }
@@ -392,6 +377,33 @@
   .feeds a { font-size: 15px; font-weight: 600; } .feeds .id { color: var(--ink-2); white-space: normal; overflow-wrap: anywhere; }
   pre.sample { margin: 8px 0 0; padding: 12px 14px; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; font-family: var(--mono); font-size: 13px;
     line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; }
+  /* the CVE page: the pane's sections with room to breathe, then what the pane leaves out */
+  .fpage { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 22px 4px; margin-top: 6px; }
+  .fpage h1 { margin: 0; font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; } .fpage h1.id { font-weight: 500; }
+  .fpage .top > p { max-width: 76ch; }
+  .fpage .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 40px; }
+  .fpage .cols section:first-child { border-top: 1px solid var(--rule); }
+  @media (min-width: 860px) { .fpage .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .fpage .epss { margin: 0; } .fpage .epss h2 { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .hist { list-style: none; margin: 0; padding: 0; }
+  .hist li { display: flex; gap: 12px; padding: 5px 0; line-height: 1.4; } .hist time { flex: none; width: 92px; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+  /* sorting */
+  .thbtn { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; }
+  .thbtn:hover { color: var(--ink); } .thbtn svg { visibility: hidden; flex: none; }
+  th[aria-sort] .thbtn { color: var(--ink); } th[aria-sort] .thbtn svg { visibility: visible; }
+  th[aria-sort="descending"] .thbtn svg { transform: rotate(180deg); }
+  .sortby { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); margin-left: auto; }
+  .sortby select { font: inherit; font-size: 13px; min-height: 44px; padding: 9px 10px; border: 1px solid var(--ink-3); border-radius: 6px; background: var(--surface); color: var(--ink); max-width: 100%; }
+  #thr-count:empty { display: none; }
+  /* the Method page's worked example */
+  .worked { margin: 14px 0 6px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; max-width: 640px; display: flex; flex-direction: column; gap: 10px; }
+  .worked figcaption { font-size: 13px; color: var(--ink-2); } .worked figcaption b { color: var(--ink); }
+  .worked p { margin: 0; } .worked .sparts { margin-top: 2px; font-size: 13px; grid-template-columns: auto auto; } .worked .sparts .why { grid-column: 1 / -1; margin-bottom: 4px; }
+  .worked .sparts .sum, .fl .sparts .sum { display: none; }
+  /* footer: three lines; the long lists live on the About page */
+  footer { padding: 16px 0 32px; } footer p { margin: 0 0 6px; }
+  .flinks { display: flex; gap: 2px 18px; flex-wrap: wrap; margin: 0 0 6px; }
+  .flinks a { padding-block: 4px; }
   @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* 320 pixels wide is the narrowest a page must reflow to. A card never grows past its column,
      and the small CVE table gives up its CVSS column, which the CVE's own page still shows. */
@@ -409,20 +421,26 @@
     .tscroll { border-left: 0; border-right: 0; border-radius: 0; margin: 0 -16px; }
     .thr, .thr tbody { display: block; }
     .thr thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .thr tbody tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+    .thr tbody tr { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 14px; padding: 12px 16px 12px 52px; border-bottom: 1px solid var(--rule); }
     .thr tbody tr:last-child { border-bottom: 0; }
     .thr tbody tr > * { padding: 0; border: 0; }
-    .thr .c-rank { grid-row: 1 / span 4; } .thr .c-name, .thr .c-score { grid-column: 2 / 4; }
-    .thr .c-prod { text-align: left; }
-    .thr [data-l]::before { content: attr(data-l); display: block; font-size: 13px; color: var(--ink-3); }
-    .thr .c-score .stack { flex-direction: row; align-items: center; gap: 10px; } .anat { width: 112px; margin-top: 0; }
-    .thr .c-prod .stack, .thr .c-due .stack { flex-direction: row; align-items: baseline; gap: 6px; }
-    .lead h1 { font-size: 20px; } h1 { font-size: 20px; }
+    .thr .c-rank { position: absolute; left: 16px; top: 12px; width: 30px; }
+    .thr .c-name, .thr .c-score { flex: 0 0 100%; min-width: 0; }
+    .thr .c-score .stack { flex-direction: row; align-items: center; gap: 10px; margin: 2px 0; } .anat { width: 112px; margin-top: 0; }
+    .thr .c-ev, .thr .c-epss, .thr .c-prod, .thr .c-due { font-size: 13px; color: var(--ink-2); white-space: nowrap; text-align: left; }
+    .thr .c-ev .why, .thr .spark { display: none; }
+    .thr .c-ev .stack, .thr .c-prod .stack, .thr .c-due .stack { display: inline-flex; flex-direction: row; align-items: baseline; gap: 5px; }
+    .thr .fig, .thr .ev { font-size: 13px; }
+    .thr [data-l]::before { content: attr(data-l) " "; color: var(--ink-3); }
+    .thr .c-prod .sub::before, .thr .c-due .sub::before, .thr .c-ev .rw::before { content: "· "; }
+    .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; } .filters::-webkit-scrollbar { display: none; }
+    .filters > * { flex: none; } .sortby { margin-left: 0; }
+    .fpage { margin-left: -16px; margin-right: -16px; border-left: 0; border-right: 0; border-radius: 0; padding: 16px 16px 4px; } .fpage h1 { font-size: 20px; }
   }
   @media print {
     :root { --bg: #fff; --surface: #fff; --ink: #000; --ink-2: #333; --ink-3: #444; --rule: #bbb; --track: #ccc; --sel: #fff; --accent: #000; }
-    header .tabs, .search, .hint, .filters, .pane, .take, .acts, .seen .btn, .skip, footer > *, .chg aside, #more-changes { display: none !important; }
-    footer > p:last-of-type { display: block !important; }
+    header .tabs, .search, .hint, .filters, .pane, .take, .acts, .seen .btn, .skip, footer > *, .chg aside, #more-changes, .back { display: none !important; }
+    footer > .built { display: block !important; }
     .wrap { max-width: none; padding: 0; } body { font-size: 11pt; }
     .tscroll, .kpi { border-color: #999; } .thr tbody tr, .events li, .kpi { break-inside: avoid; }
     a { color: inherit; text-decoration: none; } .anat i i, .parts .bar i { background: #333; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -565,7 +583,7 @@ async function component(id) {
 function parseHash() {
   const h = new URLSearchParams(location.hash.replace(/^#/, ""));
   return { c: h.get("c"), p: h.get("p"), q: h.get("q"), w: h.get("w"), v: h.get("v"), why: h.has("why"), score: h.has("score"), all: h.has("all") ? (h.get("all") || "") : null, census: h.has("census"), f: h.get("f") || "all", t: h.get("t") || "",
-    changes: h.has("changes") ? (h.get("changes") || "all") : null, tf: h.get("tf") || "", sel: h.get("sel") || "" };
+    changes: h.has("changes") ? (h.get("changes") || "all") : null, tf: h.get("tf") || "", sel: h.get("sel") || "", ts: h.get("ts") || "", about: h.has("about") };
 }
 function setTab(name) {
   document.querySelectorAll(".tabs a").forEach(a => {
@@ -587,16 +605,16 @@ const HOME_TITLE = document.title;
 async function route() {
   if (!META) return;
   const seq = ++routeSeq;
-  const { c, p, q, w, v, why, score, all, census, f, t, changes, tf, sel } = parseHash();
-  const view = v ? `v:${v}` : c ? `c:${c}` : p ? `p:${p}` : q ? "q" : w ? "wanted" : why ? "why" : score ? "score" : all != null ? "all" : changes != null ? "changes" : census ? "home" : "threats";
+  const { c, p, q, w, v, why, score, all, census, f, t, changes, tf, sel, ts, about } = parseHash();
+  const view = v ? `v:${v}` : c ? `c:${c}` : p ? `p:${p}` : q ? "q" : w ? "wanted" : why ? "why" : score ? "score" : all != null ? "all" : changes != null ? "changes" : about ? "about" : census ? "home" : "threats";
   const changed = view !== lastView;
   if (changed) { window.scrollTo(0, 0); lastView = view; }
   // A CVE card keeps the tab it was opened from; everything else belongs to one tab.
-  if (!v) lastTab = view === "why" ? "why" : view === "threats" || view === "all" ? "threats" : view === "score" ? "method" : view === "changes" ? "changes" : "census";
+  if (!v) lastTab = view === "why" ? "why" : view === "threats" || view === "all" ? "threats" : view === "score" ? "method" : view === "changes" ? "changes" : view === "about" ? "about" : "census";
   setTab(lastTab);
   // The two data views use the full width; pages that are mostly prose keep a readable measure.
   app.className = view === "threats" || view === "changes" ? "" : "narrow";
-  if (view !== "threats" && view !== "score" && view !== "all" && view !== "changes" && !v) {
+  if (view !== "threats" && view !== "score" && view !== "all" && view !== "changes" && view !== "about" && !v) {
     if (!PRODUCTS.length) statusEl.textContent = "Loading the census…";
     try { await productsReady; }
     catch (e) { statusEl.textContent = "Could not load the product list. Check your connection and reload."; return; }
@@ -604,7 +622,8 @@ async function route() {
   }
   if (!q) input.value = "";
   if (view === "why") await showWhy();
-  else if (view === "threats") showThreats(tf, sel);
+  else if (view === "threats") showThreats(tf, sel, ts);
+  else if (view === "about") showAbout();
   else if (view === "changes") await showChanges(changes);
   else if (view === "score") showScore();
   else if (view === "all") await showAll(all);
@@ -825,7 +844,6 @@ const HOSTS = {
   "aspnet-framework": ["ASP.NET", "serve ASP.NET on .NET Framework",
     "On IIS or their own web server (Reporting Services, ScreenConnect, IIS Express). Patch .NET Framework on the server."],
 };
-function hostName(id) { return (HOSTS[id] || [compName(id)])[0]; }
 function hostLink(id, hp) {
   const h = HOSTS[id] || [compName(id), `run on ${compName(id)}`, ""];
   const [n, stated] = [].concat(hp);     // [listed, of which have their own statement on this flaw]
@@ -1182,6 +1200,23 @@ function showScore() {
     sold: "exploit sold commercially, no login needed" };
   const floors = Object.entries({ ...m.floors, ...(m.exploit_floors || {}) }).sort((a, b) => b[1] - a[1])
     .map(([k, v]) => `<tr><td>${esc(FLOOR_WORDS[k][0].toUpperCase() + FLOOR_WORDS[k].slice(1))}</td><td class="n">${v.toFixed(2)}</td><td class="n">${(v * m.not_kev_max).toFixed(1)}</td></tr>`).join("");
+  // One real score, drawn the way every score on the site is drawn.
+  const ex = top && top.score && top.score.t != null ? top : null, es = ex ? ex.score : null;
+  const slot = (label, got, max) => `<div style="flex:${max} 1 0"><div class="bar"><i style="width:${Math.round(Math.min(1, got / max) * 100)}%"></i></div>
+    <div class="lab">${label}<b>${+(+got).toFixed(1)} of ${max}</b></div></div>`;
+  const sum = es ? es.x + es.r + es.p + es.s : 0;
+  const worked = !ex ? "" : `<h2>Reading the score bar</h2>
+    <p>Wherever a score is shown with a bar, the bar is the table above drawn to scale: four slots as wide as their maximum points,
+      in the same order, each filled as far as the flaw earned. A full slot is a part that can go no higher; an empty one is where a
+      flaw could still climb.</p>
+    <figure class="worked fl">
+      <figcaption>Worked example, from today's list: <b>${esc((ex.head || [ex.component])[0])}: ${esc((ex.head || ["", ex.title])[1])}</b> <span class="id">${cveLink(es.v || ex.cves[0])}</span></figcaption>
+      <div class="sc"><span class="big">${es.t}</span>${bandWord(es.t)}</div>
+      <div class="parts">${slot("Exploitation", es.x, w.exploitation)}${slot("Recency", es.r, w.recency)}${slot("Reach", es.p, w.reach)}${slot("Severity", es.s, w.severity)}</div>
+      ${scoreParts(es, { x: ex.level, s: (ex.cv || {}).score, cisa: ex.cisa || {} })}
+      <p class="sub">${[es.x, es.r, es.p, es.s].map(x => +(+x).toFixed(1)).join(" + ")} = ${sum.toFixed(1)}, shown as ${es.t}.${Math.round(sum) !== es.t ? " The parts are printed to one decimal; the score is rounded from the sum before that." : ""}
+        The sections below say how each part is worked out.</p>
+    </figure>`;
   const bands = m.bands.map((b, i) => `<tr><td>${b[0]}</td><td class="n">${b[1]} to ${i ? m.bands[i - 1][1] - 1 : 100}</td></tr>`).join("");
   app.innerHTML = `<div class="method">
     <button class="back" id="back">← Back</button>
@@ -1196,6 +1231,7 @@ function showScore() {
       <tr><td>Severity</td><td>How bad is it if it lands, and how easily?</td><td class="n">${w.severity}</td></tr>
       <tr><th scope="row">Total</th><td></td><td class="n"><b>100</b></td></tr></tbody></table>
     <table><thead><tr><th scope="col">Band</th><th scope="col" class="n">Score</th></tr></thead><tbody>${bands}</tbody></table>
+    ${worked}
 
     <h2>Exploitation: up to ${w.exploitation} points</h2>
     <p><b>Confirmed exploitation.</b> Any one of these confirms that attackers are using the flaw:</p>
@@ -1318,47 +1354,32 @@ function showScore() {
 // ---------------------------------------------------------------- CISA assessment and federal deadlines
 // SSVC values come from CISA's Vulnrichment container in the CVE record. Each gets a mark and
 // words, so nothing depends on colour.
-const SSVC_WORDS = {
-  e: { active: ["●", "Exploited in the wild"], poc: ["◐", "Public proof of concept"], none: ["○", "No known exploitation"] },
-  a: { yes: ["●", "Yes: attackers can automate it end to end"], no: ["○", "No: needs manual, per-target work"] },
-  i: { total: ["●", "Total control of the affected component"], partial: ["◐", "Partial control"] },
-};
 function bodText(d) { return d[0] === 0 ? "next system upgrade" : `${d[0]} days${d[1] ? " and forensic triage" : ""}`; }
-function bodLine(b) { return `Internet-facing: <span class="dl">${bodText(b.x)}</span> · Internal: <span class="dl">${bodText(b.n)}</span>`; }
-function cisaBlock(r) {
+// What the CVE page adds under CISA's three answers: why the deadline is what it is, what the
+// tree's decisions mean, and where two of CISA's own sources disagree.
+function cisaMore(r) {
   const s = r.ssvc;
-  if (!s) return `<section class="cisa"><h2>CISA assessment</h2><p class="small muted">${r.adv
-    ? "CISA assesses CVEs, and this flaw has no CVE yet, so there is no assessment or federal deadline."
-    : "CISA has not published an SSVC assessment for this CVE yet, so no federal deadline is shown."} Nothing is assumed in its place.</p></section>`;
-  const line = (k, label) => `<dt>${label}</dt><dd><span class="mk" aria-hidden="true">${SSVC_WORDS[k][s[k]][0]}</span>${SSVC_WORDS[k][s[k]][1]}</dd>`;
+  if (!s) return "";
+  const said = x => ({ active: "exploited in the wild", poc: "public proof of concept", none: "no known exploitation" })[x] || x;
   const notes = [];
-  if (r.k && s.e !== "active") notes.push(`CISA's assessment of ${dateEl(s.ts)} says “${SSVC_WORDS.e[s.e][1].toLowerCase()}”, but the CVE was added to KEV on ${dateEl(r.k)}. KEV takes precedence.`);
-  if (s.vr) notes.push(`Sources differ: the CVE record says “${SSVC_WORDS.e[s.e][1].toLowerCase()}, automatable ${s.a}, ${s.i} impact” (${dateEl(s.ts)}); CISA's Vulnrichment repository says
-    “${SSVC_WORDS.e[s.vr.e][1].toLowerCase()}, automatable ${s.vr.a}, ${s.vr.i} impact” (${dateEl(s.vr.ts)}). The CVE record is shown.`);
-  if (r.kx && r.kx.ft) notes.push(`CISA's KEV entry requires forensic triage for this CVE.`);
-  return `<section class="cisa">
-    <h2>CISA assessment <span class="small muted" style="font-weight:400">SSVC, assessed ${dateEl(s.ts)}</span></h2>
-    <dl>${line("e", "Exploitation")}${line("a", "Automatable")}${line("i", "Impact")}</dl>
-    ${r.bod ? `<div><b>Federal deadline (BOD 26-04).</b> ${bodLine(r.bod)}</div>
-    <details><summary>Why this deadline?</summary>
-      <p class="small">CISA's Binding Operational Directive 26-04 sets a deadline from four answers: is the asset publicly exposed, is the CVE in KEV
-        (${r.k ? "yes" : "no"}), can an adversary automate exploitation (${s.a}), and does exploitation give total or partial control (${s.i}).
+  if (r.k && s.e !== "active") notes.push(`CISA's assessment of ${dateEl(s.ts)} says “${said(s.e)}”, but the CVE was added to KEV on ${dateEl(r.k)}. KEV takes precedence.`);
+  if (s.vr) notes.push(`Sources differ: the CVE record says “${said(s.e)}, automatable ${esc(s.a)}, ${esc(s.i)} impact” (${dateEl(s.ts)}); CISA's Vulnrichment repository says
+    “${said(s.vr.e)}, automatable ${esc(s.vr.a)}, ${esc(s.vr.i)} impact” (${dateEl(s.vr.ts)}). The CVE record is shown.`);
+  return `${notes.map(n => `<p class="sub">${n}</p>`).join("")}
+    ${r.bod ? `<details><summary>Why this deadline?</summary>
+      <p class="sub">CISA's Binding Operational Directive 26-04 sets a deadline from four answers: is the asset publicly exposed, is the CVE in KEV
+        (${r.k ? "yes" : "no"}), can an adversary automate exploitation (${esc(s.a)}), and does exploitation give total or partial control (${esc(s.i)}).
         The census cannot know whether your asset is exposed, so both deadlines are shown. The directive binds U.S. federal civilian agencies and its
-        timelines apply from 7 December 2026; days are calendar days. ${link("https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk", "Read the directive")}.</p>
-      ${s.a === "no" ? `<p class="small">FedRAMP's vulnerability rules tell cloud providers to assume a flaw is automatable unless they have evidence otherwise
-        (${link("https://www.fedramp.gov/notices/0014/", "NTC-0014")}), so a provider may need the shorter, automatable deadline.</p>` : ""}
-    </details>` : ""}
-    ${r.tree ? `<div style="margin-top:8px"><b>SSVC decision (CISA's tree).</b> ${r.tree[0] === r.tree[2] ? `<span class="dl">${r.tree[0]}</span> whatever the mission impact`
-      : `<span class="dl">${r.tree[0]}</span> if mission and well-being impact is low · <span class="dl">${r.tree[1]}</span> if medium · <span class="dl">${r.tree[2]}</span> if high`}</div>
-    <details><summary>What do these decisions mean?</summary>
-      <p class="small">CISA's SSVC tree gives one of four decisions: <b>Track</b> (fix on the normal schedule), <b>Track*</b> (the same, watched closely),
+        timelines apply from 7 December 2026; days are calendar days. ${link("https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk", "Read the directive")}.
+        ${s.a === "no" ? `FedRAMP's vulnerability rules tell cloud providers to assume a flaw is automatable unless they have evidence otherwise
+        (${link("https://www.fedramp.gov/notices/0014/", "NTC-0014")}), so a provider may need the shorter, automatable deadline.` : ""}</p></details>` : ""}
+    ${r.tree ? `<details><summary>What do the tree's decisions mean?</summary>
+      <p class="sub">CISA's SSVC tree gives one of four decisions: <b>Track</b> (fix on the normal schedule), <b>Track*</b> (the same, watched closely),
         <b>Attend</b> (act sooner than normal; supervisors should know) and <b>Act</b> (act as fast as possible; leadership should know).
-        The decision needs a fourth answer that only you can give: how much the affected system matters to your mission and to public well-being.
-        The census shows the decision for each possible answer.${r.k && s.e !== "active" ? " The CVE is in KEV, so it is read as actively exploited." : ""}
+        The decision needs a fourth answer that only you can give: how much the affected system matters to your mission and to public well-being.${r.k && s.e !== "active" ? " The CVE is in KEV, so it is read as actively exploited." : ""}
         ${link("https://www.cisa.gov/ssvc", "CISA's SSVC guide")}.</p></details>` : ""}
-    ${notes.map(n => `<p class="notice small">${n}</p>`).join("")}
-    <p class="small muted">Source: CISA Vulnrichment, in the ${link(`https://www.cve.org/CVERecord?id=${r.id}`, "CVE record")}. An assessment is a point-in-time judgement
-      and may not be revisited until something changes.</p></section>`;
+    <p class="sub">Source: CISA Vulnrichment, in the ${link(`https://www.cve.org/CVERecord?id=${r.id}`, "CVE record")}. An assessment is a point-in-time judgement
+      and may not be revisited until something changes.</p>`;
 }
 function exploitRows(r, row) {
   const x = r.xp || {};
@@ -1522,69 +1543,46 @@ async function showCve(id) {
   const back = `<button class="back" id="back">← Back</button>`;
   if (!r) {
     statusEl.textContent = "Not on the watchlist";
-    app.innerHTML = `${back}<div class="card cvecard"><div class="head"><h1>${esc(id)}</h1></div>
-      <p>This CVE is not on the watchlist, so the census has no card for it. The watchlist covers flaws in components and vendor engines
+    app.innerHTML = `${back}<article class="fpage fl"><div class="top"><h1 class="id">${esc(id)}</h1>
+      <p>This CVE is not on the watchlist, so the census has no page for it. The watchlist covers flaws in components and vendor engines
       shared by many products.</p>
-      <p class="small">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}</p></div>`;
+      <p class="sub">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}</p></div></article>`;
     $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
     return;
   }
-  const comp = META.components.find(x => x.id === r.c);
+  r.id = id;
+  const t = flawFromCard(id, r), s = flawSections(t, true), sc = r.sc || {};
+  currentFlaw = t;
   statusEl.textContent = `${id}, scores as of ${fmtDate(data.epss_date || META.built)}`;
+  // What the pane has no room for: the record's own details, exploit indexes and references.
   const rows = [];
   const row = (k, v) => rows.push(`<div class="k">${k}</div><div class="v">${v}</div>`);
-  if (r.x) row("Products named", exploitBadge(r.x));
-  if (r.pub) row("Published", dateEl(r.pub));
-  row("Component", `<a href="#c=${encodeURIComponent(r.c)}">${esc(comp ? comp.name : r.c)}</a>`);
-  row("Products", r.n ? `<a href="#c=${encodeURIComponent(r.c)}">${fmt(r.n)} with a vendor statement</a>${r.u ? `, ${fmt(r.u)} with no fix stated` : ""}` : `<span class="small muted">no vendor statements yet</span>`);
-  for (const [hc, hn] of Object.entries(r.hp || {})) if ([].concat(hn)[0]) row(hc === "iis" ? "Runs on IIS" : `Serves ${esc(hostName(hc))}`, hostLink(hc, hn));
-  if (r.cvss && r.cvss.vector) row("CVSS vector", `<span class="hash">${esc(r.cvss.vector)}</span>`);
-  // Evidence of attacks outranks a forecast, so it leads the card when there is any.
-  const lead = r.k || r.x === "exploited" ? `<span class="badge x-exploited">Exploited in the wild</span>` : r.x ? exploitBadge(r.x) : "";
-  const mismatch = r.k && r.e != null && r.e < 0.1
-    ? `<div class="notice" style="margin-top:12px">EPSS gives this ${epssPct(r.e)}, but it is in CISA KEV. EPSS is a forecast and often lags a fresh disclosure;
-       a KEV listing is evidence that attacks have happened. When the two disagree, go with KEV.</div>` : "";
-  // The three scores sit side by side so they can be read against each other: how bad if it
-  // lands (CVSS), how likely (EPSS), and whether it already has (KEV).
-  r.id = id;
-  exploitRows(r, row);
-  const tile = (label, value, sub) => `<div class="tile"><div class="lab">${label}</div><div class="val">${value}</div><div class="sub">${sub}</div></div>`;
-  const sc = r.sc || {};
   if (sc.lev != null) row("LEV", `${(sc.lev * 100).toFixed(1)}% since first scored`
     + (sc.lev90 != null ? `, ${(sc.lev90 * 100).toFixed(1)}% over the last ${META.scoring.lev_recent_days} days (the one the score uses)` : "")
     + ` <span class="small muted">estimated chance it has been exploited (NIST CSWP 41). A ranking aid, not a finding.</span>`);
-  const tiles = [
-    tile(`<a href="#score">Threat score</a>`, sc.t != null ? sc.t : "n/a", sc.t != null ? `${scoreBand(sc.t)}, out of 100` : "not scored", sc.t >= 75),
-    tile("CVSS severity", r.cvss ? r.cvss.score.toFixed(1) : "n/a", r.cvss ? `${esc(r.cvss.severity || sevWord(r.cvss.score))}, v${esc(r.cvss.version)}` : (r.adv ? "none in the advisory" : "none in the CVE record"), r.cvss && r.cvss.score >= 9),
-    tile("EPSS likelihood", r.e != null ? epssPct(r.e) : "n/a",
-      r.e != null ? `<span class="ebar" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.e * 100))}%"></i></span>${r.pc != null ? `${percentile(r.pc)} percentile of all CVEs` : "chance of exploitation in 30 days"}${r.ev && r.ev[0] != null ? `<br>${Math.abs(r.ev[0]) < 5e-6 ? "no change in a day" : `${r.ev[0] > 0 ? "▲ up" : "▼ down"} ${ptsText(r.ev[0])} in a day`}` : ""}` : (r.adv ? "EPSS scores CVEs only" : "not scored yet"), r.e != null && r.e >= 0.1),
-    tile("CISA KEV", r.k ? "Listed" : "No", r.k ? `since ${dateEl(r.k)}${r.rw ? ", ransomware use known" : ""}${r.kx && r.kx.ft ? ", forensic triage required" : ""}` : "not in the catalog", !!r.k),
-  ].join("");
+  exploitRows(r, row);
   app.innerHTML = `${back}
-    <div class="card cvecard">
-      <div class="head"><h1>${esc(id)}</h1>${lead}</div>
-      <div class="small muted">${esc(r.i)}</div>
-      <div class="tiles">${tiles}</div>
-      ${mismatch}
-      ${cisaBlock(r)}
-      ${r.e != null ? `<div class="epss" id="epsstrend"></div>` : ""}
-      ${sc.t != null ? `<details><summary>How this score of ${sc.t} adds up</summary>${scoreParts(sc, r)}</details>` : ""}
-      ${r.d ? `<p class="desc">${esc(r.d)}</p>` : ""}
-      <div class="kv">${rows.join("")}</div>
-      ${r.h ? `<h2 style="font-size:15px;margin:16px 0 4px">What changed</h2><ul class="small" style="margin:0;padding-left:18px">${r.h.map(([d, t]) => `<li>${dateEl(d)}: ${esc(t)}</li>`).join("")}</ul>` : ""}
-    </div>
-    ${r.adv ? `<p class="small">${link(r.adv, "Advisory")}. No CVE has been assigned yet, so this flaw is tracked under the advisory's ID,
-      with no EPSS score, KEV status or CISA assessment until a CVE exists.</p>`
-    : `<p class="small">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}
-      ${r.k ? ` · ${link(`https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=${id}`, "CISA KEV entry")}` : ""}
-      · ${link(`https://api.first.org/data/v1/epss?cve=${id}`, "EPSS (FIRST.org)")}</p>`}
-    <p class="small muted">EPSS is FIRST.org's estimate of the chance of exploitation in the next 30 days, refreshed daily;
-      the percentile says how it compares with every other CVE. The description, CVSS score, weakness and tagged links are from the CVE record.
-      Exploit entries come from the Metasploit, Nuclei and Exploit-DB indexes.
-      The threat score combines exploitation, recency, reach and severity: <a href="#score">how the score works</a>.</p>`;
+    <article class="fpage fl">
+      ${s.head}
+      <div class="cols"><div>${s.score}${s.evid}${s.timeline}</div><div>${s.odds}${s.cisa}${s.statements}</div></div>
+      ${r.e != null ? `<section><div class="epss" id="epsstrend"></div></section>` : ""}
+      ${rows.length ? `<section><h3>From the ${r.adv ? "advisory" : "CVE record"} and the exploit indexes</h3><div class="kv">${rows.join("")}</div></section>` : ""}
+      ${r.h ? `<section><h3>What changed</h3><ul class="hist">${r.h.map(([d, x]) => `<li>${dateEl(d)}<span>${eventText({ text: x })}</span></li>`).join("")}</ul>
+        <p class="sub"><a href="#changes">Every change, and the feeds that carry them</a></p></section>` : ""}
+      <section>
+        ${r.adv ? `<p class="sub">${link(r.adv, "Advisory")}. No CVE has been assigned yet, so this flaw is tracked under the advisory's ID,
+          with no EPSS score, KEV status or CISA assessment until a CVE exists.</p>`
+        : `<p class="sub">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}
+          ${r.k ? ` · ${link(`https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=${id}`, "CISA KEV entry")}` : ""}
+          · ${link(`https://api.first.org/data/v1/epss?cve=${id}`, "EPSS (FIRST.org)")}</p>`}
+        <p class="sub">EPSS is FIRST.org's estimate of the chance of exploitation in the next 30 days, refreshed daily;
+          the percentile says how it compares with every other CVE. The description, CVSS score, weakness and tagged links are from the CVE record.
+          Exploit entries come from the Metasploit, Nuclei and Exploit-DB indexes.</p>
+      </section>
+    </article>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
   const trend = $("#epsstrend");
-  if (trend) epssSeries().then(d => { if (trend.isConnected && d.s[id]) epssSection(trend, d.dates, d.s[id], d.wide || {}); }).catch(() => {});
+  if (trend) epssSeries().then(d => { if (trend.isConnected && d.s[id]) epssSection(trend, d.dates, d.s[id], d.wide || {}); else if (trend.isConnected) trend.closest("section").remove(); }).catch(() => {});
 }
 
 // ---------------------------------------------------------------- scored CVE lists
@@ -1726,13 +1724,32 @@ function threatRow(t) {
     <th role="rowheader" scope="row" class="c-name"><div class="stack"><a class="name" href="${threatLink(t)}" data-row="${t.rank - 1}">${esc(product)}</a>
       <span class="flaw">${esc(flaw)}</span><span class="id">${esc(cve)}${t.cves.length > 1 ? ` +${t.cves.length - 1} more` : ""}</span></div></th>
     <td role="cell" class="c-score"><div class="stack"><span class="sc"><b>${sc.t}</b>${bandWord(sc.t)}</span>${anatomy(sc)}</div></td>
-    <td role="cell" class="c-ev"><div class="stack"><span class="ev">${ico(e.mark)} ${e.word}</span><span class="sub">${e.why}${t.ransomware ? " · ransomware known" : ""}</span></div></td>
+    <td role="cell" class="c-ev"><div class="stack"><span class="ev">${ico(e.mark)} ${e.word}</span><span class="sub why">${e.why}</span>${t.ransomware ? `<span class="sub rw">ransomware known</span>` : ""}</div></td>
     <td role="cell" class="c-epss" data-l="EPSS">${ev ? `<span class="fig">${epssPct(ev.e)}</span>${ev.pc != null ? ` <span class="sub">${percentile(ev.pc)}</span>` : ""}
       ${spark(ev.s)}<span class="sr-only">${ev.pc != null ? " percentile; " : ""}${esc(sparkWords(ev))}</span>` : `<span class="sub">not scored</span>`}</td>
     <td role="cell" class="c-prod" data-l="Products"><div class="stack"><span class="fig">${fmt(t.products || 0)}</span><span class="sub">${fmt(t.unfixed || 0)} unfixed</span></div></td>
-    <td role="cell" class="c-due" data-l="Federal due">${due ? `<div class="stack"><span class="fig${due.k === 0 || due.k === 1 ? " soon" : ""}">${shortEl(due.day)}</span><span class="sub">${due.rel}</span></div>`
+    <td role="cell" class="c-due" data-l="Due">${due ? `<div class="stack"><span class="fig${due.k === 0 || due.k === 1 ? " soon" : ""}">${shortEl(due.day)}</span><span class="sub">${due.rel}</span></div>`
       : `<span class="sub">none set</span>`}</td>
   </tr>`;
+}
+// The list is ranked by score. A reader with one job can read it by that job's number instead:
+// what is due first, where no fix exists, what is most likely to be tried next.
+const dueOrder = t => { const d = itemDue(t); return !d ? [2, 0] : d.k >= 0 ? [0, d.k] : [1, -d.k]; };
+const THREAT_SORTS = [
+  ["rank", "Rank", "rank", "ascending", (a, b) => a.rank - b.rank],
+  ["due", "Federal due date, soonest first", "federal due date, soonest first", "ascending", (a, b) => dueOrder(a)[0] - dueOrder(b)[0] || dueOrder(a)[1] - dueOrder(b)[1] || a.rank - b.rank],
+  ["unfixed", "Unfixed products, most first", "unfixed products, most first", null, (a, b) => (b.unfixed || 0) - (a.unfixed || 0) || a.rank - b.rank],
+  ["products", "Products, most first", "products, most first", "descending", (a, b) => (b.products || 0) - (a.products || 0) || a.rank - b.rank],
+  ["epss", "EPSS, highest first", "EPSS, highest first", "descending", (a, b) => ((b.ev || {}).e ?? -1) - ((a.ev || {}).e ?? -1) || a.rank - b.rank],
+];
+function applyThreatSort() {
+  const all = META.threats || [], body = app.querySelector(".thr tbody");
+  if (!body) return;
+  const sort = THREAT_SORTS.find(x => x[0] === threatState.sort) || THREAT_SORTS[0];
+  [...body.children].sort((a, b) => sort[4](all[+a.dataset.i], all[+b.dataset.i])).forEach(tr => body.appendChild(tr));
+  app.querySelectorAll(".thr thead th").forEach(th => { if (th.dataset.col === sort[0] && sort[3]) th.setAttribute("aria-sort", sort[3]); else th.removeAttribute("aria-sort"); });
+  const pick = $("#thr-sort");
+  if (pick) pick.value = sort[0];
 }
 const THREAT_FILTERS = [
   ["rw", "Ransomware known", t => !!t.ransomware],
@@ -1778,10 +1795,13 @@ function eventName(e) {
   const [product, flaw] = e.head || ["", e.i || e.cve];
   return `<b>${esc(flaw || product)}</b>${product && flaw ? ` <span class="muted">(${esc(product)})</span>` : ""}`;
 }
-function paneHtml(t) {
+// One renderer for a flaw. The detail pane beside the Threats table and the CVE page are built
+// from the same sections, so a flaw reads the same wherever it is opened. `page` is true on the
+// CVE page, which has room for what the pane leaves to a second click.
+function flawSections(t, page) {
   const sc = t.score || {}, cz = t.cisa || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights;
   const [product, flaw] = t.head || [t.component, t.title];
-  const due = itemDue(t);
+  const due = itemDue(t), scored = sc.t != null;
   const part = (label, got, max) => `<div style="flex:${max} 1 0"><div class="bar"><i style="width:${Math.round(Math.min(1, got / max) * 100)}%"></i></div>
     <div class="lab">${label}<b>${+(+got).toFixed(1)} of ${max}</b></div></div>`;
   // Each product under the heading its own report earns: a flaw exploited somewhere does not make
@@ -1790,16 +1810,16 @@ function paneHtml(t) {
     demonstrated_preauth: ["poc", "Working exploit shown for"], demonstrated_postauth: ["poc", "Working exploit shown for"] };
   const groups = new Map();
   for (const f of t.flagged || []) {
-    const h = NAMED[f.x] || NAMED.demonstrated_preauth;
+    const h = (NAMED[f.x] || NAMED.demonstrated_preauth).join("|");
     groups.set(h, (groups.get(h) || []).concat(`<a href="#p=${encodeURIComponent(f.k)}">${esc(f.p.toLowerCase().startsWith(f.s.toLowerCase()) ? f.p : `${f.s} ${f.p}`)}</a>`));
   }
   const more = t.flagged_total > (t.flagged || []).length ? ` and ${t.flagged_total - t.flagged.length} more` : "";
-  const named = [...groups].map(([[mark, head], links], i, a) => `${ico(mark)} <b>${head}:</b> ${links.join(", ")}${i === a.length - 1 ? more : ""}`).join("<br>");
+  const named = [...groups].map(([key, links], i, a) => { const [mark, head] = key.split("|"); return `${ico(mark)} <b>${head}:</b> ${links.join(", ")}${i === a.length - 1 ? more : ""}`; }).join("<br>");
   const facts = [t.k ? `In CISA KEV since ${dateEl(t.k)}.` : t.kev ? `Another CVE of this flaw is in CISA KEV since ${dateEl(t.kev)}.` : `Not in CISA KEV; ${e.why}.`,
     t.k || t.kev ? `Ransomware use: ${t.ransomware ? "known" : "unknown"}.` : "", cz.ft ? "Forensic triage required." : "",
     cz.xp ? "Exploit code is public." : "", t.sight30 ? `${fmt(t.sight30)} exploitation sighting${t.sight30 === 1 ? "" : "s"} in the last 30 days (CIRCL, unverified).` : ""].filter(Boolean).join(" ");
   const events = [];
-  if (t.pub) events.push([t.pub, "none", "CVE published"]);
+  if (t.pub) events.push([t.pub, "none", t.adv ? "Advisory published" : "CVE published"]);
   if (t.k) events.push([t.k, "gov", "Added to CISA KEV"]);
   if (t.euvd) events.push([t.euvd.added, "gov", "On the EU exploited list"]);
   if (t.rep) events.push([t.rep, t.level === "exploited" ? "exploited" : t.level === "attempted" ? "attempted" : "poc",
@@ -1820,48 +1840,78 @@ function paneHtml(t) {
   const cv = t.cv && typeof t.cv.score === "number" ? t.cv : null, d = (ev && ev.d) || [];
   const delta = [["1 day", d[0]], ["7 days", d[1]], ["30 days", d[2]]].filter(([, x]) => x != null)
     .map(([n, x]) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${ptsText(x)} in ${n}`).join(" · ");
-  return `<div class="top">
-      <span class="sub">Rank ${t.rank}${t.prev && t.prev[0] !== t.rank ? `, was ${t.prev[0]}` : !t.prev && META.since ? ", new in the list" : ""}</span>
-      <h2 id="pane-h">${esc(product)}: ${esc(flaw)}</h2>
-      <span class="id">${cveLink(cve)}${t.cves.filter(c => c !== cve).map(c => ` ${cveLink(c)}`).join("")}</span>
+  const rankLine = t.rank ? `Rank ${t.rank}${page ? ` on the <a href="#">threat list</a>` : ""}${t.prev && t.prev[0] !== t.rank ? `, was ${t.prev[0]}` : !t.prev && META.since ? ", new in the list" : ""}` : "";
+  const others = t.cves.filter(c => c !== cve).concat(t.sibs || []);
+  const acts = `<button type="button" class="btn" data-copy="link">Copy link</button><button type="button" class="btn" data-copy="md">Copy as Markdown</button>`;
+  const head = `<div class="top">
+      ${rankLine ? `<span class="sub">${rankLine}</span>` : ""}
+      ${page ? `<h1 data-title="${esc(cve)}: ${esc(flaw)}">${esc(product)}: ${esc(flaw)}</h1>` : `<h2 id="pane-h">${esc(product)}: ${esc(flaw)}</h2>`}
+      <span class="id">${page ? `<span class="cve">${esc(cve)}</span>` : cveLink(cve)}${others.map(c => ` ${cveLink(c)}`).join("")}</span>
       ${t.d ? `<p>${esc(t.d)}</p>` : t.note ? `<p>${esc(t.note)}</p>` : ""}
-      <div class="acts"><button type="button" class="btn" data-copy="link">Copy link</button><button type="button" class="btn" data-copy="md">Copy as Markdown</button>
-        <a class="btn" href="${threatLink(t)}">Open full page</a></div>
-    </div>
-    <section><h3>Threat score <span>out of 100</span></h3>
-      <div class="sc"><span class="big">${sc.t}</span>${bandWord(sc.t)}${was ? `<span class="sub">${esc(was)}</span>` : ""}</div>
+      <div class="acts">${acts}${page ? `<a class="btn" href="#c=${encodeURIComponent(t.c)}">${esc(t.component)}: all statements</a>` : `<a class="btn" href="${threatLink(t)}">Open full page</a>`}</div>
+    </div>`;
+  const score = `<section><h3>Threat score <span>out of 100</span></h3>
+      ${scored ? `<div class="sc"><span class="big">${sc.t}</span>${bandWord(sc.t)}${was ? `<span class="sub">${esc(was)}</span>` : ""}</div>
       <div class="parts">${part("Exploitation", sc.x, w.exploitation)}${part("Recency", sc.r, w.recency)}${part("Reach", sc.p, w.reach)}${part("Severity", sc.s, w.severity)}</div>
-      <details><summary>Why these points</summary>${scoreParts(sc, { x: t.level, s: cv ? cv.score : undefined, cisa: cz })}</details>
-      <p class="sub">A ranking aid: not a probability, and it knows nothing about your systems. <a href="#score">How the score works</a></p>
-    </section>
-    <section><h3>Evidence of exploitation</h3>
+      <details${page ? " open" : ""}><summary>Why these points</summary>${scoreParts(sc, t.card ? t.card : { x: t.level, s: cv ? cv.score : undefined, cisa: cz })}</details>
+      <p class="sub">A ranking aid: not a probability, and it knows nothing about your systems. <a href="#score">How the score works</a></p>`
+      : `<p class="sub">Not scored.</p>`}
+    </section>`;
+  const evid = `<section><h3>Evidence of exploitation</h3>
       <p><b>${ico(e.mark)} ${e.word}.</b> ${facts}</p>
       ${named ? `<p class="sub">${named}</p>` : ""}
-    </section>
-    ${events.length > 1 ? `<section><h3>Timeline</h3>
+    </section>`;
+  const timeline = events.length > 1 ? `<section><h3>Timeline</h3>
       <ol class="tl">${events.map(([day, mark, what]) => `<li><span class="mk">${ico(mark, 13)}</span>${shortEl(day)}<span class="what${dayOf(day) > todayUTC() ? " ahead" : ""}">${what}</span></li>`).join("")}</ol>
       <p class="key">${Object.keys(KEY).filter(k => used.has(k)).map(k => `<span>${ico(k, 10)} ${KEY[k]}</span>`).join("")}</p>
-    </section>` : ""}
-    <section><h3>Likelihood and severity</h3>
+    </section>` : "";
+  // Evidence of attacks outranks a forecast: say so where the two disagree.
+  const lag = t.k && ev && ev.e < 0.1 ? `<p class="sub">EPSS is a forecast and often lags a fresh disclosure; a KEV listing is evidence that attacks have happened. Where the two disagree, go with KEV.</p>` : "";
+  const odds = `<section><h3>Likelihood and severity</h3>
       <div class="two">
         <div><span class="sub">EPSS, chance of exploitation in the next 30 days</span>${ev ? `<span class="mid">${epssPct(ev.e)}${ev.pc != null ? ` <span>${percentile(ev.pc)} percentile</span>` : ""}</span>
-          ${spark(ev.s, 150, 28, 3)}<span class="sub">${esc(sparkWords(ev))}${delta ? `<br>${delta}` : ""}</span>` : `<span class="mid"><span>not scored yet</span></span>`}</div>
+          ${page ? "" : spark(ev.s, 150, 28, 3)}<span class="sub">${page ? "" : `${esc(sparkWords(ev))}${delta ? "<br>" : ""}`}${delta}</span>` : `<span class="mid"><span>${t.adv ? "none until a CVE is assigned" : "not scored yet"}</span></span>`}</div>
         <div><span class="sub">${cv && cv.version ? `CVSS ${esc(cv.version)} base` : "CVSS base"}</span>${cv ? `<span class="mid">${cv.score.toFixed(1)} <span>${sevWord(cv.score)}</span></span>
-          ${cv.vector ? `<span class="id" style="white-space:normal;overflow-wrap:anywhere;color:var(--ink-2)">${esc(cv.vector)}</span>` : ""}` : `<span class="mid"><span>none in the CVE record</span></span>`}</div>
-      </div>
-    </section>
-    <section><h3>CISA assessment and deadline</h3>
+          ${cv.vector ? `<span class="id" style="white-space:normal;overflow-wrap:anywhere;color:var(--ink-2)">${esc(cv.vector)}</span>` : ""}` : `<span class="mid"><span>${t.adv ? "none in the advisory" : "none in the CVE record"}</span></span>`}</div>
+      </div>${lag}
+    </section>`;
+  const cisa = `<section><h3>CISA assessment and deadline</h3>
       ${cz.ssvc ? `<div class="facts"><span>Exploitation: <b>${esc(cz.ssvc.e)}</b></span><span>Automatable: <b>${esc(cz.ssvc.a)}</b></span><span>Technical impact: <b>${esc(cz.ssvc.i)}</b></span></div>
         <p class="sub">CISA publishes these three answers${cz.ssvc.ts ? ` (assessed ${shortEl(cz.ssvc.ts)})` : ""}, not a decision.${tree ? ` With your own mission impact its tree gives ${tree}.` : ""}</p>`
-        : `<p class="sub">CISA has not published an assessment for this CVE. Nothing is assumed in its place.</p>`}
+        : `<p class="sub">${t.adv ? "CISA assesses CVEs, and this flaw has no CVE yet, so there is no assessment or federal deadline." : "CISA has not published an assessment for this CVE."} Nothing is assumed in its place.</p>`}
       ${cz.bod ? `<p><b>Federal deadline (BOD 26-04):</b> ${bodText(cz.bod.x)} if internet-facing, ${bodText(cz.bod.n)} if internal.${due ? ` CISA's due date: ${dateEl(due.day)}, ${due.rel}.` : ""}</p>`
         : due ? `<p><b>CISA's due date:</b> ${dateEl(due.day)}, ${due.rel}.</p>` : ""}
-    </section>
-    <section><h3>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></h3>
+      ${page && t.card ? cisaMore(t.card) : ""}
+    </section>`;
+  const statements = `<section><h3>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></h3>
       ${total ? `<div class="stbar" role="img" aria-label="${ST.map(([k, n]) => `${st[k]} ${n}`).join(", ")}">${ST.map(([k]) => `<i class="st-${k}" style="flex:${st[k]} 1 0"></i>`).join("")}</div>
         <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">No vendor has made a statement yet.</p>`}
       <p class="sub"><a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents without a statement of their own.` : ""}</p>
     </section>`;
+  return { head, score, evid, timeline, odds, cisa, statements };
+}
+function paneHtml(t) {
+  const s = flawSections(t, false);
+  return s.head + s.score + s.evid + s.timeline + s.odds + s.cisa + s.statements;
+}
+// A CVE's card in the shape the renderer takes. A CVE that leads a row of the Threats table also
+// carries that row's rank and the products named in its reports.
+function flawFromCard(id, r) {
+  const comp = META.components.find(x => x.id === r.c);
+  const idx = (META.threats || []).findIndex(t => (t.score || {}).v === id);
+  const item = (META.threats || []).concat(META.earlier || []).find(t => t.cves.includes(id));
+  const own = item && item.cves.length === 1;
+  return {
+    id, card: r, adv: r.adv, c: r.c, component: comp ? comp.name : r.c, title: r.i, head: r.hd || [comp ? comp.name : r.c, r.i || id],
+    cves: [id], sibs: item ? item.cves.filter(c => c !== id) : [],
+    level: r.k || r.x === "exploited" ? "exploited" : r.x || "none", k: r.k, ransomware: !!r.rw,
+    score: { ...(r.sc || {}), v: id, n: r.n, u: r.u },
+    cisa: { ...(r.ssvc ? { ssvc: r.ssvc } : {}), ...(r.bod ? { bod: r.bod } : {}), ...(r.kx && r.kx.ft ? { ft: true } : {}), ...(r.xp ? { xp: true } : {}) },
+    ev: r.e != null ? { e: r.e, pc: r.pc, d: r.ev } : null,
+    dues: r.kx && r.kx.due ? [r.kx.due] : [], d: r.d, pub: r.pub, tree: r.tree, euvd: r.euvd, cv: r.cvss, sight30: (r.sight || {}).x30, hp: r.hp, rep: r.rep, st: r.st,
+    products: r.n || 0, unfixed: r.u || 0, flagged: own ? item.flagged : [], flagged_total: own ? item.flagged_total : 0,
+    rank: idx >= 0 ? idx + 1 : null, prev: idx >= 0 ? META.threats[idx].prev : null,
+  };
 }
 function threatMarkdown(t) {
   const sc = t.score || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights, [product, flaw] = t.head || [t.component, t.title];
@@ -1885,10 +1935,12 @@ function copyText(text, button) {
   else done(false);
 }
 const WIDE = window.matchMedia("(min-width: 1200px)");
-let threatState = { sel: 0, on: new Set() };
+let threatState = { sel: 0, on: new Set(), sort: "rank" };
+let currentFlaw = null;       // the flaw the Copy buttons act on: the pane's, or the CVE page's
 function threatHash() {
   const h = new URLSearchParams();
   if (threatState.on.size) h.set("tf", [...threatState.on].join(","));
+  if (threatState.sort !== "rank") h.set("ts", threatState.sort);
   if (threatState.sel > 0) h.set("sel", String(threatState.sel + 1));
   const s = h.toString();
   history.replaceState(null, "", s ? `#${s}` : location.pathname + location.search);
@@ -1904,7 +1956,8 @@ function applyThreatFilters() {
   });
   app.querySelectorAll("[data-tf]").forEach(b => b.setAttribute("aria-pressed", String(threatState.on.has(b.dataset.tf))));
   const count = $("#thr-count");
-  if (count) count.textContent = tests.length ? `Showing ${shown} of ${all.length}` : "";
+  const sort = THREAT_SORTS.find(x => x[0] === threatState.sort) || THREAT_SORTS[0];
+  if (count) count.textContent = [tests.length ? `Showing ${shown} of ${all.length}` : "", sort[0] !== "rank" ? `${tests.length ? "sorted" : "Sorted"} by ${sort[2]}` : ""].filter(Boolean).join(", ");
   const none = $("#thr-none");
   if (none) none.hidden = shown > 0;
   // The pane never shows a flaw the filters have hidden: the selection moves to the first row left.
@@ -1923,6 +1976,7 @@ function selectThreat(i, announce) {
     const a = tr.querySelector(".name");
     if (on && WIDE.matches) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   });
+  currentFlaw = all[i];
   pane.innerHTML = paneHtml(all[i]);
   pane.scrollTop = 0;
   // Focus stays on the row, so the arrow of reading is not broken; the pane is a landmark a
@@ -1935,13 +1989,14 @@ function clearThreat() {
   if (pane) pane.innerHTML = `<h2 id="pane-h">No flaw selected</h2><p class="sub">No flaw in the list matches every filter.</p>`;
 }
 WIDE.addEventListener("change", () => { if ($("#detail") && app.querySelector(".thr tr.sel")) selectThreat(threatState.sel, false); });
-function showThreats(tf, sel) {
+function showThreats(tf, sel, ts) {
   const all = (META.threats || []).map((t, i) => ({ ...t, rank: i + 1 }));
   META.threats = all;
   const m = META.scoring, k = META.kpi || {}, since = META.since;
   statusEl.textContent = "";
   threatState = { sel: Math.min(Math.max((parseInt(sel, 10) || 1) - 1, 0), Math.max(all.length - 1, 0)),
-    on: new Set(String(tf || "").split(",").filter(x => THREAT_FILTERS.some(f => f[0] === x))) };
+    on: new Set(String(tf || "").split(",").filter(x => THREAT_FILTERS.some(f => f[0] === x))),
+    sort: THREAT_SORTS.some(x => x[0] === ts) ? ts : "rank" };
   const when = since ? sinceWord(since.day) : "";
   const entered = all.filter(t => !t.prev);
   // Deadlines are counted from the reader's day, out of the due dates the build sends by day.
@@ -1984,14 +2039,16 @@ function showThreats(tf, sel) {
       <section class="ranked" aria-label="Ranked flaws">
         <div class="filters" role="group" aria-label="Filter the list"><span class="lab">Filter</span>
           ${THREAT_FILTERS.map(f => `<button type="button" class="btn" data-tf="${f[0]}" aria-pressed="false">${f[1]}</button>`).join("")}
-          <span class="count" id="thr-count" role="status" aria-live="polite"></span></div>
+          <label class="sortby" for="thr-sort">Sort by <select id="thr-sort">${THREAT_SORTS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label></div>
+        <p class="note13" id="thr-count" role="status" aria-live="polite"></p>
         ${all.length ? `<div class="tscroll"><table class="thr" role="table">
           <caption class="sr-only">The ${all.length} highest threat scores among flaws with a development in the last ${m.list_days} days</caption>
           <thead role="rowgroup"><tr role="row">
-            <th role="columnheader" scope="col">Rank</th><th role="columnheader" scope="col">Product and flaw</th>
+            <th role="columnheader" scope="col" data-col="rank"><button type="button" class="thbtn" data-sort="rank">Rank<svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M6 2 10.5 9.5h-9z" fill="currentColor"/></svg></button></th><th role="columnheader" scope="col">Product and flaw</th>
             <th role="columnheader" scope="col">Threat score <span>of 100</span></th><th role="columnheader" scope="col">Evidence</th>
-            <th role="columnheader" scope="col">EPSS <span>30 days</span></th><th role="columnheader" scope="col" class="c-prod">Products</th>
-            <th role="columnheader" scope="col">Federal due</th></tr></thead>
+            <th role="columnheader" scope="col" data-col="epss"><button type="button" class="thbtn" data-sort="epss">EPSS <span>30 days</span><svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M6 2 10.5 9.5h-9z" fill="currentColor"/></svg></button></th>
+            <th role="columnheader" scope="col" class="c-prod" data-col="products"><button type="button" class="thbtn" data-sort="products">Products<svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M6 2 10.5 9.5h-9z" fill="currentColor"/></svg></button></th>
+            <th role="columnheader" scope="col" data-col="due"><button type="button" class="thbtn" data-sort="due">Federal due<svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M6 2 10.5 9.5h-9z" fill="currentColor"/></svg></button></th></tr></thead>
           <tbody role="rowgroup">${all.map(threatRow).join("")}</tbody></table>
           <p class="note13" id="thr-none" hidden style="padding:14px 16px">No flaw in the list matches every filter. Turn one off.</p></div>` : `<p class="muted">No scored flaws in the current data.</p>`}
         <p class="note13">Score bar: four slots sized to their maximum points, in the order exploitation (${m.weights.exploitation}), recency (${m.weights.recency}), reach (${m.weights.reach})
@@ -2004,10 +2061,12 @@ function showThreats(tf, sel) {
           <p class="small muted">The highest scores outside the list: flaws passed by newer ones, flaws whose last development is more than ${m.list_days} days old,
             and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlierRows}</ol></details>` : ""}
       </section>
-      <aside class="pane" id="detail" aria-labelledby="pane-h" tabindex="-1"></aside>
+      <aside class="pane fl" id="detail" aria-labelledby="pane-h" tabindex="-1"></aside>
     </div>`;
   selectThreat(threatState.sel, false);
+  applyThreatSort();
   applyThreatFilters();
+  $("#thr-sort").addEventListener("change", ev => { threatState.sort = ev.target.value; applyThreatSort(); applyThreatFilters(); threatHash(); });
   bindCards();
 }
 app.addEventListener("click", ev => {
@@ -2017,9 +2076,16 @@ app.addEventListener("click", ev => {
     applyThreatFilters(); threatHash();
     return;
   }
+  // A column heading sorts by its column; pressed again, it gives the ranking back.
+  const th = ev.target.closest(".thbtn[data-sort]");
+  if (th) {
+    threatState.sort = threatState.sort === th.dataset.sort ? "rank" : th.dataset.sort;
+    applyThreatSort(); applyThreatFilters(); threatHash();
+    return;
+  }
   const copy = ev.target.closest("[data-copy]");
   if (copy) {
-    const t = (META.threats || [])[threatState.sel];
+    const t = currentFlaw;
     if (t) copyText(copy.dataset.copy === "md" ? threatMarkdown(t) : `${location.origin}${location.pathname}${threatLink(t)}`, copy);
     return;
   }
@@ -2597,23 +2663,45 @@ function showWhy() {
   }));
 }
 
+// The footer is three lines. What it used to carry (scope, the services that cover packages, the
+// sources with their licences) is a page of its own.
 function renderFooter() {
-  const src = META.sources.map(s => `<li>${link(s.url, s.name)} (${esc(s.license)})${s.assertions ? `: ${fmt(s.assertions)} statements` : ""}${s.products ? `: ${fmt(s.products)} products` : ""}${s.latest ? `, latest ${esc(s.latest)}` : ""}</li>`).join("");
-  const pubs = (META.sources.find(s => s.id === "csaf") || {}).publishers || {};
-  const pubList = Object.keys(pubs).length ? `<p>CSAF publishers so far: ${Object.entries(pubs).map(([n, c]) => `${esc(n)} (${fmt(c)})`).join(", ")}.</p>` : "";
-  const comp = META.comparables.map(c => `<li>${link(c.url, c.name)}: ${esc(c.covers)}</li>`).join("");
   $("#footer").innerHTML = `
+    <p><b>Xenolith</b> is an open census of which commercial products embed which components. Statements are reproduced from their sources, with links.
+      Confirm against the vendor's own advisory before you act.</p>
+    <nav class="flinks" aria-label="About this site"><a href="#about">Scope, sources and licences</a><a href="#score">How the score works</a><a href="#changes">Feeds</a>
+      <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a><a href="${REPO}" target="_blank" rel="noopener">GitHub</a></nav>
+    <p class="built">Built ${dateEl(META.built)} · exploitation feeds read ${dateEl((META.enrich || {}).fetched || META.built)} · EPSS scores of ${dateEl(META.epss_date || META.built)}</p>${staleNote()}`;
+}
+function showAbout() {
+  const k = META.counts;
+  statusEl.textContent = "";
+  const src = META.sources.map(s => `<tr><th scope="row">${link(s.url, s.name)}</th><td>${esc(s.license)}</td>
+    <td>${[s.assertions ? `${fmt(s.assertions)} statements` : "", s.products ? `${fmt(s.products)} products` : ""].filter(Boolean).join(", ")}</td><td>${s.latest ? dateEl(s.latest) : ""}</td></tr>`).join("");
+  const pubs = Object.entries((META.sources.find(s => s.id === "csaf") || {}).publishers || {});
+  const comp = META.comparables.map(c => `<li>${link(c.url, c.name)}: ${esc(c.covers)}</li>`).join("");
+  app.innerHTML = `<div class="method">
+    <button class="back" id="back">← Back</button>
+    <h1>Scope, sources and licences</h1>
     <h2>Scope</h2>
     <p>Xenolith covers <b>products</b>: appliances, firmware, enterprise and hosted software, management consoles.
-    It doesn't index open source <b>packages</b> (libraries, frameworks, distro packages, base images). These services already do that well:</p>
+      It does not index open source <b>packages</b> (libraries, frameworks, distro packages, base images). These services already do that well:</p>
     <ul>${comp}</ul>
-    <h2>Sources</h2><ul>${src}</ul>${pubList}
+    <h2>Sources</h2>
+    <p>${fmt(k.assertions)} sourced statements about ${fmt(k.products_with_data)} products. Each is one claim from one source and links back to it.</p>
+    <div class="scroll"><table class="tbl"><caption class="sr-only">Sources, their licences and how much each contributes</caption>
+      <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col">Holds</th><th scope="col">Newest</th></tr></thead><tbody>${src}</tbody></table></div>
+    ${pubs.length ? `<p>CSAF publishers so far: ${pubs.map(([n, c]) => `${esc(n)} (${fmt(c)})`).join(", ")}.</p>` : ""}
+    <p>The scores also read CISA KEV and Vulnrichment, FIRST.org EPSS, the EU exploited list, CIRCL sightings and three exploit indexes.
+      <a href="${REPO}/blob/main/SCORING.md#enrichment-sources-and-their-terms" target="_blank" rel="noopener">SCORING.md lists each with its terms</a>.</p>
     <h2>Data and contributions</h2>
-    <p>All data is in the repository as NDJSON under <a href="${REPO}/tree/main/data" target="_blank" rel="noopener">data/</a>,
-    refreshed daily. Contribute notices links, statements or SBOMs through <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">pull requests</a>.
-    Statements are reproduced from their sources, with links. Always confirm against the vendor's own advisory before you act.</p>
-    <p>Built ${dateEl(META.built)}. Exploitation feeds last read ${dateEl((META.enrich || {}).fetched || META.built)}; EPSS scores of ${dateEl(META.epss_date || META.built)}.
-      <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>${staleNote()}`;
+    <p>All data is in the repository as NDJSON under <a href="${REPO}/tree/main/data" target="_blank" rel="noopener">data/</a>, refreshed daily;
+      <a href="${REPO}/blob/main/DATA_LICENSE.md" target="_blank" rel="noopener">DATA_LICENSE.md</a> says what may be reused and how.
+      Contribute notices links, statements or SBOMs through <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">pull requests</a>.
+      Statements are reproduced from their sources, with links. Always confirm against the vendor's own advisory before you act.</p>
+    <p>Built ${dateEl(META.built)}. Exploitation feeds last read ${dateEl((META.enrich || {}).fetched || META.built)}; EPSS scores of ${dateEl(META.epss_date || META.built)}.</p>
+    ${staleNote()}</div>`;
+  $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
 }
 
 // ---------------------------------------------------------------- boot

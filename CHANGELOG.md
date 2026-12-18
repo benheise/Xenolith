@@ -3,6 +3,40 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-18: One page for a flaw, sorting, short names and a short footer
+
+A second pass on the redesign, after it shipped.
+
+- **A flaw reads the same wherever it is opened.** The CVE page is now drawn by the renderer
+  that draws the detail pane beside the Threats table: score with its parts, evidence, timeline,
+  likelihood and severity, CISA's answers and deadline, vendor statements. The old card with its
+  four tiles and key-value list is gone, and with it the typed circle glyphs some fonts lack.
+  The page adds what the pane has no room for: the full EPSS chart, why the deadline is what it
+  is, the exploit indexes and references, and the change history. Its heading is the product and
+  flaw; the browser title leads with the CVE ID.
+- **The table can be re-sorted.** By federal due date, unfixed products, products or EPSS, from
+  the column headings or a "Sort by" list, with the choice kept in the address (`#ts=due`). Rank
+  stays printed on each row, and pressing a heading again gives the ranking back.
+- **Phone rows are shorter.** A name, a score line and one or two lines of facts: the Threats
+  page at 390 pixels wide went from about 7,100 pixels tall to about 4,600.
+- **Row names can be set by hand.** An optional `short:` on a component or an incident in
+  `catalog/components.yaml`. Set for four components (SAP NetWeaver and SAP kernel, F5 BIG-IP
+  management interface, F5 BIG-IP TMM, Zyxel ZLD firewalls) and one incident (Apache's
+  mod_rewrite pair). A CVE filed under a catch-all KEV incident now takes its KEV name without
+  the vendor and product it opens with, so "F5 BIG-IP Incorrect Use of Privileged APIs" under
+  "F5 BIG-IP management interface" reads "Incorrect Use of Privileged APIs". Every CVE card
+  carries its row names (`hd`), its statement counts (`st`) and its newest report date (`rep`).
+- **The Method page draws the score.** After the points table: what the bar is, and today's
+  highest score worked through with the same bar and the reason for each part.
+- **The footer is three lines.** Scope, the services that cover packages, the sources with
+  their licences and the CSAF publishers moved to a page of their own (`#about`), linked from
+  every page.
+- Headings: a page title is 28 pixels on every page again (the first pass had left prose pages
+  with a title the size of their section headings).
+
+Not built: the component and product pages. They are sketched on the design canvas, with the
+status colour question set out for a decision.
+
 ## 2026-12-18: Threats table, What changed page and event feeds
 
 A reader said the Threats tab "made their eyes bleed". Fourteen of its fifteen cards carried a

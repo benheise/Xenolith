@@ -56,6 +56,7 @@ def _check_advisories(comp_id: str, incidents: list[dict]) -> None:
 class Component:
     id: str
     name: str
+    short: str = ""           # a shorter name for a table row, when the full one runs long
     upstream: str = ""
     purl: str = ""
     cpe: str = ""
@@ -172,6 +173,7 @@ def load(catalog_dir: Path = CATALOG) -> Catalog:
             upstream=c.get("upstream", ""),
             purl=c.get("purl", ""),
             cpe=c.get("cpe", ""),
+            short=str(c.get("short", "") or ""),
             aliases=list(c.get("aliases", [])),
             keywords=_strings(c, "keywords"),
             incidents=list(c.get("incidents", [])),
