@@ -58,9 +58,13 @@ header and spacing; on them the score chip and the "exploited" badge are now ink
 
 An independent review of this change found 21 points before it shipped, and they are fixed in
 it: among them old EPSS entries matched to the day after their move, rank events frozen by the
-first build of a day, and due-date wording that used the UTC day. Two parts are left as they
-were: after going back from a CVE page on a phone, focus lands on the page heading and not on
-the row; and the Atkinson Hyperlegible Next font file still ships in `docs/fonts`, unused.
+first build of a day, and due-date wording that used the UTC day. One part is left as it was:
+after going back from a CVE page on a phone, focus lands on the page heading and not on the row.
+
+The Atkinson Hyperlegible Next font file, unused since prose moved to the system font, is
+removed (34 KB). `docs/fonts/OFL.txt` now carries the copyright line of the font that remains,
+Atkinson Hyperlegible Mono, taken from the font file's own name record; until now it carried
+only the Next project's line.
 
 ## 2026-12-17: Daily watch
 

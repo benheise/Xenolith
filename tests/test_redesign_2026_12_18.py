@@ -196,3 +196,11 @@ def test_the_feed_date_moves_only_when_its_entries_do(tmp_path):
     assert read() == "2026-12-17T01:00:00Z"                                            # same entries: nothing to announce
     build.build_feeds([], tmp_path, [two, one], {}, built="2026-12-18T01:00:00Z")
     assert read() == "2026-12-18T01:00:00Z" and "<updated>2026-12-18T01:00:00Z</updated>" in (tmp_path / "feed.xml").read_text()
+
+
+def test_every_font_shipped_is_used_and_licensed():
+    fonts = sorted(f.name for f in (ROOT / "docs" / "fonts").glob("*.woff2"))
+    assert fonts == ["atkinson-hyperlegible-mono-latin-wght-normal.woff2"]
+    assert all(f"url(fonts/{name})" in PAGE for name in fonts)
+    assert "The Atkinson Hyperlegible Mono Project Authors" in (ROOT / "docs" / "fonts" / "OFL.txt").read_text(encoding="utf-8")
+    assert "Hyperlegible Next" not in PAGE
