@@ -3,6 +3,66 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-18: Daily watch (second run)
+
+This run fired at 00:24 UTC on 19 December, which is still 18 December in the schedule's time zone.
+
+CISA's ten KEV additions of 18 December are single products (Mitel MiCollab, eight; Acronis
+Backup, two), and the advisory check found nothing new for 16 to 18 December. The named-flaw check
+did turn up a gap: **KindaRails2Shell** (Rails CVE-2026-66066, July 2026) was named and had public
+exploit code from August but had never been considered, because Rails files its advisories under
+the activestorage and actionpack gems and the advisories check only asked OSV about the rails gem.
+
+123 components, 646 tracked CVEs and 2 advisory IDs, 1,288 statements; the candidates file has 68
+entries (253 CVEs). The top 15 is unchanged; NemesIIS stays first (91). KindaRails2Shell scores 45.
+
+- **Added to the watchlist:** `rails`: KindaRails2Shell, CVE-2026-66066 (9.5 in CVSS 4.0, no
+  login). Active Storage lets an uploaded image invoke libvips operations marked unsafe for
+  untrusted input, which reads files (secret_key_base included) and leads to code execution.
+  Only applications using libvips as the variant processor and accepting untrusted uploads are
+  exposed. Fixed in 7.2.3.2, 8.0.5.1 and 8.1.3.1; the record's lower bound of 0 is narrowed to
+  5.2.0, where Active Storage arrived. Rapid7 published a Metasploit module (the enrichment data
+  lists it); CISA's assessment is proof of concept, automatable, total impact. Not in KEV:
+  VulnCheck's August report of exploitation is known here only through SecurityWeek, so no level
+  is set for it. The incident flags Elastic Stack 8.19.24 to 8.19.26 (Rails 6.1.7.10), GitLab EE
+  19.2 to 19.5 (Rails 7.2.3.1), NetApp ONTAP tools for VMware vSphere 9.8 (6.0.3.4) and Red Hat
+  Satellite 6.20 (7.0.10) by version; no GitLab, Elastic or NetApp statement was found.
+- **Catalog:** `rails` gets `osv_packages` for its twelve gems, and keywords KindaRails2Shell and
+  Active Storage.
+- **Statements (4 new):** the Rails advisory (fixed); Rapid7's working exploit
+  (`demonstrated_preauth`); Red Hat Satellite 6 and 3scale API Management 2, not affected (Active
+  Storage disabled in Satellite; no libvips in 3scale).
+- **Candidates:**
+  - New, needs-decision: `mitel-micollab-client-service` (CVE-2026-146868). KEV files it under
+    "MiCollab and MiVoice", and Mitel's MISA-2026-0015 rev 3.0 puts it in a component shipped in
+    both MiCollab and MiVB SVI. Earlier runs ruled MiCollab a single product, and MiVB SVI looks
+    like a bundle that carries MiCollab, so it is Ben's call.
+  - New, not-exploited: `rails-november-2026-release` (CVE-2026-122006, 9.8 with no login, and
+    four more from Rails 8.0.5.2 and 8.1.4.1), found once `osv_packages` was in place;
+    `wordpress-named-flaws-2026` (XSS2Shell, Comment2Shell, Upload2Shell's WordPress half and
+    Click2Shell, none exploited; Imperva saw only attempts on XSS2Shell); and
+    `erlang-otp-snmp-cve-2026-116225` (a November SNMP CPU exhaustion never recorded).
+  - New, out-of-scope by attack vector: `vite-plus-cli-november-2026` (two local Vite+ CLI flaws)
+    and `ghostscript-cve-2026-125396` (Upload2Shell's Ghostscript half).
+  - `struts2-november-2026` gains CVE-2026-133638, -133640 and -133641 from the same 30 November
+    batch, missed by earlier runs; `vite-dev-server-other-flaws` gains CVE-2026-53571 (a Windows
+    fs.deny bypass with CISA's "poc" label but no public exploit found).
+- **Checked, unchanged:**
+  - Acronis Backup and Mitel MiCollab's MiCollab-only flaws: single products.
+  - The advisory IDs: Cacti's GHSA-5X85-G4VC-GQ53 still has no CVE (OSV has no record);
+    APEREO-CAS-2026-09-08 has none, and Apereo has posted nothing since 17 December.
+  - Exploitation searches for the active not-exploited candidates, grouped by vendor: nothing
+    new. Keycloak's CVE-2026-127227 and PHP's CVE-2026-151113 and -150630 are reported not
+    exploited (SOC Prime and Phoenix Security, 18 December).
+  - No tracked CVE outside KEV has a new EPSS jump or an "active" CISA assessment.
+  - The security pages show nothing published since 18 December; MSRC's 18 December revisions are
+    Azure Linux package entries.
+- **Not read:** Cleo and WSO2 (HTTP 403), CODESYS (HTTP 429), inetutils (no response), glibc
+  (sourceware's bot challenge), Juniper (redirect loop), F5 and Broadcom (rendering timed out),
+  Citrix (rendered empty), Ivanti and ManageEngine (lists didn't load), and the 13 GitHub advisory
+  pages (the fetch waited for an approval no one was there to give). VulnCheck's own exploitation
+  note for CVE-2026-66066 was not read.
+
 ## 2026-12-18: Node.js on the watchlist; the census leads the scanner
 
 **Node.js** joins the watchlist for CVE-2026-143945 (Ben's decision on yesterday's candidate):

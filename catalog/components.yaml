@@ -3088,12 +3088,52 @@ components:
     name: "Ruby on Rails"
     upstream: https://rubyonrails.org/
     purl: pkg:gem/rails
+    osv_packages:   # the gems Rails files its advisories under (the rails gem itself gets none)
+      - pkg:gem/activestorage
+      - pkg:gem/actionpack
+      - pkg:gem/actionview
+      - pkg:gem/activerecord
+      - pkg:gem/activesupport
+      - pkg:gem/activemodel
+      - pkg:gem/activejob
+      - pkg:gem/actionmailer
+      - pkg:gem/actionmailbox
+      - pkg:gem/actiontext
+      - pkg:gem/actioncable
+      - pkg:gem/railties
     cpe: cpe:2.3:a:rubyonrails:rails
+    keywords: [KindaRails2Shell, Active Storage, activestorage]
     notices_names:
       - '^(?:ruby on )?rails$'
       - '^action(?:pack|view)$'
       - '^activerecord$'
     incidents:
+      - name: KindaRails2Shell
+        year: 2026
+        cves: [CVE-2026-66066]
+        note: >-
+          Critical (9.5), no login. Active Storage hands uploaded images to libvips without
+          blocking the operations libvips marks unsafe for untrusted input, so a crafted upload can
+          read files on the server, including secret_key_base, and from there run code. Only
+          applications that use libvips as Active Storage's variant processor (the default since
+          load_defaults 7.0) and accept image uploads from untrusted users are exposed. Fixed in
+          7.2.3.2, 8.0.5.1 and 8.1.3.1, which need libvips 8.13 or later; lines older than 7.2 get
+          no fix. Rails says to rotate secret_key_base and other credentials after upgrading.
+          Rapid7 published a Metasploit module that reaches code execution. Not in CISA KEV
+          (CISA's assessment: proof of concept, automatable, total impact).
+        # Ranges from the Rails advisory (GHSA-xr9x-r78c-5hrm, 29 July 2026). The record says every
+        # version before 7.2.3.2; the lower bound is narrowed to 5.2.0, the release that brought
+        # Active Storage into Rails. Rapid7 reproduced the attack on 6.0 and 6.1 with vips set as
+        # the processor. Added 18 December 2026: it was named and had public exploit code from
+        # August, but Rails files its advisories under the activestorage and actionpack gems,
+        # which the advisories check did not ask about until osv_packages above was added.
+        affected:
+          - cves: [CVE-2026-66066]
+            ranges:
+              - {introduced: '5.2.0', fixed: '7.2.3.2'}
+              - {introduced: '8.0.0.beta1', fixed: '8.0.5.1'}
+              - {introduced: '8.1.0.beta1', fixed: '8.1.3.1'}
+        trackers: []
       - name: Exploited flaws (CISA KEV)
         year: 2016
         cves: [CVE-2014-0130, CVE-2016-0752]

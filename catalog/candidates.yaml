@@ -694,7 +694,7 @@ candidates:
 
   - id: struts2-november-2026
     name: "Apache Struts 6.13.0 and 7.5.0 fixes: access-control bypasses (S2-079, S2-086, S2-088) and Bean Validation OGNL injection (S2-081)"
-    cves: [CVE-2026-133642, CVE-2026-133644, CVE-2026-133649, CVE-2026-133637]
+    cves: [CVE-2026-133642, CVE-2026-133644, CVE-2026-133649, CVE-2026-133637, CVE-2026-133640, CVE-2026-133641, CVE-2026-133638]
     component: struts2
     status: not-exploited
     why: >-
@@ -703,9 +703,13 @@ candidates:
       (S2-088 and S2-079, 9.8). Each only matters where an application relies on that restriction.
       Added 18 December: CVE-2026-133637 (S2-081; Apache rates it moderate, CISA 8.8, network,
       needs a login), an OGNL injection where a Bean Validation constraint message includes the
-      submitted value; only applications using struts2-bean-validation-plugin are exposed. Apache
-      reports no attacks and no public exploit is reported for any of them. The rest of the batch
-      (S2-080, S2-082 to S2-085, S2-087) was not checked here.
+      submitted value; only applications using struts2-bean-validation-plugin are exposed. Added
+      18 December (second run), from the same 30 November batch (CISA's scores): CVE-2026-133640 and
+      CVE-2026-133641 (7.5 each, no login), denial of service through BigDecimal request
+      parameters that render into huge responses, the first an incomplete fix for CVE-2026-104712;
+      and CVE-2026-133638 (8.8, UI:R), a token bypass through the Execute and Wait Interceptor that
+      defeats CSRF protection. Apache reports no attacks and no public exploit is reported for any
+      of them. The rest of the batch (S2-080, S2-082 to S2-085, S2-087) was not checked here.
     recheck: A KEV listing, a named exploitation report, public exploit code or a name.
     since: 2026-12-11
     checked: 2026-12-18
@@ -832,7 +836,7 @@ candidates:
 
   - id: vite-dev-server-other-flaws
     name: "Vite dev server flaws not on the watchlist (WebSocket file read, .map path traversal, ?raw bypass)"
-    cves: [CVE-2026-39363, CVE-2026-39365, CVE-2025-30208]
+    cves: [CVE-2026-39363, CVE-2026-39365, CVE-2025-30208, CVE-2026-53571]
     component: vite
     status: not-exploited
     why: >-
@@ -842,12 +846,16 @@ candidates:
       assessment marks it "poc", but no public exploit code was found (a CVE Reports write-up only
       labels it). CVE-2026-39365 (6.3) and CVE-2025-30208 (5.3) are rated medium, below the bar;
       VulnCheck's KEV lists CVE-2026-39365 and F5 Labs saw CVE-2025-30208 among the requests of the
-      August 2026 campaign, but neither is in CISA KEV.
+      August 2026 campaign, but neither is in CISA KEV. Added 18 December: CVE-2026-53571 (June
+      2026, 8.2 in CVSS 4.0, network, no login), on Windows the dev server returns files that
+      server.fs.deny should block, such as .env, through NTFS alternate paths; fixed in 6.4.3,
+      7.3.5 and 8.0.16. CISA's assessment says "poc" and aggregators label it, but no public
+      exploit code was found.
     recheck: >-
-      For CVE-2026-39363, public exploit code or a named exploitation report; for any of the three,
-      a CISA KEV listing. Then add it to `vite` with the ranges from its record.
+      For CVE-2026-39363 and CVE-2026-53571, public exploit code or a named exploitation report;
+      for any of them, a CISA KEV listing. Then add it to `vite` with the ranges from its record.
     since: 2026-12-12
-    checked: 2026-12-12
+    checked: 2026-12-18
     sources:
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/39xxx/CVE-2026-39363.json
       - https://www.f5.com/labs/articles/cloud-takeover-mass-scanning-for-exposed-vite-endpoints-cve-2026-39364
@@ -1437,3 +1445,143 @@ candidates:
     sources:
       - https://apereo.github.io/2026/12/17/vuln/
 
+  # Daily watch of 18 December 2026 (second run, 00:24 UTC on 19 December). The Rails gaps were
+  # found when the check for named flaws turned up KindaRails2Shell: Rails files its advisories
+  # under the activestorage and actionpack gems, which the advisories check did not ask about
+  # until `rails` got osv_packages. Asked over 180 days, OSV then also listed two Vite+ CLI flaws
+  # and three Struts flaws of 30 November that no run had recorded.
+  - id: rails-november-2026-release
+    name: "Rails 8.0.5.2 and 8.1.4.1 (4 to 12 November 2026): Active Storage image analysis and video preview flaws, Strong Parameters bypass, safe_constantize DoS, RemoteIp spoofing"
+    cves: [CVE-2026-122006, CVE-2026-126186, CVE-2026-126081, CVE-2026-126080, CVE-2026-126083]
+    component: rails
+    status: not-exploited
+    why: >-
+      CVE-2026-122006 (9.8, no login): when Active Storage analyses an attached image with
+      ImageMagick, it applies no ImageMagick security policy, so a crafted file can read and write
+      files on the server, secret_key_base included. CVE-2026-126186 (8.8, needs a login): the
+      tempfile handed to ffprobe, ffmpeg and ImageMagick keeps the uploaded file's extension,
+      which can lead to file read and code execution. CVE-2026-126081 (7.5): Parameters#each_key
+      returns the raw parameter hash, so mass assignment can skip Strong Parameters.
+      CVE-2026-126080 (7.5): a denial of service in safe_constantize when an application passes it
+      untrusted input. CVE-2026-126083 (7.4, 8.1 only): request.remote_ip can be spoofed through
+      the Forwarded header behind some proxies. Each needs the application to use the feature
+      involved. CISA's assessment for every one is no exploitation, and no exploit code or name is
+      reported. Fixed in 8.0.5.2 and 8.1.4.1.
+    recheck: >-
+      A KEV listing, a named exploitation report, public exploit code or a name puts the flaw on
+      under `rails` (ranges from each record: before 8.0.5.2, and 8.1.0 to before 8.1.4.1).
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://github.com/rails/rails/security/advisories/GHSA-f3w6-w445-fwh9
+      - https://github.com/rails/rails/security/advisories/GHSA-v924-7rp8-4mxh
+      - https://corgea.com/research/ghsa-f3w6-w445-fwh9-v924-7rp8-4mxh-wm3x-v3qw-4jh3-rails-8-1-4-1-8-0-5-2-november-2026
+
+  - id: vite-plus-cli-november-2026
+    name: "Vite+ command-line tool: registry version injection and unverified pnpm download (CVE-2026-137190, CVE-2026-137191)"
+    cves: [CVE-2026-137190, CVE-2026-137191]
+    component: vite
+    status: out-of-scope
+    why: >-
+      Published 30 November 2026 in vite-plus, which `vite` tracks through osv_packages. A cloned
+      repository's .npmrc can point the developer's vp command at an attacker's registry, which
+      leads to shell commands or a substituted pnpm running on the developer's machine. Both
+      records rate the attack vector local and need the developer to act (CVE-2026-137190 7.0,
+      CVE-2026-137191 7.8, AV:L/UI:R), so they fall outside the network rule. CISA's assessment
+      says proof of concept for both. Fixed in 1.5.1.
+    recheck: A record revised to a network attack vector, or exploitation reported, puts it back to Ben as needs-decision.
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-137190
+      - https://www.cve.org/CVERecord?id=CVE-2026-137191
+
+  # Named WordPress flaws from the "2Shell" trackers that no run had recorded. WordPress is an
+  # open-source server on the watchlist, so a flaw needs exploitation by a named source.
+  - id: wordpress-named-flaws-2026
+    name: "WordPress core: XSS2Shell, Comment2Shell, Upload2Shell and Click2Shell"
+    cves: [CVE-2026-64638, CVE-2026-93485, CVE-2026-65640]
+    component: wordpress
+    status: not-exploited
+    why: >-
+      XSS2Shell (CVE-2026-64638, 8.9, fixed in 7.0.3 and backports): a reflected XSS on the login
+      page that becomes code execution only if a logged-in administrator opens the attacker's page
+      (UI:A). Imperva saw attempts against more than 11,000 sites in August, but reports no
+      compromise. Comment2Shell (CVE-2026-93485, 7.1, UI:R, 7.1 and earlier): a DOM XSS.
+      Upload2Shell's WordPress half (CVE-2026-65640, 8.8, fixed in 7.0.4): code execution
+      through a PostScript upload by an Author or higher, where Imagick and Ghostscript are
+      installed. Click2Shell (no CVE or score; fixed in 7.1.1, 17 September 2026): an
+      administrator who opens a crafted link installs a theme from the WordPress.org catalog,
+      which chains to PHP execution through a vulnerable theme. Trackers report public
+      proof-of-concept code for all four. Neither WordPress, CISA nor an incident responder reports
+      exploitation in the wild.
+    recheck: >-
+      A KEV listing, or a vendor, national CERT or incident responder reporting compromises
+      through one of them. Then add it under `wordpress` (Click2Shell under its advisory ID with
+      an advisories entry, unless it has a CVE by then).
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://www.imperva.com/blog/imperva-customers-protected-against-xss2shell-cve-2026-64638-in-wordpress-core/
+      - https://wordpress.org/news/2026/08/wordpress-7-0-4-release/
+      - https://patchstack.com/articles/click2shell-the-rce-wordpress-7-1-1-just-patched/
+
+  - id: ghostscript-cve-2026-125396
+    name: "Ghostscript -dSAFER bypass through .putgstringcopy (Upload2Shell's Ghostscript half, CVE-2026-125396)"
+    cves: [CVE-2026-125396]
+    component: ghostscript
+    status: out-of-scope
+    why: >-
+      A crafted PostScript or PDF file escapes -dSAFER and runs code (fixed in 10.08.0). The record
+      rates it local and needing a user to open the file (7.8, AV:L/UI:R; 8.5 in CVSS 4.0, AV:L/UI:P),
+      so it falls outside the network rule even though WordPress with Imagick passes uploaded files
+      to Ghostscript (the Upload2Shell chain). CISA's assessment: no exploitation.
+    recheck: A record revised to a network attack vector, or exploitation reported, puts it back to Ben as needs-decision.
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-125396
+      - https://bugs.ghostscript.com/show_bug.cgi?id=709684
+
+  # A KEV listing of 18 December 2026 that may not be a single-product flaw.
+  - id: mitel-micollab-client-service
+    name: "Mitel MiCollab Client Service file upload, in MiCollab and MiVB SVI (CVE-2026-146868)"
+    cves: [CVE-2026-146868]
+    component: mitel-micollab
+    status: needs-decision
+    why: >-
+      Earlier runs left Mitel MiCollab out as a single product. On 18 December CISA listed eight of
+      the fifteen flaws in Mitel's MISA-2026-0015 (revision 3.0 of 17 December, which says Mitel
+      confirmed their exploitation), and filed this one under "MiCollab and MiVoice": Mitel puts it
+      in the MiCollab Client Service component of both MiCollab and MiVoice Business Solution
+      Virtual Instance (MiVB SVI), 9.9, needing a low-privilege login. That could make it an engine
+      shared by two product lines, but MiVB SVI looks like a virtual bundle that carries MiCollab,
+      which would make it one product inside another. The other seven KEV flaws are in MiCollab's
+      own NPM and AWV components. MiCollab has 13 KEV entries since 25 November, the most of any
+      product the watchlist doesn't cover.
+    recheck: >-
+      Ben's decision. If it qualifies, add a `mitel-micollab` vendor-engine entry (no ranges; fixed
+      in MiCollab 10.3 HF1, 10.3.0.105, and MiVB SVI R2.1.0.9-6) with this CVE, and decide whether
+      the MiCollab-only KEV flaws go with it.
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+
+  - id: erlang-otp-snmp-cve-2026-116225
+    name: "Erlang/OTP snmp: quadratic CPU use decoding long OID sub-identifiers (CVE-2026-116225)"
+    cves: [CVE-2026-116225]
+    component: erlang-otp
+    status: not-exploited
+    why: >-
+      Published 24 November 2026 and not recorded until now. An SNMP message with a very long
+      object-identifier sub-identifier makes Erlang/OTP's snmp application burn CPU (8.7 in CVSS
+      4.0, network, no login, availability only). Only systems that run the Erlang snmp agent or
+      manager and accept SNMP from untrusted hosts are exposed. CISA's assessment: no
+      exploitation; no exploit code or name reported.
+    recheck: A KEV listing, a named exploitation report or public exploit code; then add it under `erlang-otp` with the fixed versions from Erlang's advisory.
+    since: 2026-12-18
+    checked: 2026-12-18
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-116225
