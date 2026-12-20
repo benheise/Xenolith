@@ -3,6 +3,58 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-19: Daily watch
+
+This run fired at 00:24 UTC on 20 December, which is still 19 December in the schedule's time zone.
+
+A quiet day for the watchlist: CISA added nothing after 18 December (catalog 2026.12.18), and the
+advisory check found nothing new in watchlist components for 17 to 19 December. The named-flaw
+search turned up one flaw no run had considered: **Oracle24Shell** (Oracle Database Server
+CVE-2026-127507, 9.8, no login), which waits for Ben because Oracle Database is not clearly a
+shared component or vendor engine.
+
+123 components, 646 tracked CVEs and 2 advisory IDs (unchanged), 1,288 statements; the candidates
+file has 70 entries (255 CVEs). The top 15 is unchanged; NemesIIS stays first (91). PHP2Shell
+slips from 79 to 78 as its last development ages.
+
+- **Statements (2 changed):** Trend Micro's NemesIIS advisory (KA-0025508, updated 18 December)
+  says its investigation is complete and no TrendAI product is affected: both of its rows,
+  CVE-2026-142748 (`dotnet-framework`) and CVE-2026-105519 (`iis`), go from under_investigation to
+  not_affected, dated 15 December, the status date it gives.
+- **Candidates:**
+  - New, needs-decision: `oracle-database-oracle24shell`. Xint's Oracle24Shell lets anyone who
+    can reach XML DB over HTTP(S), which the Oracle Net listener on 1521 can route to, take over
+    the database (Oracle Database Server 19.3 to 19.32, 21.3 to 21.24, 23.4.0 to 23.26.3; fixed in
+    the December 2026 Critical Security Patch Update). Not in KEV and CISA says no exploitation;
+    Singapore's CSA says a proof of concept is public, Tenable that an unverified repository claims
+    one. The stored inventories list only Oracle's JDBC driver, and no source names another
+    product line or appliance that ships the database, so whether it counts as a vendor engine
+    (which would put it on at publication) is Ben's call.
+  - New, out-of-scope by attack vector: `systeminformation-cve-2021-21315`. The KEV coverage report
+    listed this 2022 KEV flaw under `nodejs` because KEV calls the npm package systeminformation
+    "System Information Library for Node.JS". The package is in five suppliers' inventories, but
+    the record rates the flaw local (AV:L).
+- **Checked, unchanged:**
+  - Fortinet marked FortiWeb CVE-2026-142383 (FG-IR-26-280) exploited on 18 December. FortiWeb is a
+    single product (decided 12 December), so it stays out.
+  - The advisory IDs: Cacti's GHSA-5X85-G4VC-GQ53 still has no CVE (OSV has no record);
+    APEREO-CAS-2026-09-08 has none, and Apereo has posted nothing since 17 December.
+  - Exploitation searches for the 47 active not-exploited candidates, grouped by vendor: nothing
+    new from a named source.
+  - No tracked CVE outside KEV has a new EPSS jump or an "active" CISA assessment; the change log
+    for 18 and 19 December has only rank and score-band moves, a Nuclei template for
+    CVE-2017-16651, IIS2Bleed's EU listing and CISA's assessment of CVE-2026-127227.
+  - Security pages: nothing new in watchlist components since 18 December. F5's 17 and 18 December
+    articles (PHP, OpenSSH, Node.js) cover candidate or untracked CVEs, or already have a statement.
+    MSRC's 19 December revisions are Azure Linux package entries and Chrome records. Palo Alto's
+    19 December updates are Chromium and CyberArk Idira PAM.
+  - Red Hat's CVE-2026-140097 page and Sitecore's two pages match the stored rows.
+- **Not read:** Cleo and WSO2 (HTTP 403), CODESYS (HTTP 429), inetutils and ExifTool (the
+  connection dropped, twice), glibc (sourceware's bot challenge), Juniper (redirect loop), Broadcom
+  (rendered empty), Delinea's trust center (bot check), Sophos's NemesIIS advisory (no response),
+  and the 13 GitHub pages (the fetch waited for an approval no one was there to give; expat's
+  Changes file was read from raw.githubusercontent.com instead and shows nothing new).
+
 ## 2026-12-18: Daily watch (second run)
 
 This run fired at 00:24 UTC on 19 December, which is still 18 December in the schedule's time zone.

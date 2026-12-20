@@ -1585,3 +1585,67 @@ candidates:
     checked: 2026-12-18
     sources:
       - https://www.cve.org/CVERecord?id=CVE-2026-116225
+
+  # Daily watch of 19 December 2026: the KEV coverage report lists this under `nodejs` because KEV
+  # names it "System Information Library for Node.JS"; it is the npm package, not Node.js.
+  - id: systeminformation-cve-2021-21315
+    name: "systeminformation (npm) command injection (CVE-2021-21315)"
+    cves: [CVE-2021-21315]
+    component: systeminformation
+    status: out-of-scope
+    why: >-
+      The npm package systeminformation is listed in stored inventories from five suppliers (Red
+      Hat Satellite, Atlassian Jira and Confluence Data Center, Elastic Stack, Postman, NI
+      SystemLink), so it is shared, and CISA KEV has listed this command injection since 18 January
+      2022 (fixed in 5.3.1). But the CVE record (GitHub, the CNA) rates it 7.1 with a local attack
+      vector (CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:C/C:N/I:H/A:N): the flaw is reached through parameters
+      an application passes to functions such as si.services() and si.inetLatency(). Since 9
+      December 2026 "reachable over the network" follows the CVE record (Ben's decision), so it
+      stays out. KEV calls it "System Information Library for Node.JS", which is why the coverage
+      report shows it under `nodejs`.
+    recheck: >-
+      The CVE record revised to a network attack vector, which puts it back to Ben. If added: a
+      `systeminformation` entry (purl pkg:npm/systeminformation) with the record's range (below
+      5.3.1).
+    since: 2026-12-19
+    checked: 2026-12-19
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2021-21315
+      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
+
+  # Daily watch of 19 December 2026: the named-flaw search turned up Oracle24Shell, never considered.
+  - id: oracle-database-oracle24shell
+    name: "Oracle Database Server XML DB pre-auth code execution (Oracle24Shell, CVE-2026-127507)"
+    cves: [CVE-2026-127507]
+    component: oracle-database
+    status: needs-decision
+    why: >-
+      Named Oracle24Shell by Xint, who found it. Oracle's record (15 December 2026) rates it 9.8
+      with no login and no user action (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H): an attacker
+      who can reach the XML Database component over HTTP(S), which the Oracle Net listener (TCP
+      1521) can route to, and who knows a service name takes over XML DB. Affects Oracle Database
+      Server 19.3 to 19.32, 21.3 to 21.24 and 23.4.0 to 23.26.3 (fixed in the December 2026 Critical
+      Security Patch Update; 19.33 and 23.26.4); Xint traced it back to 9.2.0.1. Not in CISA KEV;
+      CISA's assessment says no exploitation, automatable, total impact. Singapore's CSA (17
+      December) says a proof of concept is public; Tenable (16 December) says only an unverified
+      third-party repository claims exploit code, and Orca says no weaponized code exists. The
+      judgement call is membership: Oracle Database Server is Oracle's own product, the stored
+      inventories list only its JDBC driver (NetApp SnapCenter), and no source names other product
+      lines or appliances that ship an affected database. If it counts as a vendor engine (Oracle
+      Database inside Exadata, Database Appliance and products that bundle it), the rule for 9.0+
+      flaws with AV:N, PR:N and UI:N puts it on at publication. The same patch update fixes
+      CVE-2026-127506 and CVE-2026-127508, not assessed here (Orca says CVE-2026-127506 needs a
+      login).
+    recheck: >-
+      Ben's decision on whether Oracle Database Server qualifies; a KEV listing or a named
+      exploitation report also brings it back. If added: an `oracle-database` entry with
+      `cve_products` {vendor: Oracle Corporation, product: Oracle Database Server}, the record's
+      ranges (19.3 to 19.32, 21.3 to 21.24, 23.4.0 to 23.26.3, as last_affected), and an incident
+      note on the XML DB HTTP exposure.
+    since: 2026-12-19
+    checked: 2026-12-19
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-127507
+      - https://tenable.com/blog/oracle24shell-cve-2026-127507-frequently-asked-questions-about-remote-code-execution
+      - https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-183/
+      - https://orca.security/resources/blog/cve-2026-127507-oracle24shell-24-year-old-oracle-database-flaw-enables-pre-auth-remote-code-execution/
