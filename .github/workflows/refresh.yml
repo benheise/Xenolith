@@ -128,6 +128,9 @@ jobs:
             git fetch origin main
             git rebase -X theirs origin/main || { git rebase --abort; echo "::error::could not replay the refresh on main"; exit 1; }
             python -m xenolith community
+            # Compare with the list just published, not with this refresh's own, so a product
+            # renamed on main in the meantime is still noticed.
+            git checkout origin/main -- docs/data/products.json
             python -m xenolith build
             git add data docs/data
             git diff --cached --quiet || git commit -m "Rebuild site data after rebase"

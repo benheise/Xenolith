@@ -24,5 +24,9 @@ jobs:
       - name: Check community/assertions.csv
         run: python -m xenolith community --check
 
-      - name: Site data builds
-        run: python -m xenolith build
+      - name: Site data builds, and old product links keep working
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --depth 1 origin "$BASE"
+          python tools/check_moved.py "$BASE"

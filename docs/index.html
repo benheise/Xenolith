@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J3FAyo8ljA5JmrIFIUQEPivcN37wOI5+zDo1r467HBo='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qJF4cQoBR/bZdUaEmVV/0vh/Mx5ItpMLKLgo5Mo+1H4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -1052,8 +1052,9 @@ async function showProduct(key) {
   const p = PBYKEY.get(key);
   if (!p) {
     // The product may have been renamed or joined with another: go to its current address.
-    const seq = routeSeq, to = await loadJSON("data/moved.json").then(m => Object.hasOwn(m, key) ? m[key] : "", () => "");
+    const seq = routeSeq, to = await loadJSON("data/moved.json").then(m => Object.hasOwn(m, key) ? m[key] : "", () => null);
     if (seq !== routeSeq) return;
+    if (to === null) { statusEl.textContent = "Could not check whether this product moved. Check your connection and reload."; app.innerHTML = ""; return; }
     if (PBYKEY.has(to)) { history.replaceState(null, "", `#p=${encodeURIComponent(to)}`); return showProduct(to); }
     statusEl.textContent = ""; app.innerHTML = `<h1>Unknown product</h1><p class="muted">The census has no product with this address. <a href="#census">Browse the census</a> or use the search box.</p>`; return; }
   statusEl.textContent = `Loading ${p.p}…`;

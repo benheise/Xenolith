@@ -900,7 +900,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     # Links to a product whose address changed keep working (see moved.py).
     products_path = out_dir / "products.json"
     previous = json.loads(products_path.read_text(encoding="utf-8")) if products_path.exists() else []
-    redirects, lost = moved.update(previous, {p["k"] for p in products}, remap, data_dir / "history" / "moved_products.json")
+    redirects, lost = moved.update(previous, {p["k"] for p in products}, remap, data_dir / "history" / "moved_products.json",
+                                    moved.load_manual(CATALOG / "moved_products.yaml"))
     (out_dir / "moved.json").write_text(json.dumps(redirects, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if lost:
         print(f"::warning::{len(lost)} product address(es) no longer lead anywhere: {', '.join(lost[:20])}{' …' if len(lost) > 20 else ''}")
