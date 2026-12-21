@@ -170,6 +170,7 @@ def make_assertion(
     discovery_path: Iterable[str] = (),
     sha256: str = "",
     exploitation: str = "",
+    version_limit: int = 300,
 ) -> dict:
     """Build a normalized assertion.
 
@@ -189,7 +190,7 @@ def make_assertion(
         raise ValueError(f"unknown exploitation level {exploitation!r}")
     statuses = list(cves.values()) or [status or "unknown"]
     v = verdict(statuses)
-    version = clean_text(version, 300)
+    version = clean_text(version, version_limit)
     key = product_key(supplier, product)
     ident = hashlib.sha1(
         "\x1f".join([source, source_url, key, version, component]).encode()

@@ -78,7 +78,8 @@ def canonical_product(supplier: str, product: str) -> str:
             p = p[len(prefix) + 1:]
             break
     p = re.sub(r"\s+software$", "", p).strip() or p
-    return product_alias.get(sup, {}).get(p, p) or _plain(product) or "all products"
+    own = product_alias.get(_plain(supplier), {})     # a supplier alias can have entries of its own
+    return own.get(p) or product_alias.get(sup, {}).get(p, p) or _plain(product) or "all products"
 
 
 def product_key(supplier: str, product: str) -> str:

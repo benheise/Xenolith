@@ -185,6 +185,8 @@ def _package_labels(labels: set[str]) -> set[str]:
     Amazon Linux lists every binary, debug and source package of a fix for each architecture,
     and each label carries the package's name twice. The source packages alone say what was
     fixed and in which build; without one, the binary packages are kept without the architecture.
+    A binary package numbered apart from its source (kernel-livepatch, aspnetcore-runtime) is
+    left out with the rest; the VEX file the row links to lists them all.
     """
     names = {max(label.split(), key=len) for label in labels}   # "ruby3.0/ruby ruby": the one with the repository
     parsed = {name: RPM.fullmatch(name) for name in names}
@@ -211,8 +213,8 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
     """Return (assertions, all CVE IDs mentioned in the document).
 
     The keyword arguments are per-provider settings from catalog/csaf_providers.yaml: `supplier`
-    names the vendor when the product tree has none (instead of the document's publisher),
-    `skip_products` leaves out products by name, `rpm_labels` shortens RPM package names."""
+    names the vendor in place of the product tree's and the publisher's, `skip_products` leaves
+    out products by name, `rpm_labels` shortens RPM package names."""
     document = doc.get("document") or {}
     publisher = (document.get("publisher") or {}).get("name") or provider
     tracking = document.get("tracking") or {}
@@ -259,7 +261,7 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
                 info = names.get(pid) or {"vendor": None, "product": pid, "version": ""}
                 if info["product"] in skipped:
                     continue
-                key = (comp, info["vendor"] or supplier or publisher, info["product"] or pid)
+                key = (comp, supplier or info["vendor"] or publisher, info["product"] or pid)
                 if info.get("cpe"):
                     row_cpes.setdefault(key, set()).add(info["cpe"])
                 versions = rows.setdefault(key, {}).setdefault(cve, {})
@@ -286,6 +288,7 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
             supplier=vendor,
             product=product,
             version=version,
+            version_limit=600 if rpm_labels else 300,
             cves=cves,
             evidence="vendor-advisory",
             source=SOURCE_ID,
