@@ -3,6 +3,38 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-21: Daily watch follow-up
+
+A rerun at about 02:40 UTC on 21 December (20 December in the schedule's time zone) from a workspace
+with full network access, to cover what the 20 December run could not reach. Quiet: nothing added.
+
+- **Site:** the live meta.json was built at 00:40 UTC on 21 December by the publish run for f6776c4,
+  so the 20 December change is live.
+- **OSV:** ran for all 118 watchlist packages over the last 5 days (back to 16 December, to cover the
+  missed day): nothing new rated high or critical, GHSA-only advisories included. The CVE-list part
+  (68 components, 3,128 records) also found nothing new.
+- **KEV:** still 1,861 entries, nothing added after 18 December.
+- **ESXi CVE-2026-123910 (no level set; Ben's call):** no new primary evidence. Broadcom's VMSA-2026-0011
+  (last updated 2 December) and its Q&A (updated 17 December to point to VMSA-2026-0012) say nothing
+  about exploitation. NVD still shows "Awaiting Analysis" with no KEV date; CISA's Vulnrichment SSVC
+  says exploitation none (1 December); EPSS is 1.4% (20 December). The EUVD entry keeps
+  "exploitedSince" 24 November with no source given, and the Cyber Centre's AV26-1203 is still at
+  update 2 (16 December).
+- **Security pages:** 55 read; nothing new in a watchlist component since 20 December. Not readable:
+  WSO2 and Cleo (403), CODESYS (429), the glibc advisories tree (bot challenge), exiftool and GNU
+  inetutils (no connection), F5's article list (needs a browser; the K-articles themselves were read),
+  and the github.com pages, which were not re-read.
+- **Statements (3 changed):** Delinea's trust-center post on NemesIIS is dated 9 December, and an
+  18 December update adds KB steps for after patching, including rotating the ASP.NET machine key. Its
+  three on-premises rows (Secret Server, Privilege Manager, Hyper-Scalable Privileged Access Service)
+  keep runtime_dependent with a new date and note. F5's K000163963 (updated 17 December) only revised
+  its indicators of compromise. Other top-15 vendor pages showed no change; Esri (403), Sophos (502)
+  and Citrix CTX697427 (empty without a login) could not be read.
+- **Advisory IDs:** Cacti's GHSA-5X85-G4VC-GQ53 is not in OSV, and neither it nor APEREO-CAS-2026-09-08
+  has a CVE yet.
+
+The top 15 is unchanged; NemesIIS stays first (91).
+
 ## 2026-12-20: Daily watch
 
 This run fired at 00:23 UTC on 21 December, which is still 20 December in the schedule's time zone.
