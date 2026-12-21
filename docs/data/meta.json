@@ -1,5 +1,5 @@
 {
- "built": "2026-12-20T12:59:05Z",
+ "built": "2026-12-21T00:37:54Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -717,7 +717,7 @@
     "n": 4
    },
    "prev": [
-    6,
+    5,
     79
    ]
   },
@@ -849,7 +849,7 @@
     "n": 2
    },
    "prev": [
-    7,
+    6,
     79
    ]
   },
@@ -889,7 +889,7 @@
     "sev": "ssvc",
     "t": 78,
     "x": 35.0,
-    "r": 12.0,
+    "r": 11.4,
     "p": 19.8,
     "s": 11.3,
     "basis": "kev",
@@ -1017,8 +1017,8 @@
     "n": 410
    },
    "prev": [
-    5,
-    79
+    7,
+    78
    ]
   },
   {
@@ -1762,21 +1762,21 @@
      "s": 10.0,
      "e": 0.00976,
      "t": 27,
-     "l": 0.00787
+     "l": 0.0082
     },
     {
      "v": "CVE-2026-89126",
      "s": 10.0,
      "e": 0.00811,
      "t": 27,
-     "l": 0.00727
+     "l": 0.00754
     },
     {
      "v": "CVE-2026-89103",
      "s": 10.0,
      "e": 0.00598,
      "t": 27,
-     "l": 0.00543
+     "l": 0.00562
     }
    ],
    "cvss": 10.0,
@@ -2385,7 +2385,7 @@
     "sev": "ssvc",
     "t": 72,
     "x": 35.0,
-    "r": 23.9,
+    "r": 23.4,
     "p": 1.2,
     "s": 12.0,
     "basis": "statement",
@@ -2419,7 +2419,7 @@
      "v": "CVE-2026-124450",
      "s": 9.3,
      "e": 0.03597,
-     "t": 72
+     "t": 71
     },
     {
      "v": "CVE-2026-32238",
@@ -2437,80 +2437,34 @@
      "v": "CVE-2026-124490",
      "s": 9.4,
      "e": 0.00701,
-     "t": 72
+     "t": 71
     },
     {
      "v": "CVE-2026-124446",
      "s": 8.7,
      "e": 0.00535,
-     "t": 71
+     "t": 70
     },
     {
      "v": "CVE-2026-124469",
      "s": 9.4,
      "e": 0.00473,
-     "t": 72
+     "t": 71
     },
     {
      "v": "CVE-2026-124488",
      "s": 8.6,
      "e": 0.00393,
-     "t": 71
+     "t": 70
     },
     {
      "v": "CVE-2026-126443",
      "s": 7.1,
      "e": 0.00379,
-     "t": 67
+     "t": 66
     }
    ],
    "cvss": 10.0
-  },
-  {
-   "c": "cacti",
-   "component": "Cacti",
-   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
-   "cves": [
-    "GHSA-5X85-G4VC-GQ53"
-   ],
-   "level": "exploited",
-   "date": "2026-11-29",
-   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
-   "flagged": [
-    {
-     "k": "cacti/cacti",
-     "s": "Cacti",
-     "p": "Cacti",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "statement",
-    "t": 72,
-    "x": 35.0,
-    "r": 21.2,
-    "p": 2.4,
-    "s": 13.2,
-    "basis": "statement",
-    "dev": "2026-11-29",
-    "devk": "report",
-    "v": "GHSA-5X85-G4VC-GQ53",
-    "n": 1,
-    "u": 1
-   },
-   "cisa": {},
-   "scores": [
-    {
-     "v": "GHSA-5X85-G4VC-GQ53",
-     "s": 8.8,
-     "t": 72
-    }
-   ],
-   "cvss": 8.8
   },
   {
    "c": "drupal",
@@ -2542,7 +2496,7 @@
     "sev": "ssvc",
     "t": 71,
     "x": 35.0,
-    "r": 20.1,
+    "r": 19.6,
     "p": 1.2,
     "s": 14.8,
     "basis": "kev",
@@ -2591,80 +2545,50 @@
    "cvss": 9.8
   },
   {
-   "c": "axis1",
-   "component": "Apache Axis 1.x (SOAP engine)",
-   "title": "Axis 1.x SOAP fault class instantiation RCE",
+   "c": "cacti",
+   "component": "Cacti",
+   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
    "cves": [
-    "CVE-2026-90436"
+    "GHSA-5X85-G4VC-GQ53"
    ],
    "level": "exploited",
-   "date": "2026-11-18",
-   "kev": "2026-11-18",
-   "kev_cves": 1,
-   "note": "Unauthenticated remote class instantiation through a crafted SOAP fault. Axis 1.x is end of life with no upstream fix; CISA added it to KEV on 18 November 2026.",
+   "date": "2026-11-29",
+   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
    "flagged": [
     {
-     "k": "atlassian/confluence-data-center",
-     "s": "Atlassian",
-     "p": "Confluence Data Center",
-     "x": "exploited"
-    },
-    {
-     "k": "n-able/n-central",
-     "s": "N-able",
-     "p": "N-central",
+     "k": "cacti/cacti",
+     "s": "Cacti",
+     "p": "Cacti",
      "x": "exploited"
     }
    ],
-   "flagged_total": 2,
-   "products": 4,
-   "unfixed": 2,
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 1,
    "score": {
     "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 70,
+    "actk": "statement",
+    "t": 71,
     "x": 35.0,
-    "r": 15.2,
-    "p": 4.7,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-11-18",
-    "devk": "kev",
-    "v": "CVE-2026-90436",
-    "n": 4,
-    "u": 2
+    "r": 20.7,
+    "p": 2.4,
+    "s": 13.2,
+    "basis": "statement",
+    "dev": "2026-11-29",
+    "devk": "report",
+    "v": "GHSA-5X85-G4VC-GQ53",
+    "n": 1,
+    "u": 1
    },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.71864,
+   "cisa": {},
    "scores": [
     {
-     "v": "CVE-2026-90436",
-     "s": 9.8,
-     "e": 0.71864,
-     "k": "2026-11-18",
-     "t": 70
+     "v": "GHSA-5X85-G4VC-GQ53",
+     "s": 8.8,
+     "t": 71
     }
    ],
-   "cvss": 9.8
+   "cvss": 8.8
   },
   {
    "c": "pan-os",
@@ -2762,66 +2686,6 @@
    "cvss": 9.3
   },
   {
-   "c": "rsync",
-   "component": "rsync",
-   "title": "Daemon checksum-length heap overflow",
-   "cves": [
-    "CVE-2024-12084"
-   ],
-   "note": "Reachable by anyone who can connect to an rsync daemon with anonymous read access. One of six rsync bugs disclosed together in January 2025; fixed in 3.4.0.",
-   "products": 28,
-   "unfixed": 0,
-   "level": "none",
-   "date": "2026-12-01",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "like": 0.9494,
-    "lev": 0.9996,
-    "lev90": 0.94935,
-    "sev": "ssvc",
-    "t": 70,
-    "x": 26.6,
-    "r": 22.3,
-    "p": 5.8,
-    "s": 14.8,
-    "basis": "lev",
-    "dev": "2026-12-01",
-    "devk": "epss",
-    "v": "CVE-2024-12084",
-    "n": 28,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "poc",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    }
-   },
-   "epss": 0.72959,
-   "scores": [
-    {
-     "v": "CVE-2024-12084",
-     "s": 9.8,
-     "e": 0.72959,
-     "t": 70,
-     "l": 0.9996
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
    "c": "openjdk",
    "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
    "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow)",
@@ -2874,12 +2738,12 @@
    "unfixed": 90,
    "score": {
     "like": 0.75,
-    "lev": 0.07878,
-    "lev90": 0.07878,
+    "lev": 0.10259,
+    "lev90": 0.10259,
     "sev": "ssvc",
     "t": 70,
     "x": 21.0,
-    "r": 20.1,
+    "r": 19.6,
     "p": 19.0,
     "s": 10.3,
     "basis": "sold",
@@ -2913,10 +2777,167 @@
      "s": 8.1,
      "e": 0.72739,
      "t": 70,
-     "l": 0.07878
+     "l": 0.10259
     }
    ],
    "cvss": 8.1
+  },
+  {
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vCenter 2026 exploited flaws",
+   "cves": [
+    "CVE-2026-123890",
+    "CVE-2026-59310",
+    "CVE-2024-37079"
+   ],
+   "level": "exploited",
+   "date": "2026-11-20",
+   "kev": "2026-01-23",
+   "kev_cves": 3,
+   "ransomware": true,
+   "note": "Three flaws reachable by anyone with network access to vCenter, each 9.8 and in CISA KEV. CVE-2026-123890: authentication bypass in the VMware Directory Service (VMSA-2026-0009), used as a zero-day since early September 2026 according to Mandiant; in KEV since 2026-11-20, a day after publication.",
+   "flagged": [
+    {
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 5,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 69,
+    "x": 35.0,
+    "r": 15.8,
+    "p": 3.1,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-11-20",
+    "devk": "kev",
+    "v": "CVE-2026-123890",
+    "n": 5,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.88458,
+   "scores": [
+    {
+     "v": "CVE-2026-123890",
+     "s": 9.8,
+     "e": 0.13788,
+     "k": "2026-11-20",
+     "t": 69
+    },
+    {
+     "v": "CVE-2026-59310",
+     "s": 9.8,
+     "e": 0.88458,
+     "k": "2026-08-18",
+     "t": 58
+    },
+    {
+     "v": "CVE-2024-37079",
+     "s": 9.8,
+     "e": 0.22377,
+     "k": "2026-01-23",
+     "t": 52
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "check-point-gaia",
+   "component": "Check Point Gaia (Security Gateway and Management)",
+   "title": "Check Point SmartConsole Improper Authentication",
+   "cves": [
+    "CVE-2026-16232"
+   ],
+   "level": "exploited",
+   "date": "2026-11-23",
+   "kev": "2026-07-22",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "check-point/quantum-security-management",
+     "s": "Check Point",
+     "p": "Quantum Security Management",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 2,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 69,
+    "x": 35.0,
+    "r": 17.4,
+    "p": 1.9,
+    "s": 14.4,
+    "basis": "kev",
+    "dev": "2026-11-23",
+    "devk": "report",
+    "v": "CVE-2026-16232",
+    "n": 2,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.79685,
+   "scores": [
+    {
+     "v": "CVE-2026-16232",
+     "s": 9.3,
+     "e": 0.79685,
+     "k": "2026-07-22",
+     "t": 69
+    }
+   ],
+   "cvss": 9.3
   }
  ],
  "scoring": {
@@ -2985,99 +3006,27 @@
  },
  "changes": [
   {
-   "date": "2026-12-20",
-   "cve": "CVE-2026-123637",
+   "date": "2026-12-21",
+   "cve": "CVE-2026-76418",
+   "kind": "score",
+   "text": "Threat score band: High → Medium (54)",
+   "i": "ASA and FTD remote access VPN exploited flaws",
+   "c": "cisco-asa",
+   "head": [
+    "Cisco Secure Firewall ASA",
+    "ASA and FTD remote access VPN exploited flaws"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "cve": "CVE-2026-123911",
    "kind": "score",
    "text": "Threat score band: Medium → Low (34)",
-   "i": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
-   "c": "f5-tmm",
+   "i": "I/O filter service flaws (VMSA-2026-0011)",
+   "c": "vmware-esx",
    "head": [
-    "F5 BIG-IP TMM",
-    "BIG-IP TMM iRule and APM stack overflows"
-   ]
-  },
-  {
-   "date": "2026-12-20",
-   "cve": "CVE-2026-121805",
-   "kind": "score",
-   "text": "Threat score band: Medium → Low (34)",
-   "i": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
-   "c": "f5-tmm",
-   "head": [
-    "F5 BIG-IP TMM",
-    "BIG-IP TMM iRule and APM stack overflows"
-   ]
-  },
-  {
-   "date": "2026-12-20",
-   "cve": "CVE-2026-120722",
-   "kind": "score",
-   "text": "Threat score band: Medium → Low (34)",
-   "i": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
-   "c": "f5-tmm",
-   "head": [
-    "F5 BIG-IP TMM",
-    "BIG-IP TMM iRule and APM stack overflows"
-   ]
-  },
-  {
-   "date": "2026-12-20",
-   "cve": "CVE-2026-120292",
-   "kind": "score",
-   "text": "Threat score band: Medium → Low (34)",
-   "i": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
-   "c": "f5-tmm",
-   "head": [
-    "F5 BIG-IP TMM",
-    "BIG-IP TMM iRule and APM stack overflows"
-   ]
-  },
-  {
-   "date": "2026-12-20",
-   "cve": "CVE-2026-120285",
-   "kind": "score",
-   "text": "Threat score band: Medium → Low (34)",
-   "i": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
-   "c": "f5-tmm",
-   "head": [
-    "F5 BIG-IP TMM",
-    "BIG-IP TMM iRule and APM stack overflows"
-   ]
-  },
-  {
-   "date": "2026-12-20",
-   "cve": "CVE-2026-116953",
-   "kind": "score",
-   "text": "Threat score band: Medium → Low (34)",
-   "i": "BIG-IP TMM iRule and APM stack overflows (out-of-band notification)",
-   "c": "f5-tmm",
-   "head": [
-    "F5 BIG-IP TMM",
-    "BIG-IP TMM iRule and APM stack overflows"
-   ]
-  },
-  {
-   "date": "2026-12-20",
-   "cve": "CVE-2024-5274",
-   "kind": "epss",
-   "text": "EPSS rose from 8.63% to 19.5%",
-   "i": "Exploited flaws (CISA KEV)",
-   "c": "chromium",
-   "head": [
-    "Chromium",
-    "Google Chromium V8 Type Confusion"
-   ]
-  },
-  {
-   "date": "2026-12-20",
-   "cve": "CVE-2017-16651",
-   "kind": "epss",
-   "text": "EPSS rose from 39.3% to 79.5%",
-   "i": "Earlier exploited flaws (CISA KEV)",
-   "c": "roundcube",
-   "head": [
-    "Roundcube Webmail",
-    "Webmail File Disclosure"
+    "VMware ESX",
+    "I/O filter service flaws"
    ]
   }
  ],
@@ -3094,20 +3043,19 @@
   "cvss"
  ],
  "since": {
-  "day": "2026-12-19",
+  "day": "2026-12-20",
   "left": []
  },
  "kpi": {
   "new": 0,
   "kev7": 11,
   "kev7_before": 11,
-  "due7": 2,
+  "due7": 1,
   "due_peak": [
    "2026-12-24",
    1
   ],
   "dues": {
-   "2026-12-18": 1,
    "2026-12-19": 7,
    "2026-12-20": 1,
    "2026-12-24": 1,
@@ -11812,7 +11760,7 @@
       "CVE-2026-123910",
       "CVE-2026-123911"
      ],
-     "note": "A heap out-of-bounds write (CVE-2026-123910) and a use-after-free (CVE-2026-123911) in the ESX I/O filter service, each rated 9.8, published in VMSA-2026-0011 with the vCenter vmdir flaw. Fixed in ESXi 8.0 U3m, 9.0.2.0200 and 9.1.2; Cloud Foundation 5.x needs 5.2.5, and Telco Cloud Platform 5.0 and 5.1 are listed as affected. No exploitation is reported.",
+     "note": "A heap out-of-bounds write (CVE-2026-123910) and a use-after-free (CVE-2026-123911) in the ESX I/O filter service, each rated 9.8, published in VMSA-2026-0011 with the vCenter vmdir flaw. Fixed in ESXi 8.0 U3m, 9.0.2.0200 and 9.1.2; Cloud Foundation 5.x needs 5.2.5, and Telco Cloud Platform 5.0 and 5.1 are listed as affected. The EU's exploited list has marked CVE-2026-123910 exploited since 24 November, and the Canadian Centre for Cyber Security's AV26-1203 (update 2, 16 December) says open-source reporting indicates it is exploited. Broadcom and CISA report no exploitation and no primary report has been found, so no product level is set.",
      "trackers": []
     },
     {

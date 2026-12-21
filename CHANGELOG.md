@@ -3,6 +3,37 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-20: Daily watch
+
+This run fired at 00:23 UTC on 21 December, which is still 20 December in the schedule's time zone.
+
+A quiet day, and a partial run: this run's workspace could reach raw.githubusercontent.com, the
+GitHub REST API for this repository and the web-search tools, but its network policy refused
+api.osv.dev, the CVE list's release downloads, benheise.github.io and almost every vendor security
+page (HTTP 403 from the workspace proxy). What could be checked:
+
+- **KEV:** the catalog (1,861 entries) has nothing added after 18 December. The coverage report
+  shows no new untracked product.
+- **Advisories:** the OSV part could not run. The CVE-list part ran from the delta log on
+  raw.githubusercontent.com (1,241 records published 18 to 20 December), and was run over all 120
+  watched components, the package components included, as a stand-in for OSV: nothing new rated
+  high or critical with a network vector. Advisories with no CVE (GHSA-only) in package components
+  were not covered.
+- **Leads:** the Canadian Centre for Cyber Security's AV26-1203 (update 2, 16 December) says
+  open-source reporting indicates ESXi CVE-2026-123910 is exploited. With the EU list's listing that
+  is two secondary relays; Broadcom and CISA report none, and no primary report was found. The
+  `vmware-esx` incident note now says so; no product level is set, and it goes to Ben.
+- **Exploitation search:** nothing new from a named source for watchlist components or the active
+  candidates (grouped searches by vendor); the named-flaw search found nothing new.
+- **Advisory IDs:** Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE (from
+  search results; OSV could not be read).
+
+123 components, 646 tracked CVEs and 2 advisory IDs, 1,288 statements (all unchanged); the
+candidates file is unchanged. The top 15 is unchanged; NemesIIS stays first (91).
+
+- **Not read:** OSV, every vendor security page except Ruby's and Node.js's (nothing new on
+  either), and the vendor pages behind the statements, so no statement was rechecked.
+
 ## 2026-12-19: Daily watch
 
 This run fired at 00:24 UTC on 20 December, which is still 19 December in the schedule's time zone.
