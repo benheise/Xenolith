@@ -7,9 +7,13 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 
 - **One supplier:** "Amazon", "Amazon Web Services" and "AWS" are now one supplier, shown as Amazon Web
   Services (AWS). Corretto had one page for Log4j and another for Java4Shell; services listed twice by
-  the Log4j tracker ("AWS Lambda", "RDS" and "AWS RDS") are joined too. The product addresses that
-  began `amazon-web-services/`, `aws/` or `amazon/aws-` changed, as did `amazon/rds-aurora` and
-  `amazon/opensearch` (now `amazon/aurora` and `amazon/opensearch-service`); the old ones no longer resolve.
+  the Log4j tracker ("AWS Lambda", "RDS" and "AWS RDS") are joined too.
+- **Old product links keep working:** a product's address changes when its name or supplier does. Every
+  build now records such changes in `data/history/moved_products.json`, and the site forwards the old
+  address to the current page. The list starts with every change since the census began that could be
+  traced: 3,450 addresses, 40-odd of them from the Amazon merge. Another 80 belonged to products that are
+  no longer listed, mostly unnamed Microsoft product numbers and old Red Hat release names; those still
+  say the product is unknown.
 - **Amazon Linux feed:** Amazon Linux's CSAF VEX files are now crawled daily. The first crawl gave 188
   statements on 40 components for Amazon Linux 2, 2023 and the 2027 preview. Amazon Linux 1 is left
   out (support ended 31 December 2023). Three provider settings were added for it: `supplier`,

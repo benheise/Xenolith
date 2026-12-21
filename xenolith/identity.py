@@ -36,6 +36,8 @@ def _tables() -> tuple[dict[str, str], dict[str, dict[str, str]], dict[str, list
         supplier_names[c] = [c] + [_plain(a) for a in aliases or []]
         for a in aliases or []:
             supplier_alias[_plain(a)] = c
+    for canon, label in (cfg.get("supplier_names") or {}).items():
+        supplier_alias.setdefault(_plain(label), _plain(canon))      # a name read back from the site finds its supplier
     product_alias: dict[str, dict[str, str]] = {}
     for sup, prods in (cfg.get("products") or {}).items():
         table = product_alias.setdefault(_plain(sup), {})

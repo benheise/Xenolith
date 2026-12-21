@@ -7,6 +7,7 @@ Inputs (committed, the open data dump):
 Outputs (served by GitHub Pages):
   docs/data/meta.json                build info, sources, components and counts
   docs/data/products.json            every product: name, per-component verdict, spine stats
+  docs/data/moved.json               {old product key: current key}, for links to a product whose address changed
   docs/data/components/<id>.json     every assertion about one component
 """
 
@@ -28,6 +29,7 @@ from .versions import check as range_check
 from . import bod
 from . import crosswalk
 from . import identity
+from . import moved
 from . import exploits as exploits_mod
 from . import history as changelog
 from . import scoring
@@ -895,7 +897,14 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     wanted["queue"] = wanted_mod.build_queue(wanted_mod.load(CATALOG / "research_queue.yaml"),
                                              products={p["k"]: p for p in products}, remap=remap)
     (out_dir / "wanted.json").write_text(json.dumps(wanted, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (out_dir / "products.json").write_text(json.dumps(products, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # Links to a product whose address changed keep working (see moved.py).
+    products_path = out_dir / "products.json"
+    previous = json.loads(products_path.read_text(encoding="utf-8")) if products_path.exists() else []
+    redirects, lost = moved.update(previous, {p["k"] for p in products}, remap, data_dir / "history" / "moved_products.json")
+    (out_dir / "moved.json").write_text(json.dumps(redirects, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if lost:
+        print(f"::warning::{len(lost)} product address(es) no longer lead anywhere: {', '.join(lost[:20])}{' …' if len(lost) > 20 else ''}")
+    products_path.write_text(json.dumps(products, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     source_counts = Counter(a["source"] for a in assertions)
     source_dates: dict[str, str] = {}
