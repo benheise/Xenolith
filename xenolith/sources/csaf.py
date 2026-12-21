@@ -22,6 +22,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Iterable
 from urllib.parse import urljoin
 
 import yaml
@@ -175,6 +176,23 @@ def _expand(ids: list[str] | None, group_ids: list[str] | None, groups: dict[str
     return out
 
 
+RPM = re.compile(r"(?P<name>.+)-(?:\d+:)?(?P<version>[^-]+-[^-]+)\.(?P<arch>src|noarch|x86_64|i[3-6]86|aarch64|armv7hl)")
+
+
+def _package_labels(labels: set[str]) -> set[str]:
+    """Shorten one status's version labels when they name RPM packages.
+
+    Amazon Linux lists every binary, debug and source package of a fix for each architecture,
+    and each label carries the package's name twice. The source packages alone say what was
+    fixed and in which build; without one, the binary packages are kept without the architecture.
+    """
+    names = {max(label.split(), key=len) for label in labels}   # "ruby3.0/ruby ruby": the one with the repository
+    parsed = {name: RPM.fullmatch(name) for name in names}
+    sources = {name for name, m in parsed.items() if m and m["arch"] == "src"}
+    return {name if m is None else f"{m['name']} {m['version']}"
+            for name, m in parsed.items() if m is None or not sources or name in sources}
+
+
 def _rollup(statuses: list[str]) -> str:
     """Product-level status across versions: a published fix wins, then workaround."""
     s = set(statuses)
@@ -188,8 +206,13 @@ def _rollup(statuses: list[str]) -> str:
     return "unknown"
 
 
-def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str) -> tuple[list[dict], list[str]]:
-    """Return (assertions, all CVE IDs mentioned in the document)."""
+def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, *, supplier: str = "",
+                   skip_products: Iterable[str] = (), rpm_labels: bool = False) -> tuple[list[dict], list[str]]:
+    """Return (assertions, all CVE IDs mentioned in the document).
+
+    The keyword arguments are per-provider settings from catalog/csaf_providers.yaml: `supplier`
+    names the vendor when the product tree has none (instead of the document's publisher),
+    `skip_products` leaves out products by name, `rpm_labels` shortens RPM package names."""
     document = doc.get("document") or {}
     publisher = (document.get("publisher") or {}).get("name") or provider
     tracking = document.get("tracking") or {}
@@ -199,6 +222,7 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str) 
     used = {pid for v in doc.get("vulnerabilities") or [] for pids in (v.get("product_status") or {}).values() for pid in pids or []}
     names.update(_composites(used, names))
 
+    skipped = set(skip_products)
     all_cves: list[str] = []
     # (component, supplier, product) -> {cve: {version: status}}
     rows: dict[tuple[str, str, str], dict[str, dict[str, str]]] = {}
@@ -233,7 +257,9 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str) 
                 elif base == "not_affected" and pid in absent:
                     st = "absent"
                 info = names.get(pid) or {"vendor": None, "product": pid, "version": ""}
-                key = (comp, info["vendor"] or publisher, info["product"] or pid)
+                if info["product"] in skipped:
+                    continue
+                key = (comp, info["vendor"] or supplier or publisher, info["product"] or pid)
                 if info.get("cpe"):
                     row_cpes.setdefault(key, set()).add(info["cpe"])
                 versions = rows.setdefault(key, {}).setdefault(cve, {})
@@ -242,20 +268,22 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str) 
                 versions[v] = st if prev is None else min(prev, st, key=VERDICT_PRIORITY.index)
 
     out = []
-    for (comp, supplier, product), per_cve in rows.items():
+    for (comp, vendor, product), per_cve in rows.items():
         cves = {cve: _rollup(list(vmap.values())) for cve, vmap in per_cve.items()}
         by_status: dict[str, set[str]] = {}
         for vmap in per_cve.values():
             for ver, st in vmap.items():
                 if ver:
                     by_status.setdefault(st, set()).add(ver)
+        if rpm_labels:
+            by_status = {st: _package_labels(vs) for st, vs in by_status.items()}
         version = "; ".join(
             f"{st.replace('_', ' ')}: {', '.join(sorted(vs)[:8])}{' …' if len(vs) > 8 else ''}"
             for st, vs in sorted(by_status.items(), key=lambda kv: VERDICT_PRIORITY.index(kv[0]))
         )
         out.append(make_assertion(
             component=comp,
-            supplier=supplier,
+            supplier=vendor,
             product=product,
             version=version,
             cves=cves,
@@ -266,7 +294,7 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str) 
             notes=title,
             category=provider,
             updated=updated,
-            cpes=row_cpes.get((comp, supplier, product), ()),
+            cpes=row_cpes.get((comp, vendor, product), ()),
         ))
     return out, sorted(set(all_cves))
 
@@ -404,7 +432,9 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
                     log(f"  ! {e}")
                 continue
             stats["fetched"] += 1
-            assertions, cves = parse_advisory(doc, url, cve_map, provider["name"])
+            assertions, cves = parse_advisory(
+                doc, url, cve_map, provider["name"], supplier=provider.get("supplier", ""),
+                skip_products=provider.get("skip_products") or (), rpm_labels=bool(provider.get("rpm_labels")))
             state[url] = {"r": release, "c": cves, "x": sorted(set(cves) & watch), "pv": PARSER_VERSION}
             refreshed.add(url)
             new_assertions.extend(assertions)

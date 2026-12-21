@@ -3,6 +3,23 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-21: Amazon
+
+- **One supplier:** "Amazon", "Amazon Web Services" and "AWS" are now one supplier, shown as Amazon Web
+  Services (AWS). Corretto had one page for Log4j and another for Java4Shell; services listed twice by
+  the Log4j tracker ("AWS Lambda", "RDS" and "AWS RDS") are joined too. The product addresses that
+  began `amazon-web-services/`, `aws/` or `amazon/aws-` changed, and the old ones no longer resolve.
+- **Amazon Linux feed:** Amazon Linux's CSAF VEX files are now crawled daily. The first crawl gave 188
+  statements on 40 components for Amazon Linux 2, 2023 and the 2027 preview. Amazon Linux 1 is left
+  out (support ended 31 December 2023). Three provider settings were added for it: `supplier`,
+  `skip_products` and `rpm_labels`.
+- **AWS services and Java4Shell:** 23 statements from AWS bulletin 2026-189-AWS (updated 18 December).
+  Three are fixed (Lambda, Athena, Bedrock AgentCore), one has a workaround (OpenSearch Service), eleven
+  are still being updated by AWS and stand as affected (among them RDS, Aurora, Glue, EMR Serverless and
+  Bedrock), two are not affected (Redshift, Athena's own connectors), and six run on the customer's JDK
+  (EC2, ECS, Fargate, Batch, Lightsail, the Athena JDBC driver). AWS says it has no evidence the flaw has
+  been used.
+
 ## 2026-12-21: Daily watch follow-up
 
 A rerun at about 02:40 UTC on 21 December (20 December in the schedule's time zone) from a workspace

@@ -12,6 +12,11 @@
 # discover_from_aggregators adds every provider listed by these CSAF aggregators
 # or listers (mode: full, default cap) unless it is already listed or excluded below.
 
+# Optional, for providers whose documents need it:
+#   supplier       vendor name to use when the product tree names none (default: the publisher)
+#   skip_products  product names to leave out
+#   rpm_labels     true: shorten version labels that list RPM packages to the source package
+
 defaults:
   mode: full
   max_fetch: 1500
@@ -38,6 +43,16 @@ providers:
   - name: Red Hat
     metadata: https://security.access.redhat.com/data/csaf/v2/provider-metadata.json
     mode: cve-filename
+
+  # One VEX file per CVE covers every Amazon Linux release; the feed says nothing about AWS
+  # services or Corretto on other systems (those rows are in community/assertions.csv).
+  # Amazon Linux 1 is left out: its support ended on 31 December 2023.
+  - name: Amazon Linux
+    metadata: https://alas.aws.amazon.com/.well-known/csaf/provider-metadata.json
+    mode: cve-filename
+    supplier: Amazon Web Services
+    skip_products: [Amazon Linux 1]
+    rpm_labels: true
 
   - name: Siemens ProductCERT
     metadata: https://cert-portal.siemens.com/productcert/csaf/provider-metadata.json

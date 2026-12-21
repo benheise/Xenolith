@@ -93,6 +93,7 @@ def load_assertions(data_dir: Path) -> list[dict]:
     # Re-key with the current identity rules so alias changes apply without re-ingesting.
     for a in rows:
         a["product_key"] = product_key(a["supplier"], a["product"])
+        a["supplier"] = identity.supplier_label(a["supplier"])
     return dedupe(_collapse_csaf_duplicates(rows))
 
 
@@ -119,6 +120,7 @@ def load_spine(data_dir: Path) -> list[dict]:
     merged: dict[str, dict] = {}
     for sp in read_ndjson(data_dir / "spine" / "products.ndjson"):
         key = product_key(sp["supplier"], sp["product"])
+        sp = {**sp, "supplier": identity.supplier_label(sp["supplier"])}
         prev = merged.get(key)
         merged[key] = {**sp, "key": key} if prev is None else _combine_spine(prev, sp, key)
     return list(merged.values())
@@ -1184,7 +1186,7 @@ def build_inventories(data_dir: Path, out_dir: Path, remap: dict[str, str] | Non
     for _, inv in iter_inventories(data_dir):
         key = product_key(inv["supplier"], inv["product"])
         key = (remap or {}).get(key, key)
-        g = grouped.setdefault(key, {"s": inv["supplier"], "p": inv["product"], "docs": []})
+        g = grouped.setdefault(key, {"s": identity.supplier_label(inv["supplier"]), "p": inv["product"], "docs": []})
         g["docs"].append(inv)
     written = set()
     keys = sorted(grouped)

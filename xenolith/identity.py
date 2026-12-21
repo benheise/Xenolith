@@ -57,6 +57,17 @@ def canonical_supplier(name: str) -> str:
     return alias.get(n, n) or _plain(name) or "unknown"
 
 
+@lru_cache(maxsize=1)
+def _labels() -> dict[str, str]:
+    cfg = yaml.safe_load(IDENTITY_FILE.read_text(encoding="utf-8")) if IDENTITY_FILE.exists() else {}
+    return {_plain(canon): label for canon, label in (cfg.get("supplier_names") or {}).items()}
+
+
+def supplier_label(name: str) -> str:
+    """The supplier name the site shows: the one set in catalog/identity.yaml, else the source's own."""
+    return _labels().get(canonical_supplier(name), name)
+
+
 def canonical_product(supplier: str, product: str) -> str:
     sup = canonical_supplier(supplier)
     _, product_alias, supplier_names = _tables()
