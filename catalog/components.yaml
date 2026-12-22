@@ -883,10 +883,11 @@ components:
           CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point;
           the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.
           Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept
-          for CVE-2026-123007 is public (Rapid7). Exploitation is claimed but not shown:
-          Singapore's CSA said on 26 November that CVE-2026-123007 is reportedly being exploited,
-          naming no source, and F5 says it knows of such reports but has found no technical
-          evidence for them. Not in CISA KEV as of 2026-12-21.
+          for CVE-2026-123007 is public (Rapid7). Exploitation is claimed but not
+          confirmed, so it is recorded as attempted: Singapore's CSA issued an active-exploitation
+          alert on 26 November that says CVE-2026-123007 is reportedly being exploited and names no
+          source, and F5 says it knows of such reports but has found no technical evidence for
+          them. Not in CISA KEV as of 2026-12-21.
         affected:
           - cves: [CVE-2026-123007]
             ranges:

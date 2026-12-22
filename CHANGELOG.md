@@ -3,6 +3,14 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-21: NGINX2Root marked as attempted
+
+Ben's decision: CVE-2026-123007 is now recorded as attempted on NGINX Plus and NGINX Open Source, the
+two products Singapore's CSA names in alert AL-2026-168 (26 November). The alert is headlined "Active
+Exploitation" but its details say "reportedly" and name no source; F5 found no evidence to confirm the
+reports. It moves to exploited if CISA, F5 or a named responder confirms.
+The score stays 77: attempted sets a likelihood floor of 80%, and its EPSS is already 91%.
+
 ## 2026-12-21: Daily watch, second run
 
 Run at about 02:20 UTC on 22 December (21 December in the schedule's time zone) from a workspace with

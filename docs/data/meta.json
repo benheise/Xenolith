@@ -1,5 +1,5 @@
 {
- "built": "2026-12-22T02:27:55Z",
+ "built": "2026-12-22T02:33:16Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -1825,13 +1825,26 @@
     "CVE-2026-121810",
     "CVE-2026-113425"
    ],
-   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
-   "products": 251,
+   "level": "attempted",
+   "date": "2026-11-26",
+   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept for CVE-2026-123007 is public (Rapid7).",
+   "flagged": [
+    {
+     "k": "f5/nginx-open-source",
+     "s": "F5",
+     "p": "NGINX Open Source",
+     "x": "attempted"
+    },
+    {
+     "k": "f5/nginx-plus",
+     "s": "F5",
+     "p": "NGINX Plus",
+     "x": "attempted"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 252,
    "unfixed": 21,
-   "level": "none",
-   "date": "2026-12-21",
-   "flagged": [],
-   "flagged_total": 0,
    "score": {
     "like": 0.9065,
     "lev": 0.12456,
@@ -1846,7 +1859,7 @@
     "dev": "2026-12-21",
     "devk": "epss",
     "v": "CVE-2026-123007",
-    "n": 246,
+    "n": 247,
     "u": 21
    },
    "cisa": {
@@ -1964,10 +1977,11 @@
     "version": "4.0",
     "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
    },
+   "rep": "2026-11-26",
    "st": {
     "a": 21,
     "i": 29,
-    "f": 100,
+    "f": 101,
     "n": 101
    },
    "prev": [
@@ -3001,6 +3015,18 @@
  "changes": [
   {
    "date": "2026-12-22",
+   "cve": "CVE-2026-123007",
+   "kind": "report",
+   "text": "Exploit attempts reported",
+   "i": "NGINX2Root",
+   "c": "nginx",
+   "head": [
+    "nginx",
+    "NGINX2Root"
+   ]
+  },
+  {
+   "date": "2026-12-22",
    "cve": "CVE-2026-143945",
    "kind": "rank",
    "text": "Rose 3 places to rank 12 (score 76 to 77)",
@@ -3112,7 +3138,7 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 26607,
+  "assertions": 26609,
   "products_with_data": 9744,
   "inventories": 532,
   "inventory_components": 414495,
@@ -4913,7 +4939,7 @@
       "CVE-2026-121810",
       "CVE-2026-113425"
      ],
-     "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept for CVE-2026-123007 is public (Rapid7). Exploitation is claimed but not shown: Singapore's CSA said on 26 November that CVE-2026-123007 is reportedly being exploited, naming no source, and F5 says it knows of such reports but has found no technical evidence for them. Not in CISA KEV as of 2026-12-21.",
+     "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept for CVE-2026-123007 is public (Rapid7). Exploitation is claimed but not confirmed, so it is recorded as attempted: Singapore's CSA issued an active-exploitation alert on 26 November that says CVE-2026-123007 is reportedly being exploited and names no source, and F5 says it knows of such reports but has found no technical evidence for them. Not in CISA KEV as of 2026-12-21.",
      "affected": [
       {
        "cves": [
@@ -5017,14 +5043,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 627,
-   "products": 299,
-   "stated": 299,
+   "assertions": 629,
+   "products": 300,
+   "stated": 300,
    "vex": true,
-   "contains": 476,
+   "contains": 478,
    "in_range": 51,
    "verdicts": {
-    "fixed": 368,
+    "fixed": 370,
     "workaround": 16,
     "not_affected": 111,
     "present": 75,
@@ -5032,7 +5058,9 @@
     "under_investigation": 29,
     "absent": 11
    },
-   "exploitation": {}
+   "exploitation": {
+    "attempted": 2
+   }
   },
   {
    "id": "tomcat",
@@ -14251,7 +14279,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1457,
+   "assertions": 1459,
    "latest": "2026-12-21",
    "fv": "community",
    "dp": [
