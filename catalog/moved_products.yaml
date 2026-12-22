@@ -1,0 +1,12 @@
+# Product addresses that moved and that the build can't connect by itself.
+#
+#   old address: current address        (the part after #p= in the site's URL)
+#
+# Most moves need nothing here: the build notices them and keeps them in
+# data/history/moved_products.json. Add a pair when a product's source renamed it, or to
+# overrule that file. A pair here always wins.
+
+cisco/unified-computing-system-central: cisco/ucs-central
+broadcom/vmware-vsphere-esxi: vmware/vsphere-esxi
+xerox/workcentre-3655-ec7836-ec7856: xerox/workcentre-3655-3655i-ec7836-ec7856
+xerox/xerox-workcentre-3655-ec7836-ec7856: xerox/workcentre-3655-3655i-ec7836-ec7856

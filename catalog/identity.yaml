@@ -46,10 +46,35 @@ suppliers:
   red hat: [red hat product security]
   beyondtrust: [bomgar]                     # BeyondTrust bought Bomgar in 2018 and renamed its products
   progress: [progress software, progress software corporation]
+  # Trackers, CVE records and statements use all three. "Amazon Linux", the publisher name in its
+  # CSAF feed, is not an alias: it would be cut from the front of the product "Amazon Linux 2".
+  # catalog/csaf_providers.yaml sets that feed's supplier instead.
+  amazon: [amazon web services, aws]
+
+# The supplier name shown on the site, for a supplier whose sources spell it several ways.
+# Without an entry here each product shows its own most common spelling. The search reads
+# this name, so it carries the words people look for.
+supplier_names:
+  amazon: Amazon Web Services (AWS)
 
 products:
   # canonical supplier:
   #   canonical product: [aliases]
+  amazon:
+    # The Log4j tracker's spellings. Its "OpenSearch" is the managed service; AWS's CVE records
+    # use that name for the open source engine, which the "aws" entry below keeps apart.
+    opensearch service: [opensearch]
+    certificate manager: [aws certificate manager]
+    certificate manager private ca: [aws certificate manager private ca]
+    service catalog: [aws service catalog]
+    kinesis data streams: [kinesis data stream]
+    elastic load balancing: [elb]
+    aurora: [rds aurora]
+    simple notification service: [sns]
+    simple queue service: [sqs]
+  # Read before the canonical supplier's entry, for names that mean something else under this spelling.
+  aws:
+    opensearch engine: [opensearch]
   ivanti:
     connect secure: [pulse connect secure, ics]
     # Spellings in the IIS vendor inventory (iis-inventory) for products already in the census

@@ -128,3 +128,14 @@ def test_a_hidden_button_is_not_drawn(site, browser):
             page.click("#pst-all")
             assert not page.is_visible("#pst-all")
             assert page.locator("#prows tr[data-i][hidden]").count() == 0
+
+
+def test_old_product_address_opens_the_current_page(site, browser):
+    key = a_product(lambda rows: True)
+    with page_at(browser, 1440) as page:
+        page.route("**/data/moved.json", lambda r: r.fulfill(json={"old/name": key}))
+        page.goto(site + "#p=old%2Fname")
+        page.wait_for_function("k => new URLSearchParams(location.hash.slice(1)).get('p') === k", arg=key)
+        page.wait_for_function("document.querySelector('#app h1, main h1')?.textContent !== 'Unknown product'")
+        page.evaluate("location.hash = '#p=no%2Fsuch'")
+        page.get_by_role("heading", name="Unknown product").wait_for()

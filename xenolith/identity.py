@@ -36,6 +36,8 @@ def _tables() -> tuple[dict[str, str], dict[str, dict[str, str]], dict[str, list
         supplier_names[c] = [c] + [_plain(a) for a in aliases or []]
         for a in aliases or []:
             supplier_alias[_plain(a)] = c
+    for canon, label in (cfg.get("supplier_names") or {}).items():
+        supplier_alias.setdefault(_plain(label), _plain(canon))      # a name read back from the site finds its supplier
     product_alias: dict[str, dict[str, str]] = {}
     for sup, prods in (cfg.get("products") or {}).items():
         table = product_alias.setdefault(_plain(sup), {})
@@ -57,6 +59,17 @@ def canonical_supplier(name: str) -> str:
     return alias.get(n, n) or _plain(name) or "unknown"
 
 
+@lru_cache(maxsize=1)
+def _labels() -> dict[str, str]:
+    cfg = yaml.safe_load(IDENTITY_FILE.read_text(encoding="utf-8")) if IDENTITY_FILE.exists() else {}
+    return {_plain(canon): label for canon, label in (cfg.get("supplier_names") or {}).items()}
+
+
+def supplier_label(name: str) -> str:
+    """The supplier name the site shows: the one set in catalog/identity.yaml, else the source's own."""
+    return _labels().get(canonical_supplier(name), name)
+
+
 def canonical_product(supplier: str, product: str) -> str:
     sup = canonical_supplier(supplier)
     _, product_alias, supplier_names = _tables()
@@ -67,7 +80,8 @@ def canonical_product(supplier: str, product: str) -> str:
             p = p[len(prefix) + 1:]
             break
     p = re.sub(r"\s+software$", "", p).strip() or p
-    return product_alias.get(sup, {}).get(p, p) or _plain(product) or "all products"
+    own = product_alias.get(_plain(supplier), {})     # a supplier alias can have entries of its own
+    return own.get(p) or product_alias.get(sup, {}).get(p, p) or _plain(product) or "all products"
 
 
 def product_key(supplier: str, product: str) -> str:
