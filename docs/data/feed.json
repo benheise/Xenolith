@@ -6,14 +6,123 @@
  "description": "What changed for flaws in widely embedded components and vendor engines: KEV listings, federal deadlines, exploitation reports, and moves in rank, threat score and EPSS. One entry per event.",
  "_xenolith": {
   "about": "updated is when an entry was last added, removed or retitled; each entry's _xenolith is the flaw as it stood at that build",
-  "updated": "2026-12-22T02:33:10Z"
+  "updated": "2026-12-22T14:44:36Z"
  },
  "items": [
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-143945/epss/48055520",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
+   "title": "JSON.parse memory corruption (Node.js): EPSS rose from 4.79% to 17.7%",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). EPSS rose from 4.79% to 17.7%. Threat score 76 of 100 (Critical), rank 15 on the threat list. Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 23 products have a vendor statement, 5 with no fix stated.",
+   "date_published": "2026-12-22T00:00:00Z",
+   "date_modified": "2026-12-22T00:00:00Z",
+   "tags": [
+    "epss",
+    "CVE-2026-143945",
+    "nodejs"
+   ],
+   "_xenolith": {
+    "event": "epss",
+    "date": "2026-12-22",
+    "cve": "CVE-2026-143945",
+    "component": "nodejs",
+    "incident": "JSON.parse memory corruption",
+    "rank": 15,
+    "threat_score": 76,
+    "band": "Critical",
+    "parts": {
+     "exploitation": 28.0,
+     "recency": 25.0,
+     "reach": 8.6,
+     "severity": 14.8
+    },
+    "evidence": "demonstrated_preauth",
+    "kev_date_added": null,
+    "due_date": null,
+    "ransomware": "Unknown",
+    "epss": 0.17675,
+    "epss_percentile": 0.97308,
+    "products": 23,
+    "products_no_fix": 5
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-126983/score/62571082",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-126983",
+   "title": "AES-128-GMAC signing nonce reuse (Samba): Threat score band: Medium → High (64)",
+   "content_text": "CVE-2026-126983, AES-128-GMAC signing nonce reuse (Samba). Threat score band: Medium → High (64). Threat score 64 of 100 (High). Working exploit, no login needed. EPSS 1.13%, 68.1 percentile. 76 products have a vendor statement, 20 with no fix stated.",
+   "date_published": "2026-12-22T00:00:00Z",
+   "date_modified": "2026-12-22T00:00:00Z",
+   "tags": [
+    "score",
+    "CVE-2026-126983",
+    "samba"
+   ],
+   "_xenolith": {
+    "event": "score",
+    "date": "2026-12-22",
+    "cve": "CVE-2026-126983",
+    "component": "samba",
+    "incident": "AES-128-GMAC signing nonce reuse (December 2026)",
+    "threat_score": 64,
+    "band": "High",
+    "parts": {
+     "exploitation": 16.8,
+     "recency": 25.0,
+     "reach": 12.8,
+     "severity": 9.7
+    },
+    "evidence": "demonstrated_preauth",
+    "kev_date_added": null,
+    "due_date": null,
+    "ransomware": "Unknown",
+    "epss": 0.01127,
+    "epss_percentile": 0.68091,
+    "products": 76,
+    "products_no_fix": 20
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-120705/epss/45821818",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120705",
+   "title": "November 2026 WFS flaws (GeoServer): EPSS rose from 39.7% to 71.8%",
+   "content_text": "CVE-2026-120705, November 2026 WFS flaws (GeoServer). EPSS rose from 39.7% to 71.8%. Threat score 68 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-27, due 2026-11-30. EPSS 71.8%, 99.4 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-12-22T00:00:00Z",
+   "date_modified": "2026-12-22T00:00:00Z",
+   "tags": [
+    "epss",
+    "CVE-2026-120705",
+    "geoserver"
+   ],
+   "_xenolith": {
+    "event": "epss",
+    "date": "2026-12-22",
+    "cve": "CVE-2026-120705",
+    "component": "geoserver",
+    "incident": "November 2026 WFS flaws",
+    "threat_score": 68,
+    "band": "High",
+    "parts": {
+     "exploitation": 35.0,
+     "recency": 20.7,
+     "reach": 1.2,
+     "severity": 10.7
+    },
+    "evidence": "exploited",
+    "kev_date_added": "2026-11-27",
+    "due_date": "2026-11-30",
+    "ransomware": "Unknown",
+    "epss": 0.71814,
+    "epss_percentile": 0.99447,
+    "products": 1,
+    "products_no_fix": 0
+   }
+  },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-123007/report/26312234",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123007",
    "title": "NGINX2Root (nginx): Exploit attempts reported",
-   "content_text": "CVE-2026-123007, NGINX2Root (nginx). Exploit attempts reported. Threat score 77 of 100 (Critical), rank 14 on the threat list. Exploit attempts seen. EPSS 90.6%, 99.8 percentile. 247 products have a vendor statement, 21 with no fix stated.",
+   "content_text": "CVE-2026-123007, NGINX2Root (nginx). Exploit attempts reported. Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploit attempts seen. EPSS 90.6%, 99.8 percentile. 247 products have a vendor statement, 21 with no fix stated.",
    "date_published": "2026-12-22T00:00:00Z",
    "date_modified": "2026-12-22T00:00:00Z",
    "tags": [
@@ -27,7 +136,7 @@
     "cve": "CVE-2026-123007",
     "component": "nginx",
     "incident": "NGINX2Root",
-    "rank": 14,
+    "rank": 13,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -44,43 +153,6 @@
     "epss_percentile": 0.99807,
     "products": 247,
     "products_no_fix": 21
-   }
-  },
-  {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-143945/rank/73155274",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
-   "title": "JSON.parse memory corruption (Node.js): Rose 3 places to rank 12 (score 76 to 77)",
-   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Rose 3 places to rank 12 (score 76 to 77). Threat score 77 of 100 (Critical), rank 12 on the threat list. Working exploit, no login needed. EPSS 4.79%, 92.4 percentile. 22 products have a vendor statement, 7 with no fix stated.",
-   "date_published": "2026-12-22T00:00:00Z",
-   "date_modified": "2026-12-22T00:00:00Z",
-   "tags": [
-    "rank",
-    "CVE-2026-143945",
-    "nodejs"
-   ],
-   "_xenolith": {
-    "event": "rank",
-    "date": "2026-12-22",
-    "cve": "CVE-2026-143945",
-    "component": "nodejs",
-    "incident": "JSON.parse memory corruption",
-    "rank": 12,
-    "threat_score": 77,
-    "band": "Critical",
-    "parts": {
-     "exploitation": 28.0,
-     "recency": 25.0,
-     "reach": 9.1,
-     "severity": 14.8
-    },
-    "evidence": "demonstrated_preauth",
-    "kev_date_added": null,
-    "due_date": null,
-    "ransomware": "Unknown",
-    "epss": 0.0479,
-    "epss_percentile": 0.92371,
-    "products": 22,
-    "products_no_fix": 7
    }
   },
   {
@@ -123,7 +195,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-125632/score/82334802",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125632",
    "title": "Anonymous svcctl memory disclosure (Samba): Threat score band: Medium → High (55)",
-   "content_text": "CVE-2026-125632, Anonymous svcctl memory disclosure (Samba). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Working exploit, no login needed. 4 products have a vendor statement, 3 with no fix stated.",
+   "content_text": "CVE-2026-125632, Anonymous svcctl memory disclosure (Samba). Threat score band: Medium → High (55). Threat score 66 of 100 (High). Working exploit, no login needed. 38 products have a vendor statement, 37 with no fix stated.",
    "date_published": "2026-12-22T00:00:00Z",
    "date_modified": "2026-12-22T00:00:00Z",
    "tags": [
@@ -137,13 +209,13 @@
     "cve": "CVE-2026-125632",
     "component": "samba",
     "incident": "Anonymous svcctl memory disclosure (December 2026)",
-    "threat_score": 55,
+    "threat_score": 66,
     "band": "High",
     "parts": {
      "exploitation": 16.8,
      "recency": 25.0,
-     "reach": 5.2,
-     "severity": 7.5
+     "reach": 12.7,
+     "severity": 11.2
     },
     "evidence": "demonstrated_preauth",
     "kev_date_added": null,
@@ -151,8 +223,8 @@
     "ransomware": "Unknown",
     "epss": null,
     "epss_percentile": null,
-    "products": 4,
-    "products_no_fix": 3
+    "products": 38,
+    "products_no_fix": 37
    }
   },
   {
@@ -186,7 +258,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.0086,
-    "epss_percentile": 0.60329,
+    "epss_percentile": 0.60345,
     "products": 2,
     "products_no_fix": 0
    }
@@ -222,7 +294,7 @@
     "due_date": "2026-12-12",
     "ransomware": "Unknown",
     "epss": 0.10178,
-    "epss_percentile": 0.95893,
+    "epss_percentile": 0.959,
     "products": 5,
     "products_no_fix": 0
    }
@@ -231,7 +303,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-143945/rank/56945961",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
    "title": "JSON.parse memory corruption (Node.js): Entered the top 15 at rank 15 (score 76)",
-   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Entered the top 15 at rank 15 (score 76). Threat score 77 of 100 (Critical), rank 12 on the threat list. Working exploit, no login needed. EPSS 4.79%, 92.4 percentile. 22 products have a vendor statement, 7 with no fix stated.",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Entered the top 15 at rank 15 (score 76). Threat score 76 of 100 (Critical), rank 15 on the threat list. Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 23 products have a vendor statement, 5 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -245,30 +317,30 @@
     "cve": "CVE-2026-143945",
     "component": "nodejs",
     "incident": "JSON.parse memory corruption",
-    "rank": 12,
-    "threat_score": 77,
+    "rank": 15,
+    "threat_score": 76,
     "band": "Critical",
     "parts": {
      "exploitation": 28.0,
      "recency": 25.0,
-     "reach": 9.1,
+     "reach": 8.6,
      "severity": 14.8
     },
     "evidence": "demonstrated_preauth",
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
-    "epss": 0.0479,
-    "epss_percentile": 0.92371,
-    "products": 22,
-    "products_no_fix": 7
+    "epss": 0.17675,
+    "epss_percentile": 0.97308,
+    "products": 23,
+    "products_no_fix": 5
    }
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-123007/rank/56945961",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123007",
    "title": "NGINX2Root (nginx): Entered the top 15 at rank 13 (score 77)",
-   "content_text": "CVE-2026-123007, NGINX2Root (nginx). Entered the top 15 at rank 13 (score 77). Threat score 77 of 100 (Critical), rank 14 on the threat list. Exploit attempts seen. EPSS 90.6%, 99.8 percentile. 247 products have a vendor statement, 21 with no fix stated.",
+   "content_text": "CVE-2026-123007, NGINX2Root (nginx). Entered the top 15 at rank 13 (score 77). Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploit attempts seen. EPSS 90.6%, 99.8 percentile. 247 products have a vendor statement, 21 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -282,7 +354,7 @@
     "cve": "CVE-2026-123007",
     "component": "nginx",
     "incident": "NGINX2Root",
-    "rank": 14,
+    "rank": 13,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -305,7 +377,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-143945/score/38590278",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
    "title": "JSON.parse memory corruption (Node.js): Threat score band: High → Critical (76)",
-   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Threat score band: High → Critical (76). Threat score 77 of 100 (Critical), rank 12 on the threat list. Working exploit, no login needed. EPSS 4.79%, 92.4 percentile. 22 products have a vendor statement, 7 with no fix stated.",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Threat score band: High → Critical (76). Threat score 76 of 100 (Critical), rank 15 on the threat list. Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 23 products have a vendor statement, 5 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -319,30 +391,30 @@
     "cve": "CVE-2026-143945",
     "component": "nodejs",
     "incident": "JSON.parse memory corruption",
-    "rank": 12,
-    "threat_score": 77,
+    "rank": 15,
+    "threat_score": 76,
     "band": "Critical",
     "parts": {
      "exploitation": 28.0,
      "recency": 25.0,
-     "reach": 9.1,
+     "reach": 8.6,
      "severity": 14.8
     },
     "evidence": "demonstrated_preauth",
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
-    "epss": 0.0479,
-    "epss_percentile": 0.92371,
-    "products": 22,
-    "products_no_fix": 7
+    "epss": 0.17675,
+    "epss_percentile": 0.97308,
+    "products": 23,
+    "products_no_fix": 5
    }
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-143945/exploit/1511407",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
    "title": "JSON.parse memory corruption (Node.js): Nuclei detection template published",
-   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Nuclei detection template published. Threat score 77 of 100 (Critical), rank 12 on the threat list. Working exploit, no login needed. EPSS 4.79%, 92.4 percentile. 22 products have a vendor statement, 7 with no fix stated.",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Nuclei detection template published. Threat score 76 of 100 (Critical), rank 15 on the threat list. Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 23 products have a vendor statement, 5 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -356,30 +428,30 @@
     "cve": "CVE-2026-143945",
     "component": "nodejs",
     "incident": "JSON.parse memory corruption",
-    "rank": 12,
-    "threat_score": 77,
+    "rank": 15,
+    "threat_score": 76,
     "band": "Critical",
     "parts": {
      "exploitation": 28.0,
      "recency": 25.0,
-     "reach": 9.1,
+     "reach": 8.6,
      "severity": 14.8
     },
     "evidence": "demonstrated_preauth",
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
-    "epss": 0.0479,
-    "epss_percentile": 0.92371,
-    "products": 22,
-    "products_no_fix": 7
+    "epss": 0.17675,
+    "epss_percentile": 0.97308,
+    "products": 23,
+    "products_no_fix": 5
    }
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-123007/score/20785671",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123007",
    "title": "NGINX2Root (nginx): Threat score band: High → Critical (77)",
-   "content_text": "CVE-2026-123007, NGINX2Root (nginx). Threat score band: High → Critical (77). Threat score 77 of 100 (Critical), rank 14 on the threat list. Exploit attempts seen. EPSS 90.6%, 99.8 percentile. 247 products have a vendor statement, 21 with no fix stated.",
+   "content_text": "CVE-2026-123007, NGINX2Root (nginx). Threat score band: High → Critical (77). Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploit attempts seen. EPSS 90.6%, 99.8 percentile. 247 products have a vendor statement, 21 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -393,7 +465,7 @@
     "cve": "CVE-2026-123007",
     "component": "nginx",
     "incident": "NGINX2Root",
-    "rank": 14,
+    "rank": 13,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -416,7 +488,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-123007/epss/56374387",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123007",
    "title": "NGINX2Root (nginx): EPSS rose from 48.8% to 90.6%",
-   "content_text": "CVE-2026-123007, NGINX2Root (nginx). EPSS rose from 48.8% to 90.6%. Threat score 77 of 100 (Critical), rank 14 on the threat list. Exploit attempts seen. EPSS 90.6%, 99.8 percentile. 247 products have a vendor statement, 21 with no fix stated.",
+   "content_text": "CVE-2026-123007, NGINX2Root (nginx). EPSS rose from 48.8% to 90.6%. Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploit attempts seen. EPSS 90.6%, 99.8 percentile. 247 products have a vendor statement, 21 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -430,7 +502,7 @@
     "cve": "CVE-2026-123007",
     "component": "nginx",
     "incident": "NGINX2Root",
-    "rank": 14,
+    "rank": 13,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -453,7 +525,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-120705/exploit/1511407",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120705",
    "title": "November 2026 WFS flaws (GeoServer): Nuclei detection template published",
-   "content_text": "CVE-2026-120705, November 2026 WFS flaws (GeoServer). Nuclei detection template published. Threat score 68 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-27, due 2026-11-30. EPSS 39.7%, 98.7 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-120705, November 2026 WFS flaws (GeoServer). Nuclei detection template published. Threat score 68 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-27, due 2026-11-30. EPSS 71.8%, 99.4 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -479,8 +551,8 @@
     "kev_date_added": "2026-11-27",
     "due_date": "2026-11-30",
     "ransomware": "Unknown",
-    "epss": 0.39686,
-    "epss_percentile": 0.98689,
+    "epss": 0.71814,
+    "epss_percentile": 0.99447,
     "products": 1,
     "products_no_fix": 0
    }
@@ -516,7 +588,7 @@
     "due_date": "2026-11-01",
     "ransomware": "Unknown",
     "epss": 0.08981,
-    "epss_percentile": 0.95505,
+    "epss_percentile": 0.95511,
     "products": 16,
     "products_no_fix": 0
    }
@@ -552,7 +624,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.01406,
-    "epss_percentile": 0.74097,
+    "epss_percentile": 0.74124,
     "products": 0,
     "products_no_fix": 0
    }
@@ -588,7 +660,7 @@
     "due_date": "2024-06-18",
     "ransomware": "Unknown",
     "epss": 0.19535,
-    "epss_percentile": 0.97516,
+    "epss_percentile": 0.97519,
     "products": 2,
     "products_no_fix": 2
    }
@@ -633,7 +705,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-20/CVE-2026-123637/score/53677463",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123637",
    "title": "BIG-IP TMM iRule and APM stack overflows (F5 BIG-IP TMM): Threat score band: Medium → Low (34)",
-   "content_text": "CVE-2026-123637, BIG-IP TMM iRule and APM stack overflows (F5 BIG-IP TMM). Threat score band: Medium → Low (34). Threat score 33 of 100 (Low). No exploitation report. EPSS 0.85%, 59.9 percentile. 10 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-123637, BIG-IP TMM iRule and APM stack overflows (F5 BIG-IP TMM). Threat score band: Medium → Low (34). Threat score 33 of 100 (Low). No exploitation report. EPSS 0.85%, 60.0 percentile. 10 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-20T00:00:00Z",
    "date_modified": "2026-12-20T00:00:00Z",
    "tags": [
@@ -660,7 +732,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00848,
-    "epss_percentile": 0.59942,
+    "epss_percentile": 0.5996,
     "products": 10,
     "products_no_fix": 0
    }
@@ -696,7 +768,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.5726,
+    "epss_percentile": 0.57262,
     "products": 12,
     "products_no_fix": 0
    }
@@ -732,7 +804,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.57259,
+    "epss_percentile": 0.57262,
     "products": 12,
     "products_no_fix": 0
    }
@@ -768,7 +840,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.57259,
+    "epss_percentile": 0.57262,
     "products": 12,
     "products_no_fix": 0
    }
@@ -804,7 +876,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.57259,
+    "epss_percentile": 0.57261,
     "products": 12,
     "products_no_fix": 0
    }
@@ -840,7 +912,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.5726,
+    "epss_percentile": 0.57262,
     "products": 12,
     "products_no_fix": 0
    }
@@ -876,7 +948,7 @@
     "due_date": "2026-11-06",
     "ransomware": "Unknown",
     "epss": 0.57072,
-    "epss_percentile": 0.99111,
+    "epss_percentile": 0.99112,
     "products": 1,
     "products_no_fix": 0
    }
@@ -885,7 +957,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-18/CVE-2026-127227/ssvc/92559839",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-127227",
    "title": "Post-broker-login account takeover (Keycloak): CISA published its assessment: no known exploitation; automatable: no; total control",
-   "content_text": "CVE-2026-127227, Post-broker-login account takeover (Keycloak). CISA published its assessment: no known exploitation; automatable: no; total control. Threat score 42 of 100 (Medium). No exploitation report. EPSS 1.48%, 75.3 percentile. 14 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-127227, Post-broker-login account takeover (Keycloak). CISA published its assessment: no known exploitation; automatable: no; total control. Threat score 42 of 100 (Medium). No exploitation report. EPSS 1.49%, 75.5 percentile. 14 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-18T00:00:00Z",
    "date_modified": "2026-12-18T00:00:00Z",
    "tags": [
@@ -911,8 +983,8 @@
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
-    "epss": 0.01479,
-    "epss_percentile": 0.75331,
+    "epss": 0.01485,
+    "epss_percentile": 0.75468,
     "products": 14,
     "products_no_fix": 0
    }
@@ -921,7 +993,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-18/CVE-2026-145705/euvd/28122816",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145705",
    "title": "IIS2Bleed (Microsoft IIS and HTTP.sys): Listed on the EU exploited-vulnerabilities list (EUVD-2026-148868)",
-   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Listed on the EU exploited-vulnerabilities list (EUVD-2026-148868). Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Listed on the EU exploited-vulnerabilities list (EUVD-2026-148868). Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-18T00:00:00Z",
    "date_modified": "2026-12-18T00:00:00Z",
    "tags": [
@@ -935,7 +1007,7 @@
     "cve": "CVE-2026-145705",
     "component": "iis",
     "incident": "IIS2Bleed",
-    "rank": 13,
+    "rank": 12,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -949,7 +1021,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.80786,
-    "epss_percentile": 0.9964,
+    "epss_percentile": 0.99641,
     "products": 70,
     "products_no_fix": 0
    }
@@ -1021,7 +1093,7 @@
     "due_date": "2026-11-30",
     "ransomware": "Unknown",
     "epss": 0.55343,
-    "epss_percentile": 0.99077,
+    "epss_percentile": 0.99078,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1057,7 +1129,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.0086,
-    "epss_percentile": 0.60329,
+    "epss_percentile": 0.60345,
     "products": 2,
     "products_no_fix": 0
    }
@@ -1129,7 +1201,7 @@
     "due_date": "2026-11-27",
     "ransomware": "Unknown",
     "epss": 0.77298,
-    "epss_percentile": 0.99571,
+    "epss_percentile": 0.99572,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1166,7 +1238,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.27812,
-    "epss_percentile": 0.98183,
+    "epss_percentile": 0.98185,
     "products": 60,
     "products_no_fix": 25
    }
@@ -1175,7 +1247,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2026-145705/bod/94839085",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145705",
    "title": "IIS2Bleed (Microsoft IIS and HTTP.sys): Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days",
-   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days. Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Federal deadline (BOD 26-04): internet-facing 14 days → 3 days; internal 60 days → 14 days. Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-17T00:00:00Z",
    "date_modified": "2026-12-17T00:00:00Z",
    "tags": [
@@ -1189,7 +1261,7 @@
     "cve": "CVE-2026-145705",
     "component": "iis",
     "incident": "IIS2Bleed",
-    "rank": 13,
+    "rank": 12,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -1203,7 +1275,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.80786,
-    "epss_percentile": 0.9964,
+    "epss_percentile": 0.99641,
     "products": 70,
     "products_no_fix": 0
    }
@@ -1212,7 +1284,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-17/CVE-2026-145705/kev/28633221",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145705",
    "title": "IIS2Bleed (Microsoft IIS and HTTP.sys): Added to CISA KEV (2026-12-16)",
-   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Added to CISA KEV (2026-12-16). Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Added to CISA KEV (2026-12-16). Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-17T00:00:00Z",
    "date_modified": "2026-12-17T00:00:00Z",
    "tags": [
@@ -1226,7 +1298,7 @@
     "cve": "CVE-2026-145705",
     "component": "iis",
     "incident": "IIS2Bleed",
-    "rank": 13,
+    "rank": 12,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -1240,7 +1312,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.80786,
-    "epss_percentile": 0.9964,
+    "epss_percentile": 0.99641,
     "products": 70,
     "products_no_fix": 0
    }
@@ -1277,7 +1349,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.04449,
-    "epss_percentile": 0.91883,
+    "epss_percentile": 0.91894,
     "products": 45,
     "products_no_fix": 2
    }
@@ -1313,7 +1385,7 @@
     "due_date": "2026-11-18",
     "ransomware": "Unknown",
     "epss": 0.01032,
-    "epss_percentile": 0.65497,
+    "epss_percentile": 0.65522,
     "products": 23,
     "products_no_fix": 5
    }
@@ -1350,7 +1422,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.27812,
-    "epss_percentile": 0.98183,
+    "epss_percentile": 0.98185,
     "products": 60,
     "products_no_fix": 25
    }
@@ -1359,7 +1431,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/report/4603412",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120017",
    "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel): A vendor or responder reports attacks",
-   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). A vendor or responder reports attacks. Threat score 76 of 100 (Critical), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). A vendor or responder reports attacks. Threat score 76 of 100 (Critical), rank 14 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1373,7 +1445,7 @@
     "cve": "CVE-2026-120017",
     "component": "sap-netweaver",
     "incident": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
-    "rank": 15,
+    "rank": 14,
     "threat_score": 76,
     "band": "Critical",
     "parts": {
@@ -1387,7 +1459,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.01303,
-    "epss_percentile": 0.7208,
+    "epss_percentile": 0.72106,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1396,7 +1468,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-145705/score/38590278",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145705",
    "title": "IIS2Bleed (Microsoft IIS and HTTP.sys): Threat score band: High → Critical (76)",
-   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Threat score band: High → Critical (76). Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). Threat score band: High → Critical (76). Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1410,7 +1482,7 @@
     "cve": "CVE-2026-145705",
     "component": "iis",
     "incident": "IIS2Bleed",
-    "rank": 13,
+    "rank": 12,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -1424,7 +1496,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.80786,
-    "epss_percentile": 0.9964,
+    "epss_percentile": 0.99641,
     "products": 70,
     "products_no_fix": 0
    }
@@ -1433,7 +1505,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-145705/ssvc/68552320",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-145705",
    "title": "IIS2Bleed (Microsoft IIS and HTTP.sys): CISA exploitation assessment: no known exploitation → exploited in the wild",
-   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). CISA exploitation assessment: no known exploitation → exploited in the wild. Threat score 77 of 100 (Critical), rank 13 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-145705, IIS2Bleed (Microsoft IIS and HTTP.sys). CISA exploitation assessment: no known exploitation → exploited in the wild. Threat score 77 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 80.8%, 99.6 percentile. 70 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1447,7 +1519,7 @@
     "cve": "CVE-2026-145705",
     "component": "iis",
     "incident": "IIS2Bleed",
-    "rank": 13,
+    "rank": 12,
     "threat_score": 77,
     "band": "Critical",
     "parts": {
@@ -1461,7 +1533,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.80786,
-    "epss_percentile": 0.9964,
+    "epss_percentile": 0.99641,
     "products": 70,
     "products_no_fix": 0
    }
@@ -1498,7 +1570,7 @@
     "due_date": "2026-12-18",
     "ransomware": "Unknown",
     "epss": 0.86046,
-    "epss_percentile": 0.99735,
+    "epss_percentile": 0.99736,
     "products": 5,
     "products_no_fix": 0
    }
@@ -1507,7 +1579,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/score/7670757",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120017",
    "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel): Threat score band: Low → Critical (76)",
-   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). Threat score band: Low → Critical (76). Threat score 76 of 100 (Critical), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). Threat score band: Low → Critical (76). Threat score 76 of 100 (Critical), rank 14 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1521,7 +1593,7 @@
     "cve": "CVE-2026-120017",
     "component": "sap-netweaver",
     "incident": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
-    "rank": 15,
+    "rank": 14,
     "threat_score": 76,
     "band": "Critical",
     "parts": {
@@ -1535,7 +1607,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.01303,
-    "epss_percentile": 0.7208,
+    "epss_percentile": 0.72106,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1544,7 +1616,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/bod/34441110",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120017",
    "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel): Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage",
-   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage. Threat score 76 of 100 (Critical), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage. Threat score 76 of 100 (Critical), rank 14 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1558,7 +1630,7 @@
     "cve": "CVE-2026-120017",
     "component": "sap-netweaver",
     "incident": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
-    "rank": 15,
+    "rank": 14,
     "threat_score": 76,
     "band": "Critical",
     "parts": {
@@ -1572,7 +1644,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.01303,
-    "epss_percentile": 0.7208,
+    "epss_percentile": 0.72106,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1581,7 +1653,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/ssvc/68552320",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120017",
    "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel): CISA exploitation assessment: no known exploitation → exploited in the wild",
-   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). CISA exploitation assessment: no known exploitation → exploited in the wild. Threat score 76 of 100 (Critical), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). CISA exploitation assessment: no known exploitation → exploited in the wild. Threat score 76 of 100 (Critical), rank 14 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1595,7 +1667,7 @@
     "cve": "CVE-2026-120017",
     "component": "sap-netweaver",
     "incident": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
-    "rank": 15,
+    "rank": 14,
     "threat_score": 76,
     "band": "Critical",
     "parts": {
@@ -1609,7 +1681,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.01303,
-    "epss_percentile": 0.7208,
+    "epss_percentile": 0.72106,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1618,7 +1690,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-120017/kev/28633221",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120017",
    "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel): Added to CISA KEV (2026-12-16)",
-   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). Added to CISA KEV (2026-12-16). Threat score 76 of 100 (Critical), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-120017, ICM2SHELL, PROXYGATE and the SAML2 bypass (SAP NetWeaver and SAP kernel). Added to CISA KEV (2026-12-16). Threat score 76 of 100 (Critical), rank 14 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 1.30%, 72.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1632,7 +1704,7 @@
     "cve": "CVE-2026-120017",
     "component": "sap-netweaver",
     "incident": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
-    "rank": 15,
+    "rank": 14,
     "threat_score": 76,
     "band": "Critical",
     "parts": {
@@ -1646,7 +1718,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.01303,
-    "epss_percentile": 0.7208,
+    "epss_percentile": 0.72106,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1691,7 +1763,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-142748/exploit/15459365",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142748",
    "title": "NemesIIS (Microsoft .NET Framework): Metasploit module published",
-   "content_text": "CVE-2026-142748, NemesIIS (Microsoft .NET Framework). Metasploit module published. Threat score 91 of 100 (Critical), rank 1 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. Known ransomware use. EPSS 99.8%, 100.0 percentile. 137 products have a vendor statement, 3 with no fix stated.",
+   "content_text": "CVE-2026-142748, NemesIIS (Microsoft .NET Framework). Metasploit module published. Threat score 91 of 100 (Critical), rank 1 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. Known ransomware use. EPSS 99.8%, 100.0 percentile. 140 products have a vendor statement, 3 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1720,7 +1792,7 @@
     "ransomware": "Known",
     "epss": 0.9984,
     "epss_percentile": 0.99961,
-    "products": 137,
+    "products": 140,
     "products_no_fix": 3
    }
   },
@@ -1792,7 +1864,7 @@
     "due_date": "2026-11-27",
     "ransomware": "Unknown",
     "epss": 0.77298,
-    "epss_percentile": 0.99571,
+    "epss_percentile": 0.99572,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1828,7 +1900,7 @@
     "due_date": "2026-12-12",
     "ransomware": "Unknown",
     "epss": 0.10178,
-    "epss_percentile": 0.95893,
+    "epss_percentile": 0.959,
     "products": 5,
     "products_no_fix": 0
    }
@@ -1864,7 +1936,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.01406,
-    "epss_percentile": 0.74097,
+    "epss_percentile": 0.74124,
     "products": 0,
     "products_no_fix": 0
    }
@@ -1900,7 +1972,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.01406,
-    "epss_percentile": 0.74097,
+    "epss_percentile": 0.74124,
     "products": 0,
     "products_no_fix": 0
    }
@@ -1937,7 +2009,7 @@
     "due_date": "2026-12-18",
     "ransomware": "Unknown",
     "epss": 0.86046,
-    "epss_percentile": 0.99735,
+    "epss_percentile": 0.99736,
     "products": 5,
     "products_no_fix": 0
    }
@@ -1982,7 +2054,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2025-6558/score/82334802",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2025-6558",
    "title": "Google Chromium ANGLE and GPU Improper Input Validation (Chromium): Threat score band: Medium → High (55)",
-   "content_text": "CVE-2025-6558, Google Chromium ANGLE and GPU Improper Input Validation (Chromium). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2025-07-22, due 2025-08-12. EPSS 17.1%, 97.2 percentile. 46 products have a vendor statement, 4 with no fix stated.",
+   "content_text": "CVE-2025-6558, Google Chromium ANGLE and GPU Improper Input Validation (Chromium). Threat score band: Medium → High (55). Threat score 55 of 100 (High). Exploited in the wild; in CISA KEV since 2025-07-22, due 2025-08-12. EPSS 17.3%, 97.3 percentile. 46 products have a vendor statement, 4 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -2008,8 +2080,8 @@
     "kev_date_added": "2025-07-22",
     "due_date": "2025-08-12",
     "ransomware": "Unknown",
-    "epss": 0.1713,
-    "epss_percentile": 0.97239,
+    "epss": 0.17276,
+    "epss_percentile": 0.97258,
     "products": 46,
     "products_no_fix": 4
    }
@@ -2045,7 +2117,7 @@
     "due_date": "2026-01-05",
     "ransomware": "Unknown",
     "epss": 0.18857,
-    "epss_percentile": 0.97433,
+    "epss_percentile": 0.97435,
     "products": 42,
     "products_no_fix": 4
    }
@@ -2054,7 +2126,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2025-27363/score/99387793",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2025-27363",
    "title": "Variable-font subglyph out-of-bounds write (FreeType): Threat score band: Medium → High (56)",
-   "content_text": "CVE-2025-27363, Variable-font subglyph out-of-bounds write (FreeType). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2025-05-06, due 2025-05-27. EPSS 28.3%, 98.2 percentile. 70 products have a vendor statement, 5 with no fix stated.",
+   "content_text": "CVE-2025-27363, Variable-font subglyph out-of-bounds write (FreeType). Threat score band: Medium → High (56). Threat score 56 of 100 (High). Exploited in the wild; in CISA KEV since 2025-05-06, due 2025-05-27. EPSS 28.3%, 98.2 percentile. 71 products have a vendor statement, 4 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -2073,7 +2145,7 @@
     "parts": {
      "exploitation": 35.0,
      "recency": 0.0,
-     "reach": 10.5,
+     "reach": 10.2,
      "severity": 10.3
     },
     "evidence": "exploited",
@@ -2081,9 +2153,9 @@
     "due_date": "2025-05-27",
     "ransomware": "Unknown",
     "epss": 0.28266,
-    "epss_percentile": 0.98207,
-    "products": 70,
-    "products_no_fix": 5
+    "epss_percentile": 0.98209,
+    "products": 71,
+    "products_no_fix": 4
    }
   },
   {
@@ -2153,7 +2225,7 @@
     "due_date": "2025-04-03",
     "ransomware": "Unknown",
     "epss": 0.03854,
-    "epss_percentile": 0.90708,
+    "epss_percentile": 0.90721,
     "products": 40,
     "products_no_fix": 4
    }
@@ -2189,7 +2261,7 @@
     "due_date": "2024-02-13",
     "ransomware": "Unknown",
     "epss": 0.11438,
-    "epss_percentile": 0.96218,
+    "epss_percentile": 0.96222,
     "products": 39,
     "products_no_fix": 4
    }
@@ -2225,7 +2297,7 @@
     "due_date": "2023-12-12",
     "ransomware": "Unknown",
     "epss": 0.63769,
-    "epss_percentile": 0.99254,
+    "epss_percentile": 0.99255,
     "products": 45,
     "products_no_fix": 9
    }
@@ -2297,7 +2369,7 @@
     "due_date": "2023-12-25",
     "ransomware": "Unknown",
     "epss": 0.0964,
-    "epss_percentile": 0.95724,
+    "epss_percentile": 0.95729,
     "products": 38,
     "products_no_fix": 5
    }
@@ -2333,7 +2405,7 @@
     "due_date": "2023-10-16",
     "ransomware": "Unknown",
     "epss": 0.23709,
-    "epss_percentile": 0.97922,
+    "epss_percentile": 0.97925,
     "products": 21,
     "products_no_fix": 7
    }
@@ -2369,7 +2441,7 @@
     "due_date": "2023-07-14",
     "ransomware": "Unknown",
     "epss": 0.23968,
-    "epss_percentile": 0.97941,
+    "epss_percentile": 0.97945,
     "products": 25,
     "products_no_fix": 9
    }
@@ -2405,7 +2477,7 @@
     "due_date": "2023-07-14",
     "ransomware": "Unknown",
     "epss": 0.22951,
-    "epss_percentile": 0.97852,
+    "epss_percentile": 0.97855,
     "products": 25,
     "products_no_fix": 9
    }
@@ -2441,7 +2513,7 @@
     "due_date": "2023-06-12",
     "ransomware": "Unknown",
     "epss": 0.1227,
-    "epss_percentile": 0.96385,
+    "epss_percentile": 0.9639,
     "products": 29,
     "products_no_fix": 10
    }
@@ -2477,7 +2549,7 @@
     "due_date": "2023-05-01",
     "ransomware": "Unknown",
     "epss": 0.27076,
-    "epss_percentile": 0.98141,
+    "epss_percentile": 0.98143,
     "products": 26,
     "products_no_fix": 15
    }
@@ -2513,7 +2585,7 @@
     "due_date": "2023-03-07",
     "ransomware": "Unknown",
     "epss": 0.09502,
-    "epss_percentile": 0.95678,
+    "epss_percentile": 0.95683,
     "products": 22,
     "products_no_fix": 11
    }
@@ -2549,7 +2621,7 @@
     "due_date": "2022-03-21",
     "ransomware": "Unknown",
     "epss": 0.14261,
-    "epss_percentile": 0.96778,
+    "epss_percentile": 0.96781,
     "products": 27,
     "products_no_fix": 6
    }
@@ -2621,7 +2693,7 @@
     "due_date": "2021-11-17",
     "ransomware": "Unknown",
     "epss": 0.10986,
-    "epss_percentile": 0.96117,
+    "epss_percentile": 0.96123,
     "products": 31,
     "products_no_fix": 5
    }
@@ -2657,7 +2729,7 @@
     "due_date": "2021-11-17",
     "ransomware": "Unknown",
     "epss": 0.10545,
-    "epss_percentile": 0.96,
+    "epss_percentile": 0.96006,
     "products": 31,
     "products_no_fix": 5
    }
@@ -2693,7 +2765,7 @@
     "due_date": "2021-11-17",
     "ransomware": "Unknown",
     "epss": 0.07002,
-    "epss_percentile": 0.94454,
+    "epss_percentile": 0.94462,
     "products": 16,
     "products_no_fix": 6
    }
@@ -2729,7 +2801,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.26587,
-    "epss_percentile": 0.98111,
+    "epss_percentile": 0.98113,
     "products": 56,
     "products_no_fix": 27
    }
@@ -2837,7 +2909,7 @@
     "due_date": "2022-05-03",
     "ransomware": "Unknown",
     "epss": 0.46311,
-    "epss_percentile": 0.98876,
+    "epss_percentile": 0.98877,
     "products": 33,
     "products_no_fix": 4
    }
@@ -2909,7 +2981,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.29082,
-    "epss_percentile": 0.98252,
+    "epss_percentile": 0.98254,
     "products": 70,
     "products_no_fix": 30
    }
@@ -2918,7 +2990,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2018-10933/exploit/1511407",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2018-10933",
    "title": "Server authentication bypass (libssh): Nuclei detection template published",
-   "content_text": "CVE-2018-10933, Server authentication bypass (libssh). Nuclei detection template published. Threat score 50 of 100 (Medium). No exploitation report. EPSS 95.2%, 99.9 percentile. 20 products have a vendor statement, 6 with no fix stated.",
+   "content_text": "CVE-2018-10933, Server authentication bypass (libssh). Nuclei detection template published. Threat score 50 of 100 (Medium). No exploitation report. EPSS 94.9%, 99.9 percentile. 20 products have a vendor statement, 6 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -2944,8 +3016,8 @@
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
-    "epss": 0.95221,
-    "epss_percentile": 0.99866,
+    "epss": 0.94859,
+    "epss_percentile": 0.99861,
     "products": 20,
     "products_no_fix": 6
    }
@@ -3053,7 +3125,7 @@
     "due_date": "2022-04-15",
     "ransomware": "Unknown",
     "epss": 0.71901,
-    "epss_percentile": 0.99448,
+    "epss_percentile": 0.99449,
     "products": 19,
     "products_no_fix": 0
    }
@@ -3125,7 +3197,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.25387,
-    "epss_percentile": 0.98041,
+    "epss_percentile": 0.98043,
     "products": 27,
     "products_no_fix": 0
    }
@@ -3162,7 +3234,7 @@
     "due_date": "2026-12-18",
     "ransomware": "Unknown",
     "epss": 0.86046,
-    "epss_percentile": 0.99735,
+    "epss_percentile": 0.99736,
     "products": 5,
     "products_no_fix": 0
    }
@@ -3199,7 +3271,7 @@
     "due_date": "2026-12-18",
     "ransomware": "Unknown",
     "epss": 0.86046,
-    "epss_percentile": 0.99735,
+    "epss_percentile": 0.99736,
     "products": 5,
     "products_no_fix": 0
    }
@@ -3236,7 +3308,7 @@
     "due_date": "2026-12-18",
     "ransomware": "Unknown",
     "epss": 0.86046,
-    "epss_percentile": 0.99735,
+    "epss_percentile": 0.99736,
     "products": 5,
     "products_no_fix": 0
    }
@@ -3273,7 +3345,7 @@
     "due_date": "2026-12-18",
     "ransomware": "Unknown",
     "epss": 0.86046,
-    "epss_percentile": 0.99735,
+    "epss_percentile": 0.99736,
     "products": 5,
     "products_no_fix": 0
    }
@@ -3309,7 +3381,7 @@
     "due_date": "2021-11-17",
     "ransomware": "Unknown",
     "epss": 0.63894,
-    "epss_percentile": 0.99257,
+    "epss_percentile": 0.99258,
     "products": 37,
     "products_no_fix": 2
    }
@@ -3345,7 +3417,7 @@
     "due_date": "2022-06-13",
     "ransomware": "Unknown",
     "epss": 0.60166,
-    "epss_percentile": 0.99178,
+    "epss_percentile": 0.99179,
     "products": 5,
     "products_no_fix": 0
    }
@@ -3453,7 +3525,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.25387,
-    "epss_percentile": 0.98041,
+    "epss_percentile": 0.98043,
     "products": 27,
     "products_no_fix": 0
    }
@@ -3526,7 +3598,7 @@
     "due_date": "2023-10-23",
     "ransomware": "Unknown",
     "epss": 0.49013,
-    "epss_percentile": 0.98939,
+    "epss_percentile": 0.9894,
     "products": 51,
     "products_no_fix": 9
    }
@@ -3562,7 +3634,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.45284,
-    "epss_percentile": 0.98847,
+    "epss_percentile": 0.98848,
     "products": 33,
     "products_no_fix": 16
    }
@@ -3598,7 +3670,7 @@
     "due_date": "2022-05-03",
     "ransomware": "Unknown",
     "epss": 0.99479,
-    "epss_percentile": 0.99943,
+    "epss_percentile": 0.99944,
     "products": 7,
     "products_no_fix": 5
    }
