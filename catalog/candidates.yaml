@@ -554,31 +554,28 @@ candidates:
   # components without a package purl, and flaws found on the components' own security pages.
   - id: samba-december-2026
     name: "Samba security release of 10 December 2026 (4.23.14, 4.24.10, 4.25.3)"
-    cves: [CVE-2026-110538, CVE-2026-120972, CVE-2026-126983]
+    cves: [CVE-2026-110538, CVE-2026-120972]
     component: samba
     status: not-exploited
     why: >-
-      Three high flaws with a network attack vector (Red Hat's records, published 11 December).
+      Two high flaws with a network attack vector (Red Hat's records, published 11 December).
       CVE-2026-110538 (8.8): a low-privileged user of a Samba AD domain controller who can write
       otherWellKnownObjects can switch off the directory's permission checks and take the domain
       over. CVE-2026-120972 (8.3): an attacker relays a victim's NTLM or Kerberos login into SMB
       reauthentication of an anonymous session, so the session becomes the victim's; the victim has
-      to connect to a server the attacker controls. CVE-2026-126983 (7.4): AES-GMAC signing reuses
-      nonces when a session is bound to a second channel, so someone who can intercept the traffic
-      can forge signed SMB messages. CISA's assessment marks CVE-2026-126983 as having a proof of
-      concept, but no public code was found; it says no known exploitation for the other two. The
-      fourth CVE of the release (CVE-2026-120378, a winbindd crash) is medium and not recorded.
-      Fixed in 4.23.14, 4.24.10 and 4.25.3.
+      to connect to a server the attacker controls. CISA's assessment says no known exploitation for
+      either. The release's CVE-2026-126983 went onto the watchlist on 21 December 2026, because
+      Samba's advisory credits a proof of concept. Its fourth CVE (CVE-2026-120378, a winbindd
+      crash) is medium and not recorded. Fixed in 4.23.14, 4.24.10 and 4.25.3.
     recheck: >-
-      A KEV listing, a named exploitation report, or public exploit code (for CVE-2026-126983, code
-      that shows the signature forgery). Then add it under `samba` with the record's ranges.
+      A KEV listing, a named exploitation report, or public exploit code. Then add it under `samba`
+      with the record's ranges.
     since: 2026-12-11
-    checked: 2026-12-11
+    checked: 2026-12-21
     sources:
       - https://www.samba.org/samba/history/security.html
       - https://www.samba.org/samba/security/CVE-2026-110538.html
       - https://www.samba.org/samba/security/CVE-2026-120972.html
-      - https://www.samba.org/samba/security/CVE-2026-126983.html
 
   # Needs Ben's decision (11 December 2026): whether the NetWeaver kernel's Extended Passport (EPP)
   # library, which SAP also ships in Web Dispatcher, HANA, XS Advanced and Content Server, falls
@@ -1627,8 +1624,10 @@ candidates:
       Server 19.3 to 19.32, 21.3 to 21.24 and 23.4.0 to 23.26.3 (fixed in the December 2026 Critical
       Security Patch Update; 19.33 and 23.26.4); Xint traced it back to 9.2.0.1. Not in CISA KEV;
       CISA's assessment says no exploitation, automatable, total impact. Singapore's CSA (17
-      December) says a proof of concept is public; Tenable (16 December) says only an unverified
-      third-party repository claims exploit code, and Orca says no weaponized code exists. The
+      December) says a proof of concept is public, and Datadog (17 December) says it built a working
+      exploit itself, that a third-party exploit went up on GitHub the day after the patch, and that
+      Lupovis saw scanners use it, none going past the vulnerability check. Datadog has seen no
+      exploitation. The
       judgement call is membership: Oracle Database Server is Oracle's own product, the stored
       inventories list only its JDBC driver (NetApp SnapCenter), and no source names other product
       lines or appliances that ship an affected database. If it counts as a vendor engine (Oracle
@@ -1643,9 +1642,34 @@ candidates:
       ranges (19.3 to 19.32, 21.3 to 21.24, 23.4.0 to 23.26.3, as last_affected), and an incident
       note on the XML DB HTTP exposure.
     since: 2026-12-19
-    checked: 2026-12-19
+    checked: 2026-12-21
     sources:
+      - https://securitylabs.datadoghq.com/articles/oracle24shell-pre-authentication-rce-oracle-database/
       - https://www.cve.org/CVERecord?id=CVE-2026-127507
       - https://tenable.com/blog/oracle24shell-cve-2026-127507-frequently-asked-questions-about-remote-code-execution
       - https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-183/
       - https://orca.security/resources/blog/cve-2026-127507-oracle24shell-24-year-old-oracle-database-flaw-enables-pre-auth-remote-code-execution/
+
+  # Apple's 21 December 2026 updates. The same release's CVE-2026-145459, which Apple says may have
+  # been exploited, is in iOS's own backup service and rated local, so it is a single-product flaw.
+  - id: boringssl-apple-cve-2026-114015
+    name: "BoringSSL in Apple's systems: certificate validation flaw (CVE-2026-114015)"
+    cves: [CVE-2026-114015]
+    component: boringssl
+    status: not-exploited
+    why: >-
+      Apple's advisories of 21 December 2026 put it in the boringssl component of iOS, iPadOS,
+      macOS, tvOS, watchOS, visionOS, HomePod and Safari: someone in a privileged network position
+      may intercept traffic. CISA scores it 8.1 (AV:N, high complexity, no login, no user action)
+      and says no exploitation. BoringSSL is bundled by many vendors, but the record names only
+      Apple's products, and neither Apple nor the upstream commit titles of 8 to 21 December say
+      whether Google's BoringSSL has the flaw. No exploit code or name was found.
+    recheck: >-
+      An upstream BoringSSL, Chrome or Android advisory for the same flaw, public exploit code, or
+      an exploitation report. If upstream is affected, BoringSSL would need a watchlist entry;
+      it has no releases, so check that a version range means something first.
+    since: 2026-12-21
+    checked: 2026-12-21
+    sources:
+      - https://support.apple.com/en-us/150281
+      - https://www.cve.org/CVERecord?id=CVE-2026-114015

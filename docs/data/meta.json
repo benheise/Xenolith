@@ -1,5 +1,5 @@
 {
- "built": "2026-12-21T16:18:00Z",
+ "built": "2026-12-22T02:27:55Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -53,7 +53,7 @@
     }
    ],
    "flagged_total": 6,
-   "products": 134,
+   "products": 137,
    "unfixed": 3,
    "score": {
     "act": 1.0,
@@ -63,13 +63,13 @@
     "t": 91,
     "x": 40.0,
     "r": 25.0,
-    "p": 10.9,
+    "p": 11.0,
     "s": 14.8,
     "basis": "kev",
     "dev": "2026-12-11",
     "devk": "report",
     "v": "CVE-2026-142748",
-    "n": 134,
+    "n": 137,
     "u": 3
    },
    "cisa": {
@@ -174,7 +174,7 @@
     "i": 1,
     "r": 18,
     "f": 82,
-    "n": 30
+    "n": 33
    },
    "prev": [
     1,
@@ -326,7 +326,7 @@
    "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
    "flagged": [],
    "flagged_total": 0,
-   "products": 58,
+   "products": 60,
    "unfixed": 25,
    "score": {
     "act": 1.0,
@@ -335,13 +335,13 @@
     "t": 81,
     "x": 35.0,
     "r": 25.0,
-    "p": 12.7,
+    "p": 12.8,
     "s": 7.8,
     "basis": "kev",
     "dev": "2026-12-16",
     "devk": "kev",
     "v": "CVE-2023-45648",
-    "n": 58,
+    "n": 60,
     "u": 25
    },
    "cisa": {
@@ -443,7 +443,7 @@
    "sight30": 3,
    "st": {
     "a": 25,
-    "f": 16,
+    "f": 18,
     "n": 17
    },
    "prev": [
@@ -593,7 +593,7 @@
    "note": "Two of the July 2024 mod_rewrite \"confusion\" flaws, both in CISA KEV (CVE-2024-38474 since 16 December 2026). CVE-2024-38475 needs rules whose substitution starts with a backreference or variable; CVE-2024-38474 needs rules that capture and substitute unsafely, so an encoded question mark reaches s…",
    "flagged": [],
    "flagged_total": 0,
-   "products": 43,
+   "products": 45,
    "unfixed": 2,
    "score": {
     "act": 1.0,
@@ -602,13 +602,13 @@
     "t": 79,
     "x": 35.0,
     "r": 25.0,
-    "p": 8.5,
+    "p": 8.6,
     "s": 10.3,
     "basis": "kev",
     "dev": "2026-12-16",
     "devk": "kev",
     "v": "CVE-2024-38474",
-    "n": 43,
+    "n": 45,
     "u": 2
    },
    "cisa": {
@@ -616,7 +616,7 @@
      "e": "active",
      "a": "no",
      "i": "total",
-     "ts": "2026-12-16"
+     "ts": "2026-12-17"
     },
     "bod": {
      "x": [
@@ -719,7 +719,7 @@
    "sight30": 3,
    "st": {
     "a": 2,
-    "f": 37,
+    "f": 39,
     "n": 4
    },
    "prev": [
@@ -771,7 +771,7 @@
      "e": "active",
      "a": "no",
      "i": "total",
-     "ts": "2026-12-10"
+     "ts": "2026-12-11"
     },
     "bod": {
      "x": [
@@ -859,174 +859,6 @@
    "prev": [
     6,
     79
-   ]
-  },
-  {
-   "c": "php",
-   "component": "PHP runtime",
-   "title": "PHP2Shell",
-   "cves": [
-    "CVE-2026-109618",
-    "CVE-2026-109619"
-   ],
-   "level": "exploited",
-   "date": "2026-11-12",
-   "kev": "2026-10-26",
-   "kev_cves": 2,
-   "note": "",
-   "flagged": [
-    {
-     "k": "check-point/quantum-security-gateway",
-     "s": "Check Point",
-     "p": "Quantum Security Gateway",
-     "x": "exploited"
-    },
-    {
-     "k": "palo-alto-networks/pan-os",
-     "s": "Palo Alto Networks",
-     "p": "PAN-OS",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 892,
-   "unfixed": 206,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 78,
-    "x": 35.0,
-    "r": 11.4,
-    "p": 19.8,
-    "s": 11.3,
-    "basis": "kev",
-    "dev": "2026-11-12",
-    "devk": "report",
-    "v": "CVE-2026-109618",
-    "n": 889,
-    "u": 205
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total",
-     "ts": "2026-10-21"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.99999,
-   "scores": [
-    {
-     "v": "CVE-2026-109618",
-     "s": 9.2,
-     "e": 0.99999,
-     "k": "2026-10-26",
-     "t": 78
-    },
-    {
-     "v": "CVE-2026-109619",
-     "s": 9.2,
-     "e": 0.99999,
-     "k": "2026-10-26",
-     "t": 78
-    }
-   ],
-   "cvss": 9.2,
-   "head": [
-    "PHP runtime",
-    "PHP2Shell"
-   ],
-   "ev": {
-    "e": 0.99999,
-    "pc": 0.99999,
-    "s": [
-     1.0,
-     1.0,
-     1.0,
-     0.4508,
-     0.4508,
-     0.4508,
-     0.4508,
-     0.4508,
-     0.4508,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0,
-     1.0
-    ],
-    "from": "2026-11-22",
-    "d": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "dues": [
-    "2026-10-29"
-   ],
-   "due": "2026-10-29",
-   "d": "PHP uses longjmp() for out-of-memory (OOM) errors to exit the current context and abort handling of the request. Some contexts may not properly account for this scenario and leave request memory in an uninitialized state before performing an allocation. The subsequent request cleanup procedure may read or branch on this memory.",
-   "pub": "2026-10-21",
-   "tree": [
-    "Track",
-    "Attend",
-    "Act"
-   ],
-   "euvd": {
-    "id": "EUVD-2026-107260",
-    "added": "2026-10-26"
-   },
-   "cv": {
-    "score": 9.2,
-    "version": "4.0",
-    "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
-   },
-   "k": "2026-10-26",
-   "own": {
-    "due": "2026-10-29"
-   },
-   "sight30": 28,
-   "rep": "2026-11-12",
-   "st": {
-    "a": 206,
-    "i": 76,
-    "r": 2,
-    "f": 198,
-    "n": 410
-   },
-   "prev": [
-    7,
-    78
    ]
   },
   {
@@ -1310,6 +1142,174 @@
    ]
   },
   {
+   "c": "php",
+   "component": "PHP runtime",
+   "title": "PHP2Shell",
+   "cves": [
+    "CVE-2026-109618",
+    "CVE-2026-109619"
+   ],
+   "level": "exploited",
+   "date": "2026-11-12",
+   "kev": "2026-10-26",
+   "kev_cves": 2,
+   "note": "",
+   "flagged": [
+    {
+     "k": "check-point/quantum-security-gateway",
+     "s": "Check Point",
+     "p": "Quantum Security Gateway",
+     "x": "exploited"
+    },
+    {
+     "k": "palo-alto-networks/pan-os",
+     "s": "Palo Alto Networks",
+     "p": "PAN-OS",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 895,
+   "unfixed": 206,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 10.9,
+    "p": 19.8,
+    "s": 11.3,
+    "basis": "kev",
+    "dev": "2026-11-12",
+    "devk": "report",
+    "v": "CVE-2026-109618",
+    "n": 892,
+    "u": 205
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total",
+     "ts": "2026-10-21"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.99999,
+   "scores": [
+    {
+     "v": "CVE-2026-109618",
+     "s": 9.2,
+     "e": 0.99999,
+     "k": "2026-10-26",
+     "t": 77
+    },
+    {
+     "v": "CVE-2026-109619",
+     "s": 9.2,
+     "e": 0.99999,
+     "k": "2026-10-26",
+     "t": 77
+    }
+   ],
+   "cvss": 9.2,
+   "head": [
+    "PHP runtime",
+    "PHP2Shell"
+   ],
+   "ev": {
+    "e": 0.99999,
+    "pc": 0.99999,
+    "s": [
+     1.0,
+     1.0,
+     1.0,
+     0.4508,
+     0.4508,
+     0.4508,
+     0.4508,
+     0.4508,
+     0.4508,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "from": "2026-11-22",
+    "d": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dues": [
+    "2026-10-29"
+   ],
+   "due": "2026-10-29",
+   "d": "PHP uses longjmp() for out-of-memory (OOM) errors to exit the current context and abort handling of the request. Some contexts may not properly account for this scenario and leave request memory in an uninitialized state before performing an allocation. The subsequent request cleanup procedure may read or branch on this memory.",
+   "pub": "2026-10-21",
+   "tree": [
+    "Track",
+    "Attend",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-107260",
+    "added": "2026-10-26"
+   },
+   "cv": {
+    "score": 9.2,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-10-26",
+   "own": {
+    "due": "2026-10-29"
+   },
+   "sight30": 28,
+   "rep": "2026-11-12",
+   "st": {
+    "a": 206,
+    "i": 76,
+    "r": 2,
+    "f": 201,
+    "n": 410
+   },
+   "prev": [
+    7,
+    78
+   ]
+  },
+  {
    "c": "f5-tmm",
    "component": "F5 Traffic Management Microkernel (TMM)",
    "title": "BIG-IP APM VDI code injection",
@@ -1579,6 +1579,117 @@
    ]
   },
   {
+   "c": "nodejs",
+   "component": "Node.js",
+   "title": "JSON.parse memory corruption",
+   "cves": [
+    "CVE-2026-143945"
+   ],
+   "level": "demonstrated_preauth",
+   "date": "2026-12-17",
+   "note": "Critical (9.8), no login. When JSON.parse() rejects certain deeply nested, malformed documents, the JSON parser in V8 14.6, which Node.js 26 bundles, leaves the process's memory corrupted even if the error is caught, so any Node.js 26 service that parses JSON from a request, including through a fra…",
+   "flagged": [
+    {
+     "k": "nodejs/node",
+     "s": "nodejs",
+     "p": "node",
+     "x": "demonstrated_preauth"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 22,
+   "unfixed": 7,
+   "score": {
+    "like": 1.0,
+    "lev": 0.00204,
+    "lev90": 0.00204,
+    "sev": "ssvc",
+    "t": 77,
+    "x": 28.0,
+    "r": 25.0,
+    "p": 9.1,
+    "s": 14.8,
+    "basis": "weaponized",
+    "dev": "2026-12-17",
+    "devk": "report",
+    "v": "CVE-2026-143945",
+    "n": 22,
+    "u": 7
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-12-17"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.0479,
+   "scores": [
+    {
+     "v": "CVE-2026-143945",
+     "s": 9.8,
+     "e": 0.0479,
+     "t": 77,
+     "l": 0.00204
+    }
+   ],
+   "cvss": 9.8,
+   "head": [
+    "Node.js",
+    "JSON.parse memory corruption"
+   ],
+   "ev": {
+    "e": 0.0479,
+    "pc": 0.92371,
+    "s": [
+     0.0122,
+     0.0479,
+     0.0479,
+     0.0479
+    ],
+    "from": "2026-12-18",
+    "d": [
+     0.0,
+     null,
+     null
+    ]
+   },
+   "d": "A use-after-free in the JSON parser of V8, the JavaScript engine bundled with Node.js, lets malformed input corrupt process memory. When JSON.parse() rejects certain deeply nested, malformed documents, the iterative parser in JsonParser::ParseJsonValue() returns early from several syntax error paths without unwinding its continuation stack, so the per-level HandleScopes are closed out of order and a handle block tha…",
+   "pub": "2026-12-17",
+   "tree": [
+    "Track",
+    "Track",
+    "Attend"
+   ],
+   "cv": {
+    "score": 9.8,
+    "version": "3.0",
+    "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "rep": "2026-12-17",
+   "st": {
+    "a": 7,
+    "f": 9,
+    "n": 6
+   },
+   "prev": [
+    15,
+    76
+   ]
+  },
+  {
    "c": "iis",
    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
    "title": "IIS2Bleed",
@@ -1615,7 +1726,7 @@
      "e": "active",
      "a": "yes",
      "i": "partial",
-     "ts": "2026-12-16"
+     "ts": "2026-12-17"
     },
     "bod": {
      "x": [
@@ -1715,28 +1826,28 @@
     "CVE-2026-113425"
    ],
    "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.",
-   "products": 249,
-   "unfixed": 23,
+   "products": 251,
+   "unfixed": 21,
    "level": "none",
    "date": "2026-12-21",
    "flagged": [],
    "flagged_total": 0,
    "score": {
     "like": 0.9065,
-    "lev": 0.10931,
-    "lev90": 0.10931,
+    "lev": 0.12456,
+    "lev90": 0.12456,
     "sev": "ssvc",
     "t": 77,
     "x": 25.4,
     "r": 25.0,
-    "p": 15.1,
+    "p": 14.9,
     "s": 11.3,
     "basis": "epss",
     "dev": "2026-12-21",
     "devk": "epss",
     "v": "CVE-2026-123007",
-    "n": 244,
-    "u": 23
+    "n": 246,
+    "u": 21
    },
    "cisa": {
     "ssvc": {
@@ -1763,35 +1874,35 @@
      "s": 9.2,
      "e": 0.9065,
      "t": 77,
-     "l": 0.10931
+     "l": 0.12456
     },
     {
      "v": "CVE-2026-123633",
      "s": 9.2,
      "e": 0.24259,
-     "t": 49,
-     "l": 0.08799
+     "t": 48,
+     "l": 0.09555
     },
     {
      "v": "CVE-2026-123634",
      "s": 9.2,
      "e": 0.18333,
      "t": 45,
-     "l": 0.03395
+     "l": 0.03997
     },
     {
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.17334,
-     "t": 45,
-     "l": 0.03454
+     "t": 44,
+     "l": 0.04022
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.14872,
      "t": 44,
-     "l": 0.03046
+     "l": 0.03534
     }
    ],
    "cvss": 9.2,
@@ -1854,11 +1965,15 @@
     "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
    },
    "st": {
-    "a": 23,
-    "i": 37,
-    "f": 98,
-    "n": 91
-   }
+    "a": 21,
+    "i": 29,
+    "f": 100,
+    "n": 101
+   },
+   "prev": [
+    13,
+    77
+   ]
   },
   {
    "c": "sap-netweaver",
@@ -1934,22 +2049,22 @@
      "v": "CVE-2026-76964",
      "s": 10.0,
      "e": 0.00976,
-     "t": 27,
-     "l": 0.0082
+     "t": 26,
+     "l": 0.00852
     },
     {
      "v": "CVE-2026-89126",
      "s": 10.0,
      "e": 0.00811,
-     "t": 27,
-     "l": 0.00754
+     "t": 26,
+     "l": 0.00781
     },
     {
      "v": "CVE-2026-89103",
      "s": 10.0,
      "e": 0.00598,
-     "t": 27,
-     "l": 0.00562
+     "t": 26,
+     "l": 0.00582
     }
    ],
    "cvss": 10.0,
@@ -2024,116 +2139,9 @@
     "f": 4
    },
    "prev": [
-    13,
+    14,
     76
    ]
-  },
-  {
-   "c": "nodejs",
-   "component": "Node.js",
-   "title": "JSON.parse memory corruption",
-   "cves": [
-    "CVE-2026-143945"
-   ],
-   "level": "demonstrated_preauth",
-   "date": "2026-12-17",
-   "note": "Critical (9.8), no login. When JSON.parse() rejects certain deeply nested, malformed documents, the JSON parser in V8 14.6, which Node.js 26 bundles, leaves the process's memory corrupted even if the error is caught, so any Node.js 26 service that parses JSON from a request, including through a fra…",
-   "flagged": [
-    {
-     "k": "nodejs/node",
-     "s": "nodejs",
-     "p": "node",
-     "x": "demonstrated_preauth"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 13,
-   "unfixed": 6,
-   "score": {
-    "like": 1.0,
-    "lev": 0.00163,
-    "lev90": 0.00163,
-    "sev": "ssvc",
-    "t": 76,
-    "x": 28.0,
-    "r": 25.0,
-    "p": 8.0,
-    "s": 14.8,
-    "basis": "weaponized",
-    "dev": "2026-12-17",
-    "devk": "report",
-    "v": "CVE-2026-143945",
-    "n": 13,
-    "u": 6
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-17"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.0479,
-   "scores": [
-    {
-     "v": "CVE-2026-143945",
-     "s": 9.8,
-     "e": 0.0479,
-     "t": 76,
-     "l": 0.00163
-    }
-   ],
-   "cvss": 9.8,
-   "head": [
-    "Node.js",
-    "JSON.parse memory corruption"
-   ],
-   "ev": {
-    "e": 0.0479,
-    "pc": 0.92371,
-    "s": [
-     0.0122,
-     0.0479,
-     0.0479,
-     0.0479
-    ],
-    "from": "2026-12-18",
-    "d": [
-     0.0,
-     null,
-     null
-    ]
-   },
-   "d": "A use-after-free in the JSON parser of V8, the JavaScript engine bundled with Node.js, lets malformed input corrupt process memory. When JSON.parse() rejects certain deeply nested, malformed documents, the iterative parser in JsonParser::ParseJsonValue() returns early from several syntax error paths without unwinding its continuation stack, so the per-level HandleScopes are closed out of order and a handle block tha…",
-   "pub": "2026-12-17",
-   "tree": [
-    "Track",
-    "Track",
-    "Attend"
-   ],
-   "cv": {
-    "score": 9.8,
-    "version": "3.0",
-    "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-   },
-   "rep": "2026-12-17",
-   "st": {
-    "a": 6,
-    "f": 2,
-    "n": 5
-   }
   }
  ],
  "epss_date": "2026-12-21",
@@ -2232,7 +2240,7 @@
     }
    ],
    "flagged_total": 1,
-   "products": 5790,
+   "products": 5780,
    "unfixed": 949,
    "score": {
     "act": 1.0,
@@ -2248,7 +2256,7 @@
     "dev": "2023-05-01",
     "devk": "kev",
     "v": "CVE-2021-44228",
-    "n": 5745,
+    "n": 5735,
     "u": 892
    },
    "cisa": {
@@ -2526,9 +2534,9 @@
     "act": 1.0,
     "actk": "statement",
     "sev": "ssvc",
-    "t": 72,
+    "t": 71,
     "x": 35.0,
-    "r": 23.4,
+    "r": 22.8,
     "p": 1.2,
     "s": 12.0,
     "basis": "statement",
@@ -2562,19 +2570,19 @@
      "v": "CVE-2026-124450",
      "s": 9.3,
      "e": 0.03597,
-     "t": 71
+     "t": 70
     },
     {
      "v": "CVE-2026-32238",
      "s": 9.1,
      "e": 0.02664,
-     "t": 71
+     "t": 70
     },
     {
      "v": "CVE-2026-24849",
      "s": 10.0,
      "e": 0.02142,
-     "t": 72
+     "t": 71
     },
     {
      "v": "CVE-2026-124490",
@@ -2604,10 +2612,56 @@
      "v": "CVE-2026-126443",
      "s": 7.1,
      "e": 0.00379,
-     "t": 66
+     "t": 65
     }
    ],
    "cvss": 10.0
+  },
+  {
+   "c": "cacti",
+   "component": "Cacti",
+   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
+   "cves": [
+    "GHSA-5X85-G4VC-GQ53"
+   ],
+   "level": "exploited",
+   "date": "2026-11-29",
+   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
+   "flagged": [
+    {
+     "k": "cacti/cacti",
+     "s": "Cacti",
+     "p": "Cacti",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "statement",
+    "t": 71,
+    "x": 35.0,
+    "r": 20.1,
+    "p": 2.4,
+    "s": 13.2,
+    "basis": "statement",
+    "dev": "2026-11-29",
+    "devk": "report",
+    "v": "GHSA-5X85-G4VC-GQ53",
+    "n": 1,
+    "u": 1
+   },
+   "cisa": {},
+   "scores": [
+    {
+     "v": "GHSA-5X85-G4VC-GQ53",
+     "s": 8.8,
+     "t": 71
+    }
+   ],
+   "cvss": 8.8
   },
   {
    "c": "drupal",
@@ -2637,9 +2691,9 @@
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
-    "t": 71,
+    "t": 70,
     "x": 35.0,
-    "r": 19.6,
+    "r": 19.0,
     "p": 1.2,
     "s": 14.8,
     "basis": "kev",
@@ -2675,63 +2729,17 @@
      "s": 9.8,
      "e": 0.55343,
      "k": "2026-11-27",
-     "t": 71
+     "t": 70
     },
     {
      "v": "CVE-2026-132165",
      "s": 8.1,
      "e": 0.77298,
      "k": "2026-11-24",
-     "t": 66
+     "t": 65
     }
    ],
    "cvss": 9.8
-  },
-  {
-   "c": "cacti",
-   "component": "Cacti",
-   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
-   "cves": [
-    "GHSA-5X85-G4VC-GQ53"
-   ],
-   "level": "exploited",
-   "date": "2026-11-29",
-   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
-   "flagged": [
-    {
-     "k": "cacti/cacti",
-     "s": "Cacti",
-     "p": "Cacti",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "statement",
-    "t": 71,
-    "x": 35.0,
-    "r": 20.7,
-    "p": 2.4,
-    "s": 13.2,
-    "basis": "statement",
-    "dev": "2026-11-29",
-    "devk": "report",
-    "v": "GHSA-5X85-G4VC-GQ53",
-    "n": 1,
-    "u": 1
-   },
-   "cisa": {},
-   "scores": [
-    {
-     "v": "GHSA-5X85-G4VC-GQ53",
-     "s": 8.8,
-     "t": 71
-    }
-   ],
-   "cvss": 8.8
   },
   {
    "c": "pan-os",
@@ -2877,24 +2885,24 @@
     }
    ],
    "flagged_total": 11,
-   "products": 614,
-   "unfixed": 90,
+   "products": 638,
+   "unfixed": 102,
    "score": {
     "like": 0.75,
-    "lev": 0.10259,
-    "lev90": 0.10259,
+    "lev": 0.1264,
+    "lev90": 0.1264,
     "sev": "ssvc",
     "t": 70,
     "x": 21.0,
-    "r": 19.6,
-    "p": 19.0,
+    "r": 19.0,
+    "p": 19.2,
     "s": 10.3,
     "basis": "sold",
     "dev": "2026-11-27",
     "devk": "epss",
     "v": "CVE-2026-114938",
-    "n": 614,
-    "u": 90
+    "n": 638,
+    "u": 102
    },
    "cisa": {
     "ssvc": {
@@ -2920,7 +2928,7 @@
      "s": 8.1,
      "e": 0.72739,
      "t": 70,
-     "l": 0.10259
+     "l": 0.1264
     }
    ],
    "cvss": 8.1
@@ -2992,34 +3000,10 @@
  },
  "changes": [
   {
-   "date": "2026-12-21",
-   "cve": "CVE-2026-41225",
-   "kind": "rank",
-   "text": "Left the top 15 (was rank 15)",
-   "i": "Exploited flaws (CISA KEV)",
-   "c": "f5-control-plane",
-   "head": [
-    "F5 BIG-IP and BIG-IQ management interface",
-    "Incorrect Use of Privileged APIs"
-   ]
-  },
-  {
-   "date": "2026-12-21",
-   "cve": "CVE-2026-131530",
-   "kind": "rank",
-   "text": "Left the top 15 (was rank 14)",
-   "i": "Anti-Spam engine email-header code injection",
-   "c": "cisco-asyncos",
-   "head": [
-    "Cisco AsyncOS",
-    "Anti-Spam engine email-header code injection"
-   ]
-  },
-  {
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "cve": "CVE-2026-143945",
    "kind": "rank",
-   "text": "Entered the top 15 at rank 15 (score 76)",
+   "text": "Rose 3 places to rank 12 (score 76 to 77)",
    "i": "JSON.parse memory corruption",
    "c": "nodejs",
    "head": [
@@ -3028,63 +3012,27 @@
    ]
   },
   {
-   "date": "2026-12-21",
-   "cve": "CVE-2026-123007",
-   "kind": "rank",
-   "text": "Entered the top 15 at rank 13 (score 77)",
-   "i": "NGINX2Root",
-   "c": "nginx",
-   "head": [
-    "nginx",
-    "NGINX2Root"
-   ]
-  },
-  {
-   "date": "2026-12-21",
-   "cve": "CVE-2026-143945",
-   "kind": "exploit",
-   "text": "Nuclei detection template published",
-   "i": "JSON.parse memory corruption",
-   "c": "nodejs",
-   "head": [
-    "Node.js",
-    "JSON.parse memory corruption"
-   ]
-  },
-  {
-   "date": "2026-12-21",
-   "cve": "CVE-2026-120705",
-   "kind": "exploit",
-   "text": "Nuclei detection template published",
-   "i": "November 2026 WFS flaws",
-   "c": "geoserver",
-   "head": [
-    "GeoServer",
-    "November 2026 WFS flaws"
-   ]
-  },
-  {
-   "date": "2026-12-21",
-   "cve": "CVE-2026-143945",
+   "date": "2026-12-22",
+   "cve": "CVE-2026-34486",
    "kind": "score",
-   "text": "Threat score band: High → Critical (76)",
-   "i": "JSON.parse memory corruption",
-   "c": "nodejs",
+   "text": "Threat score band: Medium → High (55)",
+   "i": "EncryptInterceptor bypass",
+   "c": "tomcat",
    "head": [
-    "Node.js",
-    "JSON.parse memory corruption"
+    "Apache Tomcat",
+    "EncryptInterceptor bypass"
    ]
   },
   {
-   "date": "2026-12-21",
-   "cve": "CVE-2026-123007",
+   "date": "2026-12-22",
+   "cve": "CVE-2026-125632",
    "kind": "score",
-   "text": "Threat score band: High → Critical (77)",
-   "i": "NGINX2Root",
-   "c": "nginx",
+   "text": "Threat score band: Medium → High (55)",
+   "i": "Anonymous svcctl memory disclosure (December 2026)",
+   "c": "samba",
    "head": [
-    "nginx",
-    "NGINX2Root"
+    "Samba",
+    "Anonymous svcctl memory disclosure"
    ]
   }
  ],
@@ -3101,33 +3049,12 @@
   "cvss"
  ],
  "since": {
-  "day": "2026-12-20",
-  "left": [
-   {
-    "c": "cisco-asyncos",
-    "v": "CVE-2026-131530",
-    "title": "Anti-Spam engine email-header code injection",
-    "head": [
-     "Cisco AsyncOS",
-     "Anti-Spam engine email-header code injection"
-    ],
-    "rank": 14
-   },
-   {
-    "c": "f5-control-plane",
-    "v": "CVE-2026-41225",
-    "title": "F5 BIG-IP Incorrect Use of Privileged APIs",
-    "head": [
-     "F5 BIG-IP and BIG-IQ management interface",
-     "Incorrect Use of Privileged APIs"
-    ],
-    "rank": 15
-   }
-  ]
+  "day": "2026-12-21",
+  "left": []
  },
  "kpi": {
-  "new": 2,
-  "kev7": 11,
+  "new": 0,
+  "kev7": 10,
   "kev7_before": 11,
   "due7": 1,
   "due_peak": [
@@ -3135,16 +3062,15 @@
    1
   ],
   "dues": {
-   "2026-12-19": 7,
    "2026-12-20": 1,
    "2026-12-24": 1,
    "2026-12-30": 2
   },
   "rw": 1,
-  "watched": 648
+  "watched": 649
  },
  "enrich": {
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-22",
   "kev": {
    "version": "2026.12.18",
    "count": 1861
@@ -3154,28 +3080,28 @@
     "ok": "2026-12-21"
    },
    "cve": {
-    "ok": "2026-12-21"
+    "ok": "2026-12-22"
    },
    "cwe": {
-    "ok": "2026-12-21"
+    "ok": "2026-12-22"
    },
    "edb": {
-    "ok": "2026-12-21"
+    "ok": "2026-12-22"
    },
    "euvd": {
-    "ok": "2026-12-21"
+    "ok": "2026-12-22"
    },
    "kev": {
-    "ok": "2026-12-21"
+    "ok": "2026-12-22"
    },
    "msf": {
-    "ok": "2026-12-21"
+    "ok": "2026-12-22"
    },
    "nuclei": {
-    "ok": "2026-12-21"
+    "ok": "2026-12-22"
    },
    "vulnrichment": {
-    "ok": "2026-12-21"
+    "ok": "2026-12-22"
    }
   }
  },
@@ -3186,18 +3112,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 26387,
-  "products_with_data": 9747,
+  "assertions": 26607,
+  "products_with_data": 9744,
   "inventories": 532,
   "inventory_components": 414495,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
-  "spine_products": 17430,
-  "product_cve_lists": 5765,
+  "spine_products": 17427,
+  "product_cve_lists": 5766,
   "spine_only_shown": 4968,
   "components": 123,
-  "scored_items": 526,
-  "scored_cves": 648,
+  "scored_items": 527,
+  "scored_cves": 649,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -3382,18 +3308,18 @@
     }
    ],
    "kev": 5,
-   "assertions": 1215,
-   "products": 993,
-   "stated": 993,
+   "assertions": 1227,
+   "products": 996,
+   "stated": 996,
    "vex": true,
-   "contains": 644,
+   "contains": 654,
    "in_range": 81,
    "verdicts": {
-    "fixed": 337,
+    "fixed": 347,
     "workaround": 20,
     "affected": 203,
     "under_investigation": 76,
-    "not_affected": 231,
+    "not_affected": 233,
     "present": 84,
     "absent": 262,
     "runtime_dependent": 2
@@ -3455,17 +3381,17 @@
     }
    ],
    "kev": 1,
-   "assertions": 644,
-   "products": 444,
-   "stated": 444,
+   "assertions": 647,
+   "products": 447,
+   "stated": 447,
    "vex": true,
-   "contains": 524,
+   "contains": 526,
    "in_range": 44,
    "verdicts": {
     "present": 102,
-    "fixed": 279,
+    "fixed": 281,
+    "not_affected": 86,
     "workaround": 123,
-    "not_affected": 85,
     "absent": 35,
     "affected": 20
    },
@@ -3970,17 +3896,17 @@
     }
    ],
    "kev": 2,
-   "assertions": 7592,
-   "products": 6212,
-   "stated": 6212,
+   "assertions": 7600,
+   "products": 6202,
+   "stated": 6202,
    "vex": true,
-   "contains": 2685,
+   "contains": 2689,
    "in_range": 11,
    "verdicts": {
-    "not_affected": 4347,
+    "not_affected": 4351,
     "unknown": 401,
     "affected": 926,
-    "fixed": 1397,
+    "fixed": 1401,
     "under_investigation": 159,
     "workaround": 271,
     "present": 91
@@ -4023,16 +3949,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 3976,
-   "products": 3862,
-   "stated": 3862,
+   "assertions": 3977,
+   "products": 3851,
+   "stated": 3851,
    "vex": true,
-   "contains": 154,
+   "contains": 155,
    "in_range": 27,
    "verdicts": {
     "not_affected": 3813,
+    "fixed": 88,
     "workaround": 18,
-    "fixed": 87,
     "present": 32,
     "under_investigation": 9,
     "affected": 17
@@ -4073,15 +3999,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 160,
-   "products": 70,
-   "stated": 70,
+   "assertions": 162,
+   "products": 72,
+   "stated": 72,
    "vex": true,
    "contains": 133,
    "in_range": 0,
    "verdicts": {
-    "present": 133,
-    "not_affected": 27
+    "not_affected": 29,
+    "present": 133
    },
    "exploitation": {}
   },
@@ -4119,17 +4045,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 193,
-   "products": 95,
-   "stated": 95,
+   "assertions": 195,
+   "products": 97,
+   "stated": 97,
    "vex": true,
-   "contains": 168,
+   "contains": 169,
    "in_range": 23,
    "verdicts": {
     "workaround": 19,
-    "present": 119,
-    "not_affected": 25,
-    "fixed": 30
+    "not_affected": 26,
+    "fixed": 31,
+    "present": 119
    },
    "exploitation": {}
   },
@@ -4169,15 +4095,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 88,
-   "products": 70,
-   "stated": 70,
+   "assertions": 90,
+   "products": 72,
+   "stated": 72,
    "vex": true,
-   "contains": 87,
+   "contains": 89,
    "in_range": 6,
    "verdicts": {
+    "fixed": 50,
     "present": 27,
-    "fixed": 48,
     "workaround": 12,
     "not_affected": 1
    },
@@ -4218,15 +4144,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 251,
-   "products": 109,
-   "stated": 109,
+   "assertions": 253,
+   "products": 111,
+   "stated": 111,
    "vex": true,
-   "contains": 236,
+   "contains": 238,
    "in_range": 24,
    "verdicts": {
+    "fixed": 52,
     "present": 173,
-    "fixed": 50,
     "not_affected": 11,
     "workaround": 13,
     "absent": 4
@@ -4334,17 +4260,17 @@
     }
    ],
    "kev": 1,
-   "assertions": 1071,
-   "products": 540,
-   "stated": 540,
+   "assertions": 1073,
+   "products": 542,
+   "stated": 542,
    "vex": true,
-   "contains": 684,
+   "contains": 685,
    "in_range": 81,
    "verdicts": {
     "workaround": 259,
-    "fixed": 165,
+    "fixed": 166,
+    "not_affected": 139,
     "present": 249,
-    "not_affected": 138,
     "under_investigation": 1,
     "affected": 11,
     "absent": 248
@@ -4394,15 +4320,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 116,
-   "products": 65,
-   "stated": 65,
+   "assertions": 117,
+   "products": 66,
+   "stated": 66,
    "vex": true,
-   "contains": 116,
+   "contains": 117,
    "in_range": 24,
    "verdicts": {
+    "fixed": 27,
     "present": 84,
-    "fixed": 26,
     "workaround": 6
    },
    "exploitation": {}
@@ -4491,16 +4417,16 @@
     }
    ],
    "kev": 1,
-   "assertions": 189,
-   "products": 90,
-   "stated": 90,
+   "assertions": 191,
+   "products": 92,
+   "stated": 92,
    "vex": true,
-   "contains": 182,
+   "contains": 183,
    "in_range": 20,
    "verdicts": {
     "present": 139,
-    "fixed": 29,
-    "not_affected": 7,
+    "not_affected": 8,
+    "fixed": 30,
     "workaround": 14
    },
    "exploitation": {}
@@ -4567,14 +4493,14 @@
     }
    ],
    "kev": 5,
-   "assertions": 200,
-   "products": 182,
-   "stated": 182,
+   "assertions": 204,
+   "products": 185,
+   "stated": 185,
    "vex": true,
    "contains": 128,
    "in_range": 0,
    "verdicts": {
-    "not_affected": 51,
+    "not_affected": 55,
     "runtime_dependent": 20,
     "affected": 4,
     "fixed": 116,
@@ -4944,19 +4870,19 @@
     }
    ],
    "kev": 13,
-   "assertions": 1205,
-   "products": 756,
-   "stated": 756,
+   "assertions": 1231,
+   "products": 780,
+   "stated": 780,
    "vex": true,
-   "contains": 858,
+   "contains": 876,
    "in_range": 80,
    "verdicts": {
-    "fixed": 568,
-    "runtime_dependent": 23,
-    "workaround": 55,
-    "not_affected": 260,
+    "fixed": 574,
+    "not_affected": 262,
+    "runtime_dependent": 29,
+    "affected": 89,
+    "workaround": 56,
     "under_investigation": 32,
-    "affected": 78,
     "present": 157,
     "absent": 32
    },
@@ -4987,7 +4913,7 @@
       "CVE-2026-121810",
       "CVE-2026-113425"
      ],
-     "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept for CVE-2026-123007 is public (Rapid7); not in CISA KEV as of 2026-11-19.",
+     "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept for CVE-2026-123007 is public (Rapid7). Exploitation is claimed but not shown: Singapore's CSA said on 26 November that CVE-2026-123007 is reportedly being exploited, naming no source, and F5 says it knows of such reports but has found no technical evidence for them. Not in CISA KEV as of 2026-12-21.",
      "affected": [
       {
        "cves": [
@@ -5091,19 +5017,19 @@
     }
    ],
    "kev": 0,
-   "assertions": 609,
-   "products": 297,
-   "stated": 297,
+   "assertions": 627,
+   "products": 299,
+   "stated": 299,
    "vex": true,
-   "contains": 460,
+   "contains": 476,
    "in_range": 51,
    "verdicts": {
-    "fixed": 350,
-    "workaround": 19,
-    "under_investigation": 37,
-    "not_affected": 101,
+    "fixed": 368,
+    "workaround": 16,
+    "not_affected": 111,
     "present": 75,
-    "affected": 16,
+    "affected": 17,
+    "under_investigation": 29,
     "absent": 11
    },
    "exploitation": {}
@@ -5408,16 +5334,16 @@
     }
    ],
    "kev": 7,
-   "assertions": 534,
-   "products": 231,
-   "stated": 231,
+   "assertions": 549,
+   "products": 233,
+   "stated": 233,
    "vex": true,
-   "contains": 424,
+   "contains": 435,
    "in_range": 38,
    "verdicts": {
-    "fixed": 262,
+    "fixed": 273,
+    "not_affected": 93,
     "present": 64,
-    "not_affected": 89,
     "absent": 21,
     "workaround": 85,
     "affected": 13
@@ -5489,17 +5415,17 @@
     }
    ],
    "kev": 2,
-   "assertions": 146,
-   "products": 124,
-   "stated": 124,
+   "assertions": 149,
+   "products": 126,
+   "stated": 126,
    "vex": true,
-   "contains": 112,
+   "contains": 114,
    "in_range": 17,
    "verdicts": {
+    "not_affected": 35,
+    "fixed": 66,
     "present": 42,
-    "workaround": 6,
-    "fixed": 64,
-    "not_affected": 34
+    "workaround": 6
    },
    "exploitation": {}
   },
@@ -5540,16 +5466,16 @@
     }
    ],
    "kev": 1,
-   "assertions": 370,
-   "products": 264,
-   "stated": 264,
+   "assertions": 371,
+   "products": 265,
+   "stated": 265,
    "vex": true,
-   "contains": 319,
+   "contains": 320,
    "in_range": 64,
    "verdicts": {
     "present": 172,
     "workaround": 39,
-    "fixed": 108,
+    "fixed": 109,
     "not_affected": 51
    },
    "exploitation": {}
@@ -6138,15 +6064,15 @@
     }
    ],
    "kev": 6,
-   "assertions": 371,
-   "products": 176,
-   "stated": 176,
+   "assertions": 385,
+   "products": 179,
+   "stated": 179,
    "vex": true,
-   "contains": 283,
+   "contains": 297,
    "in_range": 56,
    "verdicts": {
+    "fixed": 218,
     "present": 62,
-    "fixed": 204,
     "not_affected": 86,
     "workaround": 12,
     "affected": 5,
@@ -6189,13 +6115,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 24,
-   "products": 23,
-   "stated": 23,
+   "assertions": 27,
+   "products": 26,
+   "stated": 26,
    "vex": true,
-   "contains": 24,
+   "contains": 26,
    "in_range": 3,
    "verdicts": {
+    "affected": 2,
+    "not_affected": 1,
     "present": 4,
     "fixed": 1,
     "workaround": 19
@@ -6294,16 +6222,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 260,
-   "products": 131,
-   "stated": 131,
+   "assertions": 262,
+   "products": 133,
+   "stated": 133,
    "vex": true,
-   "contains": 260,
+   "contains": 262,
    "in_range": 105,
    "verdicts": {
     "workaround": 5,
+    "fixed": 67,
     "present": 183,
-    "fixed": 65,
     "affected": 7
    },
    "exploitation": {}
@@ -6369,16 +6297,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 343,
-   "products": 132,
-   "stated": 132,
+   "assertions": 351,
+   "products": 134,
+   "stated": 134,
    "vex": true,
-   "contains": 318,
+   "contains": 326,
    "in_range": 72,
    "verdicts": {
     "workaround": 28,
+    "fixed": 176,
     "present": 122,
-    "fixed": 168,
     "not_affected": 25
    },
    "exploitation": {}
@@ -6447,15 +6375,15 @@
     }
    ],
    "kev": 2,
-   "assertions": 158,
-   "products": 112,
-   "stated": 112,
+   "assertions": 162,
+   "products": 114,
+   "stated": 114,
    "vex": true,
-   "contains": 131,
+   "contains": 135,
    "in_range": 33,
    "verdicts": {
     "present": 53,
-    "fixed": 71,
+    "fixed": 75,
     "not_affected": 27,
     "workaround": 7
    },
@@ -6546,16 +6474,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 103,
-   "products": 52,
-   "stated": 52,
+   "assertions": 105,
+   "products": 54,
+   "stated": 54,
    "vex": true,
    "contains": 79,
    "in_range": 1,
    "verdicts": {
+    "not_affected": 26,
     "present": 75,
-    "fixed": 4,
-    "not_affected": 24
+    "fixed": 4
    },
    "exploitation": {}
   },
@@ -6631,6 +6559,36 @@
      "trackers": []
     },
     {
+     "name": "AES-128-GMAC signing nonce reuse (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126983"
+     ],
+     "note": "Someone who can intercept the traffic between an SMB client and server can recover the signing hash key and forge signed requests, reading and changing files with the user's rights even when signing is mandatory. AES-128-GMAC has been Samba's preferred signing algorithm since 4.15.0. Added for exploit code: Samba's advisory credits a proof of concept, and the reports in its bug 16314 show forged file writes accepted by stock Samba and by Windows Server 2025 (Samba calls it a flaw in the protocol, reported to Microsoft). No exploitation reported. SMB encryption or removing AES-128-GMAC from the client and server signing algorithms blocks it. Fixed in 4.23.14, 4.24.10 and 4.25.3 (10 December 2026).",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-126983"
+       ],
+       "ranges": [
+        {
+         "introduced": "4.15.0",
+         "fixed": "4.23.14"
+        },
+        {
+         "introduced": "4.24.0",
+         "fixed": "4.24.10"
+        },
+        {
+         "introduced": "4.25.0",
+         "fixed": "4.25.3"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "SambaCry",
      "year": 2017,
      "cves": [
@@ -6668,18 +6626,18 @@
     }
    ],
    "kev": 1,
-   "assertions": 79,
-   "products": 72,
-   "stated": 72,
+   "assertions": 89,
+   "products": 75,
+   "stated": 75,
    "vex": true,
-   "contains": 78,
+   "contains": 82,
    "in_range": 8,
    "verdicts": {
+    "not_affected": 7,
+    "affected": 4,
     "present": 12,
-    "fixed": 62,
-    "not_affected": 1,
-    "workaround": 3,
-    "affected": 1
+    "fixed": 63,
+    "workaround": 3
    },
    "exploitation": {
     "demonstrated_preauth": 1
@@ -6950,17 +6908,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 212,
-   "products": 135,
-   "stated": 135,
+   "assertions": 214,
+   "products": 137,
+   "stated": 137,
    "vex": true,
    "contains": 207,
    "in_range": 39,
    "verdicts": {
+    "not_affected": 7,
     "present": 128,
     "fixed": 69,
-    "affected": 10,
-    "not_affected": 5
+    "affected": 10
    },
    "exploitation": {}
   },
@@ -7000,17 +6958,17 @@
     }
    ],
    "kev": 1,
-   "assertions": 146,
-   "products": 94,
-   "stated": 94,
+   "assertions": 147,
+   "products": 95,
+   "stated": 95,
    "vex": true,
-   "contains": 103,
+   "contains": 104,
    "in_range": 13,
    "verdicts": {
+    "fixed": 14,
     "present": 81,
     "not_affected": 43,
-    "affected": 9,
-    "fixed": 13
+    "affected": 9
    },
    "exploitation": {
     "exploited": 1
@@ -7163,15 +7121,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 146,
-   "products": 104,
-   "stated": 104,
+   "assertions": 147,
+   "products": 105,
+   "stated": 105,
    "vex": true,
    "contains": 133,
    "in_range": 17,
    "verdicts": {
+    "not_affected": 14,
     "present": 72,
-    "not_affected": 13,
     "fixed": 41,
     "workaround": 20
    },
@@ -7303,15 +7261,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 166,
-   "products": 83,
-   "stated": 83,
+   "assertions": 168,
+   "products": 85,
+   "stated": 85,
    "vex": true,
-   "contains": 163,
+   "contains": 165,
    "in_range": 97,
    "verdicts": {
+    "fixed": 46,
     "present": 115,
-    "fixed": 44,
     "workaround": 4,
     "not_affected": 3
    },
@@ -7384,15 +7342,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 285,
-   "products": 223,
-   "stated": 223,
+   "assertions": 288,
+   "products": 225,
+   "stated": 225,
    "vex": true,
-   "contains": 260,
+   "contains": 263,
    "in_range": 45,
    "verdicts": {
+    "fixed": 107,
     "present": 89,
-    "fixed": 104,
     "affected": 34,
     "not_affected": 18,
     "workaround": 33,
@@ -7572,16 +7530,16 @@
     }
    ],
    "kev": 1,
-   "assertions": 96,
-   "products": 73,
-   "stated": 73,
+   "assertions": 100,
+   "products": 75,
+   "stated": 75,
    "vex": true,
-   "contains": 85,
+   "contains": 89,
    "in_range": 2,
    "verdicts": {
+    "fixed": 64,
     "present": 4,
     "affected": 9,
-    "fixed": 60,
     "not_affected": 11,
     "workaround": 12
    },
@@ -9869,17 +9827,17 @@
     }
    ],
    "kev": 72,
-   "assertions": 272,
-   "products": 80,
-   "stated": 80,
+   "assertions": 274,
+   "products": 82,
+   "stated": 82,
    "vex": true,
-   "contains": 193,
+   "contains": 194,
    "in_range": 2,
    "verdicts": {
     "present": 6,
-    "affected": 11,
+    "affected": 12,
+    "not_affected": 72,
     "fixed": 165,
-    "not_affected": 71,
     "absent": 8,
     "workaround": 11
    },
@@ -10418,15 +10376,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 94,
-   "products": 63,
-   "stated": 63,
+   "assertions": 96,
+   "products": 65,
+   "stated": 65,
    "vex": true,
-   "contains": 90,
+   "contains": 92,
    "in_range": 0,
    "verdicts": {
+    "fixed": 57,
     "present": 30,
-    "fixed": 55,
     "workaround": 5,
     "absent": 4
    },
@@ -11018,14 +10976,14 @@
     }
    ],
    "kev": 27,
-   "assertions": 629,
-   "products": 86,
-   "stated": 86,
+   "assertions": 653,
+   "products": 87,
+   "stated": 87,
    "vex": true,
-   "contains": 524,
+   "contains": 548,
    "in_range": 0,
    "verdicts": {
-    "fixed": 371,
+    "fixed": 395,
     "not_affected": 105,
     "workaround": 60,
     "affected": 93
@@ -11089,16 +11047,16 @@
     }
    ],
    "kev": 13,
-   "assertions": 355,
-   "products": 129,
-   "stated": 129,
+   "assertions": 364,
+   "products": 130,
+   "stated": 130,
    "vex": true,
-   "contains": 347,
+   "contains": 355,
    "in_range": 0,
    "verdicts": {
+    "not_affected": 9,
+    "fixed": 304,
     "present": 4,
-    "fixed": 296,
-    "not_affected": 8,
     "workaround": 7,
     "affected": 40
    },
@@ -11651,15 +11609,16 @@
     }
    ],
    "kev": 1,
-   "assertions": 167,
-   "products": 83,
-   "stated": 83,
+   "assertions": 173,
+   "products": 86,
+   "stated": 86,
    "vex": true,
-   "contains": 154,
+   "contains": 160,
    "in_range": 15,
    "verdicts": {
+    "affected": 1,
+    "fixed": 115,
     "present": 36,
-    "fixed": 110,
     "runtime_dependent": 1,
     "not_affected": 4,
     "absent": 8,
@@ -11720,18 +11679,18 @@
     }
    ],
    "kev": 0,
-   "assertions": 88,
-   "products": 53,
-   "stated": 53,
+   "assertions": 91,
+   "products": 54,
+   "stated": 54,
    "vex": true,
-   "contains": 77,
+   "contains": 80,
    "in_range": 5,
    "verdicts": {
+    "fixed": 37,
     "present": 9,
     "not_affected": 11,
     "workaround": 19,
-    "affected": 15,
-    "fixed": 34
+    "affected": 15
    },
    "exploitation": {}
   },
@@ -11759,18 +11718,18 @@
     }
    ],
    "kev": 0,
-   "assertions": 60,
-   "products": 58,
-   "stated": 58,
+   "assertions": 63,
+   "products": 61,
+   "stated": 61,
    "vex": true,
-   "contains": 54,
+   "contains": 55,
    "in_range": 0,
    "verdicts": {
+    "fixed": 37,
+    "not_affected": 4,
     "present": 9,
-    "fixed": 36,
     "absent": 4,
-    "affected": 9,
-    "not_affected": 2
+    "affected": 9
    },
    "exploitation": {}
   },
@@ -11874,14 +11833,14 @@
     }
    ],
    "kev": 7,
-   "assertions": 44,
-   "products": 43,
-   "stated": 43,
+   "assertions": 45,
+   "products": 44,
+   "stated": 44,
    "vex": true,
-   "contains": 30,
+   "contains": 31,
    "in_range": 0,
    "verdicts": {
-    "fixed": 24,
+    "fixed": 25,
     "workaround": 6,
     "not_affected": 14
    },
@@ -12035,13 +11994,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 21,
-   "products": 16,
-   "stated": 16,
+   "assertions": 22,
+   "products": 17,
+   "stated": 17,
    "vex": true,
    "contains": 21,
    "in_range": 7,
    "verdicts": {
+    "not_affected": 1,
     "present": 8,
     "fixed": 13
    },
@@ -12084,16 +12044,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 74,
-   "products": 40,
-   "stated": 40,
+   "assertions": 83,
+   "products": 49,
+   "stated": 49,
    "vex": true,
-   "contains": 69,
+   "contains": 77,
    "in_range": 2,
    "verdicts": {
     "present": 60,
-    "not_affected": 5,
-    "fixed": 3,
+    "fixed": 10,
+    "not_affected": 6,
+    "affected": 1,
     "workaround": 6
    },
    "exploitation": {
@@ -14248,7 +14209,7 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 9488,
+   "assertions": 9676,
    "latest": "2026-12-21",
    "publishers": {
     "Red Hat Product Security": 6995,
@@ -14256,6 +14217,7 @@
     "CISA": 782,
     "Cisco": 269,
     "Microsoft Security Response Center": 213,
+    "Amazon Linux": 188,
     "ABB PSIRT": 91,
     "Schneider Electric CPCERT": 76,
     "SICK PSIRT": 23,
@@ -14289,8 +14251,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1425,
-   "latest": "2026-12-18",
+   "assertions": 1457,
+   "latest": "2026-12-21",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/bamboo/downloads/binary/atlassian-bamboo-13.0.1.tar.gz",
@@ -14306,7 +14268,7 @@
    "notes": "Vendor/product names from CNA-published CVE records, ranked by CVE and KEV counts. Records for package-ecosystem components are excluded.",
    "assertions": 0,
    "latest": "",
-   "products": 17430
+   "products": 17427
   }
  ],
  "comparables": [

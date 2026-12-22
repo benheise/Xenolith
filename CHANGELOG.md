@@ -3,6 +3,44 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-21: Daily watch, second run
+
+Run at about 02:20 UTC on 22 December (21 December in the schedule's time zone) from a workspace with
+full network access. The scheduled run at 00:23 UTC could not reach OSV, the site or the vendors' pages
+and reported a quiet day with an unchanged top 15; the top 15 had in fact changed (below).
+
+- **Added: Samba CVE-2026-126983** (7.4, network, no login), a candidate since 11 December. Samba's
+  preferred SMB signing algorithm reuses nonces, so someone on the network path can forge signed
+  requests. It meets the bar through exploit code the vendor says exists: Samba's advisory credits a
+  proof of concept, and its bug 16314, now public, holds reports of forged file writes accepted by stock
+  Samba and Windows Server 2025. No exploitation reported; not in the top 15.
+- **NGINX2Root exploitation claim, missed until now (no level set; Ben's call):** Singapore's CSA alert
+  AL-2026-168 (26 November) says CVE-2026-123007 is reportedly being exploited, naming no source. F5's
+  K000163926 (updated 2 December) says it knows of such reports but found no evidence that would confirm
+  them. Not in CISA KEV or on the EU's exploited list; CISA's assessment says none. The incident note
+  now says so.
+- **Advisories:** OSV (118 packages) and the CVE list (68 components, 1,288 records), 3 days: nothing new.
+  **KEV:** 1,861 entries, nothing after 18 December.
+- **Apple, 21 December:** CVE-2026-145459, which Apple says may have been exploited against targeted
+  people, is in iOS's backup service. It mentions SQLite, but Apple fixed its own service and CISA rates
+  it local, so it is a single-product flaw and stays out. CVE-2026-114015 (certificate validation in
+  Apple's BoringSSL, 8.1) is a new candidate, `boringssl-apple-cve-2026-114015`, not-exploited.
+- **Statements (12 changed, 9 new):**
+  - Barracuda (advisory updated 8 December): ten products go to not_affected for NGINX2Root, eight from
+    under_investigation, and Email Security Gateway and Message Archiver from workaround.
+  - Synology: DSM Enterprise 1.0 goes from workaround to fixed (11 December); DSM 6.2 has a fix.
+  - F5 Distributed Cloud Bot Defense: new, affected by CVE-2026-123007.
+  - Node.js CVE-2026-143945: Google Cloud's bulletin GCP-2026-101 (six rows) and Sophos (one).
+  - Samba's own row for CVE-2026-126983.
+- **Candidates:** Oracle24Shell's entry now records public exploit code and scanning (Datadog, 17
+  December); still needs-decision. ESXi CVE-2026-123910 and NetScaler CVE-2026-141110: nothing new.
+- **Advisory IDs:** Cacti's GHSA-5X85-G4VC-GQ53 and APEREO-CAS-2026-09-08 still have no CVE.
+- **Not read:** Esri and Delinea (403), Cleo's advisories, and Juniper's portal (redirect loop). The kernel mailing
+  list post behind Samba's proof of concept also refused access, so that code itself was not seen.
+
+Top 15 since the 20 December run: NGINX2Root and the Node.js JSON.parse flaw entered; the Cisco AsyncOS
+anti-spam flaw and F5's CVE-2026-41225 left. NemesIIS stays first (91).
+
 ## 2026-12-21: Amazon
 
 - **One supplier:** "Amazon", "Amazon Web Services" and "AWS" are now one supplier, shown as Amazon Web

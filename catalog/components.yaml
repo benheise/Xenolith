@@ -883,7 +883,10 @@ components:
           CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point;
           the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root.
           Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept
-          for CVE-2026-123007 is public (Rapid7); not in CISA KEV as of 2026-11-19.
+          for CVE-2026-123007 is public (Rapid7). Exploitation is claimed but not shown:
+          Singapore's CSA said on 26 November that CVE-2026-123007 is reportedly being exploited,
+          naming no source, and F5 says it knows of such reports but has found no technical
+          evidence for them. Not in CISA KEV as of 2026-12-21.
         affected:
           - cves: [CVE-2026-123007]
             ranges:
@@ -1580,6 +1583,26 @@ components:
               - {introduced: '4.0.0', fixed: '4.23.15'}
               - {introduced: '4.24.0', fixed: '4.24.11'}
               - {introduced: '4.25.0', fixed: '4.25.4'}
+        trackers: []
+      - name: AES-128-GMAC signing nonce reuse (December 2026)
+        year: 2026
+        cves: [CVE-2026-126983]
+        note: >-
+          Someone who can intercept the traffic between an SMB client and server can recover the
+          signing hash key and forge signed requests, reading and changing files with the user's
+          rights even when signing is mandatory. AES-128-GMAC has been Samba's preferred signing
+          algorithm since 4.15.0. Added for exploit code: Samba's advisory credits a proof of
+          concept, and the reports in its bug 16314 show forged file writes accepted by stock
+          Samba and by Windows Server 2025 (Samba calls it a flaw in the protocol, reported to
+          Microsoft). No exploitation reported. SMB encryption or removing AES-128-GMAC from the
+          client and server signing algorithms blocks it. Fixed in 4.23.14, 4.24.10 and 4.25.3
+          (10 December 2026).
+        affected:   # CVE record and Samba's advisory: since 4.15.0
+          - cves: [CVE-2026-126983]
+            ranges:
+              - {introduced: '4.15.0', fixed: '4.23.14'}
+              - {introduced: '4.24.0', fixed: '4.24.10'}
+              - {introduced: '4.25.0', fixed: '4.25.3'}
         trackers: []
       - name: SambaCry
         year: 2017
