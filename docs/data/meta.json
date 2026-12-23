@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T22:19:13Z",
+ "built": "2026-12-23T22:33:33Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -2590,6 +2590,71 @@
    "cvss": 10.0
   },
   {
+   "c": "litellm",
+   "component": "LiteLLM (proxy server and Python library)",
+   "title": "Enterprise proxy file read (attacks on VulnCheck decoys)",
+   "cves": [
+    "CVE-2026-145672"
+   ],
+   "level": "exploited",
+   "date": "2026-12-22",
+   "note": "Only proxies with an Enterprise license are affected. A request to any LLM route, with no login, makes the proxy read a local file and send it to the attacker, which can expose the master key and provider API keys.",
+   "flagged": [
+    {
+     "k": "berriai/litellm-enterprise-proxy",
+     "s": "BerriAI",
+     "p": "LiteLLM Enterprise proxy",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "statement",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 15.0,
+    "basis": "statement",
+    "dev": "2026-12-22",
+    "devk": "report",
+    "v": "CVE-2026-145672",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    }
+   },
+   "epss": 0.00659,
+   "scores": [
+    {
+     "v": "CVE-2026-145672",
+     "s": 10.0,
+     "e": 0.00659,
+     "t": 76
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
    "c": "teamcity",
    "component": "JetBrains TeamCity",
    "title": "JetBrains TeamCity Authorization Bypass Through User-Controlled Key",
@@ -2797,83 +2862,6 @@
     }
    ],
    "cvss": 6.5
-  },
-  {
-   "c": "quantum-catdv",
-   "component": "Quantum CatDV Server",
-   "title": "Account creation without a login",
-   "cves": [
-    "CVE-2026-156441",
-    "CVE-2026-156442"
-   ],
-   "level": "exploited",
-   "date": "2026-12-23",
-   "kev": "2026-12-23",
-   "kev_cves": 2,
-   "note": "CVE-2026-156441 (9.1) needs no login: an attacker creates an account, including an administrator's, and signs in with it. CVE-2026-156442 (7.7) is an SQL injection that needs a highly privileged login. Both were exploited in December 2026 and have been in CISA KEV since 23 December. Fixed in 10.8.1.",
-   "flagged": [
-    {
-     "k": "quantum/catdv-server",
-     "s": "Quantum",
-     "p": "CatDV Server",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 75,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 14.2,
-    "basis": "kev",
-    "dev": "2026-12-23",
-    "devk": "kev",
-    "v": "CVE-2026-156441",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.00817,
-   "scores": [
-    {
-     "v": "CVE-2026-156441",
-     "s": 9.1,
-     "e": 0.00817,
-     "k": "2026-12-23",
-     "t": 75
-    },
-    {
-     "v": "CVE-2026-156442",
-     "s": 7.7,
-     "e": 0.00457,
-     "k": "2026-12-23",
-     "t": 71
-    }
-   ],
-   "cvss": 9.1
   }
  ],
  "scoring": {
@@ -3223,7 +3211,7 @@
    "2026-12-30": 2
   },
   "rw": 1,
-  "watched": 1143
+  "watched": 1145
  },
  "enrich": {
   "fetched": "2026-12-23",
@@ -3268,18 +3256,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 28643,
-  "products_with_data": 10167,
+  "assertions": 28647,
+  "products_with_data": 10169,
   "inventories": 542,
   "inventory_components": 435545,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17427,
   "product_cve_lists": 5773,
-  "spine_only_shown": 4781,
+  "spine_only_shown": 4780,
   "components": 309,
-  "scored_items": 1005,
-  "scored_cves": 1143,
+  "scored_items": 1007,
+  "scored_cves": 1145,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -14237,16 +14225,43 @@
      "kev_ransomware": [
       "CVE-2025-3248"
      ]
+    },
+    {
+     "name": "MCP tool-call code execution (attacks on VulnCheck decoys)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-128867"
+     ],
+     "note": "A logged-in user without administrator rights can run code through an MCP tool call. On 15 December 2026 an attacker registered accounts on a VulnCheck Langflow decoy, ran commands through this flaw and dumped the stored variables, where Langflow keeps API keys. No real victim is named, and VulnCheck doesn't say the decoy ran the real product. It counts as exploited by Ben's decision of 23 December 2026. Not in CISA KEV as of that day.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-128867"
+       ],
+       "ranges": [
+        {
+         "introduced": "1.0.0",
+         "fixed": "1.13.1"
+        }
+       ]
+      }
+     ],
+     "trackers": []
     }
    ],
    "kev": 6,
-   "assertions": 0,
-   "products": 0,
-   "stated": 0,
-   "contains": 0,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
    "in_range": 0,
-   "verdicts": {},
-   "exploitation": {}
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "litellm",
@@ -14323,21 +14338,57 @@
       "CVE-2026-42271": "2026-06-08",
       "CVE-2026-42208": "2026-05-08"
      }
+    },
+    {
+     "name": "Enterprise proxy file read (attacks on VulnCheck decoys)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-145672"
+     ],
+     "note": "Only proxies with an Enterprise license are affected. A request to any LLM route, with no login, makes the proxy read a local file and send it to the attacker, which can expose the master key and provider API keys. VulnCheck recorded an attacker firing the exploit at its LiteLLM decoys on 14 December 2026; it doesn't say a file was taken, and no real victim is named. It counts as exploited by Ben's decision of 23 December 2026. Not in CISA KEV as of that day.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-145672"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.103.10"
+        },
+        {
+         "introduced": "1.104.0",
+         "fixed": "1.104.8"
+        },
+        {
+         "introduced": "1.105.0",
+         "fixed": "1.105.6"
+        },
+        {
+         "introduced": "1.106.0",
+         "fixed": "1.106.5"
+        }
+       ]
+      }
+     ],
+     "trackers": []
     }
    ],
    "kev": 4,
-   "assertions": 49,
-   "products": 20,
-   "stated": 20,
+   "assertions": 51,
+   "products": 21,
+   "stated": 21,
    "vex": true,
-   "contains": 11,
+   "contains": 13,
    "in_range": 0,
    "verdicts": {
+    "fixed": 12,
     "not_affected": 38,
-    "workaround": 1,
-    "fixed": 10
+    "workaround": 1
    },
-   "exploitation": {}
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "zammad",
@@ -22338,7 +22389,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2194,
+   "assertions": 2198,
    "latest": "2026-12-23",
    "fv": "community",
    "dp": [

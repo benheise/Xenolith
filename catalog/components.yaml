@@ -4813,6 +4813,20 @@ components:
             ranges:
               - {introduced: '0', fixed: '1.3.0'}
         trackers: []
+      - name: MCP tool-call code execution (attacks on VulnCheck decoys)
+        year: 2026
+        cves: [CVE-2026-128867]
+        note: >-
+          A logged-in user without administrator rights can run code through an MCP tool call. On 15
+          December 2026 an attacker registered accounts on a VulnCheck Langflow decoy, ran commands
+          through this flaw and dumped the stored variables, where Langflow keeps API keys. No real
+          victim is named, and VulnCheck doesn't say the decoy ran the real product. It counts as
+          exploited by Ben's decision of 23 December 2026. Not in CISA KEV as of that day.
+        affected:   # CVE record; fixed version from IBM's bulletin 7297616
+          - cves: [CVE-2026-128867]
+            ranges:
+              - {introduced: '1.0.0', fixed: '1.13.1'}
+        trackers: []
 
   - id: litellm
     name: LiteLLM (proxy server and Python library)
@@ -4846,6 +4860,24 @@ components:
           - cves: [CVE-2026-42208]
             ranges:
               - {introduced: '1.81.16', fixed: '1.83.7'}
+        trackers: []
+      - name: Enterprise proxy file read (attacks on VulnCheck decoys)
+        year: 2026
+        cves: [CVE-2026-145672]
+        note: >-
+          Only proxies with an Enterprise license are affected. A request to any LLM route, with no
+          login, makes the proxy read a local file and send it to the attacker, which can expose the
+          master key and provider API keys. VulnCheck recorded an attacker firing the exploit at its
+          LiteLLM decoys on 14 December 2026; it doesn't say a file was taken, and no real victim is
+          named. It counts as exploited by Ben's decision of 23 December 2026. Not in CISA KEV as of
+          that day.
+        affected:   # CVE record
+          - cves: [CVE-2026-145672]
+            ranges:
+              - {introduced: '0', fixed: '1.103.10'}
+              - {introduced: '1.104.0', fixed: '1.104.8'}
+              - {introduced: '1.105.0', fixed: '1.105.6'}
+              - {introduced: '1.106.0', fixed: '1.106.5'}
         trackers: []
 
   - id: zammad

@@ -3,6 +3,13 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Langflow and LiteLLM flaws attacked on VulnCheck's decoys
+
+- **Langflow** CVE-2026-128867 and **LiteLLM** CVE-2026-145672 are on the watchlist and marked exploited. VulnCheck
+  recorded attackers using both on its decoys in December. Neither is in CISA KEV and no real victim is named.
+- **Rule change** (Ben's decision): for a self-hosted open-source server, a named flaw's exploit fired at a
+  researcher's decoy of that product now counts as exploitation. Probing alone still doesn't.
+
 ## 2026-12-23: Older CISA KEV entries reviewed and added
 
 Ben asked for a review of the whole KEV list. Of its 1,867 entries, 1,325 were not on the watchlist. The rules
