@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T17:05:29Z",
+ "built": "2026-12-23T20:33:37Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -1152,6 +1152,140 @@
    ]
   },
   {
+   "c": "movable-type",
+   "component": "Six Apart Movable Type",
+   "title": "Setup wizard command injection (JVN73624238)",
+   "cves": [
+    "CVE-2026-125615"
+   ],
+   "level": "exploited",
+   "date": "2026-12-23",
+   "kev": "2026-12-23",
+   "kev_cves": 1,
+   "note": "Critical (9.8), no login. A crafted request to mt-wizard.cgi runs operating system commands. Published on 1 December 2026 and in CISA KEV since 23 December. Fixed in Movable Type 9.3.2, 9.0.12 and 8.8.8, and Premium 9.3.2, 9.0.12 and 2.20; deleting mt-wizard.cgi avoids it.",
+   "flagged": [
+    {
+     "k": "six-apart/movable-type",
+     "s": "Six Apart",
+     "p": "Movable Type",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 2,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 78,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 3.1,
+    "s": 14.4,
+    "basis": "kev",
+    "dev": "2026-12-23",
+    "devk": "kev",
+    "v": "CVE-2026-125615",
+    "n": 2,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-12-23"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.26413,
+   "scores": [
+    {
+     "v": "CVE-2026-125615",
+     "s": 9.3,
+     "e": 0.26413,
+     "k": "2026-12-23",
+     "t": 78
+    }
+   ],
+   "cvss": 9.3,
+   "head": [
+    "Six Apart Movable Type",
+    "Setup wizard command injection"
+   ],
+   "ev": {
+    "e": 0.26413,
+    "pc": 0.98109,
+    "s": [
+     0.0213,
+     0.0451,
+     0.0451,
+     0.0512,
+     0.0512,
+     0.0529,
+     0.0529,
+     0.0529,
+     0.1016,
+     0.1016,
+     0.1016,
+     0.1016,
+     0.1016,
+     0.1016,
+     0.1016,
+     0.2641,
+     0.2641,
+     0.2641,
+     0.2641,
+     0.2641,
+     0.2641,
+     0.2641,
+     0.2641
+    ],
+    "from": "2026-12-01",
+    "d": [
+     0.0,
+     0.0,
+     null
+    ]
+   },
+   "dues": [
+    "2026-12-26"
+   ],
+   "due": "2026-12-26",
+   "d": "Movable Type and PowerCMS contain an OS command injection vulnerability. If a remote unauthenticated attacker sends a specially crafted request to mt-wizard.cgi, an arbitrary OS command may be executed.",
+   "pub": "2026-12-01",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.3,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-12-23",
+   "own": {
+    "due": "2026-12-26"
+   },
+   "st": {
+    "a": 1,
+    "f": 1
+   }
+  },
+  {
    "c": "f5-tmm",
    "component": "F5 Traffic Management Microkernel (TMM)",
    "title": "BIG-IP APM VDI code injection",
@@ -2008,7 +2142,10 @@
     9,
     77
    ]
-  },
+  }
+ ],
+ "epss_date": "2026-12-23",
+ "earlier": [
   {
    "c": "fortiweb",
    "component": "Fortinet FortiWeb",
@@ -2052,8 +2189,7 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total",
-     "ts": "2026-12-17"
+     "i": "total"
     },
     "bod": {
      "x": [
@@ -2078,65 +2214,8 @@
      "t": 76
     }
    ],
-   "cvss": 9.8,
-   "head": [
-    "Fortinet FortiWeb",
-    "Path traversal to administrator"
-   ],
-   "ev": {
-    "e": 0.75921,
-    "pc": 0.99544,
-    "s": [
-     0.0166,
-     0.0227,
-     0.0227,
-     0.0227,
-     0.0227,
-     0.0247,
-     0.0247,
-     0.0479,
-     0.5813,
-     0.7592,
-     0.7592,
-     0.7592,
-     0.7592,
-     0.7592
-    ],
-    "from": "2026-12-10",
-    "d": [
-     0.0,
-     0.73452,
-     null
-    ]
-   },
-   "dues": [
-    "2026-12-19"
-   ],
-   "due": "2026-12-19",
-   "d": "An improper limitation of a pathname to a restricted directory ('path traversal') vulnerability in Fortinet FortiWeb 8.0.2 through 8.0.5, FortiWeb 7.6.5 through 7.6.9, FortiWeb 7.4.10 through 7.4.13, FortiWeb 7.2.12 may allow a remote unauthenticated attacker to bypass the authentication and execute any requests as an administrator.",
-   "pub": "2026-12-09",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "cv": {
-    "score": 9.8,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C"
-   },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
-   },
-   "rep": "2026-12-18",
-   "st": {
-    "f": 1
-   }
-  }
- ],
- "epss_date": "2026-12-23",
- "earlier": [
+   "cvss": 9.8
+  },
   {
    "c": "servicenow-ai-platform",
    "component": "ServiceNow AI Platform",
@@ -2580,6 +2659,83 @@
    "cvss": 6.5
   },
   {
+   "c": "quantum-catdv",
+   "component": "Quantum CatDV Server",
+   "title": "Account creation without a login",
+   "cves": [
+    "CVE-2026-156441",
+    "CVE-2026-156442"
+   ],
+   "level": "exploited",
+   "date": "2026-12-23",
+   "kev": "2026-12-23",
+   "kev_cves": 2,
+   "note": "CVE-2026-156441 (9.1) needs no login: an attacker creates an account, including an administrator's, and signs in with it. CVE-2026-156442 (7.7) is an SQL injection that needs a highly privileged login. Both were exploited in December 2026 and have been in CISA KEV since 23 December. Fixed in 10.8.1.",
+   "flagged": [
+    {
+     "k": "quantum/catdv-server",
+     "s": "Quantum",
+     "p": "CatDV Server",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 75,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.2,
+    "basis": "kev",
+    "dev": "2026-12-23",
+    "devk": "kev",
+    "v": "CVE-2026-156441",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.00817,
+   "scores": [
+    {
+     "v": "CVE-2026-156441",
+     "s": 9.1,
+     "e": 0.00817,
+     "k": "2026-12-23",
+     "t": 75
+    },
+    {
+     "v": "CVE-2026-156442",
+     "s": 7.7,
+     "e": 0.00457,
+     "k": "2026-12-23",
+     "t": 71
+    }
+   ],
+   "cvss": 9.1
+  },
+  {
    "c": "log4j-core",
    "component": "Apache Log4j 2 (log4j-core)",
    "title": "Log4Shell",
@@ -2741,214 +2897,6 @@
     }
    ],
    "cvss": 9.8
-  },
-  {
-   "c": "mitel-micollab",
-   "component": "Mitel MiCollab",
-   "title": "MISA-2026-0015 (December 2026)",
-   "cves": [
-    "CVE-2026-146888",
-    "CVE-2026-146868",
-    "CVE-2026-155111",
-    "CVE-2026-155112",
-    "CVE-2026-146857",
-    "CVE-2026-146859",
-    "CVE-2026-155119",
-    "CVE-2026-155120",
-    "CVE-2026-155121"
-   ],
-   "level": "exploited",
-   "date": "2026-12-18",
-   "kev": "2026-12-18",
-   "kev_cves": 6,
-   "note": "Mitel confirmed exploitation of the first six, which have been in CISA KEV since 18 December 2026; CVE-2026-146888 (9.0) needs no login. The last three (9.8 to 10.0) are command injections in NuPoint Unified Messaging that need no login, with no exploitation confirmed.",
-   "flagged": [
-    {
-     "k": "mitel/micollab",
-     "s": "Mitel",
-     "p": "MiCollab",
-     "x": "exploited"
-    },
-    {
-     "k": "mitel/mivoice-business-solution-virtual-instance-mivb-svi",
-     "s": "Mitel",
-     "p": "MiVoice Business Solution Virtual Instance (MiVB SVI)",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 2,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 74,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.9,
-    "s": 11.9,
-    "basis": "kev",
-    "dev": "2026-12-18",
-    "devk": "kev",
-    "v": "CVE-2026-146868",
-    "n": 2,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.07019,
-   "scores": [
-    {
-     "v": "CVE-2026-146888",
-     "s": 9.0,
-     "e": 0.03843,
-     "k": "2026-12-18",
-     "t": 72
-    },
-    {
-     "v": "CVE-2026-146859",
-     "s": 7.2,
-     "e": 0.03163,
-     "k": "2026-12-18",
-     "t": 71
-    },
-    {
-     "v": "CVE-2026-155112",
-     "s": 8.8,
-     "e": 0.03128,
-     "k": "2026-12-18",
-     "t": 72
-    },
-    {
-     "v": "CVE-2026-146868",
-     "s": 9.9,
-     "e": 0.02451,
-     "k": "2026-12-18",
-     "t": 74
-    },
-    {
-     "v": "CVE-2026-155111",
-     "s": 8.1,
-     "e": 0.01739,
-     "k": "2026-12-18",
-     "t": 72
-    },
-    {
-     "v": "CVE-2026-146857",
-     "s": 7.2,
-     "e": 0.01488,
-     "k": "2026-12-18",
-     "t": 71
-    },
-    {
-     "v": "CVE-2026-155121",
-     "s": 10.0,
-     "e": 0.07019,
-     "t": 43,
-     "l": 0.00876
-    },
-    {
-     "v": "CVE-2026-155119",
-     "s": 9.8,
-     "e": 0.04972,
-     "t": 42,
-     "l": 0.00829
-    },
-    {
-     "v": "CVE-2026-155120",
-     "s": 10.0,
-     "e": 0.02405,
-     "t": 42,
-     "l": 0.00401
-    }
-   ],
-   "cvss": 10.0
-  },
-  {
-   "c": "veeam-service-provider-console",
-   "component": "Veeam Service Provider Console",
-   "title": "Managed agent impersonation",
-   "cves": [
-    "CVE-2026-58073"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "Critical (9.5), no login. An attacker can pose as a managed agent and obtain that agent's credentials. Published in August 2026 and in CISA KEV since 16 December. Fixed in 9.3. CVE-2026-58072, listed the same day, needs a login.",
-   "flagged": [
-    {
-     "k": "veeam/service-provider-console",
-     "s": "Veeam",
-     "p": "Service Provider Console",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 73,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 11.5,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2026-58073",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.0163,
-   "scores": [
-    {
-     "v": "CVE-2026-58073",
-     "s": 9.5,
-     "e": 0.0163,
-     "k": "2026-12-16",
-     "t": 73
-    }
-   ],
-   "cvss": 9.5
   }
  ],
  "scoring": {
@@ -3173,21 +3121,9 @@
   },
   {
    "date": "2026-12-23",
-   "cve": "CVE-2026-142383",
-   "kind": "rank",
-   "text": "Entered the top 15 at rank 15 (score 76)",
-   "i": "Path traversal to administrator (FG-IR-26-280)",
-   "c": "fortiweb",
-   "head": [
-    "Fortinet FortiWeb",
-    "Path traversal to administrator"
-   ]
-  },
-  {
-   "date": "2026-12-23",
    "cve": "CVE-2026-109618",
    "kind": "rank",
-   "text": "Fell 5 places to rank 14 (score 77 to 76)",
+   "text": "Fell 6 places to rank 15 (score 77 to 76)",
    "i": "PHP2Shell",
    "c": "php",
    "head": [
@@ -3199,12 +3135,48 @@
    "date": "2026-12-23",
    "cve": "CVE-2026-133146",
    "kind": "rank",
-   "text": "Entered the top 15 at rank 11 (score 77)",
+   "text": "Entered the top 15 at rank 12 (score 77)",
    "i": "Self-service registration takeover (SECADV202609)",
    "c": "pingam",
    "head": [
     "Ping Identity PingAM",
     "Self-service registration takeover"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "cve": "CVE-2026-125615",
+   "kind": "rank",
+   "text": "Entered the top 15 at rank 9 (score 78)",
+   "i": "Setup wizard command injection (JVN73624238)",
+   "c": "movable-type",
+   "head": [
+    "Six Apart Movable Type",
+    "Setup wizard command injection"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "cve": "CVE-2026-142383",
+   "kind": "exploit",
+   "text": "Metasploit module published",
+   "i": "Path traversal to administrator (FG-IR-26-280)",
+   "c": "fortiweb",
+   "head": [
+    "Fortinet FortiWeb",
+    "Path traversal to administrator"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "cve": "CVE-2026-123903",
+   "kind": "exploit",
+   "text": "Metasploit module published",
+   "i": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "c": "vcenter",
+   "head": [
+    "VMware vCenter",
+    "vmdir LDAP authentication bypass"
    ]
   },
   {
@@ -3217,18 +3189,6 @@
    "head": [
     "Drupal core",
     "JSON:API access bypass"
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "cve": "CVE-2026-125632",
-   "kind": "ssvc",
-   "text": "CISA published its assessment: no known exploitation; automatable: yes; partial control",
-   "i": "Anonymous svcctl memory disclosure (December 2026)",
-   "c": "samba",
-   "head": [
-    "Samba",
-    "Anonymous svcctl memory disclosure"
    ]
   }
  ],
@@ -3271,27 +3231,28 @@
  },
  "kpi": {
   "new": 2,
-  "kev7": 10,
+  "kev7": 14,
   "kev7_before": 22,
-  "due7": 4,
+  "due7": 8,
   "due_peak": [
-   "2026-12-30",
-   2
+   "2026-12-26",
+   4
   ],
   "dues": {
    "2026-12-21": 6,
    "2026-12-24": 1,
    "2026-12-25": 1,
+   "2026-12-26": 4,
    "2026-12-30": 2
   },
   "rw": 1,
-  "watched": 674
+  "watched": 682
  },
  "enrich": {
   "fetched": "2026-12-23",
   "kev": {
-   "version": "2026.12.22",
-   "count": 1863
+   "version": "2026.12.23",
+   "count": 1867
   },
   "sources": {
    "circl": {
@@ -3330,18 +3291,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 26876,
-  "products_with_data": 9790,
+  "assertions": 26889,
+  "products_with_data": 9798,
   "inventories": 542,
   "inventory_components": 435545,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17427,
-  "product_cve_lists": 5768,
-  "spine_only_shown": 4964,
-  "components": 134,
-  "scored_items": 540,
-  "scored_cves": 674,
+  "product_cve_lists": 5769,
+  "spine_only_shown": 4963,
+  "components": 138,
+  "scored_items": 545,
+  "scored_cves": 682,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -14858,6 +14819,172 @@
    "exploitation": {
     "exploited": 1
    }
+  },
+  {
+   "id": "movable-type",
+   "name": "Six Apart Movable Type",
+   "upstream": "https://www.sixapart.jp/movabletype/",
+   "purl": "pkg:generic/movable-type",
+   "cpe": "",
+   "aliases": [
+    "movabletype"
+   ],
+   "keywords": [
+    "PowerCMS"
+   ],
+   "incidents": [
+    {
+     "name": "Setup wizard command injection (JVN73624238)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-125615"
+     ],
+     "note": "Critical (9.8), no login. A crafted request to mt-wizard.cgi runs operating system commands. Published on 1 December 2026 and in CISA KEV since 23 December. Fixed in Movable Type 9.3.2, 9.0.12 and 8.8.8, and Premium 9.3.2, 9.0.12 and 2.20; deleting mt-wizard.cgi avoids it. PowerCMS, which is built on Movable Type, is affected too.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-125615": "2026-12-23"
+     }
+    },
+    {
+     "name": "Data API and listing framework flaws (JVN87281170)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-139968",
+      "CVE-2026-144980"
+     ],
+     "note": "Neither needs a login. CVE-2026-139968 (9.8) runs Perl code; no exploitation of it is reported. CVE-2026-144980 (7.5) leaks hidden information through the Data API; Six Apart has observed attacks, and it has been in CISA KEV since 23 December 2026. Both are fixed in 9.3.3, 9.0.13 and 8.8.9, and Premium 9.3.3, 9.0.13 and 2.21. Versions from 5.1 on that are out of support are affected and get no fix. Until the update, turn off the Data API and restrict access to mt.cgi and mt-data-api.cgi.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-144980": "2026-12-23"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 4,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "workaround": 1,
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "quantum-catdv",
+   "name": "Quantum CatDV Server",
+   "upstream": "https://www.quantum.com/en/products/asset-management/",
+   "purl": "pkg:generic/quantum-catdv",
+   "cpe": "",
+   "aliases": [
+    "catdv",
+    "square box catdv"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Account creation without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-156441",
+      "CVE-2026-156442"
+     ],
+     "note": "CVE-2026-156441 (9.1) needs no login: an attacker creates an account, including an administrator's, and signs in with it. CVE-2026-156442 (7.7) is an SQL injection that needs a highly privileged login. Both were exploited in December 2026 and have been in CISA KEV since 23 December. Fixed in 10.8.1.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-156441": "2026-12-23",
+      "CVE-2026-156442": "2026-12-23"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "fanvil-phones",
+   "name": "Fanvil VoIP phones and intercoms",
+   "upstream": "https://www.fanvil.com/",
+   "purl": "pkg:generic/fanvil-phones",
+   "cpe": "",
+   "aliases": [
+    "fanvil"
+   ],
+   "keywords": [
+    "VoIP phone",
+    "SIP phone",
+    "IP phone"
+   ],
+   "incidents": [
+    {
+     "name": "Web interface command injection",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-151105",
+      "CVE-2026-151104"
+     ],
+     "note": "Both are rated 10.0 and need no login: anyone who can reach the device's web interface can run commands on it. CVE-2026-151105 is in the V64 desk phone and CVE-2026-151104 in the i16S intercom. Exploit code is public, and no exploitation is reported. The researchers' records say Fanvil did not respond, and no fixed firmware was known on 23 December 2026. Keep the web interface off untrusted networks. Published on 14 December 2026, two days before the usual start date, and added because Ben asked for VoIP phones.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "affected": 2
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "linux-kernel",
+   "name": "Linux kernel (notable critical flaws only)",
+   "upstream": "https://www.kernel.org/",
+   "purl": "pkg:generic/linux-kernel",
+   "cpe": "",
+   "aliases": [
+    "linux"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "TCP/IPv4 connection setup use-after-free",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-98432"
+     ],
+     "note": "Critical (9.8), no login. A race while the kernel accepts a TCP connection over IPv4 leaves it using freed memory. On 27 October 2026 Anthropic said an exploit written by one of its models ran commands as root on a server with a Multipath TCP listener. No attacks are reported, no exploit code is known to be public, and it is not in CISA KEV as of 23 December 2026; it is here for its news coverage and vendor advisories. Fixed upstream in 5.10.272, 5.15.223, 6.1.190, 6.6.159, 6.12.113, 6.18.56 and 7.2.10. Distributions backport the fix under their own version numbers, so products are listed only from their vendors' statements, never matched by version.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 6,
+   "products": 6,
+   "stated": 6,
+   "vex": true,
+   "contains": 6,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 6
+   },
+   "exploitation": {}
   }
  ],
  "sources": [
@@ -14966,8 +15093,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1474,
-   "latest": "2026-12-22",
+   "assertions": 1487,
+   "latest": "2026-12-23",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/bamboo/downloads/binary/atlassian-bamboo-13.0.1.tar.gz",

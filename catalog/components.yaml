@@ -5103,3 +5103,104 @@ components:
           Web Publishing with XML and reaches that interface. Published in September 2026 and in
           CISA KEV since 16 December. Fixed in 26.0.3.
         trackers: []
+
+  - id: movable-type
+    name: Six Apart Movable Type
+    upstream: https://www.sixapart.jp/movabletype/
+    security_page: "https://www.sixapart.jp/movabletype/news/"
+    purl: pkg:generic/movable-type
+    cve_products:
+      - {vendor: ["Six Apart Ltd.", "Six Apart"], product: ["Movable Type", "Movable Type Advanced", "Movable Type Premium", "Movable Type Premium Advanced Edition"]}
+    aliases: [movabletype]
+    keywords: [PowerCMS]
+    notices_names: []
+    incidents:
+      - name: "Setup wizard command injection (JVN73624238)"
+        year: 2026
+        cves: [CVE-2026-125615]
+        note: >-
+          Critical (9.8), no login. A crafted request to mt-wizard.cgi runs operating system
+          commands. Published on 1 December 2026 and in CISA KEV since 23 December. Fixed in
+          Movable Type 9.3.2, 9.0.12 and 8.8.8, and Premium 9.3.2, 9.0.12 and 2.20; deleting
+          mt-wizard.cgi avoids it. PowerCMS, which is built on Movable Type, is affected too.
+        trackers: []
+      - name: "Data API and listing framework flaws (JVN87281170)"
+        year: 2026
+        cves: [CVE-2026-139968, CVE-2026-144980]
+        note: >-
+          Neither needs a login. CVE-2026-139968 (9.8) runs Perl code; no exploitation of it is
+          reported. CVE-2026-144980 (7.5) leaks hidden information through the Data API; Six Apart
+          has observed attacks, and it has been in CISA KEV since 23 December 2026. Both are fixed
+          in 9.3.3, 9.0.13 and 8.8.9, and Premium 9.3.3, 9.0.13 and 2.21. Versions from 5.1 on
+          that are out of support are affected and get no fix. Until the update, turn off the Data
+          API and restrict access to mt.cgi and mt-data-api.cgi.
+        trackers: []
+
+  - id: quantum-catdv
+    name: Quantum CatDV Server
+    upstream: https://www.quantum.com/en/products/asset-management/
+    security_page: "https://www.quantum.com/en/service-support/security-bulletins/"
+    purl: pkg:generic/quantum-catdv
+    cve_products:
+      - {vendor: Quantum, product: CatDV}
+    aliases: [catdv, square box catdv]
+    notices_names: []
+    incidents:
+      - name: "Account creation without a login"
+        year: 2026
+        cves: [CVE-2026-156441, CVE-2026-156442]
+        note: >-
+          CVE-2026-156441 (9.1) needs no login: an attacker creates an account, including an
+          administrator's, and signs in with it. CVE-2026-156442 (7.7) is an SQL injection that
+          needs a highly privileged login. Both were exploited in December 2026 and have been in
+          CISA KEV since 23 December. Fixed in 10.8.1.
+        trackers: []
+
+  - id: fanvil-phones
+    name: Fanvil VoIP phones and intercoms
+    upstream: https://www.fanvil.com/
+    security_page: "https://www.fanvil.com/"
+    purl: pkg:generic/fanvil-phones
+    cve_products:
+      - {vendor: Fanvil, product: "*"}   # CNAs name each model as its own product
+    aliases: [fanvil]
+    keywords: [VoIP phone, SIP phone, IP phone]
+    notices_names: []
+    incidents:
+      - name: "Web interface command injection"
+        year: 2026
+        cves: [CVE-2026-151105, CVE-2026-151104]
+        note: >-
+          Both are rated 10.0 and need no login: anyone who can reach the device's web interface
+          can run commands on it. CVE-2026-151105 is in the V64 desk phone and CVE-2026-151104 in
+          the i16S intercom. Exploit code is public, and no exploitation is reported. The
+          researchers' records say Fanvil did not respond, and no fixed firmware was known on 23
+          December 2026. Keep the web interface off untrusted networks. Published on 14 December
+          2026, two days before the usual start date, and added because Ben asked for VoIP phones.
+        trackers: []
+
+  - id: linux-kernel
+    name: Linux kernel (notable critical flaws only)
+    upstream: https://www.kernel.org/
+    security_page: "https://lore.kernel.org/linux-cve-announce/"
+    purl: pkg:generic/linux-kernel
+    cve_products:
+      - {vendor: Linux, product: Linux}
+    cve_watch: false   # hundreds of kernel CVEs a week; notable ones arrive through KEV and the news feeds
+    short: Linux kernel
+    aliases: [linux]
+    notices_names: []
+    incidents:
+      - name: "TCP/IPv4 connection setup use-after-free"
+        year: 2026
+        cves: [CVE-2026-98432]
+        note: >-
+          Critical (9.8), no login. A race while the kernel accepts a TCP connection over IPv4
+          leaves it using freed memory. On 27 October 2026 Anthropic said an exploit written by
+          one of its models ran commands as root on a server with a Multipath TCP listener. No
+          attacks are reported, no exploit code is known to be public, and it is not in CISA KEV
+          as of 23 December 2026; it is here for its news coverage and vendor advisories. Fixed
+          upstream in 5.10.272, 5.15.223, 6.1.190, 6.6.159, 6.12.113, 6.18.56 and 7.2.10.
+          Distributions backport the fix under their own version numbers, so products are listed
+          only from their vendors' statements, never matched by version.
+        trackers: []
