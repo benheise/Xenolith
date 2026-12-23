@@ -3,6 +3,28 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Exploited flaws that need a click, a login or local access, and exploited libraries
+
+Two decisions by Ben. An exploited flaw now needs only a 7.0 rating, even when it needs a click, a login or local
+access. An exploited library counts as shared even when no stored inventory lists it. Applied to the whole KEV list:
+- **Added:** 435 flaws; 64 new entries and 18 that were already here. Windows gained the most, then Office, macOS, the
+  Linux kernel and Acrobat. New products include Cisco Unified CM, Backup Exec, Qlik Sense, Nagios XI and WinRAR.
+- **Libraries:** Next.js (with its two 2026 critical flaws, which aren't in KEV), ADOdb, Laravel, Ignition, Livewire, PrimeFaces, RichFaces,
+  JAI-EXT, Yii, GoAhead, Realtek's router SDKs, ThinkPHP, ZK, Archive_Tar, the React Native CLI, AjaxPro,
+  Spreadsheet::ParseExcel, systeminformation, polkit and Adminer. AjaxPro had been left out on 10 December under the old rule.
+- **Statements:** 542, 330 of them resting on a vendor page that was opened and names the CVE. The vendors' advisory feeds
+  were read again for the new flaws.
+- **Correction:** five statements from the first pass took another product's version numbers from NVD: WebSphere
+  CVE-2015-7450, WebLogic CVE-2015-4852, MOVEit Transfer CVE-2023-34362, Sitecore CVE-2019-9874 and Apex One CVE-2020-8468.
+- **Left out:** see "The KEV backfill" in `CONTRIBUTING.md`.
+
+## 2026-12-23: Langflow and LiteLLM flaws attacked on VulnCheck's decoys
+
+- **Langflow** CVE-2026-128867 and **LiteLLM** CVE-2026-145672 are on the watchlist and marked exploited. VulnCheck
+  recorded attackers using both on its decoys in December. Neither is in CISA KEV and no real victim is named.
+- **Rule change** (Ben's decision): for a self-hosted open-source server, a named flaw's exploit fired at a
+  researcher's decoy of that product now counts as exploitation. Probing alone still doesn't.
+
 ## 2026-12-23: Older CISA KEV entries reviewed and added
 
 Ben asked for a review of the whole KEV list. Of its 1,867 entries, 1,325 were not on the watchlist. The rules
