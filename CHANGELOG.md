@@ -3,6 +3,21 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Single-product rule widened to anything that broadly affects enterprises
+
+Ben corrected the scope set earlier the same day. Anything an enterprise can run on-premises or on its own
+equipment counts, including desktop operating systems, browsers, VoIP phones and widely used plugins. Services
+that exist only in the vendor's cloud, Windows Home, home routers, iOS and Android, and small projects stay out.
+- **Added as exploited:** Movable Type CVE-2026-125615 and CVE-2026-144980, and Quantum CatDV Server
+  CVE-2026-156441 and CVE-2026-156442. All four joined CISA KEV on 23 December.
+- **Added, no exploitation reported:** Movable Type CVE-2026-139968 (9.8, covered by JPCERT/CC); Fanvil V64 and
+  i16S VoIP devices CVE-2026-151105 and CVE-2026-151104 (10.0, public exploit code, no known fix; published two
+  days before the rule's start date); and the Linux kernel's TCP flaw CVE-2026-98432 (9.8).
+- **Linux kernel:** tracked under `linux-kernel` for flaws that meet this rule only, from vendor statements, with
+  no version matching.
+- **Statements:** thirteen, from Six Apart, Alfasado, Quantum, Fanvil, Veeam and Sophos.
+- **Left out:** Azure API Management CVE-2026-139934 (cloud only) and Chrome CVE-2026-155242 (needs a click).
+
 ## 2026-12-23: A daily check of outside vulnerability feeds
 
 `python -m xenolith notable` lists new CVEs that are neither on the watchlist nor in `candidates.yaml`, from four

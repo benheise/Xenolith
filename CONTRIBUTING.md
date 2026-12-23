@@ -206,7 +206,7 @@ Three more readings of the bar (Ben's decisions, 10 December 2026):
 
 **Notable critical flaws in single products belong too** (Ben's decision, 23 December 2026, after MongoDB Ops Manager's password-reset flaw, CVE-2026-155101, was missed). A product with no shared component goes on the watchlist under its own name when all of these hold:
 
-- **It is widely deployed in organisations, and the customer has something to do.** The customer runs it, or runs a self-hosted edition of it. Cloud services only the vendor can patch, phones and desktop operating systems, browsers, home routers, plugins and extensions, and small projects stay out.
+- **It could broadly affect enterprises, and the customer can run it on-premises or on its own equipment** (scope set by Ben, 23 December 2026). That includes servers and appliances, software with an on-premises edition (SharePoint Server, Exchange Server), desktop operating systems, browsers, VoIP phones, and widely used plugins and extensions. It leaves out services that exist only in the vendor's cloud (Microsoft 365, other SaaS), editions and devices an enterprise shouldn't be running (Windows Home, home routers), iOS and Android, and small projects.
 - **The flaw is critical and needs no login or user action:** 9.0 or higher with `AV:N`, `PR:N` and `UI:N` in the record's CVSS.
 - **It is notable:** it is exploited (CISA KEV, the vendor, a national CERT or an incident responder), or exploit code for it is public, or a security news outlet or a national CERT has covered that flaw itself, not only in a roundup. Coverage puts a flaw on the watchlist; it never sets an exploitation level.
 
@@ -220,7 +220,7 @@ CISA KEV is one signal among these, never the filter: Java4Shell, NGINX2Root and
 
 Four limits apply however serious the bug is:
 
-- **A version check has to mean something.** If fixes mostly ship as backports or depend on how the product was built (the Linux kernel, polkit, the musl-only OpenSSH bug), a version range would flag nearly every product, so leave it out.
+- **A version check has to mean something.** If fixes mostly ship as backports or depend on how the product was built (the Linux kernel, polkit, the musl-only OpenSSH bug), a version range would flag nearly every product, so leave it out. The exception is a Linux kernel flaw that meets the rule for notable critical flaws above: it goes under `linux-kernel`, which has no ranges and no notices names, and products are listed only from their vendors' own statements.
 - **One CVE, one component.** A protocol bug shared by many implementations (HTTP/2 Rapid Reset) doesn't fit.
 - **The name has to match cleanly.** If another package shares the name and its version numbers overlap (Axis 1 and Axis2, the MongoDB server and its drivers), match only unambiguous names or leave it out.
 - **The bug has to matter to someone who runs the product.** Bugs that need the embedding application to misuse the library in an unusual way (most prototype-pollution findings) are low priority; say so in the incident `note` when a condition applies. A framework bug reached through an ordinary feature the application may expose (Django's RasterField, its range and in lookups) is not misuse and does belong, with the condition in the note.
