@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rGyVTY0TNs+MQGXo7ME5Mol9ADcizVsBAkfSzcoA+4A='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZahdWRC2vpBpEYTywQcDyKoACqho6/hPGW9P4wuYeqQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -1498,7 +1498,7 @@ function showScore() {
     <h2>What the score does not know</h2>
     <ul>
       <li>Your environment. It cannot see whether you run the product, whether it faces the internet, or what controls sit in front of it.</li>
-      <li>Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products are scored.</li>
+      <li>Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products, and notable critical flaws in widely used single products, are scored.</li>
       <li>Unreported attacks. KEV, vendor statements and EPSS all lag real activity.</li>
     </ul>
     <p>Use the score to decide what to look at first, then check the vendor's own advisory before acting.</p>
@@ -1705,7 +1705,7 @@ async function showCve(id) {
     statusEl.textContent = "Not on the watchlist";
     app.innerHTML = `${back}<article class="fpage fl"><div class="top"><h1 class="id">${esc(id)}</h1>
       <p>This CVE is not on the watchlist, so the census has no page for it. The watchlist covers flaws in components and vendor engines
-      shared by many products.</p>
+      shared by many products, and notable critical flaws in widely used single products.</p>
       ${CVE_ID.test(id) ? `<div class="acts"><a class="btn" href="#lookup=${id}">Look it up: CISA assessment, EPSS and score</a></div>` : ""}
       <p class="sub">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}</p></div></article>`;
     $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));

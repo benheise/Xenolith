@@ -1542,32 +1542,6 @@ candidates:
       - https://www.cve.org/CVERecord?id=CVE-2026-125396
       - https://bugs.ghostscript.com/show_bug.cgi?id=709684
 
-  # A KEV listing of 18 December 2026 that may not be a single-product flaw.
-  - id: mitel-micollab-client-service
-    name: "Mitel MiCollab Client Service file upload, in MiCollab and MiVB SVI (CVE-2026-146868)"
-    cves: [CVE-2026-146868]
-    component: mitel-micollab
-    status: needs-decision
-    why: >-
-      Earlier runs left Mitel MiCollab out as a single product. On 18 December CISA listed eight of
-      the fifteen flaws in Mitel's MISA-2026-0015 (revision 3.0 of 17 December, which says Mitel
-      confirmed their exploitation), and filed this one under "MiCollab and MiVoice": Mitel puts it
-      in the MiCollab Client Service component of both MiCollab and MiVoice Business Solution
-      Virtual Instance (MiVB SVI), 9.9, needing a low-privilege login. That could make it an engine
-      shared by two product lines, but MiVB SVI looks like a virtual bundle that carries MiCollab,
-      which would make it one product inside another. The other seven KEV flaws are in MiCollab's
-      own NPM and AWV components. MiCollab has 13 KEV entries since 25 November, the most of any
-      product the watchlist doesn't cover.
-    recheck: >-
-      Ben's decision. If it qualifies, add a `mitel-micollab` vendor-engine entry (no ranges; fixed
-      in MiCollab 10.3 HF1, 10.3.0.105, and MiVB SVI R2.1.0.9-6) with this CVE, and decide whether
-      the MiCollab-only KEV flaws go with it.
-    since: 2026-12-18
-    checked: 2026-12-18
-    sources:
-      - https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-
   - id: erlang-otp-snmp-cve-2026-116225
     name: "Erlang/OTP snmp: quadratic CPU use decoding long OID sub-identifiers (CVE-2026-116225)"
     cves: [CVE-2026-116225]
@@ -2365,23 +2339,3 @@ candidates:
     checked: 2026-12-23
     sources:
       - https://kb.isc.org/docs/cve-2026-11721
-
-  - id: mongodb-ops-manager-cve-2026-155101
-    name: "MongoDB Ops Manager password reset sets the Global Owner password (CVE-2026-155101)"
-    cves: [CVE-2026-155101]
-    component: mongodb-ops-manager
-    status: out-of-scope
-    why: >-
-      Critical (9.8), no login: where self-registration is on (the default), anyone can set another
-      local account's password, including the Global Owner's. Affects 8.0.0 to 8.0.29 and 9.0.0 to
-      9.0.3, and no fixed release was named on 23 December. It is one commercial product with no
-      shared component, which the watchlist leaves out. Recorded because Ben asked about it on 23
-      December. CISA's assessment says no exploitation.
-    recheck: >-
-      A change in scope to cover single products, or signs that the flawed code ships in another
-      product.
-    since: 2026-12-23
-    checked: 2026-12-23
-    sources:
-      - https://www.cve.org/CVERecord?id=CVE-2026-155101
-      - https://thehackernews.com/2026/12/critical-mongodb-ops-manager-flaw-lets.html
