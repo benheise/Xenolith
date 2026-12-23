@@ -100,6 +100,14 @@ def test_composite_product_ids_resolve_to_names():
     assert (row["supplier"], row["product"]) == ("Microsoft", "Azure Linux")       # was "16820-1" under the publisher's name
 
 
+def test_a_product_id_the_advisory_never_defines_is_skipped():
+    doc = {"document": {"title": "t", "publisher": {"name": "P"}, "tracking": {"id": "x"}},
+           "product_tree": {"full_product_names": [{"product_id": "7", "name": "Real product"}]},
+           "vulnerabilities": [{"cve": "CVE-2026-31431", "product_status": {"known_affected": ["0-5", "7"]}}]}
+    rows, _ = csaf.parse_advisory(doc, "https://example.com/a.json", {"CVE-2026-31431": "linux-kernel"}, "Microsoft")
+    assert [r["product"] for r in rows] == ["Real product"]
+
+
 def test_no_stored_statement_is_named_by_a_raw_product_id():
     for path in (ROOT / "data" / "assertions" / "csaf").glob("*.ndjson"):
         for line in path.read_text(encoding="utf-8").splitlines():

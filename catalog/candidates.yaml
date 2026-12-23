@@ -102,22 +102,6 @@ candidates:
     sources:
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
 
-  - id: ajaxpro
-    name: "Ajax.NET Professional (AjaxPro) deserialization"
-    cves: [CVE-2021-23758]
-    component: ajaxpro
-    status: out-of-scope
-    why: >-
-      A .NET library that web applications bundle; its 2021 deserialization flaw was added to CISA
-      KEV on 26 August 2026, and CISA's note says it can affect several products. Ben decided on 10
-      December 2026 to leave it out because no stored inventory lists AjaxPro.
-    recheck: >-
-      A stored inventory that lists it, or a vendor advisory wave naming it, which goes back to Ben.
-    since: 2026-12-06
-    checked: 2026-12-10
-    sources:
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-
   # Outside the watchlist's severity bar. Added 7 December 2026.
   - id: openmage-media-api-file-write
     name: "OpenMage LTS product media API arbitrary file write"
@@ -144,37 +128,19 @@ candidates:
 
   # Found on 9 December 2026 while checking what the census covers for Next.js.
   - id: nextjs-framework-flaws
-    name: "Next.js's own critical flaws (middleware bypass, Windows path traversal, ImageResponse RCE)"
-    cves: [CVE-2025-29927, CVE-2026-75604, CVE-2026-94545]
-    ids: [GHSA-f82v-jwr5-mffw, GHSA-p293-qw3h-jr36, GHSA-vcvr-r3jv-pc5j, GHSA-2xp9-vwfh-vxw4]
+    name: "Next.js Image Optimization RCE with AVIF files (GHSA-2xp9-vwfh-vxw4)"
+    ids: [GHSA-2xp9-vwfh-vxw4]
     component: nextjs
-    status: needs-decision
+    status: out-of-scope
     why: >-
-      Next.js (npm `next`) is not in any stored vendor inventory or submitted SBOM (the one "next"
-      found, in NetApp Element, is a different package), so it is not a shared component, and it is
-      a framework compiled into applications rather than a server organisations run, so the
-      open-source server category does not fit either. The flaws themselves clear the severity bar:
-      CVE-2025-29927 (middleware authorization bypass, 9.1, public exploits, EPSS 99.2%; in CISA KEV
-      since 16 December 2026), CVE-2026-75604 (path traversal to RCE on Windows-hosted servers, 9.0,
-      public proof of concept, EPSS 30.5%) and CVE-2026-94545 (satori escaping flaw behind
-      ImageResponse RCE, rated 9.5 by Vercel). The AVIF RCE (GHSA-2xp9-vwfh-vxw4) is a libheif bug, and libheif is
-      in one stored inventory (NetApp). The other two are not in CISA KEV. React Server Components flaws that reach
-      Next.js are tracked under `react-server-components`, and xenolith-scan reads the React copy
-      Next.js vendors.
+      The flaw is in libheif, which Next.js uses through its image library, and the advisory has no CVE
+      of its own. Next.js's other critical flaws went on the watchlist as `nextjs` on 23 December 2026.
     recheck: >-
-      For Ben (CISA added CVE-2025-29927 to KEV on 16 December 2026, the case this entry was
-      waiting for): should a framework that vendors build into products but don't list in their
-      notices count as shared? If yes, add `nextjs` with CVE-2025-29927 (fixed in 12.3.5, 13.5.9,
-      14.2.25 and 15.2.3) and the flaws above that have public exploits. ADOdb (entry
-      `adodb-pg-insert-id-sqli`) raises the same question. Also add it if Next.js turns up in two
-      stored inventories.
+      A CVE for the Next.js side, or exploitation reported. Affected: 10.0.0 before 15.5.24 and
+      16.0.0 before 16.3.3.
     since: 2026-12-09
-    checked: 2026-12-16
+    checked: 2026-12-23
     sources:
-      - https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-      - https://github.com/vercel/next.js/security/advisories/GHSA-p293-qw3h-jr36
-      - https://github.com/vercel/next.js/security/advisories/GHSA-vcvr-r3jv-pc5j
       - https://github.com/vercel/next.js/security/advisories/GHSA-2xp9-vwfh-vxw4
 
   - id: librsvg-xinclude-use-after-free
@@ -982,52 +948,8 @@ candidates:
       - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
       - https://fortiguard.fortinet.com/psirt/FG-IR-26-297
 
-  # Found on 15 December 2026 by matching KEV's vulnerability names against watched components
-  # (`python -m xenolith kev --coverage`, last section). KEV files each under another product name.
-  - id: geoserver-jai-ext-cve-2022-24816
-    name: "JAI-EXT Jiffle code injection, reached through GeoServer"
-    cves: [CVE-2022-24816]
-    component: geoserver
-    status: needs-decision
-    why: >-
-      In CISA KEV since 26 June 2024 as "OSGeo GeoServer JAI-EXT Code Injection", rated 10.0 with
-      no login. The flaw is in the JAI-EXT library (jt-jiffle before 1.1.22), which GeoServer
-      bundles; KEV lists the product as JAI-EXT, so it never showed against GeoServer. The CVE
-      record's affected range is JAI-EXT's, not GeoServer's.
-    recheck: >-
-      For Ben: add it to GeoServer's earlier exploited flaws (needs GeoServer's fixed releases
-      from its advisory), or add JAI-EXT as its own shared component, which GeoTools-based
-      products also embed.
-    since: 2026-12-15
-    checked: 2026-12-15
-    sources:
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-      - https://www.cve.org/CVERecord?id=CVE-2022-24816
-
   # Daily watch of 16 December 2026: KEV entries outside the watchlist that are not single-product
   # flaws, and CVE records published 13 to 16 December in watchlist components.
-  - id: adodb-pg-insert-id-sqli
-    name: "ADOdb PostgreSQL driver pg_insert_id() SQL injection"
-    cves: [CVE-2025-46337]
-    ids: [GHSA-8x27-jwjr-8545]
-    component: adodb
-    status: needs-decision
-    why: >-
-      In CISA KEV since 16 December 2026, rated 10.0 with no login: ADOdb, a PHP database library,
-      before 5.22.9 doesn't escape a parameter when an application on PostgreSQL passes user data
-      to pg_insert_id(), so the attacker runs SQL. It is a library compiled into PHP applications
-      (Moodle among others), not in any stored inventory (NetApp's "adodbapi" is a Python
-      package), and KEV names no product that was attacked.
-    recheck: >-
-      For Ben, with Next.js (entry `nextjs-framework-flaws`): should a library that vendors
-      build in but don't list count as shared once it is in KEV? If yes, add `adodb` (Packagist
-      adodb/adodb-php, fixed in 5.22.9). Also add it if ADOdb turns up in two stored inventories.
-    since: 2026-12-16
-    checked: 2026-12-16
-    sources:
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
-      - https://github.com/ADOdb/ADOdb/security/advisories/GHSA-8x27-jwjr-8545
-
   - id: argo-cd-cve-2024-37152
     name: "Argo CD settings endpoint readable with no login"
     cves: [CVE-2024-37152]
@@ -1475,33 +1397,6 @@ candidates:
     checked: 2026-12-18
     sources:
       - https://www.cve.org/CVERecord?id=CVE-2026-116225
-
-  # Daily watch of 19 December 2026: the KEV coverage report lists this under `nodejs` because KEV
-  # names it "System Information Library for Node.JS"; it is the npm package, not Node.js.
-  - id: systeminformation-cve-2021-21315
-    name: "systeminformation (npm) command injection (CVE-2021-21315)"
-    cves: [CVE-2021-21315]
-    component: systeminformation
-    status: out-of-scope
-    why: >-
-      The npm package systeminformation is listed in stored inventories from five suppliers (Red
-      Hat Satellite, Atlassian Jira and Confluence Data Center, Elastic Stack, Postman, NI
-      SystemLink), so it is shared, and CISA KEV has listed this command injection since 18 January
-      2022 (fixed in 5.3.1). But the CVE record (GitHub, the CNA) rates it 7.1 with a local attack
-      vector (CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:C/C:N/I:H/A:N): the flaw is reached through parameters
-      an application passes to functions such as si.services() and si.inetLatency(). Since 9
-      December 2026 "reachable over the network" follows the CVE record (Ben's decision), so it
-      stays out. KEV calls it "System Information Library for Node.JS", which is why the coverage
-      report shows it under `nodejs`.
-    recheck: >-
-      The CVE record revised to a network attack vector, which puts it back to Ben. If added: a
-      `systeminformation` entry (purl pkg:npm/systeminformation) with the record's range (below
-      5.3.1).
-    since: 2026-12-19
-    checked: 2026-12-19
-    sources:
-      - https://www.cve.org/CVERecord?id=CVE-2021-21315
-      - https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv
 
   # Oracle24Shell itself went onto the watchlist on 22 December 2026 (Ben's decision).
   - id: oracle-database-december-2026

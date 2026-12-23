@@ -258,6 +258,8 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
                         st = "workaround"
                 elif base == "not_affected" and pid in absent:
                     st = "absent"
+                if pid not in names and re.fullmatch(r"\d+-\d+", pid):
+                    continue   # Microsoft's file for CVE-2026-31431 lists "0-5", which it never defines: no product to name
                 info = names.get(pid) or {"vendor": None, "product": pid, "version": ""}
                 if info["product"] in skipped:
                     continue
