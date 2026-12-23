@@ -23,8 +23,8 @@ exploitation on its canaries), four more Grafana flaws including CVE-2026-142621
 CVE-2026-156782, and XStream CVE-2026-154293 (out-of-scope: no released version is affected).
 
 All of these had been missed. `advisories` asks only OSV about components with a package-ecosystem purl, and
-OSV did not return them. Still open: more high-rated records from the last 30 days that the same gap hid, in
-Langflow, LiteLLM, GeoServer, TYPO3, pgjdbc, Spring and others, are not yet in `candidates.yaml`.
+OSV did not return them. The other high-rated
+records of the last 30 days that the same gap hid were sorted in the second pass, above.
 
 ## 2026-12-23: CVE lookup
 
