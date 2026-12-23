@@ -3,6 +3,15 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Second pass for missed flaws
+
+Sorted the records of the last 30 days that the daily check had not covered.
+- **Added:** PostgreSQL JDBC driver CVE-2026-134841, CVE-2026-134842 and CVE-2026-134844 (up to 8.1), fixed in
+  42.7.15. The advisories include working examples; no exploitation is reported.
+- **Candidates:** the other records, grouped by component, plus MIT Kerberos CVE-2026-155441, Apache Traffic Server
+  and BIND CVE-2026-11721. None is reported as exploited. Two curl flaws need a decision.
+- **MongoDB Ops Manager CVE-2026-155101** (9.8) is recorded as out of scope: it is a single product.
+
 ## 2026-12-23: Daily watch
 
 Added to the watchlist:

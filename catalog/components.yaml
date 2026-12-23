@@ -1804,6 +1804,19 @@ components:
       - '^(?:postgresql jdbc(?: driver)?(?: \(pgjdbc\))?|pgjdbc)$'
       - {pattern: '^postgresql$', version: '^42\.'}     # the server uses 9.x to 18.x
     incidents:
+      - name: SQL injection through quoted text and catalog queries
+        year: 2026
+        cves: [CVE-2026-134841, CVE-2026-134842, CVE-2026-134844]
+        note: >-
+          The project's advisories include working examples; no exploitation is reported. CVE-2026-134841
+          works with default settings when the application puts attacker-controlled text inside a JDBC
+          escape such as {ts '...'}. CVE-2026-134842 needs the non-default preferQueryMode=simple with
+          standard_conforming_strings off. CVE-2026-134844 needs a database login.
+        affected:   # GHSA-4743-5rfh-f7mp, GHSA-6rxc-3r4p-gpff, GHSA-j75g-99q3-vr5c
+          - cves: [CVE-2026-134841, CVE-2026-134842, CVE-2026-134844]
+            ranges:
+              - {introduced: '0', fixed: '42.7.15'}
+        trackers: []
       - name: Simple-query-mode SQL injection
         year: 2024
         cves: [CVE-2024-1597]

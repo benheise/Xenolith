@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T16:32:14Z",
+ "built": "2026-12-23T16:47:02Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -3251,7 +3251,7 @@
    "2026-12-30": 2
   },
   "rw": 1,
-  "watched": 651
+  "watched": 654
  },
  "enrich": {
   "fetched": "2026-12-23",
@@ -3306,8 +3306,8 @@
   "product_cve_lists": 5767,
   "spine_only_shown": 4967,
   "components": 124,
-  "scored_items": 529,
-  "scored_cves": 651,
+  "scored_items": 530,
+  "scored_cves": 654,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -7264,6 +7264,32 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "SQL injection through quoted text and catalog queries",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-134841",
+      "CVE-2026-134842",
+      "CVE-2026-134844"
+     ],
+     "note": "The project's advisories include working examples; no exploitation is reported. CVE-2026-134841 works with default settings when the application puts attacker-controlled text inside a JDBC escape such as {ts '...'}. CVE-2026-134842 needs the non-default preferQueryMode=simple with standard_conforming_strings off. CVE-2026-134844 needs a database login.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-134841",
+        "CVE-2026-134842",
+        "CVE-2026-134844"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "42.7.15"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Simple-query-mode SQL injection",
      "year": 2024,
      "cves": [
@@ -7312,7 +7338,7 @@
    "stated": 105,
    "vex": true,
    "contains": 137,
-   "in_range": 17,
+   "in_range": 72,
    "verdicts": {
     "not_affected": 14,
     "present": 76,
