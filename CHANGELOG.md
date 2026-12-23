@@ -3,6 +3,20 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Daily watch
+
+Added to the watchlist:
+- **Grafana CVE-2026-88965** (7.4): where self-signup is on, someone with no login can take over a pending
+  organization invitation. Exploit code is public; no exploitation is reported. One statement added (Grafana).
+
+New candidates: Langflow CVE-2026-128867 and LiteLLM CVE-2026-145672 (needs-decision: VulnCheck reports
+exploitation on its canaries), four more Grafana flaws including CVE-2026-142621 (9.2), MinIO
+CVE-2026-156782, and XStream CVE-2026-154293 (out-of-scope: no released version is affected).
+
+All of these had been missed. `advisories` asks only OSV about components with a package-ecosystem purl, and
+OSV did not return them. Still open: more high-rated records from the last 30 days that the same gap hid, in
+Langflow, LiteLLM, GeoServer, TYPO3, pgjdbc, Spring and others, are not yet in `candidates.yaml`.
+
 ## 2026-12-23: CVE lookup
 
 A new tab looks up any published CVE: whether it is being exploited, CISA's Vulnrichment (SSVC) assessment

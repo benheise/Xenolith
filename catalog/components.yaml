@@ -3428,6 +3428,25 @@ components:
               - {introduced: '11.6.0', fixed: '11.6.2'}
               - {introduced: '12.0.0', fixed: '12.0.1'}
         trackers: []
+      - name: Signup takes over a pending organization invitation
+        year: 2026
+        cves: [CVE-2026-88965]
+        note: >-
+          Where self-signup is on (it is off by default), someone with no login can sign up with the
+          email address of a pending invitation and get the invited role, up to organization
+          administrator. If email verification is on, they also need a code already sent to that
+          address, even a used one. Exploit code is public; no exploitation is reported.
+        # CVE record. It says 12.3.11 and earlier are affected and names no fix for those lines.
+        affected:
+          - cves: [CVE-2026-88965]
+            ranges:
+              - {introduced: '0', last_affected: '12.3.11'}
+              - {introduced: '12.4.0', fixed: '12.4.17'}
+              - {introduced: '13.0.0', fixed: '13.0.15'}
+              - {introduced: '13.1.0', fixed: '13.1.12'}
+              - {introduced: '13.2.0', fixed: '13.2.8'}
+              - {introduced: '13.3.0', fixed: '13.3.3'}
+        trackers: []
       - name: Exploited flaws without version data (CISA KEV)
         year: 2021
         cves: [CVE-2021-39226]
