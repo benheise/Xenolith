@@ -6,43 +6,80 @@
  "description": "What changed for flaws in widely embedded components and vendor engines: KEV listings, federal deadlines, exploitation reports, and moves in rank, threat score and EPSS. One entry per event.",
  "_xenolith": {
   "about": "updated is when an entry was last added, removed or retitled; each entry's _xenolith is the flaw as it stood at that build",
-  "updated": "2026-12-23T00:38:11Z"
+  "updated": "2026-12-23T14:29:27Z"
  },
  "items": [
   {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-125632/ssvc/2401964",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125632",
-   "title": "Anonymous svcctl memory disclosure (Samba): CISA published its assessment: no known exploitation; automatable: yes; partial control",
-   "content_text": "CVE-2026-125632, Anonymous svcctl memory disclosure (Samba). CISA published its assessment: no known exploitation; automatable: yes; partial control. Threat score 64 of 100 (High). Working exploit, no login needed. 38 products have a vendor statement, 37 with no fix stated.",
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-143945/rank/63022166",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
+   "title": "JSON.parse memory corruption (Node.js): Left the top 15 (was rank 15; score 76 to 75)",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Left the top 15 (was rank 15; score 76 to 75). Threat score 75 of 100 (Critical). Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 24 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-12-23T00:00:00Z",
    "date_modified": "2026-12-23T00:00:00Z",
    "tags": [
-    "ssvc",
-    "CVE-2026-125632",
-    "samba"
+    "rank",
+    "CVE-2026-143945",
+    "nodejs"
    ],
    "_xenolith": {
-    "event": "ssvc",
+    "event": "rank",
     "date": "2026-12-23",
-    "cve": "CVE-2026-125632",
-    "component": "samba",
-    "incident": "Anonymous svcctl memory disclosure (December 2026)",
-    "threat_score": 64,
-    "band": "High",
+    "cve": "CVE-2026-143945",
+    "component": "nodejs",
+    "incident": "JSON.parse memory corruption",
+    "threat_score": 75,
+    "band": "Critical",
     "parts": {
-     "exploitation": 16.8,
+     "exploitation": 28.0,
      "recency": 25.0,
-     "reach": 12.7,
-     "severity": 9.8
+     "reach": 6.8,
+     "severity": 14.8
     },
     "evidence": "demonstrated_preauth",
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
-    "epss": null,
-    "epss_percentile": null,
-    "products": 38,
-    "products_no_fix": 37
+    "epss": 0.17675,
+    "epss_percentile": 0.97308,
+    "products": 24,
+    "products_no_fix": 1
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-131530/rank/56945961",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-131530",
+   "title": "Anti-Spam engine email-header code injection (Cisco AsyncOS): Entered the top 15 at rank 15 (score 75)",
+   "content_text": "CVE-2026-131530, Anti-Spam engine email-header code injection (Cisco AsyncOS). Entered the top 15 at rank 15 (score 75). Threat score 75 of 100 (Critical), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. EPSS 10.2%, 95.9 percentile. 5 products have a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-12-23T00:00:00Z",
+   "date_modified": "2026-12-23T00:00:00Z",
+   "tags": [
+    "rank",
+    "CVE-2026-131530",
+    "cisco-asyncos"
+   ],
+   "_xenolith": {
+    "event": "rank",
+    "date": "2026-12-23",
+    "cve": "CVE-2026-131530",
+    "component": "cisco-asyncos",
+    "incident": "Anti-Spam engine email-header code injection",
+    "rank": 15,
+    "threat_score": 75,
+    "band": "Critical",
+    "parts": {
+     "exploitation": 35.0,
+     "recency": 25.0,
+     "reach": 3.1,
+     "severity": 11.9
+    },
+    "evidence": "exploited",
+    "kev_date_added": "2026-12-09",
+    "due_date": "2026-12-12",
+    "ransomware": "Unknown",
+    "epss": 0.10178,
+    "epss_percentile": 0.959,
+    "products": 5,
+    "products_no_fix": 0
    }
   },
   {
@@ -83,10 +120,82 @@
    }
   },
   {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-154269/exploit/1511407",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-154269",
+   "title": "JSON:API access bypass (Drupal core): Nuclei detection template published",
+   "content_text": "CVE-2026-154269, JSON:API access bypass (Drupal core). Nuclei detection template published. Threat score 69 of 100 (High). Exploited in the wild; in CISA KEV since 2026-12-17, due 2026-12-20. EPSS 1.69%, 78.3 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-12-23T00:00:00Z",
+   "date_modified": "2026-12-23T00:00:00Z",
+   "tags": [
+    "exploit",
+    "CVE-2026-154269",
+    "drupal"
+   ],
+   "_xenolith": {
+    "event": "exploit",
+    "date": "2026-12-23",
+    "cve": "CVE-2026-154269",
+    "component": "drupal",
+    "incident": "JSON:API access bypass (SA-CORE-2026-020)",
+    "threat_score": 69,
+    "band": "High",
+    "parts": {
+     "exploitation": 35.0,
+     "recency": 25.0,
+     "reach": 1.2,
+     "severity": 7.8
+    },
+    "evidence": "exploited",
+    "kev_date_added": "2026-12-17",
+    "due_date": "2026-12-20",
+    "ransomware": "Unknown",
+    "epss": 0.01687,
+    "epss_percentile": 0.78331,
+    "products": 1,
+    "products_no_fix": 0
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-125632/ssvc/2401964",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125632",
+   "title": "Anonymous svcctl memory disclosure (Samba): CISA published its assessment: no known exploitation; automatable: yes; partial control",
+   "content_text": "CVE-2026-125632, Anonymous svcctl memory disclosure (Samba). CISA published its assessment: no known exploitation; automatable: yes; partial control. Threat score 64 of 100 (High). Working exploit, no login needed. 38 products have a vendor statement, 37 with no fix stated.",
+   "date_published": "2026-12-23T00:00:00Z",
+   "date_modified": "2026-12-23T00:00:00Z",
+   "tags": [
+    "ssvc",
+    "CVE-2026-125632",
+    "samba"
+   ],
+   "_xenolith": {
+    "event": "ssvc",
+    "date": "2026-12-23",
+    "cve": "CVE-2026-125632",
+    "component": "samba",
+    "incident": "Anonymous svcctl memory disclosure (December 2026)",
+    "threat_score": 64,
+    "band": "High",
+    "parts": {
+     "exploitation": 16.8,
+     "recency": 25.0,
+     "reach": 12.7,
+     "severity": 9.8
+    },
+    "evidence": "demonstrated_preauth",
+    "kev_date_added": null,
+    "due_date": null,
+    "ransomware": "Unknown",
+    "epss": null,
+    "epss_percentile": null,
+    "products": 38,
+    "products_no_fix": 37
+   }
+  },
+  {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-143945/epss/48055520",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
    "title": "JSON.parse memory corruption (Node.js): EPSS rose from 4.79% to 17.7%",
-   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). EPSS rose from 4.79% to 17.7%. Threat score 76 of 100 (Critical), rank 15 on the threat list. Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 23 products have a vendor statement, 5 with no fix stated.",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). EPSS rose from 4.79% to 17.7%. Threat score 75 of 100 (Critical). Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 24 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-12-22T00:00:00Z",
    "date_modified": "2026-12-22T00:00:00Z",
    "tags": [
@@ -100,13 +209,12 @@
     "cve": "CVE-2026-143945",
     "component": "nodejs",
     "incident": "JSON.parse memory corruption",
-    "rank": 15,
-    "threat_score": 76,
+    "threat_score": 75,
     "band": "Critical",
     "parts": {
      "exploitation": 28.0,
      "recency": 25.0,
-     "reach": 8.6,
+     "reach": 6.8,
      "severity": 14.8
     },
     "evidence": "demonstrated_preauth",
@@ -115,8 +223,8 @@
     "ransomware": "Unknown",
     "epss": 0.17675,
     "epss_percentile": 0.97308,
-    "products": 23,
-    "products_no_fix": 5
+    "products": 24,
+    "products_no_fix": 1
    }
   },
   {
@@ -340,7 +448,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-131530/rank/63022166",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-131530",
    "title": "Anti-Spam engine email-header code injection (Cisco AsyncOS): Left the top 15 (was rank 14)",
-   "content_text": "CVE-2026-131530, Anti-Spam engine email-header code injection (Cisco AsyncOS). Left the top 15 (was rank 14). Threat score 75 of 100 (Critical). Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. EPSS 10.2%, 95.9 percentile. 5 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-131530, Anti-Spam engine email-header code injection (Cisco AsyncOS). Left the top 15 (was rank 14). Threat score 75 of 100 (Critical), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. EPSS 10.2%, 95.9 percentile. 5 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -354,6 +462,7 @@
     "cve": "CVE-2026-131530",
     "component": "cisco-asyncos",
     "incident": "Anti-Spam engine email-header code injection",
+    "rank": 15,
     "threat_score": 75,
     "band": "Critical",
     "parts": {
@@ -376,7 +485,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-143945/rank/56945961",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
    "title": "JSON.parse memory corruption (Node.js): Entered the top 15 at rank 15 (score 76)",
-   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Entered the top 15 at rank 15 (score 76). Threat score 76 of 100 (Critical), rank 15 on the threat list. Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 23 products have a vendor statement, 5 with no fix stated.",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Entered the top 15 at rank 15 (score 76). Threat score 75 of 100 (Critical). Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 24 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -390,13 +499,12 @@
     "cve": "CVE-2026-143945",
     "component": "nodejs",
     "incident": "JSON.parse memory corruption",
-    "rank": 15,
-    "threat_score": 76,
+    "threat_score": 75,
     "band": "Critical",
     "parts": {
      "exploitation": 28.0,
      "recency": 25.0,
-     "reach": 8.6,
+     "reach": 6.8,
      "severity": 14.8
     },
     "evidence": "demonstrated_preauth",
@@ -405,8 +513,8 @@
     "ransomware": "Unknown",
     "epss": 0.17675,
     "epss_percentile": 0.97308,
-    "products": 23,
-    "products_no_fix": 5
+    "products": 24,
+    "products_no_fix": 1
    }
   },
   {
@@ -450,7 +558,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-143945/score/38590278",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
    "title": "JSON.parse memory corruption (Node.js): Threat score band: High → Critical (76)",
-   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Threat score band: High → Critical (76). Threat score 76 of 100 (Critical), rank 15 on the threat list. Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 23 products have a vendor statement, 5 with no fix stated.",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Threat score band: High → Critical (76). Threat score 75 of 100 (Critical). Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 24 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -464,13 +572,12 @@
     "cve": "CVE-2026-143945",
     "component": "nodejs",
     "incident": "JSON.parse memory corruption",
-    "rank": 15,
-    "threat_score": 76,
+    "threat_score": 75,
     "band": "Critical",
     "parts": {
      "exploitation": 28.0,
      "recency": 25.0,
-     "reach": 8.6,
+     "reach": 6.8,
      "severity": 14.8
     },
     "evidence": "demonstrated_preauth",
@@ -479,15 +586,15 @@
     "ransomware": "Unknown",
     "epss": 0.17675,
     "epss_percentile": 0.97308,
-    "products": 23,
-    "products_no_fix": 5
+    "products": 24,
+    "products_no_fix": 1
    }
   },
   {
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-143945/exploit/1511407",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-143945",
    "title": "JSON.parse memory corruption (Node.js): Nuclei detection template published",
-   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Nuclei detection template published. Threat score 76 of 100 (Critical), rank 15 on the threat list. Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 23 products have a vendor statement, 5 with no fix stated.",
+   "content_text": "CVE-2026-143945, JSON.parse memory corruption (Node.js). Nuclei detection template published. Threat score 75 of 100 (Critical). Working exploit, no login needed. EPSS 17.7%, 97.3 percentile. 24 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -501,13 +608,12 @@
     "cve": "CVE-2026-143945",
     "component": "nodejs",
     "incident": "JSON.parse memory corruption",
-    "rank": 15,
-    "threat_score": 76,
+    "threat_score": 75,
     "band": "Critical",
     "parts": {
      "exploitation": 28.0,
      "recency": 25.0,
-     "reach": 8.6,
+     "reach": 6.8,
      "severity": 14.8
     },
     "evidence": "demonstrated_preauth",
@@ -516,8 +622,8 @@
     "ransomware": "Unknown",
     "epss": 0.17675,
     "epss_percentile": 0.97308,
-    "products": 23,
-    "products_no_fix": 5
+    "products": 24,
+    "products_no_fix": 1
    }
   },
   {
@@ -1946,7 +2052,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-16/CVE-2026-131530/euvd/73519923",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-131530",
    "title": "Anti-Spam engine email-header code injection (Cisco AsyncOS): Listed on the EU exploited-vulnerabilities list (EUVD-2026-151655)",
-   "content_text": "CVE-2026-131530, Anti-Spam engine email-header code injection (Cisco AsyncOS). Listed on the EU exploited-vulnerabilities list (EUVD-2026-151655). Threat score 75 of 100 (Critical). Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. EPSS 10.2%, 95.9 percentile. 5 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-131530, Anti-Spam engine email-header code injection (Cisco AsyncOS). Listed on the EU exploited-vulnerabilities list (EUVD-2026-151655). Threat score 75 of 100 (Critical), rank 15 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-09, due 2026-12-12. EPSS 10.2%, 95.9 percentile. 5 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-16T00:00:00Z",
    "date_modified": "2026-12-16T00:00:00Z",
    "tags": [
@@ -1960,6 +2066,7 @@
     "cve": "CVE-2026-131530",
     "component": "cisco-asyncos",
     "incident": "Anti-Spam engine email-header code injection",
+    "rank": 15,
     "threat_score": 75,
     "band": "Critical",
     "parts": {

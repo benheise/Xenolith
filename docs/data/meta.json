@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T00:38:18Z",
+ "built": "2026-12-23T14:29:27Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -158,7 +158,7 @@
     "due": "2026-12-12",
     "rw": true
    },
-   "sight30": 45,
+   "sight30": 46,
    "hp": {
     "iis": [
      59,
@@ -303,7 +303,7 @@
    "own": {
     "due": "2026-12-14"
    },
-   "sight30": 21,
+   "sight30": 22,
    "st": {
     "a": 13,
     "f": 5,
@@ -2055,121 +2055,6 @@
    ]
   },
   {
-   "c": "nodejs",
-   "component": "Node.js",
-   "title": "JSON.parse memory corruption",
-   "cves": [
-    "CVE-2026-143945"
-   ],
-   "level": "demonstrated_preauth",
-   "date": "2026-12-17",
-   "note": "Critical (9.8), no login. When JSON.parse() rejects certain deeply nested, malformed documents, the JSON parser in V8 14.6, which Node.js 26 bundles, leaves the process's memory corrupted even if the error is caught, so any Node.js 26 service that parses JSON from a request, including through a fra…",
-   "flagged": [
-    {
-     "k": "nodejs/node",
-     "s": "nodejs",
-     "p": "node",
-     "x": "demonstrated_preauth"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 23,
-   "unfixed": 5,
-   "score": {
-    "like": 1.0,
-    "lev": 0.00245,
-    "lev90": 0.00245,
-    "sev": "ssvc",
-    "t": 76,
-    "x": 28.0,
-    "r": 25.0,
-    "p": 8.6,
-    "s": 14.8,
-    "basis": "weaponized",
-    "dev": "2026-12-22",
-    "devk": "epss",
-    "v": "CVE-2026-143945",
-    "n": 23,
-    "u": 5
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-17"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.17675,
-   "scores": [
-    {
-     "v": "CVE-2026-143945",
-     "s": 9.8,
-     "e": 0.17675,
-     "t": 76,
-     "l": 0.00245
-    }
-   ],
-   "cvss": 9.8,
-   "head": [
-    "Node.js",
-    "JSON.parse memory corruption"
-   ],
-   "ev": {
-    "e": 0.17675,
-    "pc": 0.97308,
-    "s": [
-     0.0122,
-     0.0479,
-     0.0479,
-     0.0479,
-     0.1767
-    ],
-    "from": "2026-12-18",
-    "d": [
-     0.12885,
-     null,
-     null
-    ]
-   },
-   "d": "A use-after-free in the JSON parser of V8, the JavaScript engine bundled with Node.js, lets malformed input corrupt process memory. When JSON.parse() rejects certain deeply nested, malformed documents, the iterative parser in JsonParser::ParseJsonValue() returns early from several syntax error paths without unwinding its continuation stack, so the per-level HandleScopes are closed out of order and a handle block tha…",
-   "pub": "2026-12-17",
-   "tree": [
-    "Track",
-    "Track",
-    "Attend"
-   ],
-   "cv": {
-    "score": 9.8,
-    "version": "3.0",
-    "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-   },
-   "rep": "2026-12-17",
-   "st": {
-    "a": 5,
-    "f": 11,
-    "n": 7
-   },
-   "prev": [
-    15,
-    76
-   ]
-  }
- ],
- "epss_date": "2026-12-22",
- "earlier": [
-  {
    "c": "cisco-asyncos",
    "component": "Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager)",
    "title": "Anti-Spam engine email-header code injection",
@@ -2212,7 +2097,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-09"
     },
     "bod": {
      "x": [
@@ -2236,8 +2122,70 @@
      "t": 75
     }
    ],
-   "cvss": 6.5
-  },
+   "cvss": 6.5,
+   "head": [
+    "Cisco AsyncOS",
+    "Anti-Spam engine email-header code injection"
+   ],
+   "ev": {
+    "e": 0.10178,
+    "pc": 0.959,
+    "s": [
+     0.0238,
+     0.0997,
+     0.0997,
+     0.0997,
+     0.0997,
+     0.0997,
+     0.0997,
+     0.1018,
+     0.1018,
+     0.1018,
+     0.1018,
+     0.1018,
+     0.1018
+    ],
+    "from": "2026-12-10",
+    "d": [
+     0.0,
+     0.00204,
+     null
+    ]
+   },
+   "dues": [
+    "2026-12-12"
+   ],
+   "due": "2026-12-12",
+   "d": "A vulnerability in the Anti-Spam engine of Cisco AsyncOS Software for Cisco Secure Email Gateway could allow an unauthenticated, remote attacker to inject arbitrary code and execute arbitrary commands with root privileges on the underlying operating system. This vulnerability is due to insufficient protections in the email headers parsing logic.",
+   "pub": "2026-12-09",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-151655",
+    "added": "2026-12-09"
+   },
+   "cv": {
+    "score": 6.5,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N"
+   },
+   "k": "2026-12-09",
+   "own": {
+    "due": "2026-12-12"
+   },
+   "sight30": 7,
+   "rep": "2026-12-09",
+   "st": {
+    "f": 3,
+    "n": 2
+   }
+  }
+ ],
+ "epss_date": "2026-12-22",
+ "earlier": [
   {
    "c": "log4j-core",
    "component": "Apache Log4j 2 (log4j-core)",
@@ -2332,6 +2280,74 @@
     }
    ],
    "cvss": 10.0
+  },
+  {
+   "c": "nodejs",
+   "component": "Node.js",
+   "title": "JSON.parse memory corruption",
+   "cves": [
+    "CVE-2026-143945"
+   ],
+   "level": "demonstrated_preauth",
+   "date": "2026-12-17",
+   "note": "Critical (9.8), no login. When JSON.parse() rejects certain deeply nested, malformed documents, the JSON parser in V8 14.6, which Node.js 26 bundles, leaves the process's memory corrupted even if the error is caught, so any Node.js 26 service that parses JSON from a request, including through a fra…",
+   "flagged": [
+    {
+     "k": "nodejs/node",
+     "s": "nodejs",
+     "p": "node",
+     "x": "demonstrated_preauth"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 24,
+   "unfixed": 1,
+   "score": {
+    "like": 1.0,
+    "lev": 0.00245,
+    "lev90": 0.00245,
+    "sev": "ssvc",
+    "t": 75,
+    "x": 28.0,
+    "r": 25.0,
+    "p": 6.8,
+    "s": 14.8,
+    "basis": "weaponized",
+    "dev": "2026-12-22",
+    "devk": "epss",
+    "v": "CVE-2026-143945",
+    "n": 24,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.17675,
+   "scores": [
+    {
+     "v": "CVE-2026-143945",
+     "s": 9.8,
+     "e": 0.17675,
+     "t": 75,
+     "l": 0.00245
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "f5-control-plane",
@@ -2995,6 +3011,30 @@
  "changes": [
   {
    "date": "2026-12-23",
+   "cve": "CVE-2026-143945",
+   "kind": "rank",
+   "text": "Left the top 15 (was rank 15; score 76 to 75)",
+   "i": "JSON.parse memory corruption",
+   "c": "nodejs",
+   "head": [
+    "Node.js",
+    "JSON.parse memory corruption"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "cve": "CVE-2026-131530",
+   "kind": "rank",
+   "text": "Entered the top 15 at rank 15 (score 75)",
+   "i": "Anti-Spam engine email-header code injection",
+   "c": "cisco-asyncos",
+   "head": [
+    "Cisco AsyncOS",
+    "Anti-Spam engine email-header code injection"
+   ]
+  },
+  {
+   "date": "2026-12-23",
    "cve": "CVE-2026-109618",
    "kind": "rank",
    "text": "Fell 4 places to rank 13 (score 77 to 76)",
@@ -3003,6 +3043,18 @@
    "head": [
     "PHP runtime",
     "PHP2Shell"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "cve": "CVE-2026-154269",
+   "kind": "exploit",
+   "text": "Nuclei detection template published",
+   "i": "JSON:API access bypass (SA-CORE-2026-020)",
+   "c": "drupal",
+   "head": [
+    "Drupal core",
+    "JSON:API access bypass"
    ]
   },
   {
@@ -3032,10 +3084,21 @@
  ],
  "since": {
   "day": "2026-12-22",
-  "left": []
+  "left": [
+   {
+    "c": "nodejs",
+    "v": "CVE-2026-143945",
+    "title": "JSON.parse memory corruption",
+    "head": [
+     "Node.js",
+     "JSON.parse memory corruption"
+    ],
+    "rank": 15
+   }
+  ]
  },
  "kpi": {
-  "new": 0,
+  "new": 1,
   "kev7": 1,
   "kev7_before": 10,
   "due7": 3,
@@ -3058,7 +3121,7 @@
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    },
    "cve": {
     "ok": "2026-12-23"
@@ -3093,10 +3156,10 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 26823,
+  "assertions": 26863,
   "products_with_data": 9785,
-  "inventories": 537,
-  "inventory_components": 432336,
+  "inventories": 542,
+  "inventory_components": 435545,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17427,
@@ -3362,14 +3425,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 650,
+   "assertions": 652,
    "products": 447,
    "stated": 447,
    "vex": true,
-   "contains": 529,
+   "contains": 531,
    "in_range": 44,
    "verdicts": {
-    "present": 105,
+    "present": 107,
     "fixed": 281,
     "not_affected": 86,
     "workaround": 123,
@@ -3877,11 +3940,11 @@
     }
    ],
    "kev": 2,
-   "assertions": 7597,
+   "assertions": 7600,
    "products": 6202,
    "stated": 6202,
    "vex": true,
-   "contains": 2686,
+   "contains": 2689,
    "in_range": 11,
    "verdicts": {
     "not_affected": 4351,
@@ -3890,7 +3953,7 @@
     "fixed": 1393,
     "under_investigation": 159,
     "workaround": 271,
-    "present": 96
+    "present": 99
    },
    "exploitation": {
     "exploited": 1
@@ -4241,17 +4304,17 @@
     }
    ],
    "kev": 1,
-   "assertions": 1078,
+   "assertions": 1079,
    "products": 542,
    "stated": 542,
    "vex": true,
-   "contains": 690,
-   "in_range": 81,
+   "contains": 691,
+   "in_range": 82,
    "verdicts": {
     "workaround": 259,
     "fixed": 166,
     "not_affected": 139,
-    "present": 254,
+    "present": 255,
     "under_investigation": 1,
     "affected": 11,
     "absent": 248
@@ -4301,15 +4364,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 117,
+   "assertions": 120,
    "products": 66,
    "stated": 66,
    "vex": true,
-   "contains": 117,
+   "contains": 120,
    "in_range": 24,
    "verdicts": {
     "fixed": 27,
-    "present": 84,
+    "present": 87,
     "workaround": 6
    },
    "exploitation": {}
@@ -4347,14 +4410,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 189,
+   "assertions": 193,
    "products": 90,
    "stated": 90,
    "vex": true,
-   "contains": 174,
+   "contains": 178,
    "in_range": 3,
    "verdicts": {
-    "present": 137,
+    "present": 141,
     "fixed": 28,
     "not_affected": 15,
     "workaround": 9
@@ -4851,12 +4914,12 @@
     }
    ],
    "kev": 13,
-   "assertions": 1237,
+   "assertions": 1239,
    "products": 781,
    "stated": 781,
    "vex": true,
-   "contains": 882,
-   "in_range": 80,
+   "contains": 884,
+   "in_range": 82,
    "verdicts": {
     "fixed": 581,
     "not_affected": 262,
@@ -4864,7 +4927,7 @@
     "affected": 89,
     "workaround": 50,
     "under_investigation": 32,
-    "present": 162,
+    "present": 164,
     "absent": 32
    },
    "exploitation": {
@@ -5449,14 +5512,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 374,
+   "assertions": 376,
    "products": 265,
    "stated": 265,
    "vex": true,
-   "contains": 323,
+   "contains": 325,
    "in_range": 65,
    "verdicts": {
-    "present": 175,
+    "present": 177,
     "workaround": 39,
     "fixed": 109,
     "not_affected": 51
@@ -6154,15 +6217,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 30,
+   "assertions": 31,
    "products": 12,
    "stated": 12,
    "vex": true,
-   "contains": 30,
-   "in_range": 25,
+   "contains": 31,
+   "in_range": 26,
    "verdicts": {
     "fixed": 3,
-    "present": 25,
+    "present": 26,
     "workaround": 2
    },
    "exploitation": {
@@ -6205,16 +6268,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 266,
+   "assertions": 267,
    "products": 133,
    "stated": 133,
    "vex": true,
-   "contains": 266,
+   "contains": 267,
    "in_range": 105,
    "verdicts": {
     "workaround": 5,
     "fixed": 67,
-    "present": 187,
+    "present": 188,
     "affected": 7
    },
    "exploitation": {}
@@ -6617,10 +6680,10 @@
    "in_range": 8,
    "verdicts": {
     "not_affected": 11,
-    "affected": 41,
+    "affected": 7,
     "present": 12,
     "fixed": 114,
-    "workaround": 20
+    "workaround": 54
    },
    "exploitation": {
     "demonstrated_preauth": 1
@@ -6760,14 +6823,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 245,
+   "assertions": 250,
    "products": 130,
    "stated": 130,
    "vex": true,
-   "contains": 234,
+   "contains": 239,
    "in_range": 34,
    "verdicts": {
-    "present": 165,
+    "present": 170,
     "affected": 32,
     "not_affected": 11,
     "fixed": 37
@@ -6839,14 +6902,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 313,
+   "assertions": 318,
    "products": 190,
    "stated": 190,
    "vex": true,
-   "contains": 302,
-   "in_range": 51,
+   "contains": 307,
+   "in_range": 54,
    "verdicts": {
-    "present": 183,
+    "present": 188,
     "workaround": 34,
     "fixed": 57,
     "affected": 28,
@@ -6891,15 +6954,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 219,
+   "assertions": 222,
    "products": 137,
    "stated": 137,
    "vex": true,
-   "contains": 212,
-   "in_range": 39,
+   "contains": 215,
+   "in_range": 42,
    "verdicts": {
     "not_affected": 7,
-    "present": 133,
+    "present": 136,
     "fixed": 69,
     "affected": 10
    },
@@ -6941,15 +7004,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 147,
+   "assertions": 149,
    "products": 95,
    "stated": 95,
    "vex": true,
-   "contains": 104,
+   "contains": 106,
    "in_range": 13,
    "verdicts": {
     "fixed": 14,
-    "present": 81,
+    "present": 83,
     "not_affected": 43,
     "affected": 9
    },
@@ -7104,15 +7167,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 148,
+   "assertions": 151,
    "products": 105,
    "stated": 105,
    "vex": true,
-   "contains": 134,
+   "contains": 137,
    "in_range": 17,
    "verdicts": {
     "not_affected": 14,
-    "present": 73,
+    "present": 76,
     "fixed": 41,
     "workaround": 20
    },
@@ -7151,18 +7214,18 @@
     }
    ],
    "kev": 0,
-   "assertions": 70,
-   "products": 36,
-   "stated": 36,
+   "assertions": 65,
+   "products": 29,
+   "stated": 29,
    "vex": true,
-   "contains": 59,
+   "contains": 60,
    "in_range": 20,
    "verdicts": {
-    "present": 52,
-    "not_affected": 10,
+    "present": 54,
     "fixed": 3,
-    "affected": 4,
-    "absent": 1
+    "absent": 1,
+    "not_affected": 4,
+    "affected": 3
    },
    "exploitation": {}
   },
@@ -7199,14 +7262,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 66,
+   "assertions": 68,
    "products": 34,
    "stated": 34,
    "vex": true,
-   "contains": 53,
+   "contains": 55,
    "in_range": 13,
    "verdicts": {
-    "present": 53,
+    "present": 55,
     "not_affected": 13
    },
    "exploitation": {}
@@ -7325,15 +7388,15 @@
     }
    ],
    "kev": 0,
-   "assertions": 289,
+   "assertions": 292,
    "products": 225,
    "stated": 225,
    "vex": true,
-   "contains": 264,
+   "contains": 267,
    "in_range": 45,
    "verdicts": {
     "fixed": 107,
-    "present": 90,
+    "present": 93,
     "affected": 34,
     "not_affected": 18,
     "workaround": 33,
@@ -7374,14 +7437,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 103,
+   "assertions": 105,
    "products": 58,
    "stated": 58,
    "vex": true,
-   "contains": 100,
+   "contains": 102,
    "in_range": 3,
    "verdicts": {
-    "present": 70,
+    "present": 72,
     "workaround": 10,
     "not_affected": 3,
     "fixed": 20
@@ -12069,18 +12132,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 88,
-   "products": 50,
-   "stated": 50,
+   "assertions": 89,
+   "products": 51,
+   "stated": 51,
    "vex": true,
-   "contains": 81,
+   "contains": 80,
    "in_range": 3,
    "verdicts": {
     "present": 64,
-    "fixed": 12,
-    "not_affected": 7,
-    "affected": 1,
-    "workaround": 4
+    "fixed": 15,
+    "not_affected": 9,
+    "affected": 1
    },
    "exploitation": {
     "demonstrated_preauth": 1
@@ -14234,10 +14296,10 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 9820,
-   "latest": "2026-12-22",
+   "assertions": 9814,
+   "latest": "2026-12-23",
    "publishers": {
-    "Red Hat Product Security": 7106,
+    "Red Hat Product Security": 7100,
     "Siemens ProductCERT": 1033,
     "CISA": 782,
     "Cisco": 269,
@@ -14262,8 +14324,8 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 4035,
-   "latest": "2026-12-22",
+   "assertions": 4081,
+   "latest": "2026-12-23",
    "fv": "auto-discovered",
    "dp": [
     "https://docs.paloaltonetworks.com/oss-listings"
