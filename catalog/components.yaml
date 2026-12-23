@@ -5162,7 +5162,9 @@ components:
     security_page: "https://www.fanvil.com/"
     purl: pkg:generic/fanvil-phones
     cve_products:
-      - {vendor: Fanvil, product: "*"}   # CNAs name each model as its own product
+      # CNAs name each model as its own product, so these are the model families.
+      - {vendor: Fanvil, product: ["Fanvil*", "X1*", "X2*", "X3*", "X4*", "X5*", "X6*", "X7*", "V6*", "A1*", "A2*", "A3*",
+                                   "H1*", "H2*", "H3*", "H5*", "H6*", "W6*", "i1*", "i2*", "i3*", "i5*", "i6*", "PA2*", "PA3*"]}
     aliases: [fanvil]
     keywords: [VoIP phone, SIP phone, IP phone]
     notices_names: []
