@@ -232,8 +232,15 @@ same method, from the same kinds of source, with these differences:
 What the browser reads live: the CVE record (with CISA's Vulnrichment assessment), the
 cisagov/vulnrichment copy, EPSS from FIRST.org and sighting counts from CIRCL. Those services see the
 request. KEV, Metasploit, Nuclei and the EU list come from `docs/data/lookup/<year>.json`, which the daily
-`enrich` step refreshes for every CVE. Exploit-DB is linked, not checked: its index is GPL-2.0, and this
-repository does not republish it whole.
+`enrich` step refreshes for every CVE.
+
+**Exploit evidence.** The page answers for Metasploit and Exploit-DB separately: found, not found, or not
+checked. Metasploit's index is BSD-3-Clause and is in the daily files. Exploit-DB's index is GPL-2.0, so no
+copy of it is kept for the lookup: its entries are found one CVE at a time, from the sightings CIRCL records
+for exploit-db.com and from links in the CVE record. In a sample of 16 CVEs with an entry (23 December 2026)
+that found all 6 with an entry since June 2025 and 7 of the 10 older ones, so "no entry found" comes with a link to
+Exploit-DB's own search. As in the census, a Metasploit exploit module can set the "public weapon" floor and
+an Exploit-DB entry is shown, not scored.
 
 The browser's copy of the arithmetic is the `lookup-logic` block in `docs/index.html`. It takes its weights
 from this file's code (`scoring.method()`, in `docs/data/meta.json`), and `tests/test_lookup.py` runs it

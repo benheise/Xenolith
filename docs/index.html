@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ET9s32R4kREAD9tgJuyT//DHD/IU4JBXx+O6PTlZ44='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rGyVTY0TNs+MQGXo7ME5Mol9ADcizVsBAkfSzcoA+4A='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -1839,6 +1839,11 @@ function lookupScore(f, m) {
   out.t = Math.floor(round1(out.x + out.r + out.p + out.s) + 0.5);
   return out;
 }
+// The Exploit-DB entry numbers among some links, newest first.
+function exploitDbIds(urls) {
+  const ids = urls.map(u => (/^https?:\/\/(?:www\.)?exploit-db\.com\/exploits\/(\d{1,7})\/?$/i.exec(String(u || "").trim()) || [])[1]).filter(Boolean);
+  return [...new Set(ids)].sort((a, b) => b - a);
+}
 // What a CVE record says, read the way the daily build reads it.
 function readRecord(rec, ssvcVersion) {
   const cont = rec.containers || {}, cna = cont.cna || {}, adps = cont.adp || [], meta = rec.cveMetadata || {};
@@ -1880,6 +1885,7 @@ function readRecord(rec, ssvcVersion) {
   };
   readRefs([cna, ...adps.filter(a => short(a) === "CVE")]);
   out.cisaExploit = ((cisa || {}).references || []).filter(r => (r.tags || []).includes("exploit") && /^https:\/\//.test(r.url || "")).map(r => r.url).slice(0, 3);
+  out.edb = exploitDbIds([cna, ...adps].flatMap(c => c.references || []).map(r => r.url));
   out.affected = readAffected(cna.affected || []);
   if (!out.affected.length && (out.affected = readAffected((cisa || {}).affected || [])).length) out.affectedBy = "CISA";
   return out;
@@ -1956,11 +1962,19 @@ async function lookupEpss(id, pub, inKev) {
 }
 async function lookupSightings(id) {
   const base = `https://vulnerability.circl.lu/api/sighting/?vuln_id=${id}&per_page=1`, since = addDays(new Date().toISOString(), -30);
-  const [all, hit, recent] = await Promise.all(["", "&type=exploited", `&type=exploited&date_from=${since}`].map(x => lookupGet(base + x)));
   const n = d => Number(((d || {}).metadata || {}).count);
+  const [all, hit] = await Promise.all(["", "&type=exploited"].map(x => lookupGet(base + x)));
+  const recent = n(hit) === 0 ? hit : await lookupGet(`${base}&type=exploited&date_from=${since}`);      // CIRCL allows 20 requests a minute
   if (![all, hit, recent].every(d => Number.isFinite(n(d)))) throw new Error("unreadable answer");
   const newest = ((hit || {}).data || [])[0];
   return { n: n(all), x: n(hit), x30: n(recent), ...(newest ? { last: (newest.creation_timestamp || "").slice(0, 10), src: /^https?:/.test(newest.source || "") ? hostOf(newest.source) : String(newest.source || "an unnamed source").split("/")[0].slice(0, 30) } : {}) };
+}
+// Exploit-DB entries for one CVE. Exploit-DB's own index is GPL-2.0, so this site holds no copy of it, and
+// Exploit-DB refuses other sites' pages. CIRCL records each entry as a sighting and answers for one CVE.
+async function lookupExploitDb(id) {
+  const data = await lookupGet(`https://vulnerability.circl.lu/api/sighting/?vuln_id=${id}&per_page=20&source=exploit-db`);
+  if (!data || !Array.isArray(data.data)) throw new Error("unreadable answer");
+  return exploitDbIds(data.data.map(s => s.source));
 }
 // Everything known about one CVE: {kind: "card" | "none" | "rejected" | "failed", ...}.
 async function lookupCve(id) {
@@ -1975,7 +1989,8 @@ async function lookupCve(id) {
   const version = META.ssvc_tree.version, rec = readRecord(raw, version);
   if (rec.state === "REJECTED") return { kind: "rejected", id, x, index, failed, why: rec.d };
   const kevDay = x.k ? x.k.a : rec.kev || null;
-  const [epss, sight, repo] = await Promise.all([attempt("EPSS", lookupEpss(id, rec.pub, !!kevDay)), attempt("CIRCL sightings", lookupSightings(id)), repoJob]);
+  const [epss, sight, repo, listed] = await Promise.all([attempt("EPSS", lookupEpss(id, rec.pub, !!kevDay)), attempt("CIRCL sightings", lookupSightings(id)), repoJob, attempt("the Exploit-DB check", lookupExploitDb(id))]);
+  const edb = [...new Set([...(listed || []), ...rec.edb])].sort((p, q) => q - p).slice(0, 5);
   const today = new Date().toISOString().slice(0, 10), m = META.scoring;
   // CISA's own repository can hold an assessment the CVE record does not carry yet, and the reverse.
   const held = repo ? readRecord(repo, version) : {}, fromRepo = !rec.ssvc && held.ssvc;
@@ -1998,7 +2013,8 @@ async function lookupCve(id) {
       r.tree = META.ssvc_tree.tree[`${kevDay ? "active" : rec.ssvc.e}/${rec.ssvc.a}/${rec.ssvc.i}`];
     }
   }
-  if (x.m || x.u) r.xp = { ...(x.m ? { msf: x.m } : {}), ...(x.u ? { nuclei: x.u } : {}) };
+  if (x.m || x.u || edb.length) r.xp = { ...(x.m ? { msf: x.m } : {}), ...(x.u ? { nuclei: x.u } : {}), ...(edb.length ? { edb } : {}) };
+  r.edbUnread = !listed;
   if (x.eu) r.euvd = x.eu;
   if (sight && sight.n) r.sight = sight;
   let lev90 = null;
@@ -2027,10 +2043,22 @@ function lookupVerdict(a) {
   if (r.euvd) return ["exploited", "Yes, it is on the EU exploited list.", `An EU source listed it on ${fmtDate(r.euvd.added)}. It is not in CISA KEV.${by}`];
   if (!a.kevRead) return ["none", "Unknown: the KEV check did not load.", `Nothing here should be read as a “no”. Try again, or check the KEV catalog itself.${odds}`];
   if (r.unreadSsvc) return ["none", "Unknown: CISA's assessment could not be read.", `CISA has published an assessment of this CVE in a form this page does not know, and it may say the flaw is exploited. It is not in CISA KEV. Read the CVE record itself.${odds}`];
-  const pub = (xp.msf || []).some(e => e.t === "exploit") ? "A Metasploit exploit module is public" : xp.nuclei ? "A Nuclei template is public"
+  const kinds = [(xp.msf || []).some(e => e.t === "exploit") ? "a Metasploit exploit module" : xp.msf ? "a Metasploit auxiliary module" : "", xp.edb ? "an Exploit-DB entry" : "", xp.nuclei ? "a Nuclei template" : ""].filter(Boolean);
+  const pub = kinds.length ? `There is public exploit evidence: ${listWords(kinds)}`
     : sv.e === "poc" ? "CISA says a public proof of concept exists" : (r.refs.exploit || []).length ? "The CVE record links an exploit write-up" : "";
   const seen = (r.sight || {}).x ? ` CIRCL holds ${fmt(r.sight.x)} unverified exploitation sighting${r.sight.x === 1 ? "" : "s"}.` : r.unread.includes("CIRCL sightings") ? " CIRCL's exploitation sightings did not load, so they are not part of this answer." : "";
-  return [pub ? "poc" : "none", "No confirmed exploitation.", `${pub ? `${pub}, but ${(r.sight || {}).x ? "attacks are not confirmed" : "no source here reports attacks"}.` : (r.sight || {}).x ? "No source here confirms attacks." : "No source here reports attacks or public exploit code."}${seen}${odds}${by}`];
+  return [pub ? "poc" : "none", "No confirmed exploitation.", `${pub ? `${pub}, but ${(r.sight || {}).x ? "attacks are not confirmed" : "no source here reports attacks"}.` : (r.sight || {}).x ? "No source here confirms attacks." : r.edbUnread ? "No source that loaded reports attacks or public exploit code." : "No source here reports attacks or public exploit code."}${seen}${odds}${by}`];
+}
+// The two exploit collections, each with an answer of its own: found, not found, or not checked.
+function lookupExploits(a) {
+  const r = a.r, xp = r.xp || {}, readOn = (((META.enrich || {}).sources || {}).msf || {}).ok;
+  const msf = !a.kevRead ? "Not checked: the index did not load." : xp.msf
+    ? xp.msf.map(e => `${link(`https://github.com/rapid7/metasploit-framework/blob/master/${e.p}`, e.p.split("/").pop())} (${e.t === "exploit" ? "exploit" : "auxiliary, such as a scanner"})`).join(", ")
+    : `No module${readOn ? ` in the index of ${shortEl(readOn)}` : ""}.`;
+  const search = link(`https://www.exploit-db.com/search?cve=${r.id.slice(4)}`, "Search Exploit-DB");
+  const edb = xp.edb ? `${xp.edb.map(n => link(`https://www.exploit-db.com/exploits/${n}`, n)).join(", ")}. ${search} for others.`
+    : r.edbUnread ? `Not checked: the source did not load. ${search}.` : `No entry found through CIRCL or the CVE record. They miss some older entries: ${search}.`;
+  return `<p class="sub"><b>Metasploit:</b> ${msf}</p><p class="sub"><b>Exploit-DB:</b> ${edb}</p>`;
 }
 function lookupAffected(r) {
   if (!r.affected.length) return `<p class="sub">The CVE record names no product, in the CNA's part or CISA's. ${link(`https://nvd.nist.gov/vuln/detail/${r.id}`, "NVD may")}.</p>`;
@@ -2053,7 +2081,7 @@ function showLookup(asked) {
     </form>
     <div id="lkout" tabindex="-1" role="region" aria-label="Lookup result"></div>
     <p class="note13 lknote">Your browser asks GitHub (the CVE list and CISA's Vulnrichment repository), FIRST.org and CIRCL about the CVE you enter, so those services see the request. Xenolith has no server and keeps nothing.
-      KEV, exploit modules and the EU list come from this site's daily copy.</p>`;
+      Exploit-DB entries are found through CIRCL and the CVE record. KEV, Metasploit and Nuclei modules and the EU list come from this site's daily copy.</p>`;
   const field = $("#lkid"), err = $("#lkerr");
   const bad = () => { err.textContent = "Enter a CVE ID such as CVE-2026-145930."; field.setAttribute("aria-invalid", "true"); field.focus(); };
   $("#lkform").addEventListener("submit", ev => {
@@ -2115,12 +2143,12 @@ function lookupPage(a) {
   if (!a.kevRead) t.kevUnread = true;
   if (!a.epssRead) t.epssUnread = true;
   if (r.unreadSsvc) t.ssvcUnread = true;
+  t.checks = lookupExploits(a);
   currentFlaw = t;
   const s = flawSections(t, true), [mark, head, text] = lookupVerdict(a), rows = [];
   const row = (k, v) => rows.push(`<div class="k">${k}</div><div class="v">${v}</div>`);
   if (r.sc && r.sc.lev90 != null) row("LEV", `${(r.sc.lev90 * 100).toFixed(1)}% over the last ${META.scoring.lev_recent_days} days <span class="small muted">estimated chance it has been exploited (NIST CSWP 41). A ranking aid, not a finding.</span>`);
   exploitRows(r, row);
-  row("Exploit-DB", `${link(`https://www.exploit-db.com/search?cve=${id.slice(4)}`, "Search Exploit-DB")} <span class="small muted">not checked by this lookup</span>`);
   const old = staleFeeds().filter(s => /KEV|Metasploit|Nuclei|EU exploited/.test(s)), readOn = (((META.enrich || {}).sources || {}).kev || {}).ok;
   const asOf = [a.kevRead ? `KEV catalog ${esc(a.kevEdition)}${readOn ? `, read ${shortEl(readOn)}` : ""}` : "", a.epssDay ? `EPSS of ${dateEl(a.epssDay)}` : "", "CVE record read now"].filter(Boolean).join(" · ");
   return { said: `${id}: ${head}${r.sc ? ` Threat score ${r.sc.t} of 100, ${scoreBand(r.sc.t)}, reach not measured.` : ""}`,
@@ -2421,7 +2449,7 @@ function flawSections(t, page) {
     </section>`;
   const evid = `<section><${H}>Evidence of exploitation</${H}>
       <p><b>${ico(e.mark)} ${e.word}.</b> ${facts}</p>
-      ${named ? `<p class="sub">${named}</p>` : ""}
+      ${named ? `<p class="sub">${named}</p>` : ""}${t.checks || ""}
     </section>`;
   const timeline = events.length ? `<section><${H}>Timeline</${H}>
       <ol class="tl">${events.map(([day, mark, what]) => `<li><span class="mk">${ico(mark, 13)}</span>${shortEl(day)}<span class="what${dayOf(day) > todayUTC() ? " ahead" : ""}">${what}</span></li>`).join("")}</ol>

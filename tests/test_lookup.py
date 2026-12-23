@@ -126,6 +126,17 @@ def test_a_kev_entry_in_the_record_counts_before_the_daily_copy_has_it():
     assert in_browser_code('readRecord(c, "2.0.3").kev', [rec]) == ["2026-12-23"]
 
 
+@needs_node
+def test_exploit_db_entries_come_from_links_and_never_from_a_copy_of_its_index():
+    rec = record()
+    rec["containers"]["cna"]["references"] += [{"url": "https://www.exploit-db.com/exploits/46333"}, {"url": "http://exploit-db.com/exploits/50383/"},
+                                                {"url": "https://www.exploit-db.com/exploits/46333"}, {"url": "https://evil.example/exploit-db.com/exploits/1"},
+                                                {"url": "https://www.exploit-db.com/exploits/7\"><img>"}]
+    assert in_browser_code('readRecord(c, "2.0.3").edb', [rec, record()]) == [["50383", "46333"], []]
+    held = json.loads((ROOT / "data" / "spine" / "lookup.json").read_text(encoding="utf-8"))["cves"]
+    assert set().union(*held.values()) <= set(enrich.LOOKUP_KEYS) and "edb" not in enrich.LOOKUP_KEYS
+
+
 def test_the_index_covers_every_cve_and_keeps_what_could_not_be_read():
     kev = enrich.kev_index({"vulnerabilities": [{"cveID": "CVE-2026-138442", "dateAdded": "2026-12-22", "vulnerabilityName": "ServiceNow  AI Platform", "dueDate": "2026-12-25",
                                                  "knownRansomwareCampaignUse": "Unknown", "forensicTriage": "Yes"}, {"cveID": "not a CVE"}]})
