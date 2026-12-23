@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T00:31:27Z",
+ "built": "2026-12-23T00:38:18Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -2814,6 +2814,74 @@
    "cvss": 9.3
   },
   {
+   "c": "oracle-database",
+   "component": "Oracle Database Server",
+   "title": "Oracle24Shell",
+   "cves": [
+    "CVE-2026-127507"
+   ],
+   "level": "demonstrated_preauth",
+   "date": "2026-12-17",
+   "note": "Critical (9.8), no login. A flaw in how XML DB reads the HTTP Authorization header lets anyone who can reach it, and who knows the database's service name, run commands as the oracle account. The ordinary listener (TCP 1521) can route to XML DB, so closing its web port is not enough.",
+   "flagged": [
+    {
+     "k": "oracle/database-free",
+     "s": "Oracle",
+     "p": "Oracle Database Free",
+     "x": "demonstrated_preauth"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 2,
+   "unfixed": 0,
+   "score": {
+    "like": 1.0,
+    "lev": 0.00246,
+    "lev90": 0.00246,
+    "sev": "ssvc",
+    "t": 70,
+    "x": 28.0,
+    "r": 25.0,
+    "p": 1.9,
+    "s": 14.8,
+    "basis": "weaponized",
+    "dev": "2026-12-22",
+    "devk": "epss",
+    "v": "CVE-2026-127507",
+    "n": 2,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.50645,
+   "scores": [
+    {
+     "v": "CVE-2026-127507",
+     "s": 9.8,
+     "e": 0.50645,
+     "t": 70,
+     "l": 0.00246
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
    "c": "cacti",
    "component": "Cacti",
    "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
@@ -2858,74 +2926,6 @@
     }
    ],
    "cvss": 8.8
-  },
-  {
-   "c": "drupal",
-   "component": "Drupal core",
-   "title": "JSON:API access bypass (SA-CORE-2026-020)",
-   "cves": [
-    "CVE-2026-154269"
-   ],
-   "level": "exploited",
-   "date": "2026-12-17",
-   "kev": "2026-12-17",
-   "kev_cves": 1,
-   "note": "The core JSON:API module doesn't check access to restricted data and field values properly, so an attacker can read restricted data over the API. Only sites with JSON:API installed are affected; uninstalling it is Drupal's stopgap.",
-   "flagged": [
-    {
-     "k": "drupal/core",
-     "s": "Drupal",
-     "p": "Core",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 69,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 7.8,
-    "basis": "kev",
-    "dev": "2026-12-17",
-    "devk": "kev",
-    "v": "CVE-2026-154269",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.01687,
-   "scores": [
-    {
-     "v": "CVE-2026-154269",
-     "s": 5.3,
-     "e": 0.01687,
-     "k": "2026-12-17",
-     "t": 69
-    }
-   ],
-   "cvss": 5.3
   }
  ],
  "scoring": {
@@ -3004,6 +3004,18 @@
     "PHP runtime",
     "PHP2Shell"
    ]
+  },
+  {
+   "date": "2026-12-23",
+   "cve": "CVE-2026-125632",
+   "kind": "ssvc",
+   "text": "CISA published its assessment: no known exploitation; automatable: yes; partial control",
+   "i": "Anonymous svcctl memory disclosure (December 2026)",
+   "c": "samba",
+   "head": [
+    "Samba",
+    "Anonymous svcctl memory disclosure"
+   ]
   }
  ],
  "change_kinds": [
@@ -3036,41 +3048,41 @@
    "2026-12-30": 2
   },
   "rw": 1,
-  "watched": 649
+  "watched": 650
  },
  "enrich": {
-  "fetched": "2026-12-22",
+  "fetched": "2026-12-23",
   "kev": {
-   "version": "2026.12.18",
-   "count": 1861
+   "version": "2026.12.22",
+   "count": 1863
   },
   "sources": {
    "circl": {
     "ok": "2026-12-22"
    },
    "cve": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    },
    "cwe": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    },
    "edb": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    },
    "euvd": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    },
    "kev": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    },
    "msf": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    },
    "nuclei": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    },
    "vulnrichment": {
-    "ok": "2026-12-22"
+    "ok": "2026-12-23"
    }
   }
  },
@@ -3081,18 +3093,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 26821,
-  "products_with_data": 9783,
+  "assertions": 26823,
+  "products_with_data": 9785,
   "inventories": 537,
   "inventory_components": 432336,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17427,
   "product_cve_lists": 5767,
-  "spine_only_shown": 4968,
-  "components": 123,
-  "scored_items": 527,
-  "scored_cves": 649,
+  "spine_only_shown": 4967,
+  "components": 124,
+  "scored_items": 528,
+  "scored_cves": 650,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -7767,6 +7779,48 @@
    },
    "exploitation": {
     "exploited": 1
+   }
+  },
+  {
+   "id": "oracle-database",
+   "name": "Oracle Database Server",
+   "upstream": "https://www.oracle.com/database/",
+   "purl": "pkg:generic/oracle-database",
+   "cpe": "cpe:2.3:a:oracle:database_server",
+   "aliases": [
+    "oracle db",
+    "oracle rdbms",
+    "oracle xml db",
+    "oracle24shell"
+   ],
+   "keywords": [
+    "Oracle Database Free",
+    "XML DB",
+    "XDB"
+   ],
+   "incidents": [
+    {
+     "name": "Oracle24Shell",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-127507"
+     ],
+     "note": "Critical (9.8), no login. A flaw in how XML DB reads the HTTP Authorization header lets anyone who can reach it, and who knows the database's service name, run commands as the oracle account. The ordinary listener (TCP 1521) can route to XML DB, so closing its web port is not enough. Affects 19.3 to 19.32, 21.3 to 21.24 and 23.4.0 to 23.26.3; fixed in 19.33, 23.26.4 and, for 21c, the December 2026 security patch update. Older releases were not assessed by Oracle; Xint, who found it, traced it back to 9.2.0.1. Exploit code is public, and Datadog ran commands on a default Oracle Database Free 23.26.3. Lupovis saw scanners stop at the vulnerability check; Previdian reports six exploitation attempts on its honeypots on 21 and 22 December. No successful attack is reported, and it is not in CISA KEV as of 2026-12-22. Until patched, keep the listener off untrusted networks.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "demonstrated_preauth": 1
    }
   },
   {
@@ -14222,7 +14276,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1459,
+   "assertions": 1461,
    "latest": "2026-12-21",
    "fv": "community",
    "dp": [

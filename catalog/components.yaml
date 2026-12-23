@@ -2142,6 +2142,38 @@ components:
           been read only for CVE-2026-41225.
         trackers: []
 
+  # One database engine under Oracle Database (all editions and Oracle Database Free), Oracle's cloud
+  # databases and its Zero Data Loss Recovery Appliance. Oracle's note KB942841 on these flaws covers
+  # the last two; it needs a support login, so they have no statement yet. Counted as a vendor engine
+  # by Ben's decision of 22 December 2026.
+  - id: oracle-database
+    name: Oracle Database Server
+    upstream: https://www.oracle.com/database/
+    security_page: "https://www.oracle.com/security-alerts/"
+    purl: pkg:generic/oracle-database
+    cpe: cpe:2.3:a:oracle:database_server
+    cve_products:   # Oracle files some flaws under the database component, such as Oracle Text
+      - {vendor: "Oracle Corporation", product: ["Oracle Database Server", "Oracle Text"]}
+    aliases: [oracle db, oracle rdbms, oracle xml db, oracle24shell]
+    keywords: [Oracle Database Free, XML DB, XDB]
+    notices_names: []
+    incidents:
+      - name: Oracle24Shell
+        year: 2026
+        cves: [CVE-2026-127507]
+        note: >-
+          Critical (9.8), no login. A flaw in how XML DB reads the HTTP Authorization header lets
+          anyone who can reach it, and who knows the database's service name, run commands as the
+          oracle account. The ordinary listener (TCP 1521) can route to XML DB, so closing its web
+          port is not enough. Affects 19.3 to 19.32, 21.3 to 21.24 and 23.4.0 to 23.26.3; fixed in
+          19.33, 23.26.4 and, for 21c, the December 2026 security patch update. Older releases
+          were not assessed by Oracle; Xint, who found it, traced it back to 9.2.0.1. Exploit code
+          is public, and Datadog ran commands on a default Oracle Database Free 23.26.3. Lupovis
+          saw scanners stop at the vulnerability check; Previdian reports six exploitation attempts
+          on its honeypots on 21 and 22 December. No successful attack is reported, and it is not
+          in CISA KEV as of 2026-12-22. Until patched, keep the listener off untrusted networks.
+        trackers: []
+
   # Shared by NetScaler ADC and NetScaler Gateway (one firmware build), and by the NetScaler
   # instances inside Secure Private Access hybrid deployments.
   - id: netscaler

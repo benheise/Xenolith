@@ -3,6 +3,15 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-22: Oracle Database on the watchlist
+
+Ben's decision: Oracle Database Server counts as a vendor engine, so Oracle24Shell (CVE-2026-127507, 9.8,
+no login) moves from the candidates to a new `oracle-database` entry. Two statements: Oracle's own, and
+Datadog's working exploit on Oracle Database Free (demonstrated, no login). Previdian's honeypot
+attempts are in the note but set no level, because its page doesn't show what the requests did. The
+patch update's other two database flaws (CVE-2026-127506 and CVE-2026-127508) need a login and are a new
+candidate, `oracle-database-december-2026`.
+
 ## 2026-12-22: Daily watch
 
 Nothing was added to the watchlist, and no vendor statement changed.
