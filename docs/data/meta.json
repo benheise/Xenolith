@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T22:54:53Z",
+ "built": "2026-12-23T23:18:14Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -3217,7 +3217,7 @@
    "2027-01-01": 2
   },
   "rw": 1,
-  "watched": 1580
+  "watched": 1581
  },
  "enrich": {
   "fetched": "2026-12-23",
@@ -3262,8 +3262,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 34471,
-  "products_with_data": 10467,
+  "assertions": 34500,
+  "products_with_data": 10469,
   "inventories": 542,
   "inventory_components": 435545,
   "cpe_linked_clusters": 22,
@@ -3271,9 +3271,9 @@
   "spine_products": 17427,
   "product_cve_lists": 5776,
   "spine_only_shown": 4704,
-  "components": 373,
-  "scored_items": 1185,
-  "scored_cves": 1580,
+  "components": 374,
+  "scored_items": 1186,
+  "scored_cves": 1581,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -19538,6 +19538,53 @@
    }
   },
   {
+   "id": "netlogon",
+   "name": "Netlogon secure channel (Windows Server and Samba domain controllers)",
+   "upstream": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2020-1472",
+   "purl": "pkg:generic/netlogon",
+   "cpe": "",
+   "aliases": [
+    "zerologon",
+    "ms-nrpc"
+   ],
+   "keywords": [
+    "Windows Server",
+    "Samba",
+    "Active Directory"
+   ],
+   "incidents": [
+    {
+     "name": "Zerologon (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-1472"
+     ],
+     "note": "Anyone who can reach a domain controller over the network can take over the domain, with no login. CISA lists it as exploited and links it to ransomware campaigns. Added as an exception by Ben's decision of 23 December 2026: Microsoft's score in the CVE record is 5.5 with a local vector, below the watchlist's bar, while NVD rates it 10.0 over the network. The threat score here uses the record's 5.5, so it understates this one. Samba uses the same protocol: its domain controllers before 4.8, or with the secure channel setting turned off, are affected. File servers are not directly affected.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-1472": "2021-11-03"
+     },
+     "kev_ransomware": [
+      "CVE-2020-1472"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 29,
+   "products": 28,
+   "stated": 28,
+   "vex": true,
+   "contains": 29,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 23,
+    "workaround": 6
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
    "id": "sql-server",
    "name": "Microsoft SQL Server",
    "upstream": "https://msrc.microsoft.com/update-guide/",
@@ -26142,17 +26189,17 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 16122,
+   "assertions": 16148,
    "latest": "2026-12-23",
    "publishers": {
-    "Red Hat Product Security": 9730,
+    "Red Hat Product Security": 9751,
     "Microsoft Security Response Center": 3430,
     "Siemens ProductCERT": 1162,
     "CISA": 968,
     "Cisco": 301,
-    "Amazon Linux": 253,
+    "Amazon Linux": 254,
+    "Schneider Electric CPCERT": 115,
     "ABB PSIRT": 113,
-    "Schneider Electric CPCERT": 111,
     "SICK PSIRT": 44,
     "KUNBUS PSIRT": 4,
     "Stackable GmbH": 3,
@@ -26185,7 +26232,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2722,
+   "assertions": 2725,
    "latest": "2026-12-23",
    "fv": "community",
    "dp": [

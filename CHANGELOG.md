@@ -3,6 +3,12 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Zerologon added as an exception
+
+- **Zerologon** (CVE-2020-1472) is on, by Ben's decision, as `netlogon`: Windows Server and Samba domain controllers
+  share the flaw. CISA lists it as exploited, but Microsoft's score in the CVE
+  record is 5.5 with a local vector, below the bar; NVD rates it 10.0 over the network.
+
 ## 2026-12-23: Exploited flaws that need a click, a login or local access, and exploited libraries
 
 Two decisions by Ben. An exploited flaw now needs only a 7.0 rating, even when it needs a click, a login or local

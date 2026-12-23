@@ -1365,7 +1365,6 @@ components:
               - {introduced: '0', fixed: '7.6'}
         trackers: []
 
-
   # Added 2026-11-19: CISA added CVE-2026-90436 to KEV on 2026-11-18. Axis 1.x is end of life, so
   # there is no upstream fix; only vendor-patched copies or removal close it. Axis2 (org.apache.axis2,
   # versions 1.0 to 1.8) is a different code base, and its version numbers overlap Axis 1's, so
@@ -6766,6 +6765,30 @@ components:
           Microsoft Windows Shell contains a command injection vulnerability that allows an
           unauthorized attacker to bypass a security feature over a network. Rated 8.8. In CISA
           KEV since 2026-10-13.
+        trackers: []
+
+  # The flaw is in the protocol, which Windows Server and Samba both implement. It has its own entry because
+  # vendors' statements about it cover their Samba packages, which must not show up under `windows`.
+  - id: netlogon
+    name: "Netlogon secure channel (Windows Server and Samba domain controllers)"
+    upstream: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2020-1472
+    purl: pkg:generic/netlogon
+    cve_watch: false
+    aliases: [zerologon, ms-nrpc]
+    keywords: [Windows Server, Samba, Active Directory]
+    notices_names: []
+    incidents:
+      - name: "Zerologon (CISA KEV)"
+        year: 2020
+        cves: [CVE-2020-1472]
+        note: >-
+          Anyone who can reach a domain controller over the network can take over the domain, with no login.
+          CISA lists it as exploited and links it to ransomware campaigns. Added as an exception by Ben's
+          decision of 23 December 2026: Microsoft's score in the CVE record is 5.5 with a local vector, below
+          the watchlist's bar, while NVD rates it 10.0 over the network. The threat score here uses the
+          record's 5.5, so it understates this one. Samba uses the same protocol: its domain controllers before
+          4.8, or with the secure channel setting turned off, are affected. File servers are not directly
+          affected.
         trackers: []
 
   - id: sql-server
