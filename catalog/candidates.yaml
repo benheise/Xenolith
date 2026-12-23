@@ -242,15 +242,17 @@ candidates:
       fetch URLs and read local files during format detection, with no login (8.2, network). Only
       installations with the WPS extension, anonymous WPS access and native GDAL are exposed. Fixed
       in 2.27.7, 2.28.6 and 3.0.2. Not part of the reported chain, not in KEV, and no named source
-      reports exploitation. Found on 10 December 2026 by the wider `advisories` check (it is filed
+      reports exploitation. A public Nuclei template sends a working request since 21 December 2026;
+      exploit code alone doesn't add a flaw in a self-hosted server, so it still waits. Found on 10 December 2026 by the wider `advisories` check (it is filed
       under gs-wps-core, which the check didn't query before).
     recheck: >-
       A KEV listing or a named report of exploitation. Then add it under `geoserver` with ranges
       from the record (before 2.27.7, 2.28.0 to 2.28.5, 3.0.0 to 3.0.1).
     since: 2026-12-10
-    checked: 2026-12-10
+    checked: 2026-12-22
     sources:
       - https://github.com/geoserver/geoserver/security/advisories/GHSA-5v3x-f56f-2xm8
+      - https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-120706.yaml
 
   - id: geoserver-cve-2026-129244
     name: "GeoServer WFS stored query exception discloses the data directory path (chain step 1)"
@@ -1626,8 +1628,10 @@ candidates:
       CISA's assessment says no exploitation, automatable, total impact. Singapore's CSA (17
       December) says a proof of concept is public, and Datadog (17 December) says it built a working
       exploit itself, that a third-party exploit went up on GitHub the day after the patch, and that
-      Lupovis saw scanners use it, none going past the vulnerability check. Datadog has seen no
-      exploitation. The
+      Lupovis saw scanners use it, none going past the vulnerability check. Datadog had seen no
+      exploitation by then. Previdian says its honeypots saw six exploitation attempts from two
+      addresses on 21 and 22 December, which it says don't show that any succeeded; a Nuclei
+      template is public too. The
       judgement call is membership: Oracle Database Server is Oracle's own product, the stored
       inventories list only its JDBC driver (NetApp SnapCenter), and no source names other product
       lines or appliances that ship an affected database. If it counts as a vendor engine (Oracle
@@ -1642,12 +1646,13 @@ candidates:
       ranges (19.3 to 19.32, 21.3 to 21.24, 23.4.0 to 23.26.3, as last_affected), and an incident
       note on the XML DB HTTP exposure.
     since: 2026-12-19
-    checked: 2026-12-21
+    checked: 2026-12-22
     sources:
       - https://securitylabs.datadoghq.com/articles/oracle24shell-pre-authentication-rce-oracle-database/
       - https://www.cve.org/CVERecord?id=CVE-2026-127507
       - https://tenable.com/blog/oracle24shell-cve-2026-127507-frequently-asked-questions-about-remote-code-execution
       - https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-183/
+      - https://previdian.com/CVE-2026-127507
       - https://orca.security/resources/blog/cve-2026-127507-oracle24shell-24-year-old-oracle-database-flaw-enables-pre-auth-remote-code-execution/
 
   # Apple's 21 December 2026 updates. The same release's CVE-2026-145459, which Apple says may have
@@ -1673,3 +1678,51 @@ candidates:
     sources:
       - https://support.apple.com/en-us/150281
       - https://www.cve.org/CVERecord?id=CVE-2026-114015
+
+  # Elastic's 22 December 2026 releases. The other Kibana flaws in them are medium; CVE-2026-156609
+  # (8.8) is in Elastic Cloud Enterprise only, a single product.
+  - id: kibana-fleet-cve-2026-156814
+    name: "Kibana Fleet package policy validation bypass (CVE-2026-156814)"
+    cves: [CVE-2026-156814]
+    component: kibana
+    status: not-exploited
+    why: >-
+      Elastic's record rates it 7.1 with a network attack vector and a login needed
+      (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N): someone with Fleet management rights gets past
+      the checks on package policies and can read, and to a limited degree write, internal indices.
+      Affects 8.18.0 to 8.19.26 and 9.0.0 to 9.5.7; fixed in 8.19.27 and 9.5.8. Neither Elastic nor
+      a search shows exploitation or exploit code, and it has no name.
+    recheck: >-
+      A KEV listing, a named exploitation report, or public exploit code. Then add it under `kibana`
+      with the record's ranges.
+    since: 2026-12-22
+    checked: 2026-12-22
+    sources:
+      - https://discuss.elastic.co/t/392689
+      - https://www.cve.org/CVERecord?id=CVE-2026-156814
+
+  # Kubernetes is not on the watchlist, so no daily check covers it. Found on 22 December 2026
+  # through Broadcom's update of VMSA-2026-0013.
+  - id: kubernetes-control-plane-december-2026
+    name: "Kubernetes control-plane flaws of 8 December 2026 (CVE-2026-126533, CVE-2026-124275)"
+    cves: [CVE-2026-126533, CVE-2026-124275]
+    component: kubernetes
+    status: not-exploited
+    why: >-
+      Two high flaws with a network attack vector, both needing a login. CVE-2026-126533 (8.8): a
+      user who can create resources gets the garbage collector's service account token, which can
+      read and change everything in the cluster. CVE-2026-124275 (8.0): a user who can create a
+      CustomResourceDefinition may run code as kube-apiserver. Fixed in 1.35.12, 1.36.8 and 1.37.4.
+      Broadcom's VMSA-2026-0013 (17 December, updated 22 December) rates the first critical for VMware
+      Cloud Foundation products. CISA's assessment says no exploitation of either, and searches found
+      no exploit code or name. Kubernetes ships inside several vendors' products, so it would
+      probably count as a shared component.
+    recheck: >-
+      A KEV listing, a named exploitation report, or public exploit code. Then add a `kubernetes`
+      entry with the records' ranges, after checking that two stored inventories list it.
+    since: 2026-12-22
+    checked: 2026-12-22
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-126533
+      - https://www.cve.org/CVERecord?id=CVE-2026-124275
+      - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/40167

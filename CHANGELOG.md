@@ -3,6 +3,29 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-22: Daily watch
+
+Nothing was added to the watchlist, and no vendor statement changed.
+
+- **KEV:** 1,863 entries; two new on 22 December, both single products and left out: ServiceNow AI
+  Platform (CVE-2026-138442) and Apple iOS and iPadOS (CVE-2026-145459).
+- **Advisories:** OSV (118 packages), nothing new. The CVE list (68 components, 2,165 records) gave one:
+  Kibana CVE-2026-156814 (7.1, login needed), a new candidate, `kibana-fleet-cve-2026-156814`,
+  not-exploited. OpenSSL's three flaws of 22 December are low.
+- **Oracle24Shell (CVE-2026-127507, still needs-decision):** Previdian reports six exploitation attempts
+  on its honeypots on 21 and 22 December, none shown to have succeeded. Not in CISA KEV.
+- **GeoServer CVE-2026-120706:** a Nuclei template is public since 21 December. No exploitation is
+  reported, so it stays a candidate.
+- **Statements:** Sophos's Node.js advisory reached version 3 with the same conclusion. AWS bulletin
+  2026-189-AWS hasn't changed since 18 December.
+- **Kubernetes:** two control-plane flaws of 8 December (CVE-2026-126533 and CVE-2026-124275) are a new
+  candidate, `kubernetes-control-plane-december-2026`, not-exploited. Kubernetes isn't on the watchlist,
+  so the advisory check had not covered it; Broadcom's updated VMSA-2026-0013 brought it up.
+- **Not read:** Esri and Cleo (403) and Juniper's portal. CODESYS was checked through CERT@VDE and
+  inetutils through ftp.gnu.org.
+
+Top 15: the same entries as on 21 December, with NemesIIS first (91).
+
 ## 2026-12-21: NGINX2Root marked as attempted
 
 Ben's decision: CVE-2026-123007 is now recorded as attempted on NGINX Plus and NGINX Open Source, the
