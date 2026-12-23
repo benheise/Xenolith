@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T20:33:37Z",
+ "built": "2026-12-23T22:19:13Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -2217,6 +2217,76 @@
    "cvss": 9.8
   },
   {
+   "c": "onlyoffice",
+   "component": "ONLYOFFICE Workspace and Docs",
+   "title": "ONLYOFFICE Workspace Insufficient Verification of Data Authenticity",
+   "cves": [
+    "CVE-2026-142119"
+   ],
+   "level": "exploited",
+   "date": "2026-12-15",
+   "kev": "2026-12-15",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "onlyoffice/workspace",
+     "s": "ONLYOFFICE",
+     "p": "Workspace",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-15",
+    "devk": "kev",
+    "v": "CVE-2026-142119",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.34091,
+   "scores": [
+    {
+     "v": "CVE-2026-142119",
+     "s": 9.8,
+     "e": 0.34091,
+     "k": "2026-12-15",
+     "t": 76
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
    "c": "servicenow-ai-platform",
    "component": "ServiceNow AI Platform",
    "title": "Unauthenticated sandbox escape",
@@ -2520,6 +2590,76 @@
    "cvss": 10.0
   },
   {
+   "c": "teamcity",
+   "component": "JetBrains TeamCity",
+   "title": "JetBrains TeamCity Authorization Bypass Through User-Controlled Key",
+   "cves": [
+    "CVE-2026-136858"
+   ],
+   "level": "exploited",
+   "date": "2026-12-10",
+   "kev": "2026-12-10",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "jetbrains/teamcity",
+     "s": "JetBrains",
+     "p": "TeamCity",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 75,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.2,
+    "basis": "kev",
+    "dev": "2026-12-10",
+    "devk": "kev",
+    "v": "CVE-2026-136858",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.685,
+   "scores": [
+    {
+     "v": "CVE-2026-136858",
+     "s": 9.1,
+     "e": 0.685,
+     "k": "2026-12-10",
+     "t": 75
+    }
+   ],
+   "cvss": 9.1
+  },
+  {
    "c": "filemaker-server",
    "component": "Claris FileMaker Server",
    "title": "XML web publishing bypass",
@@ -2734,169 +2874,6 @@
     }
    ],
    "cvss": 9.1
-  },
-  {
-   "c": "log4j-core",
-   "component": "Apache Log4j 2 (log4j-core)",
-   "title": "Log4Shell",
-   "cves": [
-    "CVE-2021-44228",
-    "CVE-2021-45046",
-    "CVE-2021-45105",
-    "CVE-2021-44832"
-   ],
-   "level": "exploited",
-   "date": "2023-05-01",
-   "kev": "2021-12-10",
-   "kev_cves": 2,
-   "ransomware": true,
-   "note": "",
-   "flagged": [
-    {
-     "k": "vmware/horizon",
-     "s": "VMware",
-     "p": "Horizon",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5780,
-   "unfixed": 949,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "rw": true,
-    "sev": "ssvc",
-    "t": 75,
-    "x": 40.0,
-    "r": 0.0,
-    "p": 20.0,
-    "s": 15.0,
-    "basis": "kev",
-    "dev": "2023-05-01",
-    "devk": "kev",
-    "v": "CVE-2021-44228",
-    "n": 5735,
-    "u": 892
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.99999,
-   "scores": [
-    {
-     "v": "CVE-2021-45046",
-     "s": 9.0,
-     "e": 0.99978,
-     "k": "2023-05-01",
-     "t": 71
-    },
-    {
-     "v": "CVE-2021-44228",
-     "s": 10.0,
-     "e": 0.99999,
-     "k": "2021-12-10",
-     "t": 75
-    },
-    {
-     "v": "CVE-2021-45105",
-     "s": 5.9,
-     "e": 0.99999,
-     "t": 53,
-     "l": 1.0
-    },
-    {
-     "v": "CVE-2021-44832",
-     "s": 6.6,
-     "e": 0.97906,
-     "t": 49,
-     "l": 1.0
-    }
-   ],
-   "cvss": 10.0
-  },
-  {
-   "c": "nodejs",
-   "component": "Node.js",
-   "title": "JSON.parse memory corruption",
-   "cves": [
-    "CVE-2026-143945"
-   ],
-   "level": "demonstrated_preauth",
-   "date": "2026-12-17",
-   "note": "Critical (9.8), no login. When JSON.parse() rejects certain deeply nested, malformed documents, the JSON parser in V8 14.6, which Node.js 26 bundles, leaves the process's memory corrupted even if the error is caught, so any Node.js 26 service that parses JSON from a request, including through a fra…",
-   "flagged": [
-    {
-     "k": "nodejs/node",
-     "s": "nodejs",
-     "p": "node",
-     "x": "demonstrated_preauth"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 24,
-   "unfixed": 1,
-   "score": {
-    "like": 1.0,
-    "lev": 0.00245,
-    "lev90": 0.00245,
-    "sev": "ssvc",
-    "t": 75,
-    "x": 28.0,
-    "r": 25.0,
-    "p": 6.8,
-    "s": 14.8,
-    "basis": "weaponized",
-    "dev": "2026-12-22",
-    "devk": "epss",
-    "v": "CVE-2026-143945",
-    "n": 24,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.17675,
-   "scores": [
-    {
-     "v": "CVE-2026-143945",
-     "s": 9.8,
-     "e": 0.17675,
-     "t": 75,
-     "l": 0.00245
-    }
-   ],
-   "cvss": 9.8
   }
  ],
  "scoring": {
@@ -3232,7 +3209,7 @@
  "kpi": {
   "new": 2,
   "kev7": 14,
-  "kev7_before": 22,
+  "kev7_before": 24,
   "due7": 8,
   "due_peak": [
    "2026-12-26",
@@ -3246,7 +3223,7 @@
    "2026-12-30": 2
   },
   "rw": 1,
-  "watched": 682
+  "watched": 1143
  },
  "enrich": {
   "fetched": "2026-12-23",
@@ -3291,18 +3268,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 26889,
-  "products_with_data": 9798,
+  "assertions": 28643,
+  "products_with_data": 10167,
   "inventories": 542,
   "inventory_components": 435545,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17427,
-  "product_cve_lists": 5769,
-  "spine_only_shown": 4963,
-  "components": 138,
-  "scored_items": 545,
-  "scored_cves": 682,
+  "product_cve_lists": 5773,
+  "spine_only_shown": 4781,
+  "components": 309,
+  "scored_items": 1005,
+  "scored_cves": 1143,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -3568,9 +3545,9 @@
    "in_range": 44,
    "verdicts": {
     "present": 107,
-    "fixed": 281,
+    "fixed": 282,
     "not_affected": 86,
-    "workaround": 123,
+    "workaround": 122,
     "absent": 35,
     "affected": 20
    },
@@ -7328,17 +7305,20 @@
     }
    ],
    "kev": 0,
-   "assertions": 151,
-   "products": 105,
-   "stated": 105,
+   "assertions": 241,
+   "products": 134,
+   "stated": 134,
    "vex": true,
-   "contains": 137,
+   "contains": 168,
    "in_range": 72,
    "verdicts": {
-    "not_affected": 14,
+    "not_affected": 22,
+    "affected": 5,
     "present": 76,
     "fixed": 41,
-    "workaround": 20
+    "workaround": 46,
+    "under_investigation": 48,
+    "absent": 3
    },
    "exploitation": {}
   },
@@ -7926,18 +7906,30 @@
      "kev": {
       "CVE-2021-22991": "2022-01-18"
      }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-53521"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-53521": "2026-03-27"
+     }
     }
    ],
-   "kev": 3,
-   "assertions": 25,
+   "kev": 4,
+   "assertions": 27,
    "products": 15,
    "stated": 15,
    "vex": true,
-   "contains": 10,
+   "contains": 12,
    "in_range": 0,
    "verdicts": {
     "not_affected": 15,
-    "fixed": 10
+    "fixed": 12
    },
    "exploitation": {
     "exploited": 2
@@ -8730,17 +8722,29 @@
       "CVE-2018-0180": "2022-03-03",
       "CVE-2023-20109": "2023-10-10"
      }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2018,
+     "cves": [
+      "CVE-2018-0155"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-0155": "2022-03-03"
+     }
     }
    ],
-   "kev": 40,
-   "assertions": 123,
-   "products": 33,
-   "stated": 33,
+   "kev": 41,
+   "assertions": 126,
+   "products": 34,
+   "stated": 34,
    "vex": true,
-   "contains": 123,
+   "contains": 126,
    "in_range": 0,
    "verdicts": {
-    "fixed": 94,
+    "fixed": 97,
     "workaround": 29
    },
    "exploitation": {
@@ -10669,23 +10673,40 @@
      "kev_ransomware": [
       "CVE-2024-23897"
      ]
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-1003029",
+      "CVE-2019-1003030"
+     ],
+     "unranged": true,
+     "note": "Every CVE here is one CISA lists as exploited (2019).",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-1003029": "2022-04-25",
+      "CVE-2019-1003030": "2022-03-25"
+     }
     }
    ],
-   "kev": 4,
-   "assertions": 40,
-   "products": 34,
-   "stated": 34,
+   "kev": 6,
+   "assertions": 91,
+   "products": 46,
+   "stated": 46,
    "vex": true,
-   "contains": 38,
+   "contains": 69,
    "in_range": 0,
    "verdicts": {
     "present": 1,
-    "fixed": 14,
-    "affected": 20,
+    "fixed": 21,
+    "affected": 44,
     "workaround": 3,
-    "not_affected": 2
+    "not_affected": 22
    },
-   "exploitation": {}
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "exiftool",
@@ -11173,17 +11194,18 @@
     }
    ],
    "kev": 3,
-   "assertions": 121,
-   "products": 86,
-   "stated": 86,
+   "assertions": 167,
+   "products": 118,
+   "stated": 118,
    "vex": true,
-   "contains": 75,
+   "contains": 120,
    "in_range": 6,
    "verdicts": {
+    "not_affected": 47,
     "present": 7,
-    "fixed": 54,
-    "affected": 14,
-    "not_affected": 46
+    "fixed": 72,
+    "affected": 15,
+    "workaround": 26
    },
    "exploitation": {}
   },
@@ -11544,20 +11566,38 @@
       "CVE-2021-40539",
       "CVE-2022-47966"
      ]
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-37415",
+      "CVE-2021-44077",
+      "CVE-2021-44515"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021).",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-37415": "2021-12-01",
+      "CVE-2021-44077": "2021-12-01",
+      "CVE-2021-44515": "2021-12-10"
+     }
     }
    ],
-   "kev": 6,
-   "assertions": 23,
-   "products": 20,
-   "stated": 20,
+   "kev": 9,
+   "assertions": 30,
+   "products": 23,
+   "stated": 23,
    "vex": true,
-   "contains": 4,
+   "contains": 11,
    "in_range": 0,
    "verdicts": {
     "not_affected": 19,
-    "fixed": 4
+    "fixed": 11
    },
-   "exploitation": {}
+   "exploitation": {
+    "exploited": 3
+   }
   },
   {
    "id": "ivanti-connect-secure",
@@ -12228,20 +12268,32 @@
       "CVE-2025-31324",
       "CVE-2025-42999"
      ]
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-22536"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-22536": "2022-08-18"
+     }
     }
    ],
-   "kev": 12,
-   "assertions": 8,
-   "products": 6,
-   "stated": 6,
+   "kev": 13,
+   "assertions": 14,
+   "products": 7,
+   "stated": 7,
    "vex": true,
-   "contains": 8,
+   "contains": 14,
    "in_range": 0,
    "verdicts": {
-    "fixed": 8
+    "fixed": 14
    },
    "exploitation": {
-    "exploited": 1
+    "exploited": 4
    }
   },
   {
@@ -14490,17 +14542,31 @@
      "kev": {
       "CVE-2026-138442": "2026-12-22"
      }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-4879",
+      "CVE-2024-5217"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024).",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-4879": "2024-07-29",
+      "CVE-2024-5217": "2024-07-29"
+     }
     }
    ],
-   "kev": 1,
-   "assertions": 1,
+   "kev": 3,
+   "assertions": 4,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 4,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 4
    },
    "exploitation": {
     "exploited": 1
@@ -14529,16 +14595,32 @@
      "kev": {
       "CVE-2026-133146": "2026-12-17"
      }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-35464"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-35464": "2021-11-03"
+     },
+     "kev_ransomware": [
+      "CVE-2021-35464"
+     ]
     }
    ],
-   "kev": 1,
-   "assertions": 1,
+   "kev": 2,
+   "assertions": 2,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
+    "fixed": 1,
     "affected": 1
    },
    "exploitation": {
@@ -14567,20 +14649,36 @@
      "kev": {
       "CVE-2026-151754": "2026-12-17"
      }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2023-2868",
+      "CVE-2026-111560",
+      "CVE-2026-116606"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-2868": "2023-05-26",
+      "CVE-2026-111560": "2026-11-10",
+      "CVE-2026-116606": "2026-11-10"
+     }
     }
    ],
-   "kev": 1,
-   "assertions": 1,
-   "products": 1,
-   "stated": 1,
+   "kev": 4,
+   "assertions": 15,
+   "products": 6,
+   "stated": 6,
    "vex": true,
-   "contains": 1,
+   "contains": 15,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 15
    },
    "exploitation": {
-    "exploited": 1
+    "exploited": 6
    }
   },
   {
@@ -14603,17 +14701,31 @@
      "kev": {
       "CVE-2026-142383": "2026-12-16"
      }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-25257",
+      "CVE-2025-64446"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2025).",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-25257": "2025-07-18",
+      "CVE-2025-64446": "2025-11-14"
+     }
     }
    ],
-   "kev": 1,
-   "assertions": 1,
+   "kev": 3,
+   "assertions": 4,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 4,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 4
    },
    "exploitation": {
     "exploited": 1
@@ -14641,20 +14753,43 @@
      ],
      "note": "Critical (9.8), no login. Anyone who can reach the management interface (TCP 8443) of an SMA 1000 on 12.4.x can read and change its configuration, and may take over the operating system where SSH is reachable. SonicWall reports suspected exploitation attempts and no confirmed attack on a customer; it is not in CISA KEV as of 23 December 2026. Fixed in 12.4.3-04052; 12.5 is not affected. Keep the management interface off the internet.",
      "trackers": []
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2025-23006",
+      "CVE-2026-15409",
+      "CVE-2026-15410",
+      "CVE-2026-83548"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2025 to 2026). CISA links CVE-2025-23006, CVE-2026-15409, CVE-2026-15410 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-23006": "2025-01-24",
+      "CVE-2026-15409": "2026-07-14",
+      "CVE-2026-15410": "2026-07-14",
+      "CVE-2026-83548": "2026-09-02"
+     },
+     "kev_ransomware": [
+      "CVE-2025-23006",
+      "CVE-2026-15409",
+      "CVE-2026-15410"
+     ]
     }
    ],
-   "kev": 0,
-   "assertions": 1,
+   "kev": 4,
+   "assertions": 6,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 6,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 6
    },
    "exploitation": {
-    "attempted": 1
+    "exploited": 1
    }
   },
   {
@@ -14728,20 +14863,41 @@
       "CVE-2026-146857": "2026-12-18",
       "CVE-2026-146859": "2026-12-18"
      }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2022-26143",
+      "CVE-2024-41713",
+      "CVE-2026-133303",
+      "CVE-2026-133323"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2022 to 2026). CISA links CVE-2024-41713 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-26143": "2022-03-25",
+      "CVE-2024-41713": "2025-01-07",
+      "CVE-2026-133303": "2026-11-25",
+      "CVE-2026-133323": "2026-11-25"
+     },
+     "kev_ransomware": [
+      "CVE-2024-41713"
+     ]
     }
    ],
-   "kev": 6,
-   "assertions": 3,
-   "products": 2,
-   "stated": 2,
+   "kev": 10,
+   "assertions": 9,
+   "products": 3,
+   "stated": 3,
    "vex": true,
-   "contains": 3,
+   "contains": 9,
    "in_range": 0,
    "verdicts": {
-    "fixed": 3
+    "fixed": 9
    },
    "exploitation": {
-    "exploited": 2
+    "exploited": 3
    }
   },
   {
@@ -14766,17 +14922,29 @@
      "kev": {
       "CVE-2026-58073": "2026-12-16"
      }
+    },
+    {
+     "name": "Earlier exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-58072"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-58072": "2026-12-16"
+     }
     }
    ],
-   "kev": 1,
-   "assertions": 1,
+   "kev": 2,
+   "assertions": 3,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 3
    },
    "exploitation": {
     "exploited": 1
@@ -14972,19 +15140,7096 @@
      ],
      "note": "Critical (9.8), no login. A race while the kernel accepts a TCP connection over IPv4 leaves it using freed memory. On 27 October 2026 Anthropic said an exploit written by one of its models ran commands as root on a server with a Multipath TCP listener. No attacks are reported, no exploit code is known to be public, and it is not in CISA KEV as of 23 December 2026; it is here for its news coverage and vendor advisories. Fixed upstream in 5.10.272, 5.15.223, 6.1.190, 6.6.159, 6.12.113, 6.18.56 and 7.2.10. Distributions backport the fix under their own version numbers, so products are listed only from their vendors' statements, never matched by version.",
      "trackers": []
+    },
+    {
+     "name": "Kernel TLS receive flaw (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-39682"
+     ],
+     "note": "Critical (9.8) in the CVE record, no login. The kernel's TLS receive path mishandles a zero-length record, which affects systems that use kernel TLS. In CISA KEV since 2026-09-18. Products are listed only from their vendors' statements, never matched by version.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-39682": "2026-09-18"
+     }
     }
    ],
-   "kev": 0,
+   "kev": 1,
+   "assertions": 159,
+   "products": 115,
+   "stated": 115,
+   "vex": true,
+   "contains": 142,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 133,
+    "workaround": 9,
+    "not_affected": 17
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "accellion-fta",
+   "name": "Accellion File Transfer Appliance (FTA)",
+   "upstream": "https://www.kiteworks.com/",
+   "purl": "pkg:generic/accellion-fta",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-27101",
+      "CVE-2021-27103",
+      "CVE-2021-27104"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021). CISA links all of them to ransomware campaigns. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-27101": "2021-11-03",
+      "CVE-2021-27103": "2021-11-03",
+      "CVE-2021-27104": "2021-11-03"
+     },
+     "kev_ransomware": [
+      "CVE-2021-27101",
+      "CVE-2021-27103",
+      "CVE-2021-27104"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "acronis-cyber-infrastructure",
+   "name": "Acronis Cyber Infrastructure",
+   "upstream": "https://security-advisory.acronis.com/",
+   "purl": "pkg:generic/acronis-cyber-infrastructure",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-45249"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-45249": "2024-07-29"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "coldfusion",
+   "name": "Adobe ColdFusion",
+   "upstream": "https://helpx.adobe.com/security/products/coldfusion.html",
+   "purl": "pkg:generic/coldfusion",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2010-2861",
+      "CVE-2013-0625",
+      "CVE-2013-0629",
+      "CVE-2013-0631",
+      "CVE-2013-0632",
+      "CVE-2017-3066",
+      "CVE-2018-15961",
+      "CVE-2018-4939",
+      "CVE-2023-26359",
+      "CVE-2023-26360",
+      "CVE-2023-29298",
+      "CVE-2023-29300",
+      "CVE-2023-38203",
+      "CVE-2023-38205",
+      "CVE-2024-20767",
+      "CVE-2026-48282"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2010 to 2026). CISA links CVE-2010-2861, CVE-2023-29300, CVE-2023-38203 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2010-2861": "2022-03-25",
+      "CVE-2013-0625": "2022-03-07",
+      "CVE-2013-0629": "2022-03-07",
+      "CVE-2013-0631": "2022-03-07",
+      "CVE-2013-0632": "2022-03-03",
+      "CVE-2017-3066": "2025-02-24",
+      "CVE-2018-15961": "2021-11-03",
+      "CVE-2018-4939": "2021-11-03",
+      "CVE-2023-26359": "2023-08-21",
+      "CVE-2023-26360": "2023-03-15",
+      "CVE-2023-29298": "2023-07-20",
+      "CVE-2023-29300": "2024-01-08",
+      "CVE-2023-38203": "2024-01-08",
+      "CVE-2023-38205": "2023-07-20",
+      "CVE-2024-20767": "2024-12-16",
+      "CVE-2026-48282": "2026-07-07"
+     },
+     "kev_ransomware": [
+      "CVE-2010-2861",
+      "CVE-2023-29300",
+      "CVE-2023-38203"
+     ]
+    }
+   ],
+   "kev": 16,
+   "assertions": 17,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 17,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 17
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "aem-forms",
+   "name": "Adobe Experience Manager Forms",
+   "upstream": "https://helpx.adobe.com/security/products/aem-forms.html",
+   "purl": "pkg:generic/aem-forms",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-54253"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-54253": "2025-10-15"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ahsaycbs",
+   "name": "Ahsay Cloud Backup Suite (AhsayCBS)",
+   "upstream": "https://www.ahsay.com/",
+   "purl": "pkg:generic/ahsaycbs",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-105133",
+      "CVE-2026-105134"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-105133": "2026-10-14",
+      "CVE-2026-105134": "2026-10-14"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "omnipcx-enterprise",
+   "name": "Alcatel-Lucent OmniPCX Enterprise",
+   "upstream": "https://www.al-enterprise.com/en/support/security-advisories",
+   "purl": "pkg:generic/omnipcx-enterprise",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2007,
+     "cves": [
+      "CVE-2007-3010"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2007-3010": "2022-04-15"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ami-megarac",
+   "name": "AMI MegaRAC (server management firmware)",
+   "upstream": "https://www.ami.com/security-center/",
+   "purl": "pkg:generic/ami-megarac",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-54085"
+     ],
+     "note": "CISA lists this flaw as exploited. MegaRAC runs in the management controllers of servers from several makers, whose own advisories say which models need new firmware.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-54085": "2025-06-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 4,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-ofbiz",
+   "name": "Apache OFBiz",
+   "upstream": "https://ofbiz.apache.org/security.html",
+   "purl": "pkg:generic/apache-ofbiz",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-32113",
+      "CVE-2024-38856",
+      "CVE-2024-45195"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024).",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-32113": "2024-08-07",
+      "CVE-2024-38856": "2024-08-27",
+      "CVE-2024-45195": "2025-02-04"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 5,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4,
+    "not_affected": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-superset",
+   "name": "Apache Superset",
+   "upstream": "https://superset.apache.org/docs/security/cves",
+   "purl": "pkg:generic/apache-superset",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-27524"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-27524": "2024-01-08"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-rocketmq",
+   "name": "Apache RocketMQ",
+   "upstream": "https://rocketmq.apache.org/",
+   "purl": "pkg:generic/apache-rocketmq",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-33246"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-33246": "2023-09-06"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2,
+    "not_affected": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-couchdb",
+   "name": "Apache CouchDB",
+   "upstream": "https://docs.couchdb.org/en/stable/cve/index.html",
+   "purl": "pkg:generic/apache-couchdb",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-24706"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-24706": "2022-08-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-apisix",
+   "name": "Apache APISIX",
+   "upstream": "https://apisix.apache.org/",
+   "purl": "pkg:generic/apache-apisix",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-24112"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-24112": "2022-08-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-airflow",
+   "name": "Apache Airflow",
+   "upstream": "https://airflow.apache.org/docs/apache-airflow/stable/security/index.html",
+   "purl": "pkg:generic/apache-airflow",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-11978",
+      "CVE-2020-13927"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2020).",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-11978": "2022-01-18",
+      "CVE-2020-13927": "2022-01-18"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-solr",
+   "name": "Apache Solr",
+   "upstream": "https://solr.apache.org/security.html",
+   "purl": "pkg:generic/apache-solr",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-0193",
+      "CVE-2019-17558"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019).",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-0193": "2021-12-10",
+      "CVE-2019-17558": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 17,
+   "products": 11,
+   "stated": 11,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3,
+    "not_affected": 13,
+    "workaround": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "macos",
+   "name": "Apple macOS",
+   "upstream": "https://support.apple.com/en-us/100100",
+   "purl": "pkg:generic/macos",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2019-6223",
+      "CVE-2021-31010",
+      "CVE-2022-22587",
+      "CVE-2022-32793",
+      "CVE-2025-24085",
+      "CVE-2025-31200",
+      "CVE-2025-31201",
+      "CVE-2025-43300",
+      "CVE-2026-65400"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2026). It lists only flaws that also affect macOS, not iOS alone, and follows the CVSS vector in each CVE record, which marks some local or media-file flaws as reachable over the network. CISA lists 49 more in the same product that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-6223": "2021-11-03",
+      "CVE-2021-31010": "2022-08-25",
+      "CVE-2022-22587": "2022-01-28",
+      "CVE-2022-32793": "2026-12-16",
+      "CVE-2025-24085": "2025-01-29",
+      "CVE-2025-31200": "2025-04-17",
+      "CVE-2025-31201": "2025-04-17",
+      "CVE-2025-43300": "2025-08-21",
+      "CVE-2026-65400": "2026-08-18"
+     }
+    }
+   ],
+   "kev": 9,
+   "assertions": 10,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 10,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 10
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "arcserve-udp",
+   "name": "Arcserve Unified Data Protection (UDP)",
+   "upstream": "https://support.arcserve.com/",
+   "purl": "pkg:generic/arcserve-udp",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2015,
+     "cves": [
+      "CVE-2015-4068"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2015-4068": "2022-03-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "velocloud",
+   "name": "Arista VeloCloud SD-WAN (formerly VMware)",
+   "upstream": "https://www.arista.com/en/support/advisories-notices",
+   "purl": "pkg:generic/velocloud",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2018-6961",
+      "CVE-2026-114625",
+      "CVE-2026-16812",
+      "CVE-2026-93952"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2018 to 2026). VeloCloud was a VMware product until Arista took it over in 2025.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-6961": "2022-03-25",
+      "CVE-2026-114625": "2026-10-23",
+      "CVE-2026-16812": "2026-07-27",
+      "CVE-2026-93952": "2026-09-22"
+     }
+    }
+   ],
+   "kev": 4,
    "assertions": 6,
-   "products": 6,
-   "stated": 6,
+   "products": 2,
+   "stated": 2,
    "vex": true,
    "contains": 6,
    "in_range": 0,
    "verdicts": {
     "fixed": 6
    },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "array-ag",
+   "name": "Array Networks AG and vxAG",
+   "upstream": "https://support.arraynetworks.net/prx/001/http/supportportal.arraynetworks.net/documentation.html",
+   "purl": "pkg:generic/array-ag",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2023-28461",
+      "CVE-2025-66644"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2025). CISA links CVE-2023-28461 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-28461": "2024-11-25",
+      "CVE-2025-66644": "2025-12-08"
+     },
+     "kev_ransomware": [
+      "CVE-2023-28461"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "atlassian-data-center",
+   "name": "Atlassian Data Center and Server products",
+   "upstream": "https://www.atlassian.com/trust/security/advisories",
+   "purl": "pkg:generic/atlassian-data-center",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2019-11580",
+      "CVE-2019-11581",
+      "CVE-2019-3396",
+      "CVE-2019-3398",
+      "CVE-2021-26084",
+      "CVE-2022-26134",
+      "CVE-2022-26138",
+      "CVE-2022-36804",
+      "CVE-2023-22515",
+      "CVE-2023-22518",
+      "CVE-2023-22527",
+      "CVE-2026-21589"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2026). CISA links 7 of them to ransomware campaigns. Atlassian Cloud is not included. CISA lists 2 more in the same products that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-11580": "2021-11-03",
+      "CVE-2019-11581": "2022-03-07",
+      "CVE-2019-3396": "2021-11-03",
+      "CVE-2019-3398": "2021-11-03",
+      "CVE-2021-26084": "2021-11-03",
+      "CVE-2022-26134": "2022-06-02",
+      "CVE-2022-26138": "2022-07-29",
+      "CVE-2022-36804": "2022-09-30",
+      "CVE-2023-22515": "2023-10-05",
+      "CVE-2023-22518": "2023-11-07",
+      "CVE-2023-22527": "2024-01-24",
+      "CVE-2026-21589": "2026-10-15"
+     },
+     "kev_ransomware": [
+      "CVE-2019-11580",
+      "CVE-2019-3396",
+      "CVE-2021-26084",
+      "CVE-2022-26134",
+      "CVE-2023-22515",
+      "CVE-2023-22518",
+      "CVE-2023-22527"
+     ]
+    }
+   ],
+   "kev": 12,
+   "assertions": 27,
+   "products": 10,
+   "stated": 10,
+   "vex": true,
+   "contains": 27,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 27
+   },
+   "exploitation": {
+    "exploited": 8
+   }
+  },
+  {
+   "id": "aviatrix-controller",
+   "name": "Aviatrix Controller",
+   "upstream": "https://docs.aviatrix.com/",
+   "purl": "pkg:generic/aviatrix-controller",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2021-40870",
+      "CVE-2024-50603"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2024).",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-40870": "2022-01-18",
+      "CVE-2024-50603": "2025-01-16"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "beyondtrust-remote",
+   "name": "BeyondTrust Remote Support and Privileged Remote Access",
+   "upstream": "https://www.beyondtrust.com/trust-center/security-advisories",
+   "purl": "pkg:generic/beyondtrust-remote",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2024-12356",
+      "CVE-2026-102764",
+      "CVE-2026-1731"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2026). CISA links CVE-2026-1731 to ransomware campaigns. CISA lists 1 more in the same products that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-12356": "2024-12-19",
+      "CVE-2026-102764": "2026-10-16",
+      "CVE-2026-1731": "2026-02-13"
+     },
+     "kev_ransomware": [
+      "CVE-2026-1731"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 6,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 6,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 6
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "vmware-aria-operations",
+   "name": "VMware Aria Operations (vRealize Operations)",
+   "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
+   "purl": "pkg:generic/vmware-aria-operations",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2021-21975",
+      "CVE-2026-22719"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2026). CISA links CVE-2021-21975 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-21975": "2022-01-18",
+      "CVE-2026-22719": "2026-03-03"
+     },
+     "kev_ransomware": [
+      "CVE-2021-21975"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 7,
+   "products": 5,
+   "stated": 5,
+   "vex": true,
+   "contains": 7,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 7
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "vmware-aria-networks",
+   "name": "VMware Aria Operations for Networks",
+   "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
+   "purl": "pkg:generic/vmware-aria-networks",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-20887"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-20887": "2023-06-22"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "cisco-expressway",
+   "name": "Cisco Expressway",
+   "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+   "purl": "pkg:generic/cisco-expressway",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-76466"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-76466": "2026-11-20"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
    "exploitation": {}
+  },
+  {
+   "id": "cisco-ise",
+   "name": "Cisco Identity Services Engine (ISE)",
+   "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+   "purl": "pkg:generic/cisco-ise",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2025-20281",
+      "CVE-2025-20337",
+      "CVE-2026-76460"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2025 to 2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-20281": "2025-07-28",
+      "CVE-2025-20337": "2025-07-28",
+      "CVE-2026-76460": "2026-09-16"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 10,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 10,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 10
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "cisco-fmc",
+   "name": "Cisco Secure Firewall Management Center (FMC)",
+   "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+   "purl": "pkg:generic/cisco-fmc",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-20079",
+      "CVE-2026-20131"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2026). CISA links CVE-2026-20131 to ransomware campaigns. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-20079": "2026-09-09",
+      "CVE-2026-20131": "2026-03-19"
+     },
+     "kev_ransomware": [
+      "CVE-2026-20131"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 5,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "cisco-smart-licensing",
+   "name": "Cisco Smart Licensing Utility",
+   "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+   "purl": "pkg:generic/cisco-smart-licensing",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-20439"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-20439": "2025-03-31"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "cisco-acs",
+   "name": "Cisco Secure Access Control System (ACS)",
+   "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+   "purl": "pkg:generic/cisco-acs",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2018,
+     "cves": [
+      "CVE-2018-0147"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-0147": "2022-03-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "cisco-rv",
+   "name": "Cisco Small Business RV routers",
+   "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+   "purl": "pkg:generic/cisco-rv",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2018-0125",
+      "CVE-2019-15271",
+      "CVE-2019-1652",
+      "CVE-2019-1653",
+      "CVE-2022-20699",
+      "CVE-2022-20700",
+      "CVE-2022-20701",
+      "CVE-2022-20703",
+      "CVE-2022-20708"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2018 to 2022). CISA lists 1 more in the same products that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-0125": "2022-03-25",
+      "CVE-2019-15271": "2022-06-08",
+      "CVE-2019-1652": "2022-03-03",
+      "CVE-2019-1653": "2021-11-03",
+      "CVE-2022-20699": "2022-03-03",
+      "CVE-2022-20700": "2022-03-03",
+      "CVE-2022-20701": "2022-03-03",
+      "CVE-2022-20703": "2022-03-03",
+      "CVE-2022-20708": "2022-03-03"
+     }
+    }
+   ],
+   "kev": 9,
+   "assertions": 12,
+   "products": 3,
+   "stated": 3,
+   "vex": true,
+   "contains": 12,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 12
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "cisco-hyperflex",
+   "name": "Cisco HyperFlex HX",
+   "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+   "purl": "pkg:generic/cisco-hyperflex",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-1497",
+      "CVE-2021-1498"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021).",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-1497": "2021-11-03",
+      "CVE-2021-1498": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "cisco-ip-phones",
+   "name": "Cisco IP Phones",
+   "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+   "purl": "pkg:generic/cisco-ip-phones",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-3161"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-3161": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 8,
+   "products": 7,
+   "stated": 7,
+   "vex": true,
+   "contains": 8,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 8
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "citrix-sharefile",
+   "name": "Citrix ShareFile storage zones controller (Content Collaboration)",
+   "upstream": "https://support.citrix.com/",
+   "purl": "pkg:generic/citrix-sharefile",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2021-22941",
+      "CVE-2023-24489"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2023). CISA links CVE-2021-22941 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-22941": "2022-03-25",
+      "CVE-2023-24489": "2023-08-16"
+     },
+     "kev_ransomware": [
+      "CVE-2021-22941"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "citrix-sd-wan",
+   "name": "Citrix SD-WAN (NetScaler SD-WAN)",
+   "upstream": "https://support.citrix.com/",
+   "purl": "pkg:generic/citrix-sd-wan",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2017-6316",
+      "CVE-2019-12989",
+      "CVE-2019-12991"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2017 to 2019).",
+     "trackers": [],
+     "kev": {
+      "CVE-2017-6316": "2022-03-25",
+      "CVE-2019-12989": "2022-03-25",
+      "CVE-2019-12991": "2022-03-25"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "citrix-workspace-app",
+   "name": "Citrix Workspace app and Receiver for Windows",
+   "upstream": "https://support.citrix.com/",
+   "purl": "pkg:generic/citrix-workspace-app",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-11634"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-11634": "2021-11-03"
+     },
+     "kev_ransomware": [
+      "CVE-2019-11634"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "collabora-online",
+   "name": "Collabora Online",
+   "upstream": "https://www.collaboraonline.com/",
+   "purl": "pkg:generic/collabora-online",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-110447"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-110447": "2026-10-23"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "commvault",
+   "name": "Commvault",
+   "upstream": "https://documentation.commvault.com/securityadvisories/",
+   "purl": "pkg:generic/commvault",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-34028",
+      "CVE-2025-3928"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2025).",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-34028": "2025-05-02",
+      "CVE-2025-3928": "2025-04-28"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 5,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "screenconnect",
+   "name": "ConnectWise ScreenConnect",
+   "upstream": "https://www.connectwise.com/company/trust/security-bulletins",
+   "purl": "pkg:generic/screenconnect",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2024-1709",
+      "CVE-2025-3935",
+      "CVE-2026-84869"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2026). CISA links CVE-2024-1709 to ransomware campaigns. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-1709": "2024-02-22",
+      "CVE-2025-3935": "2025-06-02",
+      "CVE-2026-84869": "2026-09-11"
+     },
+     "kev_ransomware": [
+      "CVE-2024-1709"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "craft-cms",
+   "name": "Craft CMS",
+   "upstream": "https://github.com/craftcms/cms/security/advisories",
+   "purl": "pkg:generic/craft-cms",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2024-56145",
+      "CVE-2025-32432"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2025). CISA lists 2 more in the same product that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-56145": "2025-06-02",
+      "CVE-2025-32432": "2026-03-20"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "crestron-airmedia",
+   "name": "Crestron AirMedia and related wireless presentation systems",
+   "upstream": "https://www.crestron.com/Security/Security_Advisories",
+   "purl": "pkg:generic/crestron-airmedia",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-3929"
+     ],
+     "note": "CISA lists this flaw as exploited. The same presentation gateway is sold by other brands, including Barco, Extron, InFocus, Sharp and TEQ AV IT.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-3929": "2022-04-15"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "crushftp",
+   "name": "CrushFTP",
+   "upstream": "https://www.crushftp.com/",
+   "purl": "pkg:generic/crushftp",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2024-4040",
+      "CVE-2025-31161",
+      "CVE-2025-54309"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2025). CISA links CVE-2025-31161, CVE-2025-54309 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-4040": "2024-04-24",
+      "CVE-2025-31161": "2025-04-07",
+      "CVE-2025-54309": "2025-07-22"
+     },
+     "kev_ransomware": [
+      "CVE-2025-31161",
+      "CVE-2025-54309"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "control-web-panel",
+   "name": "Control Web Panel (CWP)",
+   "upstream": "https://control-webpanel.com/changelog",
+   "purl": "pkg:generic/control-web-panel",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2022-44877",
+      "CVE-2025-48703"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2022 to 2025).",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-44877": "2023-01-17",
+      "CVE-2025-48703": "2025-11-04"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "cyberpanel",
+   "name": "CyberPanel",
+   "upstream": "https://cyberpanel.net/",
+   "purl": "pkg:generic/cyberpanel",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-51378",
+      "CVE-2024-51567"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024). CISA links all of them to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-51378": "2024-12-04",
+      "CVE-2024-51567": "2024-11-07"
+     },
+     "kev_ransomware": [
+      "CVE-2024-51378",
+      "CVE-2024-51567"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "dahua-cameras",
+   "name": "Dahua IP cameras",
+   "upstream": "https://www.dahuasecurity.com/aboutUs/trustedCenter/trustworthy",
+   "purl": "pkg:generic/dahua-cameras",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-33044",
+      "CVE-2021-33045"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021).",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-33044": "2024-08-21",
+      "CVE-2021-33045": "2024-08-21"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "delmia-apriso",
+   "name": "Dassault Systèmes DELMIA Apriso",
+   "upstream": "https://www.3ds.com/trust-center/security/security-advisories",
+   "purl": "pkg:generic/delmia-apriso",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-5086",
+      "CVE-2025-6204",
+      "CVE-2025-6205"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2025).",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-5086": "2025-09-11",
+      "CVE-2025-6204": "2025-10-28",
+      "CVE-2025-6205": "2025-10-28"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "dell-recoverpoint-vm",
+   "name": "Dell RecoverPoint for Virtual Machines",
+   "upstream": "https://www.dell.com/support/security/",
+   "purl": "pkg:generic/dell-recoverpoint-vm",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-22769"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-22769": "2026-02-18"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "dotcms",
+   "name": "dotCMS",
+   "upstream": "https://www.dotcms.com/",
+   "purl": "pkg:generic/dotcms",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-26352"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-26352": "2022-08-25"
+     },
+     "kev_ransomware": [
+      "CVE-2022-26352"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "dotnetnuke",
+   "name": "DNN (DotNetNuke)",
+   "upstream": "https://github.com/dnnsoftware/Dnn.Platform/security/advisories",
+   "purl": "pkg:generic/dotnetnuke",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2018,
+     "cves": [
+      "CVE-2017-9822",
+      "CVE-2018-15811",
+      "CVE-2018-18325"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2017 to 2018). CISA links CVE-2017-9822 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2017-9822": "2021-11-03",
+      "CVE-2018-15811": "2021-11-03",
+      "CVE-2018-18325": "2021-11-03"
+     },
+     "kev_ransomware": [
+      "CVE-2017-9822"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "draytek-vigor",
+   "name": "DrayTek Vigor routers",
+   "upstream": "https://www.draytek.com/about/security-advisory",
+   "purl": "pkg:generic/draytek-vigor",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2020-15415",
+      "CVE-2020-8515",
+      "CVE-2024-12987"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2020 to 2024).",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-15415": "2024-09-30",
+      "CVE-2020-8515": "2021-11-03",
+      "CVE-2024-12987": "2025-05-15"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 7,
+   "products": 3,
+   "stated": 3,
+   "vex": true,
+   "contains": 7,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 7
+   },
+   "exploitation": {
+    "exploited": 3
+   }
+  },
+  {
+   "id": "fatpipe",
+   "name": "FatPipe WARP, IPVPN and MPVPN",
+   "upstream": "https://www.fatpipeinc.com/support/cve-list.php",
+   "purl": "pkg:generic/fatpipe",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-27860"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-27860": "2022-01-10"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "fortisandbox",
+   "name": "Fortinet FortiSandbox",
+   "upstream": "https://fortiguard.fortinet.com/psirt",
+   "purl": "pkg:generic/fortisandbox",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-25089",
+      "CVE-2026-39808"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-25089": "2026-07-16",
+      "CVE-2026-39808": "2026-07-16"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "forticlient-ems",
+   "name": "Fortinet FortiClient EMS",
+   "upstream": "https://fortiguard.fortinet.com/psirt",
+   "purl": "pkg:generic/forticlient-ems",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2023-48788",
+      "CVE-2026-21643",
+      "CVE-2026-35616"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2026). CISA links CVE-2023-48788 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-48788": "2024-03-25",
+      "CVE-2026-21643": "2026-04-13",
+      "CVE-2026-35616": "2026-04-06"
+     },
+     "kev_ransomware": [
+      "CVE-2023-48788"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "goanywhere-mft",
+   "name": "Fortra GoAnywhere MFT",
+   "upstream": "https://www.fortra.com/security/advisories",
+   "purl": "pkg:generic/goanywhere-mft",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2023-0669",
+      "CVE-2025-10035"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2025). CISA links all of them to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-0669": "2023-02-10",
+      "CVE-2025-10035": "2025-09-29"
+     },
+     "kev_ransomware": [
+      "CVE-2023-0669",
+      "CVE-2025-10035"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "gitea",
+   "name": "Gitea",
+   "upstream": "https://github.com/go-gitea/gitea/security/advisories",
+   "purl": "pkg:generic/gitea",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-60004"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-60004": "2026-08-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "gogs",
+   "name": "Gogs",
+   "upstream": "https://github.com/gogs/gogs/security/advisories",
+   "purl": "pkg:generic/gogs",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-8110"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-8110": "2026-01-12"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "gladinet-centrestack",
+   "name": "Gladinet CentreStack and Triofox",
+   "upstream": "https://www.centrestack.com/",
+   "purl": "pkg:generic/gladinet-centrestack",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-11371",
+      "CVE-2025-12480",
+      "CVE-2025-14611",
+      "CVE-2025-30406"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2025).",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-11371": "2025-11-04",
+      "CVE-2025-12480": "2025-11-12",
+      "CVE-2025-14611": "2025-12-15",
+      "CVE-2025-30406": "2025-04-08"
+     }
+    }
+   ],
+   "kev": 4,
+   "assertions": 6,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 6,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 6
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "gnu-bash",
+   "name": "GNU Bash",
+   "upstream": "https://www.gnu.org/software/bash/",
+   "purl": "pkg:generic/gnu-bash",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Shellshock (CISA KEV)",
+     "year": 2014,
+     "cves": [
+      "CVE-2014-6271",
+      "CVE-2014-7169"
+     ],
+     "unranged": true,
+     "note": "Every CVE here is one CISA lists as exploited (2014). This is Shellshock. Distributions backport the fix under their own version numbers, so products are not matched by version. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2014-6271": "2022-01-28",
+      "CVE-2014-7169": "2022-01-28"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 114,
+   "products": 62,
+   "stated": 62,
+   "vex": true,
+   "contains": 114,
+   "in_range": 0,
+   "verdicts": {
+    "workaround": 10,
+    "fixed": 98,
+    "affected": 6
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "grandstream-ucm",
+   "name": "Grandstream UCM6200 IP PBX",
+   "upstream": "https://psirt.grandstream.com/",
+   "purl": "pkg:generic/grandstream-ucm",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-5722"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-5722": "2022-01-28"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "hpe-session-smart-router",
+   "name": "HPE Juniper Session Smart Router",
+   "upstream": "https://supportportal.juniper.net/",
+   "purl": "pkg:generic/hpe-session-smart-router",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-103406"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-103406": "2026-11-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "hpe-oneview",
+   "name": "HPE OneView",
+   "upstream": "https://support.hpe.com/connect/s/securitybulletinlibrary",
+   "purl": "pkg:generic/hpe-oneview",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-37164"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-37164": "2026-01-07"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "hikvision-cameras",
+   "name": "Hikvision IP cameras",
+   "upstream": "https://www.hikvision.com/en/support/cybersecurity/security-advisory/",
+   "purl": "pkg:generic/hikvision-cameras",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2017-7921",
+      "CVE-2021-36260"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2017 to 2021).",
+     "trackers": [],
+     "kev": {
+      "CVE-2017-7921": "2026-03-05",
+      "CVE-2021-36260": "2022-01-10"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 10,
+   "products": 8,
+   "stated": 8,
+   "vex": true,
+   "contains": 10,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 10
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ibm-aspera-faspex",
+   "name": "IBM Aspera Faspex",
+   "upstream": "https://www.ibm.com/support/pages/bulletin/",
+   "purl": "pkg:generic/ibm-aspera-faspex",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2022-47986",
+      "CVE-2026-123218"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2022 to 2026). CISA links CVE-2022-47986 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-47986": "2023-02-21",
+      "CVE-2026-123218": "2026-11-09"
+     },
+     "kev_ransomware": [
+      "CVE-2022-47986"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ibm-websphere",
+   "name": "IBM WebSphere Application Server",
+   "upstream": "https://www.ibm.com/support/pages/bulletin/",
+   "purl": "pkg:generic/ibm-websphere",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2015,
+     "cves": [
+      "CVE-2015-7450"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2015-7450": "2022-01-10"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ibm-planning-analytics",
+   "name": "IBM Planning Analytics",
+   "upstream": "https://www.ibm.com/support/pages/bulletin/",
+   "purl": "pkg:generic/ibm-planning-analytics",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-4716"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-4716": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "openfire",
+   "name": "Openfire",
+   "upstream": "https://github.com/igniterealtime/Openfire/security/advisories",
+   "purl": "pkg:generic/openfire",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-32315"
+     ],
+     "affected": [
+      {
+       "cves": [
+        "CVE-2023-32315"
+       ],
+       "ranges": [
+        {
+         "introduced": "3.10.0",
+         "fixed": "4.6.8"
+        },
+        {
+         "introduced": "4.7.0",
+         "fixed": "4.7.5"
+        }
+       ]
+      }
+     ],
+     "note": "CISA lists this flaw as exploited. It matters where Openfire's administration console runs; products that only bundle its library may not be exposed.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-32315": "2023-08-24"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 6,
+   "products": 3,
+   "stated": 3,
+   "vex": true,
+   "contains": 6,
+   "in_range": 3,
+   "verdicts": {
+    "present": 4,
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "intel-amt",
+   "name": "Intel Active Management Technology (AMT)",
+   "upstream": "https://www.intel.com/content/www/us/en/security-center/default.html",
+   "purl": "pkg:generic/intel-amt",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2017,
+     "cves": [
+      "CVE-2017-5689"
+     ],
+     "note": "CISA lists this flaw as exploited. AMT is in business PCs and servers from many makers, which ship the fixed firmware themselves.",
+     "trackers": [],
+     "kev": {
+      "CVE-2017-5689": "2022-01-28"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2,
+    "workaround": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ivanti-epmm",
+   "name": "Ivanti Endpoint Manager Mobile (MobileIron Core)",
+   "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
+   "purl": "pkg:generic/ivanti-epmm",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2020-15505",
+      "CVE-2023-35078",
+      "CVE-2023-35081",
+      "CVE-2023-35082",
+      "CVE-2025-4428",
+      "CVE-2026-1281",
+      "CVE-2026-1340",
+      "CVE-2026-6973"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2020 to 2026). CISA links CVE-2023-35078, CVE-2023-35082 to ransomware campaigns. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-15505": "2021-11-03",
+      "CVE-2023-35078": "2023-07-25",
+      "CVE-2023-35081": "2023-07-31",
+      "CVE-2023-35082": "2024-01-18",
+      "CVE-2025-4428": "2025-05-19",
+      "CVE-2026-1281": "2026-01-29",
+      "CVE-2026-1340": "2026-04-08",
+      "CVE-2026-6973": "2026-05-07"
+     },
+     "kev_ransomware": [
+      "CVE-2023-35078",
+      "CVE-2023-35082"
+     ]
+    }
+   ],
+   "kev": 8,
+   "assertions": 9,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 9,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 9
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ivanti-epm",
+   "name": "Ivanti Endpoint Manager (EPM)",
+   "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
+   "purl": "pkg:generic/ivanti-epm",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2024-13159",
+      "CVE-2024-13160",
+      "CVE-2024-13161",
+      "CVE-2026-1603"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2026). CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-13159": "2025-03-10",
+      "CVE-2024-13160": "2025-03-10",
+      "CVE-2024-13161": "2025-03-10",
+      "CVE-2026-1603": "2026-03-09"
+     }
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ivanti-csa",
+   "name": "Ivanti Cloud Services Appliance (CSA)",
+   "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
+   "purl": "pkg:generic/ivanti-csa",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2021-44529",
+      "CVE-2024-8190",
+      "CVE-2024-8963",
+      "CVE-2024-9380"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2024). CISA links CVE-2021-44529 to ransomware campaigns. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-44529": "2024-03-25",
+      "CVE-2024-8190": "2024-09-13",
+      "CVE-2024-8963": "2024-09-19",
+      "CVE-2024-9380": "2024-10-09"
+     },
+     "kev_ransomware": [
+      "CVE-2021-44529"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ivanti-sentry",
+   "name": "Ivanti Sentry (MobileIron Sentry)",
+   "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
+   "purl": "pkg:generic/ivanti-sentry",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2023-38035",
+      "CVE-2026-10520"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2026). CISA links CVE-2023-38035 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-38035": "2023-08-22",
+      "CVE-2026-10520": "2026-06-11"
+     },
+     "kev_ransomware": [
+      "CVE-2023-38035"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ivanti-vtm",
+   "name": "Ivanti Virtual Traffic Manager",
+   "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
+   "purl": "pkg:generic/ivanti-vtm",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-7593"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-7593": "2024-09-24"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "teamcity",
+   "name": "JetBrains TeamCity",
+   "upstream": "https://www.jetbrains.com/privacy-security/issues-fixed/",
+   "purl": "pkg:generic/teamcity",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2023-42793",
+      "CVE-2024-27198",
+      "CVE-2024-27199",
+      "CVE-2026-136858",
+      "CVE-2026-63077"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2026). CISA links CVE-2023-42793, CVE-2024-27198, CVE-2024-27199, CVE-2026-63077 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-42793": "2023-10-04",
+      "CVE-2024-27198": "2024-03-07",
+      "CVE-2024-27199": "2026-04-20",
+      "CVE-2026-136858": "2026-12-10",
+      "CVE-2026-63077": "2026-08-05"
+     },
+     "kev_ransomware": [
+      "CVE-2023-42793",
+      "CVE-2024-27198",
+      "CVE-2024-27199",
+      "CVE-2026-63077"
+     ]
+    }
+   ],
+   "kev": 5,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "jfrog-artifactory",
+   "name": "JFrog Artifactory",
+   "upstream": "https://jfrog.com/help/r/jfrog-release-information/jfrog-security-advisories",
+   "purl": "pkg:generic/jfrog-artifactory",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-42016",
+      "CVE-2026-42018",
+      "CVE-2026-82329"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2026). CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-42016": "2026-09-11",
+      "CVE-2026-42018": "2026-09-11",
+      "CVE-2026-82329": "2026-09-02"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sp-page-builder",
+   "name": "SP Page Builder (Joomla extension)",
+   "upstream": "https://www.joomshaper.com/",
+   "purl": "pkg:generic/sp-page-builder",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-48908"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-48908": "2026-07-07"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "joomla-jce",
+   "name": "JCE Editor (Joomla extension)",
+   "upstream": "https://www.joomlacontenteditor.net/",
+   "purl": "pkg:generic/joomla-jce",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-48907"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-48907": "2026-06-16"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "kaseya-vsa",
+   "name": "Kaseya VSA",
+   "upstream": "https://helpdesk.kaseya.com/",
+   "purl": "pkg:generic/kaseya-vsa",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2017-18362",
+      "CVE-2018-20753",
+      "CVE-2021-30116"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2017 to 2021). CISA links all of them to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2017-18362": "2022-05-24",
+      "CVE-2018-20753": "2022-04-13",
+      "CVE-2021-30116": "2021-11-03"
+     },
+     "kev_ransomware": [
+      "CVE-2017-18362",
+      "CVE-2018-20753",
+      "CVE-2021-30116"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "affected": 1,
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "kentico-xperience",
+   "name": "Kentico Xperience",
+   "upstream": "https://devnet.kentico.com/download/hotfixes",
+   "purl": "pkg:generic/kentico-xperience",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2019-10068",
+      "CVE-2025-2746",
+      "CVE-2025-2747",
+      "CVE-2025-2749"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2025).",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-10068": "2022-03-25",
+      "CVE-2025-2746": "2025-10-20",
+      "CVE-2025-2747": "2025-10-20",
+      "CVE-2025-2749": "2026-04-20"
+     }
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "lantronix-eds5000",
+   "name": "Lantronix EDS5000 device servers",
+   "upstream": "https://www.lantronix.com/",
+   "purl": "pkg:generic/lantronix-eds5000",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-67038"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-67038": "2026-06-23"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 11,
+   "products": 6,
+   "stated": 6,
+   "vex": true,
+   "contains": 11,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 11
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "liferay-portal",
+   "name": "Liferay Portal and DXP",
+   "upstream": "https://liferay.dev/portal/security/known-vulnerabilities",
+   "purl": "pkg:generic/liferay-portal",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-7961"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA lists 3 more in the same product that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-7961": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "litespeed-cpanel",
+   "name": "LiteSpeed cPanel plugin",
+   "upstream": "https://www.litespeedtech.com/",
+   "purl": "pkg:generic/litespeed-cpanel",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-48172",
+      "CVE-2026-54420"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-48172": "2026-05-26",
+      "CVE-2026-54420": "2026-06-15"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 4,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "metabase",
+   "name": "Metabase",
+   "upstream": "https://github.com/metabase/metabase/security/advisories",
+   "purl": "pkg:generic/metabase",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2021-41277",
+      "CVE-2026-72898"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2026). CISA links CVE-2026-72898 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-41277": "2024-11-12",
+      "CVE-2026-72898": "2026-08-11"
+     },
+     "kev_ransomware": [
+      "CVE-2026-72898"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "micro-focus-obr",
+   "name": "Micro Focus Operations Bridge Reporter",
+   "upstream": "https://portal.microfocus.com/",
+   "purl": "pkg:generic/micro-focus-obr",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-22502"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-22502": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "exchange-server",
+   "name": "Microsoft Exchange Server",
+   "upstream": "https://msrc.microsoft.com/update-guide/",
+   "purl": "pkg:generic/exchange-server",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2018-8581",
+      "CVE-2020-0688",
+      "CVE-2021-26855",
+      "CVE-2021-26857",
+      "CVE-2021-26858",
+      "CVE-2021-27065",
+      "CVE-2021-31196",
+      "CVE-2021-31207",
+      "CVE-2021-33766",
+      "CVE-2021-34473",
+      "CVE-2021-34523",
+      "CVE-2021-42321",
+      "CVE-2022-41040",
+      "CVE-2022-41080",
+      "CVE-2022-41082",
+      "CVE-2023-21529",
+      "CVE-2024-21410"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2018 to 2024). CISA links 14 of them to ransomware campaigns. It includes three attack chains as wholes, so some of their later steps are here although they need a login or local access: ProxyLogon (CVE-2021-26855, CVE-2021-26857, CVE-2021-26858, CVE-2021-27065), ProxyShell (CVE-2021-34473, CVE-2021-34523, CVE-2021-31207) and ProxyNotShell (CVE-2022-41040, CVE-2022-41082). CISA lists 2 more in the same product that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-8581": "2022-03-03",
+      "CVE-2020-0688": "2021-11-03",
+      "CVE-2021-26855": "2021-11-03",
+      "CVE-2021-26857": "2021-11-03",
+      "CVE-2021-26858": "2021-11-03",
+      "CVE-2021-27065": "2021-11-03",
+      "CVE-2021-31196": "2024-08-21",
+      "CVE-2021-31207": "2021-11-03",
+      "CVE-2021-33766": "2022-01-18",
+      "CVE-2021-34473": "2021-11-03",
+      "CVE-2021-34523": "2021-11-03",
+      "CVE-2021-42321": "2021-11-17",
+      "CVE-2022-41040": "2022-09-30",
+      "CVE-2022-41080": "2023-01-10",
+      "CVE-2022-41082": "2022-09-30",
+      "CVE-2023-21529": "2026-04-13",
+      "CVE-2024-21410": "2024-02-15"
+     },
+     "kev_ransomware": [
+      "CVE-2018-8581",
+      "CVE-2020-0688",
+      "CVE-2021-26855",
+      "CVE-2021-26857",
+      "CVE-2021-26858",
+      "CVE-2021-27065",
+      "CVE-2021-31207",
+      "CVE-2021-34473",
+      "CVE-2021-34523",
+      "CVE-2021-42321",
+      "CVE-2022-41040",
+      "CVE-2022-41080",
+      "CVE-2022-41082",
+      "CVE-2023-21529"
+     ]
+    }
+   ],
+   "kev": 17,
+   "assertions": 163,
+   "products": 37,
+   "stated": 37,
+   "vex": true,
+   "contains": 163,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 163
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sharepoint-server",
+   "name": "Microsoft SharePoint Server",
+   "upstream": "https://msrc.microsoft.com/update-guide/",
+   "purl": "pkg:generic/sharepoint-server",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2019-0604",
+      "CVE-2023-24955",
+      "CVE-2023-29357",
+      "CVE-2024-38094",
+      "CVE-2025-49704",
+      "CVE-2025-53770",
+      "CVE-2026-20963",
+      "CVE-2026-45659",
+      "CVE-2026-50522",
+      "CVE-2026-55040",
+      "CVE-2026-58644",
+      "CVE-2026-65660"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2026). CISA links 7 of them to ransomware campaigns. CISA lists 3 more in the same product that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-0604": "2021-11-03",
+      "CVE-2023-24955": "2024-03-26",
+      "CVE-2023-29357": "2024-01-10",
+      "CVE-2024-38094": "2024-10-22",
+      "CVE-2025-49704": "2025-07-22",
+      "CVE-2025-53770": "2025-07-20",
+      "CVE-2026-20963": "2026-03-18",
+      "CVE-2026-45659": "2026-07-01",
+      "CVE-2026-50522": "2026-07-22",
+      "CVE-2026-55040": "2026-08-18",
+      "CVE-2026-58644": "2026-07-16",
+      "CVE-2026-65660": "2026-09-25"
+     },
+     "kev_ransomware": [
+      "CVE-2019-0604",
+      "CVE-2023-24955",
+      "CVE-2023-29357",
+      "CVE-2024-38094",
+      "CVE-2025-49704",
+      "CVE-2025-53770",
+      "CVE-2026-45659"
+     ]
+    }
+   ],
+   "kev": 12,
+   "assertions": 43,
+   "products": 4,
+   "stated": 4,
+   "vex": true,
+   "contains": 43,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 43
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "windows",
+   "name": "Microsoft Windows and Windows Server",
+   "upstream": "https://msrc.microsoft.com/update-guide/",
+   "purl": "pkg:generic/windows",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2008-4250",
+      "CVE-2014-1812",
+      "CVE-2014-6324",
+      "CVE-2015-2360",
+      "CVE-2017-0143",
+      "CVE-2017-0144",
+      "CVE-2017-0145",
+      "CVE-2017-0146",
+      "CVE-2017-0147",
+      "CVE-2017-0148",
+      "CVE-2017-8543",
+      "CVE-2019-0708",
+      "CVE-2020-0796",
+      "CVE-2020-1350",
+      "CVE-2021-34527",
+      "CVE-2021-36942",
+      "CVE-2021-42278",
+      "CVE-2021-42287",
+      "CVE-2022-26923",
+      "CVE-2022-26925",
+      "CVE-2025-33073",
+      "CVE-2025-59287",
+      "CVE-2026-33824"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2008 to 2026). CISA links 13 of them to ransomware campaigns. CISA lists 188 more in the same products that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2008-4250": "2026-05-20",
+      "CVE-2014-1812": "2021-11-03",
+      "CVE-2014-6324": "2022-03-25",
+      "CVE-2015-2360": "2022-05-25",
+      "CVE-2017-0143": "2021-11-03",
+      "CVE-2017-0144": "2022-02-10",
+      "CVE-2017-0145": "2022-02-10",
+      "CVE-2017-0146": "2022-03-25",
+      "CVE-2017-0147": "2022-05-24",
+      "CVE-2017-0148": "2022-04-06",
+      "CVE-2017-8543": "2022-05-24",
+      "CVE-2019-0708": "2021-11-03",
+      "CVE-2020-0796": "2022-02-10",
+      "CVE-2020-1350": "2021-11-03",
+      "CVE-2021-34527": "2021-11-03",
+      "CVE-2021-36942": "2021-11-03",
+      "CVE-2021-42278": "2022-04-11",
+      "CVE-2021-42287": "2022-04-11",
+      "CVE-2022-26923": "2022-08-18",
+      "CVE-2022-26925": "2022-07-01",
+      "CVE-2025-33073": "2025-10-20",
+      "CVE-2025-59287": "2025-10-24",
+      "CVE-2026-33824": "2026-08-18"
+     },
+     "kev_ransomware": [
+      "CVE-2014-1812",
+      "CVE-2017-0143",
+      "CVE-2017-0144",
+      "CVE-2017-0145",
+      "CVE-2017-0146",
+      "CVE-2017-0147",
+      "CVE-2017-0148",
+      "CVE-2019-0708",
+      "CVE-2020-0796",
+      "CVE-2021-34527",
+      "CVE-2021-36942",
+      "CVE-2021-42278",
+      "CVE-2021-42287"
+     ]
+    }
+   ],
+   "kev": 23,
+   "assertions": 289,
+   "products": 78,
+   "stated": 78,
+   "vex": true,
+   "contains": 289,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 286,
+    "workaround": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sql-server",
+   "name": "Microsoft SQL Server",
+   "upstream": "https://msrc.microsoft.com/update-guide/",
+   "purl": "pkg:generic/sql-server",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2019-1068",
+      "CVE-2020-0618"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2020). CISA links CVE-2020-0618 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-1068": "2026-08-26",
+      "CVE-2020-0618": "2024-09-18"
+     },
+     "kev_ransomware": [
+      "CVE-2020-0618"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "configuration-manager",
+   "name": "Microsoft Configuration Manager",
+   "upstream": "https://msrc.microsoft.com/update-guide/",
+   "purl": "pkg:generic/configuration-manager",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-43468"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-43468": "2026-02-12"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 5,
+   "products": 4,
+   "stated": 4,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "outlook",
+   "name": "Microsoft Outlook and Office",
+   "upstream": "https://msrc.microsoft.com/update-guide/",
+   "purl": "pkg:generic/outlook",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2023-23397",
+      "CVE-2024-21413"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2024). CISA lists 29 more in the same product that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-23397": "2023-03-14",
+      "CVE-2024-21413": "2025-02-06"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 22,
+   "products": 14,
+   "stated": 14,
+   "vex": true,
+   "contains": 22,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 22
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "omi",
+   "name": "Microsoft Open Management Infrastructure (OMI)",
+   "upstream": "https://github.com/microsoft/omi",
+   "purl": "pkg:generic/omi",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-38647"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns. CISA lists 3 more in the same products that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-38647": "2021-11-03"
+     },
+     "kev_ransomware": [
+      "CVE-2021-38647"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "aspnet-core",
+   "name": "Microsoft ASP.NET Core and .NET",
+   "upstream": "https://github.com/dotnet/announcements/issues",
+   "purl": "pkg:generic/aspnet-core",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-38180"
+     ],
+     "affected": [
+      {
+       "cves": [
+        "CVE-2023-38180"
+       ],
+       "ranges": [
+        {
+         "introduced": "6.0.0",
+         "fixed": "6.0.21"
+        },
+        {
+         "introduced": "7.0.0",
+         "fixed": "7.0.10"
+        },
+        {
+         "introduced": "2.0",
+         "fixed": "2.1.40"
+        }
+       ]
+      }
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-38180": "2023-08-09"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 37,
+   "products": 33,
+   "stated": 33,
+   "vex": true,
+   "contains": 37,
+   "in_range": 1,
+   "verdicts": {
+    "fixed": 32,
+    "present": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "routeros",
+   "name": "MikroTik RouterOS",
+   "upstream": "https://mikrotik.com/supportsec",
+   "purl": "pkg:generic/routeros",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2018-14847",
+      "CVE-2018-7445",
+      "CVE-2026-67277",
+      "CVE-2026-86060"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2018 to 2026). CISA lists 1 more in the same products that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-14847": "2021-12-01",
+      "CVE-2018-7445": "2022-09-08",
+      "CVE-2026-67277": "2026-09-10",
+      "CVE-2026-86060": "2026-09-10"
+     }
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "mivoice-connect",
+   "name": "Mitel MiVoice Connect",
+   "upstream": "https://www.mitel.com/support/security-advisories",
+   "purl": "pkg:generic/mivoice-connect",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-29499"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns. CISA lists 2 more in the same product that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-29499": "2022-06-27"
+     },
+     "kev_ransomware": [
+      "CVE-2022-29499"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "mlflow",
+   "name": "MLflow",
+   "upstream": "https://github.com/mlflow/mlflow/security/advisories",
+   "purl": "pkg:generic/mlflow",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-64849"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-64849": "2026-08-19"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 8,
+   "products": 7,
+   "stated": 7,
+   "vex": true,
+   "contains": 6,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 6,
+    "not_affected": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "mongodb-server",
+   "name": "MongoDB Server",
+   "upstream": "https://www.mongodb.com/resources/products/alerts",
+   "purl": "pkg:generic/mongodb-server",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-14847"
+     ],
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-14847"
+       ],
+       "ranges": [
+        {
+         "introduced": "8.2",
+         "fixed": "8.2.3"
+        },
+        {
+         "introduced": "8.0",
+         "fixed": "8.0.17"
+        },
+        {
+         "introduced": "7.0",
+         "fixed": "7.0.28"
+        },
+        {
+         "introduced": "6.0",
+         "fixed": "6.0.27"
+        },
+        {
+         "introduced": "5.0",
+         "fixed": "5.0.32"
+        },
+        {
+         "introduced": "4.4",
+         "fixed": "4.4.30"
+        }
+       ]
+      }
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-14847": "2025-12-29"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 4,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "workaround": 2,
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "lanscope",
+   "name": "LANSCOPE Endpoint Manager (on-premises)",
+   "upstream": "https://www.motex.co.jp/",
+   "purl": "pkg:generic/lanscope",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-61932"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-61932": "2025-10-22"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "n-central",
+   "name": "N-able N-central",
+   "upstream": "https://documentation.n-able.com/N-central/",
+   "purl": "pkg:generic/n-central",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2025-8875",
+      "CVE-2025-8876",
+      "CVE-2026-18556",
+      "CVE-2026-18577",
+      "CVE-2026-86218"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2025 to 2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-8875": "2025-08-13",
+      "CVE-2025-8876": "2025-08-13",
+      "CVE-2026-18556": "2026-08-04",
+      "CVE-2026-18577": "2026-08-03",
+      "CVE-2026-86218": "2026-09-08"
+     }
+    }
+   ],
+   "kev": 5,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "n8n",
+   "name": "n8n",
+   "upstream": "https://github.com/n8n-io/n8n/security/advisories",
+   "purl": "pkg:generic/n8n",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-68613"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-68613": "2026-03-11"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "netwrix-auditor",
+   "name": "Netwrix Auditor",
+   "upstream": "https://security.netwrix.com/",
+   "purl": "pkg:generic/netwrix-auditor",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-31199"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-31199": "2023-07-11"
+     },
+     "kev_ransomware": [
+      "CVE-2022-31199"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "mirth-connect",
+   "name": "NextGen Healthcare Mirth Connect",
+   "upstream": "https://github.com/nextgenhealthcare/connect/wiki",
+   "purl": "pkg:generic/mirth-connect",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-43208"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-43208": "2024-05-20"
+     },
+     "kev_ransomware": [
+      "CVE-2023-43208"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "linear-emerge",
+   "name": "Nice Linear eMerge E3 access controllers",
+   "upstream": "https://linear-solutions.com/",
+   "purl": "pkg:generic/linear-emerge",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-7256"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-7256": "2024-03-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "workaround": 1,
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "onlyoffice",
+   "name": "ONLYOFFICE Workspace and Docs",
+   "upstream": "https://github.com/ONLYOFFICE/DocumentServer/security/advisories",
+   "purl": "pkg:generic/onlyoffice",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2021-3199",
+      "CVE-2026-142119"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-3199": "2026-10-08",
+      "CVE-2026-142119": "2026-12-15"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "oracle-weblogic",
+   "name": "Oracle WebLogic Server",
+   "upstream": "https://www.oracle.com/security-alerts/",
+   "purl": "pkg:generic/oracle-weblogic",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2015-4852",
+      "CVE-2017-10271",
+      "CVE-2017-3506",
+      "CVE-2018-2628",
+      "CVE-2019-2725",
+      "CVE-2020-14644",
+      "CVE-2020-14750",
+      "CVE-2020-14882",
+      "CVE-2020-14883",
+      "CVE-2020-2551",
+      "CVE-2020-2883",
+      "CVE-2023-21839",
+      "CVE-2024-21182",
+      "CVE-2026-21962"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2015 to 2026). CISA links CVE-2017-10271, CVE-2019-2725 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2015-4852": "2021-11-03",
+      "CVE-2017-10271": "2022-02-10",
+      "CVE-2017-3506": "2024-06-03",
+      "CVE-2018-2628": "2022-09-08",
+      "CVE-2019-2725": "2022-01-10",
+      "CVE-2020-14644": "2024-09-18",
+      "CVE-2020-14750": "2021-11-03",
+      "CVE-2020-14882": "2021-11-03",
+      "CVE-2020-14883": "2021-11-03",
+      "CVE-2020-2551": "2023-11-16",
+      "CVE-2020-2883": "2025-01-07",
+      "CVE-2023-21839": "2023-05-01",
+      "CVE-2024-21182": "2026-06-01",
+      "CVE-2026-21962": "2026-08-24"
+     },
+     "kev_ransomware": [
+      "CVE-2017-10271",
+      "CVE-2019-2725"
+     ]
+    }
+   ],
+   "kev": 14,
+   "assertions": 15,
+   "products": 3,
+   "stated": 3,
+   "vex": true,
+   "contains": 15,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 15
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "oracle-fusion-middleware",
+   "name": "Oracle Fusion Middleware (Access Manager, Identity Manager, Coherence, Forms and Reports, ADF)",
+   "upstream": "https://www.oracle.com/security-alerts/",
+   "purl": "pkg:generic/oracle-fusion-middleware",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2012-1710",
+      "CVE-2012-3152",
+      "CVE-2020-2555",
+      "CVE-2021-35587",
+      "CVE-2022-21445",
+      "CVE-2025-61757"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2012 to 2025). CISA links CVE-2012-1710 to ransomware campaigns. CISA lists 1 more in the same products that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2012-1710": "2022-05-25",
+      "CVE-2012-3152": "2021-11-03",
+      "CVE-2020-2555": "2021-11-03",
+      "CVE-2021-35587": "2022-11-28",
+      "CVE-2022-21445": "2024-09-18",
+      "CVE-2025-61757": "2025-11-21"
+     },
+     "kev_ransomware": [
+      "CVE-2012-1710"
+     ]
+    }
+   ],
+   "kev": 6,
+   "assertions": 10,
+   "products": 5,
+   "stated": 5,
+   "vex": true,
+   "contains": 10,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 10
+   },
+   "exploitation": {
+    "exploited": 4
+   }
+  },
+  {
+   "id": "oracle-ebs",
+   "name": "Oracle E-Business Suite",
+   "upstream": "https://www.oracle.com/security-alerts/",
+   "purl": "pkg:generic/oracle-ebs",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2022-21587",
+      "CVE-2025-61882",
+      "CVE-2025-61884",
+      "CVE-2026-46817"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2022 to 2026). CISA links CVE-2022-21587, CVE-2025-61882, CVE-2025-61884 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-21587": "2023-02-02",
+      "CVE-2025-61882": "2025-10-06",
+      "CVE-2025-61884": "2025-10-20",
+      "CVE-2026-46817": "2026-07-15"
+     },
+     "kev_ransomware": [
+      "CVE-2022-21587",
+      "CVE-2025-61882",
+      "CVE-2025-61884"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 8,
+   "products": 4,
+   "stated": 4,
+   "vex": true,
+   "contains": 8,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 8
+   },
+   "exploitation": {
+    "exploited": 4
+   }
+  },
+  {
+   "id": "oracle-peoplesoft",
+   "name": "Oracle PeopleSoft PeopleTools",
+   "upstream": "https://www.oracle.com/security-alerts/",
+   "purl": "pkg:generic/oracle-peoplesoft",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-35273"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-35273": "2026-06-12"
+     },
+     "kev_ransomware": [
+      "CVE-2026-35273"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "oracle-solaris",
+   "name": "Oracle Solaris",
+   "upstream": "https://www.oracle.com/security-alerts/",
+   "purl": "pkg:generic/oracle-solaris",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-14871"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-14871": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "owncloud",
+   "name": "ownCloud",
+   "upstream": "https://owncloud.com/security/",
+   "purl": "pkg:generic/owncloud",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-49103",
+      "CVE-2023-49105"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023).",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-49103": "2023-11-30",
+      "CVE-2023-49105": "2026-08-27"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "prtg",
+   "name": "Paessler PRTG Network Monitor",
+   "upstream": "https://www.paessler.com/prtg/history/stable",
+   "purl": "pkg:generic/prtg",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2018,
+     "cves": [
+      "CVE-2018-19410",
+      "CVE-2018-9276"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2018).",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-19410": "2025-02-04",
+      "CVE-2018-9276": "2025-02-04"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 5,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3,
+    "not_affected": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "expedition",
+   "name": "Palo Alto Networks Expedition",
+   "upstream": "https://security.paloaltonetworks.com/",
+   "purl": "pkg:generic/expedition",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-5910",
+      "CVE-2024-9463",
+      "CVE-2024-9465"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024).",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-5910": "2024-11-07",
+      "CVE-2024-9463": "2024-11-14",
+      "CVE-2024-9465": "2024-11-14"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "papercut",
+   "name": "PaperCut NG and MF",
+   "upstream": "https://www.papercut.com/kb/Main/SecurityBulletins/",
+   "purl": "pkg:generic/papercut",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2023-27350",
+      "CVE-2023-27351",
+      "CVE-2026-81578",
+      "CVE-2026-82078"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2026). CISA links CVE-2023-27350, CVE-2023-27351 to ransomware campaigns. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-27350": "2023-04-21",
+      "CVE-2023-27351": "2026-04-20",
+      "CVE-2026-81578": "2026-08-31",
+      "CVE-2026-82078": "2026-08-31"
+     },
+     "kev_ransomware": [
+      "CVE-2023-27350",
+      "CVE-2023-27351"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "phpmyadmin",
+   "name": "phpMyAdmin",
+   "upstream": "https://www.phpmyadmin.net/security/",
+   "purl": "pkg:generic/phpmyadmin",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2009,
+     "cves": [
+      "CVE-2009-1151"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2009-1151": "2022-03-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2,
+    "not_affected": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "whatsup-gold",
+   "name": "Progress WhatsUp Gold",
+   "upstream": "https://www.progress.com/trust-center/",
+   "purl": "pkg:generic/whatsup-gold",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-4885",
+      "CVE-2024-6670"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024). CISA links CVE-2024-6670 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-4885": "2025-03-03",
+      "CVE-2024-6670": "2024-09-16"
+     },
+     "kev_ransomware": [
+      "CVE-2024-6670"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "loadmaster",
+   "name": "Progress Kemp LoadMaster",
+   "upstream": "https://www.progress.com/trust-center/",
+   "purl": "pkg:generic/loadmaster",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-1212"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-1212": "2024-11-18"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "telerik-report-server",
+   "name": "Progress Telerik Report Server",
+   "upstream": "https://docs.telerik.com/report-server/knowledge-base/",
+   "purl": "pkg:generic/telerik-report-server",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-4358"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-4358": "2024-06-13"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ws-ftp",
+   "name": "Progress WS_FTP Server",
+   "upstream": "https://www.progress.com/trust-center/",
+   "purl": "pkg:generic/ws-ftp",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-40044"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-40044": "2023-10-05"
+     },
+     "kev_ransomware": [
+      "CVE-2023-40044"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "moveit-transfer",
+   "name": "Progress MOVEit Transfer",
+   "upstream": "https://www.progress.com/trust-center/",
+   "purl": "pkg:generic/moveit-transfer",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-34362"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-34362": "2023-06-02"
+     },
+     "kev_ransomware": [
+      "CVE-2023-34362"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ptc-windchill",
+   "name": "PTC Windchill and FlexPLM",
+   "upstream": "https://www.ptc.com/en/about/trust-center/advisory-center",
+   "purl": "pkg:generic/ptc-windchill",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-12569"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-12569": "2026-06-25"
+     },
+     "kev_ransomware": [
+      "CVE-2026-12569"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 4,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "qnap-nas",
+   "name": "QNAP QTS and NAS applications",
+   "upstream": "https://www.qnap.com/en/security-advisories",
+   "purl": "pkg:generic/qnap-nas",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2018-19949",
+      "CVE-2019-7192",
+      "CVE-2019-7193",
+      "CVE-2019-7194",
+      "CVE-2019-7195",
+      "CVE-2020-2506",
+      "CVE-2020-2509",
+      "CVE-2021-28799",
+      "CVE-2022-27593"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2018 to 2022). CISA links 7 of them to ransomware campaigns. CISA lists 2 more in the same products that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-19949": "2022-05-24",
+      "CVE-2019-7192": "2022-06-08",
+      "CVE-2019-7193": "2022-06-08",
+      "CVE-2019-7194": "2022-06-08",
+      "CVE-2019-7195": "2022-06-08",
+      "CVE-2020-2506": "2022-03-25",
+      "CVE-2020-2509": "2022-04-11",
+      "CVE-2021-28799": "2022-03-31",
+      "CVE-2022-27593": "2022-09-08"
+     },
+     "kev_ransomware": [
+      "CVE-2018-19949",
+      "CVE-2019-7192",
+      "CVE-2019-7193",
+      "CVE-2019-7194",
+      "CVE-2019-7195",
+      "CVE-2021-28799",
+      "CVE-2022-27593"
+     ]
+    }
+   ],
+   "kev": 9,
+   "assertions": 12,
+   "products": 5,
+   "stated": 5,
+   "vex": true,
+   "contains": 12,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 12
+   },
+   "exploitation": {
+    "exploited": 4
+   }
+  },
+  {
+   "id": "active-mail",
+   "name": "Qualitia Active! mail",
+   "upstream": "https://www.qualitia.com/",
+   "purl": "pkg:generic/active-mail",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-42599"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-42599": "2025-04-28"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "quest-kace-sma",
+   "name": "Quest KACE Systems Management Appliance",
+   "upstream": "https://support.quest.com/",
+   "purl": "pkg:generic/quest-kace-sma",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2018-11138",
+      "CVE-2025-32975"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2018 to 2025). CISA links CVE-2018-11138 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-11138": "2022-03-25",
+      "CVE-2025-32975": "2026-04-20"
+     },
+     "kev_ransomware": [
+      "CVE-2018-11138"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "jboss-as",
+   "name": "Red Hat JBoss Application Server",
+   "upstream": "https://access.redhat.com/security/",
+   "purl": "pkg:generic/jboss-as",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2017,
+     "cves": [
+      "CVE-2017-12149"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns. CISA lists 2 more in the same product that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2017-12149": "2021-12-10"
+     },
+     "kev_ransomware": [
+      "CVE-2017-12149"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 10,
+   "products": 10,
+   "stated": 10,
+   "vex": true,
+   "contains": 6,
+   "in_range": 0,
+   "verdicts": {
+    "workaround": 1,
+    "not_affected": 4,
+    "fixed": 5
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "redis-debian",
+   "name": "Redis (Debian and Ubuntu packages)",
+   "upstream": "https://security-tracker.debian.org/tracker/source-package/redis",
+   "purl": "pkg:generic/redis-debian",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-0543"
+     ],
+     "note": "CISA lists this flaw as exploited. The flaw is in how Debian and Ubuntu packaged Redis with Lua, not in Redis itself, so other builds are not affected.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-0543": "2022-03-28"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2,
+    "workaround": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "rockwell-logix",
+   "name": "Rockwell Automation Logix controllers and Studio 5000",
+   "upstream": "https://www.rockwellautomation.com/en-us/trust-center/security-advisories.html",
+   "purl": "pkg:generic/rockwell-logix",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-22681"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-22681": "2026-03-05"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 5,
+   "products": 4,
+   "stated": 4,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "workaround": 3,
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ruckus-wireless",
+   "name": "Ruckus Wireless access points and controllers",
+   "upstream": "https://support.ruckuswireless.com/security_bulletins",
+   "purl": "pkg:generic/ruckus-wireless",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-25717"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-25717": "2023-05-12"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "salt",
+   "name": "Salt (SaltStack)",
+   "upstream": "https://saltproject.io/security-announcements/",
+   "purl": "pkg:generic/salt",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-11651",
+      "CVE-2020-16846"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2020). CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-11651": "2021-11-03",
+      "CVE-2020-16846": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 10,
+   "products": 6,
+   "stated": 6,
+   "vex": true,
+   "contains": 10,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 6,
+    "workaround": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "magicinfo",
+   "name": "Samsung MagicINFO 9 Server",
+   "upstream": "https://security.samsungtv.com/securityUpdates",
+   "purl": "pkg:generic/magicinfo",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2024-7399",
+      "CVE-2025-4632"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2025).",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-7399": "2026-04-24",
+      "CVE-2025-4632": "2025-05-22"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "switchvox",
+   "name": "Sangoma Switchvox",
+   "upstream": "https://www.sangoma.com/",
+   "purl": "pkg:generic/switchvox",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-9586"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-9586": "2026-09-02"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "freepbx",
+   "name": "FreePBX",
+   "upstream": "https://github.com/FreePBX/security-reporting/security/advisories",
+   "purl": "pkg:generic/freepbx",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2019-19006",
+      "CVE-2025-57819",
+      "CVE-2025-64328"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2025).",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-19006": "2026-02-03",
+      "CVE-2025-57819": "2025-08-29",
+      "CVE-2025-64328": "2026-02-03"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sap-commerce",
+   "name": "SAP Commerce Cloud (on-premises Commerce)",
+   "upstream": "https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html",
+   "purl": "pkg:generic/sap-commerce",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-0344"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-0344": "2024-09-30"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sap-solution-manager",
+   "name": "SAP Solution Manager",
+   "upstream": "https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html",
+   "purl": "pkg:generic/sap-solution-manager",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-6207"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-6207": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sciencelogic-sl1",
+   "name": "ScienceLogic SL1",
+   "upstream": "https://support.sciencelogic.com/",
+   "purl": "pkg:generic/sciencelogic-sl1",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-9537"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-9537": "2024-10-21"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "freeswitch",
+   "name": "FreeSWITCH",
+   "upstream": "https://github.com/signalwire/freeswitch/security/advisories",
+   "purl": "pkg:generic/freeswitch",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-116779"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-116779": "2026-11-09"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "simplehelp",
+   "name": "SimpleHelp",
+   "upstream": "https://simple-help.com/",
+   "purl": "pkg:generic/simplehelp",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2024-57726",
+      "CVE-2024-57727",
+      "CVE-2024-57728",
+      "CVE-2026-48558"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2026). CISA links CVE-2024-57726, CVE-2024-57727, CVE-2024-57728 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-57726": "2026-04-24",
+      "CVE-2024-57727": "2025-02-13",
+      "CVE-2024-57728": "2026-04-24",
+      "CVE-2026-48558": "2026-06-29"
+     },
+     "kev_ransomware": [
+      "CVE-2024-57726",
+      "CVE-2024-57727",
+      "CVE-2024-57728"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sitecore",
+   "name": "Sitecore Experience Platform",
+   "upstream": "https://support.sitecore.com/",
+   "purl": "pkg:generic/sitecore",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2019-9874",
+      "CVE-2019-9875",
+      "CVE-2021-42237",
+      "CVE-2025-53690"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2025). CISA links CVE-2021-42237 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-9874": "2025-03-26",
+      "CVE-2019-9875": "2025-03-26",
+      "CVE-2021-42237": "2022-03-25",
+      "CVE-2025-53690": "2025-09-04"
+     },
+     "kev_ransomware": [
+      "CVE-2021-42237"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 7,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 7,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 7
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "skysea",
+   "name": "SKYSEA Client View",
+   "upstream": "https://www.skyseaclientview.net/",
+   "purl": "pkg:generic/skysea",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2016,
+     "cves": [
+      "CVE-2016-7836"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2016-7836": "2025-10-14"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "smartermail",
+   "name": "SmarterTools SmarterMail",
+   "upstream": "https://www.smartertools.com/smartermail/release-notes/current",
+   "purl": "pkg:generic/smartermail",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2025-52691",
+      "CVE-2026-23760",
+      "CVE-2026-24423"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2025 to 2026). CISA links all of them to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-52691": "2026-01-26",
+      "CVE-2026-23760": "2026-01-26",
+      "CVE-2026-24423": "2026-02-05"
+     },
+     "kev_ransomware": [
+      "CVE-2025-52691",
+      "CVE-2026-23760",
+      "CVE-2026-24423"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "serv-u",
+   "name": "SolarWinds Serv-U",
+   "upstream": "https://www.solarwinds.com/trust-center/security-advisories",
+   "purl": "pkg:generic/serv-u",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2021-35211",
+      "CVE-2024-28995",
+      "CVE-2026-28318"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2026). CISA links CVE-2021-35211 to ransomware campaigns. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-35211": "2021-11-03",
+      "CVE-2024-28995": "2024-07-17",
+      "CVE-2026-28318": "2026-06-05"
+     },
+     "kev_ransomware": [
+      "CVE-2021-35211"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "solarwinds-whd",
+   "name": "SolarWinds Web Help Desk",
+   "upstream": "https://www.solarwinds.com/trust-center/security-advisories",
+   "purl": "pkg:generic/solarwinds-whd",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2024-28986",
+      "CVE-2024-28987",
+      "CVE-2025-26399",
+      "CVE-2025-40536",
+      "CVE-2025-40551"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2025). CISA links CVE-2025-26399 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-28986": "2024-08-15",
+      "CVE-2024-28987": "2024-10-15",
+      "CVE-2025-26399": "2026-03-09",
+      "CVE-2025-40536": "2026-02-12",
+      "CVE-2025-40551": "2026-02-03"
+     },
+     "kev_ransomware": [
+      "CVE-2025-26399"
+     ]
+    }
+   ],
+   "kev": 5,
+   "assertions": 6,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 6,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 6
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "solarwinds-orion",
+   "name": "SolarWinds Orion Platform",
+   "upstream": "https://www.solarwinds.com/trust-center/security-advisories",
+   "purl": "pkg:generic/solarwinds-orion",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-10148"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-10148": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "nexus-repository",
+   "name": "Sonatype Nexus Repository",
+   "upstream": "https://support.sonatype.com/hc/en-us/sections/203012668-Security-Advisories",
+   "purl": "pkg:generic/nexus-repository",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2019-7238",
+      "CVE-2020-10199"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2020).",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-7238": "2021-12-10",
+      "CVE-2020-10199": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sonicos",
+   "name": "SonicWall SonicOS (firewalls)",
+   "upstream": "https://psirt.global.sonicwall.com/vuln-list",
+   "purl": "pkg:generic/sonicos",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2020-5135",
+      "CVE-2024-40766",
+      "CVE-2024-53704",
+      "CVE-2026-19868"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2020 to 2026). CISA links CVE-2020-5135, CVE-2024-40766, CVE-2024-53704 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-5135": "2022-03-15",
+      "CVE-2024-40766": "2024-09-09",
+      "CVE-2024-53704": "2025-02-18",
+      "CVE-2026-19868": "2026-11-06"
+     },
+     "kev_ransomware": [
+      "CVE-2020-5135",
+      "CVE-2024-40766",
+      "CVE-2024-53704"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sonicwall-sma100",
+   "name": "SonicWall SMA 100 and SRA",
+   "upstream": "https://psirt.global.sonicwall.com/vuln-list",
+   "purl": "pkg:generic/sonicwall-sma100",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2019-7481",
+      "CVE-2019-7483",
+      "CVE-2021-20016",
+      "CVE-2021-20028",
+      "CVE-2021-20038",
+      "CVE-2023-44221"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2023). CISA links CVE-2019-7481, CVE-2021-20016, CVE-2021-20028, CVE-2021-20038 to ransomware campaigns. CISA lists 1 more in the same products that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-7481": "2021-11-03",
+      "CVE-2019-7483": "2022-03-28",
+      "CVE-2021-20016": "2021-11-03",
+      "CVE-2021-20028": "2022-03-28",
+      "CVE-2021-20038": "2022-01-28",
+      "CVE-2023-44221": "2025-05-01"
+     },
+     "kev_ransomware": [
+      "CVE-2019-7481",
+      "CVE-2021-20016",
+      "CVE-2021-20028",
+      "CVE-2021-20038"
+     ]
+    }
+   ],
+   "kev": 6,
+   "assertions": 7,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 7,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 6,
+    "affected": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sonicwall-email-security",
+   "name": "SonicWall Email Security",
+   "upstream": "https://psirt.global.sonicwall.com/vuln-list",
+   "purl": "pkg:generic/sonicwall-email-security",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-20021",
+      "CVE-2021-20022"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2021). CISA links all of them to ransomware campaigns. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-20021": "2021-11-03",
+      "CVE-2021-20022": "2021-11-03"
+     },
+     "kev_ransomware": [
+      "CVE-2021-20021",
+      "CVE-2021-20022"
+     ]
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sophos-firewall",
+   "name": "Sophos Firewall (SFOS, XG Firewall)",
+   "upstream": "https://www.sophos.com/en-us/security-advisories",
+   "purl": "pkg:generic/sophos-firewall",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2020-12271",
+      "CVE-2020-15069",
+      "CVE-2022-1040",
+      "CVE-2022-3236"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2020 to 2022). CISA links CVE-2020-12271 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-12271": "2021-11-03",
+      "CVE-2020-15069": "2025-02-06",
+      "CVE-2022-1040": "2022-03-31",
+      "CVE-2022-3236": "2022-09-23"
+     },
+     "kev_ransomware": [
+      "CVE-2020-12271"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sophos-utm",
+   "name": "Sophos SG UTM",
+   "upstream": "https://www.sophos.com/en-us/security-advisories",
+   "purl": "pkg:generic/sophos-utm",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-25223"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-25223": "2022-03-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sophos-web-appliance",
+   "name": "Sophos Web Appliance",
+   "upstream": "https://www.sophos.com/en-us/security-advisories",
+   "purl": "pkg:generic/sophos-web-appliance",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-1671"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-1671": "2023-11-16"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "splunk-enterprise",
+   "name": "Splunk Enterprise",
+   "upstream": "https://advisory.splunk.com/",
+   "purl": "pkg:generic/splunk-enterprise",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-20253"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-20253": "2026-06-18"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "strapi",
+   "name": "Strapi",
+   "upstream": "https://github.com/strapi/strapi/security/advisories",
+   "purl": "pkg:generic/strapi",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-22894"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-22894": "2026-10-08"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "synology-dsm",
+   "name": "Synology DiskStation Manager (DSM)",
+   "upstream": "https://www.synology.com/en-global/security/advisory",
+   "purl": "pkg:generic/synology-dsm",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-10441"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2024-10441": "2026-11-18"
+     },
+     "kev_ransomware": [
+      "CVE-2024-10441"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 4,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "sysaid",
+   "name": "SysAid On-Prem",
+   "upstream": "https://documentation.sysaid.com/",
+   "purl": "pkg:generic/sysaid",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2023-47246",
+      "CVE-2025-2775",
+      "CVE-2025-2776"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2023 to 2025). CISA links CVE-2023-47246 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-47246": "2023-11-13",
+      "CVE-2025-2775": "2025-07-22",
+      "CVE-2025-2776": "2025-07-22"
+     },
+     "kev_ransomware": [
+      "CVE-2023-47246"
+     ]
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "glpi",
+   "name": "GLPI",
+   "upstream": "https://github.com/glpi-project/glpi/security/advisories",
+   "purl": "pkg:generic/glpi",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-35914"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-35914": "2023-03-07"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "jasperreports",
+   "name": "JasperReports Library and Server",
+   "upstream": "https://community.jaspersoft.com/advisories/",
+   "purl": "pkg:generic/jasperreports",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2018,
+     "cves": [
+      "CVE-2018-18809"
+     ],
+     "affected": [
+      {
+       "cves": [
+        "CVE-2018-18809"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "last_affected": "6.7.0"
+        }
+       ]
+      }
+     ],
+     "note": "CISA lists this flaw as exploited. The library is embedded in other vendors' reporting features.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-18809": "2022-12-29"
+     }
+    },
+    {
+     "name": "JasperReports Server flaw (CISA KEV)",
+     "year": 2018,
+     "cves": [
+      "CVE-2018-5430"
+     ],
+     "unranged": true,
+     "note": "CISA lists this flaw as exploited. A logged-in user can read files on the server through the Spring web flows of JasperReports Server. The library is not affected.",
+     "trackers": [],
+     "kev": {
+      "CVE-2018-5430": "2022-12-29"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 15,
+   "products": 10,
+   "stated": 10,
+   "vex": true,
+   "contains": 14,
+   "in_range": 2,
+   "verdicts": {
+    "present": 3,
+    "not_affected": 1,
+    "fixed": 11
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "apex-one",
+   "name": "Trend Micro Apex One, OfficeScan and Worry-Free Business Security",
+   "upstream": "https://success.trendmicro.com/en-US/vulnerability-response/",
+   "purl": "pkg:generic/apex-one",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2019-18187",
+      "CVE-2020-8467",
+      "CVE-2020-8468",
+      "CVE-2020-8599",
+      "CVE-2021-36741",
+      "CVE-2022-40139",
+      "CVE-2023-41179",
+      "CVE-2025-54948"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2025). CISA lists 3 more in the same products that are left out because they need a user to act or local access, or are rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-18187": "2021-11-03",
+      "CVE-2020-8467": "2021-11-03",
+      "CVE-2020-8468": "2021-11-03",
+      "CVE-2020-8599": "2021-11-03",
+      "CVE-2021-36741": "2021-11-03",
+      "CVE-2022-40139": "2022-09-15",
+      "CVE-2023-41179": "2023-09-21",
+      "CVE-2025-54948": "2025-08-18"
+     }
+    }
+   ],
+   "kev": 8,
+   "assertions": 15,
+   "products": 4,
+   "stated": 4,
+   "vex": true,
+   "contains": 15,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 15
+   },
+   "exploitation": {
+    "exploited": 3
+   }
+  },
+  {
+   "id": "apex-central",
+   "name": "Trend Micro Apex Central",
+   "upstream": "https://success.trendmicro.com/en-US/vulnerability-response/",
+   "purl": "pkg:generic/apex-central",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-26871"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-26871": "2022-03-31"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "trueconf-server",
+   "name": "TrueConf Server",
+   "upstream": "https://trueconf.com/",
+   "purl": "pkg:generic/trueconf-server",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-72529",
+      "CVE-2026-72530"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-72529": "2026-08-20",
+      "CVE-2026-72530": "2026-08-20"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "unifi-os",
+   "name": "Ubiquiti UniFi OS",
+   "upstream": "https://community.ui.com/releases",
+   "purl": "pkg:generic/unifi-os",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-34908",
+      "CVE-2026-34909",
+      "CVE-2026-34910"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2026).",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-34908": "2026-06-23",
+      "CVE-2026-34909": "2026-06-23",
+      "CVE-2026-34910": "2026-06-23"
+     }
+    }
+   ],
+   "kev": 3,
+   "assertions": 4,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 4
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "unitronics-vision",
+   "name": "Unitronics Vision PLC and HMI",
+   "upstream": "https://www.unitronicsplc.com/cyber_security_vision-samba/",
+   "purl": "pkg:generic/unitronics-vision",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2023,
+     "cves": [
+      "CVE-2023-6448"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2023-6448": "2023-12-11"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "workaround": 1,
+    "fixed": 2
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "redcap",
+   "name": "REDCap",
+   "upstream": "https://projectredcap.org/",
+   "purl": "pkg:generic/redcap",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-90817"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-90817": "2026-11-18"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "xen-orchestra",
+   "name": "Vates Xen Orchestra",
+   "upstream": "https://docs.xen-orchestra.com/",
+   "purl": "pkg:generic/xen-orchestra",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-133469"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-133469": "2026-11-25"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "vbulletin",
+   "name": "vBulletin",
+   "upstream": "https://forum.vbulletin.com/forum/vbulletin-announcements/vbulletin-announcements_aa",
+   "purl": "pkg:generic/vbulletin",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2019-16759",
+      "CVE-2020-17496"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2020).",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-16759": "2021-11-03",
+      "CVE-2020-17496": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 2,
+   "assertions": 3,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "veeam-backup",
+   "name": "Veeam Backup & Replication",
+   "upstream": "https://www.veeam.com/knowledge-base.html?type=security",
+   "purl": "pkg:generic/veeam-backup",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2024,
+     "cves": [
+      "CVE-2022-26500",
+      "CVE-2022-26501",
+      "CVE-2023-27532",
+      "CVE-2024-40711"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2022 to 2024). CISA links all of them to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-26500": "2022-12-13",
+      "CVE-2022-26501": "2022-12-13",
+      "CVE-2023-27532": "2023-08-22",
+      "CVE-2024-40711": "2024-10-17"
+     },
+     "kev_ransomware": [
+      "CVE-2022-26500",
+      "CVE-2022-26501",
+      "CVE-2023-27532",
+      "CVE-2024-40711"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "versa-concerto",
+   "name": "Versa Concerto",
+   "upstream": "https://security-portal.versa-networks.com/",
+   "purl": "pkg:generic/versa-concerto",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-34026"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-34026": "2026-01-22"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "spring-cloud-gateway",
+   "name": "Spring Cloud Gateway",
+   "upstream": "https://spring.io/security",
+   "purl": "pkg:generic/spring-cloud-gateway",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-22947"
+     ],
+     "affected": [
+      {
+       "cves": [
+        "CVE-2022-22947"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "3.0.7"
+        },
+        {
+         "introduced": "3.1.0",
+         "fixed": "3.1.1"
+        }
+       ]
+      }
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-22947": "2022-05-16"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 5,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "present": 3,
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "watchguard-firebox",
+   "name": "WatchGuard Firebox (Fireware OS)",
+   "upstream": "https://www.watchguard.com/wgrd-psirt/advisories",
+   "purl": "pkg:generic/watchguard-firebox",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2022-23176",
+      "CVE-2022-26318",
+      "CVE-2025-14733",
+      "CVE-2025-9242"
+     ],
+     "note": "Every CVE here is one CISA lists as exploited (2022 to 2025). CISA links CVE-2025-14733 to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-23176": "2022-04-11",
+      "CVE-2022-26318": "2022-03-25",
+      "CVE-2025-14733": "2025-12-19",
+      "CVE-2025-9242": "2025-11-12"
+     },
+     "kev_ransomware": [
+      "CVE-2025-14733"
+     ]
+    }
+   ],
+   "kev": 4,
+   "assertions": 5,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 5,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 5
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "wazuh",
+   "name": "Wazuh",
+   "upstream": "https://github.com/wazuh/wazuh/security/advisories",
+   "purl": "pkg:generic/wazuh",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-24016"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-24016": "2025-06-10"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "webmin",
+   "name": "Webmin",
+   "upstream": "https://webmin.com/security/",
+   "purl": "pkg:generic/webmin",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2019,
+     "cves": [
+      "CVE-2019-15107"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2019-15107": "2022-03-25"
+     },
+     "kev_ransomware": [
+      "CVE-2019-15107"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "cpanel",
+   "name": "cPanel & WHM",
+   "upstream": "https://support.cpanel.net/",
+   "purl": "pkg:generic/cpanel",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-41940"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-41940": "2026-04-30"
+     },
+     "kev_ransomware": [
+      "CVE-2026-41940"
+     ]
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "wing-ftp",
+   "name": "Wing FTP Server",
+   "upstream": "https://www.wftpserver.com/serverhistory.htm",
+   "purl": "pkg:generic/wing-ftp",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-47812"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-47812": "2025-07-14"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "wp-file-manager",
+   "name": "File Manager (WordPress plugin)",
+   "upstream": "https://wordpress.org/plugins/wp-file-manager/",
+   "purl": "pkg:generic/wp-file-manager",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-25213"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2020-25213": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "xwiki",
+   "name": "XWiki",
+   "upstream": "https://github.com/xwiki/xwiki-platform/security/advisories",
+   "purl": "pkg:generic/xwiki",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-24893"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2025-24893": "2025-10-30"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "yealink-dm",
+   "name": "Yealink Device Management",
+   "upstream": "https://www.yealink.com/en/trust-center/security-advisories",
+   "purl": "pkg:generic/yealink-dm",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-27561"
+     ],
+     "note": "CISA lists this flaw as exploited.",
+     "trackers": [],
+     "kev": {
+      "CVE-2021-27561": "2021-11-03"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "zabbix",
+   "name": "Zabbix",
+   "upstream": "https://www.zabbix.com/security_advisories",
+   "purl": "pkg:generic/zabbix",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws (CISA KEV)",
+     "year": 2022,
+     "cves": [
+      "CVE-2022-23131"
+     ],
+     "note": "CISA lists this flaw as exploited. CISA lists 1 more in the same product that is left out because it needs a user to act or local access, or is rated below 7.0.",
+     "trackers": [],
+     "kev": {
+      "CVE-2022-23131": "2022-02-22"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "not_affected": 1,
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
   }
  ],
  "sources": [
@@ -15051,18 +22296,18 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 9814,
+   "assertions": 10846,
    "latest": "2026-12-23",
    "publishers": {
-    "Red Hat Product Security": 7100,
-    "Siemens ProductCERT": 1033,
-    "CISA": 782,
-    "Cisco": 269,
-    "Microsoft Security Response Center": 214,
-    "Amazon Linux": 191,
-    "Schneider Electric CPCERT": 105,
-    "ABB PSIRT": 91,
-    "SICK PSIRT": 23,
+    "Red Hat Product Security": 7570,
+    "Siemens ProductCERT": 1037,
+    "CISA": 835,
+    "Microsoft Security Response Center": 663,
+    "Cisco": 295,
+    "Amazon Linux": 201,
+    "Schneider Electric CPCERT": 111,
+    "ABB PSIRT": 101,
+    "SICK PSIRT": 27,
     "Stackable GmbH": 3,
     "Open-Xchange GmbH": 2,
     "Intevation GmbH": 1
@@ -15079,7 +22324,7 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 4081,
+   "assertions": 4096,
    "latest": "2026-12-23",
    "fv": "auto-discovered",
    "dp": [
@@ -15093,7 +22338,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1487,
+   "assertions": 2194,
    "latest": "2026-12-23",
    "fv": "community",
    "dp": [

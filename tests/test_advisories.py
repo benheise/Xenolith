@@ -30,6 +30,7 @@ class SecurityPages(unittest.TestCase):
             SimpleNamespace(id="nginx", purl="pkg:github/nginx/nginx", security_page="",
                             upstream="https://nginx.org/en/security_advisories.html"),
             SimpleNamespace(id="fortios", purl="", security_page="https://example.com/ir.xml", upstream=""),
+            SimpleNamespace(id="windows", purl="", security_page="", upstream="https://example.com/win", cve_watch=False),
             SimpleNamespace(id="fortimail", purl="", security_page="https://example.com/ir.xml", upstream=""),
             # a package purl with its own non-GitHub advisory page: OSV never sees those posts
             SimpleNamespace(id="apereo-cas", purl="pkg:maven/org.apereo.cas/cas-server-core",
