@@ -282,6 +282,27 @@ VEX_STATE = {
 }
 
 
+LOOKUP_FROM = 1999     # the first year CVE IDs were issued for
+
+
+def write_lookup(out_dir: Path, index: dict, today: str) -> int:
+    """docs/data/lookup/<year>.json: KEV, exploit and EU-list entries for every CVE, for the CVE lookup page.
+
+    A file is written for every year, empty or not, so that a missing file always means a failed
+    load and never "no entries". With no index at all nothing is written, for the same reason.
+    """
+    if not index.get("cves"):
+        return 0
+    folder = out_dir / "lookup"
+    folder.mkdir(parents=True, exist_ok=True)
+    years: dict[str, dict] = {str(y): {} for y in range(LOOKUP_FROM, int(today[:4]) + 2)}
+    for cve, entry in index["cves"].items():
+        years.setdefault(cve.split("-")[1], {})[cve] = entry
+    for year, entries in years.items():
+        (folder / f"{year}.json").write_text(json.dumps({"kev": index.get("kev", ""), "cves": entries}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(index["cves"])
+
+
 def write_vex(out_dir: Path, catalog: Catalog, assertions: list[dict], today: str) -> int:
     """One CycloneDX 1.6 VEX document per component: docs/data/vex/<component>.cdx.json.
 
@@ -1070,6 +1091,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     old_path.write_text(json.dumps({"epss_date": epss.get("date", ""), "method": scoring.VERSION, "cves": cve_cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     _write_exports(out_dir, cve_cards)
     write_vex(out_dir, catalog, assertions, today)
+    write_lookup(out_dir, _load("lookup.json"), today)
     for t in threats + earlier:   # the feed shows the highest EPSS score among an item's CVEs
         best = max((cve_cards[c]["e"] for c in t["cves"] if "e" in cve_cards.get(c, {})), default=None)
         if best is not None:
@@ -1115,6 +1137,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         "epss_date": epss.get("date", ""),
         "earlier": earlier,
         "scoring": scoring.method(),
+        "bod": bod.table(),
+        "ssvc_tree": {"version": ssvc_tree.VERSION, "tree": ssvc_tree.table()},
         # The newest day's events, most telling kind first (a KEV listing before a drift in EPSS).
         "changes": sorted([e for e in page_changes if e["date"] == page_changes[0]["date"]],
                           key=lambda e: changelog.KIND_ORDER.index(e["kind"]) if e["kind"] in changelog.KIND_ORDER else 99)[:changelog.RECENT] if page_changes else [],

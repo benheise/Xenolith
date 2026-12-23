@@ -32,6 +32,11 @@ TREE: dict[tuple[str, str, str], tuple[str, str, str]] = {
 }
 
 
+def table() -> dict[str, list[str]]:
+    """The tree for the site's CVE lookup: {"poc/no/total": [decision if low, if medium, if high]}."""
+    return {"/".join(key): list(row) for key, row in TREE.items()}
+
+
 def outcomes(ssvc: dict | None) -> list[str] | None:
     """[decision if low, if medium, if high] for a CISA assessment {"e", "a", "i"}; None when there is none."""
     if not ssvc:

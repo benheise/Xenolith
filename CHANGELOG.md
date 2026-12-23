@@ -3,6 +3,16 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: CVE lookup
+
+A new tab looks up any published CVE: whether it is being exploited, CISA's Vulnrichment (SSVC) assessment
+and BOD 26-04 deadlines, KEV, EPSS with its trend, CVSS, public exploit code, affected versions and a threat
+score. A watchlist CVE opens its census page. Any other is read live in the visitor's browser and scored by
+method 1.3 with reach left out, because the census has no statements on it. The daily `enrich` step now
+also writes `data/spine/lookup.json`, the KEV, Metasploit, Nuclei and EU-list entries for every CVE. The page's
+Content-Security-Policy allows three more hosts for this: raw.githubusercontent.com, api.first.org and
+vulnerability.circl.lu.
+
 ## 2026-12-22: Oracle Database on the watchlist
 
 Ben's decision: Oracle Database Server counts as a vendor engine, so Oracle24Shell (CVE-2026-127507, 9.8,

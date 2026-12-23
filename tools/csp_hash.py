@@ -21,8 +21,10 @@ from pathlib import Path
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
 SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
 META = re.compile(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">\n?')
+# The CVE lookup page reads these from the visitor's browser, for the one CVE they ask about.
+LOOKUP_HOSTS = ("https://raw.githubusercontent.com", "https://api.first.org", "https://vulnerability.circl.lu")
 POLICY = ("default-src 'none'; script-src '{hash}'; style-src 'unsafe-inline'; img-src 'self' data:; "
-          "font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'")
+          "font-src 'self'; connect-src 'self' " + " ".join(LOOKUP_HOSTS) + "; base-uri 'none'; form-action 'none'")
 
 
 def expected(html: str) -> str:
