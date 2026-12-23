@@ -3,11 +3,27 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: A daily check of outside vulnerability feeds
+
+`python -m xenolith notable` lists new CVEs that are neither on the watchlist nor in `candidates.yaml`, from four
+security news feeds (The Hacker News, BleepingComputer, SecurityWeek, Security Affairs), CIRCL's most-sighted
+list, and the CVE list's records rated 9.0 or higher that need no login or user action. Its lines are leads, not
+evidence of exploitation. MongoDB Ops Manager CVE-2026-155101 was in none of the checks before this.
+
 ## 2026-12-23: The advisory check reads the CVE list for more components
 
 `python -m xenolith advisories` now also reads the CVE list for a component with a package purl when it lists
 `cve_products`. Seventeen components got one, among them Grafana, Langflow, LiteLLM, GeoServer, TYPO3 and
 pgjdbc, whose flaws the OSV half had missed.
+
+## 2026-12-23: Second pass for missed flaws
+
+Sorted the records of the last 30 days that the daily check had not covered.
+- **Added:** PostgreSQL JDBC driver CVE-2026-134841, CVE-2026-134842 and CVE-2026-134844 (up to 8.1), fixed in
+  42.7.15. The advisories include working examples; no exploitation is reported.
+- **Candidates:** the other records, grouped by component, plus MIT Kerberos CVE-2026-155441, Apache Traffic Server
+  and BIND CVE-2026-11721. None is reported as exploited. Two curl flaws need a decision.
+- **MongoDB Ops Manager CVE-2026-155101** (9.8) is recorded as out of scope: it is a single product.
 
 ## 2026-12-23: Daily watch
 
@@ -20,8 +36,8 @@ exploitation on its canaries), four more Grafana flaws including CVE-2026-142621
 CVE-2026-156782, and XStream CVE-2026-154293 (out-of-scope: no released version is affected).
 
 All of these had been missed. `advisories` asks only OSV about components with a package-ecosystem purl, and
-OSV did not return them. Still open: more high-rated records from the last 30 days that the same gap hid, in
-Langflow, LiteLLM, GeoServer, TYPO3, pgjdbc, Spring and others, are not yet in `candidates.yaml`.
+OSV did not return them. The other high-rated
+records of the last 30 days that the same gap hid were sorted in the second pass, above.
 
 ## 2026-12-23: CVE lookup
 

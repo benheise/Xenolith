@@ -577,7 +577,8 @@ class WatchlistAdditionsTest(unittest.TestCase):
                     ("xstream", "1.4.7"): "in_range", ("xstream", "1.4.20"): "outside", ("h2", "1.4.197"): "in_range",
                     ("h2", "2.1.214"): "outside", ("commons-configuration", "1.10"): "outside",
                     ("commons-configuration", "2.7"): "in_range", ("commons-configuration", "2.10.1"): "outside",
-                    ("pgjdbc", "42.2.10"): "in_range", ("pgjdbc", "42.7.2"): "outside", ("pgjdbc", "42.4.3"): "in_range",
+                    ("pgjdbc", "42.2.10"): "in_range", ("pgjdbc", "42.7.2"): "in_range",    # past CVE-2024-1597, in the December 2026 flaws
+                    ("pgjdbc", "42.7.15"): "outside", ("pgjdbc", "42.4.3"): "in_range",
                     ("tika", "2.9.1"): "in_range", ("tika", "3.2.3"): "outside", ("tika", "1.12"): "outside",
                     ("commons-fileupload", "1.3.2"): "in_range", ("commons-fileupload", "1.5"): "outside"}
         for (cid, version), want in expected.items():

@@ -390,6 +390,32 @@ def cmd_advisories(args) -> int:
     return 2 if osv_failed or cvelist_failed else 0
 
 
+def cmd_notable(args) -> int:
+    """List notable new CVEs from the security news, CIRCL's most-sighted list and the CVE list's
+    critical no-login records that are neither on the watchlist nor candidates. Leads only."""
+    from . import candidates as candidates_mod
+    from . import notable
+    cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
+    leads, errors, n = notable.run(set(catalog_mod.load().cve_to_component), cands, args.days)
+    print(f"notable: {n['articles']} news articles, {n['sighted']} most-sighted CVEs and {n['records']} CVE records "
+          f"from the last {args.days} days; leads only, not evidence of exploitation")
+    for e in errors:
+        print(f"  could not read {e}")
+    groups = (("in the news", [x for x in leads if x["news"]]),
+              ("often sighted (CIRCL)", [x for x in leads if not x["news"] and x["sightings"]]),
+              ("rated 9.0 or higher, no login or user action", [x for x in leads if not x["news"] and not x["sightings"]]))
+    for title, rows in groups:
+        print(f"{title}: {len(rows)}")
+        for x in rows:
+            score = "no score" if x["score"] is None else f"{x['score']:.1f}"
+            seen = f", {x['sightings']} sightings" if x["sightings"] else ""
+            print(f"  {x['id']} {x['published']} [{score}, CISA: {x['ssvc'] or 'not assessed'}{seen}] "
+                  f"{x['product']}: {x['summary']}")
+            for source in x["news"]:
+                print(f"      {source}")
+    return 0 if n["articles"] or n["sighted"] or n["records"] else 2
+
+
 def cmd_epss(args) -> int:
     """Fetch today's EPSS scores, and any missing CVE record details, for the watchlist CVEs."""
     from .sources import epss
@@ -611,6 +637,10 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--any-vector", action="store_true",
                    help="CVE list check: also list records with a local, adjacent or physical attack vector")
     a.set_defaults(fn=cmd_advisories)
+    n = sub.add_parser("notable", help="list notable new CVEs from security news, CIRCL and the CVE list that are not on the watchlist or in candidates.yaml")
+    n.add_argument("--days", type=int, default=2, choices=range(1, 31), metavar="DAYS",
+                   help="look back DAYS days (1 to 30; default 2)")
+    n.set_defaults(fn=cmd_notable)
     sp = sub.add_parser("security-pages", help="list the advisory pages to read for watchlist components OSV does not cover")
     sp.set_defaults(fn=cmd_security_pages)
     cd = sub.add_parser("candidates", help="list the candidates the daily watch searches today, and the dormant ones")
