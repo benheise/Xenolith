@@ -3,6 +3,24 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Older CISA KEV entries reviewed and added
+
+Ben asked for a review of the whole KEV list. Of its 1,867 entries, 1,325 were not on the watchlist. The rules
+used are in `CONTRIBUTING.md` ("The KEV backfill").
+- **Added:** 461 exploited flaws in 184 products and components: 171 new entries, among them Windows, Exchange
+  Server, SharePoint Server, macOS, Atlassian Data Center, WebLogic, E-Business Suite, Cisco ISE, SonicOS, Sophos Firewall, Ivanti
+  EPMM, MOVEit Transfer, TeamCity, ColdFusion, Bash, MongoDB Server and ASP.NET Core; and earlier flaws in 13
+  entries that were already here.
+- **Statements:** 709, with affected versions and vendor advisories. 263 of them rest on a vendor page that was opened
+  and names the CVE; the rest cite CISA KEV or the CVE record.
+- **Related products:** read again from the vendors' advisory feeds (Red Hat, Cisco, Microsoft, Siemens, Schneider, ABB,
+  SICK, Amazon Linux and CISA's industrial advisories). Shellshock and the kernel flaws gained the most.
+- **Candidates closed:** ONLYOFFICE, Liferay Portal, ManageEngine ServiceDesk Plus and Citrix SD-WAN, which the
+  review adds.
+- **Left out:** see the rules. Zerologon (CVE-2020-1472) is out because Microsoft's own score in the CVE record is
+  5.5 with a local vector.
+- **Code:** `security-pages` skips a component with `cve_watch: false` and no `security_page`.
+
 ## 2026-12-23: Single-product rule widened to anything that broadly affects enterprises
 
 Ben corrected the scope set earlier the same day. Anything an enterprise can run on-premises or on its own

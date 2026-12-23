@@ -50,7 +50,9 @@ def security_pages(components) -> dict[str, list[str]]:
     pages: dict[str, list[str]] = {}
     for comp in components:
         if package_purl(comp.purl or "") is None:
-            url = comp.security_page or comp.upstream
+            # A component kept out of the CVE list check needs its own page to be read daily.
+            watched = getattr(comp, "cve_watch", True)
+            url = comp.security_page or (comp.upstream if watched else "")
         elif comp.security_page and not comp.security_page.startswith("https://github.com/"):
             url = comp.security_page
         else:
