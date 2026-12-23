@@ -4777,6 +4777,26 @@
 "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C"
 }
 },
+"CVE-2026-107101": {
+"published": "2026-12-14",
+"description": "An authentication bypass via host header injection vulnerability, exists in HX version 10.0.5. It leads to the attacker gaining the protected information.",
+"cvss": {
+"score": 9.2,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:H/VA:N/SC:N/SI:H/SA:N"
+}
+},
+"CVE-2026-107105": {
+"published": "2026-12-14",
+"description": "An unauthenticated remote attacker with access to an HX Console 10.0.5, may send specially-crafted data to the HX console which bypasses all authorization controls across the application. This bypass enables uploading arbitrary files to the security content update directory with no restrictions.",
+"cvss": {
+"score": 9.2,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:H/VA:N/SC:N/SI:H/SA:N"
+}
+},
 "CVE-2026-107407": {
 "published": "2026-11-13",
 "description": "Memory overflow in SMPP traffic can lead to unpredictable or erroneous behavior or Denial of Service in Citrix NetScaler",
@@ -5407,6 +5427,26 @@
 "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
 }
 },
+"CVE-2026-133146": {
+"published": "2026-12-17",
+"description": "An improper validation vulnerability exists within default, unhardened self-hosted platform deployments of PingAM (including deployments where PingIDM is configured for user management, as well as ForgeOps deployments) when self-service registration journeys are exposed in the top-level realm. Under these conditions, an attacker can register a username that collides with a reserved identity to gain temporary, unintended elevated access.",
+"cvss": {
+"score": 9.5,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:L/E:A"
+}
+},
+"CVE-2026-13403": {
+"published": "2026-12-14",
+"description": "An unauthenticated user executes arbitrary commands on the Trellix HX Console 10.0.5, it exposes a PDF generation endpoint and that can be accessed without authentication by supplying an arbitrary code query parameter which causes the server side request forgery.",
+"cvss": {
+"score": 10.0,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+}
+},
 "CVE-2026-134841": {
 "published": "2026-11-23",
 "description": "pgjdbc, the PostgreSQL JDBC Driver, misreads some quoted text in its query parser. A `}` inside a literal ends a JDBC escape such as `{ts}`, and the rest of the literal is translated as SQL. A dollar quote whose tag has a non-ASCII symbol or space is not recognized. An `E''` string with a doubled quote is scanned as a standard string. `{fn right}` and `{fn timestampdiff}` with a negative argument produce a `--` comment. In each case text that the application quoted correctly can run as SQL with the privileges of the application's database role. All versions before 42.7.15 are affected, and 42…",
@@ -5457,6 +5497,16 @@
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
 }
 },
+"CVE-2026-138442": {
+"published": "2026-12-17",
+"description": "ServiceNow has remediated a sandbox escape security issue that was identified in the ServiceNow AI Platform. This issue could enable an unauthenticated user to bypass script sandbox restrictions and execute arbitrary code on the affected instance. ServiceNow deployed an update to hosted instances, and provided the update to our partners and self-hosted customers. ServiceNow detected limited exploitation of this vulnerability prior to remediation, and customers identified as affected were notified directly. We recommend customers promptly apply appropriate updates or upgrade to a patched relea…",
+"cvss": {
+"score": 9.3,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+}
+},
 "CVE-2026-140097": {
 "published": "2026-11-30",
 "description": "Vite is a frontend tooling framework for JavaScript. From 4.0.0 until 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7 in Vite, and prior to 1.5.1 in vite-plus, a network-exposed development server embeds request-derived module identifiers from the __vite-browser-external:<suffix> and __vite-optional-peer-dep:<suffix> virtual modules into trusted generated JavaScript without escaping. A remote unauthenticated attacker can inject an import that adds an outside file to the server.fs module allow list and can reach server-side evaluation through new Worker or import.meta.glob processing, allowing disclosur…",
@@ -5495,6 +5545,16 @@
 "severity": "Critical",
 "version": "4.0",
 "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:L/SI:L/SA:L"
+}
+},
+"CVE-2026-142383": {
+"published": "2026-12-09",
+"description": "An improper limitation of a pathname to a restricted directory ('path traversal') vulnerability in Fortinet FortiWeb 8.0.2 through 8.0.5, FortiWeb 7.6.5 through 7.6.9, FortiWeb 7.4.10 through 7.4.13, FortiWeb 7.2.12 may allow a remote unauthenticated attacker to bypass the authentication and execute any requests as an administrator.",
+"cvss": {
+"score": 9.8,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C"
 }
 },
 "CVE-2026-142384": {
@@ -5557,6 +5617,46 @@
 "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
 }
 },
+"CVE-2026-146857": {
+"published": "2026-12-18",
+"description": "A vulnerability in the Audio, Web and Video Conferencing (AWV) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an authenticated attacker with administrative privileges to conduct a SQL injection attack due to insufficient input validation. A successful exploit could let the attacker run arbitrary operating system commands with potential impacts to the confidentiality, integrity, and availability of the system. It was exploited in the wild in December 2026.",
+"cvss": {
+"score": 7.2,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+}
+},
+"CVE-2026-146859": {
+"published": "2026-12-18",
+"description": "A command injection vulnerability in the Audio, Web, and Video Conferencing (AWV) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an authenticated attacker with administrative privileges to execute arbitrary commands within the context of the system due to improper handling of user-controlled input. A successful exploit could allow the attacker to achieve remote code execution, with impacts to the confidentiality, integrity and availability of the system. It was exploited in the wild in December 2026.",
+"cvss": {
+"score": 7.2,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+}
+},
+"CVE-2026-146868": {
+"published": "2026-12-18",
+"description": "An arbitrary file upload vulnerability in the MiCollab Client Service component of Mitel MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) could allow an authenticated attacker to upload a crafted file due to insufficient validation of uploaded content. A successful exploit could allow an attacker to execute arbitrary code within the context of the web server, potentially allowing access to sensitive information, modification of system configuration and application data, and disruption of services, with potential impacts on the confidentiality, integrity and availability of t…",
+"cvss": {
+"score": 9.9,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+}
+},
+"CVE-2026-146888": {
+"published": "2026-12-18",
+"description": "A command injection vulnerability in the Audio, Web, and Video (AWV) conferencing component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthenticated remote attacker with prior knowledge of an active conference call identifier to execute arbitrary commands within the context of the system due to insufficient parameter sanitization. A successful exploit could allow the attacker to achieve remote code execution, with impacts to the confidentiality, integrity, and availability of the system. It was exploited in the wild in December 2026.",
+"cvss": {
+"score": 9.0,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H"
+}
+},
 "CVE-2026-147577": {
 "published": "2026-12-09",
 "description": "An improper authentication vulnerability in Fortinet FortiAnalyzer 8.0.1 through 8.0.2, FortiAnalyzer 7.6.8, FortiAnalyzer Cloud 8.0.1 through 8.0.2, FortiAnalyzer Cloud 7.6.8, FortiManager 8.0.1 through 8.0.2, FortiManager 7.6.8, FortiManager Cloud 8.0.1 through 8.0.2, FortiManager Cloud 7.6.8 may allow an unauthenticated attacker to execute unauthorized code or commands via crafted HTTP or HTTPS requests.",
@@ -5607,6 +5707,26 @@
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:P/RL:O/RC:C"
 }
 },
+"CVE-2026-151754": {
+"published": "2026-12-16",
+"description": "Improper neutralization of special elements used in an OS command in a mail log-related web endpoint in Barracuda Email Security Gateway builds before 9.4.0.033 allows unauthenticated remote attackers to execute operating-system commands with the privileges of the web service via causing crafted mail metadata to appear in a log processed by this endpoint. Exploitation requires the crafted log entry to be accepted and processed.",
+"cvss": {
+"score": 9.2,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+}
+},
+"CVE-2026-152654": {
+"published": "2026-12-17",
+"description": "The management console REST API of SonicWall SMA 1000 Series appliances running firmware version 12.4.x has an authentication bypass vulnerability. A remote, unauthenticated attacker who can reach the management interface can read the appliance configuration, including can change security-relevant settings. On appliances where SSH is reachable, the attacker may be able to take control of the underlying operating system.",
+"cvss": {
+"score": 9.8,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+}
+},
 "CVE-2026-154269": {
 "published": "2026-12-17",
 "description": "Incorrect Authorization vulnerability in Drupal Drupal core allows Forceful Browsing. This issue affects Drupal core versions: from 0.0.0 to 10.6.24, from 11.0.0 to 11.4.15, from 11.5.0 to 11.5.1, from 12.0.0 to 12.0.1.",
@@ -5615,6 +5735,66 @@
 "severity": "Medium",
 "version": "3.1",
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+}
+},
+"CVE-2026-155101": {
+"published": "2026-12-22",
+"description": "A Unicode case-handling mismatch in the password reset feature of MongoDB Ops Manager lets an unauthenticated party, on installations where self-registration is enabled (the default), set the password of another local user account, including the Global Owner. This may result in full administrative access to the Ops Manager installation, unauthorized reading and changing of data in every organization and project, and loss of access for the affected user.",
+"cvss": {
+"score": 9.3,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+}
+},
+"CVE-2026-155111": {
+"published": "2026-12-18",
+"description": "A vulnerability in the Audio, Web and Video Conferencing (AWV) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthenticated attacker to execute pre-staged malicious content due to an insecure web server configuration. A successful exploit could allow the attacker to execute arbitrary code within the context of the web server, potentially allowing access to sensitive information, modification of system configuration and application data, and disruption of services, with potential impacts on the confidentiality, integrity and availability of the system. It was exploited i…",
+"cvss": {
+"score": 8.1,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+}
+},
+"CVE-2026-155112": {
+"published": "2026-12-18",
+"description": "A command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an authenticated attacker to execute arbitrary commands within the context of the system due to insufficient parameter sanitization. A successful exploit could allow the attacker to achieve remote code execution, with impacts to the confidentiality, integrity, and availability of the system. It was exploited in the wild in December 2026.",
+"cvss": {
+"score": 8.8,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+}
+},
+"CVE-2026-155119": {
+"published": "2026-12-18",
+"description": "A command injection vulnerability in the NuPoint Unified Messaging (NPM) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthenticated attacker to execute arbitrary commands within the context of the system due to insufficient parameter sanitization in a user-directory search function. A successful exploit could allow the attacker to achieve remote code execution, with impacts to the confidentiality, integrity, and availability of the system.",
+"cvss": {
+"score": 9.8,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+}
+},
+"CVE-2026-155120": {
+"published": "2026-12-18",
+"description": "A command injection vulnerability in the NuPoint Unified Messaging (NPM) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthenticated attacker to execute arbitrary commands within the context of the system due to insufficient parameter sanitization. A successful exploit could allow the attacker to achieve remote code execution, with impacts to the integrity and availability of the system.",
+"cvss": {
+"score": 10.0,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:H/A:H"
+}
+},
+"CVE-2026-155121": {
+"published": "2026-12-18",
+"description": "A command injection vulnerability in the NuPoint Unified Messaging (NPM) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthenticated attacker to execute arbitrary commands within the context of the system due to insufficient parameter sanitization in user and mailbox management functions. A successful exploit could allow the attacker to achieve remote code execution, with impacts to the confidentiality, integrity, and availability of the system.",
+"cvss": {
+"score": 10.0,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
 }
 },
 "CVE-2026-16232": {
@@ -6067,6 +6247,16 @@
 "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:L"
 }
 },
+"CVE-2026-58073": {
+"published": "2026-08-04",
+"description": "A vulnerability in Veeam Service Provider Console allowing an unauthenticated attacker to impersonate a managed agent andobtain that agent's credentials.",
+"cvss": {
+"score": 9.5,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+}
+},
 "CVE-2026-58240": {
 "published": "2026-09-08",
 "description": "SAP NetWeaver Message Server does not sufficiently validate the authenticity of internal application server components during registration. An unauthenticated attacker with network access to the affected service could exploit this weakness to register an unauthorized component and potentially perform unauthorized actions within the application environment, resulting in a high impact on the confidentiality, integrity, and availability of the affected system.",
@@ -6245,6 +6435,16 @@
 "severity": "Critical",
 "version": "3.1",
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N"
+}
+},
+"CVE-2026-86934": {
+"published": "2026-09-23",
+"description": "An authorization bypass vulnerability in the FileMaker Server Web Publishing Engine allowed requests containing an extended privilege header to bypass the disabled Custom Web Publishing with XML setting and access the XML Web Publishing interface. This vulnerability is addressed in FileMaker Server version 26.0.3.",
+"cvss": {
+"score": 9.1,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
 }
 },
 "CVE-2026-87491": {

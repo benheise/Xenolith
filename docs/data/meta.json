@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T16:47:02Z",
+ "built": "2026-12-23T17:05:29Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -1425,6 +1425,121 @@
    ]
   },
   {
+   "c": "pingam",
+   "component": "Ping Identity PingAM",
+   "title": "Self-service registration takeover (SECADV202609)",
+   "cves": [
+    "CVE-2026-133146"
+   ],
+   "level": "exploited",
+   "date": "2026-12-17",
+   "kev": "2026-12-17",
+   "kev_cves": 1,
+   "note": "Critical (9.5), no login. In default, unhardened self-hosted deployments, including ForgeOps ones, that expose self-service registration in the top-level realm, an attacker can register a name that collides with a reserved identity and gain elevated access. In CISA KEV since 17 December 2026.",
+   "flagged": [
+    {
+     "k": "ping-identity/pingam",
+     "s": "Ping Identity",
+     "p": "PingAM",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 2.4,
+    "s": 14.5,
+    "basis": "kev",
+    "dev": "2026-12-17",
+    "devk": "kev",
+    "v": "CVE-2026-133146",
+    "n": 1,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-12-23"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.02874,
+   "scores": [
+    {
+     "v": "CVE-2026-133146",
+     "s": 9.5,
+     "e": 0.02874,
+     "k": "2026-12-17",
+     "t": 77
+    }
+   ],
+   "cvss": 9.5,
+   "head": [
+    "Ping Identity PingAM",
+    "Self-service registration takeover"
+   ],
+   "ev": {
+    "e": 0.02874,
+    "pc": 0.87618,
+    "s": [
+     0.0085,
+     0.0239,
+     0.0271,
+     0.0271,
+     0.0287,
+     0.0287
+    ],
+    "from": "2026-12-18",
+    "d": [
+     0.0,
+     null,
+     null
+    ]
+   },
+   "dues": [
+    "2026-12-20"
+   ],
+   "due": "2026-12-20",
+   "d": "An improper validation vulnerability exists within default, unhardened self-hosted platform deployments of PingAM (including deployments where PingIDM is configured for user management, as well as ForgeOps deployments) when self-service registration journeys are exposed in the top-level realm.",
+   "pub": "2026-12-17",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.5,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:L/E:A"
+   },
+   "k": "2026-12-17",
+   "own": {
+    "due": "2026-12-20"
+   },
+   "st": {
+    "a": 1
+   }
+  },
+  {
    "c": "iis",
    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
    "title": "IIS2Bleed",
@@ -1895,6 +2010,272 @@
    ]
   },
   {
+   "c": "fortiweb",
+   "component": "Fortinet FortiWeb",
+   "title": "Path traversal to administrator (FG-IR-26-280)",
+   "cves": [
+    "CVE-2026-142383"
+   ],
+   "level": "exploited",
+   "date": "2026-12-18",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "Critical (9.8), no login. A path traversal in the management interface lets an attacker skip the login and send requests as an administrator. Fortinet marks it as exploited, and it has been in CISA KEV since 16 December 2026. Fixed in 8.0.6, 7.6.10, 7.4.14 and 7.2.13.",
+   "flagged": [
+    {
+     "k": "fortinet/fortiweb",
+     "s": "Fortinet",
+     "p": "FortiWeb",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-18",
+    "devk": "report",
+    "v": "CVE-2026-142383",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-12-17"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.75921,
+   "scores": [
+    {
+     "v": "CVE-2026-142383",
+     "s": 9.8,
+     "e": 0.75921,
+     "k": "2026-12-16",
+     "t": 76
+    }
+   ],
+   "cvss": 9.8,
+   "head": [
+    "Fortinet FortiWeb",
+    "Path traversal to administrator"
+   ],
+   "ev": {
+    "e": 0.75921,
+    "pc": 0.99544,
+    "s": [
+     0.0166,
+     0.0227,
+     0.0227,
+     0.0227,
+     0.0227,
+     0.0247,
+     0.0247,
+     0.0479,
+     0.5813,
+     0.7592,
+     0.7592,
+     0.7592,
+     0.7592,
+     0.7592
+    ],
+    "from": "2026-12-10",
+    "d": [
+     0.0,
+     0.73452,
+     null
+    ]
+   },
+   "dues": [
+    "2026-12-19"
+   ],
+   "due": "2026-12-19",
+   "d": "An improper limitation of a pathname to a restricted directory ('path traversal') vulnerability in Fortinet FortiWeb 8.0.2 through 8.0.5, FortiWeb 7.6.5 through 7.6.9, FortiWeb 7.4.10 through 7.4.13, FortiWeb 7.2.12 may allow a remote unauthenticated attacker to bypass the authentication and execute any requests as an administrator.",
+   "pub": "2026-12-09",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C"
+   },
+   "k": "2026-12-16",
+   "own": {
+    "due": "2026-12-19"
+   },
+   "rep": "2026-12-18",
+   "st": {
+    "f": 1
+   }
+  }
+ ],
+ "epss_date": "2026-12-23",
+ "earlier": [
+  {
+   "c": "servicenow-ai-platform",
+   "component": "ServiceNow AI Platform",
+   "title": "Unauthenticated sandbox escape",
+   "cves": [
+    "CVE-2026-138442"
+   ],
+   "level": "exploited",
+   "date": "2026-12-22",
+   "kev": "2026-12-22",
+   "kev_cves": 1,
+   "note": "Critical (9.3), no login. A script-sandbox escape lets anyone who can reach an instance run code on it. ServiceNow detected limited exploitation before the fix, and the flaw has been in CISA KEV since 22 December 2026.",
+   "flagged": [
+    {
+     "k": "servicenow/ai-platform",
+     "s": "ServiceNow",
+     "p": "ServiceNow AI Platform",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.4,
+    "basis": "kev",
+    "dev": "2026-12-22",
+    "devk": "kev",
+    "v": "CVE-2026-138442",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.02836,
+   "scores": [
+    {
+     "v": "CVE-2026-138442",
+     "s": 9.3,
+     "e": 0.02836,
+     "k": "2026-12-22",
+     "t": 76
+    }
+   ],
+   "cvss": 9.3
+  },
+  {
+   "c": "barracuda-esg",
+   "component": "Barracuda Email Security Gateway",
+   "title": "Command execution through mail logs",
+   "cves": [
+    "CVE-2026-151754"
+   ],
+   "level": "exploited",
+   "date": "2026-12-18",
+   "kev": "2026-12-17",
+   "kev_cves": 1,
+   "note": "Critical (9.2), no login. A web endpoint that needs no login runs commands hidden in logged mail data. Barracuda found it exploited on a limited number of appliances, with root access gained and log entries removed, and it has been in CISA KEV since 17 December 2026.",
+   "flagged": [
+    {
+     "k": "barracuda-networks/barracuda-email-security-gateway",
+     "s": "Barracuda Networks",
+     "p": "Barracuda Email Security Gateway (ESG)",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.3,
+    "basis": "kev",
+    "dev": "2026-12-18",
+    "devk": "report",
+    "v": "CVE-2026-151754",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.02784,
+   "scores": [
+    {
+     "v": "CVE-2026-151754",
+     "s": 9.2,
+     "e": 0.02784,
+     "k": "2026-12-17",
+     "t": 76
+    }
+   ],
+   "cvss": 9.2
+  },
+  {
    "c": "sap-netweaver",
    "component": "SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)",
    "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
@@ -1940,8 +2321,7 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total",
-     "ts": "2026-12-17"
+     "i": "total"
     },
     "bod": {
      "x": [
@@ -1986,81 +2366,149 @@
      "l": 0.00602
     }
    ],
-   "cvss": 10.0,
-   "head": [
-    "SAP NetWeaver and SAP kernel",
-    "ICM2SHELL, PROXYGATE and the SAML2 bypass"
+   "cvss": 10.0
+  },
+  {
+   "c": "trellix-hx",
+   "component": "Trellix HX",
+   "title": "HX console flaws (December 2026)",
+   "cves": [
+    "CVE-2026-13403",
+    "CVE-2026-107101",
+    "CVE-2026-107105"
    ],
-   "ev": {
-    "e": 0.01303,
-    "pc": 0.72177,
-    "s": [
-     0.0041,
-     0.0043,
-     0.0043,
-     0.0043,
-     0.0043,
-     0.0043,
-     0.0043,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0044,
-     0.0097,
-     0.0108,
-     0.013,
-     0.013,
-     0.013,
-     0.013,
-     0.013
-    ],
-    "from": "2026-11-24",
-    "d": [
-     0.0,
-     0.00863,
-     0.00889
-    ]
+   "note": "Three critical flaws, no login: running commands through a PDF endpoint (CVE-2026-13403, 10.0), and two authorization bypasses that expose protected information (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-10…",
+   "products": 1,
+   "unfixed": 0,
+   "level": "none",
+   "date": "2026-12-16",
+   "flagged": [],
+   "flagged_total": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "euvd",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 15.0,
+    "basis": "euvd",
+    "dev": "2026-12-16",
+    "devk": "euvd",
+    "v": "CVE-2026-13403",
+    "n": 1,
+    "u": 0
    },
-   "dues": [
-    "2026-12-19"
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    }
+   },
+   "epss": 0.00702,
+   "scores": [
+    {
+     "v": "CVE-2026-107105",
+     "s": 9.2,
+     "e": 0.00702,
+     "t": 73
+    },
+    {
+     "v": "CVE-2026-107101",
+     "s": 9.2,
+     "e": 0.00699,
+     "t": 73
+    },
+    {
+     "v": "CVE-2026-13403",
+     "s": 10.0,
+     "e": 0.00679,
+     "t": 76
+    }
    ],
-   "due": "2026-12-19",
-   "d": "SAP NetWeaver AS ABAP and ABAP Platform does not perform sufficient verification of incoming authentication assertions under certain configurations. An unauthenticated attacker could submit specially crafted data to bypass authentication and impersonate arbitrary users, including privileged accounts.",
-   "pub": "2026-11-10",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
+   "cvss": 10.0
+  },
+  {
+   "c": "filemaker-server",
+   "component": "Claris FileMaker Server",
+   "title": "XML web publishing bypass",
+   "cves": [
+    "CVE-2026-86934"
    ],
-   "cv": {
-    "score": 10.0,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "Critical (9.1), no login. A request header gets past the setting that turns off Custom Web Publishing with XML and reaches that interface. Published in September 2026 and in CISA KEV since 16 December. Fixed in 26.0.3.",
+   "flagged": [
+    {
+     "k": "claris/filemaker-server",
+     "s": "Claris",
+     "p": "FileMaker Server",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 75,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.2,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2026-86934",
+    "n": 1,
+    "u": 0
    },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
    },
-   "sight30": 2,
-   "st": {
-    "f": 4
-   },
-   "prev": [
-    14,
-    76
-   ]
+   "epss": 0.10487,
+   "scores": [
+    {
+     "v": "CVE-2026-86934",
+     "s": 9.1,
+     "e": 0.10487,
+     "k": "2026-12-16",
+     "t": 75
+    }
+   ],
+   "cvss": 9.1
   },
   {
    "c": "cisco-asyncos",
@@ -2105,8 +2553,7 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total",
-     "ts": "2026-12-09"
+     "i": "total"
     },
     "bod": {
      "x": [
@@ -2130,71 +2577,8 @@
      "t": 75
     }
    ],
-   "cvss": 6.5,
-   "head": [
-    "Cisco AsyncOS",
-    "Anti-Spam engine email-header code injection"
-   ],
-   "ev": {
-    "e": 0.10178,
-    "pc": 0.95911,
-    "s": [
-     0.0238,
-     0.0997,
-     0.0997,
-     0.0997,
-     0.0997,
-     0.0997,
-     0.0997,
-     0.1018,
-     0.1018,
-     0.1018,
-     0.1018,
-     0.1018,
-     0.1018,
-     0.1018
-    ],
-    "from": "2026-12-10",
-    "d": [
-     0.0,
-     0.00204,
-     null
-    ]
-   },
-   "dues": [
-    "2026-12-12"
-   ],
-   "due": "2026-12-12",
-   "d": "A vulnerability in the Anti-Spam engine of Cisco AsyncOS Software for Cisco Secure Email Gateway could allow an unauthenticated, remote attacker to inject arbitrary code and execute arbitrary commands with root privileges on the underlying operating system. This vulnerability is due to insufficient protections in the email headers parsing logic.",
-   "pub": "2026-12-09",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "euvd": {
-    "id": "EUVD-2026-151655",
-    "added": "2026-12-09"
-   },
-   "cv": {
-    "score": 6.5,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N"
-   },
-   "k": "2026-12-09",
-   "own": {
-    "due": "2026-12-12"
-   },
-   "sight30": 7,
-   "rep": "2026-12-09",
-   "st": {
-    "f": 3,
-    "n": 2
-   }
-  }
- ],
- "epss_date": "2026-12-23",
- "earlier": [
+   "cvss": 6.5
+  },
   {
    "c": "log4j-core",
    "component": "Apache Log4j 2 (log4j-core)",
@@ -2359,41 +2743,55 @@
    "cvss": 9.8
   },
   {
-   "c": "f5-control-plane",
-   "component": "F5 BIG-IP and BIG-IQ management interface (iControl REST, Configuration utility)",
-   "title": "F5 BIG-IP Incorrect Use of Privileged APIs",
+   "c": "mitel-micollab",
+   "component": "Mitel MiCollab",
+   "title": "MISA-2026-0015 (December 2026)",
    "cves": [
-    "CVE-2026-41225"
+    "CVE-2026-146888",
+    "CVE-2026-146868",
+    "CVE-2026-155111",
+    "CVE-2026-155112",
+    "CVE-2026-146857",
+    "CVE-2026-146859",
+    "CVE-2026-155119",
+    "CVE-2026-155120",
+    "CVE-2026-155121"
    ],
    "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "",
+   "date": "2026-12-18",
+   "kev": "2026-12-18",
+   "kev_cves": 6,
+   "note": "Mitel confirmed exploitation of the first six, which have been in CISA KEV since 18 December 2026; CVE-2026-146888 (9.0) needs no login. The last three (9.8 to 10.0) are command injections in NuPoint Unified Messaging that need no login, with no exploitation confirmed.",
    "flagged": [
     {
-     "k": "f5/big-ip-all-modules",
-     "s": "F5",
-     "p": "BIG-IP (all modules)",
+     "k": "mitel/micollab",
+     "s": "Mitel",
+     "p": "MiCollab",
+     "x": "exploited"
+    },
+    {
+     "k": "mitel/mivoice-business-solution-virtual-instance-mivb-svi",
+     "s": "Mitel",
+     "p": "MiVoice Business Solution Virtual Instance (MiVB SVI)",
      "x": "exploited"
     }
    ],
-   "flagged_total": 1,
+   "flagged_total": 2,
    "products": 2,
    "unfixed": 0,
    "score": {
     "act": 1.0,
     "actk": "kev",
     "sev": "ssvc",
-    "t": 73,
+    "t": 74,
     "x": 35.0,
     "r": 25.0,
     "p": 1.9,
-    "s": 10.7,
+    "s": 11.9,
     "basis": "kev",
-    "dev": "2026-12-16",
+    "dev": "2026-12-18",
     "devk": "kev",
-    "v": "CVE-2026-41225",
+    "v": "CVE-2026-146868",
     "n": 2,
     "u": 0
    },
@@ -2415,274 +2813,91 @@
     },
     "ft": true
    },
-   "epss": 0.0086,
+   "epss": 0.07019,
    "scores": [
     {
-     "v": "CVE-2026-41225",
-     "s": 8.6,
-     "e": 0.0086,
-     "k": "2026-12-16",
-     "t": 73
-    }
-   ],
-   "cvss": 8.6
-  },
-  {
-   "c": "grafana",
-   "component": "Grafana",
-   "title": "Open redirect to a malicious frontend plugin (cross-site scripting)",
-   "cves": [
-    "CVE-2025-4123"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "In CISA KEV since 16 December 2026. A client path traversal and an open redirect send a user to a page that loads an attacker's frontend plugin; it needs no editor rights, and with the Image Renderer plugin installed the redirect gives a full read SSRF.",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 32,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 73,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 6.1,
-    "s": 6.8,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2025-4123",
-    "n": 32,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.9881,
-   "scores": [
-    {
-     "v": "CVE-2025-4123",
-     "s": 7.6,
-     "e": 0.9881,
-     "k": "2026-12-16",
-     "t": 73
-    }
-   ],
-   "cvss": 7.6
-  },
-  {
-   "c": "chromium",
-   "component": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
-   "title": "Google Chromium Out-of-Bounds Write",
-   "cves": [
-    "CVE-2024-3157"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 72,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 10.5,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2024-3157",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    }
-   },
-   "epss": 0.01891,
-   "scores": [
-    {
-     "v": "CVE-2024-3157",
-     "s": 8.3,
-     "e": 0.01891,
-     "k": "2026-12-16",
+     "v": "CVE-2026-146888",
+     "s": 9.0,
+     "e": 0.03843,
+     "k": "2026-12-18",
      "t": 72
-    }
-   ],
-   "cvss": 8.3
-  },
-  {
-   "c": "openemr",
-   "component": "OpenEMR",
-   "title": "Flaws exploited against VulnCheck's decoys (November 2026)",
-   "cves": [
-    "CVE-2026-124469",
-    "CVE-2026-124450",
-    "CVE-2026-124490",
-    "CVE-2026-124446",
-    "CVE-2026-24849",
-    "CVE-2026-126443",
-    "CVE-2026-32238",
-    "CVE-2026-124488"
-   ],
-   "level": "exploited",
-   "date": "2026-12-04",
-   "note": "VulnCheck (4 December 2026) recorded more than 1,000 attacks from 9 to 27 November on real OpenEMR instances it ran as decoys, through these eight CVEs, with test and working web shells planted.",
-   "flagged": [
-    {
-     "k": "openemr/openemr",
-     "s": "OpenEMR",
-     "p": "OpenEMR",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "statement",
-    "sev": "ssvc",
-    "t": 71,
-    "x": 35.0,
-    "r": 22.3,
-    "p": 1.2,
-    "s": 12.0,
-    "basis": "statement",
-    "dev": "2026-12-04",
-    "devk": "report",
-    "v": "CVE-2026-24849",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "poc",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      0,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.03597,
-   "scores": [
-    {
-     "v": "CVE-2026-124450",
-     "s": 9.3,
-     "e": 0.03597,
-     "t": 70
     },
     {
-     "v": "CVE-2026-32238",
-     "s": 9.1,
-     "e": 0.02664,
-     "t": 70
-    },
-    {
-     "v": "CVE-2026-24849",
-     "s": 10.0,
-     "e": 0.02142,
+     "v": "CVE-2026-146859",
+     "s": 7.2,
+     "e": 0.03163,
+     "k": "2026-12-18",
      "t": 71
     },
     {
-     "v": "CVE-2026-124490",
-     "s": 9.4,
-     "e": 0.00701,
-     "t": 70
+     "v": "CVE-2026-155112",
+     "s": 8.8,
+     "e": 0.03128,
+     "k": "2026-12-18",
+     "t": 72
     },
     {
-     "v": "CVE-2026-124446",
-     "s": 8.7,
-     "e": 0.00535,
-     "t": 69
+     "v": "CVE-2026-146868",
+     "s": 9.9,
+     "e": 0.02451,
+     "k": "2026-12-18",
+     "t": 74
     },
     {
-     "v": "CVE-2026-124469",
-     "s": 9.4,
-     "e": 0.00473,
-     "t": 70
+     "v": "CVE-2026-155111",
+     "s": 8.1,
+     "e": 0.01739,
+     "k": "2026-12-18",
+     "t": 72
     },
     {
-     "v": "CVE-2026-124488",
-     "s": 8.6,
-     "e": 0.00393,
-     "t": 69
+     "v": "CVE-2026-146857",
+     "s": 7.2,
+     "e": 0.01488,
+     "k": "2026-12-18",
+     "t": 71
     },
     {
-     "v": "CVE-2026-126443",
-     "s": 7.1,
-     "e": 0.00379,
-     "t": 65
+     "v": "CVE-2026-155121",
+     "s": 10.0,
+     "e": 0.07019,
+     "t": 43,
+     "l": 0.00876
+    },
+    {
+     "v": "CVE-2026-155119",
+     "s": 9.8,
+     "e": 0.04972,
+     "t": 42,
+     "l": 0.00829
+    },
+    {
+     "v": "CVE-2026-155120",
+     "s": 10.0,
+     "e": 0.02405,
+     "t": 42,
+     "l": 0.00401
     }
    ],
    "cvss": 10.0
   },
   {
-   "c": "drupal",
-   "component": "Drupal core",
-   "title": "November 2026 highly critical flaws (SA-CORE-2026-017 and -019)",
+   "c": "veeam-service-provider-console",
+   "component": "Veeam Service Provider Console",
+   "title": "Managed agent impersonation",
    "cves": [
-    "CVE-2026-132165",
-    "CVE-2026-136716"
+    "CVE-2026-58073"
    ],
    "level": "exploited",
-   "date": "2026-11-27",
-   "kev": "2026-11-24",
-   "kev_cves": 2,
-   "note": "Both rated highly critical by Drupal, in CISA KEV since 24 and 27 November 2026, and reported exploited by Singapore's CSA. CVE-2026-132165 (SA-CORE-2026-017): a missing authentication check lets an attacker use install.php to try to reinstall Drupal on a live site, leading to code execution.",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "Critical (9.5), no login. An attacker can pose as a managed agent and obtain that agent's credentials. Published in August 2026 and in CISA KEV since 16 December. Fixed in 9.3. CVE-2026-58072, listed the same day, needs a login.",
    "flagged": [
     {
-     "k": "drupal/core",
-     "s": "Drupal",
-     "p": "Core",
+     "k": "veeam/service-provider-console",
+     "s": "Veeam",
+     "p": "Service Provider Console",
      "x": "exploited"
     }
    ],
@@ -2691,266 +2906,49 @@
    "unfixed": 0,
    "score": {
     "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 70,
-    "x": 35.0,
-    "r": 18.5,
-    "p": 1.2,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-11-27",
-    "devk": "kev",
-    "v": "CVE-2026-136716",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.77298,
-   "scores": [
-    {
-     "v": "CVE-2026-136716",
-     "s": 9.8,
-     "e": 0.55343,
-     "k": "2026-11-27",
-     "t": 70
-    },
-    {
-     "v": "CVE-2026-132165",
-     "s": 8.1,
-     "e": 0.77298,
-     "k": "2026-11-24",
-     "t": 64
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "pan-os",
-   "component": "Palo Alto Networks PAN-OS",
-   "title": "PAN-OS 2026 exploited flaws",
-   "cves": [
-    "CVE-2026-0300",
-    "CVE-2026-0257",
-    "CVE-2026-0322",
-    "CVE-2026-0342"
-   ],
-   "level": "exploited",
-   "date": "2026-12-14",
-   "kev": "2026-05-06",
-   "kev_cves": 4,
-   "ransomware": true,
-   "note": "Four flaws in different services, all in CISA KEV, with exploitation or exploit attempts reported by Palo Alto Networks for each. CVE-2026-0300: buffer overflow in the User-ID Authentication Portal (captive portal), code execution as root with no login on PA-Series and VM-Series firewalls that have…",
-   "flagged": [
-    {
-     "k": "palo-alto-networks/pan-os",
-     "s": "Palo Alto Networks",
-     "p": "PAN-OS",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 5,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
     "actk": "kev",
     "sev": "ssvc",
-    "t": 70,
+    "t": 73,
     "x": 35.0,
     "r": 25.0,
-    "p": 2.8,
-    "s": 7.5,
+    "p": 1.2,
+    "s": 11.5,
     "basis": "kev",
-    "dev": "2026-12-14",
-    "devk": "report",
-    "v": "CVE-2026-0342",
-    "n": 4,
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2026-58073",
+    "n": 1,
     "u": 0
    },
    "cisa": {
     "ssvc": {
      "e": "active",
      "a": "no",
-     "i": "partial"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.96119,
-   "scores": [
-    {
-     "v": "CVE-2026-0342",
-     "s": 8.3,
-     "e": 0.04342,
-     "k": "2026-12-10",
-     "t": 70
-    },
-    {
-     "v": "CVE-2026-0322",
-     "s": 8.6,
-     "e": 0.02365,
-     "k": "2026-10-14",
-     "t": 49
-    },
-    {
-     "v": "CVE-2026-0257",
-     "s": 7.8,
-     "e": 0.96119,
-     "k": "2026-05-29",
-     "t": 53
-    },
-    {
-     "v": "CVE-2026-0300",
-     "s": 9.3,
-     "e": 0.41528,
-     "k": "2026-05-06",
-     "t": 53
-    }
-   ],
-   "cvss": 9.3
-  },
-  {
-   "c": "oracle-database",
-   "component": "Oracle Database Server",
-   "title": "Oracle24Shell",
-   "cves": [
-    "CVE-2026-127507"
-   ],
-   "level": "demonstrated_preauth",
-   "date": "2026-12-17",
-   "note": "Critical (9.8), no login. A flaw in how XML DB reads the HTTP Authorization header lets anyone who can reach it, and who knows the database's service name, run commands as the oracle account. The ordinary listener (TCP 1521) can route to XML DB, so closing its web port is not enough.",
-   "flagged": [
-    {
-     "k": "oracle/database-free",
-     "s": "Oracle",
-     "p": "Oracle Database Free",
-     "x": "demonstrated_preauth"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 2,
-   "unfixed": 0,
-   "score": {
-    "like": 1.0,
-    "lev": 0.00246,
-    "lev90": 0.00246,
-    "sev": "ssvc",
-    "t": 70,
-    "x": 28.0,
-    "r": 25.0,
-    "p": 1.9,
-    "s": 14.8,
-    "basis": "weaponized",
-    "dev": "2026-12-22",
-    "devk": "epss",
-    "v": "CVE-2026-127507",
-    "n": 2,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "yes",
      "i": "total"
     },
     "bod": {
      "x": [
       3,
-      false
+      true
      ],
      "n": [
-      60,
+      14,
       false
      ]
     },
-    "xp": true
+    "ft": true
    },
-   "epss": 0.50645,
+   "epss": 0.0163,
    "scores": [
     {
-     "v": "CVE-2026-127507",
-     "s": 9.8,
-     "e": 0.50645,
-     "t": 70,
-     "l": 0.00246
+     "v": "CVE-2026-58073",
+     "s": 9.5,
+     "e": 0.0163,
+     "k": "2026-12-16",
+     "t": 73
     }
    ],
-   "cvss": 9.8
-  },
-  {
-   "c": "cacti",
-   "component": "Cacti",
-   "title": "4HTTP2ROOT / 4HTTP2SHELL guest-session chain (no CVE yet)",
-   "cves": [
-    "GHSA-5X85-G4VC-GQ53"
-   ],
-   "level": "exploited",
-   "date": "2026-11-29",
-   "note": "A chain that starts from the guest session, so only installations with the guest account on are exposed; the published chain (26 November 2026) ends with commands run on the server.",
-   "flagged": [
-    {
-     "k": "cacti/cacti",
-     "s": "Cacti",
-     "p": "Cacti",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "statement",
-    "t": 70,
-    "x": 35.0,
-    "r": 19.6,
-    "p": 2.4,
-    "s": 13.2,
-    "basis": "statement",
-    "dev": "2026-11-29",
-    "devk": "report",
-    "v": "GHSA-5X85-G4VC-GQ53",
-    "n": 1,
-    "u": 1
-   },
-   "cisa": {},
-   "scores": [
-    {
-     "v": "GHSA-5X85-G4VC-GQ53",
-     "s": 8.8,
-     "t": 70
-    }
-   ],
-   "cvss": 8.8
+   "cvss": 9.5
   }
  ],
  "scoring": {
@@ -3163,26 +3161,50 @@
   },
   {
    "date": "2026-12-23",
-   "cve": "CVE-2026-131530",
+   "cve": "CVE-2026-120017",
    "kind": "rank",
-   "text": "Entered the top 15 at rank 15 (score 75)",
-   "i": "Anti-Spam engine email-header code injection",
-   "c": "cisco-asyncos",
+   "text": "Left the top 15 (was rank 14)",
+   "i": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
+   "c": "sap-netweaver",
    "head": [
-    "Cisco AsyncOS",
-    "Anti-Spam engine email-header code injection"
+    "SAP NetWeaver and SAP kernel",
+    "ICM2SHELL, PROXYGATE and the SAML2 bypass"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "cve": "CVE-2026-142383",
+   "kind": "rank",
+   "text": "Entered the top 15 at rank 15 (score 76)",
+   "i": "Path traversal to administrator (FG-IR-26-280)",
+   "c": "fortiweb",
+   "head": [
+    "Fortinet FortiWeb",
+    "Path traversal to administrator"
    ]
   },
   {
    "date": "2026-12-23",
    "cve": "CVE-2026-109618",
    "kind": "rank",
-   "text": "Fell 4 places to rank 13 (score 77 to 76)",
+   "text": "Fell 5 places to rank 14 (score 77 to 76)",
    "i": "PHP2Shell",
    "c": "php",
    "head": [
     "PHP runtime",
     "PHP2Shell"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "cve": "CVE-2026-133146",
+   "kind": "rank",
+   "text": "Entered the top 15 at rank 11 (score 77)",
+   "i": "Self-service registration takeover (SECADV202609)",
+   "c": "pingam",
+   "head": [
+    "Ping Identity PingAM",
+    "Self-service registration takeover"
    ]
   },
   {
@@ -3226,6 +3248,16 @@
   "day": "2026-12-22",
   "left": [
    {
+    "c": "sap-netweaver",
+    "v": "CVE-2026-120017",
+    "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
+    "head": [
+     "SAP NetWeaver and SAP kernel",
+     "ICM2SHELL, PROXYGATE and the SAML2 bypass"
+    ],
+    "rank": 14
+   },
+   {
     "c": "nodejs",
     "v": "CVE-2026-143945",
     "title": "JSON.parse memory corruption",
@@ -3238,20 +3270,22 @@
   ]
  },
  "kpi": {
-  "new": 1,
-  "kev7": 1,
-  "kev7_before": 10,
-  "due7": 3,
+  "new": 2,
+  "kev7": 10,
+  "kev7_before": 22,
+  "due7": 4,
   "due_peak": [
    "2026-12-30",
    2
   ],
   "dues": {
+   "2026-12-21": 6,
    "2026-12-24": 1,
+   "2026-12-25": 1,
    "2026-12-30": 2
   },
   "rw": 1,
-  "watched": 654
+  "watched": 674
  },
  "enrich": {
   "fetched": "2026-12-23",
@@ -3296,18 +3330,18 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 26864,
-  "products_with_data": 9785,
+  "assertions": 26876,
+  "products_with_data": 9790,
   "inventories": 542,
   "inventory_components": 435545,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17427,
-  "product_cve_lists": 5767,
-  "spine_only_shown": 4967,
-  "components": 124,
-  "scored_items": 530,
-  "scored_cves": 654,
+  "product_cve_lists": 5768,
+  "spine_only_shown": 4964,
+  "components": 134,
+  "scored_items": 540,
+  "scored_cves": 674,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -14438,6 +14472,392 @@
    "exploitation": {
     "exploited": 1
    }
+  },
+  {
+   "id": "mongodb-ops-manager",
+   "name": "MongoDB Ops Manager",
+   "upstream": "https://www.mongodb.com/products/self-managed/enterprise-advanced/ops-manager",
+   "purl": "pkg:generic/mongodb-ops-manager",
+   "cpe": "",
+   "aliases": [
+    "mongodb ops manager"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Password reset sets another account's password",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-155101"
+     ],
+     "note": "Critical (9.8), no login. Where self-registration is on (the default), anyone who can reach Ops Manager can set the password of another local account, including the Global Owner's, because the password reset confuses names that differ only in Unicode letter case. Affects 8.0.0 to 8.0.29 and 9.0.0 to 9.0.3, the newest builds; no fixed release was named as of 23 December 2026. Setting mms.user.invitationOnly to true turns self-registration off, which reduces exposure; MongoDB does not say it blocks the attack. Review the password-reset audit events. The accounts are Ops Manager's own, not database users. On the watchlist for its news coverage: no exploitation or exploit code is reported, and it is not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "affected": 1
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "servicenow-ai-platform",
+   "name": "ServiceNow AI Platform",
+   "upstream": "https://www.servicenow.com/",
+   "purl": "pkg:generic/servicenow-ai-platform",
+   "cpe": "",
+   "aliases": [
+    "now platform",
+    "servicenow"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Unauthenticated sandbox escape",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-138442"
+     ],
+     "note": "Critical (9.3), no login. A script-sandbox escape lets anyone who can reach an instance run code on it. ServiceNow detected limited exploitation before the fix, and the flaw has been in CISA KEV since 22 December 2026. ServiceNow updated its hosted instances; self-hosted customers have to install the update.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-138442": "2026-12-22"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "pingam",
+   "name": "Ping Identity PingAM",
+   "upstream": "https://www.pingidentity.com/",
+   "purl": "pkg:generic/pingam",
+   "cpe": "",
+   "aliases": [
+    "forgerock am",
+    "forgerock access management"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Self-service registration takeover (SECADV202609)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-133146"
+     ],
+     "note": "Critical (9.5), no login. In default, unhardened self-hosted deployments, including ForgeOps ones, that expose self-service registration in the top-level realm, an attacker can register a name that collides with a reserved identity and gain elevated access. In CISA KEV since 17 December 2026.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-133146": "2026-12-17"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "affected": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "barracuda-esg",
+   "name": "Barracuda Email Security Gateway",
+   "upstream": "https://www.barracuda.com/products/email-protection/email-security-gateway",
+   "purl": "pkg:generic/barracuda-esg",
+   "cpe": "",
+   "aliases": [
+    "barracuda esg"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Command execution through mail logs",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-151754"
+     ],
+     "note": "Critical (9.2), no login. A web endpoint that needs no login runs commands hidden in logged mail data. Barracuda found it exploited on a limited number of appliances, with root access gained and log entries removed, and it has been in CISA KEV since 17 December 2026. Patch BNSF-40690 was pushed to 9.2, 9.3 and 9.4 automatically; 9.1 and older must move to 9.4.0.033. The patch does not remove what an attacker left behind, so check Barracuda's indicators of compromise.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-151754": "2026-12-17"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "fortiweb",
+   "name": "Fortinet FortiWeb",
+   "upstream": "https://www.fortinet.com/products/web-application-firewall/fortiweb",
+   "purl": "pkg:generic/fortiweb",
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Path traversal to administrator (FG-IR-26-280)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-142383"
+     ],
+     "note": "Critical (9.8), no login. A path traversal in the management interface lets an attacker skip the login and send requests as an administrator. Fortinet marks it as exploited, and it has been in CISA KEV since 16 December 2026. Fixed in 8.0.6, 7.6.10, 7.4.14 and 7.2.13. Flaws FortiWeb shares with FortiOS are under fortios.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-142383": "2026-12-16"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "sonicwall-sma1000",
+   "name": "SonicWall SMA 1000",
+   "upstream": "https://www.sonicwall.com/products/remote-access",
+   "purl": "pkg:generic/sonicwall-sma1000",
+   "cpe": "",
+   "aliases": [
+    "sma1000",
+    "sma 6210",
+    "sma 7210",
+    "sma 8200v"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Management API login bypass (SNWLID-2026-0024)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-152654"
+     ],
+     "note": "Critical (9.8), no login. Anyone who can reach the management interface (TCP 8443) of an SMA 1000 on 12.4.x can read and change its configuration, and may take over the operating system where SSH is reachable. SonicWall reports suspected exploitation attempts and no confirmed attack on a customer; it is not in CISA KEV as of 23 December 2026. Fixed in 12.4.3-04052; 12.5 is not affected. Keep the management interface off the internet.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "attempted": 1
+   }
+  },
+  {
+   "id": "trellix-hx",
+   "name": "Trellix HX",
+   "upstream": "https://www.trellix.com/",
+   "purl": "pkg:generic/trellix-hx",
+   "cpe": "",
+   "aliases": [
+    "fireeye hx",
+    "trellix endpoint security hx"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "HX console flaws (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-13403",
+      "CVE-2026-107101",
+      "CVE-2026-107105"
+     ],
+     "note": "Three critical flaws, no login: running commands through a PDF endpoint (CVE-2026-13403, 10.0), and two authorization bypasses that expose protected information (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-107105, 9.2). The Canadian Centre for Cyber Security (AV26-1293, 22 December 2026) relays Trellix's statement that one HX flaw is exploited, without saying which, so no level is set on any of them here. None is in CISA KEV as of 23 December.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {}
+  },
+  {
+   "id": "mitel-micollab",
+   "name": "Mitel MiCollab",
+   "upstream": "https://www.mitel.com/products/applications/collaboration/micollab",
+   "purl": "pkg:generic/mitel-micollab",
+   "cpe": "",
+   "aliases": [
+    "mivb svi"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "MISA-2026-0015 (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-146888",
+      "CVE-2026-146868",
+      "CVE-2026-155111",
+      "CVE-2026-155112",
+      "CVE-2026-146857",
+      "CVE-2026-146859",
+      "CVE-2026-155119",
+      "CVE-2026-155120",
+      "CVE-2026-155121"
+     ],
+     "note": "Mitel confirmed exploitation of the first six, which have been in CISA KEV since 18 December 2026; CVE-2026-146888 (9.0) needs no login. The last three (9.8 to 10.0) are command injections in NuPoint Unified Messaging that need no login, with no exploitation confirmed. CVE-2026-146868 (9.9, needs a login) is in the MiCollab Client Service, which MiVoice Business Solution Virtual Instance also carries. Fixed in MiCollab 10.3 HF1 (10.3.0.105) and MiVB SVI R2.1.0.9-6. Two more exploited flaws are below the bar: CVE-2026-146879 is medium and CVE-2026-155117 is local.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-146888": "2026-12-18",
+      "CVE-2026-146868": "2026-12-18",
+      "CVE-2026-155111": "2026-12-18",
+      "CVE-2026-155112": "2026-12-18",
+      "CVE-2026-146857": "2026-12-18",
+      "CVE-2026-146859": "2026-12-18"
+     }
+    }
+   ],
+   "kev": 6,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 3,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 3
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "veeam-service-provider-console",
+   "name": "Veeam Service Provider Console",
+   "upstream": "https://www.veeam.com/products/service-providers/service-provider-console.html",
+   "purl": "pkg:generic/veeam-service-provider-console",
+   "cpe": "",
+   "aliases": [
+    "vspc"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Managed agent impersonation",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-58073"
+     ],
+     "note": "Critical (9.5), no login. An attacker can pose as a managed agent and obtain that agent's credentials. Published in August 2026 and in CISA KEV since 16 December. Fixed in 9.3. CVE-2026-58072, listed the same day, needs a login.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-58073": "2026-12-16"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "filemaker-server",
+   "name": "Claris FileMaker Server",
+   "upstream": "https://www.claris.com/filemaker/server/",
+   "purl": "pkg:generic/filemaker-server",
+   "cpe": "",
+   "aliases": [
+    "filemaker"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "XML web publishing bypass",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-86934"
+     ],
+     "note": "Critical (9.1), no login. A request header gets past the setting that turns off Custom Web Publishing with XML and reaches that interface. Published in September 2026 and in CISA KEV since 16 December. Fixed in 26.0.3.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-86934": "2026-12-16"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
   }
  ],
  "sources": [
@@ -14546,8 +14966,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 1462,
-   "latest": "2026-12-21",
+   "assertions": 1474,
+   "latest": "2026-12-22",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/bamboo/downloads/binary/atlassian-bamboo-13.0.1.tar.gz",

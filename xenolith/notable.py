@@ -15,7 +15,7 @@ lists and prints every CVE that is neither on the watchlist nor in catalog/candi
   (QUIET_CNAS) are left out here, and still show up when the news or CIRCL picks one up.
 
 Everything printed is a lead, never evidence: an article or a sighting count sets no exploitation
-level, and most of these flaws are in single products, which the watchlist leaves out.
+level. A single product's flaw needs to meet its own bar (CONTRIBUTING.md), which most don't.
 """
 
 from __future__ import annotations

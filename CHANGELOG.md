@@ -16,6 +16,23 @@ evidence of exploitation. MongoDB Ops Manager CVE-2026-155101 was in none of the
 `cve_products`. Seventeen components got one, among them Grafana, Langflow, LiteLLM, GeoServer, TYPO3 and
 pgjdbc, whose flaws the OSV half had missed.
 
+## 2026-12-23: Notable critical flaws in single products join the watchlist
+
+Ben decided that a widely deployed single product belongs on the watchlist when a flaw in it is rated 9.0 or
+higher, needs no login or user action, and is exploited, has public exploit code or has been covered on its own
+by a security news outlet or a national CERT. The full rule is in `CONTRIBUTING.md`. It covers flaws published,
+listed in KEV or first covered from 16 December 2026 on.
+- **Added for coverage:** MongoDB Ops Manager CVE-2026-155101 (9.8). No exploitation is reported.
+- **Added as exploited:** ServiceNow AI Platform CVE-2026-138442, PingAM CVE-2026-133146, Barracuda Email Security
+  Gateway CVE-2026-151754, FortiWeb CVE-2026-142383, Mitel MiCollab (nine flaws of MISA-2026-0015, six of them
+  exploited), Veeam Service Provider Console CVE-2026-58073 and Claris FileMaker Server CVE-2026-86934.
+- **Added with attempts or an unclear report:** SonicWall SMA 1000 CVE-2026-152654 (SonicWall suspects attempts)
+  and three Trellix HX flaws (one is exploited; Trellix does not say which).
+- **Statements:** twelve, on eleven products.
+- **Candidates:** the MiCollab Client Service entry is closed, since MiCollab now qualifies on its own.
+- **Not read:** Ping Identity's and ServiceNow's advisory pages, which are empty without a browser. Their rows
+  use CISA KEV and the CVE record.
+
 ## 2026-12-23: Second pass for missed flaws
 
 Sorted the records of the last 30 days that the daily check had not covered.
@@ -23,7 +40,8 @@ Sorted the records of the last 30 days that the daily check had not covered.
   42.7.15. The advisories include working examples; no exploitation is reported.
 - **Candidates:** the other records, grouped by component, plus MIT Kerberos CVE-2026-155441, Apache Traffic Server
   and BIND CVE-2026-11721. None is reported as exploited. Two curl flaws need a decision.
-- **MongoDB Ops Manager CVE-2026-155101** (9.8) is recorded as out of scope: it is a single product.
+- **MongoDB Ops Manager CVE-2026-155101** (9.8) was first recorded as out of scope, as a single product. It is now on the
+  watchlist (above).
 
 ## 2026-12-23: Daily watch
 
