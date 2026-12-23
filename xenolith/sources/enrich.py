@@ -53,6 +53,7 @@ SSVC_KEYS = {"exploitation": "e", "automatable": "a", "technical impact": "i", "
 RECHECK_DAYS = 7                   # how often the Vulnrichment repository copy is compared
 REF_TAGS = {"exploit": "exploit", "patch": "patch", "vendor-advisory": "advisory"}
 REF_LIMIT = 3
+INDEX_MIN_ENTRIES = 1000            # Metasploit, Nuclei and the EU list each hold thousands; fewer means a broken answer, not news
 LOOKUP_KEYS = ("k", "m", "u", "eu")      # what lookup_index keeps per CVE
 
 
@@ -369,11 +370,16 @@ def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | 
 
     def _every(key: str, getter) -> dict:
         """Read a source once for every CVE, keep that for the lookup, and return the watchlist's part."""
-        full[key] = getter(None)
+        got = getter(None)
+        if len(got) < INDEX_MIN_ENTRIES:
+            raise ValueError(f"only {len(got)} CVEs in the answer")
+        full[key] = got
         return {c: v for c, v in full[key].items() if c in want}
 
     def _euvd() -> dict:
         got = euvd(None)
+        if len(got) < INDEX_MIN_ENTRIES:
+            raise ValueError(f"only {len(got)} CVEs in the answer")
         full["eu"] = {c: {"id": v["id"], "added": v["added"]} for c, v in got.items() if any(s != "cisa_kev" for s in v["src"])}
         return {c: v for c, v in got.items() if c in want}
     exploit: dict[str, dict] = {}

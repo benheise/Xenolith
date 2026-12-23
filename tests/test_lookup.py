@@ -116,7 +116,7 @@ def test_the_page_reads_a_record_like_the_pipeline():
         assert got["refs"] == enrich.references(rec)
     linux = in_browser_code('readRecord(c, "2.0.3")', [record()])[0]
     assert linux["cisaExploit"] == ["https://agus.red/DirtyWrap#fix"] and "kev" not in linux
-    assert linux["affected"] == [{"name": "Linux", "yes": ["4.20"], "no": ["before 4.20", "6.1.195 to 6.1.*", "7.4 and later"], "git": True, "all": False, "rest": True}]
+    assert linux["affected"] == [{"name": "Linux", "yes": ["4.20"], "no": ["before 4.20", "6.1.195 to 6.1.*", "7.4 and later"], "git": True, "all": False, "rest": True, "only": "", "unk": []}]
 
 
 @needs_node
@@ -150,11 +150,48 @@ def test_one_run_fills_the_index_from_the_same_downloads(monkeypatch):
     monkeypatch.setattr(enrich.fetch, "get_json", lambda url, **k: pages[url] if url in pages else refuse(url))
     monkeypatch.setattr(enrich.fetch, "get_text", lambda url, **k: '{"ID":"CVE-2019-9999","file_path":"http/n.yaml"}' if url == enrich.NUCLEI else refuse(url))
     monkeypatch.setattr(enrich.fetch, "get", refuse)
+    monkeypatch.setattr(enrich, "INDEX_MIN_ENTRIES", 1)
     full = {}
     out = enrich.run(["CVE-2020-1000"], {}, TODAY, records={}, full=full)
     assert set(out["cves"]) == {"CVE-2020-1000"} and out["cves"]["CVE-2020-1000"]["x"]["msf"] == [{"t": "exploit", "p": "m.rb"}]
     assert len(full["k"]) == enrich.KEV_MIN_ENTRIES and set(full["m"]) == {"CVE-2020-1000", "CVE-2019-9999"} and full["u"] == {"CVE-2019-9999": "http/n.yaml"}
     assert full["eu"] == {"CVE-2019-9999": {"id": "E2", "added": "2021-01-02"}}     # a copy of KEV is not an EU listing
+
+
+def test_an_empty_answer_is_a_failure_not_an_empty_list(monkeypatch):
+    monkeypatch.setattr(enrich.fetch, "get_json", lambda url, **k: [] if url == enrich.EUVD_KEV else {})
+    monkeypatch.setattr(enrich.fetch, "get_text", lambda url, **k: "<html>busy</html>")
+    monkeypatch.setattr(enrich.fetch, "get", lambda url, **k: b"")
+    held = {"id": "E", "added": "2025-07-01", "src": ["eukev_kev"]}
+    before = {"cves": {"CVE-2025-52913": {"euvd": held, "x": {"msf": [{"t": "exploit", "p": "a.rb"}], "nuclei": "n.yaml"}}}, "sources": {"msf": {"ok": "2026-12-22"}}}
+    full = {}
+    out = enrich.run(["CVE-2025-52913"], before, TODAY, records={}, full=full)
+    assert full == {} and out["cves"]["CVE-2025-52913"]["euvd"] == held
+    assert out["cves"]["CVE-2025-52913"]["x"]["msf"] and out["cves"]["CVE-2025-52913"]["x"]["nuclei"]
+    assert out["sources"]["msf"]["ok"] == "2026-12-22" and all(out["sources"][s]["failed"] == TODAY for s in ("msf", "nuclei", "euvd"))
+    index = {"kev": "v", "cves": {"CVE-2025-52913": {"eu": {"id": "E", "added": "2025-07-01"}}}}
+    assert enrich.lookup_index(index, full) == index
+
+
+@needs_node
+def test_affected_products_say_which_are_not_and_keep_platforms_apart():
+    lists = [[{"vendor": "Red Hat", "product": "RHEL 9", "defaultStatus": "unaffected"}, {"vendor": "V", "product": "Q"},
+              {"vendor": "V", "product": "P", "platforms": ["Windows"], "defaultStatus": "affected"},
+              {"vendor": "V", "product": "P", "platforms": ["macOS"], "versions": [{"version": "1.0", "status": "affected"}, {"version": "2.0", "status": "unknown"}]}]]
+    got = {(r["name"], r["only"]): r for r in in_browser_code("readAffected(c)", lists)[0]}
+    assert got["Red Hat RHEL 9", ""]["no"] == ["all versions"] and got["V Q", ""]["unk"] == ["all versions"]
+    assert got["V P", "Windows"]["all"] and (got["V P", "macOS"]["yes"], got["V P", "macOS"]["unk"]) == (["1.0"], ["2.0"])
+    assert list(got)[:2] == [("V P", "Windows"), ("V P", "macOS")]                 # what is affected comes first
+
+
+@needs_node
+def test_an_unreadable_assessment_and_cisas_own_product_list_are_told_apart():
+    rec = record(affected=[{"vendor": "n/a", "product": "n/a"}])
+    rec["containers"]["adp"][0]["affected"] = [{"vendor": "wwbn", "product": "avideo", "versions": [{"version": "12.4", "lessThanOrEqual": "14.2", "status": "affected"}]}]
+    rec["containers"]["adp"][0]["metrics"][0]["other"]["content"]["version"] = "2.0.4"
+    got = in_browser_code('readRecord(c, "2.0.3")', [rec])[0]
+    assert got["ssvcUnread"] and "ssvc" not in got
+    assert got["affectedBy"] == "CISA" and got["affected"][0]["yes"] == ["12.4 to 14.2"]
 
 
 def test_a_missing_year_file_can_only_mean_a_failed_load(tmp_path):

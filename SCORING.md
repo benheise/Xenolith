@@ -222,8 +222,12 @@ same method, from the same kinds of source, with these differences:
   writes into the CVE record when the record has it first.
 - **Exploitation sightings (CIRCL)** are read for the one CVE asked about, and count as activity under the
   rule above.
-- **A source that doesn't load is never read as "no".** The page names it, and gives no score when the KEV
-  check is missing, or when EPSS is missing for a flaw nobody has confirmed.
+- **CISA's own repository fills a gap.** When the CVE record carries no assessment and cisagov/vulnrichment
+  does, the lookup uses it and says so. When the two differ the score follows the record, as in the census,
+  and the page says so first if either one reads "active".
+- **A source that doesn't load, or can't be read, is never read as "no".** The page names it. It gives no score
+  when the KEV check is missing, or when EPSS or a readable CISA assessment is missing for a flaw nobody has
+  confirmed. For a confirmed flaw it widens the range by the activity points it could not check.
 
 What the browser reads live: the CVE record (with CISA's Vulnrichment assessment), the
 cisagov/vulnrichment copy, EPSS from FIRST.org and sighting counts from CIRCL. Those services see the

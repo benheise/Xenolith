@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gqMWFZ6LlMdldkltEQS3RKF7IhimcB/G+8uzb50JkBs='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ET9s32R4kREAD9tgJuyT//DHD/IU4JBXx+O6PTlZ44='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -628,7 +628,7 @@ async function loadJSON(path) {
   return r.json();
 }
 let cveData = null;
-function cves() { return cveData || (cveData = loadJSON("data/cves.json")); }
+function cves() { return cveData || (cveData = loadJSON("data/cves.json").catch(e => { cveData = null; throw e; })); }   // a failed load is tried again next time
 function cveLink(v) { return `<a class="cve" href="#v=${encodeURIComponent(v)}" title="Open ${esc(v)}">${esc(v)}</a>`; }
 async function component(id) {
   if (!compCache.has(id)) compCache.set(id, loadJSON(`data/components/${encodeURIComponent(id)}.json`));
@@ -1323,7 +1323,8 @@ function scoreParts(sc, r = {}) {
   const m = META.scoring, w = m.weights;
   // Confirmed flaws: a permanent base, points for current activity, and the ransomware flag
   const act = sc.act == null ? "" : `; ${m.kev_base} for the confirmation, ${+(sc.act * m.active).toFixed(1)} of ${m.active} for current activity`
-    + (sc.act > 0 ? ` (${ACT_WORDS[sc.actk] || "recent activity"})` : " (no sign of it in the last 90 days)") + (sc.rw ? `, ${m.ransomware} for known ransomware use` : "");
+    + (sc.act > 0 ? ` (${ACT_WORDS[sc.actk] || "recent activity"})` : (r.unread || []).length ? "" : " (no sign of it in the last 90 days)")
+    + (sc.act < 1 && (r.unread || []).length ? `, not fully checked: ${listWords(r.unread)} did not load` : "") + (sc.rw ? `, ${m.ransomware} for known ransomware use` : "");
   const x = r.xp || {}, sold = (r.xs || [])[0];
   const pub = (x.msf || []).some(e => e.t === "exploit") ? "Metasploit exploit module" : x.nuclei ? "Nuclei template" : "Metasploit exploit module or Nuclei template";
   const basis = sc.basis === "kev" ? `Listed in CISA KEV${act}`
@@ -1537,7 +1538,7 @@ function cisaMore(r) {
         <b>Attend</b> (act sooner than normal; supervisors should know) and <b>Act</b> (act as fast as possible; leadership should know).
         The decision needs a fourth answer that only you can give: how much the affected system matters to your mission and to public well-being.${r.k && s.e !== "active" ? " The CVE is in KEV, so it is read as actively exploited." : ""}
         ${link("https://www.cisa.gov/ssvc", "CISA's SSVC guide")}.</p></details>` : ""}
-    <p class="sub">Source: CISA Vulnrichment, in the ${link(`https://www.cve.org/CVERecord?id=${r.id}`, "CVE record")}. An assessment is a point-in-time judgement
+    <p class="sub">Source: CISA Vulnrichment, ${r.repoSsvc ? "from CISA's own repository; the CVE record does not carry it" : `in the ${link(`https://www.cve.org/CVERecord?id=${r.id}`, "CVE record")}`}. An assessment is a point-in-time judgement
       and may not be revisited until something changes.</p>`;
 }
 function exploitRows(r, row) {
@@ -1639,7 +1640,7 @@ function epssSection(host, dates, row, wide) {
     ${pts.filter(p => wide[p.d] && p.c && Math.abs(p.c) >= 0.01).map(p => `<p class="small muted" style="margin:4px 0">On ${shortDay(p.d)} the scores of ${wide[p.d]} watchlist CVEs moved together. A change that day reflects a rescoring across EPSS more than news about this CVE.</p>`).join("")}
     <details><summary>Daily values as a table</summary><table class="etable"><thead><tr><th>Day</th><th>EPSS</th><th>Change</th><th>Relative</th></tr></thead><tbody>${
       pts.slice().reverse().map((p, i, a) => { const b = a[i + 1]; const d = p.c; const none = d == null || Math.abs(d) < 5e-6;
-        return `<tr><td>${p.d}</td><td>${epssPct(p.v)}</td><td>${d == null ? "" : none ? "0" : `${d > 0 ? "▲ +" : "▼ −"}${ptsText(d)}`}</td><td>${none || !b || !(b.v > 0) ? "" : `${d > 0 ? "+" : "−"}${Math.abs(d / b.v * 100).toFixed(1)}%`}</td></tr>`; }).join("")
+        return `<tr><td>${esc(p.d)}</td><td>${epssPct(p.v)}</td><td>${d == null ? "" : none ? "0" : `${d > 0 ? "▲ +" : "▼ −"}${ptsText(d)}`}</td><td>${none || !b || !(b.v > 0) ? "" : `${d > 0 ? "+" : "−"}${Math.abs(d / b.v * 100).toFixed(1)}%`}</td></tr>`; }).join("")
     }</tbody></table></details>`;
   const box = host.querySelector(".echart");
   const draw = () => {
@@ -1861,6 +1862,7 @@ function readRecord(rec, ssvcVersion) {
     }
     if (got.e && got.a && got.i) out.ssvc = { e: got.e, a: got.a, i: got.i, ts: (sv.timestamp || "").slice(0, 10) };
   }
+  if (sv && !out.ssvc) out.ssvcUnread = true;      // published, but in a form this page does not know
   const kev = (other("kev") || {}).content;        // CISA writes a KEV listing into the record too
   if (kev && /^\d{4}-\d{2}-\d{2}/.test(kev.dateAdded || "")) out.kev = kev.dateAdded.slice(0, 10);
   for (const c of [cna, ...(cisa ? [cisa] : [])]) for (const pt of c.problemTypes || []) for (const d of pt.descriptions || []) {
@@ -1879,35 +1881,43 @@ function readRecord(rec, ssvcVersion) {
   readRefs([cna, ...adps.filter(a => short(a) === "CVE")]);
   out.cisaExploit = ((cisa || {}).references || []).filter(r => (r.tags || []).includes("exploit") && /^https:\/\//.test(r.url || "")).map(r => r.url).slice(0, 3);
   out.affected = readAffected(cna.affected || []);
+  if (!out.affected.length && (out.affected = readAffected((cisa || {}).affected || [])).length) out.affectedBy = "CISA";
   return out;
 }
-// Affected products and versions in words. Commit hashes are left to the record itself.
+// Affected products and versions in words. Commit hashes are left to the record itself. Entries for
+// other platforms or packages of a product stay apart, and one that is not affected says so.
 function readAffected(list) {
   const blank = s => !s || /^(n\/?a|unknown|unspecified|\[unknown\])$/i.test(String(s).trim()), by = new Map();
   for (const a of list) {
-    const vendor = blank(a.vendor) ? "" : String(a.vendor).trim(), product = blank(a.product) ? (blank(a.packageName) ? "" : String(a.packageName)) : String(a.product).trim();
+    const pkg = blank(a.packageName) ? "" : String(a.packageName).trim();
+    const vendor = blank(a.vendor) ? "" : String(a.vendor).trim(), product = blank(a.product) ? pkg : String(a.product).trim();
     if (!vendor && !product) continue;
     const name = !vendor || product.toLowerCase().startsWith(vendor.toLowerCase()) ? product || vendor : `${vendor} ${product}`.trim();
-    const row = by.get(name) || by.set(name, { name, yes: [], no: [], git: false, all: false, rest: false }).get(name);
-    if (a.defaultStatus === "affected") row[(a.versions || []).length ? "rest" : "all"] = true;
-    for (const v of a.versions || []) {
+    const only = [pkg && pkg !== product ? pkg : "", (a.platforms || []).slice(0, 4).join(", ") + ((a.platforms || []).length > 4 ? " and others" : "")].filter(Boolean).join("; ");
+    const key = `${name}|${only}`, row = by.get(key) || by.set(key, { name, only, yes: [], no: [], unk: [], git: false, all: false, rest: false }).get(key);
+    const versions = a.versions || [];
+    if (a.defaultStatus === "affected") row[versions.length ? "rest" : "all"] = true;
+    else if (!versions.length) (a.defaultStatus === "unaffected" ? row.no : row.unk).push("all versions");
+    for (const v of versions) {
       if (v.versionType === "git") { row.git = true; continue; }
       const from = blank(v.version) ? "" : String(v.version).trim(), start = from === "0" || from === "*" ? "" : from;
       const words = v.lessThan ? (v.lessThan === "*" ? (start ? `${start} and later` : "all versions") : start ? `${start} to before ${v.lessThan}` : `before ${v.lessThan}`)
         : v.lessThanOrEqual ? (v.lessThanOrEqual === "*" ? (start ? `${start} and later` : "all versions") : start ? `${start} to ${v.lessThanOrEqual}` : `up to ${v.lessThanOrEqual}`)
-        : from === "*" || from === "0" ? "all versions" : from;
-      const into = v.status === "affected" ? row.yes : v.status === "unaffected" ? row.no : null;
-      if (into && words && !into.includes(words)) into.push(words);
+        : from === "*" || from === "0" ? "all versions" : from || "versions not named";
+      const into = v.status === "affected" ? row.yes : v.status === "unaffected" ? row.no : row.unk;
+      if (!into.includes(words)) into.push(words);
       for (const c of v.changes || []) if (v.status === "affected" && c.status === "unaffected" && c.at && !row.no.includes(`fixed at ${c.at}`)) row.no.push(`fixed at ${c.at}`);
     }
   }
-  return [...by.values()];
+  const hit = r => r.yes.length || r.all || r.rest || r.git;
+  return [...by.values()].sort((x, y) => !!hit(y) - !!hit(x));
 }
 /* end lookup-logic */
 
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LOOKUP_WAIT = 20000;             // the longest any one source may take
 const looked = new Map();              // answers kept while the page is open
-let lookupSeq = 0;
+let lookupSeq = 0, lookedBefore = false;
 async function lookupGet(url) {        // null for "no such file", an exception for anything that went wrong
   const r = await fetch(url, { signal: AbortSignal.timeout(LOOKUP_WAIT), credentials: "omit", referrerPolicy: "no-referrer" });
   if (r.status === 404) return null;
@@ -1917,19 +1927,23 @@ async function lookupGet(url) {        // null for "no such file", an exception 
 // Daily EPSS scores: {last: [score, percentile, day] or null, daily: {day: score}, d0: first scored day}.
 async function lookupEpss(id, pub, inKev) {
   const today = new Date().toISOString().slice(0, 10), base = `https://api.first.org/data/v1/epss?cve=${id}`, daily = {};
-  const read = async date => {
-    const data = await lookupGet(`${base}&scope=time-series${date ? `&date=${date}` : ""}`);
+  let gap = false;                     // an older window came back empty though the CVE was out by then
+  const read = async (date, tries = 2) => {
+    let data;
+    try { data = await lookupGet(`${base}&scope=time-series${date ? `&date=${date}` : ""}`); }
+    catch (e) { if (date && tries && e.message === "HTTP 422") return read(addDays(date, -1), tries - 1); throw e; }   // FIRST has no scores for that one day
     if (!data || !Array.isArray(data.data)) throw new Error("unreadable answer");
     const row = data.data[0];
     if (!row) return null;
-    for (const p of [row, ...(row["time-series"] || [])]) if (p.date && isFinite(p.epss)) daily[p.date] = Number(Number(p.epss).toFixed(5));
+    if (!ISO_DAY.test(row.date) || !(Number(row.epss) >= 0 && Number(row.epss) <= 1)) throw new Error("unreadable answer");
+    for (const p of [row, ...(row["time-series"] || [])]) if (ISO_DAY.test(p.date) && p.epss >= 0 && p.epss <= 1) daily[p.date] = Number(Number(p.epss).toFixed(5));
     return row;
   };
   const row = await read("");
   if (!row) return { last: null, daily, d0: null };
   // Each answer holds 31 days. Four cover the last 90 and the days a new high is measured against.
   const back = [31, 62, 93].map(n => addDays(row.date, -n)).filter(d => !pub || d >= pub);
-  await Promise.all(back.map(read));
+  await Promise.all(back.map(async d => { if (!await read(d) && (!pub || d > addDays(pub, 11))) gap = true; }));
   let d0 = null;
   if (!inKev && pub) {                 // LEV's windows count from the first scored day, as epss.fetch_history finds it
     const start = pub < "2021-04-14" ? "2021-04-14" : pub, end = addDays(start, 10);
@@ -1938,7 +1952,7 @@ async function lookupEpss(id, pub, inKev) {
     if (!d0 && start < "2022-02-04") { await read("2022-02-04"); d0 = daily["2022-02-04"] != null ? "2022-02-04" : null; }
   }
   if (today < row.date) throw new Error("scores dated ahead of today");
-  return { last: [Number(Number(row.epss).toFixed(5)), Number(Number(row.percentile).toFixed(5)), row.date], daily, d0 };
+  return { last: [Number(Number(row.epss).toFixed(5)), Number(Number(row.percentile).toFixed(5)), row.date], daily, d0, gap };
 }
 async function lookupSightings(id) {
   const base = `https://vulnerability.circl.lu/api/sighting/?vuln_id=${id}&per_page=1`, since = addDays(new Date().toISOString(), -30);
@@ -1955,22 +1969,27 @@ async function lookupCve(id) {
   const recordJob = attempt("CVE record", lookupGet(`https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/${path}`));
   const indexJob = attempt("KEV and exploit indexes", loadJSON(`data/lookup/${year}.json`));
   const repoJob = attempt("CISA Vulnrichment repository", lookupGet(`https://raw.githubusercontent.com/cisagov/vulnrichment/develop/${path}`));
-  const raw = await recordJob;
-  if (raw === null) return { kind: "none", id };
-  if (!raw) return { kind: "failed", id, failed };
+  const [raw, index] = await Promise.all([recordJob, indexJob]), x = index ? index.cves[id] || {} : {};
+  if (raw === null) return { kind: "none", id, x, index, failed };
+  if (!raw) return { kind: "failed", id, x, index, failed };
   const version = META.ssvc_tree.version, rec = readRecord(raw, version);
-  if (rec.state === "REJECTED") return { kind: "rejected", id, why: rec.d };
-  const index = await indexJob, x = index ? index.cves[id] || {} : {};
+  if (rec.state === "REJECTED") return { kind: "rejected", id, x, index, failed, why: rec.d };
   const kevDay = x.k ? x.k.a : rec.kev || null;
   const [epss, sight, repo] = await Promise.all([attempt("EPSS", lookupEpss(id, rec.pub, !!kevDay)), attempt("CIRCL sightings", lookupSightings(id)), repoJob]);
   const today = new Date().toISOString().slice(0, 10), m = META.scoring;
-  const r = { id, off: true, n: 0, u: 0, i: rec.title, pub: rec.pub, d: rec.d, cvss: rec.cvss, refs: { ...rec.refs }, affected: rec.affected };
+  // CISA's own repository can hold an assessment the CVE record does not carry yet, and the reverse.
+  const held = repo ? readRecord(repo, version) : {}, fromRepo = !rec.ssvc && held.ssvc;
+  const unreadSsvc = !rec.ssvc && !fromRepo && (rec.ssvcUnread || held.ssvcUnread);
+  if (fromRepo) rec.ssvc = held.ssvc;
+  if (epss && epss.gap) failed.push("part of the EPSS history");
+  const r = { id, off: true, n: 0, u: 0, i: rec.title, pub: rec.pub, d: rec.d, cvss: rec.cvss, refs: { ...rec.refs }, affected: rec.affected, affectedBy: rec.affectedBy, repoSsvc: !!fromRepo, unreadSsvc,
+    unread: [epss ? "" : "EPSS", sight ? "" : "CIRCL sightings"].filter(Boolean) };
   if (rec.cisaExploit.length) r.refs.exploit = [...new Set([...(r.refs.exploit || []), ...rec.cisaExploit])].slice(0, 3);
   if (rec.cwe.length) r.cwe = rec.cwe.slice(0, 4);
   if (kevDay) { r.k = kevDay; r.kn = (x.k || {}).n; if ((x.k || {}).rw) r.rw = true; if (x.k && (x.k.d || x.k.ft)) r.kx = { due: x.k.d, ...(x.k.ft ? { ft: true } : {}) }; }
   if (rec.ssvc) {
     r.ssvc = { ...rec.ssvc };
-    const vr = repo ? readRecord(repo, version).ssvc : null;
+    const vr = held.ssvc;
     if (vr && ["e", "a", "i"].some(k => vr[k] !== rec.ssvc[k])) r.ssvc.vr = vr;
     // Both turn on whether the flaw is in KEV, so neither is given when that is unknown.
     if (index || kevDay) {
@@ -1994,7 +2013,7 @@ async function lookupCve(id) {
   // A missing answer is not a "no". Without the record's KEV check, or EPSS for a flaw nobody has
   // confirmed, the number would be too low by an unknown amount, so none is given.
   const sure = kevDay || (rec.ssvc || {}).e === "active" || x.eu;
-  if (index && (epss || sure)) r.sc = lookupScore({ today, kev: kevDay, ransomware: r.rw, epss: r.e, lev90, high: epss ? lookupHigh(epss.daily, m) : null, published: rec.pub,
+  if (index && (sure || (epss && !unreadSsvc))) r.sc = lookupScore({ today, kev: kevDay, ransomware: r.rw, epss: r.e, lev90, high: epss ? lookupHigh(epss.daily, m) : null, published: rec.pub,
     cvss: rec.cvss ? rec.cvss.score : null, vector: (rec.cvss || {}).vector, ssvc: rec.ssvc, listed: kevDay ? null : (x.eu || {}).added, sight, xp: r.xp }, m);
   return { kind: "card", id, r, failed, kevEdition: index ? index.kev : "", kevRead: !!index, epssDay: epss && epss.last ? epss.last[2] : "", epssRead: !!epss };
 }
@@ -2004,17 +2023,19 @@ function lookupVerdict(a) {
   const by = r.bod ? ` The federal deadline is ${bodText(r.bod.x)} if the system is internet-facing and ${bodText(r.bod.n)} if it is internal.` : "";
   if (r.k) return ["exploited", "Yes, it is being exploited.", `CISA added it to the Known Exploited Vulnerabilities catalog on ${fmtDate(r.k)}${r.rw ? ", with known ransomware use" : ""}.${by}`];
   if (sv.e === "active") return ["exploited", "Yes, CISA's assessment says it is exploited.", `It is not in the KEV catalog${a.kevRead ? "" : " as far as this lookup could tell"}.${by}`];
+  if ((sv.vr || {}).e === "active") return ["attempted", "CISA's sources disagree.", `Its Vulnrichment repository says the flaw is exploited (${fmtDate(sv.vr.ts)}); the CVE record says “${esc(sv.e)}” (${fmtDate(sv.ts)}). Treat it as exploited until they agree. The score below follows the CVE record.${by}`];
   if (r.euvd) return ["exploited", "Yes, it is on the EU exploited list.", `An EU source listed it on ${fmtDate(r.euvd.added)}. It is not in CISA KEV.${by}`];
   if (!a.kevRead) return ["none", "Unknown: the KEV check did not load.", `Nothing here should be read as a “no”. Try again, or check the KEV catalog itself.${odds}`];
+  if (r.unreadSsvc) return ["none", "Unknown: CISA's assessment could not be read.", `CISA has published an assessment of this CVE in a form this page does not know, and it may say the flaw is exploited. It is not in CISA KEV. Read the CVE record itself.${odds}`];
   const pub = (xp.msf || []).some(e => e.t === "exploit") ? "A Metasploit exploit module is public" : xp.nuclei ? "A Nuclei template is public"
     : sv.e === "poc" ? "CISA says a public proof of concept exists" : (r.refs.exploit || []).length ? "The CVE record links an exploit write-up" : "";
-  const seen = (r.sight || {}).x ? ` CIRCL holds ${fmt(r.sight.x)} unverified exploitation sighting${r.sight.x === 1 ? "" : "s"}.` : "";
-  return [pub ? "poc" : "none", "No confirmed exploitation.", `${pub ? `${pub}, but ${seen ? "attacks are not confirmed" : "no source here reports attacks"}.` : seen ? "No source here confirms attacks." : "No source here reports attacks or public exploit code."}${seen}${odds}${by}`];
+  const seen = (r.sight || {}).x ? ` CIRCL holds ${fmt(r.sight.x)} unverified exploitation sighting${r.sight.x === 1 ? "" : "s"}.` : r.unread.includes("CIRCL sightings") ? " CIRCL's exploitation sightings did not load, so they are not part of this answer." : "";
+  return [pub ? "poc" : "none", "No confirmed exploitation.", `${pub ? `${pub}, but ${(r.sight || {}).x ? "attacks are not confirmed" : "no source here reports attacks"}.` : (r.sight || {}).x ? "No source here confirms attacks." : "No source here reports attacks or public exploit code."}${seen}${odds}${by}`];
 }
 function lookupAffected(r) {
-  if (!r.affected.length) return `<p class="sub">The CVE record names no product. ${link(`https://nvd.nist.gov/vuln/detail/${r.id}`, "NVD may")}.</p>`;
+  if (!r.affected.length) return `<p class="sub">The CVE record names no product, in the CNA's part or CISA's. ${link(`https://nvd.nist.gov/vuln/detail/${r.id}`, "NVD may")}.</p>`;
   const some = (list, n = 8) => esc(list.slice(0, n).join("; ")) + (list.length > n ? ` and ${list.length - n} more` : "");
-  return `<ul class="lkaff">${r.affected.slice(0, 12).map(p => `<li><b>${esc(p.name)}</b>${p.yes.length ? `<div>Affected: ${some(p.yes)}${p.rest ? ", and every version not listed as unaffected" : ""}</div>` : p.rest ? "<div>Affected: every version not listed as unaffected</div>" : p.all ? "<div>Affected: all versions</div>" : ""}${p.no.length ? `<div>Not affected: ${some(p.no)}</div>` : ""}${p.git && !p.yes.length ? `<div class="sub">Listed by commit; see the record.</div>` : ""}</li>`).join("")}</ul>
+  return `<ul class="lkaff">${r.affected.slice(0, 12).map(p => `<li><b>${esc(p.name)}</b>${p.only ? ` <span class="sub">(${esc(p.only)})</span>` : ""}${p.all ? "<div>Affected: all versions</div>" : p.yes.length ? `<div>Affected: ${some(p.yes)}${p.rest ? ", and every version not listed as unaffected" : ""}</div>` : p.rest ? "<div>Affected: every version not listed as unaffected</div>" : ""}${p.no.length ? `<div>Not affected: ${some(p.no)}</div>` : ""}${p.unk.length ? `<div>Status not stated: ${some(p.unk)}</div>` : ""}${p.git && !p.yes.length ? `<div class="sub">Listed by commit; see the record.</div>` : ""}</li>`).join("")}</ul>
     ${r.affected.length > 12 ? `<p class="sub">and ${r.affected.length - 12} more products in the record.</p>` : ""}`;
 }
 const LOOKUP_TRY = [["CVE-2026-145930", "Linux kernel kTLS"], ["CVE-2024-3400", "PAN-OS"], ["CVE-2021-44228", "Log4Shell"]];
@@ -2030,7 +2051,7 @@ function showLookup(asked) {
       <p id="lkerr" class="lkerr" role="alert"></p>
       <p class="sub">Try ${LOOKUP_TRY.map(([v, name]) => `<a href="#lookup=${v}">${v}</a> (${name})`).join(", ")}</p>
     </form>
-    <div id="lkout"></div>
+    <div id="lkout" tabindex="-1" role="region" aria-label="Lookup result"></div>
     <p class="note13 lknote">Your browser asks GitHub (the CVE list and CISA's Vulnrichment repository), FIRST.org and CIRCL about the CVE you enter, so those services see the request. Xenolith has no server and keeps nothing.
       KEV, exploit modules and the EU list come from this site's daily copy.</p>`;
   const field = $("#lkid"), err = $("#lkerr");
@@ -2071,36 +2092,46 @@ async function runLookup(id) {
   out.removeAttribute("aria-busy");
   out.innerHTML = html;
   mount();
+  // Drawing the page again took the form, and the reader's focus, away: put it at the answer.
+  if (lookedBefore && (!document.activeElement || document.activeElement === document.body)) out.focus({ preventScroll: true });
+  lookedBefore = true;
   statusEl.textContent = said;
   document.title = `${id}: CVE lookup | Xenolith`;
 }
 function lookupPage(a) {
   const id = a.id, nvd = link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD"), org = link(`https://www.cve.org/CVERecord?id=${id}`, "CVE.org"), none = () => {};
   const plain = (head, text) => `<article class="fpage fl lk"><div class="top"><h2>${head}</h2><p>${text}</p><p class="sub">${org} · ${nvd}</p></div></article>`;
-  if (a.kind === "none") return { mount: none, said: `No published record for ${id}`, html: plain(`No published record for ${esc(id)}`, "The CVE list has no record under this ID. It may be mistyped, reserved and not yet published, or only minutes old. That says nothing about whether the flaw is real or exploited.") };
-  if (a.kind === "rejected") return { mount: none, said: `${id} was rejected`, html: plain(`${esc(id)} was rejected`, `The CVE Program withdrew this ID, so it has no score. ${esc(a.why)}`) };
-  if (a.kind === "failed") return { mount: none, said: "The CVE record did not load", html: plain("The CVE record did not load", `GitHub, which hosts the CVE list, did not answer. Nothing here says whether ${esc(id)} is exploited. Press Look up to try again.`) };
+  // The daily copy may know the CVE even where its record is missing, withdrawn or did not load.
+  const x = a.x || {}, known = x.k ? `<b>It is in CISA KEV since ${fmtDate(x.k.a)}${x.k.rw ? ", with known ransomware use" : ""}, so treat it as exploited.</b> `
+    : x.eu ? `<b>It is on the EU exploited list since ${fmtDate(x.eu.added)}, so treat it as exploited.</b> ` : "";
+  const kevNote = known ? "" : a.index ? " It is not in this site's copy of CISA KEV." : " The KEV check did not load either.";
+  if (a.kind === "none") return { mount: none, said: `No published record for ${id}${known ? "; listed as exploited" : ""}`, html: plain(`No published record for ${esc(id)}`, `${known}The CVE list has no record under this ID. It may be mistyped, reserved and not yet published, or only minutes old.${kevNote}${known ? "" : " That says nothing about whether the flaw is real or exploited."}`) };
+  if (a.kind === "rejected") return { mount: none, said: `${id} was rejected${known ? "; listed as exploited" : ""}`, html: plain(`${esc(id)} was rejected`, `${known}The CVE Program withdrew this ID, so it has no score. ${esc(a.why)}`) };
+  if (a.kind === "failed") return { mount: none, said: `The CVE record did not load${known ? "; listed as exploited" : ""}`, html: plain("The CVE record did not load", `${known}GitHub, which hosts the CVE list, did not answer.${kevNote}${known ? "" : ` Nothing here says whether ${esc(id)} is exploited.`} Press Look up to try again.`) };
   const r = a.r, first = r.affected[0], name = r.i || r.kn || "", product = first && !norm(name).includes(norm(first.name)) ? first.name : "";
   r.hd = [product, name || id];
   const t = { ...flawFromCard(id, r), lookup: true };
   if (!r.xp && ((r.ssvc || {}).e === "poc" || (r.refs.exploit || []).length)) t.cisa.poc = (r.ssvc || {}).e === "poc" ? "CISA says a public proof of concept exists" : "the CVE record links an exploit write-up";
   if (!a.kevRead) t.kevUnread = true;
   if (!a.epssRead) t.epssUnread = true;
+  if (r.unreadSsvc) t.ssvcUnread = true;
   currentFlaw = t;
   const s = flawSections(t, true), [mark, head, text] = lookupVerdict(a), rows = [];
   const row = (k, v) => rows.push(`<div class="k">${k}</div><div class="v">${v}</div>`);
   if (r.sc && r.sc.lev90 != null) row("LEV", `${(r.sc.lev90 * 100).toFixed(1)}% over the last ${META.scoring.lev_recent_days} days <span class="small muted">estimated chance it has been exploited (NIST CSWP 41). A ranking aid, not a finding.</span>`);
   exploitRows(r, row);
   row("Exploit-DB", `${link(`https://www.exploit-db.com/search?cve=${id.slice(4)}`, "Search Exploit-DB")} <span class="small muted">not checked by this lookup</span>`);
-  const asOf = [a.kevRead ? `KEV catalog ${esc(a.kevEdition)}` : "", a.epssDay ? `EPSS of ${dateEl(a.epssDay)}` : "", "CVE record read now"].filter(Boolean).join(" · ");
+  const old = staleFeeds().filter(s => /KEV|Metasploit|Nuclei|EU exploited/.test(s)), readOn = (((META.enrich || {}).sources || {}).kev || {}).ok;
+  const asOf = [a.kevRead ? `KEV catalog ${esc(a.kevEdition)}${readOn ? `, read ${shortEl(readOn)}` : ""}` : "", a.epssDay ? `EPSS of ${dateEl(a.epssDay)}` : "", "CVE record read now"].filter(Boolean).join(" · ");
   return { said: `${id}: ${head}${r.sc ? ` Threat score ${r.sc.t} of 100, ${scoreBand(r.sc.t)}, reach not measured.` : ""}`,
     mount: () => { const h = $("#lktrend"); if (h) epssSection(h, r.series, r.row, {}); },
     html: `<article class="fpage fl lk">
       <div class="lkverdict"><p><b>${ico(mark, 14)} ${esc(head)}</b></p>${r.sc ? `<p>Threat score <b>${r.sc.t}</b> of 100 ${bandWord(r.sc.t)}, with reach not measured</p>` : ""}<p>${esc(text)}</p><p class="sub">${asOf}</p></div>
       ${a.failed.length ? `<div class="notice" role="status"><p><b>Not read:</b> ${esc(listWords(a.failed))}. Treat what they would have said as unknown. Press Look up to try again.</p></div>` : ""}
+      ${old.length ? `<div class="notice"><p><b>Out of date:</b> ${esc(old.join(", "))}. A newer listing or exploit would not show here.</p></div>` : ""}
       ${s.head}
       <div class="cols"><div>${s.score}${s.evid}${s.timeline}</div><div>${s.odds}${s.cisa}
-        <section><h2>Affected products <span>from the CVE record</span></h2>${lookupAffected(r)}
+        <section><h2>Affected products <span>${r.affectedBy ? "from CISA's part of the CVE record" : "from the CVE record"}</span></h2>${lookupAffected(r)}
           <p class="sub">Not on the watchlist, so the census holds no vendor statements about it.</p></section></div></div>
       ${r.e != null ? `<section><div class="epss" id="lktrend"></div></section>` : ""}
       <section><h2>From the CVE record and the exploit indexes</h2><div class="kv">${rows.join("")}</div></section>
@@ -2216,12 +2247,13 @@ function evidence(t) {
   const cz = t.cisa || {}, sc = t.score || {};
   // The score treats a KEV listing, CISA's own assessment, an EU listing or a vendor or responder
   // report as confirmation. The evidence line must say what the score says.
-  const confirmed = !!t.k || sc.basis === "kev" || sc.basis === "ssvc" || sc.basis === "euvd" || (sc.basis === "statement" && sc.act != null);
+  const confirmed = !!t.k || sc.basis === "kev" || (t.lookup && (cz.ssvc || {}).e === "active") || sc.basis === "ssvc" || sc.basis === "euvd" || (sc.basis === "statement" && sc.act != null);
   const level = confirmed ? "exploited" : t.level;
   t = { ...t, level };
+  if (!confirmed && (t.kevUnread || t.ssvcUnread)) return { mark: "none", word: "Unknown", why: t.kevUnread ? "the KEV catalog did not load" : "CISA's assessment could not be read" };
   const [mark, word] = EVIDENCE_WORDS[level] || (cz.xp ? ["poc", "Public exploit"] : cz.poc ? ["poc", "Public proof of concept"] : ["none", t.kev ? "None reported for this CVE" : "None known"]);
   const why = t.k ? `CISA KEV, ${shortEl(t.k)}`
-    : t.level === "exploited" ? `${sc.basis === "ssvc" ? "CISA assessment" : sc.basis === "euvd" ? "EU exploited list" : "vendor or responder report"}${t.rep ? `, ${shortEl(t.rep)}` : ""}`
+    : t.level === "exploited" ? `${sc.basis === "ssvc" ? "CISA assessment" : sc.basis === "euvd" ? "EU exploited list" : t.lookup ? "CISA assessment" : "vendor or responder report"}${t.rep ? `, ${shortEl(t.rep)}` : ""}`
     : t.level === "attempted" ? `reported${t.rep ? ` ${shortEl(t.rep)}` : ""}, no confirmed compromise`
     : t.level === "demonstrated_preauth" ? "no login needed, no attacks reported"
     : t.level === "demonstrated_postauth" ? "login needed, no attacks reported"
@@ -2343,7 +2375,7 @@ function flawSections(t, page) {
   }
   const more = t.flagged_total > (t.flagged || []).length ? ` and ${t.flagged_total - t.flagged.length} more` : "";
   const named = [...groups].map(([key, links], i, a) => { const [mark, head] = key.split("|"); return `${ico(mark)} <b>${head}:</b> ${links.join(", ")}${i === a.length - 1 ? more : ""}`; }).join("<br>");
-  const facts = [t.k ? `In CISA KEV since ${dateEl(t.k)}.` : t.kev ? `Another CVE of this flaw is in CISA KEV since ${dateEl(t.kev)}.` : t.kevUnread ? "The KEV catalog did not load, so this is unknown." : `Not in CISA KEV; ${e.why}.`,
+  const facts = [t.k ? `In CISA KEV since ${dateEl(t.k)}.` : t.kev ? `Another CVE of this flaw is in CISA KEV since ${dateEl(t.kev)}.` : t.kevUnread ? "The KEV catalog did not load, so whether CISA lists it is unknown." : `Not in CISA KEV; ${e.why}.`,
     t.k || t.kev ? `Ransomware use: ${t.ransomware ? "known" : "unknown"}.` : "", cz.ft ? "Forensic triage required." : "",
     cz.xp ? "Exploit code is public." : "", t.sight30 ? `${fmt(t.sight30)} exploitation sighting${t.sight30 === 1 ? "" : "s"} in the last 30 days (CIRCL, unverified).` : ""].filter(Boolean).join(" ");
   const events = [];
@@ -2384,7 +2416,7 @@ function flawSections(t, page) {
       <div class="parts">${part("Exploitation", sc.x, w.exploitation)}${part("Recency", sc.r, w.recency)}${part("Reach", sc.p, w.reach)}${part("Severity", sc.s, w.severity)}</div>
       <details${page ? " open" : ""}><summary>Why these points</summary>${scoreParts(sc, t.card ? t.card : { x: t.level, s: cv ? cv.score : undefined, cisa: cz })}</details>
       <p class="sub">A ranking aid: not a probability, and it knows nothing about your systems. <a href="#score">How the score works</a></p>
-      ${off ? `<p class="sub"><b>Reach is not measured here.</b> It counts census products, and this CVE is not in the census, so its ${w.reach} points are left at 0. With them the score could be anywhere from ${sc.t} to ${Math.min(100, sc.t + w.reach)}.</p>` : ""}`
+      ${off ? `<p class="sub"><b>Reach is not measured here.</b> It counts census products, and this CVE is not in the census, so its ${w.reach} points are left at 0. With them the score could be anywhere from ${sc.t} to ${Math.min(100, Math.ceil(sc.t + w.reach + (sc.act < 1 && t.card.unread.length ? META.scoring.active * (1 - sc.act) : 0)))}.</p>` : ""}`
       : off ? `<p class="sub"><b>No score.</b> A source it depends on did not load, and a score without it could be far too low.</p>` : `<p class="sub">Not scored.</p>`}
     </section>`;
   const evid = `<section><${H}>Evidence of exploitation</${H}>
@@ -2408,7 +2440,7 @@ function flawSections(t, page) {
   const cisa = `<section><${H}>CISA assessment and deadline</${H}>
       ${cz.ssvc ? `<div class="facts"><span>Exploitation: <b>${esc(cz.ssvc.e)}</b></span><span>Automatable: <b>${esc(cz.ssvc.a)}</b></span><span>Technical impact: <b>${esc(cz.ssvc.i)}</b></span></div>
         <p class="sub">CISA publishes these three answers${cz.ssvc.ts ? ` (assessed ${shortEl(cz.ssvc.ts)})` : ""}, not a decision.${tree ? ` With your own mission impact its tree gives ${tree}.` : ""}</p>`
-        : `<p class="sub">${t.adv ? "CISA assesses CVEs, and this flaw has no CVE yet, so there is no assessment or federal deadline." : "CISA has not published an assessment for this CVE."} Nothing is assumed in its place.</p>`}
+        : `<p class="sub">${t.adv ? "CISA assesses CVEs, and this flaw has no CVE yet, so there is no assessment or federal deadline." : t.ssvcUnread ? "CISA has published an assessment, in a form this page cannot read." : "CISA has not published an assessment for this CVE."} Nothing is assumed in its place.</p>`}
       ${cz.bod ? `<p><b>Federal deadline (BOD 26-04):</b> ${bodText(cz.bod.x)} if internet-facing, ${bodText(cz.bod.n)} if internal.${due ? ` CISA's due date: ${dateEl(due.day)}, ${due.rel}.` : ""}</p>`
         : due ? `<p><b>CISA's due date:</b> ${dateEl(due.day)}, ${due.rel}.</p>` : ""}
       ${page && t.card ? cisaMore(t.card) : ""}
@@ -2450,7 +2482,7 @@ function threatMarkdown(t) {
   const sc = t.score || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights, [product, flaw] = t.head || [t.component, t.title];
   return [`**${product}: ${flaw}** (${[cve, ...t.cves.filter(c => c !== cve)].join(", ")})`,
     sc.t != null ? `- Threat score: ${sc.t} of 100 (${scoreBand(sc.t)}): exploitation ${sc.x} of ${w.exploitation}, recency ${sc.r} of ${w.recency}, reach ${sc.p} of ${w.reach}, severity ${sc.s} of ${w.severity}` : "- Threat score: not scored",
-    `- Evidence: ${e.word}${t.k ? `; in CISA KEV since ${t.k}` : ""}${t.k || t.kev ? `; ransomware use ${t.ransomware ? "known" : "unknown"}` : ""}`,
+    `- Evidence: ${e.word}${e.word === "Unknown" ? ` (${e.why})` : ""}${t.k ? `; in CISA KEV since ${t.k}` : ""}${t.k || t.kev ? `; ransomware use ${t.ransomware ? "known" : "unknown"}` : ""}`,
     ev ? `- EPSS: ${epssPct(ev.e)}${ev.pc != null ? ` (${percentile(ev.pc)} percentile)` : ""}` : "",
     t.cv && typeof t.cv.score === "number" ? `- CVSS ${t.cv.version || ""} base: ${t.cv.score.toFixed(1)}`.replace("  ", " ") : "",
     itemDue(t) ? `- CISA due date: ${itemDue(t).day}` : "",
