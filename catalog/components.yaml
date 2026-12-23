@@ -134,6 +134,8 @@ components:
     osv_packages: [pkg:npm/react-server-dom-parcel, pkg:npm/react-server-dom-turbopack]
     aliases: [react2shell, react-server-dom-webpack, react-server-dom-parcel, react-server-dom-turbopack]
     keywords: [Next.js, RSC, Server Functions, Server Actions, React Router, Waku, RedwoodSDK, rwsdk, "@vitejs/plugin-rsc", "@parcel/rsc", Flight protocol]   # frameworks and bundlers that ship the RSC packages (React's 3 December 2025 advisory)
+    cve_products:
+      - {product: [react-server-dom-webpack, react-server-dom-turbopack, react-server-dom-parcel]}
     notices_names:
       - '^react-server-dom-(?:webpack|parcel|turbopack|esm)$'
     incidents:
@@ -484,6 +486,8 @@ components:
     cpe: cpe:2.3:a:vmware:spring_framework
     aliases: [spring4shell, spring-beans]
     keywords: [Spring Boot]
+    cve_products:
+      - {vendor: [Spring, VMware], product: Spring Framework}
     notices_names:
       - '^spring[-_ ](?:core|beans|webmvc|web|context|framework|expression|aop)$'
       - '^org\.springframework:spring-(?:core|beans|webmvc|web|context)$'
@@ -1132,6 +1136,8 @@ components:
     purl: pkg:maven/org.apache.activemq/activemq-client
     cpe: cpe:2.3:a:apache:activemq
     aliases: [activemq-client, activemq-broker, ActiveMQ Classic]
+    cve_products:
+      - {vendor: Apache Software Foundation, product: "Apache ActiveMQ*"}
     notices_names:
       # Classic only: Artemis (2.x) is a different code base and isn't affected.
       - {pattern: '^(?:apache[-_ ])?activemq(?:[-_ ]classic)?$', version: '^[4-6]\.'}
@@ -1739,6 +1745,8 @@ components:
     upstream: https://x-stream.github.io/
     purl: pkg:maven/com.thoughtworks.xstream/xstream
     cpe: cpe:2.3:a:xstream:xstream
+    cve_products:
+      - {product: XStream}
     notices_names:
       - '^(?:com\.thoughtworks\.xstream:)?xstream$'
     incidents:
@@ -1799,6 +1807,8 @@ components:
     upstream: https://jdbc.postgresql.org/
     purl: pkg:maven/org.postgresql/postgresql
     cpe: cpe:2.3:a:postgresql:postgresql_jdbc_driver
+    cve_products:
+      - {product: pgjdbc}
     notices_names:
       - '^org\.postgresql:postgresql$'
       - '^(?:postgresql jdbc(?: driver)?(?: \(pgjdbc\))?|pgjdbc)$'
@@ -1826,6 +1836,8 @@ components:
     upstream: https://tika.apache.org/
     purl: pkg:maven/org.apache.tika/tika-core
     cpe: cpe:2.3:a:apache:tika
+    cve_products:
+      - {vendor: Apache Software Foundation, product: "Apache Tika*"}
     notices_names:
       - '^org\.apache\.tika:tika-(?:core|parsers|parser-pdf-module)$'
       - '^(?:apache[- ])?tika(?:-core)?$'
@@ -1944,6 +1956,8 @@ components:
     upstream: https://spring.io/projects/spring-security
     purl: pkg:maven/org.springframework.security/spring-security-core
     cpe: cpe:2.3:a:vmware:spring_security
+    cve_products:
+      - {vendor: [Spring, VMware], product: Spring Security}
     notices_names:
       - '^org\.springframework\.security:spring-security-(?:core|web)$'
       - '^spring[- ]security(?:-(?:core|web))?$'
@@ -2713,6 +2727,8 @@ components:
     upstream: https://spring.io/projects/spring-cloud-config
     purl: pkg:maven/org.springframework.cloud/spring-cloud-config-server
     cpe: cpe:2.3:a:vmware:spring_cloud_config
+    cve_products:
+      - {vendor: [Spring, VMware], product: Spring Cloud Config}
     notices_names:
       - '^org\.springframework\.cloud:spring-cloud-config-server$'
       - '^spring[- ]cloud[- ]config(?:-server)?$'
@@ -2986,6 +3002,8 @@ components:
     upstream: https://www.elastic.co/elasticsearch
     purl: pkg:maven/org.elasticsearch/elasticsearch
     cpe: cpe:2.3:a:elastic:elasticsearch
+    cve_products:
+      - {vendor: Elastic, product: Elasticsearch}
     notices_names:
       - '^elasticsearch$'
       - '^org\.elasticsearch:elasticsearch$'
@@ -3130,6 +3148,8 @@ components:
     purl: pkg:pypi/starlette
     cpe: cpe:2.3:a:encode:starlette
     keywords: [FastAPI]   # FastAPI is built on Starlette
+    cve_products:
+      - {product: starlette}
     notices_names:
       - '^starlette$'
     incidents:
@@ -3373,6 +3393,8 @@ components:
     upstream: https://min.io/
     purl: pkg:golang/github.com/minio/minio
     cpe: cpe:2.3:a:minio:minio
+    cve_products:
+      - {product: MinIO}
     notices_names:
       - '^minio$'
       - '^github\.com/minio/minio$'
@@ -3389,6 +3411,8 @@ components:
     upstream: https://grafana.com/
     purl: pkg:golang/github.com/grafana/grafana
     cpe: cpe:2.3:a:grafana:grafana
+    cve_products:
+      - {product: [Grafana OSS, Grafana Enterprise, Grafana]}
     notices_names:
       - '^grafana$'
       - '^github\.com/grafana/grafana$'
@@ -3950,6 +3974,9 @@ components:
     cpe: cpe:2.3:a:redhat:keycloak
     aliases: [keycloak server, red hat build of keycloak, rhbk]
     keywords: [RH-SSO, Red Hat Single Sign-On, identity brokering]
+    cve_products:
+      - {package: keycloak-services}
+      - {product: Keycloak}
     notices_names:
       - {pattern: '^(?:org\.keycloak:)?keycloak[-_ ](?:services|quarkus[-_ ]server)$', version: '^\d+\.\d+\.\d+(?:[.-]final)?$'}
       - {pattern: '^(?:quay\.io/keycloak/|docker\.io/keycloak/|jboss/)?keycloak$', version: '^\d+\.\d+\.\d+(?:[.-]final)?$'}
@@ -4405,6 +4432,8 @@ components:
       - pkg:maven/org.geoserver.extension/gs-wps-core
     cpe: cpe:2.3:a:geoserver:geoserver
     aliases: [osgeo geoserver]
+    cve_products:
+      - {product: GeoServer}
     notices_names:
       - '^(?:osgeo[-_ ])?geoserver$'
       - '^org\.geoserver:gs-(?:main|ows|wfs|wfs-core|wms|wcs|web-app|web-core)$'
@@ -4500,6 +4529,8 @@ components:
     upstream: https://typo3.org/help/security-advisories
     purl: pkg:composer/typo3/cms-core
     cpe: cpe:2.3:a:typo3:typo3
+    cve_products:
+      - {product: TYPO3 CMS}
     notices_names:
       - '^typo3(?:[-_ ]cms)?$'
       - '^typo3/cms(?:-core)?$'
@@ -4734,6 +4765,8 @@ components:
     osv_packages: [pkg:pypi/langflow-base]
     cpe: cpe:2.3:a:langflow:langflow
     aliases: [langflow oss, ibm langflow]
+    cve_products:
+      - {product: [Langflow OSS, Langflow]}
     notices_names:
       - '^langflow(?:[-_ ]base)?$'
     incidents:
@@ -4775,6 +4808,8 @@ components:
     purl: pkg:pypi/litellm
     cpe: cpe:2.3:a:litellm:litellm
     aliases: [berriai litellm, litellm proxy]
+    cve_products:
+      - {product: LiteLLM}
     notices_names:
       - '^litellm(?:[-_ ]proxy)?$'
     incidents:

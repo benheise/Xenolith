@@ -3,6 +3,12 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: The advisory check reads the CVE list for more components
+
+`python -m xenolith advisories` now also reads the CVE list for a component with a package purl when it lists
+`cve_products`. Seventeen components got one, among them Grafana, Langflow, LiteLLM, GeoServer, TYPO3 and
+pgjdbc, whose flaws the OSV half had missed.
+
 ## 2026-12-23: Daily watch
 
 Added to the watchlist:

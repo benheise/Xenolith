@@ -368,7 +368,7 @@ def cmd_advisories(args) -> int:
                                                                args.min_severity, args.all, args.unrated,
                                                                args.any_vector)
     days = min(args.days if args.days > 0 else cve_watch.MAX_DAYS, cve_watch.MAX_DAYS)
-    print(f"advisories: {ccomps} watchlist components without a package purl checked against the CVE list "
+    print(f"advisories: {ccomps} watchlist components (no package purl, or with cve_products) checked against the CVE list "
           f"({nrecords} records published in the last {days} days); {args.min_severity.lower()} or worse"
           + ("" if args.any_vector else ", network attack vector"))
     for e in cerrors:
@@ -607,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--unrated", action="store_true",
                    help="also list advisories with no severity rating and no rated advisory for the same CVE")
     a.add_argument("--no-cvelist", action="store_true",
-                   help="skip the CVE list check for components without a package purl (OSV only)")
+                   help="skip the CVE list check (OSV only)")
     a.add_argument("--any-vector", action="store_true",
                    help="CVE list check: also list records with a local, adjacent or physical attack vector")
     a.set_defaults(fn=cmd_advisories)

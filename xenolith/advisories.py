@@ -16,7 +16,8 @@ same npm scope) that its own advisories name.
 
 Components identified only by a generic or GitHub purl (OpenSSL, nginx, first-party engines)
 aren't in OSV; cve_watch.py reads the CVE list for those, by the vendor and product names in each
-component's `cve_products`.
+component's `cve_products`. It also reads it for a package component that lists `cve_products`,
+because OSV misses some of their flaws.
 """
 
 from __future__ import annotations
