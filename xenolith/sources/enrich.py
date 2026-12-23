@@ -23,6 +23,7 @@ from urllib.parse import urlparse
 import csv
 import io
 import json
+import re
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -52,6 +53,12 @@ SSVC_KEYS = {"exploitation": "e", "automatable": "a", "technical impact": "i", "
 RECHECK_DAYS = 7                   # how often the Vulnrichment repository copy is compared
 REF_TAGS = {"exploit": "exploit", "patch": "patch", "vendor-advisory": "advisory"}
 REF_LIMIT = 3
+INDEX_MIN_ENTRIES = 1000            # Metasploit, Nuclei and the EU list each hold thousands; fewer means a broken answer, not news
+LOOKUP_KEYS = ("k", "m", "u", "eu")      # what lookup_index keeps per CVE
+
+
+def is_cve(text: str) -> bool:
+    return bool(re.fullmatch(r"CVE-\d{4}-\d{4,}", text))
 
 
 def _url(template: str, cve: str) -> str:
@@ -180,19 +187,58 @@ def kev_fields(cves: set[str], *, data: dict | None = None) -> tuple[dict[str, d
     return out, {"version": data.get("catalogVersion", ""), "count": data.get("count", 0)}
 
 
-def metasploit(cves: set[str]) -> dict[str, list[dict]]:
+def kev_index(data: dict) -> dict[str, dict]:
+    """Every KEV entry, short: {cve: {"a": day added, "n": name, "d": due date, "rw": ransomware, "ft": forensic triage}}."""
+    out = {}
+    for v in data.get("vulnerabilities", []):
+        cve = (v.get("cveID") or "").upper()
+        if is_cve(cve):
+            out[cve] = {"a": v.get("dateAdded", ""), "n": " ".join((v.get("vulnerabilityName") or "").split()), "d": v.get("dueDate", ""),
+                        **({"rw": True} if (v.get("knownRansomwareCampaignUse") or "").lower() == "known" else {}),
+                        **({"ft": True} if (v.get("forensicTriage") or "").lower() == "yes" else {})}
+    return out
+
+
+def lookup_index(previous: dict, full: dict[str, dict], kev_version: str = "") -> dict:
+    """What the site's CVE lookup needs about every CVE, not just the watchlist: {"kev": edition, "cves": {cve: entry}}.
+
+    An entry holds "k" (CISA KEV), "m" (Metasploit modules), "u" (Nuclei template) and "eu" (on the
+    EU exploited list through an EU source, not as a copy of KEV). `full` has the sources read in
+    this run; one that could not be read keeps what `previous` held. Exploit-DB is left out: its
+    index is GPL-2.0, and copying all of it is a different thing from naming a watchlist CVE's entries.
+    """
+    entries: dict[str, dict] = {}
+    for key in LOOKUP_KEYS:
+        got = full.get(key)
+        if got is None:
+            got = {c: v[key] for c, v in previous.get("cves", {}).items() if key in v}
+        for cve, value in got.items():
+            entries.setdefault(cve, {})[key] = value
+    order = sorted(entries, key=lambda c: (int(c.split("-")[1]), int(c.split("-")[2])))
+    return {"kev": kev_version if "k" in full else previous.get("kev", ""), "cves": {c: entries[c] for c in order}}
+
+
+def dump_lookup(index: dict) -> str:
+    """One CVE per line, so a day's commit shows as small line changes."""
+    rows = ",\n".join(f"{json.dumps(c)}:{json.dumps(v, separators=(',', ':'), ensure_ascii=False)}" for c, v in index["cves"].items())
+    return '{"kev":' + json.dumps(index["kev"]) + ',"cves":{\n' + rows + "\n}}\n"
+
+
+def metasploit(cves: set[str] | None) -> dict[str, list[dict]]:
+    """{cve: modules}, for the CVEs in `cves`, or every CVE when it is None."""
     out: dict[str, list[dict]] = {}
     for mod in fetch.get_json(METASPLOIT, timeout=180).values():
         if mod.get("type") not in ("exploit", "auxiliary"):
             continue
         for ref in mod.get("references", []):
             cve = ref.upper()
-            if cve in cves:
+            if (cve in cves) if cves is not None else is_cve(cve):
                 out.setdefault(cve, []).append({"t": mod["type"], "p": (mod.get("path") or "").lstrip("/")})
     return {c: sorted(v, key=lambda m: (m["t"] != "exploit", m["p"]))[:REF_LIMIT] for c, v in out.items()}
 
 
-def nuclei(cves: set[str]) -> dict[str, str]:
+def nuclei(cves: set[str] | None) -> dict[str, str]:
+    """{cve: template path}, for the CVEs in `cves`, or every CVE when it is None."""
     out = {}
     for line in fetch.get_text(NUCLEI, timeout=120).splitlines():
         try:
@@ -200,7 +246,7 @@ def nuclei(cves: set[str]) -> dict[str, str]:
         except ValueError:
             continue
         cve = (row.get("ID") or "").upper()
-        if cve in cves and row.get("file_path"):
+        if ((cve in cves) if cves is not None else is_cve(cve)) and row.get("file_path"):
             out[cve] = row["file_path"]
     return out
 
@@ -215,11 +261,12 @@ def exploitdb(cves: set[str]) -> dict[str, list[str]]:
     return {c: sorted(v, key=int, reverse=True)[:REF_LIMIT] for c, v in out.items()}
 
 
-def euvd(cves: set[str]) -> dict[str, dict]:
+def euvd(cves: set[str] | None) -> dict[str, dict]:
+    """{cve: its entry on the EU list}, for the CVEs in `cves`, or every CVE when it is None."""
     out = {}
     for row in fetch.get_json(EUVD_KEV, timeout=120):
         cve = (row.get("cveId") or "").upper()
-        if cve in cves:
+        if (cve in cves) if cves is not None else is_cve(cve):
             out[cve] = {"id": row.get("euvdId", ""), "added": (row.get("dateAdded") or "")[:10], "src": sorted(row.get("sources") or [])}
     return out
 
@@ -269,9 +316,13 @@ def cwe_names() -> dict[str, str]:
     return {f"CWE-{r['CWE-ID']}": r["Name"] for r in csv.DictReader(io.StringIO(text)) if (r.get("CWE-ID") or "").isdigit()}
 
 
-def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | None = None, watch: list[str] | None = None) -> dict:
-    """Build the enrichment file. `previous` is the last run's file; whatever cannot be refreshed is carried over."""
+def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | None = None, watch: list[str] | None = None,
+        full: dict[str, dict] | None = None) -> dict:
+    """Build the enrichment file. `previous` is the last run's file; whatever cannot be refreshed is carried over.
+
+    `full`, when given, is filled with each source's entries for every CVE, for `lookup_index`."""
     want = set(cves)
+    full = full if full is not None else {}
     prev = previous.get("cves", {})
     sources = dict(previous.get("sources", {}))
     out: dict[str, dict] = {c: {} for c in cves}
@@ -311,11 +362,28 @@ def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | 
 
     def _kev():
         nonlocal meta
-        got, meta = kev_fields(want)
+        data = kev_catalog()
+        got, meta = kev_fields(want, data=data)
+        full["k"] = kev_index(data)
         return got
     part("kev", "kev", _kev)
+
+    def _every(key: str, getter) -> dict:
+        """Read a source once for every CVE, keep that for the lookup, and return the watchlist's part."""
+        got = getter(None)
+        if len(got) < INDEX_MIN_ENTRIES:
+            raise ValueError(f"only {len(got)} CVEs in the answer")
+        full[key] = got
+        return {c: v for c, v in full[key].items() if c in want}
+
+    def _euvd() -> dict:
+        got = euvd(None)
+        if len(got) < INDEX_MIN_ENTRIES:
+            raise ValueError(f"only {len(got)} CVEs in the answer")
+        full["eu"] = {c: {"id": v["id"], "added": v["added"]} for c, v in got.items() if any(s != "cisa_kev" for s in v["src"])}
+        return {c: v for c, v in got.items() if c in want}
     exploit: dict[str, dict] = {}
-    for name, getter in (("msf", lambda: metasploit(want)), ("nuclei", lambda: nuclei(want)), ("edb", lambda: exploitdb(want))):
+    for name, getter in (("msf", lambda: _every("m", metasploit)), ("nuclei", lambda: _every("u", nuclei)), ("edb", lambda: exploitdb(want))):
         try:
             for c, v in getter().items():
                 exploit.setdefault(c, {})[name] = v
@@ -327,7 +395,7 @@ def run(cves: list[str], previous: dict, today: str, records: dict[str, dict] | 
             sources[name] = {**sources.get(name, {}), "failed": today, "error": str(e)[:120]}
     for c, v in exploit.items():
         out[c]["x"] = v
-    part("euvd", "euvd", lambda: euvd(want))
+    part("euvd", "euvd", _euvd)
     # Sightings, for the CVEs currently listed on the Threats tab; a week-old count is dropped.
     keep = {c: prev[c]["sight"] for c in cves if "sight" in prev.get(c, {})
             and (date.fromisoformat(today) - date.fromisoformat(prev[c]["sight"]["checked"])).days < 7}

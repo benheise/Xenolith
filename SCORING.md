@@ -204,8 +204,47 @@ before rounding, then the newer development.
 ## What the score does not know
 
 - Your environment: whether you run the product, whether it faces the internet, what controls sit in front of it.
-- Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products, and exploited flaws in widely deployed open-source servers such as WordPress, are scored. A flaw exploited before it has a CVE is tracked under its advisory ID, with the advisory's own CVSS score and no EPSS or KEV data (Cacti's 4HTTP2SHELL, `GHSA-5X85-G4VC-GQ53`, for one); a flaw with neither a CVE nor a public advisory waits in `catalog/candidates.yaml`.
+- Flaws outside the watchlist, unless you look one up (next section). Only flaws in components and vendor engines shared by many products, and exploited flaws in widely deployed open-source servers such as WordPress, are scored. A flaw exploited before it has a CVE is tracked under its advisory ID, with the advisory's own CVSS score and no EPSS or KEV data (Cacti's 4HTTP2SHELL, `GHSA-5X85-G4VC-GQ53`, for one); a flaw with neither a CVE nor a public advisory waits in `catalog/candidates.yaml`.
 - Unreported attacks. KEV, vendor statements and EPSS all lag real activity.
+
+## Looking up any CVE
+
+The site's [CVE lookup](https://benheise.github.io/Xenolith/#lookup) scores any published CVE. A watchlist
+CVE shows its census page and stored score. Any other CVE is scored in the visitor's browser with the
+same method, from the same kinds of source, with these differences:
+
+- **Reach is not measured.** It counts census products, and a CVE off the watchlist has none, so its 20
+  points stay at 0 and the page gives the range the score could fall in. Don't rank a looked-up score
+  against a census score without allowing for that.
+- **No census reports and no sold exploits.** Those are recorded only for watchlist CVEs.
+- **LEV over 90 days only.** LEV since first scoring is not worked out; the score never uses it.
+- **KEV has a second source.** The listing comes from the site's daily copy, or from the KEV entry CISA
+  writes into the CVE record when the record has it first.
+- **Exploitation sightings (CIRCL)** are read for the one CVE asked about, and count as activity under the
+  rule above.
+- **CISA's own repository fills a gap.** When the CVE record carries no assessment and cisagov/vulnrichment
+  does, the lookup uses it and says so. When the two differ the score follows the record, as in the census,
+  and the page says so first if either one reads "active".
+- **A source that doesn't load, or can't be read, is never read as "no".** The page names it. It gives no score
+  when the KEV check is missing, or when EPSS or a readable CISA assessment is missing for a flaw nobody has
+  confirmed. For a confirmed flaw it widens the range by the activity points it could not check.
+
+What the browser reads live: the CVE record (with CISA's Vulnrichment assessment), the
+cisagov/vulnrichment copy, EPSS from FIRST.org and sighting counts from CIRCL. Those services see the
+request. KEV, Metasploit, Nuclei and the EU list come from `docs/data/lookup/<year>.json`, which the daily
+`enrich` step refreshes for every CVE.
+
+**Exploit evidence.** The page answers for Metasploit and Exploit-DB separately: found, not found, or not
+checked. Metasploit's index is BSD-3-Clause and is in the daily files. Exploit-DB's index is GPL-2.0, so no
+copy of it is kept for the lookup: its entries are found one CVE at a time, from the sightings CIRCL records
+for exploit-db.com and from links in the CVE record. In a sample of 16 CVEs with an entry (23 December 2026)
+that found all 6 with an entry since June 2025 and 7 of the 10 older ones, so "no entry found" comes with a link to
+Exploit-DB's own search. As in the census, a Metasploit exploit module can set the "public weapon" floor and
+an Exploit-DB entry is shown, not scored.
+
+The browser's copy of the arithmetic is the `lookup-logic` block in `docs/index.html`. It takes its weights
+from this file's code (`scoring.method()`, in `docs/data/meta.json`), and `tests/test_lookup.py` runs it
+beside `scoring.py` on thousands of made-up flaws and fails when any answer differs.
 
 ## Running it
 
@@ -234,6 +273,8 @@ hand.
 | `data/spine/epss_history.json` | per CVE outside KEV: first scored day and the EPSS score at each window start |
 | `data/spine/kev_watchlist.json` | KEV listing dates and ransomware flags |
 | `data/spine/enrich.json` | per CVE: CISA SSVC, the Vulnrichment repository's copy, KEV due date and forensic triage, exploit entries, EU listing, CWE; and when each source was last reached |
+| `data/spine/lookup.json` | for every CVE with one: its KEV entry, Metasploit modules, Nuclei template and EU listing, for the CVE lookup |
+| `docs/data/lookup/<year>.json` | the same, split by CVE year for the site |
 | `data/history/changes.jsonl` | append-only log of what changed for each CVE, and of flaws entering, leaving or moving in the top 15 |
 | `data/history/ranks.json` | the top 15 of each of the last 35 days (the list of that day's last build), so the site can say what moved since the day before; filled back from git history on 18 December 2026 with `tools/backfill_ranks.py` |
 | `docs/data/epss_series.json` | the same daily scores for the site's trend chart, plus `wide`: days on which a quarter or more of the CVEs moved by a point or more |

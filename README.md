@@ -90,7 +90,8 @@ and technical-impact answers). Each CVE card also shows CISA's SSVC assessment, 
 deadline pair, public exploit code and a change history. The Threats tab is one ranked table of the 15
 highest scores, and the What changed page lists every logged event (a KEV listing, a deadline,
 a move in rank, score or EPSS). The same events are an Atom and a JSON feed (`data/feed.xml`,
-`data/feed.json`); the list itself is `data/top15.json` and `data/top15.csv`. The method, its limits
+`data/feed.json`); the list itself is `data/top15.json` and `data/top15.csv`. The CVE lookup page
+gives the same picture, with a score that leaves reach out, for any published CVE. The method, its limits
 and the commands are in [SCORING.md](SCORING.md).
 
 ## Running it locally

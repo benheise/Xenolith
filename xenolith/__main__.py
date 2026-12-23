@@ -462,8 +462,14 @@ def cmd_enrich(args) -> int:
     if meta_path.exists() and not args.no_sightings:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         watch = [t["score"]["v"] for t in meta.get("threats", []) + meta.get("earlier", []) if t.get("score", {}).get("v")]
-    out = enrich.run(cves, previous, today, records, watch=watch)
+    full: dict[str, dict] = {}
+    out = enrich.run(cves, previous, today, records, watch=watch, full=full)
     path.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    # The same downloads, for every CVE rather than the watchlist's: what the site's CVE lookup reads.
+    lpath = spine / "lookup.json"
+    index = enrich.lookup_index(json.loads(lpath.read_text(encoding="utf-8")) if lpath.exists() else {}, full, out["kev"].get("version", ""))
+    lpath.write_text(enrich.dump_lookup(index), encoding="utf-8")
+    print(f"enrich: lookup index holds {len(index['cves'])} CVEs")
     # The same records refresh the CVE details, so a changed CVSS score or description is picked up.
     dpath = spine / "cve_details.json"
     det = json.loads(dpath.read_text(encoding="utf-8")) if dpath.exists() else {}

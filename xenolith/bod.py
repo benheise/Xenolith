@@ -38,6 +38,11 @@ TABLE: dict[tuple[bool, bool, bool, bool], tuple[int, bool]] = {
 }
 
 
+def table() -> dict[str, list]:
+    """The 16 rows for the site's CVE lookup: {"1011": [days, triage]}, with a digit each for exposed, KEV, automatable, total."""
+    return {"".join(str(int(x)) for x in key): list(row) for key, row in TABLE.items()}
+
+
 def deadlines(in_kev: bool, automatable: str | None, impact: str | None) -> dict | None:
     """{"x": [days, triage], "n": [days, triage]} for an exposed and a not-exposed asset.
 
