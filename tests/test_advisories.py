@@ -92,7 +92,7 @@ class Run(unittest.TestCase):
             components={"rsc": SimpleNamespace(id="rsc", purl="pkg:npm/react-server-dom-webpack"),
                         "ssl": SimpleNamespace(id="ssl", purl="pkg:generic/openssl"),
                         "broken": SimpleNamespace(id="broken", purl="pkg:pypi/broken")},
-            cve_to_component={"CVE-2025-55182": "rsc"})
+            reviewed={"CVE-2025-55182": "rsc"})
         calls = []
 
         def post(url, payload):
@@ -147,7 +147,7 @@ class MorePackages(unittest.TestCase):
         cat = SimpleNamespace(
             components={"geoserver": SimpleNamespace(id="geoserver", purl="pkg:maven/org.geoserver/gs-main",
                                                      osv_packages=["pkg:maven/org.geoserver.security/gs-sec-jdbc"])},
-            cve_to_component={})
+            reviewed={})
         asked = []
 
         def post(url, payload):

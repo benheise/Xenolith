@@ -219,5 +219,5 @@ def run(cat, candidates: dict[str, tuple[str, str]], days: int, min_severity: st
                 results[comp].extend(query(sib, post))
             except fetch.FetchError as e:
                 errors.append(f"{comp} ({sib}): {e}")
-    return (gaps(results, set(cat.cve_to_component), candidates, since, min_severity, include_candidates, unrated),
+    return (gaps(results, set(cat.reviewed), candidates, since, min_severity, include_candidates, unrated),
             errors, len(asked))

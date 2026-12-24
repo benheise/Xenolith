@@ -10,6 +10,7 @@ import functools
 import http.server
 import json
 import threading
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -139,3 +140,134 @@ def test_old_product_address_opens_the_current_page(site, browser):
         page.wait_for_function("document.querySelector('#app h1, main h1')?.textContent !== 'Unknown product'")
         page.evaluate("location.hash = '#p=no%2Fsuch'")
         page.get_by_role("heading", name="Unknown product").wait_for()
+
+
+# ---------------------------------------------------------------- what vendors say, on a CVE's page
+
+CVE = "CVE-2021-44228"                    # on the watchlist, so its page asks no outside service
+
+FEEDS = [
+    {"id": "vendor", "name": "Example Vendor", "page": "https://vendor.example/{cve}", "file": "https://vendor.example/{cve_lower}.json", "read": "2026-12-24", "terms": "CC BY 4.0"},
+    {"id": "agency", "name": "Example Agency", "copy": True, "file": "https://agency.example/{cve}.json", "read": "2026-12-24", "terms": "Facts only"},
+    {"id": "slow", "name": "Slow Vendor", "read": "2026-12-01"},
+    {"id": "behind", "name": "Busy Vendor", "read": "2026-12-24", "left": 1500},
+]
+PRODUCTS = [["Example", name, "example/" + name.lower().replace(" ", "-").replace(".", "-")] for name in
+            ("Two Packages", "Partly Clear", "Suite", "Suite 4.1", "Suite 4.2", "Free Of It", "Same One", "Same Two", "Listed Only", "Refused")]
+STATEMENTS = [
+    ["vendor", "2026-12-20", [["a", "0", "log4j-core"], ["f", "0", "log4j-web 2.17.1"],          # one package fixed, the other not
+                              ["p", "1", "before 7.0"], ["n", "1", ""],                          # clear in some versions only
+                              ["n", "2,3", ""], ["f", "4", "4.2.9"],                             # the product is clear, one of its releases was not
+                              ["x", "5", ""], ["f", "6-7", "8.1"], ["d", "9", ""]]],
+    ["agency", "2026-12-19", [["l", "8", "< 3.2"], ["n", "5", ""]]],
+]
+
+
+def open_cve(page, site, *, wait="#sayers", feeds=FEEDS, **entry):
+    """The CVE's page with this entry in the "every CVE" file, whatever today's build holds."""
+    file = {"p": PRODUCTS, "d": [], "c": {CVE.split("-")[2]: {"b": ["2021-12-10", "apache", 10.0, "3.1a", "ayt"], **entry}}}
+    page.route("**/data/cve/**", lambda r: r.fulfill(json=file))
+    page.route("**/data/feeds.json", lambda r: r.fulfill(json=feeds))
+    page.goto(f"{site}#v={CVE}")
+    page.wait_for_selector(wait)
+
+
+def test_statements_are_named_for_what_they_say(site, browser):
+    with page_at(browser, 1440) as page:
+        open_cve(page, site, s=STATEMENTS)
+        labels = page.locator("#said [data-say]:not([data-say=''])").all_inner_texts()
+        assert [" ".join(x.split()) for x in labels] == ["Affected, no fix named 1", "No fix planned 1", "Fix released 4", "Affected, fix not stated 1",
+                                                         "Not affected in part 1", "Not affected 4", "Not present 1"]
+        page.click("#said [data-say='l']")
+        assert page.locator("#sayers details").count() == 1 and "Listed Only" in page.inner_text("#sayers") and "collects others' statements" in page.inner_text("#sayers")
+        assert "Slow Vendor (last read" in page.inner_text("#said")               # a feed that has gone quiet is not passed off as read today
+        assert "Busy Vendor (1,500 changed files not read yet)" in page.inner_text("#said")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_vex_download_gives_a_product_one_state(site, browser):
+    with page_at(browser, 1440) as page:
+        open_cve(page, site, s=STATEMENTS)
+        with page.expect_download() as d:
+            page.click("#sayvex")
+        vex = json.loads(Path(d.value.path()).read_text(encoding="utf-8"))
+    names = {c["bom-ref"]: c["name"] for c in vex["components"]}
+    said = {names[a["ref"]]: (v["analysis"]["state"], v["analysis"]["detail"]) for v in vex["vulnerabilities"] for a in v["affects"]}
+    assert len(said) == sum(len(v["affects"]) for v in vex["vulnerabilities"]) == len(names)
+    assert {n: s for n, (s, _) in said.items()} == {
+        "Two Packages": "exploitable", "Refused": "exploitable", "Listed Only": "exploitable", "Suite 4.1": "not_affected", "Suite 4.2": "resolved",
+        "Free Of It": "not_affected", "Same One": "resolved", "Same Two": "resolved"}
+    detail = said["Two Packages"][1]
+    assert "log4j-core" in detail and "log4j-web 2.17.1" in detail and detail.index("log4j-core") < detail.index("log4j-web")
+    left = next(p["value"] for p in vex["metadata"]["properties"] if p["name"] == "xenolith:left-out")
+    assert "example/partly-clear" in left and "example/suite" in left.split(", ")[-1]
+    same = next(v for v in vex["vulnerabilities"] if any(names[a["ref"]] == "Same One" for a in v["affects"]))
+    assert [names[a["ref"]] for a in same["affects"]] == ["Same One", "Same Two"] and same["analysis"]["response"] == ["update"]
+    refused = next(v for v in vex["vulnerabilities"] if any(names[a["ref"]] == "Refused" for a in v["affects"]))
+    assert refused["analysis"]["response"] == ["will_not_fix"]
+
+
+def test_who_uses_it_says_what_each_name_is(site, browser):
+    table = "https://reports.example/table"
+    with page_at(browser, 1440) as page:
+        page.route("**/data/signals.json", lambda r: r.fulfill(json=[{"id": "gangs", "name": "Example Matrix"}, {"id": "rules", "name": "Example Rules"}]))
+        open_cve(page, site, wait="#signals:not([hidden])", g=[["gangs", "ransomware", "", "Example Gang", "https://reports.example/1"], ["gangs", "ransomware", "", "Mora_001 (access broker)", table],
+                                                              ["gangs", "ransomware", "", "Hafnium (suspected state actor)", table], ["rules", "log", "", "Suspicious <b>JNDI</b> lookup", table]])
+        rows = [" ".join(x.split()) for x in page.locator("#signals .sig li").all_inner_texts()]
+        assert rows[:3] == ["Example Gang ransomware group, Example Matrix", "Mora_001 access broker, Example Matrix", "Hafnium suspected state actor, Example Matrix"]
+        assert rows[3].startswith("Suspicious <b>JNDI</b> lookup")                  # text from outside is shown, not run
+
+
+def test_an_exploited_entry_nobody_reviewed_says_so(site, browser):
+    def card(route):
+        answer = route.fetch()
+        data = answer.json()
+        data["cves"][CVE] = {**data["cves"][CVE], "fill": True}
+        route.fulfill(json=data)
+    with page_at(browser, 1440) as page:
+        page.route("**/data/cves.json", card)
+        open_cve(page, site, s=STATEMENTS)
+        assert "Nobody has reviewed the entry" in page.inner_text("#app")
+        assert "reviewed statements, counted once" not in page.inner_text("#app")
+
+
+def test_feeds_that_stopped_are_named_on_the_front_page(site, browser):
+    def meta(read):
+        def answer(route):
+            data = route.fetch().json()
+            assert set(data["counts"]["every_cve"]["read"].values()) != {""}            # where the build puts it
+            data["counts"]["every_cve"]["read"] = read
+            route.fulfill(json=data)
+        return answer
+    today, old = (str(date.today() - timedelta(days=n)) for n in (0, 9))
+    for read, expected in (({"Example Vendor": today, "Slow Vendor": old, "Lost Vendor": ""}, ["Slow Vendor (last read", "Lost Vendor (last read never)"]), ({"Example Vendor": today}, [])):
+        with page_at(browser, 1440) as page:
+            page.route("**/data/meta.json", meta(read))
+            page.goto(site)
+            page.wait_for_selector("#app h1")
+            text = page.inner_text("#app")
+            assert all(x in text for x in expected) and "Example Vendor (last read" not in text
+            assert ("not read lately" in text) is bool(expected)
+
+
+def test_enter_right_after_typing_opens_the_result(site, browser):
+    with page_at(browser, 1440) as page:
+        page.goto(site)
+        page.wait_for_selector("#app h1")
+        for text, expected in ((CVE.lower(), f"#v={CVE}"), ("log4j-core", "#c=log4j-core"), ("no such product", "#q=no+such+product")):
+            page.fill("#q", text)                                                   # in one go, as a paste does
+            page.press("#q", "Enter")
+            page.wait_for_function("h => location.hash === h", arg=expected)
+            page.wait_for_timeout(300)                                              # past the pause after which typing alone searches
+            assert page.evaluate("location.hash") == expected
+
+
+def test_a_package_repository_is_not_called_the_vendors_notices(site, browser):
+    key = a_product(lambda rows: any(r["e"] == "package-index" for r in rows))
+    if not key:
+        pytest.skip("no product in the built data has only a package repository")
+    with page_at(browser, 1440) as page:
+        page.goto(site + "#p=" + key)
+        page.wait_for_selector("#prows tr[data-i]")
+        page.wait_for_function("document.body.innerText.includes('What installing the product takes')")
+        assert "Package repository" in page.inner_text("#prows")

@@ -88,6 +88,21 @@ def test_installed_on_keeps_the_vendors_own_device_as_the_product():
     assert (row["supplier"], row["product"]) == ("Cisco", "Hyper-V")
 
 
+def test_a_title_that_names_both_makers_does_not_decide_against_the_publisher():
+    def product(title, category="installed_with", publisher="Schneider Electric CPCERT", platform="Microsoft"):
+        doc = _doc([{"category": category, "product_reference": "7", "relates_to_product_reference": "11", "full_product_name": {"product_id": "13", "name": "x"}}], ["13"])
+        doc["document"].update(title=title, publisher={"name": publisher})
+        doc["product_tree"]["branches"][1]["name"] = platform
+        (row,), _ = csaf.parse_advisory(doc, "https://example.com/a.json", {"CVE-2026-114938": "openjdk"}, "x")
+        return row["product"]
+    assert product("Schneider Electric: products affected by Microsoft vulnerabilities") == "DCE Virtual Appliance"          # Trumpf on Wibu's CodeMeter
+    assert product("Schneider Electric: products affected by Microsoft vulnerabilities", publisher="CERT@VDE") == "Hyper-V"      # both named, neither the publisher's
+    assert product("Schneider Electric: Hyper-V Cluster and Hyper-V Edge", platform="VMT") == "DCE Virtual Appliance"
+    assert product("Schneider Electric: VMT Hyper-V has several vulnerabilities", platform="VMT") == "Hyper-V"                # the subject, named in full (Pepperl+Fuchs)
+    assert product("t", "external_component_of") == "DCE Virtual Appliance"                                                    # the wrong way round (Endress+Hauser)
+    assert product("t", "external_component_of", publisher="Microsoft") == "Hyper-V"
+
+
 def test_composite_product_ids_resolve_to_names():
     doc = {"document": {"publisher": {"name": "Microsoft Security Response Center"}, "title": "t", "tracking": {"current_release_date": "2021-10-08"}},
            "product_tree": {"branches": [{"category": "vendor", "name": "Microsoft", "branches": [
@@ -109,9 +124,12 @@ def test_a_product_id_the_advisory_never_defines_is_skipped():
 
 
 def test_no_stored_statement_is_named_by_a_raw_product_id():
+    """Microsoft's VEX files join two of their own numbers ("18987-16820") for a package in a release. Other vendors'
+    item numbers can look the same (WAGO's 751-9301 is its Compact Controller 100), so only Microsoft's are checked."""
     for path in (ROOT / "data" / "assertions" / "csaf").glob("*.ndjson"):
         for line in path.read_text(encoding="utf-8").splitlines():
-            assert not re.fullmatch(r"\d+-\d+", json.loads(line)["product"]), path.name
+            row = json.loads(line)
+            assert not (row["product_key"].startswith("microsoft/") and re.fullmatch(r"\d+-\d+", row["product"])), path.name
 
 
 # ---------------------------------------------------------------- statement dates and merged rows

@@ -1,0 +1,305 @@
+# What a supplier's CSAF file gets wrong ("corrections" and "makers"), and what only a person can read in it ("remedies").
+#
+# corrections: CVE IDs that a file gets wrong.
+# A statement under the wrong CVE is shown where it doesn't belong and is missing where it does. Each entry
+# names a file, the CVE ID it says and the one it is about, with the evidence. Add one only when the CVE
+# records themselves settle it: the ID the file says is about something else, and the right CVE's record
+# cites the same advisory or describes the same flaw. A new entry makes the file be read again by itself.
+# It works for the vendors in csaf_providers.yaml, on the watchlist and in the "vendors" statement feed. Feeds with
+# one file per CVE (Red Hat, SUSE, Microsoft and the like) go by the file's name, and don't read this list.
+# Found on 24 December 2026 by comparing the flaw texts of 40,733 file and CVE pairs with the published records.
+
+corrections:
+  - file: hpe_aruba_networking_-_hpesbnw04678.json
+    says: CVE-2023-42398
+    means: CVE-2024-42398
+    why: HPESBNW04678 is from 2024; the record of CVE-2024-42398 cites it and describes the same Soft AP daemon flaw
+  - file: hpe_aruba_networking_-_hpesbnw04678.json
+    says: CVE-2023-42399
+    means: CVE-2024-42399
+    why: as above, for CVE-2024-42399
+  - file: hpe_aruba_networking_-_hpesbnw04678.json
+    says: CVE-2023-42400
+    means: CVE-2024-42400
+    why: as above, for CVE-2024-42400
+  - file: hpe_aruba_networking_-_2022-007.json
+    says: CVE-2021-23665
+    means: CVE-2022-23665
+    why: it stands between CVE-2022-23664 and -23666; the record of CVE-2022-23665 cites the advisory, and CVE-2021-23665 has no published record
+  - file: hpe_aruba_networking_-_2022-014.json
+    says: CVE-2022-3789
+    means: CVE-2022-37895
+    why: a digit is missing, between -37894 and -37896; the record of CVE-2022-37895 cites the advisory, and CVE-2022-3789 is a flaw in Tim Campus Confession Wall
+  - file: icsa-23-271-02.json
+    says: CVE-2023-4108
+    means: CVE-2023-41089
+    why: a digit is missing; the record of CVE-2023-41089 (DEXMA DEXGate) cites the advisory, and CVE-2023-4108 is a Mattermost flaw
+  - file: icsa-25-182-05.json
+    says: CVE-2021-43110
+    means: CVE-2022-43110
+    why: the record of CVE-2022-43110 (Voltronic Power, PowerShield) cites the advisory; CVE-2021-43110 is a flaw in a PHP shopping system
+  - file: vde-2021-044.json
+    says: CVE-2017-5753
+    means: CVE-2018-1285
+    why: the entry has the text of CVE-2018-1285, the XML flaw in Apache log4net, word for word; CVE-2017-5753 is Spectre
+  - file: vde-2020-033.json
+    says: CVE-2020-12499
+    means: CVE-2020-14509
+    why: the entry has the text of CVE-2020-14509, a flaw in CodeMeter, word for word; CVE-2020-12499 is a flaw in PLCnext Engineer
+  - file: icsa-15-041-02.json
+    says: CVE-2014-5109
+    means: CVE-2014-5409
+    why: the record of CVE-2014-5409 (GE Hydran M2) cites the advisory and describes the same flaw; CVE-2014-5109 is a flaw in Fonality trixbox
+
+# makers: files that name another company as the maker of all their products, most likely copied from its advisory.
+# Each names the file, the maker it says and the right one, as that company writes its name in its other files. Leave a file
+# alone when its products really are another maker's: Endress+Hauser's vde-2026-002 is about WAGO's controllers, which
+# it builds into its own systems.
+# Found on 24 December 2026 by comparing the makers in 10,122 files with their publishers.
+
+makers:
+  - file: vde-2021-013.json
+    says: PHOENIX CONTACT
+    means: WAGO
+    why: the records of its CVEs (CVE-2021-20993 to -20998) list the same switches, 0852-0303, -1305 and -1505, as WAGO's
+  - file: vde-2021-010.json
+    says: Pepperl+Fuchs
+    means: Endress+Hauser
+    why: the publisher, the title and the products are Endress+Hauser's (Proline Promag and Promass flow meters)
+  - file: vde-2021-048.json
+    says: Weidmueller
+    means: Lenze
+    why: the publisher, the title and the products are Lenze's (Embedded Line, 9400 servo inverters)
+  - file: vde-2025-059.json
+    says: MB connect line
+    means: Helmholz
+    why: the records of its CVEs (CVE-2025-41673 and others) list the REX 100 as Helmholz's and mbNET.mini as MB connect line's
+  - file: vde-2025-069.json
+    says: MB connect line
+    means: Helmholz
+    why: the record of CVE-2025-41688 lists the REX 200/250 and REX 300 as Helmholz's
+
+# remedies: what an advisory's texts offer, where no rule can read it.
+#
+# CISA files one text for all products and flaws of an advisory, and some can only be understood as a whole: "an update
+# fixes vulnerabilities 1, 3, 4, and 5", a list under the heading of another one, a product that is called by an old
+# name. An entry says what the products (a pattern for their whole names; without one, all of them) are offered for
+# the CVEs (without any, all of the file's), in the words of xenolith/statements/remedies.py:
+#
+#   fix       an update is out                       none      no update
+#   planned   an update is announced                 never     the vendor says there will be none
+#   advice    something that lowers the risk         unclear   the text doesn't say which products an update is for
+#
+# `text` is the passage it was read from. The entry holds as long as the file says the same, so an advisory that is
+# updated later goes by its new text. A new entry makes the file be read again by itself.
+# Read on 24 December 2026, after a review found "Fix released" on products that the text excludes.
+
+remedies:
+  - file: icsa-12-158-01.json
+    cves: [CVE-2012-2598]
+    offers: [never, advice]
+    text: The buffer overflow was not fixed, because the vulnerable DiagAgent is turned off by default and is no longer distributed or supported.
+    why: CVE-2012-2598 is the buffer overflow in DiagAgent
+  - file: icsa-12-256-01.json
+    cves: [CVE-2012-3028]
+    offers: [none, advice]
+    text: No patch is yet available for vulnerability 2
+    why: Siemens' SSA-864051 numbers the five, and CVE-2012-3028 is number 2
+  - file: icsa-13-011-03.json
+    products: MicroLogix 1100
+    cves: [CVE-2012-6440]
+    offers: [none, advice]
+    text: Because of limitations in the MicroLogix 1100 platform, none of the firmware updates will be able to fix this issue
+    why: CVE-2012-6440 is the web server's password flaw that the passage is about
+  - file: icsa-15-041-02.json
+    offers: [none, advice]
+    text: There is no method to update Hydran M2 devices released prior to October 2014.
+    why: the advisory lists only those
+  - file: icsa-15-125-01b.json
+    offers: [planned, advice]
+    text: Existing PCA Infusion Systems running Version 5.0 can be upgraded to Version 7.0 when it becomes available.
+    why: Version 7.0 was still waiting for the FDA
+  - file: icsa-16-061-02.json
+    products: 1769-L23E-.*
+    offers: [none, advice]
+    text: Rockwell Automation recommends that users of 1769-L23E-QB1B migrate to 1769-L24ER-BB1B and users of 1769-L23E-QBFC1B migrate to 1769-L24ER-QBFC1B.
+    why: another controller is no update; "the other affected versions listed above" get one
+  - file: icsa-16-061-02.json
+    products: 1756-EN(?:2F Series [AB]|2T Series [ABC]|2TR Series [AB]|3TR Series A)
+    offers: [none, advice]
+    text: users using previous series of the affected 1756 EtherNet/IP catalog numbers are urged to assess their risk and, if necessary, contact their local distributor or sales office in order to upgrade to a newer product line
+    why: firmware 10.010 is for the newest series of each only
+  - file: icsa-16-336-03.json
+    cves: [CVE-2016-8370]
+    offers: [never, advice]
+    text: The cryptographic algorithm vulnerability will not be addressed.
+    why: CVE-2016-8370 is the weak encryption
+  - file: icsa-16-336-03.json
+    cves: [CVE-2016-8368]
+    offers: [none, advice]
+    text: Mitsubishi Electric has released a product revision for newer devices with serial numbers 18072 and later to implement IP filtering
+    why: units that are in use get no update, and the filter "does not completely prevent unauthorized access"
+  - file: icsa-17-089-02.json
+    cves: [CVE-2017-6026, CVE-2017-6030]
+    offers: [fix]
+    text: Schneider Electric has released new firmware versions to address the predictable value range from previous values vulnerability and the use of insufficiently random values vulnerability
+    why: these are the two flaws it names
+  - file: icsa-17-089-02.json
+    cves: [CVE-2017-6028]
+    offers: [none, advice]
+    text: Schneider Electric has not released a product to address the insufficiently protected credentials vulnerability
+    why: CVE-2017-6028 is that flaw
+  - file: icsa-17-115-02.json
+    cves: [CVE-2017-6046]
+    offers: [never]
+    text: Sierra Wireless reports that the insufficiently protected credentials vulnerability will not be addressed.
+    why: CVE-2017-6046 is that flaw
+  - file: icsa-17-115-04.json
+    products: 1763-.*
+    offers: [none, advice]
+    text: There are no firmware versions to address these vulnerabilities in the Allen-Bradley MicroLogix 1100 or MicroLogix 1400 Series A controllers
+    why: catalog numbers that start with 1763 are the MicroLogix 1100
+  - file: icsa-17-124-01.json
+    cves: [CVE-2017-7923]
+    offers: [none]
+    text: Hikvision has not mitigated the password in configuration file vulnerability.
+    why: CVE-2017-7923 is that flaw
+  - file: icsa-17-143-01.json
+    products: ".*-HSDPA"
+    offers: [none, advice]
+    text: Moxa reports that the HSDPA devices have been phased out.
+    why: version 1.4 is for the HSPA devices
+  - file: icsa-17-320-02.json
+    offers: [none, advice]
+    text: Siemens recommends users upgrade to ETA4 (IEC 60870-5-104), MBSiA0 (Modbus/TCP slave) or DNPiA1 (DNP3/ TCP slave) firmware, respectively, on the SM-2558 COM Module, which is the successor to the SM-2556 Module.
+    why: that firmware runs on another module only
+  - file: icsa-17-325-01.json
+    products: (?:FL|RAD)-?\b.*
+    offers: [planned, advice]
+    text: PHOENIX CONTACT is actively working on discovering how these vulnerabilities affect its products and plans to release future updates as they become available.
+    why: Microsoft's update, which the text also names, is for the devices that run Windows
+  - file: icsa-18-310-02.json
+    products: ".* 1756-(?:ENBT|EN2F Series [AB]|EN2T Series [ABC]|EN2TR Series [AB]|EN3TR Series A)\\b.*"
+    offers: [none, advice]
+    text: 1756 ControlLogix EtherNet/IP Communications Modules, 1756-ENBT, all versions, 1756-EN2F Series A, all versions, Series B, all versions. 1756-EN2T, Series A, all versions, Series B, all versions, Series C, all versions. 1756-EN2TR Series A, all versions, Series B, all versions. 1756-EN3TR Series A. No direct mitigation provided.
+    why: firmware 11.001 is for the newest series of each only
+  - file: icsa-18-310-02.json
+    products: ".* 1756-EWEB Series [AB]|MicroLogix 1400 Controllers Series A"
+    offers: [unclear, advice]
+    text: For MicroLogix 1400 Controllers 1766-Lxxx, Series B or C, apply FRN 21.004 and later.
+    why: no passage says what users of these three can do
+  - file: icsa-19-155-01.json
+    cves: [CVE-2019-10998]
+    offers: [planned, advice]
+    text: Subscribe to PSIRT news as updates on the SD card vulnerability will be provided in the future.
+    why: CVE-2019-10998 is the flaw with the SD card
+  - file: icsa-20-014-01.json
+    products: CPE(?:100|115|302|305|310|330|400)|CPL410
+    offers: [fix]
+    text: "Version R9.85 CPE100 - Upgrade Kit: 41G2393-MS10-000-A5.zip"
+    why: the text lists an upgrade kit for each of these; the end of life it speaks of is the CPU/CRU320's
+  - file: icsa-20-070-06.json
+    products: MicroLogix 1100 .*
+    offers: [none]
+    text: Rockwell Automation reports that there are currently no mitigations for MicroLogix 1400 series A controllers or MicroLogix 1100 controllers.
+    why: it says so by name
+  - file: icsa-20-224-01.json
+    products: CENTUM CS 3000
+    offers: [never]
+    text: For CENTUM CS 3000 (including CENTUM CS 3000 Entry Class) R3.08.10 - R3.09.50 and CENTUM VP (including CENTUM VP Entry Class) R4.01.00 - R4.03.00, no patch will be available because these products are already end of support.
+    why: a later sentence about CENTUM CS 3000 is about an update of B/M9000CS on the same PC
+  - file: icsa-21-049-02.json
+    products: "FR Configurator(?: SW3)?|GX Configurator-QP|GX Explorer|GX IEC Developer|GX RemoteService-I|M_CommDTM-HART|MELSEC WinCPU Setting Utility"
+    offers: [never, advice]
+    text: "Mitsubishi Electric has no plans to release fixed versions for the following products:"
+    why: each of these is an entry of its own below that heading
+  - file: icsa-21-061-03.json
+    cves: [CVE-2020-12527, CVE-2020-12528, CVE-2020-12529, CVE-2020-12530, CVE-2020-35557, CVE-2020-35558, CVE-2020-35559, CVE-2020-35560, CVE-2020-35563, CVE-2020-35564, CVE-2020-35566, CVE-2020-35568, CVE-2020-35569, CVE-2020-35570]
+    offers: [fix]
+    text: MB connect line recommends users update mymbCONNECT24 and mbCONNECT24 to Version 2.71 or higher to mitigate many of these vulnerabilities. A future release will include mitigations for the remaining vulnerabilities found in CVE-2020-35567, CVE-2020-35565, and CVE-2020-35561.
+    why: the file has this text only under the three that remain
+  - file: icsa-21-250-01.json
+    cves: [CVE-2021-20598]
+    offers: [none, advice]
+    text: Mitsubishi Electric has released the fixed versions for CVE-2021-20594 and CVE-2021-20597 as shown below
+    why: the versions it lists are for those two, and all versions are affected by CVE-2021-20598
+  - file: icsa-22-090-07.json
+    offers: [none, advice]
+    text: There is no direct mitigation for this vulnerability in the Logix Designer application.
+    why: the new versions it names can only detect a changed program
+  - file: icsa-22-130-03.json
+    offers: [never, advice]
+    text: "The product has reached its End Of Life, the notification has been posted at: Lifecycle Notification."
+    why: '"regularly update software and applications" is advice in general'
+  - file: icsa-22-221-01.json
+    products: MELSEC iQ-R Series OPC UA Server Module.*
+    offers: [planned, advice]
+    text: "MELSEC iQ-R Series OPC UA Server Module: Mitsubishi Electric will release fixed software for this device in the near future."
+    why: the OPC UA server that another sentence tells to update is the one that the GOT2000 software talks to
+  - file: icsa-22-356-03.json
+    products: MELSEC iQ-R .*
+    offers: [fix, advice]
+    text: "For updatable products: Download a fixed firmware update file from the Mitsubishi Electric site and update the firmware."
+    why: >-
+      The refusal beside it ("the products cannot be updated") is headed "For non-updatable products". For the iQ-R modules
+      the firmware version decides which of the two applies; the MELIPC and iQ-L ones are refused by name.
+  - file: icsa-23-068-03.json
+    offers: [planned, advice]
+    text: "S+ Operations 3.3 SP2 (part of SPR2 2023.0): deploy the upcoming update for this version; planned release within Quarter (Q) 3 2023."
+    why: older versions are sent to 3.3 "with the updates described above"
+  - file: icsa-23-334-01.json
+    offers: [never, advice]
+    text: Delta Electronics has declared DOPSoft as end-of-life and recommends users to use DIAScreen instead.
+    why: the download it names is DIAScreen
+  - file: icsa-24-051-01.json
+    cves: [CVE-2024-23492]
+    offers: [none]
+    text: Commend has created new firmware version WS-CM 2.0 to address the first two issues.
+    why: CVE-2024-23492 is the third
+  - file: icsa-24-268-05.json
+    products: MXview One Central Manager Series
+    offers: [fix, advice]
+    text: "MXview One Cerntral Manager Series: Upgrade to v1.0.3"
+    why: the text misspells the product's name
+  - file: icsa-25-037-04.json
+    products: Cityworks with office companion
+    offers: [fix]
+    text: Trimble will be releasing updated versions to both 15.x (15.8.9 available January 28, 2025) and Cityworks 23.x software releases (23.10 available January 29, 2025).
+    why: 23.10 is the release that the file gives for it
+  - file: icsma-18-037-02.json
+    products: Optima (?:520|540|640)
+    offers: [fix]
+    text: GE's product updates are not available for the Optima 680, Revolution XQ/i, and THUNIS-800+ systems.
+    why: it says that the other products have one
+  - file: icsma-18-123-01.json
+    cves: [CVE-2018-8853, CVE-2018-8861]
+    offers: [none, advice]
+    text: Philips has also remediated hard-coded credential vulnerabilities for Brilliance iCT 4.x and above versions.
+    why: CVE-2018-8857 is that flaw; for the other two the text has only advice
+  - file: icsma-19-080-01.json
+    offers: [unclear, advice]
+    text: "Patches are currently available for the following affected models:"
+    why: the file leaves out the list of models
+  - file: vde-2018-008.json
+    offers: [fix]
+    text: Pepperl+Fuchs HMI devices running RM Shell 4 should be updated with RM Image 4 Security Patches 01/2017 to 05/2018 (18-33400C)
+    why: the text gives an update for each of the systems that the devices run
+  - file: vde-2021-014.json
+    products: 750-893
+    offers: [fix]
+    text: "| 750-893 | >=FW08 | June 2021 |"
+    why: only the notes give the fixed firmware, and the update's own entry leaves this controller out
+  - file: vde-2022-015.json
+    offers: [fix]
+    text: A new version (1.2.72) of the Benchmark Programming Tool, which closes the named vulnerability, is available for download
+    why: it stands in the notes only
+  - file: vde-2022-035.json
+    products: PFC 100|PFC 200|TP600|CC100
+    offers: [fix]
+    text: We recommend all effected users of the PFC 100 & PFC 200 product family to update to firmware version 03.10.08(22) or later.
+    why: the next sentence gives 03.10.09(22) for TP600 and CC100; the text says nothing about EC300
+  - file: vde-2022-035.json
+    products: EC300
+    offers: [unclear, advice]
+    text: We recommend all effected users of the PFC 100 & PFC 200 product family to update to firmware version 03.10.08(22) or later.
+    why: as above

@@ -102,7 +102,7 @@ class CsafTest(unittest.TestCase):
         "vulnerabilities": [
             {"cve": "CVE-2026-111497",
              "product_status": {"known_affected": ["GW-729", "CON"], "fixed": ["GW-7210"], "known_not_affected": ["BR"]},
-             "remediations": [{"category": "workaround", "product_ids": ["CON"]}],
+             "remediations": [{"category": "workaround", "details": "Turn off response compression.", "product_ids": ["CON"]}],
              "flags": [{"label": "component_not_present", "product_ids": ["BR"]}]},
             {"cve": "CVE-2099-0001", "product_status": {"known_affected": ["GW-729"]}},
         ],
@@ -123,6 +123,115 @@ class CsafTest(unittest.TestCase):
         for a in rows:
             check_schema(self, a)
 
+    def test_an_odd_file_or_list_costs_only_itself(self):
+        """What the last crawl stored from it stays, the other files and vendors are read, and the next crawl asks again."""
+        urls = [f"https://acme.example/csaf/{n}.json" for n in "ab"]
+        answers = {"https://acme.example/meta.json": {}, "https://odd.example/meta.json": {}, **{u: self.DOC for u in urls}}
+        lines, config = [], "providers:\n" + "".join(f"  - {{name: {n}, metadata: 'https://{n.lower()}.example/meta.json'}}\n" for n in ("Odd", "Acme"))
+        saved = csaf.fetch.get_json, csaf.list_documents
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "providers.yaml").write_text(config, encoding="utf-8")
+
+            def crawl(release):
+                csaf.fetch.get_json = lambda url, **_: answers[url]
+                csaf.list_documents = lambda meta, unread=None, log=None: [(u, release) for u in urls] if meta is answers["https://acme.example/meta.json"] else [][0]
+                results = csaf.crawl(Path(d) / "providers.yaml", catalog=catalog.load(), data_dir=Path(d), discover=False, log=lines.append)
+                rows = [json.loads(line) for line in (Path(d) / "assertions" / "csaf" / "acme.ndjson").read_text().splitlines()]
+                return results, sorted({a["source_url"] for a in rows}), json.loads((Path(d) / "state" / "csaf" / "acme.json").read_text())
+            try:
+                (odd, acme), stored, _ = crawl("1")
+                self.assertIn("IndexError", odd["error"])
+                self.assertEqual((acme["fetched"], acme["errors"], stored), (2, 0, urls))
+                answers[urls[0]] = {**self.DOC, "vulnerabilities": "none"}
+                (_, acme), stored, state = crawl("2")
+            finally:
+                csaf.fetch.get_json, csaf.list_documents = saved
+        self.assertEqual((acme["fetched"], acme["errors"], stored), (1, 1, urls))
+        self.assertEqual([state[u]["r"] for u in urls], ["1", "2"])
+        self.assertTrue(any(urls[0] in line for line in lines), lines)
+
+    def _crawler(self, folder, web, names=("Acme",)):
+        """crawl(listed URLs, release) for vendors on servers made of a dict: (results, URLs with rows, URLs asked for)."""
+        (Path(folder) / "providers.yaml").write_text("providers:\n" + "".join(f"  - {{name: {n}, metadata: 'https://{n.lower()}.csaf.example/meta.json'}}\n" for n in names), encoding="utf-8")
+        asked = []
+
+        def get_json(url, **_):
+            asked.append(url)
+            if isinstance(web.get(url), Exception):
+                raise web[url]
+            return web.get(url, {})
+        saved = csaf.fetch.get_json, csaf.list_documents
+        self.addCleanup(lambda: (setattr(csaf.fetch, "get_json", saved[0]), setattr(csaf, "list_documents", saved[1])))
+
+        def crawl(listed, release="1", unreadable=(), **more):
+            asked.clear()
+            csaf.fetch.get_json = get_json
+            csaf.list_documents = lambda meta, unread=None, log=None: unread.extend(unreadable) or [(u, release) for u in listed]
+            results = csaf.crawl(Path(folder) / "providers.yaml", catalog=catalog.load(), data_dir=Path(folder), discover=False, log=lambda *_: None, **more)
+            store = Path(folder) / "assertions" / "csaf" / "acme.ndjson"
+            return results, sorted({json.loads(line)["source_url"][-6:-5] for line in store.read_text().splitlines()}) if store.exists() else [], sorted(u[-6:-5] for u in asked if "/csaf/" in u)
+        return crawl
+
+    def test_an_answer_that_is_no_advisory_takes_nothing_away(self):
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "ab"]
+        for answer in ({}, {"error": "rate limit exceeded"}, []):
+            with tempfile.TemporaryDirectory() as d, self.subTest(answer=answer):
+                web = {u: self.DOC for u in urls}
+                crawl = self._crawler(d, web)
+                self.assertEqual(crawl(urls)[1:], (["a", "b"], ["a", "b"]))
+                web[urls[0]] = answer
+                (stats,), stored, _ = crawl(urls, "2")
+                self.assertEqual((stats["fetched"], stats["errors"], stored), (1, 1, ["a", "b"]))
+                web[urls[0]] = self.DOC
+                self.assertEqual(crawl(urls, "2")[1:], (["a", "b"], ["a"]))                 # asked for again, the next day
+
+    def test_a_withdrawn_advisory_takes_its_rows_along(self):
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcdefghi"]
+        with tempfile.TemporaryDirectory() as d:
+            crawl = self._crawler(d, {u: self.DOC for u in urls})
+            self.assertEqual(crawl(urls)[1], [*"abcdefghi"])
+            self.assertEqual(crawl(urls[1:], unreadable=["a folder"])[1], [*"abcdefghi"])
+            self.assertEqual(crawl(urls[1:])[1], [*"bcdefghi"])
+            self.assertEqual(crawl(urls[5:])[1], [*"bcdefghi"])                               # four at once: more likely a list cut short
+            self.assertEqual(crawl(urls)[1:], ([*"abcdefghi"], ["a"]))                       # it is back
+
+    def test_a_crawl_ends_in_time_and_leaves_a_silent_site_alone(self):
+        url = "https://acme.csaf.example/csaf/a.json"
+        with tempfile.TemporaryDirectory() as d:
+            web = {url: self.DOC, "https://beta.csaf.example/meta.json": csaf.fetch.NoAnswer("timed out")}
+            crawl = self._crawler(d, web, ("Beta", "Acme", "Gamma"))
+            beta, acme, gamma = crawl([url])[0]
+            self.assertIn("timed out", beta["error"])
+            self.assertEqual([acme["error"], gamma["error"]], ["csaf.example did not answer"] * 2)
+            web["https://beta.csaf.example/meta.json"] = {}
+            clock = iter([0, *[61] * 9])
+            saved, csaf.time.monotonic = csaf.time.monotonic, lambda: next(clock)
+            try:
+                results = crawl([url], minutes=1)[0]
+            finally:
+                csaf.time.monotonic = saved
+            self.assertEqual([r["error"] for r in results], ["this run had no time left for it"] * 3)
+
+    def test_a_site_that_wants_fewer_requests_is_left_alone(self):
+        urls, asked = [f"https://acme.example/csaf/{n}.json" for n in range(5)], []
+
+        def get_json(url, **_):
+            if url not in urls:
+                return {}
+            asked.append(url)
+            if len(asked) == 3:
+                raise csaf.fetch.Busy(f"{url}: HTTP 429")
+            return self.DOC
+        saved = csaf.fetch.get_json, csaf.list_documents
+        with tempfile.TemporaryDirectory() as d:
+            csaf.fetch.get_json, csaf.list_documents = get_json, lambda meta, unread=None, log=None: [(u, "1") for u in urls]
+            try:
+                stats = csaf.crawl_provider({"name": "Acme", "metadata": "https://acme.example/meta.json", "pause": 0.001}, catalog=catalog.load(),
+                                            data_dir=Path(d), log=lambda *_: None)
+            finally:
+                csaf.fetch.get_json, csaf.list_documents = saved
+        self.assertEqual((len(asked), stats["fetched"], stats["errors"], stats["remaining"]), (3, 2, 0, 3))
+
     def test_relationship_names_use_platform(self):
         doc = {"document": {"publisher": {"name": "Vendor"}, "tracking": {}},
                "product_tree": {
@@ -138,6 +247,45 @@ class CsafTest(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["product"], "Suite 9")
         self.assertIn("brotli-1.1.0", rows[0]["version"])
+
+    def test_a_product_filed_under_a_sort_or_a_release(self):
+        """Vendors put "Firmware" or a release where the product's name belongs."""
+        for path, full, expected in (
+                ([("vendor", "Jumo"), ("product_family", "Hardware"), ("product_name", "variTRON500 touch")], "", ("Jumo", "variTRON500 touch", "")),
+                ([("vendor", "iba"), ("product_family", "ibaLogic"), ("product_name", "5.7.3")], "ibaLogic 5.7.3", ("iba", "ibaLogic", "5.7.3")),
+                ([("vendor", "ABB"), ("product_name", "Ability OPTIMAX"), ("product_name", "6.1"), ("product_version_range", "vers:all/*")], "", ("ABB", "Ability OPTIMAX", "6.1")),
+                ([("vendor", "ABB"), ("product_family", "ABB M2M Gateway"), ("product_name", "SW"), ("product_version_range", "<=5.0.3")], "", ("ABB", "ABB M2M Gateway SW", "<=5.0.3")),
+                ([("vendor", "Phoenix Contact"), ("product_name", "Software"), ("product_version_range", "<2025.3.1")], "DaUM <2025.3.1", ("Phoenix Contact", "DaUM", "<2025.3.1")),
+                ([("vendor", "WAGO"), ("product_name", "Firmware"), ("product_version_range", "<04.07.01")], "WAGO Firmware <04.07.01", ("WAGO", "Firmware", "<04.07.01")),
+                ([("vendor", "Generic Vendor"), ("product_name", "VisuNet RM")], "", (None, "VisuNet RM", "")),
+                ([("vendor", "GeutebrÃ¼ck"), ("product_name", " G-Cam ")], "", ("Geutebrück", "G-Cam", ""))):
+            info = csaf._from_path(path, full)
+            self.assertEqual((info["vendor"], info["product"], info["version"]), expected)
+
+    def test_a_device_installed_on_its_firmware_stays_the_product(self):
+        leaf = lambda name, pid: {"category": "product_name", "name": name, "product": {"product_id": pid, "name": name}}
+        names, _ = csaf.index_product_tree({
+            "branches": [{"category": "vendor", "name": "MB connect line", "branches": [leaf("mbNET", "D"), {"category": "product_name", "name": "Firmware", "branches": [
+                {"category": "product_version", "name": "8.2.0", "product": {"product_id": "F", "name": "Firmware 8.2.0"}}]}]}],
+            "relationships": [{"category": "installed_on", "product_reference": "D", "relates_to_product_reference": "F", "full_product_name": {"product_id": "D:F", "name": "mbNET on Firmware 8.2.0"}}]})
+        self.assertEqual((names["D:F"]["product"], names["D:F"]["version"]), ("mbNET", "Firmware 8.2.0"))
+
+    def test_a_coordinators_advisory_and_names_that_name_nothing(self):
+        cat = catalog.load()
+        doc = json.loads(json.dumps(self.DOC))
+        doc["document"]["publisher"] = {"name": "CISA", "category": "coordinator"}
+        doc["product_tree"]["branches"][0]["name"] = "multiple"
+        doc["product_tree"]["branches"][0]["branches"][1]["name"] = "No product currently identified as affected"
+        rows, _ = csaf.parse_advisory(doc, "https://acme.example/csaf/a.json", cat.cve_to_component, "CISA")
+        self.assertEqual({(a["supplier"], a["product"]) for a in rows}, {("Several vendors", "Gateway OS"), ("Several vendors", "Console")})
+
+    def test_a_remediations_text_decides_the_verdict(self):
+        cat = catalog.load()
+        doc = json.loads(json.dumps(self.DOC))
+        doc["vulnerabilities"][0]["remediations"] = [
+            {"category": "vendor_fix", "details": "ABB does not plan to release an update for this product.", "product_ids": ["CON"]}]
+        rows, _ = csaf.parse_advisory(doc, "https://acme.example/csaf/a.json", cat.cve_to_component, "Acme")
+        self.assertEqual({a["product"]: a["verdict"] for a in rows}["Console"], "affected")
 
     def test_filename_cve(self):
         self.assertEqual(csaf._filename_cve("https://x/2026/msrc_cve-2026-111497.json"), "CVE-2026-111497")

@@ -59,6 +59,7 @@ EVIDENCE = (
     "vendor-advisory",  # vendor CSAF advisory / VEX
     "vendor-sbom",      # SBOM published by the vendor
     "notices-file",     # third-party notices / OSS attribution document
+    "package-index",    # the packages an appliance installs from its vendor's package repository
     "binary-scan",      # composition derived from scanning a downloadable artifact
     "community",        # contributed to this repository with a source link
 )

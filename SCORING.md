@@ -1,8 +1,8 @@
 # The Xenolith threat score
 
-Every flaw on the watchlist gets one score from 0 to 100. A higher score means the flaw deserves
-attention sooner. The Threats tab lists the 15 highest scores among flaws with a development in the
-last 90 days.
+Every flaw on the watchlist gets one score from 0 to 100, and so does every other flaw in CISA KEV.
+A higher score means the flaw deserves attention sooner. The Threats tab lists the 15 highest scores
+among watchlist flaws with a development in the last 90 days.
 
 The method is one file, [`xenolith/scoring.py`](xenolith/scoring.py). The site's
 ["How the score works"](https://benheise.github.io/Xenolith/#score) page prints its numbers from
@@ -200,11 +200,13 @@ before rounding, then the newer development.
 - **Top 15:** the 15 highest scores among flaws with a development in the last 90 days.
 - **Next in line:** the 10 highest scores outside that list: flaws passed by newer ones, flaws past
   the 90-day limit, and flaws with no exploitation report yet.
+- **Not in either:** the KEV flaws that the watchlist's rules leave out (`catalog/kev_rest.yaml`). They have a
+  card and a score, but nobody has reviewed them.
 
 ## What the score does not know
 
 - Your environment: whether you run the product, whether it faces the internet, what controls sit in front of it.
-- Flaws outside the watchlist, unless you look one up (next section). Only flaws in components and vendor engines shared by many products, and exploited flaws in widely deployed open-source servers such as WordPress, are scored. A flaw exploited before it has a CVE is tracked under its advisory ID, with the advisory's own CVSS score and no EPSS or KEV data (Cacti's 4HTTP2SHELL, `GHSA-5X85-G4VC-GQ53`, for one); a flaw with neither a CVE nor a public advisory waits in `catalog/candidates.yaml`.
+- Flaws outside the watchlist and CISA KEV, unless you look one up (next section). A flaw exploited before it has a CVE is tracked under its advisory ID, with the advisory's own CVSS score and no EPSS or KEV data (Cacti's 4HTTP2SHELL, `GHSA-5X85-G4VC-GQ53`, for one); a flaw with neither a CVE nor a public advisory waits in `catalog/candidates.yaml`.
 - Unreported attacks. KEV, vendor statements and EPSS all lag real activity.
 
 ## Looking up any CVE
@@ -213,9 +215,11 @@ The site's [CVE lookup](https://benheise.github.io/Xenolith/#lookup) scores any 
 CVE shows its census page and stored score. Any other CVE is scored in the visitor's browser with the
 same method, from the same kinds of source, with these differences:
 
-- **Reach is not measured.** It counts census products, and a CVE off the watchlist has none, so its 20
-  points stay at 0 and the page gives the range the score could fall in. Don't rank a looked-up score
-  against a census score without allowing for that.
+- **Reach is not measured.** It counts the watchlist's reviewed statements, and a CVE off the watchlist has
+  none, so its 20 points stay at 0 and the page gives the range the score could fall in. The page does list
+  what vendors say about the CVE, but those feeds cover a few vendors in depth and most not at all, so a count
+  of them would measure who publishes, not how far the flaw reaches. Don't rank a looked-up score against a
+  census score without allowing for that.
 - **No census reports and no sold exploits.** Those are recorded only for watchlist CVEs.
 - **LEV over 90 days only.** LEV since first scoring is not worked out; the score never uses it.
 - **KEV has a second source.** The listing comes from the site's daily copy, or from the KEV entry CISA
@@ -250,10 +254,10 @@ beside `scoring.py` on thousands of made-up flaws and fails when any answer diff
 
 The daily workflow runs these in order; the same commands work in a clone.
 
-    python -m xenolith epss     # today's EPSS, jumps to new 90-day highs, and the EPSS history LEV needs
-    python -m xenolith kev      # which watchlist CVEs are in CISA KEV
-    python -m xenolith enrich   # CISA SSVC, KEV detail, exploit availability, EU exploited list, CWE names
-    python -m xenolith build    # scores every CVE, ranks the entries, writes docs/data
+    python -m xenolith kev --fill   # CISA KEV: which CVEs are in it, and a place in the census for those the watchlist lacks
+    python -m xenolith epss         # today's EPSS, jumps to new 90-day highs, and the EPSS history LEV needs
+    python -m xenolith enrich       # CISA SSVC, KEV detail, exploit availability, EU exploited list, CWE names
+    python -m xenolith build        # scores every CVE, ranks the entries, writes docs/data
 
     python -m xenolith score                    # the current top 15 and next 10, with each part
     python -m xenolith score CVE-2026-114938    # one CVE's parts and what set them
@@ -355,9 +359,16 @@ still computes the old method, and switching back is one constant (`VERSION`).
   above). It can move such a flaw by 5 points at most, and because sightings are looked up only
   for flaws already on the Threats tab, it can only help a flaw stay there, never reach it.
 
+- **What vendors say, release by release** (`data/statements/`), beyond the statements that Reach counts.
+- **Who uses it, and detection rules** (`data/signals/`): groups, campaigns and ransomware that a public report
+  ties to the CVE, and Suricata, Sigma, Splunk, YARA, CrowdSec and other rules that name it. A named group isn't
+  counted as confirmation, because the sources collect reports of very different strength; the report is linked.
+- **Libraries** (`data/libraries/`): the open source packages the CVE is in and the products that list an affected
+  version. A listed version is a lead, not a statement, so it adds nothing to Reach.
+
 ## Enrichment sources and their terms
 
-Checked 1 December 2026. Every source is free and needs no login.
+The sources behind the last three items above are in [DATA_LICENSE.md](DATA_LICENSE.md). Checked 1 December 2026. Every source is free and needs no login.
 
 | Source | Used for | Terms |
 | --- | --- | --- |

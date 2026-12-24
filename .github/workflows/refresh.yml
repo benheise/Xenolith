@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       full_spine:
-        description: "Rebuild the product registry from the full cvelistV5 dump (runs automatically on Sundays)"
+        description: "Read all of NVD again for the CVE list (runs automatically on Sundays; other days read its recent changes)"
         type: boolean
         default: false
 
@@ -70,42 +70,48 @@ jobs:
       - name: Ingest incident trackers
         run: python -m xenolith trackers --src src
 
+      # Minutes on most days, like the step after it. The limits leave time for the rest when vendors' sites are slow.
       - name: Crawl vendor CSAF feeds (incremental)
-        run: python -m xenolith csaf || echo "::warning::No CSAF provider could be reached; keeping the stored statements"
+        run: python -m xenolith csaf --minutes 25 || echo "::warning::No CSAF provider could be reached; keeping the stored statements"
+
+      - name: Read what vendors say about every CVE (incremental)
+        run: python -m xenolith statements --minutes 45 || echo "::warning::No statement feed could be read; keeping the stored statements"
 
       - name: Parse vendor third-party notices (incremental)
         env:
           GITHUB_TOKEN: ${{ github.token }}   # GitHub's file-tree API for github_tree discovery rules
-        run: python -m xenolith notices
+        run: python -m xenolith notices || echo "::warning::The third-party notices were not read; keeping the stored inventories"
 
       - name: Ingest community submissions
         run: python -m xenolith community
 
-      - name: Rebuild product registry
+      # Every published CVE, from the CVE Program's daily archive. NVD fills in the score or product a record
+      # leaves out: its changes of the last eight days each day, and all of it on Sundays.
+      - name: Rebuild the CVE list and the product registry
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ inputs.full_spine }}" = "true" ] || [ "$(date -u +%u)" = "7" ]; then
-            mkdir -p /tmp/cvelist
-            gh release download --repo CVEProject/cvelistV5 --pattern '*_all_CVEs_at_midnight*' --dir /tmp/cvelist
-            cd /tmp/cvelist
-            for z in *.zip; do unzip -q -o "$z"; done
-            for z in *.zip; do unzip -q -o "$z" 2>/dev/null || true; done
-            CVES_DIR="$(find /tmp/cvelist -type d -name cves | head -1)"
-            cd "$GITHUB_WORKSPACE"
-            python -m xenolith spine --cves "$CVES_DIR"
-          else
-            echo "Not a full-registry day; keeping data/spine/products.ndjson"
-          fi
+          if [ "${{ inputs.full_spine }}" = "true" ] || [ "$(date -u +%u)" = "7" ]; then NVD=all; else NVD=modified; fi
+          mkdir -p /tmp/cvelist
+          gh release download --repo CVEProject/cvelistV5 --pattern '*_all_CVEs_at_midnight*' --dir /tmp/cvelist \
+            && python -m xenolith spine --cves "$(find /tmp/cvelist -name '*.zip*' | head -1)" --nvd "$NVD" \
+            || echo "::warning::The CVE list was not rebuilt; keeping data/cves and data/spine/products.ndjson"
+
+      # Before EPSS and the enrichment, which look up every CVE this step puts in the census.
+      - name: Give every CISA KEV entry a place in the census
+        run: python -m xenolith kev --fill || echo "::warning::KEV fetch failed; keeping catalog/kev_rest.yaml and data/spine/kev_watchlist.json"
 
       - name: Fetch EPSS scores, EPSS history for LEV, and CVE details for watchlist CVEs
         run: python -m xenolith epss || echo "::warning::EPSS fetch failed or was refused; keeping data/spine/epss.json"
 
-      - name: Check watchlist CVEs against CISA KEV
-        run: python -m xenolith kev || echo "::warning::KEV fetch failed; keeping data/spine/kev_watchlist.json"
-
       - name: Fetch CISA SSVC, KEV detail, exploit availability, EU exploited list and CWE names
         run: python -m xenolith enrich || echo "::warning::Enrichment failed; keeping data/spine/enrich.json"
+
+      - name: Read the open source advisories that the products' component lists are compared with
+        run: python -m xenolith libraries || echo "::warning::OSV.dev's advisories were not read; keeping data/libraries"
+
+      - name: Index who uses each CVE and which detection rules name it
+        run: python -m xenolith signals || echo "::warning::No threat or detection source could be read; keeping data/signals"
 
       - name: Build site data
         run: python -m xenolith build
@@ -114,7 +120,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs/data
+          git add data docs/data catalog/kev_rest.yaml
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0
@@ -142,6 +148,7 @@ jobs:
     needs: [test, refresh]
     if: ${{ always() && needs.test.result == 'success' && needs.refresh.result != 'failure' && needs.refresh.result != 'cancelled' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       pages: write
@@ -158,10 +165,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      # The pages for every CVE and product (docs/data/cve and the others in .gitignore) are made here only.
+      # FIRST's file of every EPSS score sorts the products' CVE lists; without it they go without that column.
       - name: Build site data
         run: |
           pip install -r requirements.txt
-          python -m xenolith build
+          curl -sSfL --retry 3 -o /tmp/epss.csv.gz https://epss.empiricalsecurity.com/epss_scores-current.csv.gz \
+            || { rm -f /tmp/epss.csv.gz; echo "::warning::EPSS file not downloaded; the products' CVE lists go without EPSS"; }
+          python -m xenolith build $([ -s /tmp/epss.csv.gz ] && echo "--epss /tmp/epss.csv.gz")
           python tools/csp_hash.py --write    # the page's script must match its Content-Security-Policy hash
 
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b   # v5.0.0

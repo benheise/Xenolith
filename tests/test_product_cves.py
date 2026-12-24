@@ -2,7 +2,7 @@
 
 import json
 
-from xenolith import build, catalog, identity
+from xenolith import build, catalog, cvesite, identity
 from xenolith.model import write_ndjson
 from xenolith.sources import cvelist
 
@@ -60,8 +60,8 @@ def test_build_unites_merged_entries_and_writes_shards(tmp_path):
     assert (pair["cv"], pair["kev"]) == (3, 2)                     # united, not the larger count
     assert "Remote Support(RS) & Privileged Remote Access(PRA)" in pair["a"] or pair["p"].startswith("Remote Support(RS)")
     assert "bomgar" in by["beyondtrust/remote-support"]["a"]
-    shard = json.loads((out / "product_cves" / f"{build.name_shard(pair['k']):02x}.json").read_text())
-    assert shard[pair["k"]]["c"] == ["CVE-2026-23900", "CVE-2025-1", "CVE-2024-12356"]   # newest first
+    shard = json.loads((out / "product_cves" / f"{build.name_shard(pair['k'], cvesite.SHARDS):03x}.json").read_text())
+    assert shard[pair["k"]]["v"] == ["2026-23900", "2025-1", "2024-12356"]               # newest first
     assert shard[pair["k"]]["k"] == {"CVE-2024-12356": "2024-12-19", "CVE-2026-23900": "2026-02-13"}
 
 

@@ -25,25 +25,73 @@ suppliers:
   microsoft: [msrc, microsoft security response center]
   f5: [f5 networks]
   apache software foundation: [apache, the apache software foundation, asf]
-  adobe: [adobe systems]
+  adobe: [adobe systems, magento adobe]
   vmware: [vmware by broadcom, broadcom vmware]
   ivanti: [pulse secure]
   citrix: [citrix systems, cloud software group, citrix netscaler, netscaler]
-  mitsubishi electric: [mitsubishi]
+  mitsubishi electric: [mitsubishi, mitsubishi electric iconics digital solutions, iconics mitsubishi electric]
   arista networks: [arista]
   manageengine: [manageengine zoho, zoho manageengine, zohocorp manageengine]
   tenable: [tenable network security]
   elastic: [elasticsearch, elastic nv, elasticsearch bv]
   siemens: [siemens productcert]
+  codesys: [3s software, 3ssoftware, 3s smart software solutions]   # renamed in 2020
   sick: [sick psirt]
   abb: [abb psirt]
-  schneider electric: [schneider electric cpcert, schneider]
-  hewlett packard enterprise: [hpe, hewlett packard enterprise development lp, hp enterprise]
+  schneider electric: [schneider electric cpcert, schneider, schneider electric software]
+  hewlett packard enterprise: [hpe, hewlett packard enterprise hpe, hewlett packard enterprise development lp, hp enterprise]
   fortinet: [fortinet psirt]
   oracle: [oracle america]
   juniper networks: [juniper]
   check point: [check point software technologies, checkpoint]
   red hat: [red hat product security]
+  aruba networks: [aruba, hpe aruba networking, aruba a hewlett packard enterprise company]
+  phoenix contact: [phoenix contact innominate security technologies, innominate]
+  johnson controls: [sensormatic electronics llc johnson controls, sensormatic electronics llc a subsidiary of johnson controls,
+                     exacq technologies johnson controls, kantech johnson controls]
+  belden: [hirschmann, belden hirschmann, hirschmann automation and control gmbh belden]
+  bently nevada: [baker hughes bently nevada, bently nevada baker hughes]
+  automated logic: [automated logic a carrier, automated logic corporation alc, automatedlogic]
+  emerson: [emerson electric, emerson process management]
+  ge: [general electric, general electric ge]
+  ge vernova: [ge veronva]
+  bbraun: [b braun, b braun medical]
+  red lion: [redlion, red lion controls, red lion europe]
+  dell: [dell emc]
+  argo project: [argoproj]
+  collabora: [collaboraoffice, collaboraonline]
+  glpi project: [teclib, teclib edition, glpi, glpi teclib]
+  grokability: [snipeitapp, snipe it, grokability snipe it project]
+  n8n: [n8n io]
+  owasp: [dependencytrack]
+  proxmox: [proxmox server solutions]
+  sidero labs: [siderolabs]
+  vates: [vatesfr]
+  lenovo: [lenovo group]
+  huawei: [huawei technologies]
+  tp link: [tplink, tp link systems]
+  tenda: [shenzhen tenda technology]
+  zyxel: [zyxel networks]
+  xiaomi: [mi]                       # NVD's name
+  qnap: [qnap systems]
+  digi: [digi international]
+  axis communications: [axis]
+  aveva: [aveva software]
+  tibco software: [tibco]
+  barracuda networks: [barracuda]
+  kaspersky: [kaspersky lab, kaspersky labs]
+  eset: [eset spol s r o, eset software]
+  grafana: [grafana labs]
+  redis: [redis labs, redislabs]
+  php: [php group, the php group]
+  python: [python software foundation]
+  postgresql: [postgresql global development group, the postgresql global development group]
+  nodejs: [node js, the node js project]
+  linux: [linux kernel, kernel org]
+  nagios: [nagios enterprises]
+  webpros: [cpanel]                                                 # cPanel L.L.C. and Plesk trade as WebPros
+  jenkins: [jenkins project]
+  eclipse foundation: [the eclipse foundation, eclipse]
   beyondtrust: [bomgar]                     # BeyondTrust bought Bomgar in 2018 and renamed its products
   progress: [progress software, progress software corporation]
   # Trackers, CVE records and statements use all three. "Amazon Linux", the publisher name in its
@@ -56,6 +104,203 @@ suppliers:
 # this name, so it carries the words people look for.
 supplier_names:
   amazon: Amazon Web Services (AWS)
+  aruba networks: HPE Aruba Networking (Aruba Networks)
+  bbraun: B. Braun
+  nodejs: Node.js
+
+# Suppliers that some sources write as one word. NVD's product names do: "phoenixcontact" for
+# Phoenix Contact, "dlink" for D-Link. Each name here also matches itself with the spaces and
+# punctuation left out, and is the name the site shows. List a supplier only when both spellings
+# are the same one: "Power Admin" (a monitoring vendor) and "poweradmin" (a DNS console) are not.
+supplier_spelling:
+  - "1000 Projects"
+  - Academy Software Foundation
+  - Acclaim Systems
+  - Active Web Softwares
+  - AJ Square
+  - Alt-N
+  - Aqua Security
+  - Arab Portal
+  - Array Networks
+  - Artica Tech
+  - Aruba Networks
+  - Automation Anywhere
+  - AutomationDirect
+  - avo-hq
+  - Beckman Coulter
+  - Best Practical
+  - Blue Coat
+  - BMC Software
+  - BoldThemes
+  - Brainstorm Force
+  - Capgo
+  - Carbon Black
+  - CentOS Web Panel
+  - Cerberus FTP
+  - Cerulean Studios
+  - China Mobile
+  - Click Studios
+  - Cloud Foundry
+  - Cloud Foundry Foundation
+  - CMS Made Simple
+  - Code Aurora
+  - code-projects
+  - Control iD
+  - Control Web Panel
+  - Craft CMS
+  - CRE Loaded
+  - D-Link
+  - Delta Controls
+  - Diebold Nixdorf
+  - Django Project
+  - DNN Software
+  - eG Innovations
+  - EIP Stack Group
+  - emarket-design
+  - "Entr'ouvert"
+  - Extreme Networks
+  - EZB Systems
+  - Fave Themes
+  - Feng Office
+  - Flexera Software
+  - Flock Safety
+  - Fluent Bit
+  - Fork CMS
+  - Foundation Agents
+  - Foxit Software
+  - Frog CMS Project
+  - Fuji Electric
+  - GE HealthCare
+  - Git for Windows
+  - Hanwha Vision
+  - HCL Software
+  - Heimdal Security
+  - Hitachi Energy
+  - Horner Automation
+  - Hugging Face
+  - Ignite Realtime
+  - Inductive Automation
+  - InHand Networks
+  - Insane Visions
+  - Invoice Ninja
+  - ISL Online
+  - Kata Containers
+  - Konica Minolta
+  - Kovid Goyal
+  - L-Soft
+  - LDAP Account Manager
+  - Linux Foundation
+  - Marketing Fire
+  - Mayuri K
+  - Micro Focus
+  - Mintplex Labs
+  - Mitsubishi Electric
+  - ModSecurity
+  - Mogh Tech
+  - NetArt Media
+  - NextAuth.js
+  - NLnet Labs
+  - NTT DOCOMO
+  - Nucleus CMS
+  - OCS Inventory NG
+  - October CMS
+  - One Identity
+  - Open ISES
+  - Open Quantum Safe
+  - Open Robotics
+  - OpenEMR
+  - OpenSolution
+  - OpenTelemetry
+  - OpenText
+  - Opto 22
+  - osCommerce
+  - Panda Security
+  - Pandora FMS
+  - PAX Technology
+  - Phoenix Contact
+  - PHP Heaven
+  - PHP iCalendar
+  - PHP-Fusion
+  - PHPJabbers
+  - Plain Black
+  - Podcast Generator
+  - projectworlds
+  - Pure Storage
+  - Red Hat
+  - Redgate
+  - Reprise Software
+  - Repute InfoSystems
+  - Ribbon Communications
+  - Rocket Software
+  - Rocket.Chat
+  - Rockwell Automation
+  - Romm.app
+  - Ruckus Wireless
+  - Samsung Open Source
+  - Saturday Drive
+  - Scooter Software
+  - Security Onion
+  - SEO Panel
+  - Sierra Wireless
+  - silex technology
+  - Simple Machines
+  - SimpleHelp
+  - Six Apart
+  - SocialEngine
+  - Software Toolbox
+  - Summer Pearl Group
+  - Sumo Logic
+  - TerraMaster
+  - Tips and Tricks HQ
+  - Tor Project
+  - TP-Link
+  - Trend Micro
+  - Turnkey Web Tools
+  - Tyche Softwares
+  - Ultimate Member
+  - Uncanny Owl
+  - Valve Software
+  - Voltronic Power
+  - WebsiteBaker
+  - WECON
+  - Western Digital
+  - Wind River
+  - WP Engine
+  - WP Staging
+  - WPGraphQL
+  - WPManageNinja
+  - WPMU DEV
+  - Xibo Signage
+  - Xzero Scripts
+  - YI Technology
+  - YSoft
+
+# CPEs that a CVE record or CISA puts on a product they don't name. NVD files older CVEs under them, so without
+# this those CVEs would land on the wrong product: a 1999 flaw of the NeXT computer on Alibaba's Fusion Next.
+cpe_apart:
+  # product: [CPE vendor:product]
+  alibaba-fusion/next: ["next:next"]
+  amd/ryzentm-master: ["amd:ryzen"]                                    # the utility, not the processor
+  bitdefender/gravityzone-update-server: ["bitdefender:gravityzone"]
+  f5/nginx-plus: ["f5:nginx"]                                          # the open source server
+  getzep/graphiti: ["graphiti:graphiti"]                               # a Ruby framework
+  heateor/social-login-wordpress: ["bestwebsoft:social_login"]
+  hewlett-packard-enterprise/hp-ux-oncplus: ["hp:hp-ux"]               # one part of HP-UX
+  hyperledger-firefly/firefly: ["firefly:firefly"]                     # a PHP application of 2007
+  ibm/websphere-automation: ["ibm:websphere"]
+  itsourcecode/real-estate-management-system: ["real_estate_management_software:real_estate_management_software"]
+  manageengine/servicedesk-plus-servicedesk-plus-msp-supportcenter-plus: ["manageengine:servicedesk_plus", "manageengine:supportcenter_plus"]
+  microsoft/git: ["git:git"]
+  microsoft/windows-8-1: ["microsoft:windows_rt_8.1"]
+  omeka/omeka-s: ["omeka:omeka"]                                       # Omeka Classic
+  siemens/simatic-step-7-safety-v18: ["siemens:simatic_step_7"]
+  tenda/tx9: ["tenda:tx9_pro_firmware"]
+  tp-link/ax1800: ["mi:ax1800_firmware"]                               # Xiaomi's
+  trellix/enterprise-security-manager: ["hp:enterprise_security_manager"]      # ArcSight ESM
+  vanquish/woocommerce-support-ticket-system: ["support_ticket_system_project:support_ticket_system"]
+  woocommerce/google-for-woocommerce: ["automattic:woocommerce"]
+  wpweb/woocommerce-social-login: ["yithemes:yith_woocommerce_social_login"]
+  yugabytedb/anywhere: ["yugabyte:yugabytedb"]
 
 products:
   # canonical supplier:
@@ -75,6 +320,10 @@ products:
   # Read before the canonical supplier's entry, for names that mean something else under this spelling.
   aws:
     opensearch engine: [opensearch]
+  n8n:
+    n8n: [npm n8n]
+  proxmox:
+    ve: [virtual environment]
   ivanti:
     connect secure: [pulse connect secure, ics]
     # Spellings in the IIS vendor inventory (iis-inventory) for products already in the census
@@ -91,6 +340,7 @@ products:
     storefront: [storefront server]
   f5:
     big ip: [bigip]
+    nginx open source: [nginx]                 # NVD's f5:nginx; F5's own records tell it from NGINX Plus
   fortinet:
     fortios: [forti os]
   tenable:
@@ -120,3 +370,5 @@ products:
     sitefinity: [sitefinity cms]
   sitecore:
     experience platform: [experience platform xp 10 x, xp]
+  webpros:
+    cpanel: [whm, cpanel whm, webhost manager, whm and wp2 wordpress squared, cpanel cloudlinux 6 centos 6, cloudlinux 6 centos 6]

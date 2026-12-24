@@ -26,10 +26,15 @@ Extractors (all run; results are merged and de-duplicated):
   license_groups     "Packages that use this license: (D-Bus 1.14.8, ...)" (Extreme Networks)
   jar_names          versioned jar file names in running text: "commons-text-1.10.0.jar" (ManageEngine)
   sbom            CycloneDX JSON, SPDX 2 JSON / tag-value, SPDX 3 JSON-LD, plain JSON arrays of
-                  {name, version} (JetBrains third-party-libraries.json)
+                  {name, version} (JetBrains third-party-libraries.json), Composer lock files
 
-Documents and discovery rules marked `render: true` are loaded in headless Chromium when
-the plain page is an empty client-side shell (see _get_rendered); never around a refusal.
+An SBOM's package URLs are kept, without version, so that a component can be looked up by what it
+is and not only by its name (xenolith/libraries.py).
+
+A document or discovery rule with `member: <regex>` is a zip or tar archive: the lists in the files
+whose path matches are united into one inventory. Documents and discovery rules marked
+`render: true` are loaded in headless Chromium when the plain page is an empty client-side
+shell (see _get_rendered); never around a refusal.
 """
 
 from __future__ import annotations
@@ -43,7 +48,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import yaml
 
@@ -51,10 +56,14 @@ from .. import fetch
 from ..catalog import Catalog, normalize_name
 from ..model import make_assertion, slug
 from ..versions import is_distro_version
+from . import sboms
 from .community_sbom import STATEMENT_CONFIDENCE
 
 SOURCE_ID = "notices"
-MAX_BYTES = 60 * 1024 * 1024
+# Raised when a reader keeps more than it did, so that what it read is read again.
+# sbom 2: package URLs; html 2: several versions of a component in one cell of a table
+READERS = {"sbom": 2, "html": 2, "workbook": 2}
+MAX_BYTES = 80 * 1024 * 1024
 MAX_PDF_PAGES = 800
 
 VERSION_TOKEN = re.compile(r"^[vV]?\d[\w.\-+~:]*$")
@@ -91,7 +100,8 @@ def plausible(name: str) -> bool:
 
 
 class _Tables(HTMLParser):
-    """Collect table rows (lists of cell text) from HTML."""
+    """Collect table rows (lists of cell text) from HTML. The lines and paragraphs of a cell stay apart, one to a line."""
+    BREAKS = {"p", "br", "div", "li"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -106,19 +116,24 @@ class _Tables(HTMLParser):
             self._row = []
         elif tag in ("td", "th") and self._row is not None:
             self._cell = []
+        elif tag in self.BREAKS and self._cell is not None:
+            self._cell.append("\n")
 
     def handle_endtag(self, tag):
         if tag in ("td", "th") and self._row is not None and self._cell is not None:
-            self._row.append(re.sub(r"\s+", " ", "".join(self._cell)).strip())
+            lines = (" ".join(line.split()) for line in "".join(self._cell).split("\n"))
+            self._row.append("\n".join(line for line in lines if line))
             self._cell = None
         elif tag == "tr" and self._row is not None and self.tables:
             if self._row:
                 self.tables[-1].append(self._row)
             self._row = None
+        elif tag in self.BREAKS and self._cell is not None:
+            self._cell.append("\n")
 
     def handle_data(self, data):
         if self._cell is not None:
-            self._cell.append(data)
+            self._cell.append(re.sub(r"\s+", " ", data))
 
 
 NAME_HEADERS = {"name", "component", "component(s)", "components", "component name", "package", "package name", "software", "library",
@@ -132,7 +147,7 @@ VERSION_HEADERS = {"version", "component version", "package version", "version n
 
 
 def _header_index(row: list[str]) -> tuple[int, int | None] | None:
-    low = [c.strip().lower().rstrip(":") for c in row]
+    low = [" ".join(c.lower().split()).rstrip(":") for c in row]
     ni = next((i for i, c in enumerate(low) if c in NAME_HEADERS), None)
     vi = next((i for i, c in enumerate(low) if c in VERSION_HEADERS), None)
     if ni is not None and vi is not None and ni != vi:
@@ -182,8 +197,13 @@ def ex_html_table(html: str | None) -> list[tuple[str, str]]:
         p.feed(html)
     except Exception:  # noqa: BLE001
         return []
+    return _table_rows(p.tables)
+
+
+def _table_rows(tables: list[list[list[str]]]) -> list[tuple[str, str]]:
+    """The components in tables with a name and a version column (or a name and a licence column)."""
     out = []
-    for table in p.tables:
+    for table in tables:
         idx = None
         for row in table:
             h = _header_index(row)
@@ -192,15 +212,22 @@ def ex_html_table(html: str | None) -> list[tuple[str, str]]:
                 continue
             got = _cells_at(row, idx) if idx else None
             if got and plausible(got[0]):
-                for name in _split_multi(got[0]):
-                    out.append((name, got[1]))
+                out += [(name, version) for name in _split_multi(got[0]) for version in _split_versions(got[1])]
     return out
+
+
+def _split_versions(cell: str) -> list[str]:
+    """BMC lists the versions of a component that a product has one below the other. Other lines go on in the next one."""
+    lines = cell.split("\n")
+    return lines if all(re.match(r"[v^~=]?\d", line) for line in lines) else [" ".join(lines)]
 
 
 def _split_multi(cell: str) -> list[str]:
     """'zlib, libpng' in a name cell lists several components (Oracle-style tables).
 
-    Commas inside parentheses belong to one name: 'BSAFE Software (CCME, MES, Crypto J)'."""
+    Commas inside parentheses belong to one name: 'BSAFE Software (CCME, MES, Crypto J)'. So does a line in
+    parentheses below it: 'Linux kernel', '(PA-Series only)'."""
+    cell = cell.replace("\n(", " (")
     if re.search(r"\([^)]*,[^)]*\)", cell):
         return [cell]
     parts = [p.strip() for p in re.split(r"\s*[,;]\s*|\n", cell) if p.strip()]
@@ -626,10 +653,10 @@ def ex_includes_prose(text: str) -> list[tuple[str, str]]:
     flat = re.sub(r"\s+", " ", text)
     out = []
     for m in INCLUDES.finditer(flat):
-        name = m.group("name").strip()
+        name = re.sub(r"^software (?:based on|with) ", "", m.group("name").strip())
         first = name.lower().split()[0]
         if name.lower() in {"software", "the following", "following", "open source", "third party"} \
-                or first in PROSE_STOP_FIRST or "written" in name.lower():
+                or first in PROSE_STOP_FIRST and not re.match(r"Material [A-Z]", name) or "written" in name.lower():
             continue
         if plausible(name):
             out.append((name, m.group("ver") or ""))
@@ -694,6 +721,8 @@ def ex_sbom(obj) -> list[tuple[str, str]]:
     if (manifest := ex_license_manifest(obj)):
         return manifest
     if isinstance(obj, list):
+        if obj and isinstance(obj[0], dict) and {"bundle", "dependencies"} <= set(obj[0]):
+            return ex_bundles(obj)
         # Plain JSON arrays of {"name", "version", ...} (JetBrains third-party-libraries.json)
         for c in obj:
             if isinstance(c, dict) and isinstance(c.get("name"), str) and c["name"].strip():
@@ -706,14 +735,20 @@ def ex_sbom(obj) -> list[tuple[str, str]]:
         while stack:
             c = stack.pop()
             if isinstance(c, dict):
-                if c.get("name"):
+                if c.get("name") and c.get("type") != "file":            # some list every file on the disk (TrueNAS 25.04: 75,000)
                     full = f"{c['group']}:{c['name']}" if c.get("group") else c["name"]
-                    out.append((full, str(c.get("version") or "")))
+                    out.append((package_name(full, str(c.get("purl") or "")), str(c.get("version") or "")))
                 stack.extend(c.get("components") or [])
     elif obj.get("spdxVersion"):
         for p in obj.get("packages") or []:
-            if p.get("name"):
-                out.append((p["name"], str(p.get("versionInfo") or "")))
+            if p.get("name") and p.get("primaryPackagePurpose") != "FILE":       # the scanned file itself
+                version = str(p.get("versionInfo") or "")
+                out.append((package_name(p["name"], _spdx_purl(p)), "" if version == "NOASSERTION" else version))
+    elif "content-hash" in obj and isinstance(obj.get("packages"), list):
+        # composer.lock: what a PHP product installs (Magento)
+        for c in obj["packages"]:
+            if isinstance(c, dict) and c.get("name"):
+                out.append((str(c["name"]), re.sub(r"^v(?=\d)", "", str(c.get("version") or ""))))
     elif "@graph" in obj:
         for e in obj["@graph"]:
             if isinstance(e, dict) and e.get("type") == "software_Package" and e.get("name"):
@@ -724,6 +759,84 @@ def ex_sbom(obj) -> list[tuple[str, str]]:
             if isinstance(c, dict) and c.get("name"):
                 out.append((str(c["name"]), str(c.get("version") or "")))
     return out
+
+
+def ex_bundles(packages: list[dict]) -> list[tuple[str, str]]:
+    """Adobe ColdFusion's package catalog: every version of every package, each with the jars it brings.
+    The newest version of each package is what an updated server has; Adobe's own jars carry the
+    release year as their version and are left out."""
+    from ..versions import version_key
+    held: dict[str, dict] = {}
+    for p in packages:
+        key = version_key(str(p.get("version") or ""))
+        if key and (p["bundle"] not in held or key > version_key(held[p["bundle"]]["version"])):
+            held[p["bundle"]] = p
+    return [(str(d["name"]), str(d.get("version") or "")) for p in held.values() for d in p.get("dependencies") or []
+            if d.get("name") and not re.match(r"20\d\d\.", str(d.get("version") or ""))]
+
+
+def _spdx_purl(package: dict) -> str:
+    return next((str(r.get("referenceLocator") or "") for r in package.get("externalRefs") or []
+                 if isinstance(r, dict) and r.get("referenceType") == "purl"), "")
+
+
+def package_name(name: str, purl: str) -> str:
+    """A package's name as its ecosystem writes it. Docker Scout writes a Maven package as group/artifact, everyone else
+    as group:artifact. Red Hat leaves the scope off an npm package, so that @types/node reads like Node.js; CycloneDX
+    has it as the group (@types:node)."""
+    if purl.startswith("pkg:maven/"):
+        return name.replace("/", ":", 1) if ":" not in name else name
+    if purl.startswith("pkg:npm/"):
+        full = short_purl(purl).removeprefix("pkg:npm/")
+        return full if re.split("[/:]", full)[-1].lower() == re.split("[/:]", name)[-1].lower() else name
+    return name
+
+
+def short_purl(purl: str) -> str:
+    """A package URL without version, qualifiers and subpath; "" for a distribution's package or none. Also for something
+    inside a package (pkg:pypi/pillow@13.0.0#thirdparty/raqm), which has a version of its own; in Go a subpath is a
+    part of the module, at the module's version. No package manager allows a name with "#" or "?" in it."""
+    m = re.match(r"pkg:([a-z0-9.+-]+)/([^@?#]+)", (purl or "").strip(), re.I)
+    if not m or m.group(1).lower() in DISTRO_PURL_TYPES or "#" in purl and m.group(1).lower() != "golang":
+        return ""
+    path = unquote(m.group(2)).strip("/")
+    return f"pkg:{m.group(1).lower()}/{path}" if path and not re.search(r"[#?]", path) else ""
+
+
+def sbom_purls(obj) -> dict[tuple[str, str], str]:
+    """{(normalized name, version): short package URL} for an SBOM's entries that have one."""
+    rows: list[tuple[str, str, str]] = []
+    if not isinstance(obj, dict):
+        return {}
+    if obj.get("bomFormat") == "CycloneDX":
+        stack = list(obj.get("components") or [])
+        while stack:
+            c = stack.pop()
+            if isinstance(c, dict):
+                stack.extend(c.get("components") or [])
+                if c.get("name"):
+                    full = f"{c['group']}:{c['name']}" if c.get("group") else c["name"]
+                    rows.append((package_name(full, str(c.get("purl") or "")), c.get("version"), c.get("purl")))
+    elif obj.get("spdxVersion"):
+        for p in obj.get("packages") or []:
+            if p.get("name"):
+                rows.append((package_name(p["name"], _spdx_purl(p)), p.get("versionInfo"), _spdx_purl(p)))
+    elif "content-hash" in obj:
+        rows = [(c["name"], re.sub(r"^v(?=\d)", "", str(c.get("version") or "")), f"pkg:composer/{c['name']}")
+                for c in obj.get("packages") or [] if isinstance(c, dict) and c.get("name")]
+    elif "@graph" in obj:
+        rows = [(e["name"], e.get("software_packageVersion"), e.get("software_packageUrl")) for e in obj["@graph"]
+                if isinstance(e, dict) and e.get("type") == "software_Package" and e.get("name")]
+    return {_component_key(name, str(version or "")): short for name, version, purl in rows if (short := short_purl(str(purl or "")))}
+
+
+def _component_key(name: str, version: str) -> tuple[str, str]:
+    return normalize_name(re.sub(r"\s+", " ", name).strip(" -–:;,")), re.sub(r"\s+", " ", version or "").strip(" ,;").lower()
+
+
+def is_sbom(body: bytes) -> bool:
+    """A CycloneDX or SPDX document, as opposed to a component list in a vendor's own layout."""
+    return bool(re.search(rb'"bomFormat"\s*:\s*"CycloneDX"|"spdxVersion"\s*:|^SPDXVersion:|"@context"\s*:\s*"https://spdx\.org', decompress(body), re.M))
 
 
 DISTRO_PURL_TYPES = {"deb", "apk", "rpm", "alpm", "opkg"}
@@ -774,21 +887,22 @@ def is_distro_component(c: dict) -> bool:
             or is_distro_version(c.get("version") or ""))
 
 
+def _spdx_tag_packages(text: str) -> list[tuple[str, str, str]]:
+    """(name, version, package URL) of an SPDX tag-value document's packages."""
+    rows: list[list[str]] = []
+    if "SPDXVersion:" in text:
+        for line in text.splitlines():
+            if line.startswith("PackageName:"):
+                rows.append([line.split(":", 1)[1].strip(), "", ""])
+            elif line.startswith("PackageVersion:") and rows:
+                rows[-1][1] = line.split(":", 1)[1].strip()
+            elif line.startswith("ExternalRef:") and " purl " in line and rows:
+                rows[-1][2] = line.split(" purl ", 1)[1].strip()
+    return [(package_name(n, p), "" if v == "NOASSERTION" else v, p) for n, v, p in rows if n]
+
+
 def ex_spdx_tag(text: str) -> list[tuple[str, str]]:
-    if "SPDXVersion:" not in text:
-        return []
-    out, name = [], None
-    for line in text.splitlines():
-        if line.startswith("PackageName:"):
-            if name:
-                out.append((name, ""))
-            name = line.split(":", 1)[1].strip()
-        elif line.startswith("PackageVersion:") and name:
-            out.append((name, line.split(":", 1)[1].strip()))
-            name = None
-    if name:
-        out.append((name, ""))
-    return out
+    return [(name, version) for name, version, _ in _spdx_tag_packages(text)]
 
 
 MAX_DECOMPRESSED = 300 * 1024 * 1024
@@ -816,14 +930,17 @@ def extract(body: bytes, content_type: str, url: str) -> tuple[list[dict], list[
             return [], [], "bzip2"
         lower_url = re.sub(r"\.bz2$", "", lower_url)
         ct = "application/json" if lower_url.endswith(".json") else ct
-    kind, text, html, obj = "text", "", None, None
+    kind, text, html, obj, sheets = "text", "", None, None, None
     if body[:5] == b"%PDF-" or "pdf" in ct or lower_url.endswith(".pdf"):
         kind, text = "pdf", pdf_to_text(body)
+    elif sboms.is_xlsx(body):
+        kind, sheets = "workbook", sboms.xlsx_tables(body)
     else:
         raw = body.decode("utf-8-sig", errors="replace")
         stripped = raw.lstrip()
         is_json = "json" in ct or lower_url.endswith(".json")
-        if (stripped.startswith("{") and (is_json or '"bomFormat"' in raw[:2000] or '"spdxVersion"' in raw[:2000] or '"@graph"' in raw[:4000])) \
+        marked = any(mark in raw[:4000] for mark in ('"bomFormat"', '"spdxVersion"', '"@graph"', '"content-hash"'))
+        if (stripped.startswith("{") and (is_json or marked)) \
                 or (stripped.startswith("[") and is_json):
             try:
                 obj = json.loads(raw)
@@ -838,6 +955,8 @@ def extract(body: bytes, content_type: str, url: str) -> tuple[list[dict], list[
     results: dict[str, list[tuple[str, str]]] = {}
     if obj is not None:
         results["sbom"] = ex_sbom(obj)
+    elif sheets is not None:
+        results["workbook"] = _table_rows(sheets)
     elif html and re.search(r"(?i)<title>\s*Index of /", html[:3000]):
         kind = "listing"
         results["source_archives"] = ex_source_archives(html)
@@ -876,6 +995,8 @@ def extract(body: bytes, content_type: str, url: str) -> tuple[list[dict], list[
             results["includes_prose"] = ex_includes_prose(text)
 
     distro = sbom_distro_keys(obj) if obj is not None else set()
+    purls = sbom_purls(obj) if obj is not None else {_component_key(n, v): short for n, v, p in _spdx_tag_packages(text)
+                                                     if (short := short_purl(p))}
     seen: dict[tuple[str, str], dict] = {}
     for rows in results.values():
         for name, ver in rows:
@@ -886,9 +1007,29 @@ def extract(body: bytes, content_type: str, url: str) -> tuple[list[dict], list[
                 seen[key] = {"name": name, "version": ver}
                 if key in distro:
                     seen[key]["pkg"] = "distro"
+                elif key in purls:
+                    seen[key]["purl"] = purls[key]
     used = [k for k, v in results.items() if v]
     comps = sorted(seen.values(), key=lambda c: (normalize_name(c["name"]), c["version"]))
     return comps, used, kind
+
+
+def extract_members(body: bytes, pattern: str) -> tuple[list[dict], list[str], str, bool]:
+    """extract() over the matching files of an archive, united: (components, extractors, kind, whether they are SBOMs)."""
+    seen: dict[tuple[str, str], dict] = {}
+    used: dict[str, None] = {}
+    kinds, are_sboms = set(), False
+    for name, data in sboms.members(body, pattern):
+        comps, via, kind = extract(data, "", name)
+        used.update(dict.fromkeys(via))
+        kinds.add(kind)
+        are_sboms = are_sboms or is_sbom(data)
+        for c in comps:
+            held = seen.setdefault((normalize_name(c["name"]), c["version"].lower()), c)
+            if held is not c and "purl" not in held and "purl" in c:
+                held["purl"] = c["purl"]
+    return (sorted(seen.values(), key=lambda c: (normalize_name(c["name"]), c["version"])), list(used),
+            "archive" if len(kinds) != 1 else kinds.pop(), are_sboms)
 
 
 # ----------------------------------------------------------------- registry and discovery
@@ -909,9 +1050,12 @@ def discover(rule: dict, log=print) -> list[dict]:
     product_prefix, product (fixed name), version_from_url (regex with group
     version applied to the URL when the link text has none), product_from_url
     (regex with group product applied to the URL; underscores become spaces),
-    rename (product name as found -> name to use), render (load the index in a
+    rename (product name as found -> name to use), separator (what stands
+    between a version's numbers when it isn't a dot: 12-2), latest (newest
+    versions kept per product; default all), render (load the index in a
     browser when its plain HTML has no matching links)}.
     """
+    from ..versions import version_key
     page = fetch.get_text(rule["index"], timeout=90)
     link_re = re.compile(rule["link"], re.I)
     title_re = re.compile(rule["title"], re.I)
@@ -936,8 +1080,15 @@ def discover(rule: dict, log=print) -> list[dict]:
             version = vm.group("version")
         if (url_prod and not product.strip(rule.get("product_prefix", ""))) or (url_ver and not version):
             continue                       # the URL didn't carry what the rule expects
+        if rule.get("separator"):
+            version = version.replace(rule["separator"], ".")
         docs.setdefault(url, {"supplier": rule["supplier"], "product": product, "version": version, "url": url,
                               "discovered_by": rule["index"]})
+    if rule.get("latest"):
+        kept: dict[str, list[dict]] = {}
+        for d in sorted(docs.values(), key=lambda d: version_key(d["version"]) or [], reverse=True):
+            kept.setdefault(d["product"], []).append(d)
+        docs = {d["url"]: d for found in kept.values() for d in found[: int(rule["latest"])]}
     log(f"  {rule['supplier']}: {len(docs)} documents linked from {rule['index']}")
     return list(docs.values())
 
@@ -953,9 +1104,13 @@ def discover_versions(rule: dict, log=print) -> list[dict]:
            exclude (regex), version_regex (group `version`), keep_latest_per_minor (bool),
            limit (int)}. versions_url may answer {field: [versions]} or a list of objects
     whose `field` holds the version; url_template may use {version} and {minor} (19.5).
+    With `versions_in_page` (regex, group `version`) versions_url is a page or text file, and
+    every match is a version (Rancher Prime, TrueNAS, Kubernetes' stable.txt).
     """
-    data = fetch.get_json(rule["versions_url"])
-    field = rule.get("field", "versions")
+    in_page = rule.get("versions_in_page")
+    data = [{"v": m.group("version")} for m in re.finditer(in_page, fetch.get_text(rule["versions_url"], timeout=90))] if in_page \
+        else fetch.get_json(rule["versions_url"])
+    field = "v" if in_page else rule.get("field", "versions")
     if isinstance(data, list):                  # a list of objects (GitLab's tags API): take `field` of each
         raw = [item.get(field) for item in data if isinstance(item, dict)]
     else:
@@ -966,7 +1121,7 @@ def discover_versions(rule: dict, log=print) -> list[dict]:
     if rule.get("version_regex"):               # "19.5.6+ee.0" -> "19.5.6"
         vre = re.compile(rule["version_regex"])
         versions = list(dict.fromkeys(m.group("version") for v in versions if (m := vre.search(v))))
-    versions = [v for v in versions if re.match(r"^\d+(\.\d+)*$", v)]
+    versions = list(dict.fromkeys(v for v in versions if re.match(r"^\d+(\.\d+)*$", v)))
     key = lambda v: [int(x) for x in v.split(".")]
     versions.sort(key=key, reverse=True)
     if rule.get("keep_latest_per_minor", True):
@@ -1009,8 +1164,9 @@ def discover_autoindex(rule: dict, log=print) -> list[dict]:
     rule: {type: autoindex, supplier, index, file (regex for the notice file name),
            products: {directory: product name, or {name, version, latest}},
            version (regex with group v, searched in each version directory name),
+           separator (what stands between its numbers when it isn't a dot: 12_11_187),
            exclude (regex on version directory names), latest (newest versions kept per
-           product, default 3)}
+           product, default 3), per_minor (only the newest of each major.minor line)}
     """
     from ..versions import version_key
     file_re = re.compile(rule.get("file", r"(?i)notice.*\.pdf$"))
@@ -1033,10 +1189,14 @@ def discover_autoindex(rule: dict, log=print) -> list[dict]:
             if not entry.endswith("/") or (exclude and exclude.search(name)):
                 continue
             m = ver_re.search(name)
-            if m and m.group("v") and version_key(m.group("v")) is not None:
-                versions.setdefault(m.group("v"), entry)
-        found = []
+            v = (m.group("v") or "").replace(rule.get("separator", "."), ".") if m else ""
+            if version_key(v) is not None:
+                versions.setdefault(v, entry)
+        found, lines = [], set()
         for v in sorted(versions, key=version_key, reverse=True)[: int(rule.get("max_folders", 12))]:
+            line = v.split(".")[:2]
+            if rule.get("per_minor") and tuple(line) in lines:
+                continue
             folder = base + directory.strip("/") + "/" + versions[v]
             try:
                 files = _listing(folder)
@@ -1050,6 +1210,7 @@ def discover_autoindex(rule: dict, log=print) -> list[dict]:
             else:
                 continue
             found.append(v)
+            lines.add(tuple(line))
             docs.append({"supplier": rule["supplier"], "product": product, "version": v,
                          "url": url, "discovered_by": base + directory.strip("/") + "/"})
             if len(found) >= keep:
@@ -1300,6 +1461,8 @@ def rule_start(rule: dict) -> str:
     if rule.get("type") == "apple_releases":
         from . import apple
         return rule.get("index") or apple.RELEASES_URL
+    if rule.get("type") == "git_tags":
+        return f"https://github.com/{rule['repo']}/tags"
     return rule.get("index") or rule.get("versions_url") or ""
 
 
@@ -1341,13 +1504,16 @@ def load_registry(path: Path, *, discover_docs: bool = True, log=print) -> list[
                              else discover_version_table(rule, log=log) if kind == "version_table"
                              else discover_file_index(rule, log=log) if kind == "file_index"
                              else discover_github_tree(rule, log=log) if kind == "github_tree"
+                             else sboms.discover_container_image(rule, log=log) if kind == "container_image"
+                             else sboms.discover_git_tags(rule, _exists, log=log) if kind == "git_tags"
+                             else sboms.discover_package_repo(rule, log=log) if kind == "package_repo"
                              else discover(rule, log=log))
                 for d in found:
-                    if rule.get("render"):
-                        d = {**d, "render": True}
+                    d = {**d, **{k: rule[k] for k in ("render", "member") if rule.get(k)}}
                     docs.setdefault(d["url"], {**d, **doc_provenance(d, rule)})
-            except fetch.FetchError as e:
-                log(f"  ! discovery failed for {rule.get('index') or rule.get('versions_url')}: {e}")
+            except Exception as e:  # noqa: BLE001 - one page with an odd answer must not stop the others
+                what = e if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
+                log(f"  ! discovery failed for {rule.get('index') or rule.get('versions_url') or rule.get('repo') or rule.get('supplier')}: {what}")
     return list(docs.values())
 
 
@@ -1389,6 +1555,14 @@ def infer_provenance(url: str, supplier: str, cfg: dict) -> dict:
         elif kind == "version_table":
             if url.startswith(rule["index"] + "#"):
                 return doc_provenance({}, rule)
+        elif kind == "container_image":
+            for image, _ in sboms._specs(rule):
+                page = sboms.image_page(image).split("?")[0]
+                if url.startswith(page + "?"):
+                    return doc_provenance({"discovered_by": page}, rule)
+        elif kind == "git_tags":
+            if url.startswith(rule["url_template"].split("{", 1)[0]):
+                return doc_provenance({"discovered_by": f"https://github.com/{rule['repo']}/tags"}, rule)
         elif kind == "jetbrains":
             if re.match(r"https://(?:resources|download)\.jetbrains\.com/", url):
                 return doc_provenance({"discovered_by": rule["versions_url"]}, rule)
@@ -1454,9 +1628,13 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
     today = date.today()
     cutoff = (today - timedelta(days=refresh_days)).isoformat()
 
+    def outdated(st: dict) -> bool:
+        return st.get("status") == "ok" and st.get("reader", 1) < READERS.get(st.get("kind"), 1)
+
     def due(d):
         st = state.get(d["url"])
-        return st is None or st.get("fetched", "") < cutoff or not inventory_path(data_dir, d).exists() and st.get("status") == "ok"
+        return st is None or st.get("fetched", "") < cutoff or outdated(st) \
+            or not inventory_path(data_dir, d).exists() and st.get("status") == "ok"
 
     todo = [d for d in docs if due(d)]
     todo.sort(key=lambda d: state.get(d["url"], {}).get("fetched", ""))   # never-fetched first
@@ -1465,33 +1643,43 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
     for d in todo[:max_fetch]:
         url = d["url"]
         inline = d.get("components")        # discovery that already produced the component list (Apple)
-        rendered = False
+        rendered, digest = False, ""
         if inline is not None:
             body, ctype = json.dumps(inline, sort_keys=True).encode(), "application/json"
         else:
             try:
                 if d.get("render"):
                     body, ctype, rendered = _get_rendered(url)
+                elif d.get("image"):
+                    (body, digest), ctype = sboms.attached_sbom(d["image"]), "application/json"
                 else:
                     body, ctype = _get(url)
-            except fetch.FetchError as e:
+            except fetch.Busy as e:
                 stats["errors"] += 1
-                state[url] = {**state.get(url, {}), "fetched": today.isoformat(), "status": "error", "error": str(e)[:200]}
-                log(f"  ! {e}")
+                log(f"  ! {e}")              # not recorded: the next run asks again
+                continue
+            except Exception as e:  # noqa: BLE001 - nor one bad answer the crawl
+                stats["errors"] += 1
+                what = str(e) if isinstance(e, fetch.FetchError) else f"{url}: {type(e).__name__}: {e}"
+                state[url] = {**state.get(url, {}), "fetched": today.isoformat(), "status": "error", "error": what[:200]}
+                log(f"  ! {what}")
                 continue
         stats["fetched"] += 1
         # A rendered page's markup carries per-load tokens; its text is what stays put.
         sha = hashlib.sha256(html_to_text(body.decode("utf-8")).encode("utf-8") if rendered else body).hexdigest()
         inv = inventory_path(data_dir, d)
-        if state.get(url, {}).get("sha") == sha and inv.exists():
+        if state.get(url, {}).get("sha") == sha and inv.exists() and not outdated(state[url]):
             state[url].update(fetched=today.isoformat())
             stats["unchanged"] += 1
             continue
         try:
             if inline is not None:
-                comps, used, kind = inline, list(d.get("via") or ["inline"]), d.get("kind", "inline")
+                comps, used, kind, sbom = inline, list(d.get("via") or ["inline"]), d.get("kind", "inline"), False
+            elif d.get("member"):
+                comps, used, kind, sbom = extract_members(body, d["member"])
             else:
                 comps, used, kind = extract(body, ctype, url)
+                sbom = kind in ("sbom", "text") and is_sbom(body)
         except Exception as e:  # noqa: BLE001 - one bad document must not stop the crawl
             stats["errors"] += 1
             state[url] = {"fetched": today.isoformat(), "status": "error", "error": f"parse: {e}"[:200], "sha": sha}
@@ -1500,7 +1688,7 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
         status = "ok" if comps else "empty"
         stats["parsed" if comps else "empty"] += 1
         state[url] = {"fetched": today.isoformat(), "status": status, "sha": sha, "n": len(comps),
-                      "via": used, "kind": kind, **({"rendered": True} if rendered else {})}
+                      "via": used, "kind": kind, **({"rendered": True} if rendered else {}), **({"reader": READERS[kind]} if kind in READERS else {})}
         if comps:
             write_inventory(inv, {
                 "supplier": d["supplier"], "product": d["product"], "version": d.get("version", ""),
@@ -1508,6 +1696,8 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
                 "extractors": used, "components": comps,
                 "found_via": d.get("found_via", "hand-listed"), "discovery_path": d.get("discovery_path", []),
                 **({"rendered": True} if rendered else {}),
+                **({"evidence": "vendor-sbom"} if sbom else {"evidence": d["evidence"]} if d.get("evidence") else {}),
+                **({"artifact": d["image"], "artifact_sha256": digest.removeprefix("sha256:")} if d.get("image") else {}),
             })
         log(f"  {d['supplier']} {d['product']} {d.get('version', '')}: {len(comps)} components via {', '.join(used) or 'nothing'}")
     stats["remaining"] = max(0, len(todo) - max_fetch)
@@ -1716,6 +1906,19 @@ def load_corrections(registry_path: Path) -> list[dict]:
     return out
 
 
+def set_aside(inv: dict, corrections: list[dict]) -> dict[int, int]:
+    """{position in an inventory's list: which correction says that entry is wrong}"""
+    rules = [(i, r) for i, r in enumerate(corrections)
+             if r["supplier"] == inv.get("supplier") and r["_product"].fullmatch(inv.get("product", ""))]
+    out = {}
+    for at, c in enumerate(inv.get("components", []) if rules else []):
+        for i, r in rules:
+            if r["_name"].fullmatch(c["name"]) and r["_version"].fullmatch(c.get("version") or ""):
+                out[at] = i
+                break
+    return out
+
+
 def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None = None) -> tuple[list[dict], dict]:
     """Match every stored inventory against the watchlist.
 
@@ -1729,37 +1932,34 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
     for _, inv in iter_inventories(data_dir):
         stats["inventories"] += 1
         stats["components"] += len(inv.get("components", []))
-        rules = [(i, r) for i, r in enumerate(corrections)
-                 if r["supplier"] == inv.get("supplier") and r["_product"].fullmatch(inv.get("product", ""))]
+        wrong = set_aside(inv, corrections)
         hits: dict[str, list[dict]] = {}
         aside: dict[str, list[tuple[dict, dict]]] = {}
         image = evidence_is_distro(inv)
-        for c in inv.get("components", []):
+        for at, c in enumerate(inv.get("components", [])):
             # Scanner findings carry a confidence; below the line they stay searchable
             # in the inventory but don't become statements (xenolith-scanner's docs/design.md).
             if c.get("confidence") is not None and float(c["confidence"]) < STATEMENT_CONFIDENCE:
                 continue
-            cid = catalog.match_component(c["name"], c.get("version", ""))
+            cid = catalog.match_component(c["name"], c.get("version", ""), purl=c.get("purl", ""))
             if not cid:
                 continue
-            rule = next(((i, r) for i, r in rules if r["_name"].fullmatch(c["name"])
-                         and r["_version"].fullmatch(c.get("version") or "")), None)
-            if rule:
-                used[rule[0]] += 1
+            if at in wrong:
+                used[wrong[at]] += 1
                 stats["set_aside"] += 1
-                aside.setdefault(cid, []).append((c, rule[1]))
+                aside.setdefault(cid, []).append((c, corrections[wrong[at]]))
                 continue
             hits.setdefault(cid, []).append(c)
         for cid, comps in hits.items():
             stats["matches"] += 1
             listed = "; ".join(f"{c['name']} {c['version']}".strip() for c in comps[:6])
             dropped = aside.get(cid, [])
-            set_aside = ""
+            not_counted = ""
             if dropped:
                 listed_aside = list(dict.fromkeys(f"{c['name']} {c['version']}".strip() for c, _ in dropped))
                 names = ", ".join(listed_aside[:3]) + (f" and {len(listed_aside) - 3} more" if len(listed_aside) > 3 else "")
                 reasons = "; ".join(dict.fromkeys(r["reason"].strip().rstrip(".") for _, r in dropped))
-                set_aside = f" Not counted: {names} ({reasons})."
+                not_counted = f" Not counted: {names} ({reasons})."
             pv = inv.get("version", "")
             evidence = inv.get("evidence", "notices-file")
             # A distribution's packages (from a dpkg, rpm or apk database, or with a version only a
@@ -1773,10 +1973,11 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
             versions = ", ".join(dict.fromkeys(v for c in checked if (v := c.get("version") or version_in_name(c["name"]))))
             skipped = list(dict.fromkeys(f"{c['name']} {c['version']}".strip() for c in comps if c not in checked))
             if skipped:
-                set_aside += (f" Distribution package version{'s' if len(skipped) > 1 else ''} not range-checked: "
-                              + ", ".join(skipped[:4]) + (f" and {len(skipped) - 4} more" if len(skipped) > 4 else "") + ".")
+                not_counted += (f" Distribution package version{'s' if len(skipped) > 1 else ''} not range-checked: "
+                                + ", ".join(skipped[:4]) + (f" and {len(skipped) - 4} more" if len(skipped) > 4 else "") + ".")
             where = {"notices-file": f"Listed in {inv['supplier']}'s open source notices",
                      "vendor-sbom": f"Listed in {inv['supplier']}'s published SBOM",
+                     "package-index": f"Installed from {inv['supplier']}'s package repository",
                      "binary-scan": f"Found by a contributed binary scan ({inv.get('tool') or 'tool not stated'})"}[evidence]
             out.append(make_assertion(
                 component=cid,
@@ -1793,10 +1994,10 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
                            + list(dict.fromkeys(e for _, r in dropped for e in r["evidence"])),
                 notes=f"{where} for {inv['product']}{' ' + pv if pv else ''} as: {listed}."
                       + (f" Artifact: {inv['artifact']} (sha256 {inv['artifact_sha256'][:16]}…)." if inv.get("artifact_sha256") else "")
-                      + set_aside,
-                category=({"notices-file": DISTRO_NOTICES, "vendor-sbom": DISTRO_SBOM, "binary-scan": DISTRO_SCAN}
+                      + not_counted,
+                category=({"notices-file": DISTRO_NOTICES, "vendor-sbom": DISTRO_SBOM, "package-index": DISTRO_REPO, "binary-scan": DISTRO_SCAN}
                           if packaged else {"notices-file": "Third-party notices", "vendor-sbom": "Vendor SBOM",
-                                            "binary-scan": "Binary scan"})[evidence],
+                                            "package-index": "Package repository", "binary-scan": "Binary scan"})[evidence],
                 updated=inv.get("retrieved", ""),
                 component_version=versions,
                 found_via=inv.get("found_via", ""),
@@ -1810,7 +2011,8 @@ def assertions(catalog: Catalog, data_dir: Path, corrections: list[dict] | None 
 DISTRO_SCAN = "Binary scan (distribution packages)"
 DISTRO_SBOM = "Vendor SBOM (distribution packages)"
 DISTRO_NOTICES = "Third-party notices (distribution packages)"
-DISTRO_CATEGORIES = {DISTRO_SCAN, DISTRO_SBOM, DISTRO_NOTICES}
+DISTRO_REPO = "Package repository (distribution packages)"
+DISTRO_CATEGORIES = {DISTRO_SCAN, DISTRO_SBOM, DISTRO_NOTICES, DISTRO_REPO}
 _PACKAGE_DB = re.compile(r"(?:dpkg|rpm|apk)-db-cataloger")
 # Language-ecosystem catalogers: what they find was installed by an application, not by the
 # distribution, so it keeps its upstream version even inside a distribution image.

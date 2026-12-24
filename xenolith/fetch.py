@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 import gzip
+import http.client
 import json
 import os
 import ssl
+import subprocess
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
+from concurrent.futures import ThreadPoolExecutor
+from itertools import islice
 from pathlib import Path
+from typing import Iterable, Iterator
 
 from . import USER_AGENT
 
@@ -44,12 +50,40 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(urllib.request.HTTPSHandler(context=SSL_CONTEXT), _Redirects())
 
 
+# What a request can end in: no answer or none in time (OSError, urllib's own errors included), one that stops
+# halfway, or a body that isn't the gzip it claims to be.
+BROKEN = (OSError, http.client.HTTPException, zlib.error, EOFError)
+
+
 def urlopen(req, timeout: float):
     return _OPENER.open(req, timeout=timeout)
 
 
 class FetchError(RuntimeError):
-    pass
+    code: int | None = None        # the HTTP status, when the server gave one
+
+
+class Busy(FetchError):
+    """The server asked for fewer requests (HTTP 429, or 503 with a long wait): try again another day, nothing is
+    wrong with the address."""
+
+
+class NoAnswer(FetchError):
+    """The server said nothing in time."""
+
+
+class _Trickles(TimeoutError):
+    """An answer that keeps coming and doesn't end. Asking again would cost as much."""
+
+
+LONGEST_WAIT = 30        # seconds: a server that asks for a longer wait gets it, by being left alone for this run
+WHOLE_ANSWER = 5         # an answer may take this many times the wait for its first byte; one that trickles in is given up
+
+
+def site(url: str) -> str:
+    """Whose server an address is on: "certvde.com" for wago.csaf-tp.certvde.com, "example.co.jp" for psirt.example.co.jp."""
+    labels = (urllib.parse.urlsplit(url).hostname or "").split(".")
+    return ".".join(labels[-3 if len(labels) > 2 and len(labels[-2]) <= 3 and len(labels[-1]) == 2 else -2:])
 
 
 def _github_auth(url: str) -> dict:
@@ -58,8 +92,21 @@ def _github_auth(url: str) -> dict:
     return {"Authorization": f"Bearer {token}"} if token and url.startswith("https://api.github.com/") else {}
 
 
+def _whole(resp, until: float) -> bytes:
+    """An answer's body. `timeout` only bounds the wait for the next byte, so the whole answer has an end of its own."""
+    parts = []
+    while part := resp.read1(1 << 16):
+        parts.append(part)
+        if time.monotonic() > until:
+            raise _Trickles("the answer took too long")
+    if resp.length:
+        raise http.client.IncompleteRead(b"", resp.length)
+    return b"".join(parts)
+
+
 def get(url: str, *, timeout: float = 45, retries: int = 2, accept: str = "*/*") -> bytes:
     last: Exception | None = None
+    silent, busy = 0, False
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, headers={
             "User-Agent": USER_AGENT,
@@ -69,7 +116,7 @@ def get(url: str, *, timeout: float = 45, retries: int = 2, accept: str = "*/*")
         })
         try:
             with urlopen(req, timeout) as resp:
-                body = resp.read()
+                body = _whole(resp, time.monotonic() + WHOLE_ANSWER * timeout)
                 if resp.headers.get("Content-Encoding") == "gzip":
                     body = gzip.decompress(body)
                 return body
@@ -77,10 +124,71 @@ def get(url: str, *, timeout: float = 45, retries: int = 2, accept: str = "*/*")
             last = e
             if e.code in (400, 401, 403, 404, 410):
                 break
-        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            asked = str(e.headers.get("Retry-After") or "") if e.headers else ""
+            if e.code in (429, 503) and asked.isdigit():
+                if int(asked) > LONGEST_WAIT:
+                    busy = True
+                    break
+                time.sleep(int(asked))
+                continue
+        except BROKEN as e:
             last = e
+            silent += _timed_out(e)
+            if silent == 2 or isinstance(e, _Trickles):          # each costs the whole timeout, or several
+                break
         time.sleep(1.5 * (attempt + 1))
-    raise FetchError(f"{url}: {last}")
+    code = getattr(last, "code", None)
+    error = (Busy if busy or code == 429 else NoAnswer if _timed_out(last) else FetchError)(f"{url}: {last}")
+    error.code = code
+    raise error
+
+
+def _timed_out(e: BaseException | None) -> bool:
+    return isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
+
+
+def many(urls: Iterable[str], why: list[str], *, workers: int = 8, pause: float = 0, timeout: float = 60,
+         until: float | None = None) -> Iterator[tuple[str, dict | None, Exception | None]]:
+    """(url, JSON document, error) for each URL, in the order given, a few at a time so that the answers never pile up
+    in memory. With a `pause` in seconds they come one by one, that far apart: for a site that asks robots to go slowly.
+
+    It ends early, and says in `why` what the site did, when that asks for fewer requests, when a whole round of
+    requests in a row fails (three, one by one), or at `until` on time.monotonic()'s clock. A file that is not there
+    (404, 410) fails nobody else. The rest of the URLs can wait for the next run; without this, one site that is down
+    takes the time of all the others. Files that failed before belong at the end of `urls`, or they stop every run."""
+    failed, limit = 0, 3 if pause else workers
+
+    def one(url: str):
+        nonlocal failed
+        if not why and until is not None and time.monotonic() > until:
+            why.append("has more to read than this run has time for")
+        if why:
+            return None
+        try:
+            doc = get_json(url, timeout=timeout)
+        except Busy:
+            why.append("asked for fewer requests")
+            return None
+        except Exception as e:  # noqa: BLE001 - an address in a vendor's list may not even be one; it costs only itself
+            failed = 0 if getattr(e, "code", None) in (404, 410) else failed + 1
+            if failed >= limit and not why:
+                why.append("stopped answering" if isinstance(e, NoAnswer) else "answers with errors")
+            return url, None, e
+        failed = 0
+        return url, doc, None
+
+    urls = iter(urls)
+    if pause:
+        while (url := next(urls, None)) and (got := one(url)):
+            yield got
+            time.sleep(pause)
+        return
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        while batch := list(islice(urls, workers * 8)):
+            for got in pool.map(one, batch):
+                if got is None:
+                    return
+                yield got
 
 
 def post_json(url: str, payload: dict, *, timeout: float = 45, retries: int = 2) -> dict:
@@ -100,7 +208,7 @@ def post_json(url: str, payload: dict, *, timeout: float = 45, retries: int = 2)
             last = e
             if e.code in (400, 401, 403, 404, 410):
                 break
-        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, json.JSONDecodeError) as e:
+        except (*BROKEN, ValueError) as e:             # ValueError: a reply that isn't JSON, or isn't text
             last = e
         time.sleep(1.5 * (attempt + 1))
     raise FetchError(f"{url}: {last}")
@@ -116,3 +224,22 @@ def get_json(url: str, **kw) -> dict:
 
 def get_text(url: str, **kw) -> str:
     return get(url, **kw).decode("utf-8-sig", errors="replace")
+
+
+def git(*args: str, cwd: Path | None = None) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True, timeout=300).stdout
+
+
+def checkout(repo: str, folder: Path, paths: list[str] | None = None, *, patterns: bool = False) -> Path:
+    """A shallow copy of a public GitHub repository in `folder`, holding only the folders in `paths` (or the
+    files that match them, with `patterns`). Without paths nothing is checked out: only the file names are known."""
+    try:
+        git("clone", "-q", "--depth", "1", "--filter=blob:none", "--no-checkout" if patterns or not paths else "--sparse", f"https://github.com/{repo}.git", str(folder))
+        if patterns:
+            git("sparse-checkout", "set", "--no-cone", *paths, cwd=folder)
+            git("checkout", "-q", cwd=folder)
+        elif paths:
+            git("sparse-checkout", "set", *paths, cwd=folder)
+    except (subprocess.SubprocessError, OSError) as e:
+        raise FetchError(f"github.com/{repo}: {type(e).__name__}: {(getattr(e, 'stderr', '') or str(e)).strip()[:200]}") from e
+    return folder

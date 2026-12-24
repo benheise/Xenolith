@@ -3,6 +3,65 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-24: Every published CVE, the rest of KEV, and what vendors say about each
+
+Ben asked for every CVE and KEV entry in the census, with the vendors' "affected / not affected" statements and SBOMs
+that go with them, and for a panel of independent reviewers to find sources we don't use. The rules and commands are in
+`CONTRIBUTING.md` and `README.md`, and every source's terms are in `DATA_LICENSE.md` and on the About tab.
+- **Every CVE has a page:** all 433,932 published CVEs, 427,046 of them with a severity score. A CVE without a score in
+  its record takes NVD's, and the page says whose it is. An ID that the CVE Program withdrew keeps its page when a vendor
+  still names it; the page says so, and the ID counts in no list.
+- **The rest of KEV:** the 430 exploited flaws that the watchlist's rules leave out are in too, so all 1,867 are. They
+  have a card and a score, say that nobody has reviewed them, and don't compete for the Threats top 15.
+- **What vendors say:** 4.57 million statements, each about one product and one CVE, for 137,259 CVEs. They come from Red
+  Hat, SUSE, Ubuntu, Debian, Amazon Linux, Microsoft, Azure Linux, Apple, Kubernetes, Google Kubernetes Engine, Intel,
+  GitHub Enterprise Server, Istio, Solr, Docker Hardened Images, RTI Connext, the Dutch NCSC and the CSAF advisories of
+  59 vendors. Each leads to the vendor's own machine-readable file. Four statuses are new: "No fix planned", "Affected,
+  fix not stated" (the source doesn't say clearly whether there is a fix), "Not affected in part" (it clears some versions
+  or packages only) and, on a product's page, "Fixed in part" (some of its packages or releases have a fix and others are
+  open).
+- **Products:** 150,279 have a list of their CVEs, up from 5,776. The registry reads every CVE record now, not only recent
+  ones, and grew from 17,453 to 39,207 products; a search also finds the 97,081 that only one or two CVEs name.
+- **Corrected watchlist statements:** the vendor's own words now decide what a remedy is and which product it is for, not
+  only the category it was filed under. 471 statements changed. 164 of them had said "Fix released" where the advisory
+  offers that product none (65 from ABB, 49 from Siemens, 40 from CISA, 5 from Schneider Electric, 4 from SICK, 1 from
+  Cisco), 235 from Red Hat had said "Workaround only" where Red Hat writes that it has none, and 69 of CISA's workarounds
+  are updates. 54 scores moved, by 4 points at most, because Reach counts these statements; the Threats top 15 is the same.
+- **The build with the fix on Azure Linux:** Microsoft's files list as fixed the build that was current when the CVE came
+  out, which as a rule still has the flaw. 27 of the 65 "Fix released" rows named a build older than the one Microsoft's
+  own text says to install: Apache 2.4.71 for CVE-2026-137827, which is fixed in 2.4.72. They name that one now. For about
+  one kernel CVE in 17 it is still older than the upstream release with the fix (6.6.162.1 for CVE-2026-99484, fixed in
+  6.6.163). Microsoft may have taken the change over early, so the page shows what its file says.
+- **Mistakes in vendors' files:** `catalog/csaf_corrections.yaml` lists what a person had to read, with the evidence for
+  each: ten wrong CVE IDs in eight files, five files that name a product under another maker, and 43 remedies whose words
+  no rule can tell apart.
+- **Watchlist statements:** three more CSAF sources: Palo Alto Networks, Trend Micro, and CERT@VDE, which publishes for
+  German industrial vendors such as Phoenix Contact, WAGO and CODESYS.
+- **SBOMs and component lists:** 74 more, 616 in all: Atlassian Data Center, SonarQube, Neo4j, Rancher, TrueNAS, MongoDB,
+  ArcGIS Enterprise, Magento, ColdFusion, AXIS OS, Proxmox, OPNsense and others. New rule types read the SBOM attached to
+  a vendor's container image, a file that goes with each git tag, and the packages an appliance installs from its
+  vendor's repository.
+- **Libraries inside products:** the versions in every stored list are compared with the ranges that OSV.dev and NVD
+  publish. 221 products list an affected version for at least one of 17,263 CVEs. A match is shown as a lead beside what
+  the vendor says, never as a statement. A package that only shares a program's name (`elasticsearch` on npm, `minio` on
+  PyPI) no longer counts as that program.
+- **Who uses a CVE, and detection rules:** the groups, campaigns and ransomware that public reports name (285 CVEs), and the
+  Suricata, Sigma, Splunk, YARA, CrowdSec, Sentinel, Elastic and Google SecOps rules that name a CVE (3,133 CVEs). Only
+  an index with links is stored.
+- **Daily refresh:** new steps for the CVE list, KEV, the vendor feeds, library advisories and detection rules. The site's
+  files for every CVE are made when the site is published and aren't committed. A site that asks for fewer requests is
+  left alone until the next run, and the site says how many files are still to be read: Microsoft's can run days behind
+  after a Patch Tuesday.
+- **Supplier names:** suppliers that sources spell several ways are merged (Huawei, TP-Link, Barracuda, TIBCO, and cPanel
+  under WebPros, among others). Old product links forward.
+- **Left out because of their terms:** Oracle's CSAF files, NetApp's advisory API, IBM's AIX advisories, and the pages of
+  Splunk, Elastic, MongoDB, Grafana, Nutanix, SAP, Synology and others, whose terms forbid or restrict automated reading
+  or reuse; and Chainguard's feed, which allows no derived works. The SBOMs of Kong and Raspberry Pi OS lie on hosts that
+  close them to crawlers. Dell, Lenovo, Juniper, F5, Citrix and others refuse automated clients.
+- **An open question about terms:** the website terms of Amazon, Microsoft and Palo Alto Networks are stricter than the
+  CSAF files those companies publish for machines to read. The files are read, for facts only; `DATA_LICENSE.md` quotes
+  both sides.
+
 ## 2026-12-23: Daily watch (second run)
 
 A hand-started run at 04:46 UTC on 24 December (23 December in the schedule's time zone), about four

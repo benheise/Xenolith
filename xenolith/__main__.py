@@ -21,6 +21,8 @@ from .sources import cisa_log4j, community, community_sbom, csaf, cvelist, iis_i
 
 DATA = ROOT / "data"
 DOCS_DATA = ROOT / "docs" / "data"
+LIBRARY_NAMES = ROOT / "catalog" / "library_names.yaml"
+SIGNAL_SOURCES = ROOT / "catalog" / "signal_sources.yaml"
 
 TRACKERS = [
     # (source id, repo, directory name under --src, default component)
@@ -82,12 +84,46 @@ def cmd_csaf(args) -> int:
         print(f"csaf: provenance added to {n} stored statements")
         return 0
     results = csaf.crawl(ROOT / "catalog" / "csaf_providers.yaml", catalog=cat, data_dir=DATA,
-                         only=args.only, max_fetch=args.max_fetch, discover=not args.no_discover)
+                         only=args.only, max_fetch=args.max_fetch, minutes=args.minutes, discover=not args.no_discover)
     failed = [r for r in results if "error" in r]
-    print(f"{len(results) - len(failed)} providers crawled, {len(failed)} unreachable")
+    print(f"{len(results) - len(failed)} providers crawled, {len(failed)} not read")
     for r in failed:
-        print(f"::warning::CSAF provider {r['provider']} unreachable; its stored statements are kept")
+        print(f"::warning::CSAF provider {r['provider']} was not read ({r['error']}); its stored statements are kept")
     return 1 if results and len(failed) == len(results) else 0
+
+
+def cmd_statements(args) -> int:
+    """Read vendors' affected / fixed / not affected statements for every CVE into data/statements/."""
+    from .statements import feeds
+    config = ROOT / "catalog" / "statement_feeds.yaml"
+    known = {f["id"] for f in feeds.load_config(config)}
+    if args.only and set(args.only) - known:
+        print(f"statements: no feed called {', '.join(sorted(set(args.only) - known))}; there are {', '.join(sorted(known))}")
+        return 2
+    results = feeds.run(config, ROOT / "catalog" / "csaf_providers.yaml", DATA, tracked=set(catalog_mod.load().cve_ids),
+                        only=args.only, full=args.full, max_fetch=args.max_fetch, local=Path(args.file) if args.file else None, minutes=args.minutes)
+    failed = [r for r in results if "error" in r]
+    for r in failed:
+        print(f"::warning::statement feed {r['feed']} not read; its stored statements are kept ({r['error']})")
+    print(f"statements: {len(results) - len(failed)} of {len(results)} feeds read")
+    return 1 if results and len(failed) == len(results) else 0
+
+
+def cmd_libraries(args) -> int:
+    """Read OSV.dev's advisories for the packages that component lists name into data/libraries/."""
+    from . import libraries
+    counts = libraries.refresh(DATA, args.only or libraries.ECOSYSTEMS, Path(args.osv_dir) if args.osv_dir else None)
+    print(f"libraries: {sum(counts.values())} package advisories with a CVE, from {len(counts)} ecosystems")
+    return 0 if counts else 1
+
+
+def cmd_signals(args) -> int:
+    """Read who uses a CVE and which detection rules name it into data/signals/."""
+    from datetime import datetime, timezone
+    from . import signals
+    counts, kept = signals.refresh(SIGNAL_SOURCES, DATA, datetime.now(timezone.utc).strftime("%Y-%m-%d"), only=args.only)
+    print(f"signals: {len(signals.load(SIGNAL_SOURCES, DATA))} CVEs in {len(signals.load_config(SIGNAL_SOURCES))} indexes, {len(counts)} read now")
+    return 1 if kept and not counts else 0
 
 
 def cmd_notices(args) -> int:
@@ -142,7 +178,7 @@ def cmd_community(args) -> int:
     errors += wanted_mod.validate(wanted_mod.load(ROOT / "catalog" / "wanted.yaml"), set(cat.components))
     errors += wanted_mod.validate_queue(wanted_mod.load(ROOT / "catalog" / "research_queue.yaml"))
     from . import candidates as candidates_mod
-    errors += candidates_mod.validate(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"), set(cat.cve_to_component))
+    errors += candidates_mod.validate(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"), set(cat.reviewed))
     from . import exploits as exploits_mod
     errors += exploits_mod.validate(exploits_mod.load(ROOT / "catalog" / "exploits.yaml"), set(cat.cve_to_component))
     for e in errors:
@@ -180,6 +216,18 @@ def cmd_bar(args) -> int:
     return 0
 
 
+def _fill_kev(kev: list[dict]) -> tuple[int, int]:
+    """Give every KEV entry the watchlist leaves out a place in catalog/kev_rest.yaml, and CISA's word on it a row."""
+    from . import kev_fill
+    cat = catalog_mod.load()
+    own = {cid: c for cid, c in cat.components.items() if not c.fill}
+    planned = kev_fill.plan(kev, cat.reviewed, own)
+    (ROOT / "catalog" / "kev_rest.yaml").write_text(kev_fill.dump(planned), encoding="utf-8")
+    cat = catalog_mod.load()
+    write_ndjson(DATA / "assertions" / "trackers" / "cisa-kev.ndjson", dedupe(kev_fill.assertions(kev, cat.filled)))
+    return len(cat.filled), len(planned["components"])
+
+
 def _write_watchlist_kev(kev: list[dict]) -> int:
     tracked = set(catalog_mod.load().cve_ids)
     found = cvelist.watchlist_kev(kev, tracked)
@@ -204,7 +252,7 @@ def kev_coverage(kev: list[dict], *, tracked: set[str] | None = None, products: 
     from datetime import date, timedelta
     from .identity import product_key
     if tracked is None:
-        tracked = set(catalog_mod.load().cve_to_component)
+        tracked = set(catalog_mod.load().reviewed)
     if products is None:
         products = {p["k"]: p for p in json.loads((DOCS_DATA / "products.json").read_text(encoding="utf-8"))} \
             if (DOCS_DATA / "products.json").exists() else {}
@@ -304,8 +352,14 @@ def cmd_kev(args) -> int:
         if not c["named_watched"]:
             print("  none")
         return 0
+    if args.fill:
+        if len(kev) < 1000:            # never empty the file on a truncated download
+            print(f"kev: only {len(kev)} entries read; catalog/kev_rest.yaml kept as it is")
+            return 1
+        flaws, entries = _fill_kev(kev)
+        print(f"kev: {flaws} flaws outside the watchlist's rules in catalog/kev_rest.yaml, {entries} entries of their own")
     n = _write_watchlist_kev(kev)
-    print(f"kev: {n} watchlist CVEs are in CISA KEV")
+    print(f"kev: {n} of CISA KEV's {len(kev)} flaws are in the census")
     return 0
 
 
@@ -396,7 +450,7 @@ def cmd_notable(args) -> int:
     from . import candidates as candidates_mod
     from . import notable
     cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
-    leads, errors, n = notable.run(set(catalog_mod.load().cve_to_component), cands, args.days)
+    leads, errors, n = notable.run(set(catalog_mod.load().reviewed), cands, args.days)
     print(f"notable: {n['articles']} news articles, {n['sighted']} most-sighted CVEs and {n['records']} CVE records "
           f"from the last {args.days} days; leads only, not evidence of exploitation")
     for e in errors:
@@ -549,7 +603,37 @@ def cmd_score(args) -> int:
 def cmd_spine(args) -> int:
     kev = cvelist.load_kev(Path(args.kev) if args.kev else None)
     _write_watchlist_kev(kev)
-    out, stats = cvelist.build(Path(args.cves) if args.cves else None, kev, min_cves=args.min_cves)
+    from datetime import date
+    from . import cvebase, libraries
+    # NVD names the product, and gives the score, of the records that say neither. Its changes of the last
+    # eight days are one small file; what it said before is kept with each CVE, and `all` reads it again.
+    # The same files give the affected versions of the projects in data/libraries/nvd.tsv.
+    nvd = None
+    if args.nvd or args.nvd_dir:
+        names = ["modified"] if args.nvd == "modified" else range(cvebase.NVD_FIRST, date.today().year + 1)
+        projects, ranges, read = libraries.Names(catalog_mod.load(), LIBRARY_NAMES).projects, {}, []
+
+        def also(feed: dict) -> None:
+            ranges.update(libraries.nvd_ranges(feed, projects))
+            read.append(1)
+        nvd = cvebase.fetch_nvd(names, Path(args.nvd_dir) if args.nvd_dir else None, also=also)
+        if read:
+            n = libraries.write_nvd(DATA, ranges, projects, whole=args.nvd != "modified" and len(read) == len(names))
+            print(f"libraries: affected versions of {len(projects)} projects from NVD, {n} rows")
+    base, few, rejected = [], [], []
+    out, stats = cvelist.build(Path(args.cves) if args.cves else None, kev, min_cves=args.min_cves, nvd=nvd,
+                               before=cvebase.read(DATA), base=base, few=few, rejected=rejected)
+    if base:
+        held = sum(1 for y in cvebase.years(DATA) for _ in cvebase.read_year(DATA, y))
+        if len(base) < 0.98 * held:
+            print(f"::warning::the CVE list has {len(base)} published records, {held} last time; keeping the stored list and registry")
+            return 1
+        cvebase.write(DATA, base)
+        cvebase.write_rejected(DATA, rejected)
+        cvelist.write_few(DATA, few)
+        print(f"cves: {len(base)} published CVEs, {sum(1 for r in base if r['score'])} with a score, "
+              f"{sum(1 for r in base if r['basis'].endswith('n'))} of those from NVD; {len(rejected)} withdrawn; "
+              f"{len(few)} products that fewer than {args.min_cves} CVEs name")
     n = write_ndjson(DATA / "spine" / "products.ndjson", out)
     print(f"spine: {n} products  {json.dumps(stats)}")
     return 0
@@ -557,7 +641,7 @@ def cmd_spine(args) -> int:
 
 def cmd_build(args) -> int:
     cat = catalog_mod.load()
-    counts = build_mod.build(cat, DATA, DOCS_DATA, spine_min_cves=args.spine_min_cves)
+    counts = build_mod.build(cat, DATA, DOCS_DATA, spine_min_cves=args.spine_min_cves, epss_file=Path(args.epss) if args.epss else None)
     print(f"built docs/data: {json.dumps(counts)}")
     return 0
 
@@ -576,9 +660,27 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("csaf", help="crawl CSAF providers for watchlist CVEs (incremental)")
     c.add_argument("--only", nargs="*", help="only providers whose name contains one of these strings")
     c.add_argument("--max-fetch", type=int, help="override per-provider fetch cap for this run")
+    c.add_argument("--minutes", type=float, help="ask for no new file after this long; the rest waits for the next run")
     c.add_argument("--no-discover", action="store_true", help="skip aggregator discovery")
     c.add_argument("--stamp-only", action="store_true", help="add provenance to stored statements without fetching")
     c.set_defaults(fn=cmd_csaf)
+
+    st = sub.add_parser("statements", help="read vendors' statements about every CVE from catalog/statement_feeds.yaml (incremental)")
+    st.add_argument("--only", action="append", metavar="ID", help="read only this feed (repeat for more)")
+    st.add_argument("--full", action="store_true", help="start from the vendor's archive again, where there is one, and accept a feed that holds far less than before")
+    st.add_argument("--file", help="with --only: read the feed's archive or file from this path instead of downloading it")
+    st.add_argument("--max-fetch", type=int, help="cap on files fetched per feed or provider this run")
+    st.add_argument("--minutes", type=float, help="ask for no new file after this long; the rest waits for the next run")
+    st.set_defaults(fn=cmd_statements)
+
+    lb = sub.add_parser("libraries", help="read OSV.dev's advisories, to find affected library versions in stored component lists")
+    lb.add_argument("--only", action="append", metavar="ECOSYSTEM", help="read only this ecosystem, such as npm or Maven (repeat for more)")
+    lb.add_argument("--osv-dir", help="read the exports from this folder (<ecosystem>.zip) where it has them")
+    lb.set_defaults(fn=cmd_libraries)
+
+    sg = sub.add_parser("signals", help="read who uses a CVE and which detection rules name it, from catalog/signal_sources.yaml")
+    sg.add_argument("--only", action="append", metavar="ID", help="read only this source, due or not (repeat for more)")
+    sg.set_defaults(fn=cmd_signals)
 
     n = sub.add_parser("notices", help="parse vendor third-party notices into component inventories")
     n.add_argument("--only", nargs="*", help="only documents whose supplier/product contains one of these strings")
@@ -621,7 +723,9 @@ def main(argv: list[str] | None = None) -> int:
     r.set_defaults(fn=lambda a: prepare_mod.run(a, ROOT, catalog_mod.load()))
 
     k = sub.add_parser("kev", help="check watchlist CVEs against CISA KEV")
-    k.add_argument("--kev", help="path to a downloaded KEV CSV (default: fetch it)")
+    k.add_argument("--kev", help="path to a downloaded KEV file, CSV or JSON (default: fetch it)")
+    k.add_argument("--fill", action="store_true",
+                   help="also write catalog/kev_rest.yaml: an entry for every KEV flaw the watchlist's rules leave out")
     k.add_argument("--coverage", action="store_true", help="report how much of KEV the census covers; writes nothing")
     k.add_argument("--recent", type=int, default=180, metavar="DAYS",
                    help="with --coverage: list untracked KEV products with entries added in the last DAYS days (default 180)")
@@ -656,7 +760,10 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("cve", nargs="*", help="CVE IDs; none prints the ranking")
     sc.set_defaults(fn=cmd_score)
     s = sub.add_parser("spine", help="build the product spine from cvelistV5 and CISA KEV")
-    s.add_argument("--cves", help="path to an extracted cvelistV5 'cves' directory (omit for KEV-only)")
+    s.add_argument("--cves", help="the CVE Program's end-of-day archive (zip), or an extracted 'cves' directory (omit for KEV-only)")
+    s.add_argument("--nvd", nargs="?", const="all", choices=["all", "modified"],
+                   help="also read NVD, for records that name no product or score: its year files, or only its changes of the last eight days")
+    s.add_argument("--nvd-dir", help="read NVD's files from this folder (<year>.json.gz) where it has them")
     s.add_argument("--kev", help="local KEV CSV (default: CISA's feed or the cisagov/kev-data mirror, whichever is larger)")
     s.add_argument("--min-cves", type=int, default=3, help="keep non-KEV products with at least this many CVEs")
     s.set_defaults(fn=cmd_spine)
@@ -664,6 +771,7 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build", help="build docs/data for the GitHub Pages site")
     b.add_argument("--spine-min-cves", type=int, default=10,
                    help="list products with no composition data yet only if they have KEV entries or this many CVEs")
+    b.add_argument("--epss", metavar="FILE", help="FIRST's daily file of every EPSS score (.csv or .csv.gz), for the products' CVE lists")
     b.set_defaults(fn=cmd_build)
 
     args = p.parse_args(argv)

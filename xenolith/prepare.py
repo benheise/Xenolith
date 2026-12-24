@@ -209,7 +209,7 @@ def run(args, root: Path, catalog=None) -> int:
     if catalog is not None and inv:
         hits = {}
         for c in inv["components"]:
-            cid = catalog.match_component(c["name"], c.get("version", ""))
+            cid = catalog.match_component(c["name"], c.get("version", ""), purl=c.get("purl", ""))
             if cid:
                 hits.setdefault(cid, []).append(f"{c['name']} {c['version']}".strip())
         if hits:

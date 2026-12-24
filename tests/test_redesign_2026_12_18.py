@@ -458,5 +458,5 @@ def test_component_and_product_pages_are_tables_with_a_detail():
 
 
 def test_a_long_notices_list_opens_short():
-    inv = PAGE[PAGE.index('id="invall"') - 2500:PAGE.index('id="invall"') + 2200]
+    inv = _fn("renderInventory")
     assert "const cap = whole || t ? 400 : 30;" in inv and "all.hidden = rows.length <= cap || cap === 400;" in inv

@@ -110,7 +110,8 @@ components:
     aliases: [libbrotli, brotlidec, node2shell, http2shell, broccoli2shell]
     keywords: [Node.js]   # Node.js bundles Brotli (deps/brotli)
     notices_names:
-      - {pattern: '^(?:google[- ])?brotli$', version: '^(?:$|v?0\.|v?1\.[0-2](?:\.|$))'}   # C brotli is 1.0-1.2; ports (npm 1.3.x, Rust 3+) are not it
+      # C brotli is 1.0-1.2 and a few 0.x; ports are not it: npm 1.3.x, Rust 3+, and 0.1.2, Google's Java decoder (org.brotli:dec).
+      - {pattern: '^(?:google[- ])?brotli$', version: '^(?:$|v?0\.(?!1\.2$)|v?1\.[0-2](?:\.|$))'}
       - '^libbrotli(?:common|dec|enc)?\d*$'
       - '^brotli[-_ ]?(?:c|lib|libs|cffi|py|python|decoder|common)$'
       - '^brotli(?:cffi|py)$'
@@ -446,6 +447,7 @@ components:
       - '^libcrypto\d*(?:\.\d+)*$'
       - '^(?:lib|ss)eay32$'     # OpenSSL's Windows DLL names
       - '^openssl\d+$'
+    not_packages: [pkg:gem/openssl, pkg:cargo/openssl]     # Ruby's and Rust's bindings to it
     incidents:
       - name: OpenSSL 3.0 punycode overflows
         year: 2022
@@ -3044,6 +3046,7 @@ components:
     notices_names:
       - '^elasticsearch$'
       - '^org\.elasticsearch:elasticsearch$'
+    not_packages: [pkg:pypi/elasticsearch, pkg:gem/elasticsearch, pkg:npm/elasticsearch, pkg:cargo/elasticsearch]   # Elastic's client libraries
     incidents:
       - name: Exploited flaws (CISA KEV)
         year: 2015
@@ -3091,7 +3094,7 @@ components:
       - {vendor: ISC, product: ["BIND 9", BIND]}
       - {package: bind}
     notices_names:
-      - '^(?:isc[- ])?bind9?$'
+      - {pattern: '^(?:isc[- ])?bind9?$', version: '^(?:$|v?[489][._])'}     # ISC's releases are 4, 8 and 9; one list has another "bind" 1.0.0
     incidents:
       - name: Exploited flaws without version data (CISA KEV)
         year: 2015
@@ -3442,6 +3445,8 @@ components:
     notices_names:
       - '^minio$'
       - '^github\.com/minio/minio$'
+      - '^(?:(?:docker|quay)\.io/)?minio/minio$'     # its container image
+    not_packages: [pkg:pypi/minio, pkg:npm/minio, pkg:gem/minio, pkg:cargo/minio]   # client libraries
     incidents:
       - name: Exploited flaws without version data (CISA KEV)
         year: 2023
@@ -3460,6 +3465,7 @@ components:
     notices_names:
       - '^grafana$'
       - '^github\.com/grafana/grafana$'
+      - '^(?:docker\.io/)?grafana/grafana(?:-oss|-enterprise)?$'     # its container images
     incidents:
       - name: Exploited flaws (CISA KEV)
         year: 2021
