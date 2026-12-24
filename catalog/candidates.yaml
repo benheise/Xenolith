@@ -2166,7 +2166,7 @@ candidates:
     name: "Camunda 8 Zeebe cluster transport deserialization (CVE-2026-77229)"
     cves: [CVE-2026-77229]
     component: camunda-8
-    status: needs-decision
+    status: not-exploited
     why: >-
       Published 22 December 2026: Camunda 8.9.0 before 8.9.18 (and 8.10.0-alpha4 to -alpha5)
       deserializes arbitrary Java classes from messages on the unauthenticated Zeebe cluster ports,
@@ -2175,13 +2175,13 @@ candidates:
       not automatable, total impact. Camunda 8 is a single product with a self-managed edition,
       so it falls under the rule for notable single products only if it is notable; no exploit
       code was opened and no news coverage was found (the news feeds were unreachable this run),
-      and the cluster ports are normally internal. Whether Camunda counts as broadly affecting
-      enterprises is Ben's call.
+      and the cluster ports are normally internal. Ben decided on 24 December 2026 to wait: it goes
+      on only once it is notable.
     recheck: >-
       A public exploit seen first-hand, news coverage of the flaw itself, or an exploitation report
       puts it on under the single-product rule; otherwise it lapses.
     since: 2026-12-23
-    checked: 2026-12-23
+    checked: 2026-12-24
     sources:
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/77xxx/CVE-2026-77229.json
       - https://github.com/camunda/camunda/releases/tag/8.9.18
