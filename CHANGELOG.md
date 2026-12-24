@@ -3,6 +3,42 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Daily watch (second run)
+
+A hand-started run at 04:46 UTC on 24 December (23 December in the schedule's time zone), about four
+hours after the first. This workspace's network policy again refused OSV, api.first.org, the news
+feeds, CIRCL, benheise.github.io and most vendor pages; the CVE list (raw.githubusercontent.com),
+CISA KEV on GitHub and web search worked.
+
+- **Added to the watchlist:** `evidian-wam`, Evidian Web Access Manager CVE-2026-146670 (9.8, no
+  login): the WebAuthn/FIDO2 API lets anyone register an authenticator on another account and sign
+  in as that user (on-premises 9.0.7.5 to 9.0.9.10, SaaS up to 14 December). It goes on under the
+  rule for notable single products for SecurityOnline's coverage of the flaw. That article says
+  CERT-FR reports exploitation since 5 December; the CERT-FR advisory could not be found or read,
+  CISA's assessment is no exploitation and it is not in KEV, so no level is set. One statement
+  (fixed, from the CVE record; Evidian's page was not opened). Its EPSS could not be fetched; the
+  publish run fills it in.
+- **KEV:** six entries since 22 December (Apple iOS, ServiceNow AI Platform, Six Apart Movable Type
+  two, Quantum CatDV two). The coverage report shows only iOS uncovered, which the rule leaves out.
+- **CVE list (19 to 23 December, all 159 components):** five MongoDB Ops Manager records of 22 and
+  23 December. Ops Manager is listed as a single product, so its other flaws go on only when
+  notable: CVE-2026-159120 (9.2, no login, password-reset token leak) has no coverage or exploit
+  report and stays out, and CVE-2026-159031, -159088 and -159121 are below 9.0 or need a login.
+- **Candidates, new (both needs-decision):**
+  - `mongodb-ops-manager-java-runtime-cve-2026-155099`: MongoDB rates it 9.5 with exploit maturity
+    Attacked (E:A), but the record says it is in the bundled Java runtime (it reads as Java4Shell),
+    that no effect on Ops Manager is shown and that no release is confirmed to ship it.
+  - `camunda-8-cve-2026-77229`: Zeebe cluster-port deserialization (9.2 in CVSS 4.0, no login), CISA
+    assessment proof of concept; notable only if the exploit or coverage is confirmed, and whether
+    Camunda counts as broadly enterprise is Ben's call.
+- **Exploitation search:** Trellix HX, Ivanti vTM and Apple iOS leads were already handled; nothing
+  else new from a named source. Named-flaw search: nothing new.
+
+The top 15 is unchanged; NemesIIS stays first (91).
+
+- **Not read:** OSV, EPSS, the news feeds and CIRCL (`notable` ran on the CVE list alone), CERT-FR,
+  Evidian's and MongoDB's pages, and the vendor security pages; no statement was rechecked.
+
 ## 2026-12-23: Daily watch
 
 - **Mitel MiCollab:** four command injections that need no login (9.8 to 10.0) are on. Mitel fixed them in June and July;

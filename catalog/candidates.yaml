@@ -2136,3 +2136,52 @@ candidates:
       - https://lists.apache.org/thread.html/t22z2wdgrhrrqxb529ymmww8tjbgpcoj
       - https://lists.apache.org/thread.html/sknfqz7n05lvjkq5rrz8csspsfj1qj8o
       - https://lists.apache.org/thread.html/d2lfbbynthk3bfsb61pzto3ky7nbbj81
+
+  - id: mongodb-ops-manager-java-runtime-cve-2026-155099
+    name: "MongoDB Ops Manager bundled Java runtime Base64 decoding flaw (CVE-2026-155099)"
+    cves: [CVE-2026-155099]
+    component: mongodb-ops-manager
+    status: needs-decision
+    why: >-
+      MongoDB's record (22 December 2026) rates it 9.5 in CVSS 4.0 (AV:N, PR:N, UI:N) and sets the
+      exploit-maturity metric to Attacked (E:A), but its text says the weakness is in a third-party
+      Java runtime bundled with Ops Manager, reachable through Base64 decoding on certain CPUs, that
+      no effect on Ops Manager has been shown and that no released version is confirmed to ship an
+      affected runtime. That reads as Java4Shell (CVE-2026-114938) in the bundled JDK. Ops Manager is
+      already listed under the rule for single products, but a non-KEV flaw only goes on when it is
+      notable, and whether E:A here is MongoDB confirming exploitation of Ops Manager or describing
+      Java4Shell in general is unclear. No news coverage or exploit report names it. Its range is
+      8.0.0 to 8.0.29 and 9.0.0 to 9.0.3, the same builds as CVE-2026-155101.
+    recheck: >-
+      For Ben: add it under mongodb-ops-manager, or record MongoDB as a Java4Shell statement under
+      openjdk instead (once MongoDB's own page is read), or leave it out. A MongoDB advisory that
+      says which runtime it ships settles the second option.
+    since: 2026-12-23
+    checked: 2026-12-23
+    sources:
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/155xxx/CVE-2026-155099.json
+      - https://www.mongodb.com/docs/ops-manager/current/release-notes/application/#ops-manager-server-903
+
+  - id: camunda-8-cve-2026-77229
+    name: "Camunda 8 Zeebe cluster transport deserialization (CVE-2026-77229)"
+    cves: [CVE-2026-77229]
+    component: camunda-8
+    status: needs-decision
+    why: >-
+      Published 22 December 2026: Camunda 8.9.0 before 8.9.18 (and 8.10.0-alpha4 to -alpha5)
+      deserializes arbitrary Java classes from messages on the unauthenticated Zeebe cluster ports,
+      which leads to code execution with a gadget chain. The record rates it 9.2 in CVSS 4.0
+      (AV:N, AT:P, PR:N, UI:N; 8.1 in 3.1). CISA's assessment (23 December) is proof of concept,
+      not automatable, total impact. Camunda 8 is a single product with a self-managed edition,
+      so it falls under the rule for notable single products only if it is notable; no exploit
+      code was opened and no news coverage was found (the news feeds were unreachable this run),
+      and the cluster ports are normally internal. Whether Camunda counts as broadly affecting
+      enterprises is Ben's call.
+    recheck: >-
+      A public exploit seen first-hand, news coverage of the flaw itself, or an exploitation report
+      puts it on under the single-product rule; otherwise it lapses.
+    since: 2026-12-23
+    checked: 2026-12-23
+    sources:
+      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/77xxx/CVE-2026-77229.json
+      - https://github.com/camunda/camunda/releases/tag/8.9.18

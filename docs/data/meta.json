@@ -1,5 +1,5 @@
 {
- "built": "2026-12-24T00:31:45Z",
+ "built": "2026-12-24T04:51:51Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -3113,7 +3113,7 @@
    "2027-01-01": 2
   },
   "rw": 1,
-  "watched": 1585
+  "watched": 1586
  },
  "enrich": {
   "fetched": "2026-12-24",
@@ -3158,8 +3158,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 34500,
-  "products_with_data": 10469,
+  "assertions": 34527,
+  "products_with_data": 10479,
   "inventories": 542,
   "inventory_components": 435545,
   "cpe_linked_clusters": 22,
@@ -3167,9 +3167,9 @@
   "spine_products": 17427,
   "product_cve_lists": 5776,
   "spine_only_shown": 4704,
-  "components": 374,
-  "scored_items": 1187,
-  "scored_cves": 1585,
+  "components": 375,
+  "scored_items": 1188,
+  "scored_cves": 1586,
   "wanted": 82,
   "wanted_fulfilled": 7
  },
@@ -14824,6 +14824,41 @@
    "exploitation": {}
   },
   {
+   "id": "evidian-wam",
+   "name": "Evidian Web Access Manager (WAM)",
+   "upstream": "https://www.evidian.com/",
+   "purl": "pkg:generic/evidian-web-access-manager",
+   "cpe": "",
+   "aliases": [
+    "evidian wam",
+    "eviden web access manager",
+    "evidian web access manager"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "WebAuthn/FIDO2 API account takeover (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-146670"
+     ],
+     "note": "Critical (9.8), no login. The WebAuthn/FIDO2 REST API lets anyone who can reach it register their own authenticator on an existing account and then sign in as that user, in on-premises WAM 9.0.7.5 to 9.0.9.10 and in the SaaS service up to 14 December 2026. Fixed in Evolution 10 hotfix builds (9.0.10.8 HotFix 2, 9.0.10.9 PL1 HotFix 4, 9.0.10.12 PL2 HotFix 8, 9.0.10.14 PL3 HotFix 6, 9.0.10.15 PL4 HotFix 2). On the watchlist for its news coverage (SecurityOnline, 24 December), which says CERT-FR reports exploitation since 5 December; that CERT-FR advisory was not read here, CISA's assessment (23 December) is no exploitation, and it is not in CISA KEV, so no level is set.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {}
+  },
+  {
    "id": "mitel-micollab",
    "name": "Mitel MiCollab",
    "upstream": "https://www.mitel.com/products/applications/collaboration/micollab",
@@ -14906,14 +14941,14 @@
     }
    ],
    "kev": 11,
-   "assertions": 10,
+   "assertions": 13,
    "products": 3,
    "stated": 3,
    "vex": true,
-   "contains": 10,
+   "contains": 13,
    "in_range": 0,
    "verdicts": {
-    "fixed": 10
+    "fixed": 13
    },
    "exploitation": {
     "exploited": 3
@@ -15262,16 +15297,17 @@
     }
    ],
    "kev": 28,
-   "assertions": 1902,
-   "products": 481,
-   "stated": 481,
+   "assertions": 1925,
+   "products": 504,
+   "stated": 504,
    "vex": true,
-   "contains": 1703,
+   "contains": 1721,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1566,
-    "workaround": 126,
-    "not_affected": 199,
+    "fixed": 1583,
+    "workaround": 127,
+    "runtime_dependent": 3,
+    "not_affected": 201,
     "affected": 11
    },
    "exploitation": {
@@ -26140,7 +26176,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2725,
+   "assertions": 2752,
    "latest": "2026-12-23",
    "fv": "community",
    "dp": [
