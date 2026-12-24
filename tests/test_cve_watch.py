@@ -99,6 +99,14 @@ class Matching(unittest.TestCase):
         got = cve_watch.covered(comps, lambda p: p.startswith("pkg:npm/"))
         self.assertEqual([m.id for m in got], ["b"])
 
+    def test_covered_keeps_osv_components_that_list_cve_products(self):
+        products = [{"vendor": ["Grafana"], "product": ["Grafana OSS"]}]
+        comps = [comp("a", products, purl="pkg:golang/github.com/grafana/grafana"),
+                 comp("c", products, purl="pkg:golang/c", watch=False)]
+        got = cve_watch.covered(comps, lambda p: True)
+        self.assertEqual([m.id for m in got], ["a"])
+        self.assertTrue(got[0].matches(record("CVE-1", "2026-12-22", [aff("Grafana", "Grafana OSS")])))
+
     def test_validate(self):
         for bad in ([{"vendor": "Only"}], [{"product": ""}], [{"nonsense": "x"}], ["string"], {"product": "x"}):
             with self.assertRaises(ValueError):

@@ -64,6 +64,19 @@ that exist only in the vendor's cloud, Windows Home, home routers, iOS and Andro
 - **Statements:** thirteen, from Six Apart, Alfasado, Quantum, Fanvil, Veeam and Sophos.
 - **Left out:** Azure API Management CVE-2026-139934 (cloud only) and Chrome CVE-2026-155242 (needs a click).
 
+## 2026-12-23: A daily check of outside vulnerability feeds
+
+`python -m xenolith notable` lists new CVEs that are neither on the watchlist nor in `candidates.yaml`, from four
+security news feeds (The Hacker News, BleepingComputer, SecurityWeek, Security Affairs), CIRCL's most-sighted
+list, and the CVE list's records rated 9.0 or higher that need no login or user action. Its lines are leads, not
+evidence of exploitation. MongoDB Ops Manager CVE-2026-155101 was in none of the checks before this.
+
+## 2026-12-23: The advisory check reads the CVE list for more components
+
+`python -m xenolith advisories` now also reads the CVE list for a component with a package purl when it lists
+`cve_products`. Seventeen components got one, among them Grafana, Langflow, LiteLLM, GeoServer, TYPO3 and
+pgjdbc, whose flaws the OSV half had missed.
+
 ## 2026-12-23: Notable critical flaws in single products join the watchlist
 
 Ben decided that a widely deployed single product belongs on the watchlist when a flaw in it is rated 9.0 or

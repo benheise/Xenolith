@@ -6,6 +6,11 @@ generic or GitHub purl, and their flaws reached the daily watch only through CIS
 Apache httpd's CVE-2026-119618 (a mod_http2 heap corruption with a public proof of concept) went a
 month unseen that way, and CVE-2026-137827 (9.8) a day.
 
+The OSV half also misses flaws in some components it does cover: it never listed Grafana's
+CVE-2026-142621 (9.2) or dozens of Langflow, LiteLLM, GeoServer and TYPO3 records (found 23 December
+2026). So a
+component with a package purl is read here too when it lists `cve_products`.
+
 This reads the CVE list itself (CVEProject/cvelistV5): every record published in the last few days,
 from the project's end-of-day delta archives, plus today's new records from its delta log. A record
 belongs to a component when an `affected` entry names one of the component's products, as given in
@@ -274,10 +279,12 @@ def load_records(since: date, today: date, get=fetch.get) -> tuple[dict[str, dic
 
 
 def covered(components, osv_queryable) -> list[Matcher]:
-    """A matcher for every component OSV can't answer for (no package-ecosystem purl), except those
-    with `cve_watch: false`."""
+    """A matcher for every component OSV can't answer for (no package-ecosystem purl), and for every
+    component that lists `cve_products`: OSV gets some projects' flaws late or never (Grafana,
+    Langflow, LiteLLM). Components with `cve_watch: false` are left out."""
     return [Matcher(c) for c in components
-            if getattr(c, "cve_watch", True) and not osv_queryable(getattr(c, "purl", "") or "")]
+            if getattr(c, "cve_watch", True)
+            and (getattr(c, "cve_products", None) or not osv_queryable(getattr(c, "purl", "") or ""))]
 
 
 def gaps(matchers: list[Matcher], records: dict[str, dict], tracked: set[str],
