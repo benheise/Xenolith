@@ -2141,7 +2141,7 @@ candidates:
     name: "MongoDB Ops Manager bundled Java runtime Base64 decoding flaw (CVE-2026-155099)"
     cves: [CVE-2026-155099]
     component: mongodb-ops-manager
-    status: needs-decision
+    status: follow-up
     why: >-
       MongoDB's record (22 December 2026) rates it 9.5 in CVSS 4.0 (AV:N, PR:N, UI:N) and sets the
       exploit-maturity metric to Attacked (E:A), but its text says the weakness is in a third-party
@@ -2153,11 +2153,12 @@ candidates:
       Java4Shell in general is unclear. No news coverage or exploit report names it. Its range is
       8.0.0 to 8.0.29 and 9.0.0 to 9.0.3, the same builds as CVE-2026-155101.
     recheck: >-
-      For Ben: add it under mongodb-ops-manager, or record MongoDB as a Java4Shell statement under
-      openjdk instead (once MongoDB's own page is read), or leave it out. A MongoDB advisory that
-      says which runtime it ships settles the second option.
+      Ben decided on 24 December 2026: record it as MongoDB's Java4Shell statement. Once MongoDB's
+      own page (the Ops Manager release notes or its alerts page) has been read, add an Ops Manager
+      row under openjdk for CVE-2026-114938 saying what that page says, mention CVE-2026-155099 in
+      the note, and delete this entry. It does not go on as a separate Ops Manager incident.
     since: 2026-12-23
-    checked: 2026-12-23
+    checked: 2026-12-24
     sources:
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/155xxx/CVE-2026-155099.json
       - https://www.mongodb.com/docs/ops-manager/current/release-notes/application/#ops-manager-server-903
