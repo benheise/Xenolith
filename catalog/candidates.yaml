@@ -2110,3 +2110,29 @@ candidates:
     checked: 2026-12-23
     sources:
       - https://kb.isc.org/docs/cve-2026-11721
+
+  # Apache Artemis 2.58.0 (23 December 2026). Every record came out without a CVSS score.
+  - id: artemis-december-2026
+    name: "Apache Artemis flaws fixed in 2.58.0 (ten, no scores yet)"
+    cves: [
+      CVE-2026-118033, CVE-2026-119698, CVE-2026-120748, CVE-2026-125305, CVE-2026-119815,
+      CVE-2026-93392, CVE-2026-96811, CVE-2026-97153, CVE-2026-115500, CVE-2026-120750]
+    component: activemq
+    status: needs-decision
+    why: >-
+      None of the ten records has a CVSS score, from Apache or CISA. Three let anyone who can
+      connect exhaust the broker's memory or processor before logging in: CVE-2026-118033 (MQTT),
+      CVE-2026-93392 (OpenWire) and CVE-2026-97153 (STOMP). CVE-2026-115500 lets an XPath selector
+      read local files or make requests from the server; the record doesn't say whether that needs
+      a login. The rest need one. No exploitation or exploit code is reported. They affect Apache
+      Artemis 2.50.0 to 2.57.0 and ActiveMQ Artemis up to 2.44.0.
+    recheck: >-
+      A score from Apache, CISA or NVD: high or critical over the network makes it an ordinary
+      candidate, below that it is closed. A KEV listing or a named exploitation report puts the
+      flaw on under `activemq`.
+    since: 2026-12-23
+    checked: 2026-12-23
+    sources:
+      - https://lists.apache.org/thread.html/t22z2wdgrhrrqxb529ymmww8tjbgpcoj
+      - https://lists.apache.org/thread.html/sknfqz7n05lvjkq5rrz8csspsfj1qj8o
+      - https://lists.apache.org/thread.html/d2lfbbynthk3bfsb61pzto3ky7nbbj81

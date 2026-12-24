@@ -5201,6 +5201,17 @@ components:
     aliases: [mivb svi]
     notices_names: []
     incidents:
+      - name: "Command injections without a login (MISA-2026-0005 and 0006)"
+        year: 2026
+        cves: [CVE-2026-158912, CVE-2026-158921, CVE-2026-158923, CVE-2026-158924]
+        note: >-
+          Rated 9.8 to 10.0. Mitel fixed these in June and July 2026, and their CVE records were
+          published on 23 December. They are in NuPoint Unified Messaging, the MiCollab Client
+          Service and the conferencing component. No exploitation is reported and none is in CISA
+          KEV; news coverage of the two advisories puts them here, while other MiCollab flaws are
+          under attack. Fixed in 10.3 (10.3.0.18), or by Mitel's patches for 10.2 SP1 FP2 and 9.8
+          SP3 FP2. The two Client Service flaws also affect MiVB SVI before 2.1.0.9-4.
+        trackers: []
       - name: "MISA-2026-0015 (December 2026)"
         year: 2026
         cves: [CVE-2026-146888, CVE-2026-146868, CVE-2026-155111, CVE-2026-155112, CVE-2026-146857,

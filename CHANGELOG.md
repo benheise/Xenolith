@@ -3,6 +3,13 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-23: Daily watch
+
+- **Mitel MiCollab:** four command injections that need no login (9.8 to 10.0) are on. Mitel fixed them in June and July;
+  their CVE records came out on 23 December. No exploitation is reported.
+- **Linux kernel CVE-2026-98432:** 23 statements for AWS services, from AWS bulletin 2026-160-AWS.
+- **Candidate:** ten Apache Artemis flaws fixed in 2.58.0, whose records have no scores yet.
+
 ## 2026-12-23: Zerologon added as an exception
 
 - **Zerologon** (CVE-2020-1472) is on, by Ben's decision, as `netlogon`: Windows Server and Samba domain controllers
