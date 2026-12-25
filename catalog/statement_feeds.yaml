@@ -14,6 +14,8 @@
 #   repo      for a snapshot in a public GitHub repository, with `paths`: the folders or file patterns to take
 #   keep      true: the source drops entries when they get old, so stored ones stay
 #   pause     seconds between two files, which then come one at a time: for a site that asks robots to go slowly
+#   settles   true: the publisher lists products as under investigation first and settles hundreds of them in one day,
+#             so what becomes of those doesn't count among the changes that hold a night's news back
 #   republished  true: a copy of what others say; a vendor's own feed wins over it
 #   terms     what the publisher says about reuse, and where. Only facts are stored: CVE, product, status,
 #             version, date and link.
@@ -208,6 +210,22 @@ feeds:
     terms: Facts only, with a link
     terms_url: https://community.rti.com/static/documentation/connext-dds/current/doc/vulnerabilities/index.html
     covers: RTI's data distribution software for defence, medical and industrial systems, and the third-party code inside it
+
+  # NetApp's advisory site loads its list in pages of 100. The list has no order that shows what is new: 706 of the
+  # 5,145 advisories came into it more than two days after the date they carry, some of them years. So it is read whole
+  # every night, in 52 requests.
+  # NetApp's website terms rule out automated reading. It is read since 25 December 2026 at the maintainer's decision: see
+  # DATA_LICENSE.md.
+  - id: netapp
+    name: NetApp
+    kind: snapshot
+    reader: netapp
+    base: https://security.netapp.com/adv_api/advisory/
+    pause: 2
+    settles: true
+    terms: Facts only, with a link
+    terms_url: https://www.netapp.com/company/legal/terms-of-use/      # stricter: see DATA_LICENSE.md
+    covers: NetApp's whole range, with the Brocade and ATTO products it sells. For an advisory on several CVEs, NetApp mostly gives one status for all of them
 
   # Every CSAF provider in catalog/csaf_providers.yaml that has no feed of its own above, those found
   # through its aggregators, and three vendors that publish CSAF without a provider file.

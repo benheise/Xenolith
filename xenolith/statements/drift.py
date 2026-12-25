@@ -28,10 +28,11 @@ def outlook(statuses: Iterable[str]) -> frozenset[str]:
     return frozenset(_MEANS.get(s, s if s == "fixed" else "open") for s in (said - {"p"} or said))
 
 
-def change(before: dict, after: dict) -> str:
+def change(before: dict, after: dict, *, settling: bool = False) -> str:
     """What became of the answers that were there before: "" when all are the same, "back" when something is open that was settled, or "other" for
-    any other change. Each maps a key to its statuses."""
-    moved = [(outlook(before[k]), outlook(after[k])) for k in before.keys() & after.keys()]
+    any other change. Each maps a key to its statuses. With `settling`, an answer that was only "under investigation" can become any other: NetApp
+    opens an advisory with those, and has settled them for 877 CVEs in one day."""
+    moved = [(outlook(before[k]), outlook(after[k])) for k in before.keys() & after.keys() if not (settling and set(before[k]) - {"p"} == {"i"})]
     if any("open" in now and "open" not in then for then, now in moved):
         return "back"
     return "other" if any(now != then for then, now in moved) else ""

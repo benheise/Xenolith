@@ -155,7 +155,7 @@ class Store:
                     out[tuple(self.products.rows[n])].add(group[0])
         return dict(out)
 
-    def changes(self) -> tuple[Counter, int]:
+    def changes(self, *, settling: bool = False) -> tuple[Counter, int]:
         """What became of the stored answers for each CVE that was read again (see drift.change), and how many CVEs are on disk. To be asked before
         save()."""
         out, stored = Counter(), 0
@@ -165,7 +165,7 @@ class Store:
                 cve, _, groups, *_ = json.loads(line)
                 now = self.years[year].get(cve)
                 if now and now[2] != groups:
-                    out[drift.change(_letters(groups), _letters(now[2]))] += 1
+                    out[drift.change(_letters(groups), _letters(now[2]), settling=settling)] += 1
         for path in self.folder.glob("*.ndjson"):
             with path.open(encoding="utf-8") as lines:
                 stored += sum(1 for _ in lines)

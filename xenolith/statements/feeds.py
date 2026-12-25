@@ -573,7 +573,7 @@ def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], onl
             held, now = (st.get("counts") or {}).get("cves", 0), store.counts()["cves"]
             if feed["kind"] not in ("tracked", "advisories") and held - now > max(20, held * GONE) and not full:
                 raise drift.Held(f"statements on {held - now} of {held} CVEs would go; {LOOK}")
-            if feed["kind"] != "advisories" and not full and (odd := drift.too_many(*store.changes(), "CVEs")):
+            if feed["kind"] != "advisories" and not full and (odd := drift.too_many(*store.changes(settling=bool(feed.get("settles"))), "CVEs")):
                 raise drift.Held(f"{odd}; {LOOK}")
         except Exception as e:  # noqa: BLE001 - whatever a feed answers, the others are read
             what = str(e) if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
