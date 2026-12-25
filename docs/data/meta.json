@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T00:30:05Z",
+ "built": "2026-12-25T00:31:34Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -2794,88 +2794,52 @@
    "cvss": 10.0
   },
   {
-   "c": "php",
-   "component": "PHP runtime",
-   "title": "PHP2Shell",
+   "c": "forgejo",
+   "component": "Forgejo",
+   "title": "Pull request base branch runs an attacker's workflow with secrets",
    "cves": [
-    "CVE-2026-109618",
-    "CVE-2026-109619"
+    "CVE-2026-159194"
    ],
    "level": "exploited",
-   "date": "2026-11-12",
-   "kev": "2026-10-26",
-   "kev_cves": 2,
-   "note": "",
+   "date": "2026-12-24",
+   "note": "Rated 9.9, needs an account that can open a pull request. A pull request can name a crafted Git reference as its base, so a workflow the attacker wrote runs with the repository's secrets. Only instances with Forgejo Actions on are exposed.",
    "flagged": [
     {
-     "k": "check-point/quantum-security-gateway",
-     "s": "Check Point",
-     "p": "Quantum Security Gateway",
-     "x": "exploited"
-    },
-    {
-     "k": "palo-alto-networks/pan-os",
-     "s": "Palo Alto Networks",
-     "p": "PAN-OS",
+     "k": "forgejo/forgejo",
+     "s": "Forgejo",
+     "p": "Forgejo",
      "x": "exploited"
     }
    ],
-   "flagged_total": 2,
-   "products": 895,
-   "unfixed": 206,
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
    "score": {
     "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 75,
+    "actk": "statement",
+    "t": 76,
     "x": 35.0,
-    "r": 9.2,
-    "p": 19.8,
-    "s": 11.3,
-    "basis": "kev",
-    "dev": "2026-11-12",
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.8,
+    "basis": "statement",
+    "dev": "2026-12-24",
     "devk": "report",
-    "v": "CVE-2026-109618",
-    "n": 892,
-    "u": 205
+    "v": "CVE-2026-159194",
+    "n": 1,
+    "u": 0
    },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.99999,
+   "cisa": {},
+   "epss": 0.0061,
    "scores": [
     {
-     "v": "CVE-2026-109618",
-     "s": 9.2,
-     "e": 0.99999,
-     "k": "2026-10-26",
-     "t": 75
-    },
-    {
-     "v": "CVE-2026-109619",
-     "s": 9.2,
-     "e": 0.99999,
-     "k": "2026-10-26",
-     "t": 75
+     "v": "CVE-2026-159194",
+     "s": 9.9,
+     "e": 0.0061,
+     "t": 76
     }
    ],
-   "cvss": 9.2
+   "cvss": 9.9
   }
  ],
  "scoring": {
@@ -3076,6 +3040,30 @@
  "changes": [
   {
    "date": "2026-12-25",
+   "cve": "CVE-2026-159194",
+   "kind": "report",
+   "text": "A vendor or responder reports attacks",
+   "i": "Pull request base branch runs an attacker's workflow with secrets",
+   "c": "forgejo",
+   "head": [
+    "Forgejo",
+    "Pull request base branch runs an attacker's workflow with secrets"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "cve": "CVE-2026-146670",
+   "kind": "report",
+   "text": "A vendor or responder reports attacks",
+   "i": "WebAuthn/FIDO2 API account takeover (December 2026)",
+   "c": "evidian-wam",
+   "head": [
+    "Evidian Web Access Manager",
+    "WebAuthn/FIDO2 API account takeover"
+   ]
+  },
+  {
+   "date": "2026-12-25",
    "cve": "CVE-2026-145717",
    "kind": "rank",
    "text": "Left the top 15 (was rank 13; score 77 to 76)",
@@ -3100,6 +3088,30 @@
   },
   {
    "date": "2026-12-25",
+   "cve": "CVE-2026-159194",
+   "kind": "score",
+   "text": "Threat score band: Medium → Critical (76)",
+   "i": "Pull request base branch runs an attacker's workflow with secrets",
+   "c": "forgejo",
+   "head": [
+    "Forgejo",
+    "Pull request base branch runs an attacker's workflow with secrets"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "cve": "CVE-2026-146670",
+   "kind": "score",
+   "text": "Threat score band: Medium → High (73)",
+   "i": "WebAuthn/FIDO2 API account takeover (December 2026)",
+   "c": "evidian-wam",
+   "head": [
+    "Evidian Web Access Manager",
+    "WebAuthn/FIDO2 API account takeover"
+   ]
+  },
+  {
+   "date": "2026-12-25",
    "cve": "CVE-2026-20320",
    "kind": "score",
    "text": "Threat score band: High → Medium (54)",
@@ -3120,18 +3132,6 @@
    "head": [
     "Cisco AsyncOS",
     "Anti-Spam engine email-header code injection"
-   ]
-  },
-  {
-   "date": "2026-12-25",
-   "cve": "CVE-2026-125615",
-   "kind": "epss",
-   "text": "EPSS rose from 26.4% to 74.6%",
-   "i": "Setup wizard command injection (JVN73624238)",
-   "c": "movable-type",
-   "head": [
-    "Six Apart Movable Type",
-    "Setup wizard command injection"
    ]
   }
  ],
@@ -3225,15 +3225,15 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 34528,
-  "products_with_data": 10479,
+  "assertions": 34532,
+  "products_with_data": 10480,
   "inventories": 542,
   "inventory_components": 435550,
   "cpe_linked_clusters": 22,
   "cpe_linked_entries": 24,
   "spine_products": 17427,
   "product_cve_lists": 5776,
-  "spine_only_shown": 4704,
+  "spine_only_shown": 4703,
   "components": 376,
   "scored_items": 1190,
   "scored_cves": 1588,
@@ -4983,14 +4983,14 @@
     }
    ],
    "kev": 13,
-   "assertions": 1239,
-   "products": 781,
-   "stated": 781,
+   "assertions": 1240,
+   "products": 782,
+   "stated": 782,
    "vex": true,
-   "contains": 884,
+   "contains": 885,
    "in_range": 82,
    "verdicts": {
-    "fixed": 581,
+    "fixed": 582,
     "not_affected": 262,
     "runtime_dependent": 29,
     "affected": 89,
@@ -14567,14 +14567,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 1,
+   "assertions": 2,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
-    "affected": 1
+    "fixed": 2
    },
    "exploitation": {}
   },
@@ -14923,16 +14923,18 @@
     }
    ],
    "kev": 0,
-   "assertions": 1,
+   "assertions": 2,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 2
    },
-   "exploitation": {}
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "mitel-micollab",
@@ -17705,13 +17707,18 @@
     }
    ],
    "kev": 0,
-   "assertions": 0,
-   "products": 0,
-   "stated": 0,
-   "contains": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
    "in_range": 0,
-   "verdicts": {},
-   "exploitation": {}
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "gogs",
@@ -26297,8 +26304,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2752,
-   "latest": "2026-12-23",
+   "assertions": 2756,
+   "latest": "2026-12-24",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/confluence/downloads/binary/atlassian-confluence-11.0.1.tar.gz",
