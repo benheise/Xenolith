@@ -31,8 +31,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           python -m xenolith audit
-          git fetch --depth 1 origin "$BASE"
-          python -m xenolith audit --against "$BASE" || echo "::warning::This pull request could not be compared with $BASE"
+          if git fetch --depth 1 origin "$BASE"; then
+            python -m xenolith audit --against "$BASE"
+          else
+            echo "::warning::$BASE could not be fetched, so nobody has seen what else this pull request turns around"
+          fi
 
       - name: Site data builds, and old product links keep working
         env:

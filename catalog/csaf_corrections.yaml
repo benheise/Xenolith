@@ -1427,3 +1427,136 @@ remedies:
     listed_early: true
     text: External countermeasures are needed for the remaining products.
     why: these five aren't among the updates that the text lists, and the file calls them fixed in the release of another product (2.0.1.208, below their own 2.4.11.59)
+  - file: icsa-13-297-01.json
+    products: Proficy human-machine interface.*
+    offers: [fix]
+    text: Installing Version 7.20.60 (GE IP 7.20k) of the DNP driver or newer will address this issue.
+    why: these servers have the flaw through the driver, and its update takes it away
+  - file: icsa-14-196-01.json
+    offers: [fix]
+    text: SUBNET has produced hot fix “SSNET v2.12 HF18808” to resolve this issue. This hot fix can be obtained by secure FTP
+    why: it is out; what is still to come are the same corrections for older releases
+  - file: icsa-17-068-01.json
+    products: ClearSCADA 2014 R1(\.1)?
+    offers: [fix]
+    text: ClearSCADA 2014 R1.1 hotfix build 75.6239
+    why: R1.1 is the service release of R1
+  - file: icsa-17-129-01.json
+    products: SINAUT ST7CC
+    offers: [fix]
+    text: Update SIMATIC WinCC to V7.3 Update 15 or newer
+    why: filed under ST7CC, which has the flaw through the WinCC it is installed with
+  - file: icsa-17-150-01.json
+    products: ALC WebCTRL|Carrier i-Vu
+    offers: [fix]
+    text: 'WebCTRL 6.5, Cumulative Patch #5'
+    why: the file lost the sentence above the list; CISA's web page has "ALC has released the following patches". It names none for SiteScan Web
+  - file: icsa-17-157-02.json
+    offers: [fix]
+    text: ftp://ftp.digitalcanal.com/CLIENT_SUPPORT/Structural/Products/Wind9/WindV9Setup.exe
+    why: the file has only the link; CISA's web page says "recommends that users upgrade to the latest version of the software, which can be obtained from the following location"
+  - file: icsa-17-320-01.json
+    offers: [fix]
+    text: NPort 5110 https://www.moxa.com/support/download.aspx?type=support&id=882
+    why: the file has only the links; CISA's web page says "Moxa has produced new firmware for the affected devices that can be downloaded from"
+  - file: icsa-17-353-01.json
+    offers: [fix]
+    text: Ellipse 8.9.6 Release 7, Dec 2017
+    why: the file lost the sentence above the list; CISA's web page has "ABB has released the following product updates to mitigate the vulnerability"
+  - file: icsa-18-011-03.json
+    products: FL SWITCH 4808E-16FX-4G
+    offers: [fix]
+    text: PHOENIX CONTACT recommends that affected users upgrade to firmware Version 1.33 or higher
+    why: the list has it as FL SWITCH 4808E-16FX-4GC
+  - file: icsa-18-030-01.json
+    offers: [fix]
+    text: mGuard devices rely on internal checksums for verification of the internal integrity of the update packages.
+    why: the file has only the list of models; CISA's web page says above it "recommends that affected users upgrade to firmware version 8.6.1"
+  - file: icsa-18-051-01.json
+    offers: [fix]
+    text: ADMS 8.1.7.1 Release 16, February 2018
+    why: the file lost the sentence above the list; CISA's web page has "ABB has released the following product updates to mitigate the vulnerability"
+  - file: icsa-18-093-01.json
+    products: Desigo .*|Annual Shading|SiteIQ Analytics|Siveillance Identity
+    offers: [fix]
+    text: 'Install LMS V2.1 SP4 (2.1.681) or newer - Download:'
+    why: 'each of these has an entry of its own with this update: the flaw is in the licence manager that comes with them'
+  - file: icsa-18-137-02.json
+    offers: [fix]
+    text: FL SWITCH 4808E-16FX SM LC-4GC
+    why: the file has only the list of models; CISA's web page says above it "recommends that affected users upgrade to firmware Version 1.34 or higher"
+  - file: icsa-18-219-01.json
+    products: ScreenEditor
+    offers: [fix]
+    text: Update to the latest version of CNCSoft, v1.01.09.
+    why: 'ScreenEditor comes with CNCSoft: "CNCSoft Version 1.00.83 and prior, and the accompanying ScreenEditor" on CISA''s web page'
+  - file: icsa-18-221-01.json
+    offers: [fix]
+    text: MC3 (login required) - https://www.crestron.com/en-US/Software-Firmware/Firmware/3-Series-Processors/MC3/1-502-0047-001
+    why: the file has only the links; CISA's web page says "Crestron recommends users upgrade their devices to the newest firmware located at"
+  - file: icsa-19-134-08.json
+    products: SIMATIC PCS 7 V(8\.[12]|9\.0)
+    offers: [fix]
+    text: 'Update WinCC to V7.3 Upd 19 - Download:'
+    why: each has an entry of its own with the update of the WinCC that is in it
+  - file: icsa-19-192-02.json
+    products: SIMATIC PCS 7 V(8\.[12]|9\.0)
+    offers: [fix]
+    text: 'Update WinCC to V7.3 Upd 19 - Download:'
+    why: each has an entry of its own with the update of the WinCC that is in it
+  - file: icsa-20-163-02.json
+    products: (?!RSLinx Classic).*
+    offers: [fix]
+    text: FactoryTalk Linx patch RAID# 1126433 (Login Required)
+    why: CISA's web page says "recommends users apply these patches"; the other products have the flaw through FactoryTalk Linx
+  - file: icsa-20-163-02.json
+    products: RSLinx Classic
+    offers: [clear]
+    text: FactoryTalk Linx patch RAID# 1126433 (Login Required)
+    why: '"Versions removed from the scope of this advisory", as its own version field says'
+  - file: icsa-22-006-03.json
+    products: WindEDIT
+    offers: [fix]
+    text: 'WindEDIT Lite: v1.4.0 and later'
+    why: 'this is WindEDIT Lite: "WindEDIT: Lite v1.3.1 and earlier" on CISA''s web page'
+  - file: icsa-22-193-01.json
+    offers: [unclear]
+    text: Please see the Dahua security advisory for more information on mitigations for the affected products.
+    why: it names neither an update nor a workaround; the other text is about the FCC's list of banned equipment
+  - file: icsa-22-342-02.json
+    offers: [fix]
+    text: InTouch Access Anywhere Secure Gateway 2020 R2 (version 20.1.0) Hotfix.
+    why: 'CISA''s web page was updated and says "reinstall the following versions: InTouch Access Anywhere 2023b or later. Plant SCADA Access Anywhere 2023 or later"'
+  - file: icsa-23-026-03.json
+    offers: [fix]
+    text: Version WB10.B929 (login required)
+    why: the file has only the version; CISA's web page says "Snap One has released the following updates for the affected products"
+  - file: icsa-24-205-02.json
+    products: AFS67[57]
+    offers: [fix]
+    text: 'AFS670/675/677, AFR677: Update to AFS/AFR 67x firmware version 9.1.10'
+    why: both are in the list, which shortens their names
+  - file: icsa-25-210-03.json
+    products: DTN Soft
+    offers: [unclear]
+    text: if a version of DTN Soft prior to v2.1.0 is installed, it should be updated to v2.1.0 or later
+    why: the file lists 2.1.0 itself as affected, and Delta's record of CVE-2025-53416 says that DTN Soft needs no update, and DTM Soft does
+  - file: icsma-25-364-01.json
+    products: Model F Power Chair
+    offers: [fix]
+    text: WHILL has released Model C2 FW version HMI v3.00 and Model F FW version HMI v3.01
+    why: the text has a version for each of the two
+  - file: icsa-16-287-06.json
+    products: Automation PM Designer V3
+    offers: [none]
+    text: ZDI has published the PM Designer vulnerability.
+    why: that is no advice, and FATEK did not answer CISA
+  - file: icsa-20-303-02.json
+    offers: [unclear, advice]
+    text: Mitsubishi recommends users update their products by downloading and applying the latest versions.
+    why: "Mitsubishi Electric's own notice 2020-012 offers no download: the fixed versions are serial numbers, which only new units have, and it doesn't say whether a unit in use can be updated"
+  - file: icsa-26-181-06.json
+    products: Storage Concentrator Virtual Machine
+    offers: [unclear]
+    text: StoneFly recommends that users upgrade to Storage Concentrator version 8.0.4.29 or later to remediate these vulnerabilities.
+    why: the file has this for the appliance only, and doesn't say whether the virtual machine, whose versions have the same numbers, gets it too

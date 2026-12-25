@@ -877,7 +877,8 @@ def test_an_advisory_that_its_vendor_withdraws_goes(tmp_path, web, monkeypatch):
     web.update({u: doc for u in urls})
 
     def stored(listed, **more):
-        _run(tmp_path, [_providers(tmp_path, monkeypatch, {"B": [(u, "r1") for u in listed]})], **more)
+        (result,) = _run(tmp_path, [_providers(tmp_path, monkeypatch, {"B": [(u, "r1") for u in listed]})], **more)
+        assert ["B: 4 of 6 stored advisories are no longer in its list" in news for news in result["held"]] == [True] * (len(listed) == 2 and not more)
         store = Store(tmp_path / "statements/vendors")
         return [store.documents.rows[g[3]][0] for _, _, groups in store.entries(2026) for g in groups]
     assert stored(urls) == urls
@@ -1133,7 +1134,8 @@ def test_a_file_that_leaves_a_list_without_deletions_takes_its_statement_along(t
 
     def held(numbers, **more):
         web[FEED["base"] + "changes.csv"] = "".join(map(row, numbers))
-        feeds.read_per_cve(feed, store, state, **QUIET, **more)
+        result = feeds.read_per_cve(feed, store, state, **QUIET, **more)
+        assert ["4 of 8 CVEs are no longer in the list" in news for news in result.get("held", ())] == [True] * (len(numbers) == 4 and not more)
         return [int(c[9:]) for c, _, _ in store.entries(2026)]
     assert held(range(1001, 1010)) == [*range(1001, 1010)]
     assert held(range(1002, 1010)) == [*range(1002, 1010)]

@@ -769,10 +769,10 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
         new_assertions.extend(assertions)
     answers = lambda rows: _answers(a for a in rows if a["source_url"] in same_parser)
     before, after = answers(existing), answers(new_assertions)
-    turned = sum(drift.turned(before[u], after[u]) for u in before.keys() & after.keys())
-    if drift.too_many(turned, stored := len({a["source_url"] for a in existing})) and not accept:
-        raise fetch.FetchError(f"{turned} of {stored} advisories say something else at once than before: has their format changed? The stored rows are kept "
-                               f"until someone looks (`csaf --full --only \"{provider['name']}\"` accepts the change)")
+    changes = Counter(drift.change(before[u], after[u]) for u in before.keys() & after.keys())
+    look = f"are kept until someone looks (`csaf --full --only \"{provider['name']}\"` accepts the change)"
+    if (odd := drift.too_many(changes, len({a["source_url"] for a in existing}), "advisories")) and not accept:
+        raise drift.Held(f"{odd}: has their format changed? The stored rows {look}")
     if why:
         waiting = len(batch) - stats["fetched"] - stats["errors"]
         stats["remaining"] += waiting
@@ -782,7 +782,8 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
     sources = {a["source_url"] for a in kept}
     gone = sources - listed if listed and not unread else set()
     if len(gone) > max(3, len(sources) * GONE) and not accept:
-        log(f"  ! {len(gone)} of {len(sources)} stored advisories are no longer in the provider's list; their rows are kept until someone looks")
+        stats["held"] = [f"{provider['name']}: {len(gone)} of {len(sources)} stored advisories are no longer in its list; their rows {look}"]
+        log(f"  ! {stats['held'][0]}")
     elif gone:
         log(f"  {len(gone)} withdrawn, e.g. {sorted(gone)[0]}")
         kept = [a for a in kept if a["source_url"] not in gone]
@@ -825,7 +826,7 @@ def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str
             silent |= {where} if isinstance(e, fetch.NoAnswer) else set()
             what = str(e) if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
             log(f"  ! skipped: {what}")
-            results.append({"provider": p["name"], "error": what})
+            results.append({"provider": p["name"], "error": what, **({"held": [f"{p['name']}: {what}"]} if isinstance(e, drift.Held) else {})})
             continue
         log(f"  {st['fetched']} fetched, {st['remaining']} queued for later runs, "
             f"{st['assertions']} assertions stored, {st['errors']} errors")

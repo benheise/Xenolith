@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -78,6 +79,15 @@ def cmd_trackers(args) -> int:
     return 0
 
 
+def _tell(held: list[str]) -> None:
+    """Say which news was read and not believed. The nightly refresh goes on without it, and ends red so that somebody hears of it."""
+    for news in held:
+        print(f"::warning::{news}")
+    if held and (output := os.environ.get("GITHUB_OUTPUT")):
+        with open(output, "a", encoding="utf-8") as f:
+            f.write("held=true\n")
+
+
 def cmd_csaf(args) -> int:
     cat = catalog_mod.load()
     if args.stamp_only:
@@ -89,7 +99,9 @@ def cmd_csaf(args) -> int:
     failed = [r for r in results if "error" in r]
     print(f"{len(results) - len(failed)} providers crawled, {len(failed)} not read")
     for r in failed:
-        print(f"::warning::CSAF provider {r['provider']} was not read ({r['error']}); its stored statements are kept")
+        if "held" not in r:
+            print(f"::warning::CSAF provider {r['provider']} was not read ({r['error']}); its stored statements are kept")
+    _tell([news for r in results for news in r.get("held", ())])
     return 1 if results and len(failed) == len(results) else 0
 
 
@@ -105,9 +117,9 @@ def cmd_statements(args) -> int:
                         only=args.only, vendor=args.provider, full=args.full, max_fetch=args.max_fetch, local=Path(args.file) if args.file else None, minutes=args.minutes)
     failed = [r for r in results if "error" in r]
     for r in failed:
-        print(f"::warning::statement feed {r['feed']} not read; its stored statements are kept ({r['error']})")
-    for held in (held for r in results for held in r.get("held", ())):
-        print(f"::warning::{held}")
+        if "held" not in r:
+            print(f"::warning::statement feed {r['feed']} not read; its stored statements are kept ({r['error']})")
+    _tell([news for r in results for news in r.get("held", ())])
     print(f"statements: {len(results) - len(failed)} of {len(results)} feeds read")
     return 1 if results and len(failed) == len(results) else 0
 
@@ -210,8 +222,9 @@ def cmd_audit(args) -> int:
         exploited = set(json.loads((DATA / "spine" / "kev_watchlist.json").read_text(encoding="utf-8"))["cves"])
         sheet = audit.sample(audit.Census(DATA), known, args.sample, args.seed, exploited=exploited, today=today, hand=ROOT / audit.BY_HAND,
                              configs=feeds_mod.load_config(ROOT / "catalog" / "statement_feeds.yaml"))
-        Path(args.output).write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in sheet), encoding="utf-8")
-        print(f"{len(sheet)} statements to read are in {args.output}. Fill in should_say, quote and note, then run: audit --record {args.output} --by \"...\"")
+        output = Path(args.output or "worksheet.jsonl")
+        output.write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in sheet), encoding="utf-8")
+        print(f"{len(sheet)} statements to read are in {output}. Fill in should_say, quote and note, then run: audit --record {output} --by \"...\"")
         return 0
     if args.record:
         sheet = [json.loads(line) for line in Path(args.record).read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -223,27 +236,41 @@ def cmd_audit(args) -> int:
             print(f"{went['read']} statements read, {went['wrong']} of them wrong; at random {went['random']}, {went['random_wrong']} of them wrong")
     elif args.against:
         git = lambda *command: subprocess.run(["git", "-C", str(ROOT), *command], capture_output=True, check=True).stdout
+        if not git("ls-tree", args.against, "data/statements"):
+            print(f"{args.against} has no statements to compare with")
+            return 0
+        census, listed, errors = audit.Census(DATA), [], []
         with tempfile.TemporaryDirectory(prefix="xenolith-") as folder:
             subprocess.run(["tar", "-x", "-C", folder], input=git("archive", args.against, "data/statements", "catalog"), check=True)
-            before = Path(folder)
-            for feed in sorted(p.name for p in (before / "data" / "statements").iterdir() if (DATA / "statements" / p.name).is_dir()):
-                if turned := audit.turned(before / "data", DATA, feed):
-                    print(f"{feed}: {sum(map(len, turned.values()))} statements turned around since {args.against}, of sources that did not change")
+            before = audit.Census(Path(folder) / "data")
+            for feed in sorted(set(before.feeds) & set(census.feeds)):
+                undated = audit.undated(census, feed)
+                if turned := audit.turned(before.data_dir, DATA, feed):
+                    print(f"{feed}: {sum(map(len, turned.values()))} statements turned around since {args.against}, "
+                          + ("and the feed doesn't say whether its source changed" if undated else "of sources that did not change"))
                 for (old, new), those in sorted(turned.items(), key=lambda kv: -len(kv[1])):
                     print(f"  {len(those):>6}  {old} -> {new}, e.g. {those[0]}")
-            moved = audit.moved_answers(audit.load(before / "catalog" / KNOWN_ANSWERS.name), known)
+                    listed += [f"{old} -> {new}\t{that}" for that in those]
+                if undated:                               # `audit` takes a turned answer of such a feed for news
+                    asked = [a for a in known if a.get("feed") == feed]
+                    then = {(f.cve, f.product) for f in audit.compare(asked, before)[1]}
+                    errors += [str(f) for f in audit.compare(asked, census)[1] if (f.cve, f.product) not in then]
+            moved = audit.moved_answers(audit.load(Path(folder) / "catalog" / KNOWN_ANSWERS.name), known)
         print(f"{moved.total()} known answers are gone or say something else than at {args.against}")
         for (old, new, where), n in moved.most_common(20):
             print(f"  {n:>6}  {old} -> {new}, {where}")
-        return 0
+        if args.output:
+            Path(args.output).write_text("".join(f"{line}\n" for line in listed), encoding="utf-8")
+            print(f"every statement that turned around is in {args.output}")
     elif args.site:
         if args.site.startswith("http"):
             if not audit.wait_for(args.site, json.loads((DOCS_DATA / "meta.json").read_text(encoding="utf-8"))["built"]):
                 return 1
             known = random.Random(today).sample(known, min(len(known), args.sample or 40))        # each is a file or two to ask for
-        live = args.site.startswith("http")
+        live, feeds = args.site.startswith("http"), feeds_mod.load_config(ROOT / "catalog" / "statement_feeds.yaml")
         shown = audit.published(known, audit.Census(DATA), audit.reader(args.site), lists=not live)
-        errors = shown.errors(audit.SHOWN_LIVE if live else audit.SHOWN)
+        listed = yaml.safe_load((ROOT / "catalog" / "csaf_providers.yaml").read_text(encoding="utf-8"))["providers"]
+        errors = shown.errors({f["id"] for f in feeds if f.get("republished")} | {p["name"] for p in listed if p.get("republished")})
         print(f"{args.site}: shows {shown.right} of the known answers; {len(shown.missing)} are not on it, {len(shown.wrong)} are not what the census has")
         if shown.lost:                                    # a file that GitHub didn't hand out is no wrong statement
             print(*(f"::warning::{name}" for name in shown.lost[:5]), sep="\n")
@@ -783,7 +810,7 @@ def main(argv: list[str] | None = None) -> int:
     au.add_argument("--against", metavar="REVISION", help="show the statements that turned around since a Git revision although their advisory is the same")
     au.add_argument("--sample", type=int, metavar="N", help="write a worksheet with N statements for somebody to compare with their sources")
     au.add_argument("--seed", type=int, default=0, help="another number draws another sample")
-    au.add_argument("-o", "--output", default="worksheet.jsonl", help="where the worksheet goes (default: worksheet.jsonl)")
+    au.add_argument("-o", "--output", help="where the worksheet goes (default: worksheet.jsonl); with --against, a file for the full list")
     au.add_argument("--record", metavar="FILE", help="put a filled-in worksheet into the known answers")
     au.add_argument("--by", default="", help="with --record: who compared them, and how")
     au.set_defaults(fn=cmd_audit)

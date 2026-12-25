@@ -220,6 +220,9 @@ _ADVICE_AFTER = re.compile(r"\b(?:other than (?!updat|install|apply|upgrad)|exce
 _POINTER = _any(
     r"^\W*for (?:more|additional|further|detailed)\b[^.;]{0,40}\binformation\b|^\W*(?:please )?(?:see|refer to|consult|read)\b|^\W*(?:additional|more|further) (?:information|details)\b",
     r"^\W*(?:please )?contact\b|^\W*users? (?:are|is) (?:encouraged|advised|invited) to contact\b|\bplease refer to .workarounds. section guidance\b",
+    # "Users of the affected products are invited to contact Voltronic Power customer support for additional information", and nothing more
+    r"^\W*(?:[^.;]{0,60} )?users?\b[^.;]{0,140}? (?:(?:are|is) (?:encouraged|advised|invited|welcome|urged|asked) to|should|can|may) (?:contact|reach out to)\b"
+    r"(?![^.;]*\b(?:disconnect|restrict|disabl|block|isolat|limit|avoid|remov|replac|stop|discontinu|protect|reduc|mitigat|workaround|migrat)\w*)(?:[^.;]|(?<=\bCo)\.|(?<=\bLtd)\.|(?<=\bInc)\.|(?<=\bCorp)\.)*\W*$",
     r"^\W*(?:the|this) (?:[\w-]+ ){0,3}advisory is available\b[^.;]*\W*$|^\W*releases are subject to country[- ]specific regulations\b",             # Philips
     # "ZDI has published the PM Designer vulnerability. It is available at:", and nothing more
     r"^(?!.*\b(?:mitigat|workaround|counter-?measure|protect|reduc|patch|update|fix)\w*)\W*[^.;:]{2,60}? (?:has|have) (?:also )?(?:published|released|issued|posted)\b"

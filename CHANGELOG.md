@@ -10,19 +10,22 @@ checks so that it stays that way. We had put them at 164. They were 321: the ven
 refused one, had it for other models or only in new hardware, or said that the product isn't affected (53). 144 came from
 Cisco's advisories, 74 from ABB's, 50 from Siemens', 43 from CISA's, 6 from Schneider Electric's and 4 from SICK's. 207
 other statements were wrong the other way round and now say that a fix is out.
-- **Read by people:** 19 independent reviewers compared the census with the advisories. A second program, written apart
-  from the first one, looked for words that speak against "an update is out" in all 10,000 vendor advisories and disputed
-  507 of them; the reviewers read every one, and 122 had a wrong "Fix released" for some product or CVE. General rules put
-  right what a rule can read, and `catalog/csaf_corrections.yaml` holds the rest: 270 entries, each with the vendor's words.
+- **Read again:** 22 independent reviewers, AI agents that had not seen the work before, compared the census with the
+  advisories. A second program, written apart from the first one, looked for words that speak against "an update is out" in
+  all 10,000 vendor advisories and disputed 507 of them; the reviewers read every one, and 122 had a wrong "Fix released"
+  for some product or CVE. General rules put right what a rule can read, and `catalog/csaf_corrections.yaml` holds the
+  rest: 299 entries, each with the vendor's words.
 - **How often it was still wrong:** of 120 random watchlist statements none was, of 120 random ones from vendors' advisories
-  8 were, and of 68 random ones from all sources 3. Those are corrected too, with others of their kind.
-- **Known answers:** 7,198 of the statements that they read are in `catalog/known_answers.jsonl`, with the words that
+  8 were, and of 68 random ones from all sources 3. After those were corrected, with others of their kind, a new sample of
+  120 from vendors' advisories still had 7: one "Fix released" of 90, and six that were too pessimistic or named a
+  workaround where the advisory only says whom to ask. They are corrected as well.
+- **Known answers:** 8,043 of the statements that they read are in `catalog/known_answers.jsonl`, with the words that
   decide. `python -m xenolith audit` compares the census with them, and the two separate readings of each vendor's
   advisories with each other. It runs on every pull request, before and after each refresh, and on the site's pages:
   pages that contradict a known answer aren't published.
-- **Hold:** when one read of a source turns more than 5% of its answers around, the stored statements stay until somebody
-  has looked. When a statement turns around that somebody had checked, the site goes on with yesterday's, and the run
-  ends red so that somebody hears of it.
+- **Hold:** when one read of a source turns more than 5% of its answers around, or brings many settled flaws back, the
+  stored statements stay until somebody has looked. So they do when a statement turns around that somebody had checked.
+  The site is published with the statements from before, and the run ends red so that somebody hears of it.
 - **Every week** fresh reviewers compare a sample of statements with their sources. `data/history/reviews.jsonl` keeps the
   count.
 - **Smaller corrections:** the X-Force notes in the Dutch NCSC's files, which tell the user of an IBM product to take a

@@ -25,7 +25,7 @@ import re
 import tarfile
 import tempfile
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta, timezone
 from itertools import islice
@@ -207,12 +207,11 @@ def read_per_cve(feed: dict, store: Store, state: dict, *, wanted: set[str] | No
     if batch and failed > len(batch) / 2 and failed > 5:
         raise fetch.FetchError(f"{failed} of {len(batch)} files could not be read")
     if emptied > len(batch) / 2 and emptied > 20:
-        raise fetch.FetchError(f"{emptied} of {len(batch)} files name no product any more: has their format changed?")
+        raise drift.Held(f"{emptied} of {len(batch)} files name no product any more: has their format changed? {LOOK}")
     if new := [t for t, name, _ in batch if name not in failed_before]:
         through = max(through, min(new[-1], now))                  # a date in the future would hide every change until then
     current = {n: t for n, t in listed}
-    if wanted is None:
-        _drop_withdrawn(feed, store, {_file_cve(n) for n in current}, accept, log)
+    held = _drop_withdrawn(feed, store, {_file_cve(n) for n in current}, accept, log) if wanted is None else []
     state["through"] = _iso(through)
     state["recent"] = {n: s for n, s in sorted(recent.items()) if _time(s) > through - OVERLAP and current.get(n) == s}
     oldest = _iso(datetime.now(timezone.utc) - timedelta(days=RETRY_DAYS))[:10]
@@ -223,12 +222,12 @@ def read_per_cve(feed: dict, store: Store, state: dict, *, wanted: set[str] | No
         for cve in store.cves():
             if cve not in wanted:
                 store.drop(cve)
-    return {"changed": len(batch) - failed, "failed": failed, "left": len(left)}
+    return {"changed": len(batch) - failed, "failed": failed, "left": len(left), **({"held": held} if held else {})}
 
 
-def _drop_withdrawn(feed: dict, store: Store, listed: set[str], accept: bool = False, log=print) -> None:
+def _drop_withdrawn(feed: dict, store: Store, listed: set[str], accept: bool = False, log=print) -> list[str]:
     """Drop the CVEs whose file the vendor took away: those its list of deletions names or, where it has none, those
-    that its complete list of files no longer has."""
+    that its complete list of files no longer has. When they are too many to be believed, they stay, and the news is returned."""
     if feed.get("deletions"):
         folders = [feed["base"]] + ([feed["also"]] if feed.get("also") else [])
         gone = {_file_cve(name) for folder in folders for name, _ in _changes(urljoin(folder, feed["deletions"]), may_be_empty=True)} - listed - {""}
@@ -236,10 +235,11 @@ def _drop_withdrawn(feed: dict, store: Store, listed: set[str], accept: bool = F
         held = store.cves()
         gone = {cve for cve in held if cve not in listed}
         if len(gone) > max(3, len(held) * GONE) and not accept:
-            log(f"  ! {len(gone)} of {len(held)} CVEs are no longer in the list of files; their statements are kept. {LOOK}")
-            return
+            log(f"  ! {len(gone)} of {len(held)} CVEs are no longer in the list of files; {LOOK}")
+            return [f"{feed['id']}: {len(gone)} of {len(held)} CVEs are no longer in the list of files; {LOOK}"]
     for cve in gone:
         store.drop(cve)
+    return []
 
 
 def read_archive(feed: dict, store: Store, state: dict, *, local: Path | None = None, log=print) -> dict:
@@ -325,7 +325,7 @@ def read_snapshot(feed: dict, store: Store, state: dict, *, local: Path | None =
                     store.put(cve, date, rows)
     after = sum(store.counts()["pairs"].values())
     if after < before * SHRINK and not accept:
-        raise fetch.FetchError(f"holds {after} statements where {before} are stored; {LOOK}")
+        raise drift.Held(f"holds {after} statements where {before} are stored; {LOOK}")
     return {"changed": n, "failed": 0, "left": 0}
 
 
@@ -369,12 +369,14 @@ LISTINGS = {"nvidia": _nvidia_documents, "rss": _rss_documents, "directory": _di
 PARTIAL_LISTINGS = {"nvidia", "rss"}           # the newest advisories only, or a yearly index that may fail to load
 
 
-def _withdrawn(store: Store, provider: str, listed: set[str], accept: bool = False, log=print) -> int:
-    """Drop the stored advisories that a provider's complete list no longer has. Returns how many."""
+def _withdrawn(store: Store, provider: str, listed: set[str], waiting: list[str], accept: bool = False, log=print) -> int:
+    """Drop the stored advisories that a provider's complete list no longer has. Returns how many. When they are too many to be believed,
+    they stay, and `waiting` gets the news."""
     held = [r[0] for r in store.documents.rows if r[4] == provider and r[1]]
     gone = [u for u in held if u not in listed]
     if len(gone) > max(3, len(held) * GONE) and not accept:
-        log(f"  ! {provider}: {len(gone)} of {len(held)} stored advisories are no longer in its list; they are kept. {LOOK}")
+        waiting.append(f"{provider}: {len(gone)} of {len(held)} stored advisories are no longer in its list; {LOOK}")
+        log(f"  ! {waiting[-1]}")
         return 0
     for u in gone:
         store.withdraw_document(u)
@@ -418,7 +420,7 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
             continue
         docs = [(u, csaf.corrected_release(u, r)) for u, r in docs]
         if not unread and p.get("listing") not in PARTIAL_LISTINGS:
-            total["changed"] += _withdrawn(store, p["name"], {u for u, _ in docs}, accept, log)
+            total["changed"] += _withdrawn(store, p["name"], {u for u, _ in docs}, total["held"], accept, log)
         skip = re.compile(p["skip_documents"]) if p.get("skip_documents") else None
         bad = set(failing.pop(p["name"], ()))
         wanted = [(u, r) for u, r in docs if not (skip and skip.search(u))]
@@ -455,8 +457,9 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
             log(f"  ! {total['held'][-1]}")
             continue
         # A change of ours may turn any number of answers: the pull request that makes it shows them (`audit --against`).
-        if drift.too_many(turned := sum(store.turns(url, records) for url, *_, records, _ in read if url in same_reader), stored) and not accept:
-            total["held"].append(f"{p['name']}: {turned} of {stored} advisories say something else at once than before: has their format changed? {LOOK}")
+        changes = Counter(store.change(url, records) for url, *_, records, _ in read if url in same_reader and store.speaks(url))
+        if (odd := drift.too_many(changes, stored, "advisories")) and not accept:
+            total["held"].append(f"{p['name']}: {odd}: has their format changed? {LOOK}")
             log(f"  ! {total['held'][-1]}")
             continue
         for advisory in read:
@@ -569,13 +572,13 @@ def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], onl
                 res = read_per_cve(feed, store, st, wanted=tracked if feed["kind"] == "tracked" else None, max_fetch=max_fetch, until=until, accept=full, log=log)
             held, now = (st.get("counts") or {}).get("cves", 0), store.counts()["cves"]
             if feed["kind"] not in ("tracked", "advisories") and held - now > max(20, held * GONE) and not full:
-                raise fetch.FetchError(f"statements on {held - now} of {held} CVEs would go; {LOOK}")
-            if feed["kind"] != "advisories" and not full and drift.too_many(*(turned := store.turned())):
-                raise fetch.FetchError("{} of {} CVEs would have another answer at once than before; {}".format(*turned, LOOK))
+                raise drift.Held(f"statements on {held - now} of {held} CVEs would go; {LOOK}")
+            if feed["kind"] != "advisories" and not full and (odd := drift.too_many(*store.changes(), "CVEs")):
+                raise drift.Held(f"{odd}; {LOOK}")
         except Exception as e:  # noqa: BLE001 - whatever a feed answers, the others are read
             what = str(e) if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
             log(f"  ! not read, keeping the stored statements: {what}")
-            results.append({"feed": feed["id"], "error": what})
+            results.append({"feed": feed["id"], "error": what, **({"held": [f"{feed['id']}: {what}"]} if isinstance(e, drift.Held) else {})})
             _save_state(state_path, feed["id"], {**(state.get(feed["id"]) or {}), "tried": _iso(datetime.now(timezone.utc))})
             continue
         st["counts"] = store.save()

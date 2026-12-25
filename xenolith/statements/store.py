@@ -22,7 +22,7 @@ Plain sorted text, one CVE per line: a day's changes are a small diff, and Git p
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -116,6 +116,7 @@ class Store:
         self.documents = Table(folder / "documents.tsv", 7, 1)
         self.years: dict[int, dict[str, list]] = {}
         self._dirty: set[int] = set()
+        self._again: set[str] = set()                           # CVEs that had statements and were read again
         self._where: dict[int, set[str]] | None = None          # document -> the CVEs it has rows for
         disputes = folder / "disputed.jsonl"
         self.disputed: dict[str, list] = dict(map(json.loads, disputes.read_text(encoding="utf-8").splitlines())) if disputes.exists() else {}
@@ -154,20 +155,22 @@ class Store:
                     out[tuple(self.products.rows[n])].add(group[0])
         return dict(out)
 
-    def turned(self) -> tuple[int, int]:
-        """How many CVEs have another answer for some product than on disk, and how many were there. To be asked before save()."""
-        changed = stored = 0
+    def changes(self) -> tuple[Counter, int]:
+        """What became of the stored answers for each CVE that was read again (see drift.change), and how many CVEs are on disk. To be asked before
+        save()."""
+        out, stored = Counter(), 0
         for year in self._dirty:
             path = self.folder / f"{year}.ndjson"
             for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else ():
                 cve, _, groups, *_ = json.loads(line)
                 now = self.years[year].get(cve)
                 if now and now[2] != groups:
-                    changed += drift.turned(_letters(groups), _letters(now[2]))
+                    out[drift.change(_letters(groups), _letters(now[2]))] += 1
         for path in self.folder.glob("*.ndjson"):
             with path.open(encoding="utf-8") as lines:
                 stored += sum(1 for _ in lines)
-        return changed, stored
+        out[""] = max(0, len(self._again) - out["other"] - out["back"])
+        return out, stored
 
     # -- writing
 
@@ -184,6 +187,8 @@ class Store:
         year = cve_key(cve)[0]
         said = [self._groups(rows)] + ([file] if file else [])
         held = self.year(year)
+        if cve in held:
+            self._again.add(cve)
         if held.get(cve, [])[2:] != said:
             held[cve] = [cve, date, *said]
             self._dirty.add(year)
@@ -206,8 +211,8 @@ class Store:
             self._dirty.add(y)
         self._where = {}
 
-    def turns(self, url: str, records: list[tuple[str, Rows]]) -> bool:
-        """Whether an advisory's new statements answer anything in another way than its stored ones."""
+    def change(self, url: str, records: list[tuple[str, Rows]]) -> str:
+        """What an advisory's new statements make of its stored ones (see drift.change)."""
         self._index_documents()
         n = self.documents.index.get((_field(url),))
         before = {(cve, *p): said for cve in self._where.get(n, ()) for p, said in self.answers(cve, n).items()}
@@ -216,7 +221,7 @@ class Store:
             for (status, _), products in rows.items():
                 for supplier, product in products:
                     after[cve, _field(supplier), _field(product)].add(status)
-        return drift.turned(before, after)
+        return drift.change(before, after)
 
     def put_document(self, url: str, release: str, date: str, title: str, provider: str, page: str,
                      records: list[tuple[str, Rows]], disputed: Iterable[list] = (), reader: str = "") -> None:

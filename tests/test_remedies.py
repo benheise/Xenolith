@@ -107,6 +107,12 @@ def test_a_part_of_a_vendors_text_is_read_like_the_whole():
     # Where to read on is neither a fix nor a workaround, unless the text says that one is there.
     ("mitigation", "ZDI has published the PM Designer vulnerability. It is available at: (http://www.zerodayinitiative.com/advisories/ZDI-16-525/)", ""),
     ("mitigation", "Rockwell Automation has released a security advisory with mitigation steps that can be found at:", "advice"),
+    ("mitigation", "Users of affected versions of PolyEco FM Transmitter are invited to contact Sielco customer support for additional information.", ""),
+    ("mitigation", "Users should contact INVT for more information.", ""),
+    ("mitigation", "Users are encouraged to contact Acme Co., Ltd. for assistance.", ""),
+    ("mitigation", "Users should contact Acme to obtain the update.", "fix"),
+    ("mitigation", "Users of the affected products should contact Acme and disconnect the device from the internet.", "advice"),
+    ("mitigation", "Users should contact Acme; until then, block port 80.", "advice"),
     ("mitigation", "The vendor plans to release an update in the first quarter of 2027.", "planned"),
     ("vendor_fix", "Locate control system networks and remote devices behind firewalls and isolate them from business networks.", "advice"),
     ("mitigation", "If using v17 or later, utilize the Controller Log feature.", "advice"),         # for those who have v17, not a call to get it

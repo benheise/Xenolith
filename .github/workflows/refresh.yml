@@ -52,7 +52,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      held: ${{ steps.known.outputs.held }}
+      held: ${{ steps.csaf.outputs.held || steps.statements.outputs.held || steps.known.outputs.held }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
 
@@ -73,11 +73,14 @@ jobs:
       - name: Ingest incident trackers
         run: python -m xenolith trackers --src src
 
-      # Minutes on most days, like the step after it. The limits leave time for the rest when vendors' sites are slow.
+      # Minutes on most days, like the step after it. The limits leave time for the rest when vendors' sites are slow. Both keep the stored statements
+      # of a source that turns very many of them around at once or takes them back, and say so in `held` (see statements/drift.py).
       - name: Crawl vendor CSAF feeds (incremental)
+        id: csaf
         run: python -m xenolith csaf --minutes 25 || echo "::warning::No CSAF provider could be reached; keeping the stored statements"
 
       - name: Read what vendors say about every CVE (incremental)
+        id: statements
         run: python -m xenolith statements --minutes 45 || echo "::warning::No statement feed could be read; keeping the stored statements"
 
       # The code passed this check a moment ago, so what fails here comes from a vendor: an advisory that says something else and is dated as before.
@@ -224,7 +227,7 @@ jobs:
       - name: The published site shows this build, and what it says is right
         run: python -m xenolith audit --site "${{ steps.deploy.outputs.page_url }}"
 
-  # A failed run is the one message that GitHub mails. The site is published by then, with yesterday's statements.
+  # A failed run is the one message that GitHub mails. The site is published by then, with the stored statements of whatever was held back.
   somebody-has-to-look:
     needs: [refresh, publish]
     if: ${{ always() && needs.refresh.outputs.held == 'true' }}
@@ -233,5 +236,5 @@ jobs:
     steps:
       - name: Say so
         run: |
-          echo "::error::Statements turned around that somebody had checked. The site shows yesterday's. The step 'Compare what was read with the known answers' lists them; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
+          echo "::error::Some of what was read tonight is not believed, and the site shows the statements from before. The warnings of the steps 'Crawl vendor CSAF feeds', 'Read what vendors say about every CVE' and 'Compare what was read with the known answers' say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
           exit 1

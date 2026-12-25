@@ -192,7 +192,9 @@ class CsafTest(unittest.TestCase):
             self.assertEqual(crawl(urls)[1], [*"abcdefghi"])
             self.assertEqual(crawl(urls[1:], unreadable=["a folder"])[1], [*"abcdefghi"])
             self.assertEqual(crawl(urls[1:])[1], [*"bcdefghi"])
-            self.assertEqual(crawl(urls[5:])[1], [*"bcdefghi"])                               # four at once: more likely a list cut short
+            (result,), rows = crawl(urls[5:])[:2]
+            self.assertEqual(rows, [*"bcdefghi"])                                             # four at once: more likely a list cut short
+            self.assertIn("4 of 8 stored advisories are no longer in its list", result["held"][0])
             self.assertEqual(crawl(urls)[1:], ([*"abcdefghi"], ["a"]))                       # it is back
 
     def test_a_crawl_ends_in_time_and_leaves_a_silent_site_alone(self):
