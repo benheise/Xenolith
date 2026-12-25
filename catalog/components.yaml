@@ -5023,12 +5023,22 @@ components:
           Critical (9.8), no login. Where self-registration is on (the default), anyone who can
           reach Ops Manager can set the password of another local account, including the Global
           Owner's, because the password reset confuses names that differ only in Unicode letter
-          case. Affects 8.0.0 to 8.0.29 and 9.0.0 to 9.0.3, the newest builds; no fixed release
-          was named as of 23 December 2026. Setting mms.user.invitationOnly to true turns
-          self-registration off, which reduces exposure; MongoDB does not say it blocks the
-          attack. Review the password-reset audit events. The accounts are Ops Manager's own, not
-          database users. On the watchlist for its news coverage: no exploitation or exploit code
+          case. Fixed in 8.0.29 and 9.0.3, released on 3 December 2026; MongoDB corrected its
+          record on 23 December, which had listed those two as affected. Until you update, setting
+          mms.user.invitationOnly to true turns self-registration off, which reduces exposure.
+          Review the password-reset audit events. The accounts are Ops Manager's own, not database
+          users. Exploit code is reported to be public (InfoWorld, 24 December). No exploitation
           is reported, and it is not in CISA KEV.
+        trackers: []
+      - name: "Reset token leaked to anyone who tries to log in"
+        year: 2026
+        cves: [CVE-2026-159120]
+        note: >-
+          Critical (9.4), no login. The login service can hand out a valid password-reset token for
+          an account that has no local password, so anyone can take that account over. Accounts end
+          up that way when an instance moves from LDAP, SAML or OIDC to local logins. Fixed in
+          7.0.23 and 8.0.25. On the watchlist for its news coverage (InfoWorld, 24 December): no
+          exploitation or exploit code is reported, and it is not in CISA KEV.
         trackers: []
 
   - id: servicenow-ai-platform
@@ -5215,10 +5225,10 @@ components:
           register their own authenticator on an existing account and then sign in as that user,
           in on-premises WAM 9.0.7.5 to 9.0.9.10 and in the SaaS service up to 14 December 2026.
           Fixed in Evolution 10 hotfix builds (9.0.10.8 HotFix 2, 9.0.10.9 PL1 HotFix 4,
-          9.0.10.12 PL2 HotFix 8, 9.0.10.14 PL3 HotFix 6, 9.0.10.15 PL4 HotFix 2). On the
-          watchlist for its news coverage (SecurityOnline, 24 December), which says CERT-FR reports
-          exploitation since 5 December; that CERT-FR advisory was not read here, CISA's assessment
-          (23 December) is no exploitation, and it is not in CISA KEV, so no level is set.
+          9.0.10.12 PL2 HotFix 8, 9.0.10.14 PL3 HotFix 6, 9.0.10.15 PL4 HotFix 2). France's
+          national CERT confirms exploitation, dated 5 December 2026 (CERTFR-2026-AVI-1751). It is
+          not in CISA KEV as of 24 December. Review the FIDO2 authenticators registered since
+          then.
         trackers: []
 
   - id: mitel-micollab
@@ -6283,6 +6293,34 @@ components:
         cves: [CVE-2026-60004]
         note: >-
           CISA lists this flaw as exploited.
+        trackers: []
+
+  # Forked from Gitea, with its own releases and version numbers. Codeberg runs on it.
+  - id: forgejo
+    name: "Forgejo"
+    upstream: https://forgejo.org/releases/
+    purl: pkg:generic/forgejo
+    cpe: cpe:2.3:a:forgejo:forgejo
+    cve_products:
+      - {vendor: Forgejo, product: Forgejo}
+    notices_names:
+      - '^forgejo$'
+    incidents:
+      - name: "Pull request base branch runs an attacker's workflow with secrets"
+        year: 2026
+        cves: [CVE-2026-159194]
+        note: >-
+          Rated 9.9, needs an account that can open a pull request. A pull request can name a crafted
+          Git reference as its base, so a workflow the attacker wrote runs with the repository's
+          secrets. Only instances with Forgejo Actions on are exposed. The CVE record says it was
+          exploited in the wild in December 2026. Codeberg says a Forgejo contributor found the
+          flaw and used it against the Forgejo organisation there, and no one else was affected. Not
+          in CISA KEV as of 24 December. Fixed in 15.0.15 and 17.0.5; 16.x gets no fix.
+        affected:   # CVE record (MITRE)
+          - cves: [CVE-2026-159194]
+            ranges:
+              - {introduced: '0', fixed: '15.0.15'}
+              - {introduced: '16.0.0', fixed: '17.0.5'}
         trackers: []
 
   - id: gogs

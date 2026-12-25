@@ -6,7 +6,7 @@
  "description": "What changed for flaws in widely embedded components and vendor engines: KEV listings, federal deadlines, exploitation reports, and moves in rank, threat score and EPSS. One entry per event.",
  "_xenolith": {
   "about": "updated is when an entry was last added, removed or retitled; each entry's _xenolith is the flaw as it stood at that build",
-  "updated": "2026-12-25T01:43:35Z"
+  "updated": "2026-12-25T01:50:08Z"
  },
  "items": [
   {
@@ -40,7 +40,7 @@
     "due_date": "2026-12-12",
     "ransomware": "Unknown",
     "epss": 0.13865,
-    "epss_percentile": 0.96726,
+    "epss_percentile": 0.96731,
     "products": 4,
     "products_no_fix": 0
    }
@@ -83,37 +83,73 @@
    }
   },
   {
-   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-25/CVE-2020-2021/score/82255187",
-   "url": "https://benheise.github.io/Xenolith/#v=CVE-2020-2021",
-   "title": "Authentication Bypass (Palo Alto Networks PAN-OS): Threat score band: High → Medium (53)",
-   "content_text": "CVE-2020-2021, Authentication Bypass (Palo Alto Networks PAN-OS). Threat score band: High → Medium (53). Threat score 53 of 100 (Medium). Exploited in the wild; in CISA KEV since 2022-03-25, due 2022-04-15. Known ransomware use. EPSS 4.36%, 91.8 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-25/CVE-2026-159194/report/4603412",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-159194",
+   "title": "Pull request base branch runs an attacker's workflow with secrets (Forgejo): A vendor or responder reports attacks",
+   "content_text": "CVE-2026-159194, Pull request base branch runs an attacker's workflow with secrets (Forgejo). A vendor or responder reports attacks. Threat score 76 of 100 (Critical). Exploited in the wild. EPSS 0.61%, 50.9 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "date_published": "2026-12-25T00:00:00Z",
+   "date_modified": "2026-12-25T00:00:00Z",
+   "tags": [
+    "report",
+    "CVE-2026-159194",
+    "forgejo"
+   ],
+   "_xenolith": {
+    "event": "report",
+    "date": "2026-12-25",
+    "cve": "CVE-2026-159194",
+    "component": "forgejo",
+    "incident": "Pull request base branch runs an attacker's workflow with secrets",
+    "threat_score": 76,
+    "band": "Critical",
+    "parts": {
+     "exploitation": 35.0,
+     "recency": 25.0,
+     "reach": 1.2,
+     "severity": 14.8
+    },
+    "evidence": "exploited",
+    "kev_date_added": null,
+    "due_date": null,
+    "ransomware": "Unknown",
+    "epss": 0.0061,
+    "epss_percentile": 0.50903,
+    "products": 1,
+    "products_no_fix": 0
+   }
+  },
+  {
+   "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-25/CVE-2026-159194/score/80162053",
+   "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-159194",
+   "title": "Pull request base branch runs an attacker's workflow with secrets (Forgejo): Threat score band: Medium → Critical (76)",
+   "content_text": "CVE-2026-159194, Pull request base branch runs an attacker's workflow with secrets (Forgejo). Threat score band: Medium → Critical (76). Threat score 76 of 100 (Critical). Exploited in the wild. EPSS 0.61%, 50.9 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-25T00:00:00Z",
    "date_modified": "2026-12-25T00:00:00Z",
    "tags": [
     "score",
-    "CVE-2020-2021",
-    "pan-os"
+    "CVE-2026-159194",
+    "forgejo"
    ],
    "_xenolith": {
     "event": "score",
     "date": "2026-12-25",
-    "cve": "CVE-2020-2021",
-    "component": "pan-os",
-    "incident": "Earlier exploited flaws (CISA KEV)",
-    "threat_score": 53,
-    "band": "Medium",
+    "cve": "CVE-2026-159194",
+    "component": "forgejo",
+    "incident": "Pull request base branch runs an attacker's workflow with secrets",
+    "threat_score": 76,
+    "band": "Critical",
     "parts": {
-     "exploitation": 37.2,
-     "recency": 0.0,
+     "exploitation": 35.0,
+     "recency": 25.0,
      "reach": 1.2,
-     "severity": 15.0
+     "severity": 14.8
     },
     "evidence": "exploited",
-    "kev_date_added": "2022-03-25",
-    "due_date": "2022-04-15",
-    "ransomware": "Known",
-    "epss": 0.04362,
-    "epss_percentile": 0.91758,
+    "kev_date_added": null,
+    "due_date": null,
+    "ransomware": "Unknown",
+    "epss": 0.0061,
+    "epss_percentile": 0.50903,
     "products": 1,
     "products_no_fix": 0
    }
@@ -122,7 +158,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-25/CVE-2026-146670/report/4603412",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-146670",
    "title": "WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager): A vendor or responder reports attacks",
-   "content_text": "CVE-2026-146670, WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager). A vendor or responder reports attacks. Threat score 38 of 100 (Medium). No exploitation report. EPSS 0.73%, 56.0 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-146670, WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager). A vendor or responder reports attacks. Threat score 73 of 100 (High). Exploited in the wild. EPSS 0.73%, 56.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-25T00:00:00Z",
    "date_modified": "2026-12-25T00:00:00Z",
    "tags": [
@@ -136,20 +172,20 @@
     "cve": "CVE-2026-146670",
     "component": "evidian-wam",
     "incident": "WebAuthn/FIDO2 API account takeover (December 2026)",
-    "threat_score": 38,
-    "band": "Medium",
+    "threat_score": 73,
+    "band": "High",
     "parts": {
-     "exploitation": 0.2,
+     "exploitation": 35.0,
      "recency": 25.0,
      "reach": 1.2,
      "severity": 11.4
     },
-    "evidence": "none",
+    "evidence": "exploited",
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00726,
-    "epss_percentile": 0.56011,
+    "epss_percentile": 0.56051,
     "products": 1,
     "products_no_fix": 0
    }
@@ -158,7 +194,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-25/CVE-2026-146670/score/27081914",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-146670",
    "title": "WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager): Threat score band: Medium → High (73)",
-   "content_text": "CVE-2026-146670, WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager). Threat score band: Medium → High (73). Threat score 38 of 100 (Medium). No exploitation report. EPSS 0.73%, 56.0 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-146670, WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager). Threat score band: Medium → High (73). Threat score 73 of 100 (High). Exploited in the wild. EPSS 0.73%, 56.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-25T00:00:00Z",
    "date_modified": "2026-12-25T00:00:00Z",
    "tags": [
@@ -172,20 +208,20 @@
     "cve": "CVE-2026-146670",
     "component": "evidian-wam",
     "incident": "WebAuthn/FIDO2 API account takeover (December 2026)",
-    "threat_score": 38,
-    "band": "Medium",
+    "threat_score": 73,
+    "band": "High",
     "parts": {
-     "exploitation": 0.2,
+     "exploitation": 35.0,
      "recency": 25.0,
      "reach": 1.2,
      "severity": 11.4
     },
-    "evidence": "none",
+    "evidence": "exploited",
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00726,
-    "epss_percentile": 0.56011,
+    "epss_percentile": 0.56051,
     "products": 1,
     "products_no_fix": 0
    }
@@ -221,7 +257,7 @@
     "due_date": "2026-11-24",
     "ransomware": "Unknown",
     "epss": 0.02678,
-    "epss_percentile": 0.86683,
+    "epss_percentile": 0.86695,
     "products": 1,
     "products_no_fix": 0
    }
@@ -257,7 +293,7 @@
     "due_date": "2026-12-12",
     "ransomware": "Unknown",
     "epss": 0.10178,
-    "epss_percentile": 0.95911,
+    "epss_percentile": 0.95916,
     "products": 5,
     "products_no_fix": 0
    }
@@ -266,7 +302,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-25/CVE-2026-125615/epss/93446020",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125615",
    "title": "Setup wizard command injection (Six Apart Movable Type): EPSS rose from 26.4% to 74.6%",
-   "content_text": "CVE-2026-125615, Setup wizard command injection (Six Apart Movable Type). EPSS rose from 26.4% to 74.6%. Threat score 78 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-23, due 2026-12-26. EPSS 26.4%, 98.1 percentile. 2 products have a vendor statement, 1 with no fix stated.",
+   "content_text": "CVE-2026-125615, Setup wizard command injection (Six Apart Movable Type). EPSS rose from 26.4% to 74.6%. Threat score 78 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-23, due 2026-12-26. EPSS 74.6%, 99.5 percentile. 2 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-12-25T00:00:00Z",
    "date_modified": "2026-12-25T00:00:00Z",
    "tags": [
@@ -293,8 +329,8 @@
     "kev_date_added": "2026-12-23",
     "due_date": "2026-12-26",
     "ransomware": "Unknown",
-    "epss": 0.26413,
-    "epss_percentile": 0.98109,
+    "epss": 0.74634,
+    "epss_percentile": 0.99518,
     "products": 2,
     "products_no_fix": 1
    }
@@ -303,7 +339,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-24/CVE-2026-146670/score/20706357",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-146670",
    "title": "WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager): Threat score band: Low → Medium (38)",
-   "content_text": "CVE-2026-146670, WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager). Threat score band: Low → Medium (38). Threat score 38 of 100 (Medium). No exploitation report. EPSS 0.73%, 56.0 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-146670, WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager). Threat score band: Low → Medium (38). Threat score 73 of 100 (High). Exploited in the wild. EPSS 0.73%, 56.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-24T00:00:00Z",
    "date_modified": "2026-12-24T00:00:00Z",
    "tags": [
@@ -317,20 +353,20 @@
     "cve": "CVE-2026-146670",
     "component": "evidian-wam",
     "incident": "WebAuthn/FIDO2 API account takeover (December 2026)",
-    "threat_score": 38,
-    "band": "Medium",
+    "threat_score": 73,
+    "band": "High",
     "parts": {
-     "exploitation": 0.2,
+     "exploitation": 35.0,
      "recency": 25.0,
      "reach": 1.2,
      "severity": 11.4
     },
-    "evidence": "none",
+    "evidence": "exploited",
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00726,
-    "epss_percentile": 0.56011,
+    "epss_percentile": 0.56051,
     "products": 1,
     "products_no_fix": 0
    }
@@ -339,7 +375,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-24/CVE-2026-146670/ssvc/2401964",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-146670",
    "title": "WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager): CISA published its assessment: no known exploitation; automatable: yes; partial control",
-   "content_text": "CVE-2026-146670, WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager). CISA published its assessment: no known exploitation; automatable: yes; partial control. Threat score 38 of 100 (Medium). No exploitation report. EPSS 0.73%, 56.0 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-146670, WebAuthn/FIDO2 API account takeover (Evidian Web Access Manager). CISA published its assessment: no known exploitation; automatable: yes; partial control. Threat score 73 of 100 (High). Exploited in the wild. EPSS 0.73%, 56.1 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-24T00:00:00Z",
    "date_modified": "2026-12-24T00:00:00Z",
    "tags": [
@@ -353,20 +389,20 @@
     "cve": "CVE-2026-146670",
     "component": "evidian-wam",
     "incident": "WebAuthn/FIDO2 API account takeover (December 2026)",
-    "threat_score": 38,
-    "band": "Medium",
+    "threat_score": 73,
+    "band": "High",
     "parts": {
-     "exploitation": 0.2,
+     "exploitation": 35.0,
      "recency": 25.0,
      "reach": 1.2,
      "severity": 11.4
     },
-    "evidence": "none",
+    "evidence": "exploited",
     "kev_date_added": null,
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00726,
-    "epss_percentile": 0.56011,
+    "epss_percentile": 0.56051,
     "products": 1,
     "products_no_fix": 0
    }
@@ -402,7 +438,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.01973,
-    "epss_percentile": 0.8165,
+    "epss_percentile": 0.81669,
     "products": 70,
     "products_no_fix": 5
    }
@@ -438,7 +474,7 @@
     "due_date": "2026-11-18",
     "ransomware": "Unknown",
     "epss": 0.01032,
-    "epss_percentile": 0.65607,
+    "epss_percentile": 0.65642,
     "products": 23,
     "products_no_fix": 5
    }
@@ -474,7 +510,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.17675,
-    "epss_percentile": 0.97316,
+    "epss_percentile": 0.97319,
     "products": 24,
     "products_no_fix": 1
    }
@@ -510,7 +546,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.01303,
-    "epss_percentile": 0.72177,
+    "epss_percentile": 0.72205,
     "products": 1,
     "products_no_fix": 0
    }
@@ -656,7 +692,7 @@
     "due_date": "2026-12-20",
     "ransomware": "Unknown",
     "epss": 0.02874,
-    "epss_percentile": 0.87618,
+    "epss_percentile": 0.87632,
     "products": 1,
     "products_no_fix": 1
    }
@@ -693,7 +729,7 @@
     "due_date": "2026-12-13",
     "ransomware": "Unknown",
     "epss": 0.10608,
-    "epss_percentile": 0.96033,
+    "epss_percentile": 0.96038,
     "products": 4,
     "products_no_fix": 0
    }
@@ -729,7 +765,7 @@
     "due_date": "2026-12-12",
     "ransomware": "Unknown",
     "epss": 0.13865,
-    "epss_percentile": 0.96726,
+    "epss_percentile": 0.96731,
     "products": 4,
     "products_no_fix": 0
    }
@@ -738,7 +774,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-125615/rank/56945961",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125615",
    "title": "Setup wizard command injection (Six Apart Movable Type): Entered the top 15 at rank 12 (score 78)",
-   "content_text": "CVE-2026-125615, Setup wizard command injection (Six Apart Movable Type). Entered the top 15 at rank 12 (score 78). Threat score 78 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-23, due 2026-12-26. EPSS 26.4%, 98.1 percentile. 2 products have a vendor statement, 1 with no fix stated.",
+   "content_text": "CVE-2026-125615, Setup wizard command injection (Six Apart Movable Type). Entered the top 15 at rank 12 (score 78). Threat score 78 of 100 (Critical), rank 12 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-23, due 2026-12-26. EPSS 74.6%, 99.5 percentile. 2 products have a vendor statement, 1 with no fix stated.",
    "date_published": "2026-12-23T00:00:00Z",
    "date_modified": "2026-12-23T00:00:00Z",
    "tags": [
@@ -765,8 +801,8 @@
     "kev_date_added": "2026-12-23",
     "due_date": "2026-12-26",
     "ransomware": "Unknown",
-    "epss": 0.26413,
-    "epss_percentile": 0.98109,
+    "epss": 0.74634,
+    "epss_percentile": 0.99518,
     "products": 2,
     "products_no_fix": 1
    }
@@ -775,7 +811,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-123903/rank/50571758",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123903",
    "title": "vmdir LDAP authentication bypass (VMware vCenter): Fell 3 places to rank 11 (score 78)",
-   "content_text": "CVE-2026-123903, vmdir LDAP authentication bypass (VMware vCenter). Fell 3 places to rank 11 (score 78). Threat score 78 of 100 (Critical), rank 11 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-15, due 2026-12-18. EPSS 86.0%, 99.7 percentile. 6 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-123903, vmdir LDAP authentication bypass (VMware vCenter). Fell 3 places to rank 11 (score 78). Threat score 78 of 100 (Critical), rank 11 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-15, due 2026-12-18. EPSS 83.6%, 99.7 percentile. 6 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-23T00:00:00Z",
    "date_modified": "2026-12-23T00:00:00Z",
    "tags": [
@@ -802,8 +838,8 @@
     "kev_date_added": "2026-12-15",
     "due_date": "2026-12-18",
     "ransomware": "Unknown",
-    "epss": 0.86046,
-    "epss_percentile": 0.99737,
+    "epss": 0.83586,
+    "epss_percentile": 0.99694,
     "products": 6,
     "products_no_fix": 0
    }
@@ -914,7 +950,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.04449,
-    "epss_percentile": 0.91917,
+    "epss_percentile": 0.91928,
     "products": 46,
     "products_no_fix": 2
    }
@@ -951,7 +987,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.09849,
-    "epss_percentile": 0.95806,
+    "epss_percentile": 0.95811,
     "products": 16,
     "products_no_fix": 0
    }
@@ -1025,7 +1061,7 @@
     "due_date": "2026-12-12",
     "ransomware": "Unknown",
     "epss": 0.00668,
-    "epss_percentile": 0.53686,
+    "epss_percentile": 0.53728,
     "products": 99,
     "products_no_fix": 10
    }
@@ -1062,7 +1098,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00659,
-    "epss_percentile": 0.5328,
+    "epss_percentile": 0.53322,
     "products": 11,
     "products_no_fix": 8
    }
@@ -1098,7 +1134,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.0064,
-    "epss_percentile": 0.52399,
+    "epss_percentile": 0.52439,
     "products": 30,
     "products_no_fix": 10
    }
@@ -1134,7 +1170,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00742,
-    "epss_percentile": 0.56589,
+    "epss_percentile": 0.5663,
     "products": 30,
     "products_no_fix": 10
    }
@@ -1170,7 +1206,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00742,
-    "epss_percentile": 0.56588,
+    "epss_percentile": 0.5663,
     "products": 30,
     "products_no_fix": 11
    }
@@ -1179,7 +1215,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-142383/exploit/15459365",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-142383",
    "title": "Path traversal to administrator (Fortinet FortiWeb): Metasploit module published",
-   "content_text": "CVE-2026-142383, Path traversal to administrator (Fortinet FortiWeb). Metasploit module published. Threat score 76 of 100 (Critical). Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 75.9%, 99.5 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-142383, Path traversal to administrator (Fortinet FortiWeb). Metasploit module published. Threat score 76 of 100 (Critical). Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 71.9%, 99.5 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-23T00:00:00Z",
    "date_modified": "2026-12-23T00:00:00Z",
    "tags": [
@@ -1205,8 +1241,8 @@
     "kev_date_added": "2026-12-16",
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
-    "epss": 0.75921,
-    "epss_percentile": 0.99544,
+    "epss": 0.71915,
+    "epss_percentile": 0.99451,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1215,7 +1251,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-123903/exploit/15459365",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-123903",
    "title": "vmdir LDAP authentication bypass (VMware vCenter): Metasploit module published",
-   "content_text": "CVE-2026-123903, vmdir LDAP authentication bypass (VMware vCenter). Metasploit module published. Threat score 78 of 100 (Critical), rank 11 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-15, due 2026-12-18. EPSS 86.0%, 99.7 percentile. 6 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-123903, vmdir LDAP authentication bypass (VMware vCenter). Metasploit module published. Threat score 78 of 100 (Critical), rank 11 on the threat list. Exploited in the wild; in CISA KEV since 2026-12-15, due 2026-12-18. EPSS 83.6%, 99.7 percentile. 6 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-23T00:00:00Z",
    "date_modified": "2026-12-23T00:00:00Z",
    "tags": [
@@ -1242,8 +1278,8 @@
     "kev_date_added": "2026-12-15",
     "due_date": "2026-12-18",
     "ransomware": "Unknown",
-    "epss": 0.86046,
-    "epss_percentile": 0.99737,
+    "epss": 0.83586,
+    "epss_percentile": 0.99694,
     "products": 6,
     "products_no_fix": 0
    }
@@ -1252,7 +1288,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-154269/exploit/1511407",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-154269",
    "title": "JSON:API access bypass (Drupal core): Nuclei detection template published",
-   "content_text": "CVE-2026-154269, JSON:API access bypass (Drupal core). Nuclei detection template published. Threat score 69 of 100 (High). Exploited in the wild; in CISA KEV since 2026-12-17, due 2026-12-20. EPSS 1.69%, 78.4 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-154269, JSON:API access bypass (Drupal core). Nuclei detection template published. Threat score 69 of 100 (High). Exploited in the wild; in CISA KEV since 2026-12-17, due 2026-12-20. EPSS 11.3%, 96.2 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-23T00:00:00Z",
    "date_modified": "2026-12-23T00:00:00Z",
    "tags": [
@@ -1278,8 +1314,8 @@
     "kev_date_added": "2026-12-17",
     "due_date": "2026-12-20",
     "ransomware": "Unknown",
-    "epss": 0.01687,
-    "epss_percentile": 0.78389,
+    "epss": 0.11303,
+    "epss_percentile": 0.9621,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1288,7 +1324,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-23/CVE-2026-125632/ssvc/2401964",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125632",
    "title": "Anonymous svcctl memory disclosure (Samba): CISA published its assessment: no known exploitation; automatable: yes; partial control",
-   "content_text": "CVE-2026-125632, Anonymous svcctl memory disclosure (Samba). CISA published its assessment: no known exploitation; automatable: yes; partial control. Threat score 64 of 100 (High). Working exploit, no login needed. EPSS 0.63%, 52.0 percentile. 39 products have a vendor statement, 38 with no fix stated.",
+   "content_text": "CVE-2026-125632, Anonymous svcctl memory disclosure (Samba). CISA published its assessment: no known exploitation; automatable: yes; partial control. Threat score 64 of 100 (High). Working exploit, no login needed. EPSS 0.63%, 52.1 percentile. 39 products have a vendor statement, 38 with no fix stated.",
    "date_published": "2026-12-23T00:00:00Z",
    "date_modified": "2026-12-23T00:00:00Z",
    "tags": [
@@ -1315,7 +1351,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00633,
-    "epss_percentile": 0.52049,
+    "epss_percentile": 0.52091,
     "products": 39,
     "products_no_fix": 38
    }
@@ -1351,7 +1387,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.17675,
-    "epss_percentile": 0.97316,
+    "epss_percentile": 0.97319,
     "products": 24,
     "products_no_fix": 1
    }
@@ -1387,7 +1423,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.01127,
-    "epss_percentile": 0.6817,
+    "epss_percentile": 0.68204,
     "products": 76,
     "products_no_fix": 20
    }
@@ -1396,7 +1432,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-120705/epss/45821818",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120705",
    "title": "November 2026 WFS flaws (GeoServer): EPSS rose from 39.7% to 71.8%",
-   "content_text": "CVE-2026-120705, November 2026 WFS flaws (GeoServer). EPSS rose from 39.7% to 71.8%. Threat score 66 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-27, due 2026-11-30. EPSS 71.8%, 99.4 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-120705, November 2026 WFS flaws (GeoServer). EPSS rose from 39.7% to 71.8%. Threat score 66 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-27, due 2026-11-30. EPSS 71.8%, 99.5 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-22T00:00:00Z",
    "date_modified": "2026-12-22T00:00:00Z",
    "tags": [
@@ -1423,7 +1459,7 @@
     "due_date": "2026-11-30",
     "ransomware": "Unknown",
     "epss": 0.71814,
-    "epss_percentile": 0.99449,
+    "epss_percentile": 0.9945,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1505,7 +1541,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-22/CVE-2026-125632/score/82334802",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-125632",
    "title": "Anonymous svcctl memory disclosure (Samba): Threat score band: Medium → High (55)",
-   "content_text": "CVE-2026-125632, Anonymous svcctl memory disclosure (Samba). Threat score band: Medium → High (55). Threat score 64 of 100 (High). Working exploit, no login needed. EPSS 0.63%, 52.0 percentile. 39 products have a vendor statement, 38 with no fix stated.",
+   "content_text": "CVE-2026-125632, Anonymous svcctl memory disclosure (Samba). Threat score band: Medium → High (55). Threat score 64 of 100 (High). Working exploit, no login needed. EPSS 0.63%, 52.1 percentile. 39 products have a vendor statement, 38 with no fix stated.",
    "date_published": "2026-12-22T00:00:00Z",
    "date_modified": "2026-12-22T00:00:00Z",
    "tags": [
@@ -1532,7 +1568,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00633,
-    "epss_percentile": 0.52049,
+    "epss_percentile": 0.52091,
     "products": 39,
     "products_no_fix": 38
    }
@@ -1541,7 +1577,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-41225/rank/63022166",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-41225",
    "title": "Incorrect Use of Privileged APIs (F5 BIG-IP and BIG-IQ management interface): Left the top 15 (was rank 15)",
-   "content_text": "CVE-2026-41225, Incorrect Use of Privileged APIs (F5 BIG-IP and BIG-IQ management interface). Left the top 15 (was rank 15). Threat score 73 of 100 (High). Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.86%, 60.4 percentile. 2 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-41225, Incorrect Use of Privileged APIs (F5 BIG-IP and BIG-IQ management interface). Left the top 15 (was rank 15). Threat score 73 of 100 (High). Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.86%, 60.5 percentile. 2 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -1568,7 +1604,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.0086,
-    "epss_percentile": 0.60449,
+    "epss_percentile": 0.60488,
     "products": 2,
     "products_no_fix": 0
    }
@@ -1604,7 +1640,7 @@
     "due_date": "2026-12-12",
     "ransomware": "Unknown",
     "epss": 0.10178,
-    "epss_percentile": 0.95911,
+    "epss_percentile": 0.95916,
     "products": 5,
     "products_no_fix": 0
    }
@@ -1640,7 +1676,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.17675,
-    "epss_percentile": 0.97316,
+    "epss_percentile": 0.97319,
     "products": 24,
     "products_no_fix": 1
    }
@@ -1713,7 +1749,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.17675,
-    "epss_percentile": 0.97316,
+    "epss_percentile": 0.97319,
     "products": 24,
     "products_no_fix": 1
    }
@@ -1749,7 +1785,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.17675,
-    "epss_percentile": 0.97316,
+    "epss_percentile": 0.97319,
     "products": 24,
     "products_no_fix": 1
    }
@@ -1832,7 +1868,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-21/CVE-2026-120705/exploit/1511407",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-120705",
    "title": "November 2026 WFS flaws (GeoServer): Nuclei detection template published",
-   "content_text": "CVE-2026-120705, November 2026 WFS flaws (GeoServer). Nuclei detection template published. Threat score 66 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-27, due 2026-11-30. EPSS 71.8%, 99.4 percentile. 1 product has a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-120705, November 2026 WFS flaws (GeoServer). Nuclei detection template published. Threat score 66 of 100 (High). Exploited in the wild; in CISA KEV since 2026-11-27, due 2026-11-30. EPSS 71.8%, 99.5 percentile. 1 product has a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-21T00:00:00Z",
    "date_modified": "2026-12-21T00:00:00Z",
    "tags": [
@@ -1859,7 +1895,7 @@
     "due_date": "2026-11-30",
     "ransomware": "Unknown",
     "epss": 0.71814,
-    "epss_percentile": 0.99449,
+    "epss_percentile": 0.9945,
     "products": 1,
     "products_no_fix": 0
    }
@@ -1895,7 +1931,7 @@
     "due_date": "2026-11-01",
     "ransomware": "Unknown",
     "epss": 0.08981,
-    "epss_percentile": 0.95524,
+    "epss_percentile": 0.95529,
     "products": 16,
     "products_no_fix": 0
    }
@@ -1931,7 +1967,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.01406,
-    "epss_percentile": 0.74193,
+    "epss_percentile": 0.7422,
     "products": 0,
     "products_no_fix": 0
    }
@@ -2039,7 +2075,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00848,
-    "epss_percentile": 0.60065,
+    "epss_percentile": 0.60104,
     "products": 10,
     "products_no_fix": 0
    }
@@ -2075,7 +2111,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.57368,
+    "epss_percentile": 0.57407,
     "products": 12,
     "products_no_fix": 0
    }
@@ -2111,7 +2147,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.57368,
+    "epss_percentile": 0.57408,
     "products": 12,
     "products_no_fix": 0
    }
@@ -2147,7 +2183,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.57367,
+    "epss_percentile": 0.57407,
     "products": 12,
     "products_no_fix": 0
    }
@@ -2183,7 +2219,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.57367,
+    "epss_percentile": 0.57407,
     "products": 12,
     "products_no_fix": 0
    }
@@ -2219,7 +2255,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.00765,
-    "epss_percentile": 0.57368,
+    "epss_percentile": 0.57407,
     "products": 12,
     "products_no_fix": 0
    }
@@ -2255,7 +2291,7 @@
     "due_date": "2026-11-06",
     "ransomware": "Unknown",
     "epss": 0.57072,
-    "epss_percentile": 0.99114,
+    "epss_percentile": 0.99116,
     "products": 1,
     "products_no_fix": 0
    }
@@ -2264,7 +2300,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-18/CVE-2026-127227/ssvc/92559839",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-127227",
    "title": "Post-broker-login account takeover (Keycloak): CISA published its assessment: no known exploitation; automatable: no; total control",
-   "content_text": "CVE-2026-127227, Post-broker-login account takeover (Keycloak). CISA published its assessment: no known exploitation; automatable: no; total control. Threat score 42 of 100 (Medium). No exploitation report. EPSS 1.49%, 75.5 percentile. 14 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-127227, Post-broker-login account takeover (Keycloak). CISA published its assessment: no known exploitation; automatable: no; total control. Threat score 42 of 100 (Medium). No exploitation report. EPSS 1.49%, 75.6 percentile. 14 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-18T00:00:00Z",
    "date_modified": "2026-12-18T00:00:00Z",
    "tags": [
@@ -2291,7 +2327,7 @@
     "due_date": null,
     "ransomware": "Unknown",
     "epss": 0.01485,
-    "epss_percentile": 0.7553,
+    "epss_percentile": 0.75555,
     "products": 14,
     "products_no_fix": 0
    }
@@ -2399,7 +2435,7 @@
     "due_date": "2026-11-30",
     "ransomware": "Unknown",
     "epss": 0.55343,
-    "epss_percentile": 0.99081,
+    "epss_percentile": 0.99082,
     "products": 1,
     "products_no_fix": 0
    }
@@ -2408,7 +2444,7 @@
    "id": "tag:benheise.github.io,2026:xenolith/change/2026-12-18/CVE-2026-41225/rank/56945961",
    "url": "https://benheise.github.io/Xenolith/#v=CVE-2026-41225",
    "title": "Incorrect Use of Privileged APIs (F5 BIG-IP and BIG-IQ management interface): Entered the top 15 at rank 15 (score 73)",
-   "content_text": "CVE-2026-41225, Incorrect Use of Privileged APIs (F5 BIG-IP and BIG-IQ management interface). Entered the top 15 at rank 15 (score 73). Threat score 73 of 100 (High). Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.86%, 60.4 percentile. 2 products have a vendor statement, 0 with no fix stated.",
+   "content_text": "CVE-2026-41225, Incorrect Use of Privileged APIs (F5 BIG-IP and BIG-IQ management interface). Entered the top 15 at rank 15 (score 73). Threat score 73 of 100 (High). Exploited in the wild; in CISA KEV since 2026-12-16, due 2026-12-19. EPSS 0.86%, 60.5 percentile. 2 products have a vendor statement, 0 with no fix stated.",
    "date_published": "2026-12-18T00:00:00Z",
    "date_modified": "2026-12-18T00:00:00Z",
    "tags": [
@@ -2435,7 +2471,7 @@
     "due_date": "2026-12-19",
     "ransomware": "Unknown",
     "epss": 0.0086,
-    "epss_percentile": 0.60449,
+    "epss_percentile": 0.60488,
     "products": 2,
     "products_no_fix": 0
    }
