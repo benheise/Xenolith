@@ -123,6 +123,36 @@ def test_two_readings_of_one_version_have_to_agree(tmp_path):
     assert "acme.json is missing" in audit.disagreements(audit.Census(tmp_path))[1][0]
 
 
+def test_a_source_whose_news_is_held_back_is_not_compared(tmp_path):
+    """Its last reading is behind the other one's. Taken for a contradiction, that would throw away every night what all the others have said."""
+    _census(tmp_path)
+    place, row = {"held": {"since": "2026-12-25", "why": "12 of 12"}}, {"source_url": FILE, "supplier": "Acme", "product": "Gateway", "cves": {CVE: "affected"}}
+    states = {name: tmp_path / f"state/{name}.json" for name in ("statements/vendors", "statements/redhat", "csaf/acme", "csaf/red-hat")}
+
+    def read(provider: str, held: str, state: dict) -> dict:
+        assert _watchlist(tmp_path, provider, row)[1]
+        states[held].parent.mkdir(exist_ok=True)
+        states[held].write_text(json.dumps({**(json.loads(states[held].read_text()) if states[held].exists() else {}), **state}))
+        agree, differ, skipped = audit.disagreements(audit.Census(tmp_path))
+        states[held].unlink()
+        return differ or skipped
+    behind = {"are of a source whose news is held back": 1}
+    assert read("acme", "statements/vendors", {"providers": {"Acme": place}}) == read("acme", "csaf/acme", place) == behind
+    assert "the watchlist says" in read("acme", "statements/vendors", {"providers": {"Acme": {"read": "2026-12-25"}, "Acme Labs": place}})[0]
+    for name in ("assertions/csaf/acme.ndjson", "state/csaf/acme.json"):
+        (tmp_path / name).unlink(missing_ok=True)
+    row |= {"source_url": (url := "https://red.example/2026/cve-2026-1001.json"), "supplier": "Red Hat", "product": "Red Hat Enterprise Linux 6", "updated": "2026-12-20"}
+    store = Store(tmp_path / "statements/redhat")
+    store.put(CVE, "2026-12-20", {("f", "openssl 1"): {("Red Hat", "Red Hat Enterprise Linux 6")}}, url)
+    store.save()
+    assert read("red-hat", "statements/redhat", place) == read("red-hat", "csaf/red-hat", place) == behind
+
+
+def test_the_catalog_and_the_audit_know_the_same_feeds_of_a_vendors_own():
+    own = {slug(p["name"]): p["own_feed"] for p in yaml.safe_load((ROOT / "catalog/csaf_providers.yaml").read_text())["providers"] if p.get("own_feed")}
+    assert own == audit.OWN_FEED and set(own.values()) <= {f["id"] for f in feeds.load_config(ROOT / "catalog/statement_feeds.yaml")}
+
+
 def test_the_watchlists_rows_of_an_operating_system_are_compared_with_its_own_feed(tmp_path):
     _census(tmp_path)
     url, linux = "https://red.example/2026/cve-2026-1001.json", ("Red Hat", "Red Hat Enterprise Linux 6")
@@ -179,6 +209,9 @@ def test_what_counts_as_another_answer():
     assert drift.change({1: "a", 2: "f"}, {1: "wlp", 3: "n"}) == ""                   # still open, one gone, one new
     assert drift.change({1: "f"}, {1: "a"}) == drift.change({1: "a", 2: "n"}, {1: "f", 2: "an"}) == "back"
     assert drift.change({1: {"fixed"}}, {1: {"workaround"}}) == "back" and drift.change({1: {"affected"}}, {1: {"workaround"}}) == ""
+    # A vendor that calls every product something else now: what it says of all of them together counts.
+    assert drift.change({1: "a", 2: "n"}, {3: "f", 4: "n"}) == "other" and drift.change({1: "f"}, {2: "a"}) == "back" and drift.change({1: "i"}, {2: "f"}, settling=True) == "settled"
+    assert drift.change({1: "a", 2: "f"}, {3: "af"}) == drift.change({1: "a"}, {}) == drift.change({}, {1: "a"}) == ""
     held = lambda stored, **changes: drift.too_many(Counter(changes), stored, "CVEs")
     assert not held(100, other=5, back=5) and held(100, other=6, back=5) == "11 of 100 CVEs have another answer at once than before"
     assert not held(1000, other=50) and held(1000, other=51)
@@ -203,7 +236,8 @@ def test_a_vendor_that_turns_many_answers_around_waits_for_someone_to_look(tmp_p
     assert read("r1", {"a": 0, "b": 0}) == {"a": 0, "b": 0}
     assert read("r2", {"a": 11, "b": 10}, held="a: 11 of 12 advisories have another answer") == {"a": 0, "b": 10}
     assert read("r2", {"a": 11, "b": 10}, held="a: held back since today: 11 of 12 advisories have") == {"a": 0, "b": 10}
-    assert read("r2", {"a": 11, "b": 10}, full=True) == {"a": 11, "b": 10}
+    assert read("r2", {"a": 11, "b": 10}, held="a: held back since today: 11 of 12 advisories have", full=True) == {"a": 0, "b": 10}
+    assert read("r2", {"a": 11, "b": 10}, full=True, vendor=["a"]) == {"a": 11, "b": 10}
 
 
 def test_a_feed_that_turns_many_cves_around_waits_too(tmp_path, web):  # noqa: F811
@@ -631,13 +665,17 @@ def test_nothing_is_merged_kept_or_published_before_the_checks():
     assert at(publish, "xenolith build") < at(publish, "audit --site docs") < at(publish, "upload-pages-artifact") < at(publish, "deploy-pages") < at(publish, "page_url")
 
 
-def test_a_refresh_that_kept_yesterdays_statements_ends_red_after_publishing():
+def test_a_refresh_that_kept_yesterdays_statements_ends_red_after_publishing(tmp_path):
     refresh = jobs("refresh.yml")
     last = refresh["somebody-has-to-look"]
     assert "publish" in last["needs"] and "always()" in last["if"] and "needs.refresh.outputs.held == 'true'" in last["if"] and "exit 1" in last["steps"][-1]["run"]
     steps = {s["id"]: s["run"] for s in refresh["refresh"]["steps"] if s.get("id")}
     assert refresh["refresh"]["outputs"]["held"] == "${{ " + " || ".join(f"steps.{name}.outputs.held" for name in ("csaf", "statements", "again", "known")) + " }}"
     assert "xenolith csaf" in steps["csaf"] and "xenolith statements" in steps["statements"] and 'echo "held=true" >> "$GITHUB_OUTPUT"' in steps["known"]
+    runner = _Runner(tmp_path, {"README": "x\n"})
+    for name in ("csaf", "statements"):                                               # what a command says of itself reaches the last job, however it ends
+        runner.run("refresh.yml", "refresh", f"xenolith {name} --minutes", **{name: f'echo "held={name}" >> "$GITHUB_OUTPUT"; exit 1'})
+    assert (tmp_path / "output").read_text() == "held=csaf\nheld=statements\n"
 
 
 class _Runner:
@@ -740,7 +778,7 @@ def test_both_nightly_runs_read_again_what_their_steps_have_read_differently(fil
     """Before the audit, which would hold back what is read every night from then on: the file has the date it had, so neither step asks for it."""
     names = [str(s.get("run")) for s in jobs(file)[job]["steps"]]
     at = lambda text: next(n for n, run in enumerate(names) if text in run)
-    assert at("xenolith csaf") < at("xenolith statements") < at("audit --again") < at("audit --follow")
+    assert at("xenolith statements") < at("xenolith csaf") < at("audit --again") < at("audit --follow")        # what the first doesn't believe, the second leaves alone
     runner, note = _Runner(tmp_path, {"README": "x\n"}), tmp_path / "again"
     called = lambda: [line.removeprefix("-m xenolith ") for line in (tmp_path / "called").read_text().splitlines()]
     runner.run(file, job, "audit --again", audit=f"touch {note}")
@@ -786,19 +824,28 @@ def test_a_store_of_microsofts_that_somebody_else_changed_stays_theirs(microsoft
 def test_microsofts_files_are_not_saved_while_they_contradict_the_known_answers(microsoft):
     assert "somebody had checked" in microsoft.save(audit="exit 1")
     assert not microsoft.main() and (microsoft.folder / "output").read_text() == "held=true\n"
-    held = {f"{STATE}/azurelinux.json": '{"held": {"since": "2026-12-25", "why": "60 of 99"}}\n'}
-    microsoft.write(microsoft.ours, {**READ, **held})                                 # but for the mark of news that wasn't believed
+    held = dict.fromkeys((f"{STATE}/azurelinux.json", f"{STATE}/microsoft.json", "data/state/csaf/microsoft.json"), '{"held": {"since": "2026-12-25", "why": "60 of 99"}}\n')
+    microsoft.write(microsoft.ours, {**READ, **held})                                 # but for the marks of news that wasn't believed
     assert "somebody had checked" in microsoft.save(audit="exit 1") and microsoft.main() == held
 
 
-def test_somebody_who_has_looked_lets_microsofts_news_in(tmp_path, monkeypatch):
+MICROSOFT = ["watchlist", "microsoft", "azurelinux"]                                  # whose news somebody can take in, as the run's form calls them
+
+
+def test_somebody_who_has_looked_at_one_of_microsofts_sources_lets_its_news_in(tmp_path, monkeypatch):
+    """And not that of the other two, which would come in unseen."""
     job, runner = jobs("microsoft.yml")["read"], _Runner(tmp_path, {"README": "x\n"})
-    assert job["env"]["ACCEPT"] == "${{ inputs.accept && '--accept' || '' }}" and yaml.safe_load((ROOT / ".github/workflows/microsoft.yml").read_text())[True]["workflow_dispatch"]["inputs"]["accept"]["default"] is False
-    for chosen, ends in (("", ["55", "240"]), ("--accept", ["--accept"] * 2)):
-        monkeypatch.setenv("ACCEPT", chosen)
-        for minutes in ("55", "240"):
-            runner.run("microsoft.yml", "read", f"--minutes {minutes}")
-        assert [line.split()[-1] for line in (tmp_path / "called").read_text().splitlines()[-2:]] == ends
+    form = yaml.safe_load((ROOT / ".github/workflows/microsoft.yml").read_text())[True]["workflow_dispatch"]["inputs"]["accept"]
+    assert job["env"]["ACCEPT"] == "${{ inputs.accept }}" and form["type"] == "choice" and form["options"] == [form["default"], *MICROSOFT]
+    both, crawl = "statements --only microsoft --only azurelinux --minutes 240", "csaf --only Microsoft --no-discover --minutes 55"
+    alone = lambda feed: [f"statements --only {feed} --minutes 240 --accept", crawl]
+    for chosen, called in (("", [both, crawl]), ("nothing", [both, crawl]), ("watchlist", [both, f"{crawl} --accept"]), *((feed, alone(feed)) for feed in MICROSOFT[1:])):
+        (tmp_path / "called").unlink(missing_ok=True)
+        monkeypatch.setenv("ACCEPT", chosen)                                          # empty when nobody has started it
+        runner.run("microsoft.yml", "read", "--minutes 240"), runner.run("microsoft.yml", "read", "--minutes 55")
+        assert [line.removeprefix("-m xenolith ") for line in (tmp_path / "called").read_text().splitlines()] == called
+    for minutes, command in (("240", "statements"), ("55", "csaf")):                  # one that could not be read ends the step, and the run, red
+        runner.run("microsoft.yml", "read", f"--minutes {minutes}", ends=1, **{command: "exit 1"})
 
 
 def test_news_is_taken_in_for_the_source_that_somebody_has_looked_at(monkeypatch, capsys):
@@ -851,14 +898,15 @@ def test_what_is_read_apart_has_a_run_that_reads_and_saves_all_of_it():
     job = jobs("microsoft.yml")["read"]
     steps = {s["id"]: s["run"] for s in job["steps"] if s.get("id")}
     feeds_, providers = [f["id"] for f in named("statement_feeds.yaml", "feeds")], [p["name"] for p in named("csaf_providers.yaml", "providers")]
-    assert re.findall(r"--only (\S+)", steps["statements"]) == feeds_ and re.findall(r"--only (\S+)", steps["csaf"]) == providers
+    assert re.findall(r"--only (\w+)", steps["statements"]) == feeds_ == MICROSOFT[1:] and re.findall(r"--only (\S+)", steps["csaf"]) == providers
     for store in [f"data/statements/{f} {STATE}/{f}.json" for f in feeds_] + [f"data/assertions/csaf/{slug(p)}.ndjson data/state/csaf/{slug(p)}.json" for p in providers]:
         assert f'"{store}"' in steps["commit"]
     # What one step has read has to be saved whatever becomes of the others, and before GitHub ends the job.
     limits = {s["id"]: s["timeout-minutes"] for s in job["steps"] if s.get("continue-on-error")}
-    assert [*limits] == ["csaf", "statements", "again"] and sum(limits.values()) + 15 <= job["timeout-minutes"] < 360
-    for name, limit in limits.items():
-        assert limit - 10 <= sum(int(m) for m in re.findall(r"--minutes (\d+)", steps[name])) <= limit - 5
+    assert [*limits] == ["statements", "csaf", "again"] and sum(limits.values()) + 15 <= job["timeout-minutes"] < 360
+    minutes = {name: [int(m) for m in re.findall(r"--minutes (\d+)", steps[name])] for name in limits}
+    assert minutes["statements"] == [240, 240] and minutes["statements"].pop()        # one of the two: for a source that somebody has looked at, or for both
+    assert all(limit - 10 <= sum(minutes[name]) <= limit - 5 for name, limit in limits.items())
     held, unread = job["steps"][-2:]
     assert held["if"] == " || ".join(f"steps.{name}.outputs.held" for name in steps)
     assert set(unread["if"].split(" || ")) == {f"steps.{name}{said}" for name in ("csaf", "statements") for said in (".outputs.unread", ".outcome == 'failure'")}

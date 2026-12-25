@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pkz77o1EW4OVhbwk1ssiQoRoI2UMWXhOGP7qeHcYUuA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+grbn5IZ5PC5to6qVhqGbxaeHL5ufjFcWjEPEROx9f8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -1972,16 +1972,12 @@ const joint = (a, b) => /m|f[adwi]|[adwi]f/.test(`${a || ""}${b}`) ? "m" : worse
 // Between two releases, that one has a fix is no word on the other whose affected versions are only listed.
 const across = (a, b) => /fl|lf/.test(`${a || ""}${b}`) ? "m" : joint(a, b);
 // "red-hat/openshift-4-21" is a release of "red-hat/openshift-4", and "suse/linux-enterprise-15-sp7" of "suse/linux-enterprise-15": a vendor often
-// answers for the releases, not the product. After a model number a short number or a "v2" names another model (cvesite.py has the same rule).
+// answers for the releases or editions, not the product. After a model number a short number or a "v2" names another model (cvesite.py has the same rule).
 function releaseOf(key, product) {
   const rest = key.startsWith(`${product}-`) ? key.slice(product.length) : "";
-  return /^-(?!3d(?:-|$))(?:(?:versions?|ver|v|rel(?:ease)?|service-pack|sp|update(?:-rollup)?|cumulative-update|cu|patch)-?)?\d/.test(rest)
-    && !(/^intel\/|\D(?!(?:19|20)\d\d$)\d{3,}$/.test(product) && /^-(?:v-?\d|\d\d?(?:$|-(?!x\b|slot|\d)))/.test(rest));
-}
-// The worst answer for a product and its releases. What a copy of others' statements lists under the bare name gives way to the answers for the releases.
-function answerFor(key, said, listedByCopy) {
-  const own = said.get(key), all = [...said].filter(([k]) => releaseOf(k, key)).map(([, st]) => st);
-  return (own && !(own === "l" && listedByCopy.has(key) && all.some(st => !"pnx".includes(st))) ? [own, ...all] : all).reduce((a, b) => across(a, b), "") || "-";
+  return (/^-(?!3d(?:-|$))(?:(?:versions?|ver|v|rel(?:ease)?|service-pack|sp|update(?:-rollup)?|cumulative-update|cu|patch)-?)?\d/.test(rest)
+      || /^-(?:(?:click-to-run-)?for-(?:(?:32|64)-bit-(?:systems|editions)|(?:x64|arm64|itanium)-based-systems)|server-core-installation|installed-on-)/.test(rest))
+    && !(/^(?:intel|festo)\/|^(?:google\/chromium|siemens\/ros)$|\D(?!(?:19|20)\d\d$)\d{3,}$/.test(product) && /^-(?:v-?\d|\d\d?(?:$|-(?!x\b|slot|\d+(?:-|$))))/.test(rest));
 }
 const NAMES_SHOWN = 8, SAY_ROWS = 25;
 const cveFiles = new Map();
@@ -2073,14 +2069,14 @@ function rangeText(text) {        // ">=2.0 <2.17.1 || =3.0-beta1 || +4" -> ">= 
 async function mountLists(id, e) {
   const host = $("#inlists");
   if (!host || !e || !(e.o || e.l)) return;
-  const copies = new Set((await feeds().catch(() => [])).filter(f => f.copy).map(f => f.id));
-  const said = new Map(), listedByCopy = new Set(), put = (key, st) => said.set(key, joint(said.get(key), st));
-  for (const [feed, , groups] of e.s || []) for (const [st, ids] of groups) for (const i of unpack(ids)) { put(e.p[i][2], st); if (st === "l" && copies.has(feed)) listedByCopy.add(e.p[i][2]); }
+  const said = new Map(), put = (key, st) => said.set(key, joint(said.get(key), st));
+  for (const [, , groups] of e.s || []) for (const [st, ids] of groups) for (const i of unpack(ids)) put(e.p[i][2], st);
   const AS = { affected: "a", workaround: "w", under_investigation: "i", fixed: "f", not_affected: "n" }, card = e.l && (await cves().catch(() => ({ cves: {} }))).cves[id];
   if (card && card.c) for (const r of await component(card.c).catch(() => [])) if (AS[(r.c || {})[id]]) put(r.k, AS[r.c[id]]);
   if (!host.isConnected) return;
   // A vendor often answers release by release ("PAN-OS 11.1"), and its component lists are the product's.
-  const rows = (e.l || []).map(([i, parts]) => ({ s: e.p[i][0], p: e.p[i][1], k: e.p[i][2], parts, t: answerFor(e.p[i][2], said, listedByCopy) }))
+  const answer = key => [...said].filter(([k]) => k === key || releaseOf(k, key)).reduce((w, [, st]) => across(w, st), "") || "-";
+  const rows = (e.l || []).map(([i, parts]) => ({ s: e.p[i][0], p: e.p[i][1], k: e.p[i][2], parts, t: answer(e.p[i][2]) }))
     .sort((a, b) => LEAD_ORDER.indexOf(a.t) - LEAD_ORDER.indexOf(b.t) || a.s.localeCompare(b.s) || a.p.localeCompare(b.p));
   const silent = rows.filter(r => r.t === "-").length, PACKS = 10;
   let q = "", whole = false, packs = false;

@@ -39,8 +39,11 @@ def outlook(statuses: Iterable[str]) -> frozenset[str]:
 
 def change(before: dict, after: dict, *, settling: bool = False) -> str:
     """What became of the answers that were there before: "" when all are the same, "back" when something is open that was settled, or "other" for
-    any other change. Each maps a key to its statuses. With `settling`, it is "settled" when only what was "under investigation" has an answer now:
-    NetApp opens an advisory with those, and has settled them in 385 of its 5,100 advisories in one day."""
+    any other change. Each maps a key to its statuses. Where every product has another name than before, what is said of all of them together counts.
+    With `settling`, it is "settled" when only what was "under investigation" has an answer now: NetApp opens an advisory with those, and has settled
+    them in 385 of its 5,100 advisories in one day."""
+    if before and after and not before.keys() & after.keys():
+        before, after = ({"": {status for said in answers.values() for status in said}} for answers in (before, after))
     moved = {k: (then, now) for k in before.keys() & after.keys() if (then := outlook(before[k])) != (now := outlook(after[k]))}
     if any("open" in now and "open" not in then for then, now in moved.values()):
         return "back"

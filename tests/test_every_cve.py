@@ -508,32 +508,19 @@ def test_a_product_is_not_fixed_while_one_of_its_releases_is_open(tmp_path, own,
 
 
 @needs_node
-@pytest.mark.parametrize("own, release, shown", [("l", "f", "f"), ("l", "fl", "f"), ("l", "a", "a"), ("l", "fd", "m"), ("l", "l", "l"), ("l", "n", "l"), ("l", "", "l"), ("fl", "d", "m")])
-def test_what_a_copy_lists_under_the_bare_name_gives_way_to_the_releases(tmp_path, own, release, shown):
-    """NCSC-NL lists "Microsoft Windows" beside each of its releases and their fixes. WannaCry's flaw read "Fixed in part", and it isn't open anywhere.
-    But a release that is not affected is no word on the others."""
-    at, code = {"CVE-2017-0143": 0}, lambda letters: [cvesite.STATUSES.index(letter) for letter in letters]
-    stated = {"microsoft/windows": code(own), **({"microsoft/windows-7": code(release)} if release else {})}
-    for copies, says in (({"microsoft/windows": {0}}, shown), ({}, "m" if (own, release) in (("l", "f"),) else None)):
-        cvesite._write_products(tmp_path, {"microsoft/windows": ("Microsoft", "Windows"), "microsoft/windows-7": ("Microsoft", "Windows 7")}, stated, {}, [*at], at, [""], ["n"], {}, {}, lambda k: 0,
-                                listed_by_copies=copies)
-        entry = json.loads((tmp_path / "product_cves" / "000.json").read_text())["microsoft/windows"]
-        assert says is None or (entry["v"], entry["t"]) == (["2017-0143"], says)
-    joint = lambda letters: json.dumps(cvesite._letter(0, *cvesite._worst(code(letters))))
-    said = f'new Map([["microsoft/windows", {joint(own)}]{", " + json.dumps(["microsoft/windows-7", json.loads(joint(release))]) if release else ""}])'
-    assert _js(["SAYS", "SAY_ORDER", "worse", "joint", "across", "releaseOf", "answerFor"], f'answerFor("microsoft/windows", {said}, new Set(["microsoft/windows"]))') == shown
-
-
-@needs_node
 def test_a_service_pack_and_a_version_are_releases_too():
-    """SUSE Linux Enterprise 15 read "Fix released" for 1,618 CVEs that are open in one of its service packs, and Microsoft answers for "Windows 10 Version 22H2".
+    """SUSE Linux Enterprise 15 read "Fix released" for 1,618 CVEs that are open in one of its service packs. Microsoft answers for "Windows 11 Version 24H2 for
+    x64-based Systems", and for the 4,983 CVEs whose records name "Windows 11 Version 24H2" its page said that there is no statement.
     Siemens writes "SIMATIC WinCC V17", and 13 flaws in CISA's KEV weren't on Exchange Server 2019's page but on those of its cumulative updates."""
     names = {"example/suite": (["7", "7-3", "sp7", "sp-3", "sp7-ltss", "service-pack-2", "version-22h2-for-x64-based-systems", "version1", "update-3", "cu-19", "cu10", "v2", "v17-and-earlier",
-                                "v-4-0-rhel-v-3-as", "versions-7-5-0-and-earlier", "ver-2-10-x-series", "rel-1-mr", "release-24177-07", "patch-4", "cumulative-update-15", "update-rollup-30"],
-                               ["r2", "plug-in-7", "spare-2", "server-2019", "versions", "u6-access-point", "for-32-bit-systems", "viewer-v2", "3d", "3d-flipbook"]),
+                                "v-4-0-rhel-v-3-as", "versions-7-5-0-and-earlier", "ver-2-10-x-series", "rel-1-mr", "release-24177-07", "patch-4", "cumulative-update-15", "update-rollup-30",
+                                "for-32-bit-systems", "for-64-bit-editions", "for-arm64-based-systems", "for-x64-based-systems-cu-30", "click-to-run-for-32-bit-editions", "server-core-installation",
+                                "installed-on-linux"],
+                               ["r2", "plug-in-7", "spare-2", "server-2019", "versions", "u6-access-point", "viewer-v2", "3d", "3d-flipbook", "for-linux", "for-sap", "for-arm64-eus", "server"]),
              "example/server-2019": (["1", "0-1", "v2", "32-bit-edition", "cumulative-update-1"], []), "example/box-g64": (["1", "v5"], []),
-             "example/d2-250": (["10-x", "10-slot", "000-001", "7kg8500-0aa00", "1756-l8z", "version-2", "2gsfp"], ["1", "28-firmware", "48-pwr", "v2", "v-2"]),      # a model number
-             "intel/xeon-e3-1505l": (["10510u", "version-2"], ["v5", "v5-firmware"])}
+             "example/d2-250": (["10-x", "10-slot", "000-001", "7kg8500-0aa00", "1756-l8z", "version-2", "2gsfp"], ["1", "28-firmware", "48-pwr", "v2", "v-2", "2-6gk5408-2fd00"]),      # a model number
+             "intel/xeon-e3-1505l": (["10510u", "version-2"], ["v5", "v5-firmware"]), "google/chromium": (["88-0-4324", "version-2"], ["v8", "webgl"]),
+             "siemens/ros": ([], ["v3-12", "v4-0-for-product-rsg2488"]), "festo/control-block-cpx-cec-c1": ([], ["v3"]), "siemens/simatic-wincc": (["v8-1"], ["oa-v3-19"])}
     for product, (yes, no) in names.items():
         keys = sorted([product, "example/suitecase-7", "example/other-7", *(f"{product}-{x}" for x in yes + no)])
         assert sorted(cvesite.releases_of(product, keys)) == sorted(f"{product}-{x}" for x in yes)

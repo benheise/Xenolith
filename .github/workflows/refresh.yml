@@ -76,13 +76,14 @@ jobs:
       # Minutes on most days, like the step after it. Microsoft's files are read by a run of their own (microsoft.yml).
       # The limits leave time for the rest when vendors' sites are slow. Both keep the stored statements
       # of a source that turns very many of them around at once or takes them back, and say so in `held` (see statements/drift.py).
-      - name: Crawl vendor CSAF feeds (incremental)
-        id: csaf
-        run: python -m xenolith csaf --minutes 25 || echo "::warning::No CSAF provider could be reached; keeping the stored statements"
-
       - name: Read what vendors say about every CVE (incremental)
         id: statements
         run: python -m xenolith statements --minutes 45 || echo "::warning::No statement feed could be read; keeping the stored statements"
+
+      # Second, because the watchlist's few advisories are too few to notice when a vendor's news is odd: what the step before doesn't believe, this one leaves alone.
+      - name: Crawl vendor CSAF feeds (incremental)
+        id: csaf
+        run: python -m xenolith csaf --minutes 25 || echo "::warning::No CSAF provider could be reached; keeping the stored statements"
 
       # A vendor can correct a file between the two steps' turns and leave its date as it was: neither would ask for it again.
       - name: Read files again that the two steps have read differently

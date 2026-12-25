@@ -723,6 +723,12 @@ def _look(provider: dict) -> str:
     return f"the stored rows are kept until somebody has looked (`csaf --accept --only \"{provider['name']}\"` takes the news in)"
 
 
+def _marks_of_feeds(data_dir: Path) -> dict[str, dict]:
+    """The marks that the statements on every CVE have (statements/feeds.py), by feed and by vendor: both read the same files."""
+    feeds = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in (data_dir / "state" / "statements").glob("*.json")}
+    return {name: place[HELD] for name, place in (feeds | ((feeds.get("vendors") or {}).get("providers") or {})).items() if place.get(HELD)}
+
+
 def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
                    max_fetch: int | None = None, until: float | None = None, full: bool = False, accept: bool = False, again: set[str] | None = None,
                    log=print) -> dict:
@@ -799,9 +805,11 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
         # else it was the site's doing: only what fails beside others that are read is a broken file
         raise fetch.FetchError(f"{fetch.site(provider['metadata'])} {(why or ['answers with errors'])[0]}: {len(batch)} documents wait for the next run")
     answers = lambda rows: _answers(a for a in rows if a["source_url"] in same_parser)
-    before, after = answers(existing), answers(new_assertions)
+    before, after, stored = answers(existing), answers(new_assertions), len({a["source_url"] for a in existing})
     changes = Counter(drift.change(before[u], after[u]) for u in before.keys() & after.keys())
-    if (odd := drift.too_many(changes, len({a["source_url"] for a in existing}), "advisories")) and not accept:
+    emptied = [u for u in refreshed & before.keys() - after.keys() if any(cve in watch for cve, _ in before[u])]      # and not those of a CVE that has left the watchlist
+    odd = f"{len(emptied)} advisories have no statement any more" if len(emptied) > max(3, stored * GONE) else drift.too_many(changes, stored, "advisories")
+    if odd and not accept:
         raise drift.Held(odd)
     if why:
         waiting = len(batch) - stats["fetched"] - stats["errors"]
@@ -825,7 +833,7 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
             stamp(a, provider["found_via"], provider.get("discovery_path", []))
     stats["assertions"] = len(merged)
     write_ndjson(store_path, sorted(merged, key=lambda a: (a["component"], a["product_key"], a["source_url"])))
-    _write_state(state_path, state)
+    _write_state(state_path, {**state, **({} if stats["fetched"] or not batch else mark)})
     return stats
 
 
@@ -835,12 +843,13 @@ def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str
     """Read every provider, or those in `only`: one that is read `apart` has to be named. After `minutes` no new file is asked for, and the rest
     waits for the next run. Every day starts with another provider then, so that a slow one doesn't cost the same ones their turn each time.
     With `again`, only the advisories at these addresses are read, and no provider without one of them is asked for anything. With `accept` the news is
-    taken in however much it turns around; with `full` as well, and the watchlist's advisories are read again.
+    taken in however much it turns around; with `full` as well, and the watchlist's advisories are read again. A provider whose news is held back, here
+    or in the statements on every CVE, is left alone unless it is in `only`.
     A result with an `error` is a provider that was not read: with `waits` when only the time was up, with `held` when somebody has to look, because the
     news isn't believed or because there has been none for a week (data/state/unread.json has the first day of each that wasn't read)."""
     accept = accept or full
-    until = time.monotonic() + 60 * minutes if minutes else None
-    results = []
+    until = time.monotonic() + 60 * minutes if minutes is not None else None
+    results, marks = [], _marks_of_feeds(data_dir)
     unread_path, today = data_dir / "state" / "unread.json", datetime.now(timezone.utc).date()
     unread = json.loads(unread_path.read_text(encoding="utf-8")) if unread_path.exists() else {}
     silent: set[str] = set()                              # sites that did not answer: 35 of the providers share certvde.com
@@ -852,9 +861,10 @@ def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str
         if not any(o.lower() in p["name"].lower() for o in only) if only else p.get("apart"):
             continue
         place, so_far = _read_so_far(data_dir, p)
-        if so_far.get(HELD) and not accept:                       # nothing more is read, whether there is time left for the others or not
+        in_feed = marks.get(p.get("own_feed") or p["name"])
+        if (mark := so_far.get(HELD) or in_feed) and not (accept and only):      # nothing more is read, whether there is time left for the others or not
             if again is None:
-                what = f"{drift.told(so_far[HELD])}; {_look(p)}"
+                what = f"{drift.told(mark)}; {_look(p) if so_far.get(HELD) else 'its rows on the watchlist wait with its statements on every CVE'}"
                 log(f"- {p['name']}\n  ! {what}")
                 results.append({"provider": p["name"], "error": what, "held": [f"{p['name']}: {what}"]})
             continue

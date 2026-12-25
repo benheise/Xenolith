@@ -8,9 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       accept:
-        description: "Take in the news that was held back: somebody has looked at it"
-        type: boolean
-        default: false
+        description: "Take in the news of this source that was held back: somebody has looked at it"
+        type: choice
+        options: [nothing, watchlist, microsoft, azurelinux]
+        default: nothing
 
 permissions:
   contents: read
@@ -26,7 +27,7 @@ jobs:
     permissions:
       contents: write
     env:
-      ACCEPT: ${{ inputs.accept && '--accept' || '' }}
+      ACCEPT: ${{ inputs.accept }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
@@ -40,17 +41,22 @@ jobs:
 
       # After --minutes no new file is asked for. The step's own limit is for a site that hangs in one: whatever becomes of a step, what the others
       # have read is saved.
-      - name: Read the advisories on the watchlist's CVEs (incremental)
-        id: csaf
-        timeout-minutes: 65
-        continue-on-error: true
-        run: python -m xenolith csaf --only Microsoft --no-discover --minutes 55 $ACCEPT
-
       - name: Read what Microsoft says about every CVE (incremental)
         id: statements
         timeout-minutes: 250
         continue-on-error: true
-        run: python -m xenolith statements --only microsoft --only azurelinux --minutes 240 $ACCEPT
+        run: |
+          case "$ACCEPT" in
+            microsoft | azurelinux) python -m xenolith statements --only "$ACCEPT" --minutes 240 --accept ;;      # all the time for that one: the other has its turn tonight
+            *) python -m xenolith statements --only microsoft --only azurelinux --minutes 240 ;;
+          esac
+
+      # Second, as in the nightly refresh: what the step before doesn't believe, this one leaves alone.
+      - name: Read the advisories on the watchlist's CVEs (incremental)
+        id: csaf
+        timeout-minutes: 65
+        continue-on-error: true
+        run: python -m xenolith csaf --only Microsoft --no-discover --minutes 55 $([ "$ACCEPT" != watchlist ] || echo --accept)
 
       # Microsoft dates a file by the day. When it corrects one on the day it came out, between the two steps' turns, they disagree about a file that
       # neither would ask for again, and the audit below would hold back what is read every night from then on.
@@ -114,7 +120,7 @@ jobs:
 
       # A failed run is the one message that GitHub mails.
       - name: Say so when something was held back
-        if: steps.csaf.outputs.held || steps.statements.outputs.held || steps.again.outputs.held || steps.commit.outputs.held
+        if: steps.statements.outputs.held || steps.csaf.outputs.held || steps.again.outputs.held || steps.commit.outputs.held
         run: |
           echo "::error::Some of what was read tonight is not believed, or a source has not answered for a week. The statements from before are kept. The warnings of the steps above say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
           exit 1

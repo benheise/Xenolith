@@ -19,9 +19,12 @@ Ben decided the questions that the change of 24 December had left open.
   them; the site says so beside these statements and on VIOS's page.
 - **Product pages** count the CVEs on the product, how many of them have no fix stated and how many are fixed in part. The
   count of open statements covered the watchlist alone before. A product whose vendor answers release by release (Red Hat
-  Enterprise Linux, Ubuntu, AIX, SUSE's service packs, the versions of Windows 10) links those releases and counts their
-  CVEs with its own, and no CVE reads "fixed" on it while one of its releases has no fix. A score's explanation says how many
-  of the products it counts have a vendor statement, and whether one more counts because CISA names it.
+  Enterprise Linux, Ubuntu, AIX, SUSE's service packs) links those releases and counts their CVEs with its own, and no CVE
+  reads "fixed" on it while one of its releases has no fix. 325 more products do: "SIMATIC WinCC V17" is a release of
+  SIMATIC WinCC now, a cumulative update one of Exchange Server 2019, and "Windows 11 Version 24H2 for x64-based Systems"
+  one of Windows 11 Version 24H2, whose page had no statement on any of its CVEs. 22 products lose what were other models
+  (Xeon E3-1220 v2). A score's explanation says how many of the products it counts have a vendor statement, and whether one
+  more counts because CISA names it.
 - **Terms:** NetApp's and IBM's website terms restrict automated reading. `DATA_LICENSE.md` quotes them. The CSAF files of
   Amazon, Microsoft and Palo Alto Networks stay in, and so do Ubuntu's statements, under CC BY-SA 4.0 in a folder of their
   own, and the component lists of Zimbra and GitLab.
@@ -29,14 +32,19 @@ Ben decided the questions that the change of 24 December had left open.
   400 a day for each feed. Now a nightly run of its own keeps to the 30 seconds and reads up to 590 files. The rule holds
   for every request, and SICK's site gets the four seconds that it asks for in the same way.
 - **Nightly checks:** news that a run held back until somebody had looked was forgotten the next night, which ended green.
-  It is asked for again every night now, and the run stays red. A run that could read nothing of Microsoft's ends red, and so
-  does the refresh when a source has not answered for a week. News is not believed when a source never gives one of its
-  answers any more, or when a column that we go by is empty from top to bottom. A source's news is counted by advisory, not
-  by CVE. When NetApp or IBM changes an advisory that somebody had to read by hand, the worse of two answers counts until
-  somebody has read it again.
-- **Reviewed:** twelve independent reviewers, AI agents that had not seen the work, read it in three rounds before it was
+  Such a source is left alone now until somebody has looked, on the watchlist too, and every night until then ends red and
+  names it. The other sources are read as always. A run that could read nothing of Microsoft's ends red, and so does the
+  refresh when a source has not answered for a week. News is not believed when a source never gives one of its answers any
+  more, when a column that we go by is empty from top to bottom, or when many advisories lose every statement. A source's
+  news is counted by advisory, not by CVE. A file that doesn't load is asked for again for as long as the vendor lists it.
+  When NetApp or IBM changes an advisory that somebody had to read by hand, the worse of two answers counts until somebody
+  has read it again.
+- **Ubuntu:** the nightly check held back what the kernel updates of 23 December changed, 5,724 of 81,090 CVEs. They are
+  genuine (USN-9894-1 to USN-9922-1) and are in.
+- **Reviewed:** sixteen independent reviewers, AI agents that had not seen the work, read it in five rounds before it was
   published. Of the statements by NetApp and IBM that they compared with the source, 7 of 234 had a wrong status in the first
-  round, 2 of 153 in the second and 1 of 90 in the third. Those are corrected, with others of their kind.
+  round, 2 of 153 in the second, 1 of 90 in the third, and none in the last two, which read the 160 rows that had changed
+  since. Those are corrected, with others of their kind.
 
 ## 2026-12-25: "Fix released" only where the vendor says so
 

@@ -147,19 +147,19 @@ def _newest(listed: list[tuple[str, str]]) -> list[tuple[str, str]]:
     return list(out.values())
 
 
-def _files(feed: dict, log=print) -> list[tuple[str, str]]:
-    """(file, time) of each CVE in a feed. A vendor with a second folder (`also`) has files there on CVEs that the first
-    one lacks; those go by their whole address."""
+def _files(feed: dict, log=print) -> tuple[list[tuple[str, str]], bool]:
+    """(file, time) of each CVE in a feed, and whether that is all of them. A vendor with a second folder (`also`) has files there on CVEs that
+    the first one lacks; those go by their whole address. When only that folder's list can't be read, the others are read all the same."""
     listed = _newest(_changes(urljoin(feed["base"], "changes.csv")))
     if not feed.get("also"):
-        return listed
+        return listed, True
     try:
         more = _newest(_changes(urljoin(feed["also"], "changes.csv")))
     except fetch.FetchError as e:
         log(f"  ! {e}; its files wait for the next run")
-        return listed
+        return listed, False
     have = {_file_cve(name) for name, _ in listed}
-    return listed + [(urljoin(feed["also"], name), stamp) for name, stamp in more if _file_cve(name) not in have]
+    return listed + [(urljoin(feed["also"], name), stamp) for name, stamp in more if _file_cve(name) not in have], True
 
 
 def read_per_cve(feed: dict, store: Store, state: dict, *, wanted: set[str] | None = None, max_fetch: int | None = None,
@@ -170,7 +170,7 @@ def read_per_cve(feed: dict, store: Store, state: dict, *, wanted: set[str] | No
     base = feed["base"]
     through = _time(state.get("through") or "")
     recent, retry = state.get("recent") or {}, state.setdefault("retry", {})
-    listed = _files(feed, log)
+    listed, whole = _files(feed, log)
     if wanted is not None:
         listed = [(f, t) for f, t in listed if _file_cve(f) in wanted]
         seen = set(state.get("tracked") or ())      # a CVE new on the watchlist: its file may not have changed for years
@@ -222,13 +222,17 @@ def read_per_cve(feed: dict, store: Store, state: dict, *, wanted: set[str] | No
         raise fetch.FetchError(f"{broken} of {len(fresh)} files could not be read")
     if emptied > len(batch) / 2 and emptied > 20 and not accept:
         raise drift.Held(f"{emptied} of {len(batch)} files name no product any more")
-    if again is None and (new := [t for t, name, _ in batch if name not in failed_before]):
+    if whole and again is None and (new := [t for t, name, _ in batch if name not in failed_before]):       # else a change in the other folder would be passed over
         through = max(through, min(new[-1], now))                  # a date in the future would hide every change until then
     current = {n: t for n, t in listed}
-    held = _drop_withdrawn(feed, store, {_file_cve(n) for n in current}, accept, log) if wanted is None else []
+    held = _drop_withdrawn(feed, store, {_file_cve(n) for n in current}, accept, log) if whole and wanted is None else []
     state["through"] = _iso(through)
     state["recent"] = {n: s for n, s in sorted(recent.items()) if _time(s) > through - OVERLAP and current.get(n) == s}
-    state["retry"] = {n: d for n, d in sorted(retry.items()) if n in current}
+    state["retry"] = {n: d for n, d in sorted(retry.items()) if n in current or not whole and "://" in n}
+    if whole:
+        state.pop("short", None)
+    elif _silent(since := state.setdefault("short", today)):
+        held.append(f"{feed['id']}: the list of its second folder, {feed['also']}, could not be read since {since}; what is stored of it is kept")
     if wanted is not None:
         fetched = {_file_cve(n) for _, n, _ in batch} - {_file_cve(n) for n in retry}
         state["tracked"] = sorted((seen | fetched) & wanted)
@@ -403,7 +407,8 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
                     only: list[str] | None = None, discover: bool = True, until: float | None = None, full: bool = False, accept: bool = False,
                     again: set[str] | None = None, log=print) -> dict:
     """Every CSAF provider's advisories that are new or changed since the last read, newest first, and then those that an
-    older version of our code has read. With `full` all of them; with `accept`, however much they change; with `again` only those at these addresses."""
+    older version of our code has read. With `full` all of them; with `accept`, however much they change; with `again` only those at these addresses.
+    A vendor whose news is held back is left alone unless `accept` comes with its name in `only`."""
     total, answered = {"changed": 0, "failed": 0, "left": 0, "held": []}, 0
     held = {r[0]: r[1] for r in store.documents.rows}
     same_reader = {r[0] for r in store.documents.rows if r[6] == READER}
@@ -411,9 +416,9 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
     providers, failing = state.setdefault("providers", {}), state.setdefault("failing", {})
     silent: set[str] = set()                              # sites that did not answer: 35 of the providers share certvde.com
     listed_by: dict[str, str] = {}
-    waiting = {} if accept else {name: p["held"] for name, p in sorted(providers.items()) if p.get("held") and (not only or any(o.lower() in name.lower() for o in only))}
-    if waiting and again is None:                         # told first: a run that has no time left for the others has it for this
-        total["held"] += [f"{name}: {drift.told(held_since)}; {LOOK}" for name, held_since in waiting.items()]
+    waiting = {} if accept and only else _held_vendors(state, only)
+    if waiting and again is None:
+        total["held"] += waiting.values()
         log("\n".join(f"  ! {news}" for news in total["held"]))
     answered += len(waiting)
     todo_all = [p for p in csaf.load_providers(config, discover=discover) if not p.get("own_feed")] + extra
@@ -515,6 +520,12 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
     return total
 
 
+def _held_vendors(state: dict, only: list[str] | None) -> dict[str, str]:
+    """{vendor: what to say of it} for those whose news is held back, among the ones in `only`."""
+    return {name: f"{name}: {drift.told(p['held'])}; {LOOK}" for name, p in sorted((state.get("providers") or {}).items())
+            if p.get("held") and (not only or any(o.lower() in name.lower() for o in only))}
+
+
 def _goes_by_another_name(store: Store, name: str, names: set[str], listed_by: dict[str, str], log=print) -> bool:
     """Whether a vendor that hasn't been read for long is only called something else now: no list has its name, and most of its stored advisories are in
     another vendor's list. They become that one's. One without any stored advisory isn't waited for either."""
@@ -600,10 +611,11 @@ def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], onl
     """Read every feed, or those in `only`: one that is read `apart` has to be named. Each one's statements and place are saved as it finishes.
     After `minutes` no new file is asked for: what is read by then is saved, and the rest waits for the next run, which starts with
     the feed whose turn was longest ago, whether that went well or not. With `again`, only the files at these addresses are read, changed or not.
-    With `accept` the news is taken in however much it turns around; with `full` as well, and everything is read again.
+    With `accept` the news is taken in however much it turns around; with `full` as well, and everything is read again. A feed whose news is held
+    back is left alone unless it is in `only`.
     A result with an `error` is a feed that was not read. It has `waits` when only the time was up, and `held` when somebody has to look."""
     accept = accept or full
-    until = time.monotonic() + 60 * minutes if minutes else None
+    until = time.monotonic() + 60 * minutes if minutes is not None else None
     state = load_state(data_dir)
     results = []
     turn = lambda feed: max((state.get(feed["id"]) or {}).get(k) or "" for k in ("read", "tried"))
@@ -611,7 +623,7 @@ def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], onl
         if feed["id"] not in only if only else feed.get("apart"):
             continue
         stored = state.get(feed["id"]) or {}
-        if stored.get("held") and not accept:                    # whether there is time left for the others or not
+        if stored.get("held") and not (accept and only):         # whether there is time left for the others or not
             if again is None:
                 what = f"{drift.told(stored['held'])}; {LOOK}"
                 log(f"- {feed['name']} ({feed['kind']})\n  ! {what}")
@@ -654,7 +666,9 @@ def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], onl
             elif silent:
                 what = f"not read since {stored['read'][:10]}: {what}"
             log(f"  ! keeping the stored statements: {what}")
-            results.append({"feed": feed["id"], "error": what, **({"held": [f"{feed['id']}: {what}"]} if held or silent or isinstance(e, TRIPPED) else {}),
+            news = [f"{feed['id']}: {what}"] if held or silent or isinstance(e, TRIPPED) else []
+            news += _held_vendors(stored, vendor).values() if again is None else []                 # told every night, also when there was no time for the feed
+            results.append({"feed": feed["id"], "error": what, **({"held": news} if news else {}),
                             **({"waits": True} if isinstance(e, fetch.NoTime) else {})})
             if not late:                                         # it had its turn, and what failed comes last in the next one
                 retry = {**(st.get("retry") or {}), **(stored.get("retry") or {})}       # with those that were read tonight: their news isn't stored

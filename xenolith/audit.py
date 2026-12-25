@@ -94,6 +94,15 @@ class Census:
         return _version(self.store(feed).documents.rows[n][1]) if feed else ""
 
     @lru_cache(maxsize=None)
+    def held_back(self) -> tuple[set[str], set[str]]:
+        """The sources whose news waits for somebody (see statements/drift.py): the feeds and the vendors of the `vendors` feed, and the watchlist's
+        providers by the name of their file. What they last read stays as it was."""
+        read = lambda folder: {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in (self.data_dir / "state" / folder).glob("*.json")}
+        feeds = read("statements")
+        vendors = (feeds.get("vendors") or {}).get("providers") or {}
+        return {name for name, place in (feeds | vendors).items() if place.get("held")}, {name for name, place in read("csaf").items() if place.get("held")}
+
+    @lru_cache(maxsize=None)
     def crawled(self) -> dict[str, dict]:
         """The address of each advisory that the watchlist has read -> what its crawl notes of it: "r" the version, "pv" that of our reader."""
         return {url: read for path in sorted((self.data_dir / "state" / "csaf").glob("*.json")) for url, read in json.loads(path.read_text(encoding="utf-8")).items()}
@@ -234,8 +243,9 @@ def address(config: dict, kind: str, cve: str) -> str:
 
 def disagreements(census: Census, configs: Iterable[dict] = (), feed: str = "vendors") -> tuple[int, list[str], Counter]:
     """The watchlist's rows against the every-CVE feed's, where both read the same version of an advisory with the same version of our code. Also
-    says why the others are not compared."""
+    says why the others are not compared: where the news of one of the two is held back, it is that one's last reading that is behind."""
     agree, differ, skipped, config = 0, [], Counter(), {c["id"]: c for c in configs}
+    feeds_held, crawls_held = census.held_back()
     for path in sorted((census.data_dir / "assertions" / "csaf").glob("*.ndjson")):
         if not (census.data_dir / "state" / "csaf" / f"{path.stem}.json").exists():
             differ.append(f"data/state/csaf/{path.stem}.json is missing: without it nobody knows which version of an advisory the watchlist has read")
@@ -246,6 +256,9 @@ def disagreements(census: Census, configs: Iterable[dict] = (), feed: str = "ven
             for cve, status in row["cves"].items():
                 if not cve.startswith("CVE-"):         # a flaw that the watchlist has under the vendor's own number
                     skipped["are about a flaw without a CVE ID"] += 1
+                    continue
+                if path.stem in crawls_held or (own or document and document[4]) in feeds_held:
+                    skipped["are of a source whose news is held back"] += 1
                     continue
                 if own:                                # a feed with a file per CVE, which it dates by the day
                     file = census.store(own).file(cve) or address(config.get(own, {}), "file", cve)

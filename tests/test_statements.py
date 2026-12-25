@@ -767,10 +767,10 @@ def on(monkeypatch):
     return lambda day: clock.__setitem__(0, datetime(2026, 12, day, 7, tzinfo=timezone.utc))
 
 
-def _run(tmp_path: Path, config: list[dict], **more) -> list[dict]:
+def _run(tmp_path: Path, config: list[dict], tracked: frozenset[str] = frozenset(), **more) -> list[dict]:
     path = tmp_path / "feeds.yaml"
     path.write_text(yaml.safe_dump({"feeds": config}))
-    return feeds.run(path, tmp_path / "none.yaml", tmp_path, tracked=set(), **QUIET, **more)
+    return feeds.run(path, tmp_path / "none.yaml", tmp_path, tracked=set(tracked), **QUIET, **more)
 
 
 def test_a_feed_with_a_run_of_its_own_is_read_when_it_is_named(tmp_path, web):
@@ -813,7 +813,7 @@ def test_files_that_all_lose_their_products_are_not_believed(tmp_path, web):
     web.update({FEED["base"] + n: {**_red_hat(), "vulnerabilities": [{"cve": vuln(n)["cve"], "products": []}]} for n in names_})
     assert "30 of 30 files name no product any more" in _run(tmp_path, [feed])[0]["held"][0]
     assert (tmp_path / "statements/redhat/2026.ndjson").read_text() == stored
-    assert _run(tmp_path, [feed], accept=True) == [{"feed": "redhat", "changed": 30, "failed": 0, "left": 0}] and not Store(tmp_path / "statements/redhat").cves()
+    assert _run(tmp_path, [feed], only=["redhat"], accept=True) == [{"feed": "redhat", "changed": 30, "failed": 0, "left": 0}] and not Store(tmp_path / "statements/redhat").cves()
 
 
 def test_a_day_on_which_many_cves_lose_every_statement_waits_for_someone_to_look(tmp_path, web):
@@ -872,7 +872,7 @@ def test_a_vendor_whose_files_all_lose_their_statements_does_not_stop_the_others
     assert stored() == {"a": 6, "b": 6}
     providers = feeds.load_state(tmp_path)["vendors"]
     assert Store(tmp_path / "statements/vendors").document("https://a/0.json")[1] == "r1" and Store(tmp_path / "statements/vendors").document("https://b/0.json")[1] == "r2"
-    assert set(providers["providers"]) == {"a", "b"} and stored(full=True) == {"b": 6}
+    assert set(providers["providers"]) == {"a", "b"} and stored(full=True) == {"a": 6, "b": 6} and stored(full=True, vendor=["a"]) == {"b": 6}
 
 
 def test_the_other_vendors_on_a_site_that_does_not_answer_are_not_asked(tmp_path, web, monkeypatch):
@@ -1274,12 +1274,23 @@ def test_a_source_whose_news_is_not_believed_is_not_read_until_somebody_has_look
         assert _run(tmp_path, [feed], **more) == [{"feed": "redhat", "error": (what := f"held back since 2026-12-12: {why}; {feeds.LOOK}"), "held": [f"redhat: {what}"]}]
         assert stored() == {"f": 99} and feeds.load_state(tmp_path)["redhat"] == place and not web["asked"]
     assert _run(tmp_path, [feed], again={f"{FEED['base']}2026/cve-2026-1001.json"}) == [] and not web["asked"]
+    for more in ({"accept": True}, {"full": True}):                                   # somebody means other sources
+        assert "held back since" in _run(tmp_path, [feed], **more)[0]["error"] and not web["asked"]
+    named = {"only": ["redhat"], "accept": True}
     web[FEED["base"] + "changes.csv"], listed = _error(503), web[FEED["base"] + "changes.csv"]
-    assert "HTTP 503" in _run(tmp_path, [feed], accept=True)[0]["error"] and feeds.load_state(tmp_path)["redhat"] == {**place, "tried": "2026-12-23T07:00:00Z"}
+    assert "HTTP 503" in _run(tmp_path, [feed], **named)[0]["error"] and feeds.load_state(tmp_path)["redhat"] == {**place, "tried": "2026-12-23T07:00:00Z"}
     web[FEED["base"] + "changes.csv"] = listed
-    assert _run(tmp_path, [feed], accept=True)[0]["changed"] == 2100 and stored() == {"a": 60, "f": 2040}
+    assert _run(tmp_path, [feed], **named)[0]["changed"] == 2100 and stored() == {"a": 60, "f": 2040}
     assert not {"held", "tried"} & feeds.load_state(tmp_path)["redhat"].keys() and not feeds.load_state(tmp_path)["redhat"]["retry"]
     assert _run(tmp_path, [feed]) == [{"feed": "redhat", "changed": 0, "failed": 0, "left": 0}]
+
+
+def test_a_feed_of_the_watchlists_cves_alone_waits_as_well(tmp_path, web, on):
+    """SUSE's for example, which is read file by file too."""
+    feed, files = {**FEED, "id": "suse", "kind": "tracked"}, range(1000, 1020)
+    night = lambda day, status: (on(day), _file_a_cve(web, dict.fromkeys(files, status), day), _run(tmp_path, [feed], tracked={f"CVE-2026-{n}" for n in files}))[-1][0]
+    assert night(10, "fixed")["changed"] == 20 and "20 of 20 CVEs have another answer" in night(12, "known_affected")["held"][0]
+    assert night(13, "fixed")["error"].startswith("held back since 2026-12-12: 20 of 20 ")
 
 
 def test_one_download_is_held_against_all_that_is_stored_and_needs_no_mark(tmp_path, web):
@@ -1316,15 +1327,30 @@ def test_a_vendor_whose_news_is_not_believed_is_not_read_until_somebody_has_look
     web.update({u: affected for v in listed for u in listed[v] if u not in web})
     for day, more in ((3, {}), (4, {"minutes": 0}), (15, {"max_fetch": 9})):
         result = night(day, **more)
-        assert result["held"] == [f"a: held back since 2026-12-02: {why}; {feeds.LOOK}"] and "error" not in result and asked() == ({"b": 1} if day == 3 else {})
+        assert result["held"] == [f"a: held back since 2026-12-02: {why}; {feeds.LOOK}"] and asked() == ({"b": 1} if day == 3 else {})
+        assert result.get("error") == (None if day != 4 else "this run had no time left for it")
     assert night(16, vendor=["b"])["held"] == [] and night(16, again={"https://a/001.json"})["held"] == [] and not asked()
-    assert "error" not in night(16, vendor=["a"]) and letters() == {"a": {"a": 200}, "b": {"a": 201}}
+    assert "error" not in night(16, vendor=["a"]) and night(16, accept=True)["held"] and night(16, full=True)["held"] and letters() == {"a": {"a": 200}, "b": {"a": 201}}
     assert night(17, vendor=["a"], accept=True)["changed"] == 760 and letters() == {"a": {"f": 60, "a": 840}, "b": {"a": 201}}
     assert night(18)["held"] == [] and not asked()
     listed["a"] |= dict.fromkeys(list(listed["a"])[:60], "r3")
     web.update({u: affected for u in listed["a"]})
     assert night(19, vendor=["a"])["held"][0].startswith("a: 60 of 900 ") and night(20, vendor=["a"])["held"][0].startswith("a: held back since 2026-12-19: ")
     assert night(21, vendor=["a"], full=True)["changed"] == 900 and letters()["a"] == {"a": 900} and night(22)["held"] == []       # every file, and not only the news
+
+
+def test_a_vendor_is_held_back_by_its_whole_name(tmp_path, web, monkeypatch):
+    """"Acme Labs" is another one. And what is asked for again under its old date is news like any other."""
+    tree, docs = _vendor("Acme", _product("Gateway", ("<2.0", "g"))), {v: [(f"https://{v[-4:].lower()}/{n}.json", "r1") for n in range(12)] for v in ("Acme", "Acme Labs")}
+    feed = _providers(tmp_path, monkeypatch, docs)
+    say = lambda status: web.update({u: _csaf(tree, [_status(**{status: ["g"]})]) for listed in docs.values() for u, _ in listed})
+    say("known_affected"), _run(tmp_path, [feed]), say("fixed")
+    first = lambda vendor: {u for u, _ in docs[vendor]}
+    odd = "Acme: 12 of 12 advisories have another answer at once than before"
+    assert [h.split(";")[0] for h in _run(tmp_path, [feed], again=first("Acme"))[0]["held"]] == [odd]
+    docs["Acme Labs"] = [(u, "r2") for u, _ in docs["Acme Labs"][:5]] + docs["Acme Labs"][5:]
+    web["asked"].clear()
+    assert [h.split(": ")[0] for h in _run(tmp_path, [feed])[0]["held"]] == ["Acme"] and {u for u in web["asked"] if u.endswith(".json")} == {u for u, _ in docs["Acme Labs"][:5]}
 
 
 def test_a_vendor_that_is_held_back_and_then_renamed_is_judged_under_its_new_name(tmp_path, web, monkeypatch, on):
@@ -1582,6 +1608,34 @@ def test_a_second_folder_fills_in_for_the_first(tmp_path, web):
     assert read(1) == [old + "2026/cve-2026-1002.json"] and held()["CVE-2026-1002"] == ""                  # the older format caught up
     web.update({old + "changes.csv": line(1001, 22), new + "changes.csv": line(1001, 22), new + "deletions.csv": line(1001, 21) + line(1002, 24)})
     assert read(0) == [] and list(held()) == ["CVE-2026-1001"]                                              # withdrawn there, and nowhere listed
+
+
+def test_nothing_is_forgotten_while_the_second_folders_list_does_not_load(tmp_path, web, on):
+    """What changes there meanwhile is older than the first folder's news by the time the list is back. And a file is neither withdrawn nor
+    read well because nobody can see that it is listed."""
+    old, new = FEED["base"], "https://example.com/vex-feed/"
+    feed, stored = {**FEED, "id": "redhat", "also": new}, lambda: feeds.load_state(tmp_path)["redhat"]
+    line = lambda number, day: f'"2026/cve-2026-{number}.json","2026-12-{day:02}T00:00:00Z"\n'
+    doc = lambda number, text="": json.loads(json.dumps(_red_hat_coded()).replace("CVE-2026-1001", f"CVE-2026-{number}").replace("Red Hat Enterprise Linux 9", text or "Red Hat Enterprise Linux 9"))
+    lists = lambda first, second, gone="": web.update({old + "changes.csv": first, new + "changes.csv": second, old + "deletions.csv": "", new + "deletions.csv": gone})
+    web.update({f"{folder}2026/cve-2026-{n}.json": doc(n) for folder in (old, new) for n in range(1001, 1005)})
+    web[new + "2026/cve-2026-1003.json"] = _error(500)
+    feeds._save_state(tmp_path, "redhat", {"through": "2026-12-01T00:00:00Z"})
+    lists(line(1001, 2), line(1002, 2) + line(1003, 2))
+    on(2)
+    assert _run(tmp_path, [feed])[0] == {"feed": "redhat", "changed": 2, "failed": 1, "left": 0} and stored()["through"][:10] == "2026-12-02"
+    lists(line(1001, 2) + line(1004, 20), _error(503), gone=line(1002, 2))
+    on(20)
+    assert _run(tmp_path, [feed]) == [{"feed": "redhat", "changed": 1, "failed": 0, "left": 0}] and set(Store(tmp_path / "statements/redhat").cves()) == {f"CVE-2026-{n}" for n in (1001, 1002, 1004)}
+    assert (stored()["through"][:10], list(stored()["retry"]), stored()["short"]) == ("2026-12-02", [new + "2026/cve-2026-1003.json"], "2026-12-20")
+    on(28)
+    web["asked"].clear()
+    (result,) = _run(tmp_path, [feed])
+    assert result["changed"] == 0 and not [u for u in web["asked"] if u.endswith(".json")]                  # what was read isn't asked for again
+    assert result["held"] == [f"redhat: the list of its second folder, {new}, could not be read since 2026-12-20; what is stored of it is kept"]
+    web.update({new + "2026/cve-2026-1002.json": doc(1002), new + "2026/cve-2026-1003.json": doc(1003)})
+    lists(line(1001, 2) + line(1004, 20), line(1002, 12) + line(1003, 2), gone=line(1002, 2))
+    assert _run(tmp_path, [feed]) == [{"feed": "redhat", "changed": 2, "failed": 0, "left": 0}] and (stored()["through"][:10], stored()["retry"], "short" in stored()) == ("2026-12-12", {}, False)
 
 
 def test_a_file_in_the_folder_of_another_year_keeps_its_address(tmp_path, web):

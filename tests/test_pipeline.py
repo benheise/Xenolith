@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+from itertools import chain, repeat
 from pathlib import Path
 from unittest import mock
 
@@ -154,7 +155,7 @@ class CsafTest(unittest.TestCase):
     def _crawler(self, folder, web, names=("Acme",)):
         """crawl(listed URLs, release) for vendors on servers made of a dict: (results, URLs with rows, URLs asked for)."""
         (Path(folder) / "providers.yaml").write_text("providers:\n" + "".join(f"  - {{name: {n}, metadata: 'https://{n.lower()}.csaf.example/meta.json'}}\n" for n in names), encoding="utf-8")
-        asked = []
+        asked, watched = [], catalog.load()
 
         def get_json(url, **_):
             asked.append(url)
@@ -168,7 +169,7 @@ class CsafTest(unittest.TestCase):
             asked.clear()
             csaf.fetch.get_json = get_json
             csaf.list_documents = lambda meta, unread=None, log=None: unread.extend(unreadable) or [(u, release) for u in listed]
-            results = csaf.crawl(Path(folder) / "providers.yaml", catalog=catalog.load(), data_dir=Path(folder), discover=False, log=lambda *_: None, **more)
+            results = csaf.crawl(Path(folder) / "providers.yaml", catalog=watched, data_dir=Path(folder), discover=False, log=lambda *_: None, **more)
             store = Path(folder) / "assertions" / "csaf" / "acme.ndjson"
             return results, sorted({json.loads(line)["source_url"][-6:-5] for line in store.read_text().splitlines()}) if store.exists() else [], sorted(u[-6:-5] for u in asked if "/csaf/" in u)
         return crawl
@@ -228,6 +229,30 @@ class CsafTest(unittest.TestCase):
             self.assertEqual(rows, [*"bcdefghi"])                                             # four at once: more likely a list cut short
             self.assertIn("4 of 8 stored advisories are no longer in its list", result["held"][0])
             self.assertEqual(crawl(urls)[1:], ([*"abcdefghi"], ["a"]))                       # it is back
+            self.assertEqual(crawl(urls[5:], accept=True)[1], [*"fghi"])                     # somebody has looked
+
+    def test_advisories_that_lose_every_statement_at_once_are_not_believed(self):
+        """Their maker keeps the statements elsewhere now. Those of a CVE that has left the watchlist go without a word."""
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcdefgh"]
+        with tempfile.TemporaryDirectory() as d:
+            web = {u: self.DOC for u in urls}
+            crawl, store, state = self._crawler(d, web), Path(d) / "assertions" / "csaf" / "acme.ndjson", Path(d) / "state" / "csaf" / "acme.json"
+            crawl(urls)
+            web.update(dict.fromkeys(urls[:3], {**self.DOC, "vulnerabilities": []}))
+            (result,), rows, _ = crawl(urls, "2")
+            self.assertEqual((result.get("held"), rows), (None, [*"defgh"]))
+            web.update(dict.fromkeys(urls[3:7], {**self.DOC, "vulnerabilities": []}))
+            (result,), rows, _ = crawl(urls, "3")
+            self.assertEqual(rows, [*"defgh"])
+            self.assertTrue(result["held"][0].startswith("Acme: 4 advisories have no statement any more; "), result)
+            self.assertEqual(crawl(urls, "3", only=["Acme"], accept=True)[1], ["h"])
+            web.update({u: self.DOC for u in urls})
+            crawl(urls, "4")
+            for file in (store, state):
+                file.write_text(file.read_text().replace("CVE-2026-111497", "CVE-1999-0001"))
+            web.update(dict.fromkeys(urls, json.loads(json.dumps(self.DOC).replace("CVE-2026-111497", "CVE-1999-0001"))))
+            (result,), rows, asked = crawl(urls, "4")
+            self.assertEqual((result.get("error"), rows, asked), (None, [], [*"abcdefgh"]))
 
     def test_a_crawl_ends_in_time_and_leaves_a_silent_site_alone(self):
         url = "https://acme.csaf.example/csaf/a.json"
@@ -245,6 +270,7 @@ class CsafTest(unittest.TestCase):
             finally:
                 csaf.time.monotonic = saved
             self.assertEqual([r["error"] for r in results], ["this run had no time left for it"] * 3)
+            self.assertEqual([r["error"] for r in crawl([url], minutes=0)[0]], ["this run had no time left for it"] * 3)
 
     def test_a_provider_of_which_nothing_could_be_read_was_not_read(self):
         """Its list, or every file: the run that reads only Microsoft's would end green otherwise."""
@@ -340,6 +366,8 @@ class CsafTest(unittest.TestCase):
                 acme, beta = sorted(results, key=lambda r: r["provider"])
                 self.assertEqual((acme, "held" in beta, len(rows), asked), ({"provider": "Acme", "error": told, "held": [f"Acme: {told}"]}, False, 12, []))
                 self.assertEqual(json.loads(place.read_text()), {**before, "held": {"since": since, "why": why}})
+            for more in ({"accept": True}, {"full": True}):                                                   # somebody means the others
+                self.assertIn(told, [r.get("error") for r in crawl(urls, "2", **more)[0]])
             self.assertEqual([r["provider"] for r in crawl(urls, again={urls[0]})[0]], ["Beta"])              # which lists the same one here
             self.assertFalse((Path(d) / "state" / "unread.json").exists() and "Acme" in (Path(d) / "state" / "unread.json").read_text())
             web["https://acme.csaf.example/meta.json"] = csaf.fetch.FetchError("HTTP 503")
@@ -350,6 +378,9 @@ class CsafTest(unittest.TestCase):
             self.assertIn("asked for fewer requests", crawl(urls, "2", only=["Acme"], accept=True)[0][0]["error"])
             self.assertEqual(json.loads(place.read_text()), {**before, "held": {"since": since, "why": why}})
             web.update({u: said("fixed") for u in urls})
+            with mock.patch.object(csaf.time, "monotonic", mock.Mock(side_effect=chain([0, 0], repeat(61)))):  # nor when the list took all the time
+                (acme,), *_ = crawl(urls, "2", only=["Acme"], accept=True, minutes=1)
+            self.assertEqual((acme.get("error"), acme["remaining"], json.loads(place.read_text())), (None, 12, {**before, "held": {"since": since, "why": why}}))
             (acme,), rows, asked = crawl(urls, "2", only=["Acme"], accept=True)
             self.assertEqual((acme["fetched"], "error" in acme, verdicts(), len(rows)), (12, False, {"fixed"}, 12))
             self.assertNotIn("held", json.loads(place.read_text()))
@@ -358,6 +389,31 @@ class CsafTest(unittest.TestCase):
             self.assertIn(why, crawl(urls, "3", only=["Acme"])[0][0]["error"])
             (acme,), rows, asked = crawl(urls, "3", only=["Acme"], full=True)                                  # reads everything again, and believes it
             self.assertEqual((acme["fetched"], "error" in acme, verdicts()), (12, False, {"affected"}))
+
+    def test_news_under_an_old_date_is_doubted_too(self):
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcdefghijkl"]
+        with tempfile.TemporaryDirectory() as d:
+            web = {u: self.DOC for u in urls}
+            crawl = self._crawler(d, web)
+            crawl(urls)
+            web.update({u: {**self.DOC, "vulnerabilities": [{"cve": "CVE-2026-111497", "product_status": {"known_not_affected": ["GW-729", "CON"]}}]} for u in urls})
+            self.assertIn("12 of 12 advisories have another answer", crawl(urls, again=set(urls))[0][0]["held"][0])
+
+    def test_the_watchlist_waits_with_the_statements_on_every_cve(self):
+        """They have read hundreds of a vendor's advisories and found their news odd. The few on the watchlist's CVEs wouldn't look it."""
+        url, mark = "https://acme.csaf.example/csaf/a.json", {"held": {"since": "2026-12-12", "why": "60 of 200 advisories have another answer"}}
+        with tempfile.TemporaryDirectory() as d:
+            crawl, config, state = self._crawler(d, {url: self.DOC}, ("Acme", "Beta")), Path(d) / "providers.yaml", Path(d) / "state" / "statements"
+            state.mkdir(parents=True)
+            told = "held back since 2026-12-12: 60 of 200 advisories have another answer; its rows on the watchlist wait with its statements on every CVE"
+            for own_feed, places in (("", {"vendors": {"providers": {"Acme": mark, "Beta": {}}}}), (" own_feed: acme-linux,", {"acme-linux": mark, "vendors": {"providers": {"Beta": {}}}})):
+                config.write_text(config.read_text().replace("name: Acme,", f"name: Acme,{own_feed}"))
+                for feed, place in places.items():
+                    (state / f"{feed}.json").write_text(json.dumps(place))
+                results, rows, _ = crawl([url])
+                acme, beta = sorted(results, key=lambda r: r["provider"])
+                self.assertEqual((acme, beta["errors"], rows), ({"provider": "Acme", "error": told, "held": [f"Acme: {told}"]}, 0, []))
+            self.assertEqual((crawl([url], accept=True)[1], crawl([url], only=["Acme"])[1], crawl([url], only=["Acme"], accept=True)[1]), ([], [], ["a"]))
 
     def test_a_provider_without_time_left_waits(self):
         urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "ab"]
