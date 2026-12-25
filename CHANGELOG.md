@@ -3,6 +3,15 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-24: Daily watch
+
+- **Forgejo:** added for CVE-2026-159194 (9.9, needs an account), which its CVE record says was exploited in December.
+- **Evidian WAM CVE-2026-146670:** now marked exploited. France's CERT-FR confirms it, dated 5 December.
+- **MongoDB Ops Manager:** a second account takeover, CVE-2026-159120 (9.4, no login), is on for its news coverage.
+  CVE-2026-155101 is fixed in 8.0.29 and 9.0.3 after a correction by MongoDB, and exploit code is reported public.
+  CVE-2026-155099 is recorded as Ops Manager's Java4Shell statement, as Ben decided, and its candidate entry is gone.
+- **Candidates, new (both not exploited):** Argo CD CVE-2026-159562 and Open WebUI CVE-2026-154786.
+
 ## 2026-12-23: Daily watch (second run)
 
 A hand-started run at 04:46 UTC on 24 December (23 December in the schedule's time zone), about four

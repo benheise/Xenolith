@@ -2137,32 +2137,6 @@ candidates:
       - https://lists.apache.org/thread.html/sknfqz7n05lvjkq5rrz8csspsfj1qj8o
       - https://lists.apache.org/thread.html/d2lfbbynthk3bfsb61pzto3ky7nbbj81
 
-  - id: mongodb-ops-manager-java-runtime-cve-2026-155099
-    name: "MongoDB Ops Manager bundled Java runtime Base64 decoding flaw (CVE-2026-155099)"
-    cves: [CVE-2026-155099]
-    component: mongodb-ops-manager
-    status: follow-up
-    why: >-
-      MongoDB's record (22 December 2026) rates it 9.5 in CVSS 4.0 (AV:N, PR:N, UI:N) and sets the
-      exploit-maturity metric to Attacked (E:A), but its text says the weakness is in a third-party
-      Java runtime bundled with Ops Manager, reachable through Base64 decoding on certain CPUs, that
-      no effect on Ops Manager has been shown and that no released version is confirmed to ship an
-      affected runtime. That reads as Java4Shell (CVE-2026-114938) in the bundled JDK. Ops Manager is
-      already listed under the rule for single products, but a non-KEV flaw only goes on when it is
-      notable, and whether E:A here is MongoDB confirming exploitation of Ops Manager or describing
-      Java4Shell in general is unclear. No news coverage or exploit report names it. Its range is
-      8.0.0 to 8.0.29 and 9.0.0 to 9.0.3, the same builds as CVE-2026-155101.
-    recheck: >-
-      Ben decided on 24 December 2026: record it as MongoDB's Java4Shell statement. Once MongoDB's
-      own page (the Ops Manager release notes or its alerts page) has been read, add an Ops Manager
-      row under openjdk for CVE-2026-114938 saying what that page says, mention CVE-2026-155099 in
-      the note, and delete this entry. It does not go on as a separate Ops Manager incident.
-    since: 2026-12-23
-    checked: 2026-12-24
-    sources:
-      - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/155xxx/CVE-2026-155099.json
-      - https://www.mongodb.com/docs/ops-manager/current/release-notes/application/#ops-manager-server-903
-
   - id: camunda-8-cve-2026-77229
     name: "Camunda 8 Zeebe cluster transport deserialization (CVE-2026-77229)"
     cves: [CVE-2026-77229]
@@ -2186,3 +2160,39 @@ candidates:
     sources:
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/77xxx/CVE-2026-77229.json
       - https://github.com/camunda/camunda/releases/tag/8.9.18
+
+  - id: argo-cd-cve-2026-159562
+    name: "Argo CD code execution through symlinks into .git (CVE-2026-159562)"
+    cves: [CVE-2026-159562]
+    ids: [GHSA-32j2-vqvw-hj3m]
+    component: argo-cd
+    status: not-exploited
+    why: >-
+      Rated 9.4 (9.9 in CVSS 3.1), but the attacker must be able to push to a repository Argo CD
+      tracks. No exploitation or exploit code is reported, and the advisory gives none. Argo CD is
+      an open-source server organisations self-host, so its flaws need exploitation. Fixed in
+      3.4.19, 3.5.13 and 3.6.7; the 1.x and 2.x lines get no fix.
+    recheck: >-
+      A KEV listing or a named report of exploitation. Then add `argo-cd` as an open-source server.
+    since: 2026-12-24
+    checked: 2026-12-24
+    sources:
+      - https://github.com/argoproj/argo-cd/security/advisories/GHSA-32j2-vqvw-hj3m
+
+  - id: open-webui-cve-2026-154786
+    name: "Open WebUI preview pages reaching the terminal server (CVE-2026-154786)"
+    cves: [CVE-2026-154786]
+    ids: [GHSA-p369-m483-pcw7]
+    component: open-webui
+    status: not-exploited
+    why: >-
+      Rated 9.6, but a user with a terminal server set up has to open the attacker's page. No
+      exploitation is reported. Open WebUI is an open-source server organisations self-host, so its
+      flaws need exploitation. Affects 0.13.0 to 0.13.4, fixed in 0.13.5.
+    recheck: >-
+      A KEV listing or a named report of exploitation. Then add `open-webui` as an open-source
+      server.
+    since: 2026-12-24
+    checked: 2026-12-24
+    sources:
+      - https://github.com/open-webui/open-webui/security/advisories/GHSA-p369-m483-pcw7
