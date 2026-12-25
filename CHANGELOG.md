@@ -9,20 +9,34 @@ Ben decided the questions that the change of 24 December had left open.
 - **KEV:** the 430 exploited flaws that the watchlist's rules leave out compete for the Threats list on the same terms as
   every other flaw. Ben has reviewed them, and their cards no longer say that nobody has (`catalog/kev_reviewed.yaml`). One
   that CISA adds later competes too, and says so until somebody has looked at it. In scoring method 1.4 the product that
-  CISA names counts in reach for all of them: 360 of the 430 gain up to 2.4 points, and no other score changes. The top 15
-  and the ten after it keep their entries. The highest of the 430 is Argo CD's CVE-2024-37152 with 73 points; 15th place
-  has 77.
-- **NetApp:** what 5,140 of its advisories say about 208 products and 9,328 CVEs, most of it "Not affected": NetApp lists
+  CISA names counts in reach for every flaw in KEV: 370 of the 430 and 166 others gain one to three points, and five whose
+  entry had counted as two or three products lose one. The top 15 and the ten after it keep their entries. The highest of the
+  430 is Argo CD's CVE-2024-37152 with 73 points; 15th place has 77.
+- **NetApp:** what its 5,144 advisories say about 206 products and 9,146 CVEs, most of it "Not affected": NetApp lists
   every product that it has checked.
-- **IBM AIX and VIOS:** the fixes of 358 security bulletins since 2012, for 1,634 CVEs, with the level to install where it
+- **IBM AIX and VIOS:** the fixes of 356 security bulletins since 2012, for 1,634 CVEs, with the level to install where it
   is out. IBM's table names packages such as OpenSSH and Java for AIX alone, also where the bulletin says that VIOS has
-  them.
+  them; the site says so beside these statements and on VIOS's page.
+- **Product pages** count the CVEs on the product, how many of them have no fix stated and how many are fixed in part. The
+  count of open statements covered the watchlist alone before. A product whose vendor answers release by release (Red Hat
+  Enterprise Linux, Ubuntu, AIX, SUSE's service packs, the versions of Windows 10) links those releases and counts their
+  CVEs with its own, and no CVE reads "fixed" on it while one of its releases has no fix. A score's explanation says how many
+  of the products it counts have a vendor statement, and whether one more counts because CISA names it.
 - **Terms:** NetApp's and IBM's website terms restrict automated reading. `DATA_LICENSE.md` quotes them. The CSAF files of
   Amazon, Microsoft and Palo Alto Networks stay in, and so do Ubuntu's statements, under CC BY-SA 4.0 in a folder of their
   own, and the component lists of Zimbra and GitLab.
 - **Microsoft:** its robots.txt asks for 30 seconds between two requests. The refresh had read its files 1.5 seconds apart,
-  400 a day for each feed. Now a nightly run of its own keeps to the 30 seconds and reads up to 660 files. The rule holds
+  400 a day for each feed. Now a nightly run of its own keeps to the 30 seconds and reads up to 590 files. The rule holds
   for every request, and SICK's site gets the four seconds that it asks for in the same way.
+- **Nightly checks:** news that a run held back until somebody had looked was forgotten the next night, which ended green.
+  It is asked for again every night now, and the run stays red. A run that could read nothing of Microsoft's ends red, and so
+  does the refresh when a source has not answered for a week. News is not believed when a source never gives one of its
+  answers any more, or when a column that we go by is empty from top to bottom. A source's news is counted by advisory, not
+  by CVE. When NetApp or IBM changes an advisory that somebody had to read by hand, the worse of two answers counts until
+  somebody has read it again.
+- **Reviewed:** twelve independent reviewers, AI agents that had not seen the work, read it in three rounds before it was
+  published. Of the statements by NetApp and IBM that they compared with the source, 7 of 234 had a wrong status in the first
+  round, 2 of 153 in the second and 1 of 90 in the third. Those are corrected, with others of their kind.
 
 ## 2026-12-25: "Fix released" only where the vendor says so
 
