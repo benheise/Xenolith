@@ -74,6 +74,13 @@ class NoAnswer(FetchError):
     """The server said nothing in time."""
 
 
+class NoTime(FetchError):
+    """The run's own time was up before anything was read. Nothing is wrong with the site, and the next run asks it."""
+
+
+LATER = "has more to read than this run has time for"        # what `many` says when its time is up
+
+
 class _Trickles(TimeoutError):
     """An answer that keeps coming and doesn't end. Asking again would cost as much."""
 
@@ -190,7 +197,7 @@ def many(urls: Iterable[str], why: list[str], *, workers: int = 8, timeout: floa
     def one(url: str):
         nonlocal failed
         if not why and until is not None and time.monotonic() > until:
-            why.append("has more to read than this run has time for")
+            why.append(LATER)
         if why:
             return None
         try:

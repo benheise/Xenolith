@@ -63,6 +63,14 @@ def _field(text: str) -> str:
     return " ".join((text or "").split())
 
 
+def _by_unit(cve: str, groups: list[list]) -> dict[int | str, list[list]]:
+    """A CVE's groups by the number of the document that has them. In a feed without documents all of them are the CVE's."""
+    out: dict[int | str, list[list]] = defaultdict(list)
+    for g in groups:
+        out[g[3] if len(g) > 3 else cve].append(g)
+    return out
+
+
 def _letters(groups: list[list]) -> dict[tuple, set[str]]:
     """(document or None, product number) -> status letters, of a CVE's groups."""
     out: dict[tuple, set[str]] = defaultdict(set)
@@ -116,7 +124,7 @@ class Store:
         self.documents = Table(folder / "documents.tsv", 7, 1)
         self.years: dict[int, dict[str, list]] = {}
         self._dirty: set[int] = set()
-        self._again: set[str] = set()                           # CVEs that had statements and were read again
+        self._read: set[int | str] = set()                      # what was read since it was loaded: numbers of documents or, in a feed without them, CVEs
         self._where: dict[int, set[str]] | None = None          # document -> the CVEs it has rows for
         disputes = folder / "disputed.jsonl"
         self.disputed: dict[str, list] = dict(map(json.loads, disputes.read_text(encoding="utf-8").splitlines())) if disputes.exists() else {}
@@ -155,22 +163,21 @@ class Store:
                     out[tuple(self.products.rows[n])].add(group[0])
         return dict(out)
 
-    def changes(self, *, settling: bool = False) -> tuple[Counter, int]:
-        """What became of the stored answers for each CVE that was read again (see drift.change), and how many CVEs are on disk. To be asked before
+    def changes(self, *, settling: bool = False) -> tuple[Counter, int, str]:
+        """What became of the stored answers of each advisory that was read again (see drift.change), how many advisories with an answer are on disk,
+        and "advisories". A feed without them has CVEs instead: one advisory of NetApp's names 129, and is one piece of news. To be asked before
         save()."""
-        out, stored = Counter(), 0
-        for year in self._dirty:
-            path = self.folder / f"{year}.ndjson"
-            for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else ():
-                cve, _, groups, *_ = json.loads(line)
-                now = self.years[year].get(cve)
-                if now and now[2] != groups:
-                    out[drift.change(_letters(groups), _letters(now[2]), settling=settling)] += 1
+        became: dict[int | str, str] = {}
         for path in self.folder.glob("*.ndjson"):
-            with path.open(encoding="utf-8") as lines:
-                stored += sum(1 for _ in lines)
-        out[""] = max(0, len(self._again) - out["other"] - out["back"])
-        return out, stored
+            held = self.year(int(path.stem))
+            for line in path.read_text(encoding="utf-8").splitlines():
+                cve, _, groups, *_ = json.loads(line)
+                now = _by_unit(cve, held[cve][2]) if cve in held else {}
+                for unit, then in _by_unit(cve, groups).items():
+                    same = now.get(unit, then) == then
+                    news = "" if same else drift.change(_letters(then), _letters(now[unit]), settling=settling)
+                    became[unit] = max(became.get(unit, ""), news, key=drift.NEWS.index)
+        return Counter(became[unit] for unit in became.keys() & self._read), len(became), "advisories" if self.documents.rows else "CVEs"
 
     # -- writing
 
@@ -187,8 +194,7 @@ class Store:
         year = cve_key(cve)[0]
         said = [self._groups(rows)] + ([file] if file else [])
         held = self.year(year)
-        if cve in held:
-            self._again.add(cve)
+        self._read.add(cve)
         if held.get(cve, [])[2:] != said:
             held[cve] = [cve, date, *said]
             self._dirty.add(year)
@@ -228,7 +234,10 @@ class Store:
         """Replace one advisory's statements, across every CVE it names, and what the second reader holds against them."""
         self.drop_document(url)
         n = self.documents.number(url, release, date, title, provider, page, reader)
+        self._read.add(n)
         for cve, rows in records:
+            if not rows:                                             # named, and nothing said about any product
+                continue
             year = cve_key(cve)[0]
             held = self.year(year).setdefault(cve, [cve, date, []])
             held[2] = sorted(held[2] + self._groups(rows, n), key=lambda g: (WORST.index(g[0]), g[3], g[2], g[1]))

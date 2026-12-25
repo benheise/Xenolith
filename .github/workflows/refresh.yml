@@ -52,7 +52,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      held: ${{ steps.csaf.outputs.held || steps.statements.outputs.held || steps.known.outputs.held }}
+      held: ${{ steps.csaf.outputs.held || steps.statements.outputs.held || steps.again.outputs.held || steps.known.outputs.held }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
 
@@ -83,6 +83,16 @@ jobs:
       - name: Read what vendors say about every CVE (incremental)
         id: statements
         run: python -m xenolith statements --minutes 45 || echo "::warning::No statement feed could be read; keeping the stored statements"
+
+      # A vendor can correct a file between the two steps' turns and leave its date as it was: neither would ask for it again.
+      - name: Read files again that the two steps have read differently
+        id: again
+        run: |
+          python -m xenolith audit --again /tmp/again || true      # the audit below says what is wrong
+          if [ -s /tmp/again ]; then
+            python -m xenolith csaf --again /tmp/again --minutes 5 || true
+            python -m xenolith statements --again /tmp/again --minutes 5 || true
+          fi
 
       # The code passed this check a moment ago, so what fails here comes from a vendor: an advisory that says something else and is dated as before.
       # The run goes on with yesterday's statements, and ends red (the last job), which is how somebody hears of it.
@@ -150,9 +160,21 @@ jobs:
           for attempt in 1 2 3; do
             if git push; then exit 0; fi
             echo "::warning::main moved during the refresh; rebasing (attempt $attempt)"
-            git fetch origin main
+            git fetch origin main || { sleep 60; continue; }
             before=$(git merge-base HEAD origin/main)
-            git rebase -X theirs origin/main || { git rebase --abort; echo "::error::could not replay the refresh on main"; exit 1; }
+            # In a conflict the refresh's version counts. Git leaves it to a person when one side has deleted a file and the other has changed it, so that
+            # comes after. It may not look for renames: a file of ours that main has deleted would become a new one of main's that happens to have the
+            # same text (`-s recursive`, because git before 2.50 looks for them all the same without it).
+            git rebase -s recursive -X theirs -X no-renames origin/main || for commit in 1 2 3 4 5; do
+              git diff --name-only --diff-filter=U | while read -r file; do
+                if git cat-file -e "REBASE_HEAD:$file" 2> /dev/null; then git checkout REBASE_HEAD -- "$file"; else git rm -qf -- "$file"; fi
+              done
+              if GIT_EDITOR=true git rebase --continue; then break; fi
+            done
+            if [ -d "$(git rev-parse --git-path rebase-merge)" ] || ! git merge-base --is-ancestor origin/main HEAD; then
+              echo "::error::could not replay the refresh on main"
+              exit 1
+            fi
             # The files of a store point at each other by line number, and a merge of two versions points at the wrong products. Where somebody
             # changed one in the meantime, theirs stays as it is and the next refresh reads the news again.
             {
@@ -238,5 +260,5 @@ jobs:
     steps:
       - name: Say so
         run: |
-          echo "::error::Some of what was read tonight is not believed, and the site shows the statements from before. The warnings of the steps 'Crawl vendor CSAF feeds', 'Read what vendors say about every CVE' and 'Compare what was read with the known answers' say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
+          echo "::error::Some of what was read tonight is not believed, or a source has not answered for a week. The site shows the statements from before. The warnings of the steps 'Crawl vendor CSAF feeds', 'Read what vendors say about every CVE' and 'Compare what was read with the known answers' say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
           exit 1

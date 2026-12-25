@@ -28,7 +28,7 @@ from typing import Callable, Iterable, Iterator, NamedTuple
 
 from . import cvebase, fetch
 from .build import name_shard
-from .cvesite import BLOCK, SHARDS
+from .cvesite import BLOCK, OPEN, SHARDS, releases_of
 from .identity import product_key
 from .model import read_ndjson
 from .statements import remedies
@@ -438,7 +438,7 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
                 out.wrong.append(f"{what}: the watchlist shows \"{', '.join(sorted(listed))}\", and {where} says \"{words(expected)}\"")
             elif name in now or listed:
                 right, found[n] = right + 1, True
-                listed_as += [(name_shard(at, SHARDS), at, cve, frozenset(page[at])) for at in leads.get(name, ())]
+                listed_as += [(name_shard(at, SHARDS), at, cve, frozenset(page[at]), frozenset(frozenset(page[r]) for r in releases_of(at, sorted(page)))) for at in leads.get(name, ())]
             else:
                 found.setdefault(n, False)
                 out.missing.append(f"{what}, from {where}")
@@ -446,7 +446,7 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
         document = census.store("vendors").document(known[n]["file"]) if known[n].get("file") else None
         out.sources[document[4] if document else known[n].get("feed", "advisories that are gone")]["shown" if shown else "missing"] += 1
     withdrawn = cvebase.read_rejected(census.data_dir)            # their pages keep what vendors said, and no list has them
-    for shard, key, cve, said in sorted(set(listed_as), key=lambda t: t[:3]) if lists else ():
+    for shard, key, cve, said, releases in sorted(set(listed_as), key=lambda t: t[:3]) if lists else ():
         if (products := read(f"product_cves/{shard:03x}.json")) is None:
             continue
         entry = products.get(key)
@@ -455,10 +455,14 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
         elif not entry and cve not in withdrawn:
             out.wrong.append(f"{cve} {key}: the product has no list of its CVEs")
         if entry:
+            each, of_releases = {min(s, key=WORST.index) for s in (said, *releases) if s}, frozenset().union(*releases)
+            in_part = each >= {"f", "l"} and not each & set(OPEN) and bool(said & {"f", "l"})      # one has a fix, and of another nobody says it
+            if (said | of_releases).intersection(OPEN):          # the worst answer for the product or any of its releases stands in the list
+                said |= of_releases
             short, worst = cve[4:], min(said, key=WORST.index)
             shows = "n" if short in entry.get("n", ()) else entry["t"][entry["v"].index(short)] if short in entry["v"] else ""
             # "m": some of it has a fix, the rest is open. And what the CVE's own record names is at best "not affected in part".
-            if shows not in ({""} if cve in withdrawn else {"n", "p"} if worst in "nx" else {"m"} if worst in "adwi" and "f" in said else {worst}):
+            if shows not in ({""} if cve in withdrawn else {"n", "p"} if worst in "nx" else {"m"} if in_part or worst in OPEN and "f" in said else {worst}):
                 out.wrong.append(f"{cve} {key}: the product's own list says \"{STATUS.get(shows, shows or 'nothing')}\", and the CVE's page \"{words(said)}\"")
     return out._replace(right=right)
 

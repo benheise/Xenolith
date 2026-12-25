@@ -79,13 +79,23 @@ def cmd_trackers(args) -> int:
     return 0
 
 
-def _tell(held: list[str]) -> None:
-    """Say which news was read and not believed. The nightly refresh goes on without it, and ends red so that somebody hears of it."""
+def _tell(results: list[dict]) -> int:
+    """Tell the workflow which news was read and not believed, or that a source has been silent for long (`held`): it goes on without them, and ends red so
+    that somebody hears of it. And whether a source didn't answer today (`unread`), which counts for a run that reads only one vendor. What had no time
+    left isn't told. Returns the command's exit code: 1 when none of the sources could be read."""
+    held = [news for r in results for news in r.get("held", ())]
+    unread = [r for r in results if "error" in r and not r.keys() & {"held", "waits"}]
     for news in held:
         print(f"::warning::{news}")
-    if held and (output := os.environ.get("GITHUB_OUTPUT")):
+    if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as f:
-            f.write("held=true\n")
+            f.write("held=true\n" * bool(held) + "unread=true\n" * bool(unread))
+    return 1 if results and all("error" in r and "waits" not in r for r in results) else 0
+
+
+def _addresses(file: str | None) -> set[str] | None:
+    """The lines of a file that `audit --again` has written."""
+    return set(Path(file).read_text(encoding="utf-8").split()) if file else None
 
 
 def cmd_csaf(args) -> int:
@@ -95,14 +105,13 @@ def cmd_csaf(args) -> int:
         print(f"csaf: provenance added to {n} stored statements")
         return 0
     results = csaf.crawl(ROOT / "catalog" / "csaf_providers.yaml", catalog=cat, data_dir=DATA,
-                         only=args.only, max_fetch=args.max_fetch, minutes=args.minutes, discover=not args.no_discover, accept=args.full)
+                         only=args.only, max_fetch=args.max_fetch, minutes=args.minutes, discover=not args.no_discover, accept=args.full, again=_addresses(args.again))
     failed = [r for r in results if "error" in r]
     print(f"{len(results) - len(failed)} providers crawled, {len(failed)} not read")
     for r in failed:
         if "held" not in r:
             print(f"::warning::CSAF provider {r['provider']} was not read ({r['error']}); its stored statements are kept")
-    _tell([news for r in results for news in r.get("held", ())])
-    return 1 if results and len(failed) == len(results) else 0
+    return _tell(results)
 
 
 def cmd_statements(args) -> int:
@@ -114,14 +123,13 @@ def cmd_statements(args) -> int:
         print(f"statements: no feed called {', '.join(sorted(set(args.only) - known))}; there are {', '.join(sorted(known))}")
         return 2
     results = feeds.run(config, ROOT / "catalog" / "csaf_providers.yaml", DATA, tracked=set(catalog_mod.load().cve_ids),
-                        only=args.only, vendor=args.provider, full=args.full, max_fetch=args.max_fetch, local=Path(args.file) if args.file else None, minutes=args.minutes)
+                        only=args.only, vendor=args.provider, full=args.full, max_fetch=args.max_fetch, local=Path(args.file) if args.file else None, minutes=args.minutes, again=_addresses(args.again))
     failed = [r for r in results if "error" in r]
     for r in failed:
         if "held" not in r:
             print(f"::warning::statement feed {r['feed']} not read; its stored statements are kept ({r['error']})")
-    _tell([news for r in results for news in r.get("held", ())])
     print(f"statements: {len(results) - len(failed)} of {len(results)} feeds read")
-    return 1 if results and len(failed) == len(results) else 0
+    return _tell(results)
 
 
 def cmd_libraries(args) -> int:
@@ -218,6 +226,12 @@ def cmd_audit(args) -> int:
     from . import audit
     from .statements import feeds as feeds_mod
     known, today = audit.load(KNOWN_ANSWERS), date.today().isoformat()
+    if args.again:
+        _, differ, _ = audit.disagreements(audit.Census(DATA), feeds_mod.load_config(ROOT / "catalog" / "statement_feeds.yaml"))
+        addresses = sorted({where for d in differ if (where := d.split(" ", 1)[0]).startswith("http")})
+        Path(args.again).write_text("".join(f"{a}\n" for a in addresses), encoding="utf-8")
+        print(f"{len(addresses)} advisories are to be read again")
+        return 0
     if args.sample and not args.site:
         exploited = set(json.loads((DATA / "spine" / "kev_watchlist.json").read_text(encoding="utf-8"))["cves"])
         sheet = audit.sample(audit.Census(DATA), known, args.sample, args.seed, exploited=exploited, today=today, hand=ROOT / audit.BY_HAND,
@@ -699,7 +713,8 @@ def cmd_score(args) -> int:
         for e in r.get("xs") or []:
             print(f"               exploit sold by {e['by']} from {e['d']}: {e['u']}")
         print(f"  Recency      {sc['r']:5.1f} of {w['recency']}   newest development: {sc.get('dev', 'none')} ({sc.get('devk', '-')})")
-        print(f"  Reach        {sc['p']:5.1f} of {w['reach']}   {r['n']} products with a statement, {r['u']} with no fix stated")
+        print(f"  Reach        {sc['p']:5.1f} of {w['reach']}   {r['n']} products with a statement"
+              + (f" ({only} of them only in CISA KEV)" if (only := r["n"] - sum(r.get("st", {}).values())) else "") + f", {r['u']} with no fix stated")
         print(f"  Severity     {sc['s']:5.1f} of {w['severity']}   CVSS {r['cvss']['score'] if 'cvss' in r else 'none in the record'}")
     return 0
 
@@ -767,6 +782,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--max-fetch", type=int, help="override per-provider fetch cap for this run")
     c.add_argument("--minutes", type=float, help="ask for no new file after this long; the rest waits for the next run")
     c.add_argument("--no-discover", action="store_true", help="skip aggregator discovery")
+    c.add_argument("--again", metavar="FILE", help="read only the advisories whose addresses this file has, changed or not (`audit --again` writes it)")
     c.add_argument("--stamp-only", action="store_true", help="add provenance to stored statements without fetching")
     c.set_defaults(fn=cmd_csaf)
 
@@ -777,6 +793,7 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--file", help="with --only: read the feed's archive or file from this path instead of downloading it")
     st.add_argument("--max-fetch", type=int, help="cap on files fetched per feed or provider this run")
     st.add_argument("--minutes", type=float, help="ask for no new file after this long; the rest waits for the next run")
+    st.add_argument("--again", metavar="FILE", help="read only the advisories whose addresses this file has, changed or not (`audit --again` writes it)")
     st.set_defaults(fn=cmd_statements)
 
     lb = sub.add_parser("libraries", help="read OSV.dev's advisories, to find affected library versions in stored component lists")
@@ -806,6 +823,7 @@ def main(argv: list[str] | None = None) -> int:
 
     au = sub.add_parser("audit", help="compare the census with catalog/known_answers.jsonl, statements that somebody read in the advisory itself")
     au.add_argument("--follow", action="store_true", help="also note the new version of an advisory that still says the same")
+    au.add_argument("--again", metavar="FILE", help="only write the addresses of the advisories that `csaf` and `statements` have read differently into this file, for both to read again")
     au.add_argument("--site", metavar="ADDRESS", help="compare a published site, or a folder with one, instead of the stored statements")
     au.add_argument("--against", metavar="REVISION", help="show the statements that turned around since a Git revision although their advisory is the same")
     au.add_argument("--sample", type=int, metavar="N", help="write a worksheet with N statements for somebody to compare with their sources")

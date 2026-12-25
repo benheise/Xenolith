@@ -22,6 +22,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          ref: main      # what it reads is saved there, also when somebody starts it on another branch
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0
         with:
@@ -29,13 +31,32 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # After --minutes no new file is asked for. The step's own limit is for a site that hangs in one: whatever becomes of a step, what the others
+      # have read is saved.
       - name: Read the advisories on the watchlist's CVEs (incremental)
         id: csaf
-        run: python -m xenolith csaf --only Microsoft --no-discover --minutes 60 || echo "::warning::Microsoft's advisories on the watchlist were not read; keeping the stored statements"
+        timeout-minutes: 65
+        continue-on-error: true
+        run: python -m xenolith csaf --only Microsoft --no-discover --minutes 55
 
       - name: Read what Microsoft says about every CVE (incremental)
         id: statements
-        run: python -m xenolith statements --only microsoft --only azurelinux --minutes 270 || echo "::warning::Neither of Microsoft's feeds could be read; keeping the stored statements"
+        timeout-minutes: 250
+        continue-on-error: true
+        run: python -m xenolith statements --only microsoft --only azurelinux --minutes 240
+
+      # Microsoft dates a file by the day. When it corrects one on the day it came out, between the two steps' turns, they disagree about a file that
+      # neither would ask for again, and the audit below would hold back what is read every night from then on.
+      - name: Read files again that the two steps have read differently
+        id: again
+        timeout-minutes: 20
+        continue-on-error: true
+        run: |
+          python -m xenolith audit --again /tmp/again || true      # the audit below says what is wrong
+          if [ -s /tmp/again ]; then
+            python -m xenolith csaf --only Microsoft --no-discover --again /tmp/again --minutes 7 || true
+            python -m xenolith statements --only microsoft --again /tmp/again --minutes 7 || true
+          fi
 
       # The nightly refresh, the daily watch and pull requests change main while this run reads. So it lays its files over main as it is by then, each
       # store whole, because the files of a store point at each other by line number. Where somebody changed one in the meantime, theirs stays as it is.
@@ -52,7 +73,7 @@ jobs:
           start=$(git rev-parse HEAD)
           tar -cf /tmp/read.tar ${stores[*]}
           for attempt in 1 2 3; do
-            git fetch -q origin main
+            git fetch -q origin main || { echo "::warning::GitHub did not answer (attempt $attempt)"; sleep 60; continue; }
             git reset -q --hard origin/main
             git clean -fdq data      # a year's first file is new to git
             for store in "${stores[@]}"; do
@@ -74,15 +95,21 @@ jobs:
               exit 0
             fi
             git commit -q -m "Refresh Microsoft's statements $(date -u +%Y-%m-%d)"
-            if git push; then exit 0; fi
+            if git push origin HEAD:main; then exit 0; fi
             echo "::warning::main moved meanwhile (attempt $attempt)"
           done
-          echo "::error::main kept moving; what was read tonight is not saved"
+          echo "::error::What was read tonight could not be saved: main kept moving, or GitHub did not answer"
           exit 1
 
       # A failed run is the one message that GitHub mails.
       - name: Say so when something was held back
-        if: steps.csaf.outputs.held || steps.statements.outputs.held || steps.commit.outputs.held
+        if: steps.csaf.outputs.held || steps.statements.outputs.held || steps.again.outputs.held || steps.commit.outputs.held
         run: |
-          echo "::error::Some of what was read tonight is not believed, and the statements from before are kept. The warnings of the steps above say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
+          echo "::error::Some of what was read tonight is not believed, or a source has not answered for a week. The statements from before are kept. The warnings of the steps above say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
+          exit 1
+
+      - name: Say so when Microsoft's site didn't answer
+        if: steps.csaf.outputs.unread || steps.statements.outputs.unread || steps.csaf.outcome == 'failure' || steps.statements.outcome == 'failure'
+        run: |
+          echo "::error::Not everything of Microsoft's could be read tonight, and the warnings of the steps above say why. If that goes on, its site may refuse GitHub's machines, and somebody has to find another way to its statements"
           exit 1

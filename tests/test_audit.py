@@ -82,11 +82,13 @@ def test_the_repositorys_own_list_is_in_order(tmp_path):
 
 def test_the_rules_do_not_take_the_words_of_a_known_no_for_a_fix():
     """The sentence that made somebody say "there is no fix" stands in one advisory today, and the next vendor may copy it. Left out are files that
-    were corrected by hand, because no rule reads them right, and these, where the file says elsewhere what the sentence leaves out."""
+    were corrected by hand, because no rule reads them right, these, where the file says elsewhere what the sentence leaves out, and NetApp's and
+    IBM's advisories, whose readers go by lists and tables and never by these rules."""
     elsewhere = {"icsa-23-334-03.json", "icsa-26-260-02.json", "2nga003256.json"}
+    lists = ("https://security.netapp.com/", "https://aix.software.ibm.com/")
     wrong, asked = [], 0
     for a in audit.load(ROOT / "catalog/known_answers.jsonl"):
-        if not (name := a.get("file", "").rsplit("/", 1)[-1]) or "fixed" in a["says"] or name in csaf._corrections() or name in elsewhere:
+        if not (name := a.get("file", "").rsplit("/", 1)[-1]) or "fixed" in a["says"] or name in csaf._corrections() or name in elsewhere or audit._where(a).startswith(lists):
             continue
         ids = {str(n): product for n, product in enumerate(audit._products(a))}
         fix = {"category": "vendor_fix", "details": a["quote"], "product_ids": list(ids)}
@@ -184,6 +186,8 @@ def test_what_counts_as_another_answer():
     assert not held(80000, other=551, back=22, same=554)                              # SUSE's on 24 December 2026
     assert not held(80000, back=50) and not held(80000, back=100, same=900)
     assert held(80000, back=101, same=899) == "101 of the 1000 CVEs that were read again bring back a flaw that was settled"
+    # NetApp settled 385 of its 5,106 advisories on 13 November 2026.
+    assert not held(5106, settled=765) and held(5106, settled=766) == "766 of 5106 CVEs that were under investigation have an answer at once"
 
 
 def test_a_vendor_that_turns_many_answers_around_waits_for_someone_to_look(tmp_path, web, monkeypatch):  # noqa: F811
@@ -235,14 +239,21 @@ def test_a_night_that_brings_many_settled_flaws_back_waits_although_little_of_th
 def test_news_that_is_not_believed_ends_the_nightly_run_red(command, crawl, tmp_path, monkeypatch, capsys):
     output, read = tmp_path / "output", {"provider": "B", "feed": "b", "changed": 1}
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
-    for news in ({"error": "HTTP 503"}, {"held": []}):                                # a site that was down is read tomorrow
-        monkeypatch.setattr(crawl, lambda *_, **__: [{**read, "provider": "A", "feed": "a", **news}, read])
-        assert main([command]) == 0 and not output.exists()
+
+    def night(*results: dict) -> tuple[int, str]:
+        monkeypatch.setattr(crawl, lambda *_, **__: [{**read, "provider": "A", "feed": "a", **news} for news in results])
+        output.write_text("")
+        return main([command]), output.read_text()
+    assert night({"held": []}, {}) == (0, "")
+    assert night({"error": "HTTP 503"}, {}) == (0, "unread=true\n")                    # a site that was down is read tomorrow, and only a run that reads no other minds
+    assert night({"error": "no time left", "waits": True}, {}) == night({"error": "no time left", "waits": True}) == (0, "")
+    assert night({"error": "HTTP 503"}, {"error": "no time left", "waits": True}) == (0, "unread=true\n") and night({"error": "HTTP 503"}, {"error": "HTTP 503"}) == (1, "unread=true\n")
+    capsys.readouterr()
     for news in ({"error": "12 turned", "held": ["A: 12 turned"]}, {"held": ["A: 12 turned"]}):
-        monkeypatch.setattr(crawl, lambda *_, **__: [{**read, "provider": "A", "feed": "a", **news}, read])
-        assert main([command]) == 0 and output.read_text() == "held=true\n"
-        output.unlink()
+        assert night(news, {}) == (0, "held=true\n")
         assert [line for line in capsys.readouterr().out.splitlines() if "12 turned" in line] == ["::warning::A: 12 turned"]
+    monkeypatch.delenv("GITHUB_OUTPUT")
+    assert main([command]) == 0                                                       # by hand
 
 
 def test_the_watchlists_crawl_waits_too_unless_the_parser_is_new(tmp_path, monkeypatch):
@@ -388,6 +399,23 @@ def test_a_page_that_says_something_else_is_found(tmp_path):
     assert shows("w", census=news)[:3] == (1, [], []) and "\"workaround\"" in shows("f", census=news).wrong[0]
 
 
+def test_an_open_release_shows_on_the_products_own_list(tmp_path):
+    """The vendor has fixed Gateway, and gives its release 4 none: the product's list has to say so."""
+    site = Path(_site(tmp_path / "site", "f"))
+    page, own = site / "data/cve/2026/10.json", site / f"data/product_cves/{audit.name_shard('acme/gateway', audit.SHARDS):03x}.json"
+    page.write_text(page.read_text().replace('["Lin", "Linux 9", "lin/linux-9"]', '["Acme", "Gateway 4", "acme/gateway-4"]').replace('[["n", "1", ""]]', '[["d", "1", ""]]'))
+    census = _census(tmp_path)
+    assert "own list says \"fixed\"" in audit.published([_answer()], census, audit.reader(str(site))).wrong[0]
+    page.write_text(page.read_text().replace('[["d", "1", ""]]', '[["l", "1", ""]]'))                       # and here nobody says whether there is one
+    assert "own list says \"fixed\"" in audit.published([_answer()], census, audit.reader(str(site))).wrong[0]
+    own.write_text(own.read_text().replace('"t": "f"', '"t": "m"'))
+    assert audit.published([_answer()], census, audit.reader(str(site))).wrong == []
+    page.write_text(page.read_text().replace('[["l", "1", ""]]', '[["d", "1", ""]]'))
+    assert audit.published([_answer()], census, audit.reader(str(site))).wrong == []
+    page.write_text(page.read_text().replace('[["d", "1", ""]]', '[["f", "1", ""]]'))                       # both have it
+    assert "own list says \"m\"" in audit.published([_answer()], census, audit.reader(str(site))).wrong[0]
+
+
 def _linux(says: str = "not affected") -> dict:
     """An answer of a feed with a file per CVE: it names the feed, and no advisory."""
     return {k: v for k, v in _answer(says, release="2026-12-21", products={"Lin": ["Linux 9"]}, feed="linux").items() if k != "file"}
@@ -512,6 +540,24 @@ def test_the_audit_fails_when_an_answer_turned_around(project, capsys):
     assert main(["audit"]) == 1
 
 
+def test_what_was_read_differently_is_noted_for_both_to_read_again(project, tmp_path):
+    folder, note = project(), tmp_path / "again"
+    row = lambda status: {"source_url": FILE, "supplier": "Acme", "product": "Gateway", "cves": {CVE: status}}
+    for status, addresses in (("affected", f"{FILE}\n"), ("fixed", "")):
+        _watchlist(folder / "data", "acme", row(status))
+        assert main(["audit", "--again", str(note)]) == 0 and note.read_text() == addresses
+    (folder / "data/state/csaf/acme.json").unlink()                                   # an error without an address
+    assert main(["audit", "--again", str(note)]) == 0 and note.read_text() == ""
+
+
+@pytest.mark.parametrize("command, crawl", [("csaf", "xenolith.sources.csaf.crawl"), ("statements", "xenolith.statements.feeds.run")])
+def test_only_the_noted_addresses_are_read_again(command, crawl, tmp_path, monkeypatch):
+    (tmp_path / "again").write_text(f"{FILE}\n{OTHER}\n")
+    asked = []
+    monkeypatch.setattr(crawl, lambda *_, again, **__: asked.append(again) or [])
+    assert main([command, "--again", str(tmp_path / "again")]) == main([command]) == 0 and asked == [{FILE, OTHER}, None]
+
+
 def test_known_answers_follow_their_advisories_only_when_all_is_well(project, capsys):
     folder = project(release="r2")
     listed = lambda: [a.get("seen") for a in audit.load(folder / "catalog/known_answers.jsonl")]
@@ -585,7 +631,7 @@ def test_a_refresh_that_kept_yesterdays_statements_ends_red_after_publishing():
     last = refresh["somebody-has-to-look"]
     assert "publish" in last["needs"] and "always()" in last["if"] and "needs.refresh.outputs.held == 'true'" in last["if"] and "exit 1" in last["steps"][-1]["run"]
     steps = {s["id"]: s["run"] for s in refresh["refresh"]["steps"] if s.get("id")}
-    assert refresh["refresh"]["outputs"]["held"] == "${{ " + " || ".join(f"steps.{name}.outputs.held" for name in ("csaf", "statements", "known")) + " }}"
+    assert refresh["refresh"]["outputs"]["held"] == "${{ " + " || ".join(f"steps.{name}.outputs.held" for name in ("csaf", "statements", "again", "known")) + " }}"
     assert "xenolith csaf" in steps["csaf"] and "xenolith statements" in steps["statements"] and 'echo "held=true" >> "$GITHUB_OUTPUT"' in steps["known"]
 
 
@@ -619,14 +665,17 @@ class _Runner:
         """Somebody else's change."""
         self.git(self.theirs, "pull", "-q"), self.commit(self.theirs, files), self.git(self.theirs, "push", "-q")
 
-    def run(self, file: str, job: str, text: str, audit: str = "") -> str:
-        """Run the workflow's step that has `text`, the way GitHub does. The census commands only note that they were called, and the audit runs `audit`."""
-        self.write(self.folder, {"bin/python": f'#!/bin/bash\necho "$@" >> {self.folder}/called\nif [ "$3" = audit ]; then :; {audit}\nfi\n'})
-        (self.folder / "bin/python").chmod(0o755)
+    def run(self, file: str, job: str, text: str, ends: int = 0, sleep: str = ":", **does: str) -> str:
+        """Run the workflow's step that has `text`, the way GitHub does. The census commands only note that they were called, and do what `does` has
+        under their names (`audit="exit 1"`); nobody sleeps, but something can happen meanwhile."""
+        census = "".join(f"{command}) {what};;\n" for command, what in does.items())
+        self.write(self.folder, {"bin/python": f'#!/bin/bash\necho "$@" >> {self.folder}/called\ncase "$3" in\n{census}esac\n', "bin/sleep": f"#!/bin/bash\n{sleep}\n"})
+        for name in ("python", "sleep"):
+            (self.folder / "bin" / name).chmod(0o755)
         (step,) = (s["run"] for s in jobs(file)[job]["steps"] if text in str(s.get("run")))
         env = {**os.environ, "PATH": f"{self.folder}/bin:{os.environ['PATH']}", "GITHUB_OUTPUT": str(self.folder / "output"), "TMPDIR": str(self.folder)}
         done = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", step.replace("/tmp/", f"{self.folder}/")], cwd=self.ours, capture_output=True, text=True, env=env)
-        assert done.returncode == 0, done.stdout + done.stderr
+        assert done.returncode == ends, done.stdout + done.stderr
         self.git(self.theirs, "pull", "-q")
         return done.stdout
 
@@ -648,17 +697,48 @@ def test_a_refresh_that_main_has_overtaken_keeps_every_store_whole(tmp_path):
         **{f"{store}/{name}": text for store in (vendors, microsoft, debian) for name, text in {"products.tsv": "Acme\n", "2025.ndjson": "0\n"}.items()},
         **{f"{STATE}/{feed}.json": "{}\n" for feed in ("vendors", "microsoft", "debian")},
         **{f"{crawl}/{p}.ndjson": "old\n" for p in ("acme", "microsoft")}, **{f"data/state/csaf/{p}.json": "{}\n" for p in ("acme", "microsoft")},
-        "catalog/known_answers.jsonl": "1\n", "catalog/kev_rest.yaml": "a\n", "docs/data/products.json": "[]\n"})
+        "catalog/known_answers.jsonl": "1\n", "catalog/kev_rest.yaml": "a\n", "docs/data/products.json": "[]\n", "docs/data/a.json": "1\n", "docs/data/b.json": "1\n"})
     theirs = {f"{vendors}/products.tsv": "Beta\nAcme\n", f"{vendors}/2026.ndjson": "1\n", f"{microsoft}/2026.ndjson": "1\n", f"{STATE}/microsoft.json": "{1}\n",
               f"{crawl}/microsoft.ndjson": "new\n", "data/state/csaf/microsoft.json": "{1}\n", "catalog/known_answers.jsonl": "2\n", "README": "x\n"}
-    runner.push({**theirs, f"{vendors}/2025.ndjson": None})
-    ours = {f"{debian}/products.tsv": "Acme\nGamma\n", f"{debian}/2024.ndjson": "1\n", f"{STATE}/debian.json": "{2}\n", f"{crawl}/acme.ndjson": "new\n", "data/state/csaf/acme.json": "{2}\n"}
-    runner.write(runner.ours, {**ours, f"{vendors}/products.tsv": "Acme\nGamma\n", f"{vendors}/2024.ndjson": "1\n", f"{STATE}/vendors.json": "{2}\n", "catalog/known_answers.jsonl": "3\n"})
+    runner.push({**theirs, f"{vendors}/2025.ndjson": None, "docs/data/a.json": None, "docs/data/b.json": "2\n"})
+    ours = {"docs/data/a.json": "3\n", f"{debian}/products.tsv": "Acme\nGamma\n", f"{debian}/2024.ndjson": "1\n", f"{STATE}/debian.json": "{2}\n", f"{crawl}/acme.ndjson": "new\n", "data/state/csaf/acme.json": "{2}\n"}
+    runner.write(runner.ours, {**ours, f"{vendors}/products.tsv": "Acme\nGamma\n", f"{vendors}/2024.ndjson": "1\n", f"{STATE}/vendors.json": "{2}\n", "catalog/known_answers.jsonl": "3\n",
+                               "docs/data/b.json": None})                             # what one side deletes and the other changes, git leaves to a person
     said = runner.run("refresh.yml", "refresh", "git rebase")
     assert runner.main() == {**theirs, **ours}                                        # theirs as it was, and of ours what nobody else has touched
-    assert runner.git(runner.theirs, "ls-files", vendors).split() == [f"{vendors}/2026.ndjson", f"{vendors}/products.tsv"]
+    assert runner.git(runner.theirs, "ls-files", vendors, "docs").split() == [f"{vendors}/2026.ndjson", f"{vendors}/products.tsv", "docs/data/a.json", "docs/data/products.json"]
     assert said.count("keeping that one") == 4                                        # both of Microsoft's, vendors and the known answers
     assert (tmp_path / "called").read_text().split("\n") == ["-m xenolith audit", "-m xenolith community", "-m xenolith build", ""]
+
+
+def test_a_refresh_puts_yesterdays_statements_back_when_they_contradict_the_known_answers(tmp_path):
+    stored = {"data/statements/vendors/products.tsv": "Acme\n", "data/statements/vendors/2025.ndjson": "0\n", f"{STATE}/vendors.json": "{}\n", "data/assertions/csaf/acme.ndjson": "0\n",
+              "data/state/csaf/acme.json": "{}\n", "data/cves/2026.tsv": "0\n"}
+    read = {**dict.fromkeys(stored, "1\n"), "data/statements/vendors/2025.ndjson": None, "data/statements/vendors/2026.ndjson": "1\n", f"{STATE}/beta.json": "{}\n",
+            "data/assertions/csaf/beta.ndjson": "1\n", "data/state/csaf/beta.json": "{}\n"}
+    runner = _Runner(tmp_path, stored)
+    runner.write(runner.ours, read)
+    changes = lambda: runner.git(runner.ours, "status", "--porcelain", "-uall").splitlines()
+    runner.run("refresh.yml", "refresh", "audit --follow")
+    assert len(changes()) == len(read) and not (tmp_path / "output").exists()
+    assert "somebody had checked" in runner.run("refresh.yml", "refresh", "audit --follow", audit="exit 1")
+    assert changes() == [" M data/cves/2026.tsv"] and (tmp_path / "output").read_text() == "held=true\n"
+
+
+@pytest.mark.parametrize("file, job, only", [("refresh.yml", "refresh", ["", ""]), ("microsoft.yml", "read", ["--only Microsoft --no-discover ", "--only microsoft "])])
+def test_both_nightly_runs_read_again_what_their_steps_have_read_differently(file, job, only, tmp_path):
+    """Before the audit, which would hold back what is read every night from then on: the file has the date it had, so neither step asks for it."""
+    names = [str(s.get("run")) for s in jobs(file)[job]["steps"]]
+    at = lambda text: next(n for n, run in enumerate(names) if text in run)
+    assert at("xenolith csaf") < at("xenolith statements") < at("audit --again") < at("audit --follow")
+    runner, note = _Runner(tmp_path, {"README": "x\n"}), tmp_path / "again"
+    called = lambda: [line.removeprefix("-m xenolith ") for line in (tmp_path / "called").read_text().splitlines()]
+    runner.run(file, job, "audit --again", audit=f"touch {note}")
+    runner.run(file, job, "audit --again", audit="exit 1")                            # the audit after it says so
+    assert called() == [f"audit --again {note}"] * 2
+    runner.run(file, job, "audit --again", audit=f"echo {FILE} > {note}", csaf="exit 1", statements="exit 1")
+    minutes = {"refresh.yml": 5, "microsoft.yml": 7}[file]
+    assert called()[3:] == [f"{command} {one}--again {note} --minutes {minutes}" for command, one in zip(("csaf", "statements"), only)]
 
 
 APART = {f"data/{part}": "0\n" for part in ("assertions/csaf/microsoft.ndjson", "statements/microsoft/2025.ndjson", "statements/azurelinux/2025.ndjson")}
@@ -704,6 +784,34 @@ def test_microsofts_files_are_saved_although_main_moves_in_that_moment(microsoft
     assert microsoft.main() == {**READ, "README": "x\n"}
 
 
+def test_microsofts_files_are_saved_although_github_does_not_answer_at_once(microsoft):
+    (main_, away) = (microsoft.folder / name for name in ("main.git", "away.git"))
+    main_.rename(away)
+    assert "GitHub did not answer (attempt 1)" in microsoft.save(sleep=f"mv {away} {main_}")
+    assert microsoft.main() == READ
+
+
+def test_a_night_of_microsofts_that_cannot_be_saved_ends_red(microsoft):
+    push = f"cd {microsoft.theirs} && echo x >> README && git add README && git -c user.name=t -c user.email=t@example.com commit -qm x && git push -q"
+    assert "could not be saved" in microsoft.save(audit=push, ends=1)
+    assert microsoft.main() == {"README": "x\n" * 3}
+
+
+def test_microsofts_files_are_saved_on_main_whatever_branch_the_run_was_started_on(microsoft):
+    microsoft.git(microsoft.ours, "checkout", "-q", "-b", "other")
+    microsoft.save()
+    assert microsoft.main() == READ and jobs("microsoft.yml")["read"]["steps"][0]["with"] == {"ref": "main"}
+
+
+@pytest.mark.parametrize("file, job, group", [("refresh.yml", "refresh", "census"), ("microsoft.yml", "read", "microsoft")])
+def test_a_nightly_run_starts_by_itself_may_push_and_is_never_cut_short_by_the_next(file, job, group):
+    workflow = yaml.safe_load((ROOT / ".github/workflows" / file).read_text())
+    ((when, runs),) = [(k, v) for k, v in workflow.items() if k is True]              # YAML 1.1 reads `on` as true
+    assert len(runs["schedule"]) == 1 and re.fullmatch(r"\d+ \d+ \* \* \*", runs["schedule"][0]["cron"]) and "workflow_dispatch" in runs
+    assert workflow["concurrency"] == {"group": group, "cancel-in-progress": False}
+    assert workflow["permissions"] == {"contents": "read"} and workflow["jobs"][job]["permissions"] == {"contents": "write"}
+
+
 def test_what_is_read_apart_has_a_run_that_reads_and_saves_all_of_it():
     named = lambda file, entry: [e for e in yaml.safe_load((ROOT / "catalog" / file).read_text())[entry] if e.get("apart")]
     job = jobs("microsoft.yml")["read"]
@@ -712,6 +820,12 @@ def test_what_is_read_apart_has_a_run_that_reads_and_saves_all_of_it():
     assert re.findall(r"--only (\S+)", steps["statements"]) == feeds_ and re.findall(r"--only (\S+)", steps["csaf"]) == providers
     for store in [f"data/statements/{f} {STATE}/{f}.json" for f in feeds_] + [f"data/assertions/csaf/{slug(p)}.ndjson data/state/csaf/{slug(p)}.json" for p in providers]:
         assert f'"{store}"' in steps["commit"]
-    minutes = [int(m) for step in steps.values() for m in re.findall(r"--minutes (\d+)", step)]
-    assert len(minutes) == 2 and sum(minutes) + 20 <= job["timeout-minutes"] < 360                           # what was read has to be saved before GitHub ends the job
-    assert "steps.csaf.outputs.held || steps.statements.outputs.held || steps.commit.outputs.held" in job["steps"][-1]["if"] and "exit 1" in job["steps"][-1]["run"]
+    # What one step has read has to be saved whatever becomes of the others, and before GitHub ends the job.
+    limits = {s["id"]: s["timeout-minutes"] for s in job["steps"] if s.get("continue-on-error")}
+    assert [*limits] == ["csaf", "statements", "again"] and sum(limits.values()) + 15 <= job["timeout-minutes"] < 360
+    for name, limit in limits.items():
+        assert limit - 10 <= sum(int(m) for m in re.findall(r"--minutes (\d+)", steps[name])) <= limit - 5
+    held, unread = job["steps"][-2:]
+    assert held["if"] == " || ".join(f"steps.{name}.outputs.held" for name in steps)
+    assert set(unread["if"].split(" || ")) == {f"steps.{name}{said}" for name in ("csaf", "statements") for said in (".outputs.unread", ".outcome == 'failure'")}
+    assert all(step["run"].rstrip().endswith("exit 1") for step in (held, unread))
