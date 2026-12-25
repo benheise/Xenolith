@@ -1,5 +1,5 @@
 {
- "built": "2026-12-24T17:10:54Z",
+ "built": "2026-12-25T01:43:35Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -465,9 +465,9 @@
     "act": 1.0,
     "actk": "kev",
     "sev": "ssvc",
-    "t": 82,
+    "t": 81,
     "x": 35.0,
-    "r": 24.5,
+    "r": 23.9,
     "p": 12.2,
     "s": 10.0,
     "basis": "kev",
@@ -503,7 +503,7 @@
      "s": 7.8,
      "e": 0.00668,
      "k": "2026-12-09",
-     "t": 82
+     "t": 81
     }
    ],
    "cvss": 7.8,
@@ -1173,7 +1173,7 @@
     "sev": "ssvc",
     "t": 79,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 8.8,
     "s": 10.3,
     "basis": "kev",
@@ -1704,138 +1704,175 @@
    ]
   },
   {
-   "c": "f5-tmm",
-   "component": "F5 Traffic Management Microkernel (TMM)",
-   "title": "BIG-IP APM VDI code injection",
+   "c": "nginx",
+   "component": "nginx",
+   "title": "NGINX2Root",
    "cves": [
-    "CVE-2026-145717"
+    "CVE-2026-123007",
+    "CVE-2026-123634",
+    "CVE-2026-123633",
+    "CVE-2026-121810",
+    "CVE-2026-113425"
    ],
-   "level": "exploited",
-   "date": "2026-12-09",
-   "kev": "2026-12-09",
-   "kev_cves": 1,
-   "note": "Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured.",
+   "level": "attempted",
+   "date": "2026-11-26",
+   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept for CVE-2026-123007 is public (Rapid7).",
    "flagged": [
     {
-     "k": "f5/big-ip-apm",
+     "k": "f5/nginx-open-source",
      "s": "F5",
-     "p": "BIG-IP APM",
-     "x": "exploited"
+     "p": "NGINX Open Source",
+     "x": "attempted"
+    },
+    {
+     "k": "f5/nginx-plus",
+     "s": "F5",
+     "p": "NGINX Plus",
+     "x": "attempted"
     }
    ],
-   "flagged_total": 1,
-   "products": 4,
-   "unfixed": 0,
+   "flagged_total": 2,
+   "products": 254,
+   "unfixed": 38,
    "score": {
-    "act": 1.0,
-    "actk": "epss",
+    "like": 0.9065,
+    "lev": 0.17029,
+    "lev90": 0.17029,
     "sev": "ssvc",
-    "t": 77,
-    "x": 35.0,
-    "r": 24.5,
-    "p": 2.8,
-    "s": 14.4,
-    "basis": "kev",
-    "dev": "2026-12-09",
-    "devk": "kev",
-    "v": "CVE-2026-145717",
-    "n": 4,
-    "u": 0
+    "t": 78,
+    "x": 25.4,
+    "r": 25.0,
+    "p": 15.9,
+    "s": 11.3,
+    "basis": "epss",
+    "dev": "2026-12-21",
+    "devk": "epss",
+    "v": "CVE-2026-123007",
+    "n": 249,
+    "u": 37
    },
    "cisa": {
     "ssvc": {
-     "e": "active",
-     "a": "yes",
+     "e": "none",
+     "a": "no",
      "i": "total",
-     "ts": "2026-12-09"
+     "ts": "2026-11-18"
     },
     "bod": {
      "x": [
-      3,
-      true
+      14,
+      false
      ],
      "n": [
-      3,
-      true
+      0,
+      false
      ]
-    },
-    "ft": true
+    }
    },
-   "epss": 0.13865,
+   "epss": 0.9065,
    "scores": [
     {
-     "v": "CVE-2026-145717",
-     "s": 9.3,
-     "e": 0.13865,
-     "k": "2026-12-09",
-     "t": 77
+     "v": "CVE-2026-123007",
+     "s": 9.2,
+     "e": 0.9065,
+     "t": 78,
+     "l": 0.17029
+    },
+    {
+     "v": "CVE-2026-123633",
+     "s": 9.2,
+     "e": 0.24259,
+     "t": 48,
+     "l": 0.11823
+    },
+    {
+     "v": "CVE-2026-123634",
+     "s": 9.2,
+     "e": 0.18333,
+     "t": 45,
+     "l": 0.05801
+    },
+    {
+     "v": "CVE-2026-121810",
+     "s": 9.2,
+     "e": 0.17334,
+     "t": 45,
+     "l": 0.05725
+    },
+    {
+     "v": "CVE-2026-113425",
+     "s": 9.2,
+     "e": 0.14872,
+     "t": 44,
+     "l": 0.04997
     }
    ],
-   "cvss": 9.3,
+   "cvss": 9.2,
    "head": [
-    "F5 BIG-IP TMM",
-    "BIG-IP APM VDI code injection"
+    "nginx",
+    "NGINX2Root"
    ],
    "ev": {
-    "e": 0.13865,
-    "pc": 0.96726,
+    "e": 0.9065,
+    "pc": 0.99808,
     "s": [
-     0.0436,
-     0.1246,
-     0.1246,
-     0.1246,
-     0.1246,
-     0.1246,
-     0.1246,
-     0.1246,
-     0.1246,
-     0.1386,
-     0.1386,
-     0.1386,
-     0.1386,
-     0.1386
+     0.4559,
+     0.4559,
+     0.4613,
+     0.4613,
+     0.4613,
+     0.4613,
+     0.4613,
+     0.4613,
+     0.4613,
+     0.4598,
+     0.4598,
+     0.4598,
+     0.4598,
+     0.4598,
+     0.4884,
+     0.4884,
+     0.3109,
+     0.3109,
+     0.3109,
+     0.3109,
+     0.4884,
+     0.4884,
+     0.4884,
+     0.4884,
+     0.4884,
+     0.4884,
+     0.9065,
+     0.9065,
+     0.9065,
+     0.9065
     ],
-    "from": "2026-12-10",
+    "from": "2026-11-25",
     "d": [
      0.0,
-     0.01405,
-     null
+     0.4181,
+     0.4595
     ]
    },
-   "dues": [
-    "2026-12-12"
-   ],
-   "due": "2026-12-12",
-   "d": "When BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured on a virtual server, undisclosed requests may lead to remote code execution (RCE). Impact: An unauthenticated remote attacker can make the Traffic Management Microkernel (TMM) run attacker-supplied code. There is no control plane exposure; this is a data plane issue only.",
-   "pub": "2026-12-09",
+   "d": "This issue affects NGINX Plus or NGINX Open Source configurations that use HTTP/2. When NGINX processes undisclosed traffic, the flow control window can exceed the allowed threshold, potentially resulting in a heap buffer overflow typically followed by an NGINX worker segmentation fault.",
+   "pub": "2026-11-18",
    "tree": [
-    "Attend",
-    "Act",
-    "Act"
+    "Track",
+    "Track",
+    "Track*"
    ],
-   "euvd": {
-    "id": "EUVD-2026-151540",
-    "added": "2026-12-05"
-   },
    "cv": {
-    "score": 9.3,
+    "score": 9.2,
     "version": "4.0",
-    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+    "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
    },
-   "k": "2026-12-09",
-   "own": {
-    "due": "2026-12-12"
-   },
-   "sight30": 4,
-   "rep": "2026-12-09",
+   "rep": "2026-11-26",
    "st": {
-    "f": 1,
-    "n": 3
-   },
-   "prev": [
-    13,
-    77
-   ]
+    "a": 38,
+    "i": 29,
+    "f": 85,
+    "n": 102
+   }
   },
   {
    "c": "fortimanager",
@@ -1872,7 +1909,7 @@
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 2.8,
     "s": 14.6,
     "basis": "kev",
@@ -2231,111 +2268,6 @@
    "cvss": 7.5
   },
   {
-   "c": "nginx",
-   "component": "nginx",
-   "title": "NGINX2Root",
-   "cves": [
-    "CVE-2026-123007",
-    "CVE-2026-123634",
-    "CVE-2026-123633",
-    "CVE-2026-121810",
-    "CVE-2026-113425"
-   ],
-   "level": "attempted",
-   "date": "2026-11-26",
-   "note": "CVE-2026-123007 (HTTP/2, unauthenticated) is the remote code execution entry point; the disclosure chains it with an unpatched Linux kernel SCTP bug to reach root. Disabling HTTP/2 blocks only CVE-2026-123007 and CVE-2026-123633. A proof of concept for CVE-2026-123007 is public (Rapid7).",
-   "flagged": [
-    {
-     "k": "f5/nginx-open-source",
-     "s": "F5",
-     "p": "NGINX Open Source",
-     "x": "attempted"
-    },
-    {
-     "k": "f5/nginx-plus",
-     "s": "F5",
-     "p": "NGINX Plus",
-     "x": "attempted"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 254,
-   "unfixed": 22,
-   "score": {
-    "like": 0.9065,
-    "lev": 0.15505,
-    "lev90": 0.15505,
-    "sev": "ssvc",
-    "t": 77,
-    "x": 25.4,
-    "r": 25.0,
-    "p": 14.9,
-    "s": 11.3,
-    "basis": "epss",
-    "dev": "2026-12-21",
-    "devk": "epss",
-    "v": "CVE-2026-123007",
-    "n": 249,
-    "u": 21
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      0,
-      false
-     ]
-    }
-   },
-   "epss": 0.9065,
-   "scores": [
-    {
-     "v": "CVE-2026-123007",
-     "s": 9.2,
-     "e": 0.9065,
-     "t": 77,
-     "l": 0.15505
-    },
-    {
-     "v": "CVE-2026-123633",
-     "s": 9.2,
-     "e": 0.24259,
-     "t": 47,
-     "l": 0.11067
-    },
-    {
-     "v": "CVE-2026-123634",
-     "s": 9.2,
-     "e": 0.18333,
-     "t": 44,
-     "l": 0.05199
-    },
-    {
-     "v": "CVE-2026-121810",
-     "s": 9.2,
-     "e": 0.17334,
-     "t": 43,
-     "l": 0.05157
-    },
-    {
-     "v": "CVE-2026-113425",
-     "s": 9.2,
-     "e": 0.14872,
-     "t": 43,
-     "l": 0.04509
-    }
-   ],
-   "cvss": 9.2
-  },
-  {
    "c": "php",
    "component": "PHP runtime",
    "title": "PHP2Shell",
@@ -2364,14 +2296,14 @@
    ],
    "flagged_total": 2,
    "products": 1074,
-   "unfixed": 253,
+   "unfixed": 257,
    "score": {
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
     "t": 76,
     "x": 35.0,
-    "r": 9.8,
+    "r": 9.2,
     "p": 20.0,
     "s": 11.3,
     "basis": "kev",
@@ -2379,7 +2311,7 @@
     "devk": "report",
     "v": "CVE-2026-109618",
     "n": 1071,
-    "u": 252
+    "u": 256
    },
    "cisa": {
     "ssvc": {
@@ -2558,6 +2490,75 @@
     }
    ],
    "cvss": 9.8
+  },
+  {
+   "c": "f5-tmm",
+   "component": "F5 Traffic Management Microkernel (TMM)",
+   "title": "BIG-IP APM VDI code injection",
+   "cves": [
+    "CVE-2026-145717"
+   ],
+   "level": "exploited",
+   "date": "2026-12-09",
+   "kev": "2026-12-09",
+   "kev_cves": 1,
+   "note": "Eval injection (CWE-95, 9.8) through which a request with no login makes TMM run the attacker's code, when BIG-IP APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured.",
+   "flagged": [
+    {
+     "k": "f5/big-ip-apm",
+     "s": "F5",
+     "p": "BIG-IP APM",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 4,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 23.9,
+    "p": 2.8,
+    "s": 14.4,
+    "basis": "kev",
+    "dev": "2026-12-09",
+    "devk": "kev",
+    "v": "CVE-2026-145717",
+    "n": 4,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.13865,
+   "scores": [
+    {
+     "v": "CVE-2026-145717",
+     "s": 9.3,
+     "e": 0.13865,
+     "k": "2026-12-09",
+     "t": 76
+    }
+   ],
+   "cvss": 9.3
   },
   {
    "c": "servicenow-ai-platform",
@@ -2771,21 +2772,21 @@
      "s": 10.0,
      "e": 0.00976,
      "t": 25,
-     "l": 0.00917
+     "l": 0.00949
     },
     {
      "v": "CVE-2026-89126",
      "s": 10.0,
      "e": 0.00811,
      "t": 25,
-     "l": 0.00835
+     "l": 0.00862
     },
     {
      "v": "CVE-2026-89103",
      "s": 10.0,
      "e": 0.00598,
      "t": 25,
-     "l": 0.00622
+     "l": 0.00642
     }
    ],
    "cvss": 10.0
@@ -3060,10 +3061,10 @@
  },
  "changes": [
   {
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "cve": "CVE-2026-146670",
-   "kind": "ssvc",
-   "text": "CISA published its assessment: no known exploitation; automatable: yes; partial control",
+   "kind": "report",
+   "text": "A vendor or responder reports attacks",
    "i": "WebAuthn/FIDO2 API account takeover (December 2026)",
    "c": "evidian-wam",
    "head": [
@@ -3072,10 +3073,46 @@
    ]
   },
   {
-   "date": "2026-12-24",
+   "date": "2026-12-25",
+   "cve": "CVE-2026-145717",
+   "kind": "rank",
+   "text": "Left the top 15 (was rank 13; score 77 to 76)",
+   "i": "BIG-IP APM VDI code injection",
+   "c": "f5-tmm",
+   "head": [
+    "F5 BIG-IP TMM",
+    "BIG-IP APM VDI code injection"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "cve": "CVE-2026-123007",
+   "kind": "rank",
+   "text": "Entered the top 15 at rank 13 (score 78)",
+   "i": "NGINX2Root",
+   "c": "nginx",
+   "head": [
+    "nginx",
+    "NGINX2Root"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "cve": "CVE-2020-2021",
+   "kind": "score",
+   "text": "Threat score band: High → Medium (53)",
+   "i": "Earlier exploited flaws (CISA KEV)",
+   "c": "pan-os",
+   "head": [
+    "Palo Alto Networks PAN-OS",
+    "Authentication Bypass"
+   ]
+  },
+  {
+   "date": "2026-12-25",
    "cve": "CVE-2026-146670",
    "kind": "score",
-   "text": "Threat score band: Low → Medium (38)",
+   "text": "Threat score band: Medium → High (73)",
    "i": "WebAuthn/FIDO2 API account takeover (December 2026)",
    "c": "evidian-wam",
    "head": [
@@ -3084,27 +3121,39 @@
    ]
   },
   {
-   "date": "2026-12-24",
-   "cve": "CVE-2026-132825",
-   "kind": "score",
-   "text": "Threat score band: Medium → Low (34)",
-   "i": "Ruby2Shell",
-   "c": "ruby",
-   "head": [
-    "Ruby",
-    "Ruby2Shell"
-   ]
-  },
-  {
-   "date": "2026-12-24",
-   "cve": "CVE-2024-27834",
+   "date": "2026-12-25",
+   "cve": "CVE-2026-20320",
    "kind": "score",
    "text": "Threat score band: High → Medium (54)",
    "i": "Exploited flaws (CISA KEV)",
-   "c": "webkit",
+   "c": "cisco-broadworks",
    "head": [
-    "WebKit",
-    "Apple Multiple Products Improper Authentication"
+    "Cisco BroadWorks",
+    "Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "cve": "CVE-2026-131530",
+   "kind": "score",
+   "text": "Threat score band: Critical → High (74)",
+   "i": "Anti-Spam engine email-header code injection",
+   "c": "cisco-asyncos",
+   "head": [
+    "Cisco AsyncOS",
+    "Anti-Spam engine email-header code injection"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "cve": "CVE-2026-125615",
+   "kind": "epss",
+   "text": "EPSS rose from 26.4% to 74.6%",
+   "i": "Setup wizard command injection (JVN73624238)",
+   "c": "movable-type",
+   "head": [
+    "Six Apart Movable Type",
+    "Setup wizard command injection"
    ]
   }
  ],
@@ -3121,14 +3170,25 @@
   "cvss"
  ],
  "since": {
-  "day": "2026-12-23",
-  "left": []
+  "day": "2026-12-24",
+  "left": [
+   {
+    "c": "f5-tmm",
+    "v": "CVE-2026-145717",
+    "title": "BIG-IP APM VDI code injection",
+    "head": [
+     "F5 BIG-IP TMM",
+     "BIG-IP APM VDI code injection"
+    ],
+    "rank": 13
+   }
+  ]
  },
  "kpi": {
-  "new": 0,
-  "kev7": 16,
-  "kev7_before": 19,
-  "due7": 11,
+  "new": 1,
+  "kev7": 6,
+  "kev7_before": 16,
+  "due7": 12,
   "due_peak": [
    "2026-12-30",
    4
@@ -3187,14 +3247,14 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38300,
-  "products_with_data": 11432,
+  "assertions": 38284,
+  "products_with_data": 11431,
   "inventories": 616,
   "inventory_components": 513940,
   "cpe_linked_clusters": 27,
   "cpe_linked_entries": 29,
   "spine_products": 39179,
-  "product_cve_lists": 150279,
+  "product_cve_lists": 150280,
   "every_cve": {
    "cves": 433932,
    "scored": 427046,
@@ -3204,20 +3264,20 @@
    "named": 285,
    "rules": 3133,
    "stated": 137259,
-   "statements": 4572572,
-   "products": 150279,
+   "statements": 4572553,
+   "products": 150280,
    "listing": 221,
    "feeds": 18,
    "epss": 433425,
    "by_status": {
-    "a": 695329,
-    "d": 146034,
-    "w": 34859,
+    "a": 695597,
+    "d": 146143,
+    "w": 35265,
     "i": 85757,
-    "f": 1841298,
-    "l": 11985,
-    "p": 87743,
-    "n": 1658338,
+    "f": 1839963,
+    "l": 12301,
+    "p": 87859,
+    "n": 1658439,
     "x": 11229
    },
    "read": {
@@ -3237,7 +3297,8 @@
     "Apache Solr": "2026-12-24",
     "Docker Hardened Images": "2026-12-24",
     "RTI Connext": "2026-12-24",
-    "Vendors' CSAF advisories": "2026-12-24",
+    "Vendors' CSAF advisories": "2026-12-25",
+    "Pilz GmbH & Co. KG": "2026-12-24",
     "NCSC-NL": "2026-12-24"
    },
    "epss_day": "2026-12-23"
@@ -3437,9 +3498,9 @@
    "contains": 821,
    "in_range": 81,
    "verdicts": {
-    "fixed": 460,
-    "workaround": 55,
-    "affected": 218,
+    "fixed": 454,
+    "workaround": 59,
+    "affected": 220,
     "under_investigation": 76,
     "not_affected": 258,
     "present": 88,
@@ -3503,19 +3564,19 @@
     }
    ],
    "kev": 1,
-   "assertions": 653,
-   "products": 469,
-   "stated": 469,
+   "assertions": 652,
+   "products": 468,
+   "stated": 468,
    "vex": true,
-   "contains": 530,
+   "contains": 517,
    "in_range": 45,
    "verdicts": {
     "present": 101,
-    "fixed": 281,
-    "not_affected": 88,
-    "workaround": 126,
-    "absent": 35,
-    "affected": 22
+    "fixed": 263,
+    "not_affected": 100,
+    "workaround": 128,
+    "affected": 25,
+    "absent": 35
    },
    "exploitation": {}
   },
@@ -4017,19 +4078,19 @@
     }
    ],
    "kev": 2,
-   "assertions": 7634,
+   "assertions": 7629,
    "products": 6226,
    "stated": 6226,
    "vex": true,
-   "contains": 2707,
+   "contains": 2702,
    "in_range": 11,
    "verdicts": {
     "not_affected": 4367,
     "unknown": 401,
-    "affected": 927,
+    "affected": 924,
     "fixed": 1371,
     "under_investigation": 159,
-    "workaround": 293,
+    "workaround": 291,
     "present": 116
    },
    "exploitation": {
@@ -4070,14 +4131,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 3971,
+   "assertions": 3965,
    "products": 3852,
    "stated": 3852,
    "vex": true,
    "contains": 157,
    "in_range": 29,
    "verdicts": {
-    "not_affected": 3805,
+    "not_affected": 3799,
     "fixed": 88,
     "workaround": 18,
     "present": 34,
@@ -4170,12 +4231,12 @@
    "products": 200,
    "stated": 200,
    "vex": true,
-   "contains": 281,
+   "contains": 278,
    "in_range": 23,
    "verdicts": {
-    "workaround": 19,
-    "not_affected": 29,
-    "fixed": 123,
+    "workaround": 23,
+    "not_affected": 32,
+    "fixed": 116,
     "present": 139
    },
    "exploitation": {}
@@ -4270,12 +4331,12 @@
    "products": 181,
    "stated": 181,
    "vex": true,
-   "contains": 326,
+   "contains": 323,
    "in_range": 24,
    "verdicts": {
-    "fixed": 88,
+    "fixed": 85,
     "present": 224,
-    "not_affected": 18,
+    "not_affected": 21,
     "workaround": 14,
     "absent": 4
    },
@@ -4382,18 +4443,18 @@
     }
    ],
    "kev": 1,
-   "assertions": 1310,
+   "assertions": 1309,
    "products": 749,
    "stated": 749,
    "vex": true,
-   "contains": 896,
+   "contains": 895,
    "in_range": 87,
    "verdicts": {
-    "fixed": 229,
+    "fixed": 230,
     "present": 306,
     "not_affected": 165,
-    "workaround": 347,
-    "affected": 14,
+    "workaround": 346,
+    "affected": 13,
     "under_investigation": 1,
     "absent": 248
    },
@@ -4446,12 +4507,12 @@
    "products": 72,
    "stated": 72,
    "vex": true,
-   "contains": 134,
+   "contains": 123,
    "in_range": 26,
    "verdicts": {
-    "fixed": 28,
+    "fixed": 17,
     "present": 101,
-    "not_affected": 1,
+    "not_affected": 12,
     "workaround": 5
    },
    "exploitation": {}
@@ -4819,8 +4880,8 @@
    "contains": 72,
    "in_range": 0,
    "verdicts": {
-    "workaround": 46,
-    "fixed": 26
+    "workaround": 59,
+    "fixed": 13
    },
    "exploitation": {}
   },
@@ -4993,18 +5054,18 @@
     }
    ],
    "kev": 13,
-   "assertions": 1263,
+   "assertions": 1262,
    "products": 787,
    "stated": 787,
    "vex": true,
-   "contains": 908,
+   "contains": 907,
    "in_range": 82,
    "verdicts": {
     "fixed": 579,
     "not_affected": 262,
     "runtime_dependent": 29,
     "affected": 95,
-    "workaround": 53,
+    "workaround": 52,
     "under_investigation": 32,
     "present": 181,
     "absent": 32
@@ -5144,14 +5205,14 @@
    "products": 306,
    "stated": 306,
    "vex": true,
-   "contains": 488,
+   "contains": 487,
    "in_range": 50,
    "verdicts": {
-    "fixed": 371,
-    "workaround": 18,
-    "not_affected": 111,
+    "fixed": 354,
+    "workaround": 21,
+    "not_affected": 112,
     "present": 82,
-    "affected": 17,
+    "affected": 30,
     "under_investigation": 29,
     "absent": 11
    },
@@ -5466,11 +5527,11 @@
    "contains": 453,
    "in_range": 39,
    "verdicts": {
-    "fixed": 277,
+    "fixed": 274,
     "not_affected": 93,
     "present": 78,
+    "affected": 70,
     "absent": 21,
-    "affected": 67,
     "workaround": 31
    },
    "exploitation": {}
@@ -5548,9 +5609,9 @@
    "in_range": 17,
    "verdicts": {
     "not_affected": 38,
-    "fixed": 89,
+    "fixed": 90,
     "present": 51,
-    "workaround": 6
+    "workaround": 5
    },
    "exploitation": {}
   },
@@ -5599,8 +5660,8 @@
    "in_range": 72,
    "verdicts": {
     "present": 202,
-    "workaround": 11,
-    "fixed": 108,
+    "workaround": 12,
+    "fixed": 107,
     "not_affected": 52,
     "affected": 32
    },
@@ -5657,10 +5718,12 @@
    "products": 54,
    "stated": 54,
    "vex": true,
-   "contains": 99,
+   "contains": 97,
    "in_range": 33,
    "verdicts": {
-    "fixed": 54,
+    "fixed": 49,
+    "not_affected": 2,
+    "affected": 3,
     "present": 45
    },
    "exploitation": {}
@@ -6752,17 +6815,17 @@
     }
    ],
    "kev": 1,
-   "assertions": 199,
+   "assertions": 198,
    "products": 148,
    "stated": 148,
    "vex": true,
-   "contains": 188,
+   "contains": 187,
    "in_range": 8,
    "verdicts": {
     "not_affected": 11,
     "affected": 8,
     "present": 12,
-    "fixed": 114,
+    "fixed": 113,
     "workaround": 54
    },
    "exploitation": {
@@ -6808,12 +6871,12 @@
    "products": 40,
    "stated": 40,
    "vex": true,
-   "contains": 49,
+   "contains": 45,
    "in_range": 12,
    "verdicts": {
-    "fixed": 18,
+    "not_affected": 26,
     "present": 27,
-    "not_affected": 22,
+    "fixed": 14,
     "workaround": 4
    },
    "exploitation": {}
@@ -8456,17 +8519,16 @@
     }
    ],
    "kev": 14,
-   "assertions": 67,
+   "assertions": 66,
    "products": 5,
    "stated": 5,
    "vex": true,
-   "contains": 43,
+   "contains": 42,
    "in_range": 0,
    "verdicts": {
     "not_affected": 24,
-    "fixed": 36,
-    "affected": 6,
-    "workaround": 1
+    "fixed": 40,
+    "affected": 2
    },
    "exploitation": {
     "exploited": 1
@@ -12172,10 +12234,9 @@
    "contains": 31,
    "in_range": 0,
    "verdicts": {
-    "fixed": 25,
+    "fixed": 30,
     "affected": 1,
-    "not_affected": 14,
-    "workaround": 5
+    "not_affected": 14
    },
    "exploitation": {}
   },
@@ -15445,11 +15506,11 @@
    "contains": 1935,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1786,
-    "workaround": 103,
+    "fixed": 1789,
+    "workaround": 102,
     "runtime_dependent": 3,
     "not_affected": 227,
-    "affected": 46
+    "affected": 44
    },
    "exploitation": {
     "exploited": 1
@@ -16888,10 +16949,11 @@
    "products": 7,
    "stated": 7,
    "vex": true,
-   "contains": 8,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 8
+    "fixed": 5,
+    "not_affected": 3
    },
    "exploitation": {
     "exploited": 1
@@ -17924,12 +17986,12 @@
    "products": 70,
    "stated": 70,
    "vex": true,
-   "contains": 116,
+   "contains": 114,
    "in_range": 0,
    "verdicts": {
-    "workaround": 9,
+    "workaround": 7,
     "fixed": 101,
-    "not_affected": 8,
+    "not_affected": 10,
     "affected": 6
    },
    "exploitation": {
@@ -19078,7 +19140,7 @@
      "cves": [
       "CVE-2026-145693"
      ],
-     "note": "A crafted email runs script in the reader's Outlook on the web session, which lets the attacker read and send mail as that user. No login is needed, but the user has to open the message. Rated 9.3. In CISA KEV since 2026-12-07.",
+     "note": "A crafted email runs script in the reader's Outlook on the web session, which lets the attacker read and send mail as that user. No login is needed, but the user has to open the message. Rated 9.3. In CISA KEV since 2026-12-07. Microsoft has a mitigation out, and no update yet: the permanent fix is to come in a future Exchange Server SE update.",
      "trackers": [],
      "kev": {
       "CVE-2026-145693": "2026-12-07"
@@ -19093,7 +19155,8 @@
    "contains": 171,
    "in_range": 0,
    "verdicts": {
-    "fixed": 171
+    "fixed": 170,
+    "workaround": 1
    },
    "exploitation": {
     "exploited": 1
@@ -20540,7 +20603,8 @@
    "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 3
+    "workaround": 1,
+    "fixed": 2
    },
    "exploitation": {
     "exploited": 1
@@ -23018,8 +23082,7 @@
    "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2,
-    "workaround": 1
+    "fixed": 3
    },
    "exploitation": {}
   },
@@ -25259,8 +25322,7 @@
    "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "workaround": 1,
-    "fixed": 4
+    "fixed": 5
    },
    "exploitation": {
     "exploited": 1
@@ -29843,11 +29905,11 @@
    "products": 458,
    "stated": 458,
    "vex": true,
-   "contains": 426,
+   "contains": 423,
    "in_range": 0,
    "verdicts": {
-    "fixed": 312,
-    "not_affected": 51,
+    "fixed": 309,
+    "not_affected": 54,
     "unknown": 1,
     "affected": 1,
     "workaround": 113
@@ -33678,9 +33740,9 @@
    "contains": 57,
    "in_range": 0,
    "verdicts": {
-    "fixed": 44,
+    "workaround": 14,
     "not_affected": 1,
-    "workaround": 13,
+    "fixed": 43,
     "unknown": 1
    },
    "exploitation": {
@@ -34229,7 +34291,7 @@
    "url": "https://github.com/NCSC-NL/log4shell",
    "license": "MIT",
    "notes": "Archived June 2022. Statuses reflect vendor statements at the time.",
-   "assertions": 9505,
+   "assertions": 9495,
    "latest": "2022-06-15",
    "fv": "hand-listed",
    "dp": [
@@ -34243,7 +34305,7 @@
    "url": "https://github.com/cisagov/log4j-affected-db",
    "license": "CC0-1.0",
    "notes": "Archived February 2023. Statuses reflect vendor statements at the time.",
-   "assertions": 1346,
+   "assertions": 1345,
    "latest": "2022-11-01",
    "fv": "hand-listed",
    "dp": [
@@ -34285,13 +34347,13 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 19132,
-   "latest": "2026-12-24",
+   "assertions": 19127,
+   "latest": "2026-12-25",
    "publishers": {
     "Red Hat Product Security": 11065,
     "Microsoft Security Response Center": 4069,
     "Siemens ProductCERT": 1185,
-    "CISA": 1002,
+    "CISA": 998,
     "Phoenix Contact GmbH & Co. KG": 368,
     "Cisco": 321,
     "Amazon Linux": 271,
@@ -34321,9 +34383,9 @@
     "Open-Xchange GmbH": 2,
     "Trend Micro": 2,
     "DURAG GmbH": 2,
-    "ifm electronic gmbh": 2,
     "Bender GmbH & Co. KG": 2,
     "Balluff GmbH": 2,
+    "ifm electronic gmbh": 1,
     "Miele & Cie KG": 1,
     "Janitza electronics GmbH": 1,
     "Intevation GmbH": 1

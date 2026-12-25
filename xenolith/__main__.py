@@ -23,6 +23,7 @@ DATA = ROOT / "data"
 DOCS_DATA = ROOT / "docs" / "data"
 LIBRARY_NAMES = ROOT / "catalog" / "library_names.yaml"
 SIGNAL_SOURCES = ROOT / "catalog" / "signal_sources.yaml"
+KNOWN_ANSWERS = ROOT / "catalog" / "known_answers.jsonl"
 
 TRACKERS = [
     # (source id, repo, directory name under --src, default component)
@@ -193,6 +194,68 @@ def cmd_community(args) -> int:
         write_ndjson(DATA / "assertions" / "notices.ndjson", dedupe(nrows))
     print(f"community: {len(rows)} valid rows, {len(sboms)} valid SBOM file(s)")
     return 0
+
+
+def cmd_audit(args) -> int:
+    """Compare what the census says with what somebody read in the advisories themselves (see audit.py). Exits 1 when a statement turned around."""
+    import random
+    import tempfile
+    from datetime import date
+    from . import audit
+    from .statements import feeds as feeds_mod
+    known, today = audit.load(KNOWN_ANSWERS), date.today().isoformat()
+    if args.sample and not args.site:
+        exploited = set(json.loads((DATA / "spine" / "kev_watchlist.json").read_text(encoding="utf-8"))["cves"])
+        sheet = audit.sample(audit.Census(DATA), known, args.sample, args.seed, exploited=exploited, today=today, hand=ROOT / audit.BY_HAND,
+                             configs=feeds_mod.load_config(ROOT / "catalog" / "statement_feeds.yaml"))
+        Path(args.output).write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in sheet), encoding="utf-8")
+        print(f"{len(sheet)} statements to read are in {args.output}. Fill in should_say, quote and note, then run: audit --record {args.output} --by \"...\"")
+        return 0
+    if args.record:
+        sheet = [json.loads(line) for line in Path(args.record).read_text(encoding="utf-8").splitlines() if line.strip()]
+        known, went = audit.record(sheet, known, by=args.by, day=today)
+        if not (errors := audit.problems(known)):
+            audit.save(KNOWN_ANSWERS, known)
+            with (DATA / "history" / "reviews.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(went) + "\n")
+            print(f"{went['read']} statements read, {went['wrong']} of them wrong; at random {went['random']}, {went['random_wrong']} of them wrong")
+    elif args.against:
+        with tempfile.TemporaryDirectory(prefix="xenolith-") as folder:
+            tar = subprocess.run(["git", "-C", str(ROOT), "archive", args.against, "data/statements/vendors"], capture_output=True, check=True).stdout
+            subprocess.run(["tar", "-x", "-C", folder], input=tar, check=True)
+            turned = audit.turned(audit.Census(Path(folder) / "data"), audit.Census(DATA))
+        print(f"{sum(map(len, turned.values()))} statements turned around since {args.against}, of advisories that did not change")
+        for (old, new), those in sorted(turned.items(), key=lambda kv: -len(kv[1])):
+            print(f"  {len(those):>6}  {old} -> {new}, e.g. {those[0]}")
+        return 0
+    elif args.site:
+        if args.site.startswith("http"):
+            if not audit.wait_for(args.site, json.loads((DOCS_DATA / "meta.json").read_text(encoding="utf-8"))["built"]):
+                return 1
+            known = random.Random(today).sample(known, min(len(known), args.sample or 40))        # each is a file or two to ask for
+        right, errors = audit.published(known, audit.reader(args.site))
+        print(f"{args.site}: shows {right} of the known answers")
+        errors += [] if right else [f"{args.site} shows none of the known answers"]
+    else:
+        census, errors = audit.Census(DATA), audit.problems(known)
+        right, found = audit.compare(known, census) if not errors else (0, [])
+        errors += [str(f) for f in found if f.same]
+        print(f"known answers: the census still gives {right} of {right + len(found)}, about {len({a.get('file') or a.get('feed') for a in known})} advisories and feeds")
+        if news := [str(f) for f in found if not f.same]:
+            print(f"  {len(news)} changed with their advisory and are to be read again (`audit --sample`):", *news[:20], sep="\n    ")
+        agree, differ = audit.disagreements(census)
+        errors += differ
+        print(f"two readings of the same advisory: {agree} statements agree, {len(differ)} don't")
+        disputed = {d["where"] for d in audit.disputes(census, known)}
+        print(f"second reader: doubts a \"fixed\" in {len(census.store('vendors').disputed)} advisories; {len(disputed)} of them have not been read by anybody")
+        if args.follow and not errors and (moved := audit.follow(known, census)):
+            audit.save(KNOWN_ANSWERS, known)
+            print(f"{moved} known answers moved on to a new version of their advisory that says the same")
+    for e in errors[:50]:
+        print(f"::error::{e}")
+    if errors:
+        print(f"{len(errors)} statement(s) to look at; see \"Does it say what the vendor says?\" in CONTRIBUTING.md")
+    return 1 if errors else 0
 
 
 def cmd_bar(args) -> int:
@@ -697,6 +760,17 @@ def main(argv: list[str] | None = None) -> int:
     m = sub.add_parser("community", help="validate and ingest community/assertions.csv")
     m.add_argument("--check", action="store_true", help="validate only, write nothing")
     m.set_defaults(fn=cmd_community)
+
+    au = sub.add_parser("audit", help="compare the census with catalog/known_answers.jsonl, statements that somebody read in the advisory itself")
+    au.add_argument("--follow", action="store_true", help="also note the new version of an advisory that still says the same")
+    au.add_argument("--site", metavar="ADDRESS", help="compare a published site, or a folder with one, instead of the stored statements")
+    au.add_argument("--against", metavar="REVISION", help="show the statements that turned around since a Git revision although their advisory is the same")
+    au.add_argument("--sample", type=int, metavar="N", help="write a worksheet with N statements for somebody to compare with their sources")
+    au.add_argument("--seed", type=int, default=0, help="another number draws another sample")
+    au.add_argument("-o", "--output", default="worksheet.jsonl", help="where the worksheet goes (default: worksheet.jsonl)")
+    au.add_argument("--record", metavar="FILE", help="put a filled-in worksheet into the known answers")
+    au.add_argument("--by", default="", help="with --record: who compared them, and how")
+    au.set_defaults(fn=cmd_audit)
 
     f = sub.add_parser("fingerprint", help="find watchlist components in a file, folder or archive (offline)")
     f.add_argument("target", help="extracted firmware or install folder, or an archive (zip, jar, war, tar, tgz)")

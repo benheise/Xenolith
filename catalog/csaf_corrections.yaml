@@ -89,10 +89,12 @@ makers:
 #   fix       an update is out                       none      no update
 #   planned   an update is announced                 never     the vendor says there will be none
 #   advice    something that lowers the risk         unclear   the text doesn't say which products an update is for
+#   clear     the product is not affected after all
 #
 # `text` is the passage it was read from. The entry holds as long as the file says the same, so an advisory that is
-# updated later goes by its new text. A new entry makes the file be read again by itself.
-# Read on 24 December 2026, after a review found "Fix released" on products that the text excludes.
+# updated later goes by its new text. A new entry makes the file be read again by itself. With `listed_early`, the file
+# lists a release as fixed that its text says is still to come, and the products lose their place in that list.
+# Read on 24 December 2026, after two reviews found "Fix released" on products that the text excludes.
 
 remedies:
   - file: icsa-12-158-01.json
@@ -303,3 +305,687 @@ remedies:
     offers: [unclear, advice]
     text: We recommend all effected users of the PFC 100 & PFC 200 product family to update to firmware version 03.10.08(22) or later.
     why: as above
+  - file: 9akk108473a4963.json
+    offers: [none, advice]
+    text: On the day this advisory has been published, ABB has no firmware update available to fully remedy the issue.
+    why: the entry that is filed as a fix tells to run the latest firmware and to take ASPECT off the Internet
+  - file: fsa-202602.json
+    offers: [planned, advice]
+    text: to Festo AX OS 26.3.1.4 or later as soon as the fixed version becomes available.
+    why: only the note says that 26.3.1.4 is still to come; the entry that is filed as a fix leaves it out
+  - file: vde-2024-063.json
+    offers: [planned, advice]
+    listed_early: true
+    text: Update to the Firmware version 1.15.0.0. A firmware update will be made available shortly on the corresponding product page on the Pepper+Fuchs Homepage.
+    why: the file lists 1.15.0.0 as fixed all the same, and has not been revised since
+  - file: ssa-661247.json
+    products: HEEDS Connect
+    offers: [unclear, advice]
+    text: HEEDS Connect team will contact all impacted customers to deploy a new log4j version.
+    why: it names no release, and the other services of the advisory "were released and deployed"
+  - file: ssa-479842.json
+    offers: [fix]
+    text: The Siemens Energy Sensformer / Sensgear cloud service was affected by these vulnerabilities and has remediated them. No user actions are necessary.
+    why: the entry that is filed as a fix names the first and the last of the CVEs, and is about all of them
+  - file: icsa-24-065-01.json
+    offers: [unclear, advice]
+    text: Nice/Nortek encourages users to upgrade to the latest firmware to mitigate the risk of these vulnerabilities. Please see Nice's E3-Bulletin for more information.
+    why: that bulletin says "this update alone may not shield the system from all external exploits"
+  - file: icsa-22-139-01.json
+    products: MELSEC iQ-F (?:FX5S-xMy/z|FX5UJ-xMy/ES-A) .*
+    offers: [unclear, advice]
+    text: please contact a Mitsubishi Electric representative
+    why: the text names no firmware for these two, which are sold in limited regions
+  - file: sa26p010.json
+    products: Linux for B&R
+    offers: [fix, advice]
+    text: For Debian-based systems within an active support lifecycle, kernel patches addressing
+    why: version 1.1 of SA26P010 (a PDF, 4 November 2026) names Linux for B&R 12 1.1.1 as fixed, and the X20EDS410 as pending; the CSAF file is still version 1.0
+  - file: icsa-14-135-05.json
+    offers: [fix]
+    text: The (1) TLS and (2) DTLS implementations in OpenSSL 1.0.1 before 1.0.1g do not properly handle Heartbeat Extension packets
+    why: CISA's page adds "OpenSSL Version 1.0.1g has addressed and mitigates this vulnerability"
+  - file: icsa-14-135-02.json
+    offers: [fix]
+    text: Schneider Electric Wonderware has issued Security Advisory “Tableau OpenSSL Vulnerability (LFSEC00000098),”
+    why: CISA's page names the maintenance versions of Tableau Server, 8.1.6 and 8.0.10, which the file leaves out
+  - file: icsa-14-128-01.json
+    products: Digi Embedded Yocto
+    offers: [fix]
+    text: Digi International published a Security Notice OpenSSL “Heartbleed” on April 14, 2014, updated on April 18, 2014
+    why: CISA's page says that a fix is out for Digi Embedded Yocto 1.4, and firmware for "most" of the other devices, without saying which
+  - file: icsa-23-348-15.json
+    offers: [fix]
+    text: Unitronics has patched this vulnerability in VisiLogic version 9.9.00 and recommends all users update to the latest version.
+    why: Unitronics' own advisory names both, "VisiLogic 9.9.00 and above, OS 12.38 and above"
+  - file: icsa-19-122-03.json
+    products: GX450 and ES450
+    offers: [fix, advice]
+    text: "GX450, ES450: ALEOS 4.9.4.p09"
+    why: it stands in the list under "upgrade to the latest version of ALEOS for the products and versions below"
+  - file: icsa-21-334-04.json
+    offers: [fix, advice]
+    text: "Note: AC2000 v10.6 includes a fixed version of sudo."
+    why: 10.6 is the first release that the file doesn't list as affected
+  - file: icsa-26-076-01.json
+    products: CODESYS Development System
+    offers: [fix, advice]
+    text: download the latest, patched version of Codesys directly from the official Codesys website
+    why: the entry for the product calls the same step a mitigation
+  - file: icsa-25-077-02.json
+    offers: [fix, advice]
+    text: users using the affected software, who are not able to upgrade to one of the corrected versions
+    why: the lines before it link the release notes of VMware ESXi 8.0 U3d, 8.0 U2d and 7.0 U3s, the builds with the fix
+  - file: icsa-14-269-01a.json
+    products: Red Lion .*
+    offers: [clear]
+    text: Red Lion Sixnet BT-5000 and 6000 Series, RAM 9000, RAM 6000, SN 6000 and M, A and R Series use the bash shell but are not considered to be vulnerable or exploitable.
+    why: the file lists them as affected all the same
+  - file: icsa-26-176-02.json
+    cves: [CVE-2026-50176]
+    offers: [planned]
+    text: EVoke will implement connection rate limiting at the WebSocket gateway layer.
+    why: CVE-2026-50176 is the missing limit; the devices that "cannot be upgraded" are other makers' chargers
+  - file: icsa-17-103-02a.json
+    offers: [fix]
+    text: On June 14, 2017, Schneider Electric released firmware v1.5.1.0 and associated SoMachineBasic V1.5SP1.
+    why: the two releases are for the two products of the advisory
+  - file: icsa-15-085-01a.json
+    offers: [fix]
+    text: Schneider Electric has released patches, available for download, to remediate the noted vulnerabilities
+    why: both products of the advisory follow in a list
+  - file: icsa-15-237-01.json
+    offers: [fix]
+    text: Endress+Hauser has released a security update addressing the HART Device DTMs.
+    why: all of the 224 products that the file lists are such device drivers
+  - file: icsa-21-110-01.json
+    offers: [fix]
+    text: Hitachi ABB Power Grids recommends users apply Ellipse APM Versions 5.3.0.2, 5.2.0.4, and 5.1.0.7 at the earliest convenience.
+    why: one release for each of the three affected ones
+  - file: icsma-22-251-01.json
+    cves: [CVE-2022-26393]
+    offers: [fix, advice]
+    text: Software updates addressing the format string attack (CVE-2022-26393) are included in WBM version 20D30 and all other WBM versions
+    why: only the update for CVE-2022-26392 is "in process"
+  - file: vde-2023-033.json
+    products: PMI v8xx
+    offers: [planned, advice]
+    text: "PAS4000, PASvisu, PIT User Authentication Service, PNOZsigma Configurator, PMIv8: Installthe fixed version as soon as it is available."
+    why: the text writes the product's name as "PMIv8"
+  - file: ssa-212953.json
+    products: COMOS V10\.4\.5
+    offers: [fix]
+    text: Added fix for COMOS V10.4.5
+    why: the history says so, and the update itself comes from customer support
+  - file: icsma-20-049-01.json
+    products: Arkon .*
+    offers: [none, advice]
+    text: Products or systems that are obsolete or are not able to be patched may use this alternate mitigation step
+    why: the update is for the XTR, and CISA's page calls the Arkon "no longer a supported product"
+  - file: icsma-22-151-01.json
+    products: .*Rowa.*
+    offers: [advice]
+    text: Additionally, BD recommends the following compensating controls for users of BD Pyxis products utilizing default credentials
+    why: CISA's page lists the Rowa system among those products
+  - file: cve-2014-8730.json
+    offers: [planned]
+    text: This issue is confirmed to affect PAN-OS implementation of TLS 1.x.
+    why: Palo Alto Networks' page for the flaw says that a patch "will be made available"; the file leaves out what the page says of updates, as in the five below
+  - file: cve-2016-5195.json
+    offers: [fix]
+    text: This issue affects PAN-OS 5.1, PAN-OS 6.0, PAN-OS 6.1, PAN-OS 7.0.13, PAN-OS 7.1.7 and earlier
+    why: the page says "PAN-OS 7.0.14 and later, PAN-OS 7.1.8 and later"
+  - file: cve-2017-3731.json
+    offers: [fix]
+    text: This issue affects PAN-OS 6.1, PAN-OS 7.0.14 and earlier, PAN-OS 7.1, PAN-OS 8.0
+    why: the page says "PAN-OS 7.0.15 and later; PAN-OS 7.1.10 and later; PAN-OS 8.0.2 and later"
+  - file: cve-2019-1572.json
+    offers: [fix]
+    text: This issue affects Only PAN-OS 9.0.0
+    why: the page says "PAN-OS 9.0.1 and later"
+  - file: cve-2020-2004.json
+    offers: [fix]
+    text: This issue affects GlobalProtect app 5.0 versions earlier than 5.0.9, GlobalProtect app 5.1 versions earlier than 5.1.2 on Windows or MacOS.
+    why: the page says that it "is fixed in GlobalProtect app 5.0.9; GlobalProtect app 5.1.2; and all later GlobalProtect app versions"
+  - file: cve-2021-3031.json
+    offers: [fix]
+    text: This leaks a small amount of random information from the firewall memory into the Ethernet packets.
+    why: the page says "This issue is fixed in PAN-OS 8.1.18, PAN-OS 9.0.12, PAN-OS 9.1.5, and all later PAN-OS versions."
+  # Read on 24 and 25 December 2026, after a second reader of the same files disputed their "Fix released".
+  - file: 3adr011407.json
+    cves: [CVE-2025-3395]
+    offers: [none, advice]
+    listed_early: true
+    text: 'CVE-2025-3395: In the project settings, set “Security” to “Encryption”'
+    why: 2.8.1 has a safer default for CVE-2025-3394 only; for this flaw users change the setting themselves
+  - file: icsa-25-133-04.json
+    cves: [CVE-2025-3395]
+    offers: [none, advice]
+    listed_early: true
+    text: 'CVE-2025-3395: In the project settings, set “Security” to “Encryption”'
+    why: 2.8.1 has a safer default for CVE-2025-3394 only; for this flaw users change the setting themselves
+  - file: 7paa020125.json
+    products: CI850
+    offers: [unclear, advice]
+    listed_early: true
+    text: All the vulnerabilities will be corrected in version C_0 or later (planned Q2 2026).
+    why: that day has passed, and the file has not been revised since
+  - file: icsa-26-120-01.json
+    products: CI850
+    offers: [unclear, advice]
+    listed_early: true
+    text: All the vulnerabilities will be corrected in version C_0 or later (planned Q2 2026).
+    why: that day has passed, and the file has not been revised since
+  - file: advisory2025-06_vde-2025-049.json
+    products: CODESYS Runtime Toolkit
+    offers: [none, advice]
+    listed_early: true
+    text: 'Important: Updating the toolkit is not sufficient.'
+    why: 3.5.21.20 brings new documentation; the rights of the folders are set by hand on each device built with the toolkit
+  - file: cisco-sa-20191016-spa-rce.json
+    products: Cisco ATA Series Analog Telephone Adaptor
+    offers: [unclear, advice]
+    text: Cisco ATA 190 Series Analog Telephone Adapters Software Release 1.2(3)SR2 will address these vulnerabilities for Cisco ATA 190 Analog Telephone Adapter devices.
+    why: the entry that is filed as a fix says that updates are out, and this sentence that one is to come
+  - file: cisco-sa-20200226-wi-fi-info-disclosure.json
+    products: Cisco IP phone
+    offers: [unclear]
+    text: Cisco will release software updates that address this vulnerability.
+    why: the list of fixed releases is empty and points to the bug IDs
+  - file: cisco-sa-cp6901-dup-cert-82jdjge4.json
+    offers: [never, advice]
+    text: This vulnerability cannot be addressed with software updates.
+    why: the help it gives is a certificate of one's own
+  - file: cisco-sa-cucm-imps-xss-quwkd9yf.json
+    products: Cisco IOS XE Software
+    offers: [clear]
+    text: At the time of publication, this vulnerability affected Cisco Unified CM IM&P.
+    why: IOS XE stands in the list of products only; the title, the text and the releases are about Unified CM IM&P
+  - file: cisco-sa-ece-strd-xss-bqfxo9d2.json
+    offers: [planned]
+    text: 12.6(1) ES2 and earlier Future release
+    why: the table has no other fixed release for a version that is affected
+  - file: cisco-sa-icm-xss-cfcqhxag.json
+    offers: [unclear]
+    text: Cisco plans to release software updates that address this vulnerability.
+    why: the entry that is filed as a fix says that they are out, and no release is named
+  - file: cisco-sa-imc-openred-zayru6d2.json
+    products: Cisco Enterprise NFV Infrastructure Software
+    offers: [none]
+    text: At the time of publication, Cisco had not released updates that address this vulnerability for Cisco 5000 Series ENCS.
+    why: the file lists the ENCS under the name of its software
+  - file: cisco-sa-ipphone-rce-dos-u2psskz3.json
+    products: Cisco Small Business IP Phones
+    offers: [none]
+    text: There is no fixed firmware available at this time.
+    why: it is said of the SPA525G, the only Small Business phone in the advisory
+  - file: cisco-sa-ise-info-exp-vdf8jbyk.json
+    offers: [none]
+    text: Cisco has not released software updates that address CSCwe48929
+    why: the releases in its table repair the other one of the two bugs
+  - file: cisco-sa-ise-priv-esc-kjlp2aw.json
+    cves: [CVE-2023-20193]
+    offers: [never]
+    text: 2.7 and earlier None planned. 2.7P10 3.0 None planned. 3.0P8 3.1 None planned. 3.1P8 3.2 None planned. 3.2P3 3.3 None planned.
+    why: the first column is CVE-2023-20193, the second one CVE-2023-20194
+  - file: cisco-sa-ise-xss-v2bm9jcy.json
+    products: Cisco Secure Firewall Adaptive Security Appliance \(ASA\) Software
+    cves: [CVE-2024-20443]
+    offers: [clear]
+    text: At the time of publication, these vulnerabilities affected Cisco ISE, regardless of device configuration.
+    why: ASA stands in the list of products only; the title, the text and the releases are about ISE
+  - file: cisco-sa-nso-auth-bypass-qnteesp.json
+    products: Cisco Small Business RV Series Router Firmware
+    offers: [never]
+    text: Cisco has not released and will not release software updates to address the vulnerability that is described in this advisory for Cisco RV340 Dual WAN Gigabit VPN Routers.
+    why: the RV340 is the only RV router in the advisory
+  - file: cisco-sa-ratenat-pyvla7wm.json
+    offers: [never, advice]
+    text: Cisco does not plan to fix these sub-commands.
+    why: the update repairs three of the sub-commands, and the advice is to remove the others
+  - file: cisco-sa-roomos-file-write-rhkwegkf.json
+    products: Cisco TelePresence Endpoint Software \(TC/CE\)
+    cves: [CVE-2023-20093]
+    offers: [clear]
+    text: 9 Not vulnerable. — 10 Migrate to a fixed release. Migrate to a fixed release. 11 Future release. RoomOS March 2023
+    why: release 9 is TelePresence CE; from 10 on the software is called RoomOS
+  - file: cisco-sa-roomos-file-write-rhkwegkf.json
+    cves: [CVE-2023-20094]
+    offers: [never]
+    text: 9 No fix planned. — 10 No fix planned. No fix planned. 11 No fix planned. No fix planned.
+    why: the table says so of every release
+  - file: cisco-sa-sni-data-exfil-mfgzxqln.json
+    offers: [planned, advice]
+    text: This advisory will be updated once this solution becomes available.
+    why: it names no fixed release; the help it gives is a Snort rule
+  - file: cisco-sa-snort-smb-3nfhjtr.json
+    products: Cisco Umbrella Insights Virtual Appliance
+    offers: [planned]
+    text: Cisco plans to address these vulnerabilities in Cisco Umbrella SIG, which is cloud based.
+    why: the file lists the cloud service under the name of an appliance; the workaround is for Secure Firewall
+  - file: cisco-sa-snort_filepolbypass-m4x5dgop.json
+    products: Cisco 4000 Series Integrated Services Routers
+    offers: [none]
+    text: At the time of publication, Cisco had not released updates that address the CSCvt28138
+    why: 'it goes on: "portion of this vulnerability", which is the Snort engine on IOS XE; 17.2.1r repairs the other one'
+  - file: cisco-sa-swg-fbyps-3z4qt7p.json
+    offers: [planned, advice]
+    text: Cisco plans to address this vulnerability in Cisco Umbrella Secure Web Gateway, which is cloud based.
+    why: the file lists the cloud service under the name of an appliance
+  - file: cisco-sa-umbrella-open-redire-ugk9dwk4.json
+    offers: [planned]
+    text: Cisco plans to address this vulnerability in Cisco Umbrella, which is cloud based. No user action is required.
+    why: the file has not been revised since, so it doesn't say that this was done
+  - file: cisco-sa-uswg-fdbps-xttrkpp6.json
+    offers: [planned, advice]
+    text: Cisco plans to address this vulnerability in Cisco Umbrella SWG, which is cloud based.
+    why: the file lists the cloud service under the name of an appliance
+  - file: hpe_networking_-_hpesbnw05199.json
+    products: AOS-CX
+    offers: [planned, advice]
+    listed_early: true
+    text: 'upgrade to 10.17.1050 and above, 10.18.2010 and above, or 10.19.0010 and above (ETA: Last week of December 2026).'
+    why: the day is meant for all three releases, as HPE's own bulletin HPESBNW05199 writes it behind each of them
+  - file: icsa-13-011-03.json
+    products: MicroLogix 1100
+    cves: [CVE-2012-6435, CVE-2012-6436, CVE-2012-6437, CVE-2012-6438, CVE-2012-6439, CVE-2012-6441, CVE-2012-6442]
+    offers: [unclear, advice]
+    text: Rockwell has developed and released security patches on July 18, 2012, to address each of the issues.
+    why: no firmware is named for the MicroLogix 1100, and all of its versions are listed as affected
+  - file: icsa-14-086-01a.json
+    products: Concept|ModbusCommDTM sl|PL7|PowerSuite|SFT2841|SoMachine|SoMove|TwidoSuite|UnityLoader
+    offers: [planned, advice]
+    text: For the other products listed above, the updated ModbusDriverSuite will be implemented with each new version of those software products.
+    why: none of those versions is named; the two that are out are OPC Factory Server 3.5 and Unity Pro 8
+  - file: icsa-14-086-01a.json
+    products: Modbus Serial Driver .*
+    offers: [none, advice]
+    text: Until this software can be updated in the vulnerable devices, Schneider Electric recommends a defense-in-depth strategy
+    why: the new driver comes only with OPC Factory Server 3.5 and Unity Pro 8
+  - file: icsa-14-149-02.json
+    cves: [CVE-2014-2354]
+    offers: [never, advice]
+    text: Version 7.3.5, that fixes three of the four identified vulnerabilities
+    why: CVE-2014-2354 is the fourth one; CISA's web page of the advisory adds that Cogent "will not be fixing" it
+  - file: icsa-14-288-01.json
+    cves: [CVE-2014-5421]
+    offers: [none]
+    text: CareFusion is not addressing the hard-coded password for the database in Version 1.0.16
+    why: CVE-2014-5421 is that password
+  - file: icsa-14-353-01c.json
+    products: Siemens ROX 1
+    offers: [planned, advice]
+    text: This security notification will be updated soon to include new firmware updates.
+    why: Siemens' SSA-671683 has an update for ROX 2 only
+  - file: icsa-15-020-02.json
+    cves: [CVE-2014-9198]
+    offers: [none, advice]
+    text: The firmware update does not remove the hard-coded credentials.
+    why: V1.60 IR 04 lets users switch off the FTP server
+  - file: icsa-15-181-01.json
+    offers: [none, advice]
+    text: Baxter has released a new version of the SIGMA Spectrum Infusion System, Version 8, which incorporates hardware and software changes
+    why: it is a new pump, and no update is named for the ones in use
+  - file: icsa-16-105-03.json
+    cves: [CVE-2016-2301]
+    offers: [planned]
+    text: Ecava is planning to address the remaining risk to administrative accounts in an upcoming release.
+    why: CVE-2016-2301 is the flaw that stays open to administrators
+  - file: icsa-17-094-02b.json
+    cves: [CVE-2016-9358, CVE-2017-6041]
+    offers: [never]
+    text: Marel reports that all M3000 terminal based products were at end-of-life in July 2012, and, thus, will not release product fixes to address the identified vulnerabilities.
+    why: CISA's web page of the advisory gives these two flaws to the M3000 terminals only; the firewall update is for the other platform
+  - file: icsa-17-152-02.json
+    offers: [none, advice]
+    text: NXP has confirmed that the vulnerabilities have been mitigated in new versions of silicon revisions with an updated ROM module.
+    why: a chip that is in use can't be updated
+  - file: icsa-19-274-01.json
+    products: Advanced Networking Technology \(ANT\)|Interpeak IPnet TCP/IP Stack|VxWorks 653
+    offers: [unclear]
+    text: 'All affected products: To obtain patches, email PSIRT@windriver.com and indicate the VxWorks major version for which you need source patches.'
+    why: the patches go by VxWorks version, and Wind River's own advisory names none for these three
+  - file: icsa-20-133-02.json
+    products: PI Connector Relay|PI Connector for (?:CygNet|HART-IP|UFL)|PI Data Collection Manager|PI Integrator for Business Analytics|PI Manual Logger
+    offers: [unclear]
+    text: OSIsoft reports not all products have been rebundled to include the affected update.
+    why: CISA's web page of the advisory lists the kits that were released anew, and these are not among them
+  - file: icsa-20-245-01.json
+    products: FR-(?:A800-E|F800-E|E800-EP[AB]) Series|FR-A8NCG|FX3GE-.*|FX3U-ENET.*|FX5-ENET(?:/IP)?|L\d+CPU.*|LJ71E71-100|Q\d+UD.*|Q24DHCCPU-VG?|QJ71(?:E71-100|MT91)|R\d+P?SFCPU
+    offers: [never, advice]
+    text: Mitsubishi Electric has also released the following fixed versions, some products cannot be updated to the fixed version. Please check the Mitsubishi Electric website for details.
+    why: Mitsubishi's 2020-009 names these; the versions that the file gives for them are units built later
+  - file: icsa-21-042-01.json
+    products: uC/TCP-IP \(EOL\)
+    offers: [never]
+    text: uC/TCP-IP (EOL). See general recommendations below. Patched in the latest version of Micrium OS (successor project).
+    why: the patch is in another product
+  - file: icsa-22-153-02.json
+    offers: [planned, advice]
+    text: Illumina has developed a software patch to protect against the remote exploitation of these vulnerabilities and is actively working to provide a permanent software fix
+    why: the patch closes the way in from the network, and the fix is still to come
+  - file: icsa-22-172-01.json
+    products: MELIPC Series .*
+    offers: [never, advice]
+    text: Customers using the MELIPC Series will be unable to update to the fixed version.
+    why: the fixed version is for units built later
+  - file: icsa-22-172-01.json
+    products: MELSEC L Series .*
+    offers: [never, advice]
+    text: Customers using the MELSEC L Series will be unable to update to the respective fixed versions.
+    why: as above
+  - file: icsa-22-172-01.json
+    products: MELSEC Q Series .*
+    offers: [never, advice]
+    text: Customers using the MELSEC Q Series will be unable to update to the respective fixed versions.
+    why: as above
+  - file: icsa-22-200-01.json
+    cves: [CVE-2022-2141]
+    offers: [unclear]
+    text: 'For the web tracking platform: MiCODUS issued an update eliminating loopholes.'
+    why: CVE-2022-2141 is in the text messages that the tracker itself obeys, and no update is named for those
+  - file: icsa-23-026-06.json
+    products: 1732E-.*
+    offers: [none, advice]
+    text: For 1732E, upgrade to the latest firmware to disable the web server.
+    why: that takes the web server out of use; no version is named that repairs it
+  - file: icsa-23-157-02.json
+    products: RJ71EIP91
+    offers: [never, advice]
+    text: To prevent unauthorized access from outside, set the connection to 'Deny connection' in the EtherNet/IP Configuration Tool Connection Permission Change function and disable the module's FTP function, except when configuring with the EtherNet/IP Configuration Tool.
+    why: firmware 06 only lets users switch FTP off; Mitsubishi's 2023-004 says of the module that there are "no plans to release a fixed version"
+  - file: icsa-23-199-05.json
+    offers: [none, advice]
+    text: GeoVision recommends that users of these devices upgrade to newer models with the latest firmware update which they have verified are not vulnerable to this issue
+    why: another camera is no update
+  - file: icsa-24-023-04.json
+    cves: [CVE-2023-40143, CVE-2023-42765, CVE-2023-45222, CVE-2023-45227]
+    offers: [planned, advice]
+    text: The reported cross-site scripting vulnerabilities will be mitigated in a future report.
+    why: these four are those flaws; the word "report" stands for a release
+  - file: icsa-24-023-04.json
+    cves: [CVE-2023-45213]
+    offers: [planned, advice]
+    text: The reported cross-origin resource sharing vulnerability will be mitigated in a future report.
+    why: CVE-2023-45213 is that flaw
+  - file: icsa-24-023-04.json
+    cves: [CVE-2023-45735]
+    offers: [planned, advice]
+    text: The reported code injection vulnerability will be mitigated in a future report.
+    why: CVE-2023-45735 is that flaw
+  - file: icsa-24-023-04.json
+    cves: [CVE-2023-40544]
+    offers: [none, advice]
+    text: Westermo recommends following best practices for hardening, such as restricting access, disable unused services
+    why: CVE-2023-40544 is the transmission in clear text, which no other passage speaks of
+  - file: icsa-24-247-01.json
+    products: L-INX Configurator
+    cves: [CVE-2023-46384, CVE-2023-46386, CVE-2023-46388]
+    offers: [planned]
+    text: Patch will be published in LINX Configurator.
+    why: the advice to update to 8.2.8 doesn't say that it has this patch
+  - file: icsa-24-247-01.json
+    products: LIOB-.*|LVIS-.*
+    cves: [CVE-2023-46386, CVE-2023-46388]
+    offers: [planned]
+    text: Patch will be published as LINX firmware upgrade.
+    why: as above
+  - file: icsa-25-014-03.json
+    products: EcoStruxure™ Power Monitoring Expert \(PME\) 2020
+    offers: [never]
+    text: Power Monitoring Expert 2020 is at its end-of-life support.
+    why: a newer edition is another product
+  - file: icsa-25-014-03.json
+    products: EcoStruxure™ Power SCADA Operation 2020 .*
+    offers: [never]
+    text: Dashboards Module is at its end-of-life support.
+    why: as above
+  - file: icsa-25-162-10.json
+    products: PTZOptics ?(?:PT\d\dX-(?:SDI|NDI|USB|ZCAM)\b.*|PTVL-ZCAM|PTEPTZ-.*)
+    cves: [CVE-2025-35452]
+    offers: [none, advice]
+    text: PTZOptics has provided a fix to the affected versions for the listed CVEs.
+    why: 'the list is on PTZOptics'' own page, which has "Fixed firmware: N/A" and "Change the device''s password" for these cameras; the G3 ones have a fix'
+  - file: icsa-25-266-02.json
+    offers: [none, advice]
+    text: Mitsubishi Electric has released the fixed version as shown below, but updating the product to the fixed version is currently unavailable.
+    why: only units built later have it
+  - file: icsa-26-036-04.json
+    cves: [CVE-2025-34512, CVE-2025-34513, CVE-2025-34517, CVE-2025-34518]
+    offers: [never, advice]
+    text: Ilevia has declined to service this vulnerability, and recommends that customers not expose port 8080 to the internet.
+    why: the file has this text under these four
+  - file: icsa-26-048-04.json
+    offers: [unclear]
+    text: Honeywell recommends users contact Honeywell customer service and technical support at https://www.honeywell.com/us/en/contact/support for patch information.
+    why: all versions are listed as affected, and no fixed one is named
+  - file: icsa-26-211-06.json
+    offers: [planned, advice]
+    text: NASA reports that an official fix is currently under development and is expected to be included in a future software release.
+    why: what is out is a change in the development branch, which NASA offers for the time until then
+  - file: icsa-26-225-14.json
+    products: Metasys 1[23]
+    offers: [never]
+    text: 'Metasys 13: End of support, update to later version'
+    why: the patches are for Metasys 14 and 15; the file says the same of Metasys 12
+  - file: icsa-26-265-09.json
+    offers: [never]
+    text: OpenPLC v3 is end-of-life and is no longer receiving patches, bug fixes, or security updates.
+    why: the way out is v4, which is a new program
+  - file: icsma-17-227-01.json
+    offers: [never]
+    text: For devices released prior to July 1, 2017, BMC Medical and 3B Medical offer no mitigations.
+    why: only devices built later are changed
+  - file: icsma-18-128-01.json
+    cves: [CVE-2018-6020]
+    offers: [none, advice]
+    text: Set the secondary password for the update account to prevent unauthenticated changes to the device configuration.
+    why: both firmware updates that the text names are for CVE-2018-6021
+  - file: icsma-18-179-01.json
+    offers: [planned, advice]
+    text: Medtronic will release several rolling over-the-air product updates that will mitigate the vulnerabilities described within this advisory.
+    why: the file has not been revised since
+  - file: icsma-18-226-01.json
+    products: Xcelera
+    offers: [none, advice]
+    text: 'As an interim mitigation to the vulnerabilities until ISCV Version 3.2 can be applied, Philips recommends that users:'
+    why: 3.2 is a version of IntelliSpace Cardiovascular, which followed Xcelera
+  - file: icsma-21-187-01.json
+    products: Vue PACS
+    cves: [CVE-2012-1708, CVE-2021-33020, CVE-2021-33022]
+    offers: [none, advice]
+    text: Philips recommends configuring the Vue PACS environment per D000763414 - Vue_PACS_12_Ports_Protocols_Services_Guide available on Incenter.
+    why: for these three the text has updates of Vue Motion and Vue Speech only
+  - file: icsma-21-343-01.json
+    offers: [planned, advice]
+    text: Hillrom plans to release software updates to address this vulnerability in their next software release.
+    why: the file has not been revised since
+  - file: sevd-2015-344-01.json
+    products: BMXP342030
+    offers: [never, advice]
+    listed_early: true
+    text: This model has reached its end of life inn 2009. Please apply the mitigations below.
+    why: the file lists v2.80 as fixed for this model too, and has a download for each of the other twelve only
+  - file: sevd-2021-130-04.json
+    cves: [CVE-2021-22733, CVE-2021-22737, CVE-2021-22738]
+    offers: [never, advice]
+    listed_early: true
+    text: Due to hardware limitations, these CVEs will not be fixed
+    why: Schneider's PDF of the advisory names these three; the file calls 2.61 fixed for the first one all the same
+  - file: sevd-2021-159-04.json
+    products: SAGE RTU - C3413 CPU C3412 CPU
+    offers: [never, advice]
+    listed_early: true
+    text: SAGE RTU CPU’s C3413 and C3412 have reached their end of life and are no longer supported.
+    why: the fixed firmware is for the C3414
+  - file: sevd-2022-067-02.json
+    products: ID=10(?:15|18|26|30|31)
+    cves: [CVE-2022-0715]
+    offers: [planned, advice]
+    listed_early: true
+    text: includes a partial remediation for CVE-2022-0715, which will reduce the risk of successful exploitation
+    why: the file recommends the new versions, and doesn't call them fixed for this CVE
+  - file: sevd-2024-254-02.json
+    products: EcoStruxure™ Power Monitoring Expert \(PME\) 2020
+    offers: [never]
+    text: EcoStruxure™ Power Monitoring Expert 2020 is at its end-of-life support.
+    why: a newer edition is another product
+  - file: sevd-2024-254-02.json
+    products: EcoStruxure™ Power SCADA Operation 2020 .*
+    offers: [never]
+    text: EcoStruxure™ Power SCADA Operation 2020 (PSO) - Advanced Reporting and Dashboards Module is at its end-of-life support.
+    why: as above
+  - file: va-26-258-01.json
+    offers: [never]
+    listed_early: true
+    text: arbitrary-location reads of files with an allowed image extension remain possible by design (accepted residual risk)
+    why: 1.6.2 limits the type of the file and not its folder
+  - file: vde-2020-003.json
+    cves: [CVE-2020-9435]
+    offers: [planned, advice]
+    listed_early: true
+    text: To avoid the manual generation of an individual certificate, the devices will be shipped with individual certificates starting with a future release.
+    why: the update leaves the certificate that all devices share in place, and users are told to make one of their own
+  - file: vde-2021-003.json
+    cves: [CVE-2020-35565]
+    offers: [none, advice]
+    listed_early: true
+    text: 'CVE-2020-35565: None Mitigation: Activate bruteforce detection via Security → Fail2Ban → WebLogin'
+    why: the file lists 2.12.1 as fixed for all of the CVEs
+  - file: vde-2021-003.json
+    cves: [CVE-2020-35567]
+    offers: [planned]
+    listed_early: true
+    text: 'CVE-2020-35567: None Note: A proper fix for the underlying issue will come with a future architectural core-system-update.'
+    why: as above
+  - file: vde-2021-009.json
+    products: PSSu-Module for PSS 4000
+    cves: [CVE-2020-35685]
+    offers: [none, advice]
+    listed_early: true
+    text: CVE-2020-35685 wird in diesem Update nicht behoben, da es keine Auswirkungen auf die Sicherheit der verwendeten Dienste und Protokolle (MODBUS/TCP und RAW-TCP) hat.
+    why: the file lists 1.22.2 as fixed for this CVE too
+  - file: vde-2021-009.json
+    products: PNOZ m (?:B1|ES ETH)
+    offers: [never, advice]
+    text: Diese Produkte sind im Feld nicht updatefähig. Sie verwenden eine vom Hersteller vorinstallierte, feste Firmware.
+    why: the note belongs to the two asterisks behind these two in the table
+  - file: vde-2021-009.json
+    products: PSSu-Module for decentralised E/A-System|PNOZ mmc1p ETH|Base-Device PNOZ mxp ETH .*
+    offers: [none, advice]
+    text: '| PSSu-Module für dezentrales E/A-System | siehe Mitigation |'
+    why: the table says only this of these three
+  - file: vde-2021-050.json
+    products: 750-(?:331|352/xxx-xxx|829|831/000-00x|852|880/0xx-xxx|881|889)
+    offers: [none, advice]
+    text: At the moment there are no updates for this version available.
+    why: the notes have this above the table of these eight controllers and couplers
+  - file: vde-2021-050.json
+    products: 750-88(?:2|5/0xx-xxx)
+    offers: [unclear, advice]
+    text: At the moment there are no updates for this version available.
+    why: these two stand neither in that table nor in the one with the updates
+  - file: vde-2021-050.json
+    products: 750-(?:332|36[2345]/xxx-xxx|823|832/000-00x|862|890/0xx-xxx|891|893)
+    cves: [CVE-2021-31345, CVE-2021-31881, CVE-2021-31882, CVE-2021-31883, CVE-2021-31884, CVE-2021-31885, CVE-2021-31886, CVE-2021-31887, CVE-2021-31888, CVE-2021-31889]
+    offers: [clear]
+    text: 'Vulnerable only to CVE-2021-31344, CVE-2021-31346, CVE-2021-31890:'
+    why: the notes have this above the table of these eleven; the file lists all twelve CVEs for them all the same
+  - file: vde-2021-056.json
+    products: 750-8(?:29|31/000-00x)
+    offers: [planned, advice]
+    listed_early: true
+    text: '| 750-829 | >=FW17 | After BACnet certification | | 750-831/000-00x | >=FW17 | After BACnet certification |'
+    why: WAGO's vde-2023-006 of July 2024 still says the same of both
+  - file: vde-2022-040.json
+    products: 750-8(?:29|80/xxx-xxx|81|82|85/xxx-xxx|89)
+    offers: [unclear, advice]
+    listed_early: true
+    text: '| 750-829 | UPDATE B: Available in Q1 2024 |'
+    why: WAGO's vde-2023-006 of July 2024 still has this firmware wait for its BACnet certification
+  - file: vde-2022-048.json
+    offers: [unclear]
+    listed_early: true
+    text: With the next version of Automationworx Software Suite an already implemented remediation measure needs to be corrected
+    why: the file lists 1.90 as fixed, and calls the version after 1.89 the next one
+  - file: vde-2023-006.json
+    products: 750-(?:331|829|831/xxx-xxx|880/xxx-xxx|881|882|885/xxx-xxx|889)
+    offers: [planned, advice]
+    listed_early: true
+    text: '| 750-331 | FW 17 (after BACnet certification) |'
+    why: the file lists FW17 as fixed for these all the same; only for the 750-852 it is "already available"
+  - file: vde-2023-045.json
+    offers: [planned]
+    listed_early: true
+    text: A patch for the WAGO Smart Designer will be available with version 2.34.
+    why: the file lists 2.34 as fixed, and has not been revised since
+  - file: vde-2025-029.json
+    products: AXL F BK ETH XC
+    offers: [unclear]
+    listed_early: true
+    text: fixed firmware versions are available for the items listed in the "Fixed" section.
+    why: that section has FW1.32, and everything up to FW1.33 is listed as affected
+  - file: vde-2025-072.json
+    cves: [CVE-2025-41704, CVE-2025-41705, CVE-2025-41706, CVE-2025-41707]
+    offers: [none, advice]
+    listed_early: true
+    text: Starting with VC:07 the affected devices will be shipped with a fixed firmware.
+    why: no update is named for devices in use
+  - file: vde-2025-083.json
+    offers: [none]
+    listed_early: true
+    text: older firmware versions will not resolve the problem on the new hardware revision, and therefore upgrading both the hardware and firmware is necessary for an effective remediation
+    why: a unit that is in use can't be updated
+  - file: vde-2026-008.json
+    offers: [unclear, advice]
+    listed_early: true
+    text: The updated firmware will be made available as soon as possible, but no later than August 12, 2026.
+    why: that day has passed, and the file has not been revised since
+  - file: vde-2026-009.json
+    offers: [unclear, advice]
+    listed_early: true
+    text: The release of this versions are expected to Q2 2026.
+    why: as above
+  - file: icsa-23-047-01.json
+    products: Solid Edge SE2022
+    cves: [CVE-2022-46345, CVE-2022-46346, CVE-2022-46347, CVE-2022-46348, CVE-2022-46349, CVE-2023-22295, CVE-2023-22321, CVE-2023-22354, CVE-2023-22669, CVE-2023-22670, CVE-2023-22846, CVE-2023-23579, CVE-2023-24564, CVE-2023-24565, CVE-2023-24566, CVE-2023-24581]
+    offers: [never, advice]
+    text: Currently no fix is planned
+    why: the file lists all versions of SE2022 as affected by these; V222.0MP12 repairs the other flaws
+  - file: ssa-491245.json
+    products: Solid Edge SE2022
+    cves: [CVE-2022-46345, CVE-2022-46346, CVE-2022-46347, CVE-2022-46348, CVE-2022-46349, CVE-2023-22295, CVE-2023-22321, CVE-2023-22354, CVE-2023-22669, CVE-2023-22670, CVE-2023-22846, CVE-2023-23579, CVE-2023-24564, CVE-2023-24565, CVE-2023-24566, CVE-2023-24581]
+    offers: [never, advice]
+    text: Currently no fix is planned
+    why: the file lists all versions of SE2022 as affected by these; V222.0MP12 repairs the other flaws
+  - file: icsa-25-065-01.json
+    products: PCULogger
+    offers: [planned]
+    listed_early: true
+    text: If the PCULogger program is used, then update to version 1.2.0* when available.
+    why: filed as "no fix planned", and the words announce one
+  - file: cisco-sa-oct2026-node-js-jj3sq19u.json
+    products: Cisco CloudCenter|Cisco Firepower Extensible Operating System \(FXOS\)|Cisco Secure Malware Analytics
+    offers: [clear]
+    text: If a product is not listed within this advisory, Cisco's review indicates that the product is not affected by these vulnerabilities.
+    why: listed as affected in the file's data, and not in its table of affected products; Malware Analytics is in its list of unaffected ones
+  - file: cisco-sa-erlang-otp-ssh-xyzzy.json
+    products: Cisco Secure Web Appliance
+    offers: [clear]
+    text: section of this advisory are known to be affected by this vulnerability.
+    why: listed as affected in the file's data, and not in its table of affected products
+  - file: cisco-sa-http2-reset-d8kf32vz.json
+    products: Cisco Operational Insights Collector
+    offers: [clear]
+    text: section of this advisory are known to be affected by this vulnerability.
+    why: as above
+  - file: cisco-sa-openssh-rce-2024.json
+    products: Cisco Catalyst SD-WAN
+    offers: [clear]
+    text: "Cisco has confirmed that this vulnerability does not affect the following Cisco products:"
+    why: SD-WAN Controller, Manager and Validator are in that list
+  - file: cisco-sa-java-spring-rce-zx9guc67.json
+    products: Cisco HyperFlex HX Data Platform|Cisco Prime Collaboration Deployment|Cisco Prime License Manager|Cisco Secure Firewall Threat Defense \(FTD\) Software
+    offers: [clear]
+    text: Any product not listed in the Affected Products section of this advisory is to be considered not vulnerable.
+    why: listed as affected in the file's data, and not in its table of affected products

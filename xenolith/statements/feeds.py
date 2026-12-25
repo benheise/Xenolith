@@ -25,6 +25,7 @@ import re
 import tarfile
 import tempfile
 import time
+from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta, timezone
 from itertools import islice
@@ -36,7 +37,7 @@ import yaml
 
 from .. import fetch
 from ..sources import csaf
-from . import names, readers, tables
+from . import drift, names, readers, second, tables
 from .store import Store
 
 OVERLAP = timedelta(days=2)       # a changes list is read again this far back, in case a file was listed late
@@ -441,12 +442,18 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
         silent |= {where} if "stopped answering" in why else set()
         if bad := sorted(bad & {u for u, _ in docs}):
             failing[p["name"]] = bad
-        emptied = sum(not records and store.speaks(url) for url, *_, records in read)
-        if emptied > max(3, sum(r[4] == p["name"] and bool(r[1]) for r in store.documents.rows) * GONE) and not accept:
+        stored = sum(r[4] == p["name"] and bool(r[1]) for r in store.documents.rows)
+        emptied = sum(not records and store.speaks(url) for url, *_, records, _ in read)
+        if emptied > max(3, stored * GONE) and not accept:
             log(f"  ! {p['name']}: {emptied} advisories have no statement any more: has their format changed? {LOOK}")
+            continue
+        if drift.too_many(turned := sum(store.turns(url, records) for url, *_, records, _ in read), stored) and not accept:
+            log(f"  ! {p['name']}: {turned} of {stored} advisories say something else at once than before: has their format changed? {LOOK}")
             continue
         for advisory in read:
             store.put_document(*advisory)
+        if disputed := sum(bool(advisory[-1]) for advisory in read):
+            log(f"  {p['name']}: the second reader disputes a \"fixed\" in {disputed} of the advisories read (`audit --sample` lists them first)")
         total["changed"] += done - failed
         total["failed"] += failed
         total["left"] += len(todo) - done
@@ -462,11 +469,32 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
     return total
 
 
+def _doubts(doc: dict, url: str) -> Callable[[str, str], str]:
+    """What the second reader holds against "an update is out", for a CVE and a product ID. A file that it can't read is one for a person."""
+    try:
+        doubts = {(csaf.corrected_cve(url, cve), pid): words for (cve, pid), words in second.doubts(doc).items()}
+    except Exception as e:  # noqa: BLE001 - an odd file must not keep the first reader from reading it
+        unreadable = f"(the second reader could not read this file: {type(e).__name__}: {e})"
+        return lambda cve, pid: unreadable
+    return lambda cve, pid: doubts.get((cve, pid), "")
+
+
+def _disputed(doubts: Callable[[str, str], str], records: list[dict]) -> list[list]:
+    """[[CVEs, supplier, product, sentence], ...] for the products that the first reader calls fixed and the second one doubts."""
+    found: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    for r in records:
+        for product in {p for (status, _), products in r["rows"].items() if status == "f" for p in products}:
+            if words := next(filter(None, (doubts(r["cve"], pid) for pid in sorted(r["ids"].get(product, ())))), ""):
+                found[*product, words].add(r["cve"])
+    return [[sorted(cves), *key] for key, cves in sorted(found.items())]
+
+
 def read_advisory(provider: dict, url: str, release: str, doc: dict) -> tuple:
     """What Store.put_document takes for one advisory. A document without a CVE or a product status is kept as read,
     with nothing in it."""
     if not csaf.is_advisory(doc):
         raise fetch.FetchError(f"{url}: not a CSAF file")
+    doubts = _doubts(doc, url)                           # before anything is put right in it: the second reader takes the file as it was published
     csaf.correct(doc, url)
     records = ADVISORY_READERS[provider.get("reader", "")](doc, publisher=provider["name"], supplier=provider.get("supplier", ""), skip=provider.get("skip_products") or (),
                                                            product_ids=provider.get("product_ids", ""), loose_categories=bool(provider.get("loose_categories")))
@@ -481,7 +509,7 @@ def read_advisory(provider: dict, url: str, release: str, doc: dict) -> tuple:
         rows = by_cve.setdefault(r["cve"], {})
         for k, products in r["rows"].items():
             rows[k] = rows.get(k, set()) | products
-    return url, release, date, document.get("title") or url.rsplit("/", 1)[-1], provider["name"], page, list(by_cve.items())
+    return url, release, date, document.get("title") or url.rsplit("/", 1)[-1], provider["name"], page, list(by_cve.items()), _disputed(doubts, records)
 
 
 # ---------------------------------------------------------------- the run
@@ -533,6 +561,8 @@ def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], onl
             held, now = (st.get("counts") or {}).get("cves", 0), store.counts()["cves"]
             if feed["kind"] not in ("tracked", "advisories") and held - now > max(20, held * GONE) and not full:
                 raise fetch.FetchError(f"statements on {held - now} of {held} CVEs would go; {LOOK}")
+            if feed["kind"] != "advisories" and not full and drift.too_many(*(turned := store.turned())):
+                raise fetch.FetchError("{} of {} CVEs would have another answer at once than before; {}".format(*turned, LOOK))
         except Exception as e:  # noqa: BLE001 - whatever a feed answers, the others are read
             what = str(e) if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
             log(f"  ! not read, keeping the stored statements: {what}")

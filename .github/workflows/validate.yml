@@ -25,9 +25,19 @@ jobs:
       - name: Check community/assertions.csv
         run: python -m xenolith community --check
 
-      - name: Site data builds, and old product links keep working
+      # A change of ours must not turn a statement around that somebody has compared with the advisory. The second command shows what else it turns.
+      - name: The census still gives the known answers
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          python -m xenolith audit
           git fetch --depth 1 origin "$BASE"
-          python tools/check_moved.py "$BASE"
+          python -m xenolith audit --against "$BASE" || echo "::warning::This pull request could not be compared with $BASE"
+
+      - name: Site data builds, and old product links keep working
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python tools/check_moved.py "$BASE"
+
+      - name: The site's pages show the known answers
+        run: python -m xenolith audit --site docs

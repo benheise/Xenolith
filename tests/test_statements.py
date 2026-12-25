@@ -408,11 +408,51 @@ def test_microsofts_numbers_get_a_name_and_its_own_words_beat_fixed():
     assert read("CVE-2023-23378", "10378", update) == {"Windows Server 2012": ("d", "")}
 
 
+def _microsoft(cve: str, action: str, *updated: str, note: str = "") -> dict:
+    """One of Microsoft's files: Server SE and Server 2019 (two editions) are listed as fixed, `updated` are the ones it names an update for."""
+    products = {"1": "Exchange Server SE", "2": "Exchange Server 2019 x64", "3": "Exchange Server 2019 x86"}
+    tree = _vendor("Microsoft", *({"category": "product_name", "name": name.rsplit(" x", 1)[0], "product": {"product_id": pid, "name": name}} for pid, name in products.items()))
+    doc = _csaf(tree, [{**_status(fixed=list(products)), "cve": cve, "remediations": [
+        {"category": "vendor_fix", "details": "15.2:Security Update:https://support.microsoft.com/help/5071547", "url": "https://support.microsoft.com/help/5071547", "product_ids": [pid]} for pid in updated]}])
+    doc["document"]["notes"] = [{"title": "Customer Action", "text": action}, {"title": "FAQ", "text": note}]
+    return doc
+
+
+def _read_microsoft(doc: dict, cve: str) -> dict[str, str]:
+    """product -> status in the every-CVE feed, checked against the watchlist's."""
+    rows, _ = csaf.parse_advisory(json.loads(json.dumps(doc)), "https://example.com/a.json", {cve: "exchange"}, "Microsoft", supplier="Microsoft")
+    said = {name: status for name, (status, _) in _rows(feeds.DOC_READERS["microsoft"](doc), cve).items()}
+    assert {a["product"]: {"fixed": "f", "affected": "l", "workaround": "w"}[a["cves"][cve]] for a in rows} == said
+    return said
+
+
+def test_microsofts_fixed_needs_an_update():
+    """Exchange CVE-2026-145693: "fixed" and "Customer Action: Required", no update, and Microsoft's blog says that the fix is still to come."""
+    cve, required = "CVE-2099-0001", "Required. The vulnerability documented by this CVE requires customer action to resolve."
+    assert _read_microsoft(_microsoft(cve, required), cve) == {"Exchange Server SE": "l", "Exchange Server 2019": "l"}
+    assert _read_microsoft(_microsoft(cve, required, "2"), cve) == {"Exchange Server SE": "l", "Exchange Server 2019": "f"}               # one edition's update speaks for the other
+    assert _read_microsoft(_microsoft(cve, "Not required. Microsoft has fixed its service."), cve) == {"Exchange Server SE": "f", "Exchange Server 2019": "f"}
+    numbered = _microsoft(cve, required)
+    numbered["product_tree"]["branches"][0]["branches"][0] = _product("Exchange Server SE", ("15.02.2562.035", "1"))
+    assert _read_microsoft(numbered, cve) == {"Exchange Server SE": "f", "Exchange Server 2019": "l"}                                     # the fixed build says enough
+
+
+def test_microsofts_words_on_how_the_update_comes(monkeypatch):
+    cve, required = "CVE-2099-0001", "Required."
+    known = csaf._microsoft_products()
+    monkeypatch.setattr(csaf, "_microsoft_products", lambda: {**known, "fixed_by_text": {cve: {"text": "The app updates itself from the store."}}})
+    assert set(_read_microsoft(_microsoft(cve, required, note="<p>The app updates&nbsp;itself **from the store**.</p>"), cve).values()) == {"f"}
+    assert set(_read_microsoft(_microsoft(cve, required, note="The update will come later."), cve).values()) == {"l"}                    # the passage has to be there still
+    monkeypatch.setattr(csaf, "_microsoft_products", lambda: {**known, "fixed_by_text": {}, "not_fixed": {cve: {"category": "workaround", "products": ["Exchange Server SE"], "text": "x"}}})
+    assert _read_microsoft(_microsoft(cve, required, "2", "3"), cve) == {"Exchange Server SE": "w", "Exchange Server 2019": "f"}
+
+
 def test_the_list_of_microsofts_numbers_is_whole():
     known = csaf._microsoft_products()
     assert all(re.fullmatch(r"\d{4,}", number) and name.strip() for number, name in known["products"].items())
-    assert all(re.fullmatch(r"CVE-\d{4}-\d{4,}", cve) for cve in [*known["files"], *known["not_fixed"]])
+    assert all(re.fullmatch(r"CVE-\d{4}-\d{4,}", cve) for cve in [*known["files"], *known["not_fixed"], *known["fixed_by_text"]])
     assert all(says["category"] in ("workaround", "no_fix_planned") and says["text"] for says in known["not_fixed"].values())
+    assert all(len(says["text"]) > 25 and says.get("source", "https://").startswith("https://") for says in [*known["fixed_by_text"].values(), *known["not_fixed"].values()])
 
 
 def test_fortinet_fixed_releases_are_not_listed_as_unaffected():
@@ -870,8 +910,8 @@ def test_a_file_that_names_another_company_as_the_maker(tmp_path, web, monkeypat
 def test_remedies_read_by_hand_name_the_passage_and_the_reason():
     entries = yaml.safe_load(csaf.CORRECTIONS.read_text())["remedies"]
     for c in entries:
-        assert set(c) <= {"file", "products", "cves", "offers", "text", "why"} and c["file"].endswith(".json") and c["why"], c
-        assert c["offers"] and set(c["offers"]) <= {"fix", "planned", "none", "never", "advice", "unclear"}, c
+        assert set(c) <= {"file", "products", "cves", "offers", "listed_early", "text", "why"} and c["file"].endswith(".json") and c["why"], c
+        assert c["offers"] and set(c["offers"]) <= {"fix", "planned", "none", "never", "advice", "unclear", "clear"} and c.get("listed_early", True) is True, c
         assert len(c["text"]) > 25 and c["text"] == " ".join(c["text"].split()) and re.compile(c.get("products", "")), c
         assert all(re.fullmatch(r"CVE-\d{4}-\d{4,}", cve) for cve in c.get("cves", [])) and c.get("cves", ["any"]), c
     assert len(entries) == len({(c["file"], c.get("products"), *c.get("cves", [])) for c in entries}) == sum(len(known["offers"]) for known in csaf._corrections().values())

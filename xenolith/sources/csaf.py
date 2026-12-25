@@ -16,11 +16,12 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 import io
 import json
 import re
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -33,14 +34,15 @@ from .. import fetch
 from ..catalog import Catalog
 from ..identity import decoded
 from ..model import VERDICT_PRIORITY, make_assertion, read_ndjson, slug, stamp, write_ndjson
-from ..statements import packages, remedies, subjects
+from ..statements import cisco, drift, packages, remedies, subjects
 
 SOURCE_ID = "csaf"
 # Bump when parse_advisory extracts more: documents that matched the watchlist
 # are re-fetched once so their stored statements pick up the new fields.
 # 2: CPEs from product_identification_helper; 3: CPE 2.2 URIs; 4: installed_on names the installed product, A-B
-# product IDs; 5: "fixed" and "workaround" only where a remediation's text offers one; 6: and offers it to this product
-PARSER_VERSION = 6
+# product IDs; 5: "fixed" and "workaround" only where a remediation's text offers one; 6: and offers it to this product;
+# 7: Cisco's tables of releases, updates that leave a flaw out, "fixed" releases that are only announced
+PARSER_VERSION = 7
 # Relationship categories where product_reference can be the product the statement is about
 # (see _installed_is_the_product). For the component categories (default_component_of and the
 # like, Red Hat's package-in-a-product) the product is always relates_to_product_reference.
@@ -158,13 +160,25 @@ def correct(doc: dict, url: str) -> None:
             b["name"] = known["makers"].get(b.get("name"), b.get("name"))
         branches += b.get("branches") or []
     vulns = doc.get("vulnerabilities") or []
-    texts = [r.get("details") for v in vulns for r in v.get("remediations") or []] + [n.get("text") for n in (doc.get("document") or {}).get("notes") or []]
+    texts = [r.get("details") for v in vulns for r in v.get("remediations") or []]
+    document = doc.get("document") or {}
+    texts += [n.get("text") for part in (document, *vulns) for n in part.get("notes") or []]
+    texts += [r.get("summary") for r in (document.get("tracking") or {}).get("revision_history") or []]
     said = "\n".join(" ".join(str(t).split()) for t in texts)
     for vuln in vulns:
         vuln["cve"] = known["cves"].get(vuln.get("cve"), vuln.get("cve"))
-        by_hand = [(c.get("products", ".*"), frozenset(c["offers"])) for c in known["offers"] if vuln["cve"] in c.get("cves", [vuln["cve"]]) and c["text"] in said]
-        if by_hand:
-            vuln[remedies.BY_HAND] = by_hand
+        held = [c for c in known["offers"] if vuln["cve"] in c.get("cves", [vuln["cve"]]) and c["text"] in said]
+        if held:
+            vuln[remedies.BY_HAND] = [(c.get("products", ".*"), frozenset(c["offers"])) for c in held]
+        if early := [c.get("products", ".*") for c in held if c.get("listed_early")]:
+            names, status = index_product_tree(doc.get("product_tree") or {})[0], vuln.get("product_status") or {}
+            is_early = lambda pid: any(re.fullmatch(p, (names.get(pid) or {}).get("product") or pid) for p in early)
+            vuln["product_status"] = {**status, **{kind: [pid for pid in status[kind] or [] if not is_early(pid)] for kind in remedies.RELEASED if kind in status}}
+
+
+def corrected_cve(url: str, cve: str) -> str:
+    """The CVE that a supplier's file means by an ID."""
+    return (_corrections().get(_file_name(url)) or {"cves": {}})["cves"].get(cve, cve)
 
 
 def corrected_release(url: str, release: str) -> str:
@@ -182,9 +196,35 @@ def _microsoft_products() -> dict[str, dict]:
     return {**known, "products": {str(number): name for number, name in known["products"].items()}}
 
 
+def _plain(text: str) -> str:
+    """A text without its HTML and Markdown marks, the way a person copies it from the page."""
+    return re.sub(r" (?=[.,;:)])", "", " ".join(html.unescape(re.sub(r"<[^>]+>|\*\*", " ", text)).split()))
+
+
+def _told(doc: dict, says: dict | None) -> bool:
+    """Whether an advisory's text still has the words that a person read as "this is how you get the update"."""
+    texts = (n.get("text") or "" for part in (doc.get("document") or {}, *(doc.get("vulnerabilities") or [])) for n in part.get("notes") or [])
+    return bool(says) and ("source" in says or any(_plain(says["text"]) in _plain(text) for text in texts))
+
+
+def _without_update(doc: dict, vuln: dict, named: dict[str, dict]) -> list[str]:
+    """The products that one of Microsoft's files lists as fixed, asks customers to act on, and names no update for.
+
+    That is how the file for Exchange CVE-2026-145693 looked while Microsoft's own blog said that the fix was still to come.
+    Files about cloud services say "Not required" and are left alone."""
+    action = next((str(n.get("text") or "") for n in (doc.get("document") or {}).get("notes") or [] if n.get("title") == "Customer Action"), "")
+    updates = {pid for r in vuln.get("remediations") or [] if r.get("category") == "vendor_fix" for pid in r.get("product_ids") or []}
+    if not action.startswith("Required") or updates - set(named):      # an update for a product that the file does not name
+        return []
+    updated = {named[pid]["product"] for pid in updates}
+    return [pid for pid in (vuln.get("product_status") or {}).get("fixed") or []
+            if pid not in updates and not (pid in named and (named[pid]["product"] in updated or named[pid].get("version")))]
+
+
 def name_products(doc: dict) -> None:
-    """Name the products that some of Microsoft's files list by number only, from catalog/microsoft_products.yaml.
-    Their "known_affected" products are counted from 1 in every file, and those numbers mean nothing."""
+    """Name the products that some of Microsoft's files list by number only, from catalog/microsoft_products.yaml, and take
+    back "fixed" where no update is named. Their "known_affected" products are counted from 1 in every file, and those numbers
+    mean nothing."""
     known, tree = _microsoft_products(), doc.get("product_tree") or {}
     named, found = index_product_tree(tree)[0], {}
     for vuln in doc.get("vulnerabilities") or []:
@@ -193,10 +233,15 @@ def name_products(doc: dict) -> None:
         listed = known["files"].get(cve) or []
         rest = iter([*listed, *listed[-1:] * len(numbers)])
         found.update({pid: name for pid in numbers if (name := known["products"].get(pid) or next(rest, ""))})
+        named_now = {**{pid: i["product"] for pid, i in named.items()}, **found}
         if says := known["not_fixed"].get(cve):
-            pids = status.get("fixed") or []
-            vuln["product_status"] = {"known_affected": pids}
-            vuln["remediations"] = [{"category": says["category"], "details": says["text"], "product_ids": pids}]
+            pids = [pid for pid in status.get("fixed") or [] if named_now.get(pid) in says.get("products", [named_now.get(pid)])]
+            others = status if "products" in says else {}
+            status = vuln["product_status"] = {"fixed": [p for p in others.get("fixed") or [] if p not in pids], "known_affected": [*(others.get("known_affected") or []), *pids]}
+            vuln["remediations"] = [*((vuln.get("remediations") or []) if others else []), {"category": says["category"], "details": says["text"], "product_ids": pids}]
+        if silent := [] if _told(doc, known["fixed_by_text"].get(cve)) else _without_update(doc, vuln, named):
+            vuln["product_status"] = {**status, "fixed": [p for p in status["fixed"] if p not in silent], "known_affected": [*(status.get("known_affected") or []), *silent]}
+            vuln[remedies.BY_HAND] = [(re.escape(named_now[p]), frozenset({"unclear"})) for p in silent if p in named_now] + list(vuln.get(remedies.BY_HAND) or ())
     if found:
         doc["product_tree"] = {**tree, "full_product_names": [*(tree.get("full_product_names") or []), *({"product_id": pid, "name": name} for pid, name in found.items())]}
 
@@ -220,14 +265,19 @@ def version_for(info: dict, status: str) -> str:
     return ", ".join(pick or choices)
 
 
-def undefined_product(pid: str, pattern: str = "") -> dict | None:
-    """What to call a product ID that a document uses and never defines: the product a provider's
-    `product_ids` pattern finds in it ("PANW-PAN-OS-464"), else the ID itself. None for a bare number."""
-    m = re.match(pattern, pid) if pattern else None
-    if m:
-        name = m["product"]
-        return {"vendor": None, "product": name if name == "PAN-OS" else name.replace("-", " "), "version": ""}
-    return None if re.fullmatch(r"\d+(?:-\d+)*", pid) else {"vendor": None, "product": pid, "version": ""}
+def undefined_products(pids: Iterable[str], pattern: str = "") -> dict[str, dict]:
+    """What to call the product IDs that a document uses and never defines: the product a provider's
+    `product_ids` pattern finds in one ("PANW-PAN-OS-464"), else the ID itself. A bare number is left out."""
+    out = {}
+    for pid in pids:
+        if m := re.match(pattern, pid) if pattern else None:
+            name = m["product"] if m["product"] == "PAN-OS" else m["product"].replace("-", " ")
+        elif re.fullmatch(r"\d+(?:-\d+)*", pid):
+            continue
+        else:
+            name = pid
+        out[pid] = {"vendor": None, "product": name, "version": ""}
+    return out
 
 
 def _words(text: str) -> str:
@@ -250,9 +300,10 @@ def _installed_is_the_product(comp: dict, plat: dict | None, publisher: str, tit
     software on Cisco hardware) the device or platform stays the product, as before. It also does when
     the title names it in full: "Pepperl+Fuchs: VMT MSS and VMT IS", of CodeMeter installed with VMT's MSS.
     Else the title counts only where neither side is the publisher's, in a coordinator's file: "TRUMPF:
-    Multiple products affected by Wibu CodeMeter vulnerabilities" names both makers.
+    Multiple products affected by Wibu CodeMeter vulnerabilities" names both makers. Another maker's program
+    on Microsoft's Windows is always itself the product: Schneider files its Easy UPS software under APC.
     """
-    if plat is None:
+    if plat is None or plat.get("vendor") == "Microsoft" and re.match(r"windows\b", plat["product"], re.I) and comp.get("vendor") not in (None, "Microsoft"):
         return True
     comp_named, plat_named = (bool(side.get("vendor")) and _words(f"{side['vendor']} {side['product']}") in _words(title) for side in (comp, plat))
     if plat_named and not comp_named:
@@ -388,6 +439,12 @@ def _package_labels(by_status: dict[str, set[str]], title: str = "") -> dict[str
     return {st: packages.labels(found, True, title) for st, found in packages.without_debug({st: packages.gather(r, sources) for st, r in refs.items()}).items()}
 
 
+# What a row says of its versions where the status alone would mislead: "fixed: <V3.0" would call the open ones the fixed ones, and
+# "workaround" doesn't tell whether to wait for an update.
+UPDATE_OUT = "affected, update out"
+NO_FIX_PLANNED = {status: f"{status}, no fix planned" for status in ("affected", "workaround")}
+
+
 def _rollup(statuses: list[str]) -> str:
     """Product-level status across versions: a published fix wins, then workaround."""
     s = set(statuses)
@@ -419,20 +476,21 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
     title = document.get("title") or tracking.get("id") or ""
     names, groups = index_product_tree(doc.get("product_tree") or {}, publisher, title)
     if reader == "cisco":
-        doc, _ = remedies.cisco(doc, {pid: info["product"] for pid, info in names.items()})
+        doc, _ = cisco.corrected(doc, {pid: info["product"] for pid, info in names.items()})
     loose_categories = loose_categories and not remedies.republished(doc)
     used = {pid for v in doc.get("vulnerabilities") or [] for pids in (v.get("product_status") or {}).values() for pid in pids or []}
     names.update(_composites(used, names))
-    doc, names = remedies.postponed(doc, names)
+    doc, names = remedies.postponed(remedies.overruled(doc, names, groups), names)
+    names.update(undefined_products(used - names.keys(), product_ids))
     products = subjects.Products({pid: (info["vendor"] or "", info["product"] or pid) for pid, info in names.items() if pid in used})
 
     skipped, unnamed = set(skip_products), unnamed_supplier(document, publisher)
     azure = packages.azure_packages(doc) if provider == "Microsoft" else {}
     all_cves: list[str] = []
-    # (component, supplier, product) -> {cve: {version: status}}
-    rows: dict[tuple[str, str, str], dict[str, dict[str, str]]] = {}
+    # (component, supplier, product) -> {cve: {version: (status, what the row says of the version)}}
+    rows: dict[tuple[str, str, str], dict[str, dict[str, tuple[str, str]]]] = {}
     row_cpes: dict[tuple[str, str, str], set[str]] = {}
-    unclear: set[tuple[str, str, str]] = set()
+    remarks: dict[tuple[str, str, str], str] = {}                # what the watchlist has no status for, so the row says it
     for vuln in doc.get("vulnerabilities") or []:
         cve = str(vuln.get("cve") or "").upper()
         if cve:
@@ -440,7 +498,7 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
         comp = cve_map.get(cve)
         if not comp:
             continue
-        offers = remedies.offers(vuln, groups, products, loose=loose_categories)
+        offers = remedies.superseded(vuln, remedies.offers(vuln, groups, products, loose=loose_categories), names)
         azure_fixes = packages.azure_fixes(vuln, azure)
         absent: set[str] = set()
         for f in vuln.get("flags") or []:
@@ -457,7 +515,7 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
                     st = next((meant for offer, meant in (("fix", "fixed"), ("clear", "not_affected"), ("advice", "workaround")) if offer in offered), st)
                 elif base == "not_affected" and pid in absent:
                     st = "absent"
-                info = names.get(pid) or undefined_product(pid, product_ids)
+                info = names.get(pid)
                 if info is None or info["product"] in skipped or NO_PRODUCT.fullmatch(info["product"]):
                     continue                                     # Microsoft's file for CVE-2026-31431 lists "0-5" and defines no such product
                 v = version_for(info, base)
@@ -472,26 +530,39 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
                 if info.get("cpe"):
                     row_cpes.setdefault(key, set()).add(info["cpe"])
                 versions = rows.setdefault(key, {}).setdefault(cve, {})
-                if base == "affected" and st not in ("fixed", "not_affected") and "unclear" in offered:
-                    unclear.add(key)
-                prev = versions.get(v)
-                versions[v] = st if prev is None else min(prev, st, key=VERDICT_PRIORITY.index)
+                told = st
+                if base == "affected" and st == "fixed" and pid not in azure:                # an Azure Linux label names the build with the fix
+                    told = UPDATE_OUT
+                elif base == "affected" and "never" in offered:
+                    told = NO_FIX_PLANNED.get(st, st)
+                    if not v and told != st:
+                        remarks.setdefault(key, "no fix is planned")
+                elif base == "affected" and st in NO_FIX_PLANNED and "unclear" in offered:
+                    remarks[key] = remedies.UNCLEAR
+                listed = [x for x in (versions.get(v), (st, told)) if x]
+                # A product without version labels stands under "affected" and under "fixed": its maker has a fixed release (PAN-OS CVE-2017-15944).
+                released = [x for x in listed if x == ("fixed", "fixed")]
+                versions[v] = released[0] if released and not v else min(reversed(listed), key=lambda x: VERDICT_PRIORITY.index(x[0]))
 
     out = []
+    named = {vendor for _, vendor, product in rows if not SORT_OF_PRODUCT.fullmatch(product)}
     for (comp, vendor, product), per_cve in rows.items():
-        cves = {cve: _rollup(list(vmap.values())) for cve, vmap in per_cve.items()}
+        if vendor in named and SORT_OF_PRODUCT.fullmatch(product):       # "Firmware", next to the devices it runs on
+            continue
+        cves = {cve: _rollup([st for st, _ in vmap.values()]) for cve, vmap in per_cve.items()}
         by_status: dict[str, set[str]] = {}
         for vmap in per_cve.values():
-            for ver, st in vmap.items():
+            for ver, (_, told) in vmap.items():
                 if ver:
-                    by_status.setdefault(st, set()).add(ver)
+                    by_status.setdefault(told, set()).add(ver)
         said = _package_labels(by_status, title) if rpm_labels else {st: sorted(vs) for st, vs in by_status.items()}
+        order = (*VERDICT_PRIORITY[:VERDICT_PRIORITY.index("fixed")], *NO_FIX_PLANNED.values(), UPDATE_OUT, *VERDICT_PRIORITY)
         version = "; ".join(
             f"{st.replace('_', ' ')}: {', '.join(vs[:8])}{' …' if len(vs) > 8 else ''}"
-            for st, vs in sorted(said.items(), key=lambda kv: VERDICT_PRIORITY.index(kv[0]))
+            for st, vs in sorted(said.items(), key=lambda kv: order.index(kv[0]))
         )
-        if (comp, vendor, product) in unclear:                   # the watchlist has no status for this, so the row says it
-            version = f"{version[:298 - len(remedies.UNCLEAR)]}; {remedies.UNCLEAR}" if version else remedies.UNCLEAR
+        if remark := remarks.get((comp, vendor, product)):
+            version = f"{version[:298 - len(remark)]}; {remark}" if version else remark
         out.append(make_assertion(
             component=comp,
             supplier=vendor,
@@ -594,6 +665,15 @@ def _filename_cve(url: str) -> str | None:
     return f"CVE-{m.group(1)}-{m.group(2)}" if m else None
 
 
+def _answers(rows: Iterable[dict]) -> dict[str, dict[tuple[str, str], set[str]]]:
+    """{address of the advisory: {(CVE, product): statuses}} of watchlist rows."""
+    out: dict[str, dict[tuple[str, str], set[str]]] = defaultdict(lambda: defaultdict(set))
+    for a in rows:
+        for cve, status in a["cves"].items():
+            out[a["source_url"]][cve, a["product_key"]].add(status)
+    return out
+
+
 PROVIDER_OPTIONS = ("supplier", "rpm_labels", "product_ids", "reader", "loose_categories", "regenerated")      # what parse_advisory takes
 
 
@@ -636,6 +716,7 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
     existing = list(read_ndjson(store_path))
     refreshed: set[str] = set()
     new_assertions: list[dict] = []
+    same_parser = {u for u, st in state.items() if st.get("pv") == PARSER_VERSION}       # a change of ours may turn any number of answers
 
     why: list[str] = []
     release = dict(batch)
@@ -658,6 +739,11 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
         state[url] = {"r": release[url], "c": cves, "x": sorted(set(cves) & watch), "pv": PARSER_VERSION}
         refreshed.add(url)
         new_assertions.extend(assertions)
+    answers = lambda rows: _answers(a for a in rows if a["source_url"] in same_parser)
+    before, after = answers(existing), answers(new_assertions)
+    turned = sum(drift.turned(before[u], after[u]) for u in before.keys() & after.keys())
+    if drift.too_many(turned, stored := len({a["source_url"] for a in existing})):
+        raise fetch.FetchError(f"{turned} of {stored} advisories say something else at once than before: has their format changed? The stored rows are kept until someone looks")
     if why:
         waiting = len(batch) - stats["fetched"] - stats["errors"]
         stats["remaining"] += waiting

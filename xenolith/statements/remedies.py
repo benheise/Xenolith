@@ -24,6 +24,7 @@ import re
 from collections import defaultdict
 from datetime import date
 from functools import lru_cache
+from typing import Iterable
 
 from .subjects import Part, Products
 
@@ -114,7 +115,7 @@ _TOLD = _any(
     r"\b(?:corrected|fixed|remediated|resolved|addressed|(?:is|are|was|were|been) closed)\b(?: [\w'’-]+){0,2}? (?:in|on|by|since|with|through)\b",
     rf"\b(?:includ|contain)\w* (?:an? |the |all )?(?:partial )?(?:fix(?:es)?|remediations?|corrections?|fixed version)\b|\b(?:fix(?:es)?|{_NUMBER}) available\b|\b(?:remediation|updated [^.;]{{0,60}}?) is available for\b",
     r"\bnon-?\s?(?:affected|vulnerable)(?: \w+)? versions?\b|\bupdated firmware\b|\bwith (?:a |the )?fixed firmware\b|\bsolves the (?:problem|issue|vulnerabilit)|\bfor the latest version\b",
-    rf"\bdownload(?:ed|ing)?(?: and \w+)? (?:the|an?|this)\b|\b(?:pull|get|obtain)\b{_GAP}{{0,40}}?\b(?:images?|firmware|software)\b|\b(?:re)?install\w*\b[^.;]{{0,30}}?\b(?:latest|newest)\b|\bpatch will be installed\b",
+    rf"\bdownload(?:ed|ing)?(?: and \w+)? (?:the|an?|this)\b|\b(?:pull|get|obtain)\b{_GAP}{{0,40}}?\b(?:images?|firmware|software)\b|\b(?:re)?install\w*\b[^.;]{{0,30}}?\b(?:latest|newest)\b",
     # Oracle's patches, and the names that Microsoft gives to Office's, Edge's and .NET's updates
     r"^Oracle customers with valid support contracts\b|^(?:Release Notes|Click to Run)$",
     # "FixTool_Aug2025", "SP1 CP B14081", and nothing more; "V10.4.4 or later version does not contain ptmcast.exe"
@@ -159,6 +160,10 @@ _NONE = _any(
     r"(?<!workaround )(?<!mitigation )\bdoes not (?:\w+ )?(?:resolve|fix|address|correct|remediate|eliminate) (?:the|this|these|all|any)\b",
     r"\bnot (?:capable of|able to) (?:accept|receiv|tak)\w* (?:the|this|these|any) (?:\w+ )?(?:update|upgrade|patch|firmware)\w*",
 )
+# "Version 1.3.4, which includes fixes for most of these vulnerabilities, has been released": it does not say which
+_FOR_MOST = re.compile(r"\b(?:fix|address|remediat|resolv|correct)\w*\b[^.;]{0,20}? (?:most|some|many|several) of (?:the|these|those)\b[^.;]{0,20}?\bvulnerabilit|\b(?:most|some|many|several) of (?:the|these|those) vulnerabilities (?:are|were|have been) (?:fixed|addressed|remediated|resolved|corrected)\b", re.I)
+# "Customer can uninstall System Monitor application using installer available for download here": nothing newer takes its place
+_TAKEN_OUT = re.compile(r"(?:^|(?<=[.;:]))(?![^.;]*(?:\bre-?install|\bnew(?:er)?\b|\blatest\b|\bupdat|\bupgrad|\bbefore\b|\binstall(?:ing)? (?:the|a|version)\b))[^.;]*\buninstall(?:ing)?\b[^.;]*[.;]?", re.I)
 # "CVE-2020-14479 does not have a fix in place", not "users who do not have a fixed version"
 _OPEN_FLAW = re.compile(r"\b(?:CVE-\d{4}-\d{4,}|(?:this|the) (?:\w+ )?(?:vulnerability|issue|flaw)) (?:currently |still )?does not (?:currently |yet )?have an? (?:fix|patch|update)\b", re.I)
 # Only new units come with it: "has released the fixed version, but updating the product to the fixed version is not available"
@@ -173,6 +178,7 @@ _PLANNED = _any(
     r"\b(?:upcoming|forthcoming|future|next) (?:\w+ ){0,2}(?:version|release|update|firmware|patch|fix)(?:e?s)?\b|\bforecast release\b|\bunder development\b|\bin development\b",
     r"\bas soon as (?:it|they|the|a)\b[^.;]{0,60}\bavailable\b|\b(?:when|once|until)\b[^.;]{0,60}\b(?:becomes?|(?:is|are) made) available\b|\bwhen (?:the|an?|this|these|it|they)\b[^.;]{0,40}\b(?:is|are) (?:available|released)\b|\buntil (?:\w+ ){1,6}(?:is|are) available\b|\bwhen (?:made )?available\b|\bnot yet (?:released|available|scheduled)\b",
     r"\b(?:when|once|until|as soon as)\b[^.;]{0,40}? releases (?:the|its|an?|this|these)\b|\bas (?:\w+ ){1,5}(?:is|are|become) (?:released|available)\b|\b(?:when released|upon availability)\b|\b(?:once|until) (?:the|a|an)\b[^.;]{0,40}\b(?:is|are|has been|have been) (?:released|delivered|provided|published)\b",
+    r"\(pending\)",
 )
 # The update a text names is itself still to come: "Update to version 3.3.5 ... expected to be released in September".
 _NOT_OUT = _any(
@@ -180,9 +186,9 @@ _NOT_OUT = _any(
     rf"\b(?:{_UPDATE}\b|{_NUMBER})[^.;]{{0,90}}?\bwill (?:soon |also |then |shortly )?be (?:available|released|provided|published|made available)\b",
     r"\b(?:until|as soon as|once|when) (?:it|they|the|a|an|this|these)\b[^.;]{0,60}\b(?:available|released|delivered)\b|\bwhen (?:made )?(?:available|released)\b|\bas (?:\w+ ){1,5}(?:is|are|become) (?:released|available)\b|\b(?:yet to be released|upon availability)\b"
     r"|\b(?:when|once|until|as soon as)\b[^.;]{0,40}? releases (?:the|its|an?|this|these)\b",
-    r"\((?:planned|expected|scheduled|available (?:in|from)|ETA)\b[^)]*\)",
+    r"\((?:planned|pending|expected|scheduled|available (?:in|from)|ETA)\b[^)]*\)",
 )
-_IN_BRACKETS = re.compile(r"\((?:planned|expected|scheduled|available (?:in|from)|ETA)\b", re.I)
+_IN_BRACKETS = re.compile(r"\((?:planned|pending|expected|scheduled|available (?:in|from)|ETA)\b", re.I)
 _OUT = re.compile(rf"\b(?:has|have) already (?:released|published|provided|issued)\b[^.;]{{0,30}}?\b{_UPDATE}\b|\bor (?:use |install |apply )?the hot-?fix\b"
                   rf"|\bshould install the updated version immediately\b|{_NUMBER} is (?:reported|confirmed) to (?:fix|address|resolve)\b", re.I)
 # "This advisory will be updated as further details and/or software updates become available", a vendor's rule
@@ -212,6 +218,7 @@ _ADVICE_AFTER = re.compile(r"\b(?:other than (?!updat|install|apply|upgrad)|exce
 _POINTER = _any(
     r"^\W*for (?:more|additional|further|detailed)\b[^.;]{0,40}\binformation\b|^\W*(?:please )?(?:see|refer to|consult|read)\b|^\W*(?:additional|more|further) (?:information|details)\b",
     r"^\W*(?:please )?contact\b|^\W*users? (?:are|is) (?:encouraged|advised|invited) to contact\b|\bplease refer to .workarounds. section guidance\b",
+    r"^\W*(?:the|this) (?:[\w-]+ ){0,3}advisory is available\b[^.;]*\W*$|^\W*releases are subject to country[- ]specific regulations\b",             # Philips
     # "ZDI has published the PM Designer vulnerability. It is available at:", and nothing more
     r"^(?!.*\b(?:mitigat|workaround|counter-?measure|protect|reduc|patch|update|fix)\w*)\W*[^.;:]{2,60}? (?:has|have) (?:also )?(?:published|released|issued|posted)\b"
     r"[^.;:]{0,90}?\b(?:advisor(?:y|ies)|bulletins?|notifications?|alerts?|notices?|articles?|notes?|information|vulnerability)\b[^.;:]{0,120}[.:;]?\W*(?:(?:it|this|these|they)\b[^.;]{0,90}[.:;]?\W*)?$",
@@ -287,6 +294,8 @@ def remedy(category: str, text: str, cve: str = "", *, trusted: bool = True, who
     if category == "no_fix_planned":
         return "never"
     told, link = category == "vendor_fix" and trusted, (text or "").strip()
+    if told and cve and (says := left_out(text or "", cve)):
+        return says
     if told and whole and (not link or _ERRATUM.search(link)):      # nothing is said against the vendor's own category; Red Hat's errata come out with the packages
         return "fix"
     trusted = trusted and whole
@@ -300,6 +309,9 @@ def remedy(category: str, text: str, cve: str = "", *, trusted: bool = True, who
             return ""
         return "" if not leads and (not text or _POINTER.search(text)) else "advice"
     text = " ".join(_CANNOT.sub(" ", text).split())
+    if _TAKEN_OUT.search(text) and (told or not trusted):
+        rest = " ".join(_TAKEN_OUT.sub(" ", text).split())
+        return "fix" if rest and _FIX.search(rest) else "advice"
     main, *aside = re.split(r"\bNOTE\b\s*[-:]", text, maxsplit=1)
     if aside and _FIX.search(main) and category == "vendor_fix":        # "Fixed in 26.6. NOTE - support for the older system is expected later"
         text = main
@@ -317,6 +329,8 @@ def remedy(category: str, text: str, cve: str = "", *, trusted: bool = True, who
         return ""
     if unfixed or _BARRED.search(text):
         return "none"
+    if _FOR_MOST.search(text) and not planned:
+        return "unclear"
     if _STILL_OPEN.search(text):                          # "has produced version 1.8.69; however, exploits are still successful against it"
         return "planned" if planned else "none"
     fix = None
@@ -344,7 +358,7 @@ def remedy(category: str, text: str, cve: str = "", *, trusted: bool = True, who
 
 
 # "Remediation is planned for future versions. In the meantime, ensure the following mitigations are in place"
-_MEANWHILE = re.compile(r"\b(?:in the meantime|meanwhile|until (?:then|an?|the|it|this|these|such)\b|(?:following|these|below|apply|implement)\b[^.;]{0,30}\b(?:mitigation|measure|step|workaround|recommendation)s?|protective measures?|to (?:reduce|mitigate|minimi[sz]e) (?:the|any|this) (?:\w+ )?(?:risk|likelihood|exposure))\b", re.I)
+_MEANWHILE = re.compile(r"\b(?:in the meantime|meanwhile|until (?:then|an?|the|it|this|these|such|remediation|fix(?:es)?|patch(?:es)?|updates?)\b|(?:following|these|below|apply|implement)\b[^.;]{0,30}\b(?:mitigation|measure|step|workaround|recommendation)s?|protective measures?|to (?:reduce|mitigate|minimi[sz]e) (?:the|any|this) (?:\w+ )?(?:risk|likelihood|exposure))\b", re.I)
 _UNPATCHABLE = re.compile(r"\b(?:vulnerability|issue|flaw) cannot be (?:mitigated|fixed|remediated|addressed) (?:with|by|through) an? (?:patch|update)\b", re.I)
 # CISA republishes some vendors' own CSAF files. In those the vendor chose the categories and the products.
 _REPUBLISHED = re.compile(r"\b(?:republication|conver(?:sion|ted))\b[^.]*\bCSAF\b|\bverbatim republication\b", re.I)
@@ -466,7 +480,28 @@ def _divides(category: str, text: str, cve: str) -> bool:
     return bool(_found(category, text, cve, True) & NO_FIX or any(p.search(text) for p in (_NEVER, _NONE, _PLANNED, _OPEN_ROW, _MOVE_ON)))
 
 
-BY_HAND = "x_offers"          # where sources.csaf.correct leaves what a person read in a text: [(a pattern for product names, what they are offered), ...]
+# "fixes the reported vulnerabilities, except for CVE-2019-18340", "This does not include countermeasures for CVE-2020-26146", "partially
+# remediates CVE-2023-30562", "For CVE-2021-40341, CVE-2021-40342, UNEM R16A has partial remediation", "CVE-2020-35567: None"
+_LISTED = r"((?:CVE-\d{4}-\d{4,}(?:\s*(?:,|/|&|\band\b|\bor\b)\s*)*)+)"
+_MENDED = r"(?:remed|fix|address|mitigat|correct|resol|patch)\w*"
+_LEFT_OUT = _any(
+    rf"\b(?:except(?: for)?|excluding|apart from|with the exception of|other than)\s+{_LISTED}",
+    rf"\bpartial(?:ly)?\s+(?:\w+\s+){{0,2}}?{_MENDED}\s+(?:(?:for|of|against)\s+)?{_LISTED}",
+    rf"\bfor {_LISTED}[^.;]{{0,60}}?\bpartial(?:ly)?\s+(?:\w+\s+){{0,2}}?{_MENDED}",
+    rf"\b(?:do|does|did|is|are|was|were|has|have|will) not\s+(?:\w+\s+){{0,2}}?(?:includ|contain|cover|address|fix|resol|remediat|correct|mitigat|patch)\w*\s+(?:[\w-]+\s+){{0,5}}?{_LISTED}",
+    rf"{_LISTED}\)?:?\s*(?:none\b|wird [^.;]*?\bnicht behoben|(?:is|are|was|were) (?:only partially|not (?:yet |currently |completely |fully )?){_MENDED}|(?:cannot|can not|will not) be {_MENDED}"
+    r"|(?:remains?|(?:is|are) still) (?:open|unfixed|unpatched|exploitable))",
+)
+_FOR_GOOD = re.compile(r"\b(?:cannot|can not|will not) be\b", re.I)
+
+
+def left_out(text: str, cve: str) -> str:
+    """"never" or "none" where a text says that the update it names doesn't fix this CVE, or only in part; else ""."""
+    said = [m.group() for m in _LEFT_OUT.finditer(text) if cve in " ".join(filter(None, m.groups())).upper()] if cve in text.upper() else ()
+    return "never" if any(_FOR_GOOD.search(x) for x in said) else "none" if said else ""
+
+
+BY_HAND = "x_offers"          # where sources.csaf.correct leaves what a person read in a text, and cisco.py what a table says: [(a pattern for product names, what they are offered), ...]
 
 
 def offers(vuln: dict, groups: dict[str, list[str]], products: Products | None = None, *, loose: bool = False) -> dict[str, set[str]]:
@@ -495,12 +530,92 @@ def offers(vuln: dict, groups: dict[str, list[str]], products: Products | None =
             continue
         for pid in barred:
             out[pid] = out[pid] - {"fix", "unclear"} | {"none"}
+    for _, text, pids in entries:
+        if (says := left_out(text, cve)) and (loose or says == "never"):        # a vendor's own entry about a first, partial fix leaves the next one alone
+            for pid in pids:
+                out[pid] = out[pid] - {"fix", "unclear"} | {says}
     for pattern, said in vuln.get(BY_HAND) or ():
         out.update((pid, set(said)) for pid, name in products.name.items() if re.fullmatch(pattern, name))
     return out
 
 
-# ---------------------------------------------------------------- a "fixed" release that is still to come
+# ---------------------------------------------------------------- texts that name flaws by their kind
+
+_KINDS = re.compile(r"\bremediat\w*\s+(CWE-\d+(?:(?:,? and|,)?\s+CWE-\d+)*)", re.I)
+
+
+def by_weakness(doc: dict) -> dict:
+    """An advisory without the texts that are about other flaws, where it names them by CWE number: Philips files "Version
+    12.2.1.5 for Vue Motion remediates CWE-324" under all 16 CVEs."""
+    vulns = doc.get("vulnerabilities") or []
+    kinds = lambda r: {k.upper() for of_text in _KINDS.findall(str(r.get("details") or "")) for k in re.findall(r"CWE-\d+", of_text, re.I)}
+    own = [str((v.get("cwe") or {}).get("id") or "") for v in vulns]
+    if not {k for v in vulns for r in v.get("remediations") or [] for k in kinds(r)} & set(own):
+        return doc
+    return {**doc, "vulnerabilities": [{**v, "remediations": [r for r in v.get("remediations") or [] if not kinds(r) or kind in kinds(r)]} for v, kind in zip(vulns, own)]}
+
+
+# ---------------------------------------------------------------- a "fixed" release that is still affected, or still to come
+
+_AFFECTED = ("known_affected", "first_affected", "last_affected")
+RELEASED = ("fixed", "first_fixed", "recommended")
+_REFUSED = {"none_available", "no_fix_planned"}
+_FROM, _UP_TO = re.compile(r">=\s*v?(\d[\w.]*)", re.I), re.compile(r"<(?!=)\s*v?(\d[\w.]*)", re.I)
+
+
+def _pids(vuln: dict, kinds: Iterable[str]) -> list[str]:
+    status = vuln.get("product_status") or {}
+    return list(dict.fromkeys(pid for k in kinds for pid in status.get(k) or []))
+
+
+def overruled(doc: dict, names: dict[str, dict], groups: dict[str, list[str]]) -> dict:
+    """An advisory without the releases that it lists as "fixed" or "recommended", and that are no fix by its own word.
+
+    CODESYS lists 4.24.0.0 as fixed, and files "The release of this version is planned for December 2026" under
+    none_available. Mettler-Toledo recommends LabX 21.4.25, and lists the same release as affected."""
+    of = lambda pid: (names[pid].get("vendor"), names[pid].get("product")) if pid in names else (None, pid)
+    vulns = []
+    for vuln in doc.get("vulnerabilities") or []:
+        remediations = [{**r, "product_ids": [*(r.get("product_ids") or []), *(p for g in r.get("group_ids") or [] for p in groups.get(g, []))], "group_ids": []} for r in vuln.get("remediations") or []]
+        told, affected, released = defaultdict(set), _pids(vuln, _AFFECTED), _pids(vuln, RELEASED)
+        for r in remediations:
+            for pid in r["product_ids"]:
+                told[of(pid)].add(r.get("category"))
+        refused = {product for product, categories in told.items() if categories & _REFUSED and "vendor_fix" not in categories}
+        open_ = {(of(pid), (names.get(pid) or {}).get("version")) for pid in affected}
+        advised = set((vuln.get("product_status") or {}).get("recommended") or [])
+        gone = {pid for pid in released if of(pid) in refused or pid in advised and (pid in affected or (of(pid), (names.get(pid) or {}).get("version")) in open_)}
+        if gone:
+            waiting = {product: [pid for pid in affected if of(pid) == product] for product in map(of, gone)}
+            for r in remediations:                         # what is filed under the release alone is for those who wait for it
+                if r.get("category") in _REFUSED and set(r["product_ids"]) <= gone - set(affected):
+                    r["product_ids"] = [pid for product in dict.fromkeys(map(of, r["product_ids"])) for pid in waiting[product]]
+            status = {k: [pid for pid in pids or [] if k not in RELEASED or pid not in gone] for k, pids in vuln["product_status"].items()}
+            vuln = {**vuln, "product_status": status, "remediations": remediations}
+        vulns.append(vuln)
+    return {**doc, "vulnerabilities": vulns}
+
+
+def superseded(vuln: dict, offered: dict[str, set[str]], names: dict[str, dict]) -> dict[str, set[str]]:
+    """What the remediations offer, where the version to update to has the same flaw, and no update: "<V1.5.0: Update to
+    V1.5.0", and next to it ">=V1.5.0: Currently no fix is planned"."""
+    ranges = {}                                            # product ID -> (product, first version, first version behind it)
+    for pid in _pids(vuln, _AFFECTED):
+        if pid in names and not names[pid].get("versions"):
+            label = str(names[pid].get("version") or "").replace("_", " ")
+            first, end = _FROM.search(label), _UP_TO.search(label)
+            ranges[pid] = ((names[pid].get("vendor"), names[pid].get("product")), first and first[1].lower(), end and end[1].lower())
+    begins = {(product, first): pid for pid, (product, first, _) in ranges.items() if first}
+    out = dict(offered)
+    for pid, (product, _, end) in ranges.items():
+        passed = {pid}
+        while end and (follows := begins.get((product, end))) and follows not in passed:
+            passed.add(follows)
+            end = ranges[follows][2]
+        if len(passed) > 1 and not end and "fix" in offered.get(pid, ()) and offered.get(follows) and "fix" not in offered[follows]:
+            out[pid] = offered[follows]
+    return out
+
 
 # "2.5.8.14 and above (ETA: First half of January 2027)", "AC 800M 6.1.1-3 is planned for Q2 2027"
 _LATER = re.compile(r"\bv?(?P<release>\d+(?:\.\w+)+(?:-\d+)?)(?: (?:and|or) (?:above|later|newer|higher))?\s*"
@@ -508,9 +623,10 @@ _LATER = re.compile(r"\bv?(?P<release>\d+(?:\.\w+)+(?:-\d+)?)(?: (?:and|or) (?:a
                     r"|(?:is|are) (?:currently )?(?:planned|scheduled|expected|targeted)(?: to be \w+)? (?:for|in|by|to|on)\s+(?P<then>[^.;,)]{3,40}))", re.I)
 _MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 _PERIOD = re.compile(r"\bQ(?P<q>[1-4])\b|\b(?P<nth>first|second|third|fourth) quarter\b|\bH(?P<h>[12])\b|\b(?P<m>" + "|".join(_MONTHS) + r")[a-z]*\b", re.I)
+LATE = 6                              # months that an announced day must lie back before it counts as kept, where the file was not revised since
 
 
-def _over_by(when: str, written: str) -> str:
+def over_by(when: str, written: str) -> str:
     """The last day of a period such as "Q2 2027" or "First half of January 2027", or "" when it is long past, or names none."""
     period = _PERIOD.search(when)
     month = 12 if not period else int(period["q"]) * 3 if period["q"] else int(period["h"]) * 6 if period["h"] \
@@ -519,107 +635,37 @@ def _over_by(when: str, written: str) -> str:
     return f"{year[0]}-{month:02}-31" if year else f"{int(written[:4]) + 1}-{written[5:7]}-31" if written else ""      # "ETA: TBD" holds for a year
 
 
+def kept(due: str, today: str) -> str:
+    """Whether an announced update is out by now: "planned" before its day, "unclear" for some months after it, then "fix"."""
+    months = lambda day: int(day[:4]) * 12 + int(day[5:7])
+    return "planned" if due >= today else "unclear" if due and months(today) - months(due) <= LATE else "fix"
+
+
 def postponed(doc: dict, names: dict[str, dict], today: str = "") -> tuple[dict, dict[str, dict]]:
     """An advisory whose "fixed" list names releases that its own text only announces, with that put right.
 
     HPE lists "ALE 5.2.1" as fixed and writes "5.2.1 and above (ETA: TBD)". Such a release keeps its place beside others
-    that are out, with the day; a product without any has a fix that is announced. A day that has passed counts as kept."""
+    that are out, with the day; a product without any has a fix that is announced."""
     today = today or date.today().isoformat()
+    doc = by_weakness(doc)
     document = doc.get("document") or {}
     written = str((document.get("tracking") or {}).get("current_release_date") or "")
     vulns, given = [], names
     for vuln in doc.get("vulnerabilities") or []:
         coming = {m["release"]: " ".join((m["when"] or m["then"] or "").split()) for r in vuln.get("remediations") or [] for m in _LATER.finditer(str(r.get("details") or ""))}
-        coming = {release: when for release, when in coming.items() if _over_by(when, written) >= today}
-        status = vuln.get("product_status") or {}
+        coming = {release: when for release, when in coming.items() if kept(over_by(when, written), today) != "fix"}
         label = lambda pid: str((given.get(pid) or {}).get("version") or "")
-        later = {pid: (release, when) for k in ("fixed", "first_fixed", "recommended") for pid in status.get(k) or [] for release, when in coming.items()
+        later = {pid: (release, when) for pid in _pids(vuln, RELEASED) for release, when in coming.items()
                  if re.search(rf"(?<![\w.]){re.escape(release)}(?![\w-]|\.\w)", label(pid))}
         if later:
             product = {pid: (info.get("vendor"), info.get("product")) for pid, info in names.items()}
-            out = {product.get(pid) for k in ("fixed", "first_fixed", "recommended") for pid in status.get(k) or [] if pid not in later}
+            out = {product.get(pid) for pid in _pids(vuln, RELEASED) if pid not in later}
             names = names | {pid: {**names[pid], "version": f"{label(pid)} (announced{', ' + when if when else ''})", "versions": []} for pid, (_, when) in later.items()}
-            none_yet = {product[pid]: f"A fix is planned: {release} ({when})" for pid, (release, when) in later.items() if product[pid] not in out}
-            waiting = {pid: none_yet[product[pid]] for k in ("known_affected", "first_affected", "last_affected") for pid in status.get(k) or [] if product.get(pid) in none_yet}
-            vuln = {**vuln, "product_status": {k: [pid for pid in pids or [] if not (pid in later and product[pid] in none_yet)] for k, pids in status.items()},
+            none_yet = {product[pid]: (f"A fix is planned: {release} ({when})", kept(over_by(when, written), today)) for pid, (release, when) in later.items() if product[pid] not in out}
+            waiting = {pid: none_yet[product[pid]][0] for pid in _pids(vuln, _AFFECTED) if product.get(pid) in none_yet}
+            vuln = {**vuln, "product_status": {k: [pid for pid in pids or [] if not (pid in later and product[pid] in none_yet)] for k, pids in (vuln.get("product_status") or {}).items()},
                     "remediations": [*({**r, "product_ids": [pid for pid in r.get("product_ids") or [] if pid not in waiting]} if r.get("category") == "vendor_fix" else r for r in vuln.get("remediations") or []),
-                                     *({"category": "none_available", "details": text, "product_ids": [pid]} for pid, text in waiting.items())]}
+                                     *({"category": "none_available", "details": text, "product_ids": [pid]} for pid, text in waiting.items())],
+                    BY_HAND: [(re.escape(name), frozenset({"unclear"})) for (_, name), (_, state) in none_yet.items() if state == "unclear"] + list(vuln.get(BY_HAND) or ())}
         vulns.append(vuln)
     return {**doc, "vulnerabilities": vulns}, names
-
-
-# ---------------------------------------------------------------- Cisco
-
-CISCO_NO_FIX = re.compile(
-    r"\b(?:has|have) not (?:released )?and (?P<never>will not) (?:release|provide)\b|\b(?P<never2>will not) (?:release|provide|fix)\b|\bno fixes (?P<never3>will) be provided\b"
-    r"|\b(?:has|have|had) not released\b[^.]*\bupdates\b|\bno fix is available for\b|\bno fixed (?:firmware|software) available\b", re.I)
-CISCO_FIX = re.compile(r"\bhas (?:also )?released (?:\w+ ){0,3}?updates\b|\bpatches (?:are|were) available\b|\bFixed Release Availability\b", re.I)
-CISCO_ASIDE = re.compile(r"\bSMUs?\b|Software Maintenance Upgrade|\bSnort 2\b|\bWBS\d|security-hardened|\bother affected\b", re.I)
-CISCO_FOR = re.compile(r"\b(?:for|in) (?:the |any |standalone )*(?P<name>(?:Cisco|Meraki) [^.;]{3,300}?)(?:,? to address\b|,? because\b|, Cisco (?:has|will)\b|, as\b| releases?\b|[.;]|$)")
-CISCO_CATEGORY = {"never": "no_fix_planned", "none": "none_available"}
-MODEL = re.compile(r"\b(?!CSC|CVE)(?:[A-Z]{1,5}[ -]?\d{2,5}|\d{3,5})[A-Z]{0,3}(?:-[A-Z\d]{1,3})?\b(?!\.\d|\()")
-
-
-def cisco_refusals(doc: dict) -> tuple[str, list[tuple[str, str]]]:
-    """What an advisory's text says about products that get no update: ("never" or "none" for all of them, or "",
-    [(the same, the products meant), ...] where updates are out for the others)."""
-    fixed, said = False, []
-    for note in (doc.get("document") or {}).get("notes") or []:
-        if note.get("title") == "Legal Disclaimer":
-            continue
-        lines = [" ".join(x.split()) for x in str(note.get("text") or "").splitlines() if x.strip()]
-        for i, line in enumerate(lines):
-            fixed = fixed or bool(CISCO_FIX.search(line))
-            sentences = re.split(r"(?<=\.)\s+(?=[A-Z])", line)
-            for n, sentence in enumerate(sentences):
-                m = CISCO_NO_FIX.search(sentence)
-                if not m or CISCO_ASIDE.search(sentence):
-                    continue
-                named = CISCO_FOR.search(sentence)
-                if named:
-                    meant = named["name"]
-                elif "following" in line:                                 # "The following products ...", then a list
-                    meant = ", ".join(x for x in lines[i + 1: i + 9] if len(x) < 90 and not x.endswith("."))
-                elif n and MODEL.search(sentences[n - 1]):                # "The RV042 is past its end of life. For this reason ..."
-                    meant = sentences[n - 1]
-                else:                                                     # a table row, or a heading above
-                    meant = sentence[: m.start()] if m.start() > 40 else lines[i - 1] if i and len(lines[i - 1]) < 200 else ""
-                said.append(("never" if m["never"] or m["never2"] or m["never3"] else "none", re.sub(r"\[[^]]*\]|\bCSC\w+|\(\)", "", meant)))
-    if said and not fixed:
-        return ("never" if any(what == "never" for what, _ in said) else "none"), []
-    return "", list(dict.fromkeys(said))
-
-
-def _bare(name: str) -> list[str]:
-    return re.sub(r"\b(?:cisco|software|the)\b|[^a-z0-9]+", " ", name.lower()).split()
-
-
-def cisco(doc: dict, products: dict[str, str]) -> tuple[dict, list[tuple[str, str]]]:
-    """One of Cisco's files with its remediations put right. `products` maps its product IDs to product names.
-
-    Each file says "Cisco has released software updates that address this vulnerability" for every product, also
-    where its own text says that there is no update or never will be. The text decides here. Where the text excludes
-    models that the file lists only as part of a family, what it says comes back beside the file."""
-    everything, some = cisco_refusals(doc)
-    refused = dict.fromkeys(products, everything) if everything else {}
-    inside = []
-    for what, meant in some:
-        numbers = {n for m in MODEL.finditer(meant) if len(n := re.sub(r"\D", "", m.group())) > 2}
-        own = {name for name in products.values() if numbers & set(re.findall(r"\d{3,}", name)) or _bare(name) == _bare(meant)}        # listed on their own
-        if own and own < set(products.values()):
-            refused.update((pid, what) for pid, name in products.items() if name in own)
-        else:
-            inside.append((what, meant))
-    if refused:
-        doc = {**doc, "vulnerabilities": [{**v, "remediations": _without_fix(v.get("remediations") or [], refused)} for v in doc.get("vulnerabilities") or []]}
-    return doc, inside
-
-
-def _without_fix(remediations: list[dict], refused: dict[str, str]) -> list[dict]:
-    out = []
-    for r in remediations:
-        ids = {"": [], "never": [], "none": []}
-        for pid in r.get("product_ids") or []:
-            ids[refused.get(pid, "") if r.get("category") == "vendor_fix" else ""].append(pid)
-        out += [{**r, "product_ids": pids, **({"category": CISCO_CATEGORY[what], "details": ""} if what else {})} for what, pids in ids.items() if pids]
-    return out

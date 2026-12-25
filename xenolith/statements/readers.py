@@ -13,12 +13,13 @@ import re
 from collections import defaultdict
 from typing import Callable, Iterable
 
-from ..sources.csaf import (NO_PRODUCT, NO_VERSION, SEVERAL, SORT_OF_PRODUCT, _composites, index_product_tree, name_products, undefined_product,
+from ..sources.csaf import (NO_PRODUCT, NO_VERSION, SEVERAL, SORT_OF_PRODUCT, _composites, index_product_tree, name_products, undefined_products,
                             unnamed_supplier, version_for)
-from . import remedies
+from . import cisco as cisco_files, remedies
 from .names import LEGACY, PRO
 from .packages import AZURE_LABEL, Packages, azure_fixes, azure_packages, clip, gather, package_label, some, source_names, version_numbers, without_debug
-from .remedies import MODEL, UNCLEAR, offers, republished
+from .cisco import MODEL
+from .remedies import UNCLEAR, offers, republished
 from .subjects import Products
 
 STATUS = {
@@ -173,7 +174,7 @@ ONE_RELEASE = re.compile(r"(?<!\S)(?:>=)?([^\s<>=|,]+) <=\1(?=$| [<>=(])")      
 def _plain_range(v: str) -> str:
     """'vers:semver/>=4.2|<5.0' -> '>=4.2 <5.0', also inside a longer label ('Firmware vers:generic/<5.0')."""
     v = WINDOWS_BUILD.sub("", v)
-    v = re.sub(r"\bvers:(?:all|unknown)/\*", "all versions" if "vers:all" in v else "", v)
+    v = re.sub(r"\bvers:(?:all:?|unknown)/\*", "all versions" if "vers:all" in v else "", v)        # "vers:all:/*" is HPE's
     v = re.sub(r"(?<=\S)\|(?=[<>=!\d])", " ", re.sub(r"\bvers:[\w.+-]+/", "", v)).strip()
     return ONE_RELEASE.sub(r"\1", REPEATED_BRANCH.sub("", v))
 
@@ -242,7 +243,8 @@ def vendor_csaf(doc: dict, publisher: str = "", *, supplier: str = "", skip: Ite
     names, groups = index_product_tree(tree, (document.get("publisher") or {}).get("name") or publisher, title)
     used = {p for v in doc.get("vulnerabilities") or [] for ids in (v.get("product_status") or {}).values() for p in ids or []}
     names.update(_composites(used, names))
-    doc, names = remedies.postponed(doc, names)
+    doc, names = remedies.postponed(remedies.overruled(doc, names, groups), names)
+    names.update(undefined_products(used - names.keys(), product_ids))
     skipped = set(skip)
     unnamed = unnamed_supplier(document, publisher)
     loose_categories = loose_categories and not republished(doc)
@@ -253,7 +255,7 @@ def vendor_csaf(doc: dict, publisher: str = "", *, supplier: str = "", skip: Ite
         cve = str(vuln.get("cve") or "").upper()
         if not CVE.fullmatch(cve):
             continue
-        offered = offers(vuln, groups, products, loose=loose_categories)
+        offered = remedies.superseded(vuln, offers(vuln, groups, products, loose=loose_categories), names)
         absent = _absent(vuln, groups)
         updates: dict[str, set[str]] = defaultdict(set)
         if microsoft:
@@ -265,12 +267,13 @@ def vendor_csaf(doc: dict, publisher: str = "", *, supplier: str = "", skip: Ite
         fixes: dict[tuple[str, str], set[str]] = defaultdict(set)
         fixed_in: dict[tuple[str, str], set[str]] = defaultdict(set)
         announced: set[tuple[tuple[str, str], str]] = set()          # (product, status) with an update that is still to come
+        ids: dict[tuple[str, str], set[str]] = defaultdict(set)      # what the file calls each product
         for category, pids in (vuln.get("product_status") or {}).items():
             base = CSAF.get(category)
             if not base:
                 continue
             for pid in pids or []:
-                info = names.get(pid) or undefined_product(pid, product_ids)
+                info = names.get(pid)
                 if info is None:
                     continue
                 name = plain_name(info["product"] or pid, supplier or info["vendor"] or publisher)
@@ -280,6 +283,7 @@ def vendor_csaf(doc: dict, publisher: str = "", *, supplier: str = "", skip: Ite
                 version = version_for(info, {"a": "affected", "f": "fixed"}.get(base, base))
                 if NO_VERSION.search(version) or AZURE_LABEL.search(name) or AZURE_LABEL.search(version):       # Microsoft's packages: azure_linux reads those
                     continue
+                ids[product].add(pid)
                 if base == "f" and NO_FIX_LABEL.search(version):
                     held[product]["d"].add(re.sub(r"^.*?\bno\b.*$", "", version, flags=re.I))
                 elif base == "f":
@@ -312,13 +316,15 @@ def vendor_csaf(doc: dict, publisher: str = "", *, supplier: str = "", skip: Ite
                         text = f"affected {text}; an update is out"
                 elif status in "nx" and not _whole(text):
                     status, text = "p", f"{text}: component not present" if status == "x" else text
+                elif status == "n" and by_status.keys() & set("adwifl"):            # Palo Alto's "All", for a platform that the file doesn't name
+                    status, text = "p", "some versions or platforms, which the file doesn't name"
                 elif status == "l":
                     text = f"{text}; {UNCLEAR}" if text else UNCLEAR
                 elif (product, status) in announced:
                     text = f"{text}; a fix is announced" if text else "a fix is announced"
                 rows[(status, text if keep_all else clip(text))].add(product)
         if rows:
-            out.append({"cve": cve, "date": date, "title": title, "rows": dict(rows)})
+            out.append({"cve": cve, "date": date, "title": title, "rows": dict(rows), "ids": dict(ids)})
     return out
 
 
@@ -333,9 +339,9 @@ COMMON_WORDS = {"cisco", "series", "software", "firmware", "small", "business", 
 
 
 def cisco(doc: dict, **options) -> list[Record]:
-    """One of Cisco's files, read with what its own text says about products that get no update (remedies.cisco)."""
+    """One of Cisco's files, read with what its own text says about products that get no update (statements/cisco.py)."""
     names, _ = index_product_tree(doc.get("product_tree") or {})
-    doc, refused = remedies.cisco(doc, {pid: info["product"] for pid, info in names.items()})
+    doc, refused = cisco_files.corrected(doc, {pid: info["product"] for pid, info in names.items()})
     out = vendor_csaf(doc, **options)
     for r in out if refused else ():
         rows = r["rows"]

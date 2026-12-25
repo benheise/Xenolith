@@ -7,6 +7,8 @@
                      says about the file, to tell when it changed; `page` is the readable page, when it is not the url.
                      A document that changes keeps its line; one that is withdrawn keeps its number and loses its
                      release and its rows.
+    disputed.jsonl   for the same feeds, what the second reader (second.py) holds against a "fixed", by document:
+                     ["url", [[["CVE-2024-6387"], "supplier", "product", "the vendor's sentence"]]]
     <year>.ndjson    one line per CVE, by CVE number:
                      ["CVE-2024-6387", "2026-12-10", [["f", "1-6,9", "openssh 9.6p1-150600.6.9.1"], ["n", "12-15", ""]]]
                      Each group is [status, products, detail] and, in feeds with documents, [..., document number].
@@ -23,6 +25,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Iterable, Iterator
 
+from . import drift
 from .readers import WORST, Rows
 
 
@@ -57,6 +60,23 @@ def unpack(text: str) -> list[int]:
 
 def _field(text: str) -> str:
     return " ".join((text or "").split())
+
+
+def _letters(groups: list[list]) -> dict[tuple, set[str]]:
+    """(document or None, product number) -> status letters, of a CVE's groups."""
+    out: dict[tuple, set[str]] = defaultdict(set)
+    for status, numbers, _, *document in groups:
+        for n in unpack(numbers):
+            out[(*document, n)].add(status)
+    return out
+
+
+def _write_lines(path: Path, rows: list) -> None:
+    """One JSON value per line; no file where there is nothing to say."""
+    if rows:
+        path.write_text("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows), encoding="utf-8")
+    else:
+        path.unlink(missing_ok=True)
 
 
 class Table:
@@ -96,6 +116,8 @@ class Store:
         self.years: dict[int, dict[str, list]] = {}
         self._dirty: set[int] = set()
         self._where: dict[int, set[str]] | None = None          # document -> the CVEs it has rows for
+        disputes = folder / "disputed.jsonl"
+        self.disputed: dict[str, list] = dict(map(json.loads, disputes.read_text(encoding="utf-8").splitlines())) if disputes.exists() else {}
 
     # -- reading
 
@@ -121,6 +143,30 @@ class Store:
     def cves(self) -> list[str]:
         """Every CVE the store has a statement on."""
         return [cve for y in sorted(set(self.year_files()) | set(self.years)) for cve in self.year(y)]
+
+    def answers(self, cve: str, document: int | None = None) -> dict[tuple[str, str], set[str]]:
+        """(supplier, product) -> the status letters that a CVE has for it, in one document or in all."""
+        out: dict[tuple[str, str], set[str]] = defaultdict(set)
+        for group in self.year(cve_key(cve)[0]).get(cve, [cve, "", []])[2]:
+            if document is None or group[3:] == [document]:
+                for n in unpack(group[1]):
+                    out[tuple(self.products.rows[n])].add(group[0])
+        return dict(out)
+
+    def turned(self) -> tuple[int, int]:
+        """How many CVEs have another answer for some product than on disk, and how many were there. To be asked before save()."""
+        changed = stored = 0
+        for year in self._dirty:
+            path = self.folder / f"{year}.ndjson"
+            for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else ():
+                cve, _, groups, *_ = json.loads(line)
+                now = self.years[year].get(cve)
+                if now and now[2] != groups:
+                    changed += drift.turned(_letters(groups), _letters(now[2]))
+        for path in self.folder.glob("*.ndjson"):
+            with path.open(encoding="utf-8") as lines:
+                stored += sum(1 for _ in lines)
+        return changed, stored
 
     # -- writing
 
@@ -159,9 +205,21 @@ class Store:
             self._dirty.add(y)
         self._where = {}
 
+    def turns(self, url: str, records: list[tuple[str, Rows]]) -> bool:
+        """Whether an advisory's new statements answer anything in another way than its stored ones."""
+        self._index_documents()
+        n = self.documents.index.get((_field(url),))
+        before = {(cve, *p): said for cve in self._where.get(n, ()) for p, said in self.answers(cve, n).items()}
+        after: dict[tuple, set[str]] = defaultdict(set)
+        for cve, rows in records if before else ():
+            for (status, _), products in rows.items():
+                for supplier, product in products:
+                    after[cve, _field(supplier), _field(product)].add(status)
+        return drift.turned(before, after)
+
     def put_document(self, url: str, release: str, date: str, title: str, provider: str, page: str,
-                     records: list[tuple[str, Rows]]) -> None:
-        """Replace one advisory's statements, across every CVE it names."""
+                     records: list[tuple[str, Rows]], disputed: Iterable[list] = ()) -> None:
+        """Replace one advisory's statements, across every CVE it names, and what the second reader holds against them."""
         self.drop_document(url)
         n = self.documents.number(url, release, date, title, provider, page)
         for cve, rows in records:
@@ -171,6 +229,8 @@ class Store:
             held[1] = max(held[1], date)
             self._where[n].add(cve)
             self._dirty.add(year)
+        if disputed := list(disputed):
+            self.disputed[url] = disputed
 
     def document(self, url: str) -> list[str] | None:
         """[url, release, date, title, provider, page] of an advisory, when it is stored."""
@@ -196,6 +256,7 @@ class Store:
         return bool(self._where.get(self.documents.index.get((_field(url),))))
 
     def drop_document(self, url: str) -> None:
+        self.disputed.pop(url, None)
         self._index_documents()
         n = self.documents.index.get((_field(url),))
         for cve in self._where.get(n, ()):
@@ -213,13 +274,10 @@ class Store:
         self.products.save()
         if self.documents.rows:
             self.documents.save()
+            _write_lines(self.folder / "disputed.jsonl", sorted(self.disputed.items()))
         for y in sorted(self._dirty):
             rows = [self.years[y][c] for c in sorted(self.years[y], key=cve_key)]
-            path = self.folder / f"{y}.ndjson"
-            if not rows:
-                path.unlink(missing_ok=True)
-                continue
-            path.write_text("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows), encoding="utf-8")
+            _write_lines(self.folder / f"{y}.ndjson", rows)
         self._dirty.clear()
         return self.counts()
 

@@ -6,7 +6,12 @@
 #   files          for numbers that no other file explains: the products of Microsoft's own CVE record for the flaw.
 #                  Every number in such a file has the same status, so it doesn't matter which one is which
 #   not_fixed      files that list products as fixed although Microsoft's own text says that no update protects them:
-#                  what it says about each, under the CSAF category that fits ("workaround" or "no_fix_planned")
+#                  what it says about each, under the CSAF category that fits ("workaround" or "no_fix_planned"). With
+#                  `products`, only those of the file, and with `source`, the page that says so where the file doesn't
+#   fixed_by_text  files that list products as fixed, ask customers to act, and name no update for them. The site calls such
+#                  a product "unclear" (Exchange CVE-2026-145693 looked like this while the fix was still to come), unless a
+#                  person has read the file and it says in words how the update comes. `text` is that passage, and it has to
+#                  be in the file still. With `source`, it stands on that page instead
 #
 # xenolith/sources/csaf.py (name_products) reads it.
 
@@ -165,3 +170,58 @@ not_fixed:
   CVE-2024-43488:
     category: no_fix_planned
     text: Microsoft does not plan to fix the Visual Studio Code extension for Arduino, which is deprecated.
+  CVE-2024-20695:
+    category: workaround
+    text: There is no download for this one. Microsoft says to set up the file share again with the steps in its documentation.
+  CVE-2024-35264:
+    category: no_fix_planned
+    products: [.NET 6.0]
+    text: HTTP/3 was experimental in .NET 6.0 and is not patched there. Microsoft says to move to .NET 8.
+  CVE-2026-55145:
+    category: workaround
+    text: Microsoft's mitigation works once Outlook's external sender tagging is turned on.
+  CVE-2026-145693:
+    category: workaround
+    text: Microsoft's mitigation blocks the attack. The permanent fix is still to come, in a future update for Exchange Server SE.
+    source: https://techcommunity.microsoft.com/blog/exchange/released-december-2026-exchange-server-security-updates/4579442
+
+fixed_by_text:
+  CVE-2020-1195:
+    text: The version that contains the update is 83.0.478.37.
+  CVE-2021-27074:
+    text: All versions of Azure Sphere that are 21.02 and higher are protected from this vulnerability.
+  CVE-2021-27080:
+    text: All versions of Azure Sphere that are 21.02 and higher are protected from this vulnerability.
+  CVE-2021-33753:
+    text: Tap the Update box next to the Bing Search app.
+  CVE-2021-38644:
+    text: App package versions 1.0.42152.0 and later contain this update.
+  CVE-2022-23256:
+    text: The update will be automatically downloaded.
+  CVE-2022-30137:
+    text: should upgrade their Linux clusters to the most recent Service Fabric release
+  CVE-2022-37966:
+    text: The issue is addressed by out-of-band updates released to Microsoft Update Catalog on and after November 17, 2022.
+  CVE-2025-21194:
+    text: Surface devices get updates through Windows Update.
+  CVE-2025-24989:
+    text: This vulnerability has already been mitigated in the service and all affected customers have been notified.
+    source: https://www.cve.org/CVERecord?id=CVE-2025-24989
+  CVE-2025-26685:
+    text: No admin action is required.
+  CVE-2025-27743:
+    text: then download the latest version of their System Center product
+  CVE-2025-59291:
+    text: update to Helm chart version 1.3012.25080101 or later
+  CVE-2025-59292:
+    text: update to Helm chart version 1.3012.25080101 or later
+  CVE-2025-62563:
+    text: As of December 16, 2025, the security update for Microsoft Office LTSC for Mac 2021 and 2024 are available.
+  CVE-2026-32171:
+    text: Customers are protected through service-side (control plane) updates, which are automatically applied
+  CVE-2026-48565:
+    text: Microsoft recommends installing the latest BRLTTY feature update to help protect systems from this vulnerability.
+  CVE-2026-48581:
+    text: Surface devices get updates through Windows Update.
+  CVE-2026-139934:
+    text: Microsoft remediated the platform issue on November 19, 2026

@@ -2,9 +2,10 @@
 
 import pytest
 
+from xenolith.sources import csaf
 from xenolith.sources.csaf import index_product_tree, parse_advisory
-from xenolith.statements import readers
-from xenolith.statements.remedies import UNCLEAR, cisco_refusals, offers, postponed, remedy, republished
+from xenolith.statements import cisco, readers, remedies
+from xenolith.statements.remedies import UNCLEAR, kept, left_out, offers, postponed, remedy, republished
 from xenolith.statements.subjects import Products
 
 
@@ -34,6 +35,10 @@ def _status(records: list[dict]) -> dict[str, str]:
     ("vendor_fix", "The product reached its end of life. No update will be released.", "never"),
     ("vendor_fix", "Update to V17 or later version. Note: some versions are not available as a separate download.", "fix"),
     ("vendor_fix", "The update to version 2.0 will be available from October 2026 on.", "planned"),
+    ("vendor_fix", "Update to version 5.2 (pending).", "planned"),
+    ("vendor_fix", "Version 3.1 fixes most of the vulnerabilities listed above.", "unclear"),            # and this one?
+    ("vendor_fix", "Uninstall the add-in from the control panel.", "advice"),
+    ("vendor_fix", "Uninstall the old driver, then install version 4.2 or later.", "fix"),
     ("no_fix_planned", "", "never"),
     ("none_available", "", "none"),
     ("none_available", "A fix is planned for version 4.2.", "planned"),
@@ -313,8 +318,8 @@ def test_a_fixed_release_that_the_text_only_announces():
 
 
 @pytest.mark.parametrize("said,today,announced", [
-    ("(ETA: Q2 2027)", "2027-06-30", True), ("(ETA: Q2 2027)", "2027-07-01", False),             # a day that has passed counts as kept
-    ("(ETA: TBD)", "2027-12-01", True), ("(ETA: TBD)", "2028-01-01", False),                      # and "to be decided" holds for a year
+    ("(ETA: Q2 2027)", "2027-06-30", True), ("(ETA: Q2 2027)", "2027-07-01", True), ("(ETA: Q2 2027)", "2028-01-01", False),      # long past, it counts as kept
+    ("(ETA: TBD)", "2027-12-01", True), ("(ETA: TBD)", "2028-07-01", False),                                                      # and "to be decided" holds for a year
     ("is planned for May 2027", "2027-05-31", True), ("(released in May 2027)", "2026-12-24", False)])
 def test_how_long_an_announcement_holds(said, today, announced):
     doc = _announced(f"Upgrade Core to 2.5.8.14 {said}.")
@@ -323,6 +328,84 @@ def test_how_long_an_announcement_holds(said, today, announced):
     status = read["vulnerabilities"][0]["product_status"]
     assert ("b1" not in status["fixed"]) == announced == ("announced" in labels["b1"]["version"])
     assert {"a1", "a2"} <= set(status["fixed"])
+
+
+@pytest.mark.parametrize("today,state,status", [("2027-06-30", "planned", "a"), ("2027-07-01", "unclear", "l"), ("2027-12-31", "unclear", "l"), ("2028-01-01", "fix", "f")])
+def test_an_announced_day_that_has_just_passed_proves_nothing(monkeypatch, today, state, status):
+    """A file that was not revised since says neither that the update is out nor that it is late."""
+    class Clock:
+        @staticmethod
+        def today():
+            return type("Day", (), {"isoformat": staticmethod(lambda: today)})
+    assert kept("2027-06-31", today) == state
+    monkeypatch.setattr(remedies, "date", Clock)
+    (record,) = readers.vendor_csaf(_announced("Upgrade Core to 2.5.8.14 (ETA: Q2 2027)."))
+    assert _status([record])["Core"] == status
+
+
+# ---------------------------------------------------------------- an update that leaves a flaw out, and a release that is no fix
+
+@pytest.mark.parametrize("text,says", [
+    ("Version 2.1.6 fixes the reported vulnerabilities, except for CVE-2026-1001.", "none"),
+    ("Update to V3.2. This does not include countermeasures for CVE-2026-1000 and CVE-2026-1001.", "none"),
+    ("Version 10 partially remediates CVE-2026-1001.", "none"),
+    ("For CVE-2026-1000, CVE-2026-1001, UNEM R16A has partial remediation, full remediation is planned.", "none"),
+    ("CVE-2026-1000: Update to 2.12. CVE-2026-1001: None", "none"),
+    ("CVE-2026-1001 wird in diesem Update nicht behoben.", "none"),
+    ("CVE-2026-1001 cannot be resolved, users should isolate the device.", "never"),
+    # and texts that leave another one out, or none
+    ("Version 2.1.6 fixes the reported vulnerabilities, except for CVE-2026-1000.", ""),
+    ("Version 2.1.6 fixes CVE-2026-1000 and CVE-2026-1001.", ""),
+    ("CVE-2026-1001 is fixed in 3.0. CVE-2026-1000 cannot be fixed.", ""),
+    ("Versions before 2.0 do not have the fix for this. Update to 2.0, which fixes CVE-2026-1001.", "")])
+def test_a_text_that_leaves_a_flaw_out(text, says):
+    assert left_out(text, "CVE-2026-1001") == says
+    assert remedy("vendor_fix", text, "CVE-2026-1001") == (says or "fix")
+
+
+def test_a_later_full_fix_beats_a_text_about_a_partial_one():
+    """Siemens' ssa-455843: one entry says "partially remediates", and another one names the version with the whole fix."""
+    partial = {"category": "vendor_fix", "details": "Version 10 partially remediates CVE-2026-1001."}
+    for more, status in (([], "a"), ([{"category": "vendor_fix", "details": "Update to V11 or later version"}], "f")):
+        assert _status(readers.vendor_csaf(_doc(remediations=[partial, *more]))) == {"Gateway": status}
+
+
+def _releases(status: dict[str, list[str]], remediations: list[dict]) -> dict:
+    """One product, "Gateway", with an ID for each of its releases, which is also the label."""
+    doc = _doc(remediations=[{"product_ids": [], **r} for r in remediations])
+    labels = sorted({pid for pids in status.values() for pid in pids})
+    doc["product_tree"]["branches"][0]["branches"] = [{"category": "product_name", "name": "Gateway", "branches": [
+        {"category": "product_version_range" if set(v) & set("<>") else "product_version", "name": v.rstrip("*"), "product": {"product_id": v, "name": v}} for v in labels]}]
+    doc["vulnerabilities"][0]["product_status"] = status
+    return doc
+
+
+def test_a_fixed_release_that_the_vendor_files_as_not_available():
+    """CODESYS lists 4.24.0.0 as fixed, and files "is planned for December 2026" under none_available, for that release alone."""
+    planned = {"category": "none_available", "details": "The release of this version is planned for December 2099.", "product_ids": ["4.24"]}
+    doc = _releases({"known_affected": ["<4.24"], "fixed": ["4.24"]}, [planned])
+    (record,) = readers.vendor_csaf(doc)
+    assert record["rows"] == {("a", "<4.24; a fix is announced"): {("Acme", "Gateway")}}
+    assert _rows_of(doc)["Gateway"][0] == "affected"
+    doc["vulnerabilities"][0]["remediations"].append({"category": "vendor_fix", "details": "Update to 4.24", "product_ids": ["<4.24"]})
+    assert _status(readers.vendor_csaf(doc)) == {"Gateway": "f"}
+
+
+def test_a_recommended_release_that_is_affected_too():
+    """Mettler-Toledo recommends LabX 21.4.25, and lists the same release as affected."""
+    fix = {"category": "mitigation", "details": "Keep the system behind a firewall.", "product_ids": ["<=4.5", "4.5"]}
+    assert _status(readers.vendor_csaf(_releases({"known_affected": ["<=4.5", "4.5"], "recommended": ["4.5"]}, [fix]))) == {"Gateway": "w"}
+    assert _status(readers.vendor_csaf(_releases({"known_affected": ["<=4.5"], "recommended": ["4.6"]}, [fix]))) == {"Gateway": "f"}
+
+
+def test_an_update_to_a_version_with_the_same_flaw():
+    """Siemens: "<V1.5: Update to V1.5 or later version", and next to it ">=V1.5: Currently no fix is planned"."""
+    update = {"category": "vendor_fix", "details": "Update to V1.5 or later version", "product_ids": ["<V1.5"]}
+    refused = {"category": "no_fix_planned", "details": "Currently no fix is planned", "product_ids": [">=V1.5"]}
+    assert _status(readers.vendor_csaf(_releases({"known_affected": ["<V1.5", ">=V1.5"]}, [update, refused]))) == {"Gateway": "d"}
+    assert _status(readers.vendor_csaf(_releases({"known_affected": ["<V1.5"]}, [update]))) == {"Gateway": "f"}
+    chain = [{**update, "product_ids": ["<V1.5"]}, {**update, "details": "Update to V2.0", "product_ids": [">=V1.5<V2.0"]}, {**refused, "product_ids": [">=V2.0"]}]
+    assert _status(readers.vendor_csaf(_releases({"known_affected": ["<V1.5", ">=V1.5<V2.0", ">=V2.0"]}, chain))) == {"Gateway": "d"}
 
 
 # ---------------------------------------------------------------- Cisco says "has released software updates" in every file
@@ -353,5 +436,183 @@ def test_cisco_refuses_a_product_by_its_name():
     assert _status(readers.cisco(listed)) == {"Cisco Carrier Packet Transport": "d", "Cisco IOS XR Software": "f", "Cisco Carrier Packet Transport Manager": "f"}
 
 
+def _table(*rows: tuple[str, ...], columns: tuple[str, ...] = ("Cisco Bug ID", "Fixed Release Availability"), after: str = "") -> str:
+    """A table in the way Cisco's files write one: two spaces between columns, eight between rows."""
+    return "The following table lists Cisco products that are affected." + " " * 8 + (" " * 8).join("  ".join(r) for r in (("Product", *columns), *rows)) + " " * 8 + after
+
+
+def _cisco(notes: dict[str, str], *names: str, **vulnerability) -> dict[str, str]:
+    return _status(readers.cisco(_doc(notes, {str(n): name for n, name in enumerate(names)}, BOILERPLATE, publisher="Cisco", **vulnerability)))
+
+
+@pytest.mark.parametrize("cell,offer", [
+    ("12.2.3", "fix"), ("Remediated in Cisco's cloud", "fix"), ("No fix planned.", "never"), ("Not affected", "clear"), ("3.2.4 (TBD)", "planned"), ("3.2.4 (Dec 2026)", "planned"),
+    ("3.2.4 (Nov 2026)", "unclear"),                    # the day has passed, and the file was not revised since
+    ("3.2.4 (Apr 2026)", "fix"), ("Shield available", "advice"), ("See the bug ID", "")])
+def test_what_a_cell_of_ciscos_tables_says(cell, offer):
+    text = _table(("Cisco Router", "CSCab12345", cell))
+    doc = _doc({"Vulnerable Products": text})
+    doc["document"]["tracking"]["current_release_date"] = "2026-10-20T00:00:00Z"
+    ((name, says, _),) = cisco.tables(doc, "2026-12-24") or [("Cisco Router", frozenset(), False)]
+    assert name == "Cisco Router" and says == ({offer} if offer else set())
+
+
+def test_a_cell_with_a_line_for_each_branch():
+    assert cisco._cell_says(["17.9.6", "17.12 (TBD)"], "2026-12-01", "2026-12-24") == {"fix"}                      # out for one of them
+    assert cisco._cell_says(["17.9.6", "No fix planned"], "2026-12-01", "2026-12-24") == {"unclear"}               # for which of them?
+    assert cisco._cell_says(["17.12 (TBD)", "Shield available"], "2026-12-01", "2026-12-24") == {"planned", "advice"}
+
+
+def test_ciscos_tables_beat_the_sentence_in_every_file():
+    """CVE-2026-111497 and its like: "Cisco has released software updates" stands beside products whose release is still to come."""
+    text = _table(("Cisco Gateway Controller", "CSCaa00001", "4.2 (TBD)"), ("Cisco Edge Manager", "CSCaa00002", "7.1.3"), ("Cisco Old Platform", "CSCaa00003", "No fix planned."),
+                  ("Cisco Cleared Server", "Not affected", "-"))
+    said = _cisco({"Vulnerable Products": text}, "Cisco Gateway Controller", "Cisco Edge Manager", "Cisco Old Platform", "Cisco Cleared Server", "Cisco Unlisted Thing")
+    assert said == {"Cisco Gateway Controller": "a", "Cisco Edge Manager": "f", "Cisco Old Platform": "d", "Cisco Cleared Server": "n", "Cisco Unlisted Thing": "l"}
+
+
+def test_a_product_that_ciscos_table_calls_by_another_name():
+    text = _table(("Nexus Series Switches", "CSCaa00001", "10.4 (TBD)"), ("Cisco Secure Firewall Adaptive Security Virtual Appliance", "CSCaa00002", "No fix planned."),
+                  ("Network Services Orchestrator (NSO), formerly Tail-f NCS", "CSCaa00003", "6.5 (TBD)"), ("Cisco Edge Manager", "CSCaa00004", "7.1.3"))
+    said = _cisco({"Vulnerable Products": text}, "Cisco NX-OS Software", "Cisco Secure Firewall Adaptive Security Appliance (ASA) Software", "Cisco Network Services Orchestrator", "Cisco Edge Manager")
+    assert said == {"Cisco NX-OS Software": "a", "Cisco Secure Firewall Adaptive Security Appliance (ASA) Software": "d", "Cisco Network Services Orchestrator": "a", "Cisco Edge Manager": "f"}
+
+
+def test_a_product_that_cisco_lists_as_not_vulnerable():
+    cleared = ("Only products listed in the Vulnerable Products section are known to be affected.\nCisco has confirmed that this vulnerability does not affect the following Cisco products:\n"
+               "    Webex Room Phone    IP Phone 8800 Series with Multiplatform Firmware    ASR 5000 Series")
+    notes = {"Vulnerable Products": "This vulnerability affects Cisco IP Phones.", "Products Confirmed Not Vulnerable": cleared}
+    said = _cisco(notes, "Cisco IP Phones", "Cisco Webex Room Phone", "Cisco IP Phones with Multiplatform Firmware", "Cisco ASR 5000 Series Software")
+    assert said == {"Cisco IP Phones": "f", "Cisco Webex Room Phone": "n", "Cisco IP Phones with Multiplatform Firmware": "n", "Cisco ASR 5000 Series Software": "f"}
+
+
+def test_cisco_refuses_a_product_that_the_file_calls_by_its_new_name():
+    """CVE-2021-1383: the text refuses "Cisco IOS XE SD-WAN Software", the file lists "Cisco IOS XE Catalyst SD-WAN"."""
+    text = "Cisco has released software updates for Cisco IOS XE Software. Cisco has not released and will not release software updates for Cisco IOS XE SD-WAN Software."
+    assert _cisco({"Fixed Software": text}, "Cisco IOS XE Catalyst SD-WAN", "Cisco IOS XE Software") == {"Cisco IOS XE Catalyst SD-WAN": "d", "Cisco IOS XE Software": "f"}
+
+
+def test_models_that_a_text_and_a_table_refuse_are_told_once():
+    rows = _table(("Small Business Router RV340", "CSCaa00001", "1.0.03"), ("Small Business Router RV042", "CSCaa00002", "No fix planned."))
+    text = "Cisco has released software updates.\nCisco has not released and will not release software updates for the Cisco RV042 Routers."
+
+    def inside(**notes: str) -> list[tuple[str, str]]:
+        family = {"1": "Cisco Small Business Router Firmware"}
+        return cisco.corrected(_doc(notes, family, BOILERPLATE), family)[1]
+    assert inside(rows=rows) == [("never", "Small Business Router RV042")]
+    assert inside(rows=rows, text=text) == [("never", "Cisco RV042 Routers")]
+
+
+def test_ciscos_word_that_none_of_its_products_is_affected():
+    text = "Cisco has reviewed CVE-2026-1001 and has determined that no Cisco products or cloud offerings are impacted by this vulnerability."
+    assert _cisco({"Summary": text}, "Cisco Edge Manager") == {"Cisco Edge Manager": "n"}
+    other = "Cisco has reviewed CVE-2026-1002 and has determined that no Cisco products are impacted by this vulnerability."
+    assert _cisco({"Summary": other}, "Cisco Edge Manager") == {"Cisco Edge Manager": "f"}
+
+
 def test_ciscos_legal_text_is_no_answer():
-    assert cisco_refusals(_doc({"Legal Disclaimer": "Cisco has not released software updates."})) == ("", [])
+    assert cisco.refusals(_doc({"Legal Disclaimer": "Cisco has not released software updates."})) == ("", [])
+
+
+# ---------------------------------------------------------------- what a row of the watchlist says of its versions
+
+def _rows_of(doc: dict, provider: str = "Acme", **settings) -> dict[str, tuple[str, str]]:
+    rows, _ = parse_advisory(doc, settings.pop("url", "https://example.com/a.json"), {"CVE-2026-1001": "a-component"}, provider, **settings)
+    return {a["product"]: (a["cves"]["CVE-2026-1001"], a["version"]) for a in rows}
+
+
+def _ranges(**versions: str) -> dict:
+    """An advisory about one product, with the versions under each status: `_ranges(known_affected="<3.0", fixed="3.0")`."""
+    doc = _doc()
+    doc["product_tree"]["branches"][0]["branches"][0] = {"category": "product_name", "name": "Gateway", "branches": [
+        {"category": "product_version", "name": v, "product": {"product_id": v, "name": f"Gateway {v}"}} for v in dict.fromkeys(versions.values())]}
+    doc["vulnerabilities"][0]["product_status"] = {status: [v] for status, v in versions.items()}
+    return doc
+
+
+def test_a_row_never_calls_the_affected_versions_the_fixed_ones():
+    doc = _ranges(known_affected="<3.0", fixed="3.0")
+    doc["vulnerabilities"][0]["remediations"] = [{"category": "vendor_fix", "details": "Update to 3.0 or later version", "product_ids": ["<3.0"]}]
+    assert _rows_of(doc) == {"Gateway": ("fixed", "affected, update out: <3.0; fixed: 3.0")}
+    del doc["vulnerabilities"][0]["product_status"]["fixed"]
+    assert _rows_of(doc) == {"Gateway": ("fixed", "affected, update out: <3.0")}
+
+
+def test_a_row_says_that_no_fix_is_planned():
+    doc = _ranges(known_affected="all versions")
+    doc["vulnerabilities"][0]["remediations"] = [{"category": "no_fix_planned", "details": "Currently no fix is planned", "product_ids": ["all versions"]}]
+    assert _rows_of(doc) == {"Gateway": ("affected", "affected, no fix planned: all versions")}
+    doc["vulnerabilities"][0]["remediations"].append({"category": "workaround", "details": "Block port 80 at the firewall.", "product_ids": ["all versions"]})
+    assert _rows_of(doc) == {"Gateway": ("workaround", "workaround, no fix planned: all versions")}
+    assert _rows_of(_doc(remediations=[{"category": "no_fix_planned"}])) == {"Gateway": ("affected", "no fix is planned")}
+
+
+def test_a_product_without_versions_under_affected_and_fixed_has_a_fix():
+    """Palo Alto Networks' older files count a product's releases ("PANW-PAN-OS-435") and define none of them."""
+    pattern = r"^PANW-(?P<product>.+)-\d+$"
+    doc = _doc()
+    doc["vulnerabilities"][0]["product_status"] = {"known_affected": ["PANW-PAN-OS-1"], "fixed": ["PANW-PAN-OS-2"], "known_not_affected": ["PANW-PAN-OS-3", "PANW-Cortex-XDR-Agent-4", "17"]}
+    assert _rows_of(doc, product_ids=pattern) == {"PAN-OS": ("fixed", ""), "Cortex XDR Agent": ("not_affected", "")}
+    (record,) = readers.vendor_csaf(doc, product_ids=pattern)
+    assert {(status, detail, name) for (status, detail), products in record["rows"].items() for _, name in products} == {
+        ("f", "", "PAN-OS"), ("p", "some versions or platforms, which the file doesn't name", "PAN-OS"), ("n", "", "Cortex XDR Agent")}
+
+
+def test_not_affected_in_every_version_however_it_is_written():
+    for label in ("vers:all/*", "vers:all:/*"):
+        (record,) = readers.vendor_csaf(_ranges(known_not_affected=label))
+        assert list(record["rows"]) == [("n", "all versions")]
+
+
+# ---------------------------------------------------------------- texts that a person read
+
+def _by_hand(monkeypatch, *entries: dict) -> None:
+    monkeypatch.setattr(csaf, "_corrections", lambda: {"a.json": {"cves": {}, "makers": {}, "offers": list(entries)}})
+
+
+def _both(doc: dict, **settings) -> tuple[dict, dict]:
+    """The watchlist's reading of a file and the every-CVE reading, after the corrections."""
+    watched = {name: status for name, (status, _) in _rows_of(doc, **settings).items()}
+    csaf.correct(doc, "https://example.com/a.json")
+    return watched, _status(readers.vendor_csaf(doc, product_ids=settings.get("product_ids", "")))
+
+
+def test_a_passage_can_stand_anywhere_in_the_file(monkeypatch):
+    _by_hand(monkeypatch, {"offers": ["fix"], "text": "Version 3.0 closes the hole."})
+    vague = [{"category": "vendor_fix", "details": "Contact customer support"}]
+    in_history = _doc(remediations=vague)
+    in_history["document"]["tracking"]["revision_history"] = [{"summary": "Version 3.0 closes the hole."}]
+    for doc in (_doc({"Remediation": "Version 3.0  closes\nthe hole."}, remediations=vague), _doc(remediations=vague, notes=[{"text": "Version 3.0 closes the hole."}]), in_history):
+        assert _both(doc) == ({"Gateway": "fixed"}, {"Gateway": "f"})
+    assert _both(_doc({"Remediation": "Version 3.0 is on its way."}, remediations=vague)) == ({"Gateway": "affected"}, {"Gateway": "l"})        # the text changed: read it anew
+
+
+def test_a_product_that_the_file_never_defines_can_be_read_by_hand(monkeypatch):
+    _by_hand(monkeypatch, {"offers": ["fix"], "products": "PAN-OS", "text": "This issue affects PAN-OS 7.1.7 and earlier"})
+    doc = _doc(notes=[{"text": "This issue affects PAN-OS 7.1.7 and earlier"}])
+    doc["vulnerabilities"][0]["product_status"] = {"known_affected": ["PANW-PAN-OS-435"]}
+    assert _both(doc, product_ids=r"^PANW-(?P<product>.+)-\d+$") == ({"PAN-OS": "fixed"}, {"PAN-OS": "f"})
+
+
+def test_a_release_that_a_file_lists_as_fixed_too_early(monkeypatch):
+    """vde-2024-063: the file lists 1.15.0.0 as fixed, and its text says that it will be made available shortly."""
+    says = {"offers": ["planned", "advice"], "text": "The update will be made available shortly."}
+    doc = lambda: {**_ranges(known_affected="<1.15", fixed="1.15"), "document": _doc({"Remediation": "The update will be made available shortly."})["document"]}
+    _by_hand(monkeypatch, says)
+    assert _both(doc()) == ({"Gateway": "fixed"}, {"Gateway": "f"})
+    _by_hand(monkeypatch, {**says, "listed_early": True})
+    assert _both(doc()) == ({"Gateway": "workaround"}, {"Gateway": "w"})
+    # Schneider's sevd-2022-067-02 "recommends" the versions that repair the flaw in part
+    recommended = lambda: {**_ranges(known_affected="<1.15", recommended="1.15"), "document": doc()["document"]}
+    assert _both(recommended()) == ({"Gateway": "workaround"}, {"Gateway": "w"})
+    _by_hand(monkeypatch, says)
+    assert _both(recommended()) == ({"Gateway": "fixed"}, {"Gateway": "f"})
+
+
+def test_an_update_for_flaws_that_the_text_names_by_their_kind():
+    """Philips' icsma-21-187-01: "Philips released Vue PACS 12.2.1.5 ... remediated CWE-693", filed under every CVE of the advisory."""
+    remediations = [{"category": "mitigation", "details": "Acme released version 12.2, which remediated CWE-20 and CWE-79."}, {"category": "mitigation", "details": "Acme will release version 15 to remediate CWE-319."}]
+    doc = _doc(remediations=remediations, publisher="CISA", category="coordinator", cwe={"id": "CWE-79"})
+    doc["vulnerabilities"].append({**doc["vulnerabilities"][0], "cve": "CVE-2026-1002", "cwe": {"id": "CWE-319"}})
+    records = readers.vendor_csaf(doc, loose_categories=True)
+    assert {r["cve"]: _status([r])["Gateway"] for r in records} == {"CVE-2026-1001": "f", "CVE-2026-1002": "a"}

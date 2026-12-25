@@ -270,6 +270,18 @@ class CsafTest(unittest.TestCase):
             "relationships": [{"category": "installed_on", "product_reference": "D", "relates_to_product_reference": "F", "full_product_name": {"product_id": "D:F", "name": "mbNET on Firmware 8.2.0"}}]})
         self.assertEqual((names["D:F"]["product"], names["D:F"]["version"]), ("mbNET", "Firmware 8.2.0"))
 
+    def test_another_makers_program_on_windows_is_the_product(self):
+        """Schneider's sevd-2023-101-04 files its software under APC, which is neither the publisher nor in the title."""
+        leaf = lambda vendor, name, version, pid: {"category": "vendor", "name": vendor, "branches": [{"category": "product_name", "name": name, "branches": [
+            {"category": "product_version", "name": version, "product": {"product_id": pid, "name": f"{vendor} {name} {version}"}}]}]}
+        on = lambda a, b: {"category": "installed_on", "product_reference": a, "relates_to_product_reference": b, "full_product_name": {"product_id": f"{a}:{b}", "name": f"{a} on {b}"}}
+        names, _ = csaf.index_product_tree({
+            "branches": [leaf("APC", "Easy UPS", "2.5", "E"), leaf("Microsoft", "Windows Server", "2022", "W"), leaf("Microsoft", "Exchange Server", "2019", "X"), leaf("Siemens", "RUGGEDCOM", "V2", "R")],
+            "relationships": [on("E", "W"), on("X", "W"), on("E", "R")]}, "Schneider Electric", "Easy UPS Online Monitoring Software")
+        self.assertEqual((names["E:W"]["vendor"], names["E:W"]["product"], names["E:W"]["version"]), ("APC", "Easy UPS", "2.5 on Windows Server 2022"))
+        self.assertEqual(names["X:W"]["product"], "Windows Server")       # both are Microsoft's, as before
+        self.assertEqual(names["E:R"]["product"], "RUGGEDCOM")
+
     def test_a_coordinators_advisory_and_names_that_name_nothing(self):
         cat = catalog.load()
         doc = json.loads(json.dumps(self.DOC))
@@ -388,6 +400,30 @@ class ThreatFeedTest(unittest.TestCase):
 
 
 class BuildTest(unittest.TestCase):
+    def test_a_vendors_own_file_beats_an_older_copy(self):
+        def row(status, source="csaf", publisher="Acme PSIRT", provider="Acme", cve="CVE-2021-44228", product="Gateway OS", **more):
+            return make_assertion(**{"component": "log4j-core", "supplier": "Acme", "product": product, "cves": {cve: status}, "evidence": "vendor-advisory", "source": source, "category": provider,
+                                     "source_url": f"https://{provider}.example/{status}.json".replace(" ", "-"), "updated": "2022-06-15", "publisher": publisher, **more})
+        cisa = {"publisher": "CISA", "provider": "CISA (ICS advisories)"}
+        shown = lambda *rows: self._shown(rows)
+        self.assertEqual(shown(row("fixed"), row("workaround", **cisa)), {"fixed"})                     # CISA's copy still has the state of the day it was made
+        self.assertEqual(shown(row("affected"), row("fixed", **cisa)), {"affected"})
+        self.assertEqual(shown(row("fixed", updated="2022-01-01"), row("affected", source="cisa-log4j", evidence="tracker")), {"fixed"})
+        self.assertEqual(shown(row("fixed"), row("affected", source="ncsc-nl-php2shell", evidence="tracker")), {"fixed", "affected"})      # a list that is kept up can know more
+        self.assertEqual(shown(row("workaround", **cisa)), {"workaround"})                              # no word of the vendor's own
+        self.assertEqual(shown(row("fixed", product="Other"), row("workaround", **cisa)), {"fixed", "workaround"})
+        self.assertEqual(shown(row("fixed", publisher="Siemens ProductCERT", provider="Siemens ProductCERT"), row("affected", **cisa)), {"fixed", "affected"})    # not Acme's word
+        both = row("workaround", **cisa)
+        both["cves"]["CVE-2021-45046"] = "fixed"
+        self.assertEqual(shown(row("fixed"), both), {"fixed"})                                          # and the rest of the copy's row stays
+
+    def _shown(self, rows):
+        with tempfile.TemporaryDirectory() as d:
+            write_ndjson(Path(d) / "assertions" / "x.ndjson", rows)
+            loaded = build.load_assertions(Path(d))
+        self.assertTrue(all(a["verdict"] in a["cves"].values() for a in loaded))
+        return {status for a in loaded for status in a["cves"].values()}
+
     def test_build_outputs(self):
         cat = catalog.load()
         a1 = make_assertion(component="brotli", supplier="Acme", product="Gateway OS", cves={"CVE-2026-111497": "fixed"},

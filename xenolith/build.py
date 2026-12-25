@@ -19,10 +19,12 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import yaml
+
 from .catalog import KEV_FILL_INCIDENT, Catalog, normalize_name
-from .model import EXPLOITATION, dedupe, product_key, read_ndjson
+from .model import EXPLOITATION, contains, dedupe, product_key, read_ndjson, verdict
 from .sources.notices import DISTRO_CATEGORIES, iter_inventories, load_corrections, set_aside
-from .sources import cvelist
+from .sources import csaf, cvelist
 from .versions import check as range_check
 from . import bod
 from . import crosswalk
@@ -90,6 +92,32 @@ def _collapse_csaf_duplicates(assertions: list[dict]) -> list[dict]:
     return rest + list(keep.values())
 
 
+# Lists of an incident that nobody keeps up any more: CISA's stopped in 2021, NCSC-NL's in 2022.
+CLOSED_TRACKERS = {"cisa-log4j", "ncsc-nl-log4shell"}
+
+
+def _vendors_word(assertions: list[dict], copies: set[str]) -> list[dict]:
+    """Leave out what a copy says of a product and a CVE where the vendor's own CSAF file says something else. CISA's copies of
+    advisories (`copies` holds the providers that republish) and the closed trackers keep a status long after the vendor
+    changed it: "workaround" for a product that has its fix by now, or "not affected" for one that turned out to be."""
+    said: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    for a in assertions:
+        if a["source"] == "csaf" and a.get("category") not in copies and csaf.is_issuer(a["supplier"], f"{a['publisher']} {a.get('category')}"):
+            for cve, status in a["cves"].items():
+                said[cve, a["component"], a["product_key"]].add(status)
+    kept = []
+    for a in assertions:
+        if a["source"] in CLOSED_TRACKERS or a["source"] == "csaf" and a.get("category") in copies:
+            left = {cve: status for cve, status in a["cves"].items() if status in said.get((cve, a["component"], a["product_key"]), (status,))}
+            if len(left) < len(a["cves"]):
+                if not left:
+                    continue
+                a["cves"], a["verdict"] = left, verdict(left.values())
+                a["contains"] = contains(a["verdict"])
+        kept.append(a)
+    return kept
+
+
 def load_assertions(data_dir: Path) -> list[dict]:
     rows: list[dict] = []
     for path in sorted((data_dir / "assertions").rglob("*.ndjson")):
@@ -98,7 +126,8 @@ def load_assertions(data_dir: Path) -> list[dict]:
     for a in rows:
         a["product_key"] = product_key(a["supplier"], a["product"])
         a["supplier"] = identity.supplier_label(a["supplier"])
-    return dedupe(_collapse_csaf_duplicates(rows))
+    listed = yaml.safe_load((CATALOG / "csaf_providers.yaml").read_text(encoding="utf-8"))["providers"]
+    return dedupe(_collapse_csaf_duplicates(_vendors_word(rows, {p["name"] for p in listed if p.get("republished")})))
 
 
 def _combine_spine(prev: dict, sp: dict, key: str) -> dict:

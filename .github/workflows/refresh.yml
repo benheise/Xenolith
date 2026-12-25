@@ -41,6 +41,9 @@ jobs:
       - name: Check community/ and the catalog files
         run: python -m xenolith community --check
 
+      - name: The census still gives the known answers
+        run: python -m xenolith audit
+
   refresh:
     needs: test
     if: github.event_name != 'push'
@@ -76,6 +79,15 @@ jobs:
 
       - name: Read what vendors say about every CVE (incremental)
         run: python -m xenolith statements --minutes 45 || echo "::warning::No statement feed could be read; keeping the stored statements"
+
+      # The code passed this check a moment ago, so what fails here comes from a vendor: an advisory that says something else and is dated as before.
+      - name: Compare what was read with the known answers
+        run: |
+          python -m xenolith audit --follow || {
+            echo "::warning::Statements turned around that somebody had checked; keeping yesterday's until somebody has looked"
+            git checkout -- data/statements data/state/statements.json data/assertions/csaf data/state/csaf
+            git clean -fdq data/statements data/assertions/csaf data/state/csaf
+          }
 
       - name: Parse vendor third-party notices (incremental)
         env:
@@ -120,7 +132,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs/data catalog/kev_rest.yaml
+          git add data docs/data catalog/kev_rest.yaml catalog/known_answers.jsonl
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0
@@ -175,6 +187,9 @@ jobs:
           python -m xenolith build $([ -s /tmp/epss.csv.gz ] && echo "--epss /tmp/epss.csv.gz")
           python tools/csp_hash.py --write    # the page's script must match its Content-Security-Policy hash
 
+      - name: The pages show the known answers, or they are not published
+        run: python -m xenolith audit --site docs
+
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b   # v5.0.0
 
       # Named per attempt: a re-run of a failed deploy otherwise finds two "github-pages" artifacts and stops.
@@ -187,3 +202,6 @@ jobs:
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e   # v4.0.5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: The published site shows this build, and what it says is right
+        run: python -m xenolith audit --site "${{ steps.deploy.outputs.page_url }}"
