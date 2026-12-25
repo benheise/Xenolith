@@ -13,7 +13,8 @@
 #             elsewhere is stored with its own address
 #   repo      for a snapshot in a public GitHub repository, with `paths`: the folders or file patterns to take
 #   keep      true: the source drops entries when they get old, so stored ones stay
-#   pause     seconds between two files, which then come one at a time: for a site that asks robots to go slowly
+#   apart     true: read only when it is named with --only, by a run of its own (.github/workflows/microsoft.yml).
+#             How slowly a site is read stands in xenolith/fetch.py (SLOWLY)
 #   settles   true: the publisher lists products as under investigation first and settles hundreds of them in one day,
 #             so what becomes of those doesn't count among the changes that hold a night's news back
 #   republished  true: a copy of what others say; a vendor's own feed wins over it
@@ -85,16 +86,14 @@ feeds:
     terms_url: https://aws.amazon.com/terms/      # stricter than the files, which are TLP:WHITE: see DATA_LICENSE.md
     covers: Amazon Linux 2 and 2023
 
-  # The site's robots.txt asks for 30 seconds between requests. The folders are published for machines to read, so
-  # they are read one file at a time with a pause, which is slower than usual and faster than asked. When the site
-  # answers that it wants fewer requests, the rest waits for the next day. So does what is over the limit of 400
-  # files: 1,306 advisories changed on the Patch Tuesday of 8 December 2026, and 300 Azure Linux files on a usual day.
+  # The site's robots.txt asks for 30 seconds between requests. That makes 120 files an hour, so Microsoft has a run of
+  # its own, and what is not read in one night waits for the next: 1,306 advisories changed on the Patch Tuesday of
+  # 8 December 2026, and 300 Azure Linux files change on a usual day.
   - id: microsoft
     name: Microsoft
     kind: per-cve
     reader: microsoft
-    pause: 1.5
-    max_fetch: 400
+    apart: true
     base: https://msrc.microsoft.com/csaf/advisories/
     page: https://msrc.microsoft.com/update-guide/vulnerability/{cve}
     file: https://msrc.microsoft.com/csaf/advisories/{year}/msrc_{cve_lower}.json
@@ -108,8 +107,7 @@ feeds:
     name: Microsoft Azure Linux
     kind: per-cve
     reader: azure_linux
-    pause: 1.5
-    max_fetch: 400
+    apart: true
     base: https://msrc.microsoft.com/csaf/vex/
     page: https://msrc.microsoft.com/update-guide/vulnerability/{cve}
     file: https://msrc.microsoft.com/csaf/vex/{year}/msrc_{cve_lower}.json
@@ -221,7 +219,6 @@ feeds:
     kind: snapshot
     reader: netapp
     base: https://security.netapp.com/adv_api/advisory/
-    pause: 2
     settles: true
     terms: Facts only, with a link
     terms_url: https://www.netapp.com/company/legal/terms-of-use/      # stricter: see DATA_LICENSE.md

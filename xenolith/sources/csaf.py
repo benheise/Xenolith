@@ -748,7 +748,7 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
 
     why: list[str] = []
     release = dict(batch)
-    for url, doc, error in fetch.many(release, why, pause=float(provider.get("pause", 0)), until=until):
+    for url, doc, error in fetch.many(release, why, until=until):
         try:
             if doc is None:
                 raise error
@@ -802,8 +802,8 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
 
 def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str] | None = None,
           max_fetch: int | None = None, minutes: float | None = None, discover: bool = True, accept: bool = False, log=print) -> list[dict]:
-    """Read every provider. After `minutes` no new file is asked for, and the rest waits for the next run. Every day
-    starts with another provider then, so that a slow one doesn't cost the same ones their turn each time."""
+    """Read every provider, or those in `only`: one that is read `apart` has to be named. After `minutes` no new file is asked for, and the rest
+    waits for the next run. Every day starts with another provider then, so that a slow one doesn't cost the same ones their turn each time."""
     until = time.monotonic() + 60 * minutes if minutes else None
     results = []
     silent: set[str] = set()                              # sites that did not answer: 35 of the providers share certvde.com
@@ -812,7 +812,7 @@ def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str
         first = datetime.now(timezone.utc).toordinal() % len(providers)
         providers = providers[first:] + providers[:first]
     for p in providers:
-        if only and not any(o.lower() in p["name"].lower() for o in only):
+        if not any(o.lower() in p["name"].lower() for o in only) if only else p.get("apart"):
             continue
         log(f"- {p['name']} ({p.get('mode', 'full')})")
         where = fetch.site(p["metadata"])

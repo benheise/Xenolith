@@ -399,9 +399,10 @@ def test_library_files(site):
 
 
 def test_the_site_says_when_each_source_was_last_read(tmp_path):
-    (tmp_path / "data/state").mkdir(parents=True)
-    (tmp_path / "data/state/statements.json").write_text(json.dumps({"vendors": {"read": "2026-12-24T07:00:00Z", "providers": {
-        "Acme": {"read": "2026-12-24", "documents": 3}, "Gone": {"read": "2026-11-02", "documents": 1}}}, "acme": {"read": "2026-12-01T07:00:00Z"}}))
+    state = tmp_path / "data/state/statements"
+    state.mkdir(parents=True)
+    (state / "vendors.json").write_text(json.dumps({"read": "2026-12-24T07:00:00Z", "providers": {"Acme": {"read": "2026-12-24", "documents": 3}, "Gone": {"read": "2026-11-02", "documents": 1}}}))
+    (state / "acme.json").write_text(json.dumps({"read": "2026-12-01T07:00:00Z"}))
     count, read = cvesite._write_feeds(tmp_path / "data", tmp_path, [{"id": "vendors", "name": "Vendors"}, {"id": "acme", "name": "Acme's feed"}])
     assert count == 2 and read == {"Vendors": "2026-12-24", "Gone": "2026-11-02", "Acme's feed": "2026-12-01"}         # a vendor that stopped answering has its own day
 

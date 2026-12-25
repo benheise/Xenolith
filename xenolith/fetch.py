@@ -8,13 +8,14 @@ import json
 import os
 import ssl
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
-from itertools import islice
+from itertools import chain, islice
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -44,6 +45,7 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
             for store in (new.headers, new.unredirected_hdrs):
                 for k in [k for k in store if k.lower() == "authorization"]:
                     del store[k]
+        _wait_for_turn(newurl)
         return new
 
 
@@ -78,12 +80,34 @@ class _Trickles(TimeoutError):
 
 LONGEST_WAIT = 30        # seconds: a server that asks for a longer wait gets it, by being left alone for this run
 WHOLE_ANSWER = 5         # an answer may take this many times the wait for its first byte; one that trickles in is given up
+# Seconds from one request to the next on a site that is read slowly. They hold for every request: lists of files, second tries and redirects too.
+SLOWLY = {
+    "msrc.microsoft.com": 30,      # what its robots.txt asks for: a run of its own reads it (.github/workflows/microsoft.yml)
+    "www.sick.com": 4,             # what its robots.txt asks for
+    "security.netapp.com": 2,      # asks for nothing, and its list comes in 52 pages
+}
+_next_turn: dict[str, float] = {}  # when each of them may be asked again, on time.monotonic()'s clock
+_one_at_a_time = threading.Lock()
 
 
 def site(url: str) -> str:
     """Whose server an address is on: "certvde.com" for wago.csaf-tp.certvde.com, "example.co.jp" for psirt.example.co.jp."""
     labels = (urllib.parse.urlsplit(url).hostname or "").split(".")
     return ".".join(labels[-3 if len(labels) > 2 and len(labels[-2]) <= 3 and len(labels[-1]) == 2 else -2:])
+
+
+def _slowly(url: str) -> float:
+    return SLOWLY.get(urllib.parse.urlsplit(url).hostname or "", 0)
+
+
+def _wait_for_turn(url: str) -> None:
+    """Wait until a site that is read slowly may be asked again. The first request waits as well: the program that ran before this one may have
+    asked a moment ago."""
+    if seconds := _slowly(url):
+        host = urllib.parse.urlsplit(url).hostname
+        with _one_at_a_time:
+            time.sleep(max(0.0, _next_turn.get(host, time.monotonic() + seconds) - time.monotonic()))
+            _next_turn[host] = time.monotonic() + seconds
 
 
 def _github_auth(url: str) -> dict:
@@ -114,6 +138,7 @@ def get(url: str, *, timeout: float = 45, retries: int = 2, accept: str = "*/*")
             "Accept-Encoding": "gzip",
             **_github_auth(url),
         })
+        _wait_for_turn(url)
         try:
             with urlopen(req, timeout) as resp:
                 body = _whole(resp, time.monotonic() + WHOLE_ANSWER * timeout)
@@ -147,16 +172,20 @@ def _timed_out(e: BaseException | None) -> bool:
     return isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
 
 
-def many(urls: Iterable[str], why: list[str], *, workers: int = 8, pause: float = 0, timeout: float = 60,
+def many(urls: Iterable[str], why: list[str], *, workers: int = 8, timeout: float = 60,
          until: float | None = None) -> Iterator[tuple[str, dict | None, Exception | None]]:
     """(url, JSON document, error) for each URL, in the order given, a few at a time so that the answers never pile up
-    in memory. With a `pause` in seconds they come one by one, that far apart: for a site that asks robots to go slowly.
+    in memory. From a site that is read slowly (SLOWLY) they come one by one.
 
     It ends early, and says in `why` what the site did, when that asks for fewer requests, when a whole round of
     requests in a row fails (three, one by one), or at `until` on time.monotonic()'s clock. A file that is not there
     (404, 410) fails nobody else. The rest of the URLs can wait for the next run; without this, one site that is down
     takes the time of all the others. Files that failed before belong at the end of `urls`, or they stop every run."""
-    failed, limit = 0, 3 if pause else workers
+    urls = iter(urls)
+    first = list(islice(urls, 1))                        # a list of files is on one site
+    slowly = any(map(_slowly, first))
+    urls = chain(first, urls)
+    failed, limit = 0, 3 if slowly else workers
 
     def one(url: str):
         nonlocal failed
@@ -177,11 +206,9 @@ def many(urls: Iterable[str], why: list[str], *, workers: int = 8, pause: float 
         failed = 0
         return url, doc, None
 
-    urls = iter(urls)
-    if pause:
+    if slowly:
         while (url := next(urls, None)) and (got := one(url)):
             yield got
-            time.sleep(pause)
         return
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while batch := list(islice(urls, workers * 8)):

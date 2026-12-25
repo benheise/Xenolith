@@ -2,6 +2,8 @@
 forms that NetApp's have."""
 
 import json
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -9,6 +11,7 @@ from xenolith import fetch, identity
 from xenolith.statements import drift, feeds, netapp, tables
 from xenolith.statements.store import Store
 
+ROOT = Path(__file__).resolve().parent.parent
 A, B, C = "CVE-2026-1001", "CVE-2026-1002", "CVE-2026-1003"
 SITE = "https://mysupport.netapp.com/site/products/all/details"
 # Names that the advisories below use without listing them: NetApp's whole range is known from all advisories together.
@@ -184,9 +187,8 @@ class _Site:
     """NetApp's list: `answers` are the lists that it holds at each request, one after the other; the last one stays."""
 
     def __init__(self, monkeypatch, *answers: list[int]):
-        self.answers, self.asked, self.waited = list(answers), [], []
+        self.answers, self.asked = list(answers), []
         monkeypatch.setattr(netapp, "PAGE", 2)
-        monkeypatch.setattr(netapp.time, "sleep", self.waited.append)
         monkeypatch.setattr(fetch, "get_json", self.get)
 
     def get(self, url: str, **_) -> dict:
@@ -197,19 +199,21 @@ class _Site:
 
 
 def _read() -> list[str]:
-    return [url for url, *_ in tables.READERS["netapp"]({"base": "https://security.example/", "pause": 3}, None)]
+    return [url for url, *_ in tables.READERS["netapp"]({"base": "https://security.example/"}, None)]
 
 
-def test_the_whole_list_is_read_with_a_pause_between_the_pages(monkeypatch):
+def test_the_whole_list_is_read_page_by_page(monkeypatch):
     site = _Site(monkeypatch, [1, 2, 3, 4, 5])
     assert _read() == [f"https://security.netapp.com/advisory/ntap-{n}" for n in range(1, 6)]
-    assert site.asked == [0, 2, 4] and site.waited == [3, 3]
+    assert site.asked == [0, 2, 4]
+    (feed,) = (f for f in feeds.load_config(ROOT / "catalog/statement_feeds.yaml") if f["id"] == "netapp")
+    assert fetch.SLOWLY[urlsplit(feed["base"]).hostname] == 2 and feed["settles"]
 
 
 def test_an_advisory_that_moved_while_the_list_was_read_is_found_the_second_time(monkeypatch):
     site = _Site(monkeypatch, [2, 3, 4], [1, 2, 3, 4])                                      # 1 came in after the first page: 3 is on both
     assert _read() == [f"https://security.netapp.com/advisory/ntap-{n}" for n in range(1, 5)]
-    assert site.asked == [0, 2, 0, 2] and site.waited == [3, 3, 3]
+    assert site.asked == [0, 2, 0, 2]
 
 
 def test_a_list_that_stays_incomplete_is_an_error(monkeypatch):

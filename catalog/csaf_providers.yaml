@@ -26,7 +26,8 @@
 #                   usual one gets them wrong
 #   regenerated     true: the vendor writes all its files anew every day, so their dates say nothing; the history
 #                   inside a file says when it last changed
-#   pause           seconds between two files, which then come one at a time: for a site that asks robots to go slowly
+#   apart           true: read only when it is named with --only, by a run of its own (.github/workflows/microsoft.yml).
+#                   How slowly a site is read stands in xenolith/fetch.py (SLOWLY)
 #   loose_categories  true: the files file updates under "mitigation" and refusals under "vendor_fix", so what a
 #                   remediation says decides, not its category (xenolith/statements/remedies.py)
 
@@ -57,8 +58,7 @@ providers:
     metadata: https://msrc.microsoft.com/csaf/provider-metadata.json
     mode: cve-filename
     own_feed: true
-    pause: 1.5                    # and max_fetch: why, is in statement_feeds.yaml
-    max_fetch: 400
+    apart: true                   # why, is in statement_feeds.yaml
 
   - name: Red Hat
     metadata: https://security.access.redhat.com/data/csaf/v2/provider-metadata.json
@@ -100,7 +100,6 @@ providers:
 
   - name: SICK
     metadata: https://www.sick.com/.well-known/csaf/provider-metadata.json
-    pause: 4                      # what its robots.txt asks for
 
   - name: CISA (ICS advisories)
     metadata: https://www.cisa.gov/sites/default/files/csaf/provider-metadata.json

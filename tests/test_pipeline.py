@@ -185,6 +185,14 @@ class CsafTest(unittest.TestCase):
                 web[urls[0]] = self.DOC
                 self.assertEqual(crawl(urls, "2")[1:], (["a", "b"], ["a"]))                 # asked for again, the next day
 
+    def test_a_provider_with_a_run_of_its_own_is_read_when_it_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            crawl = self._crawler(d, {}, names=("Acme", "Beta"))
+            config = Path(d) / "providers.yaml"
+            config.write_text(config.read_text().replace("name: Beta,", "name: Beta, apart: true,"))
+            self.assertEqual([r["provider"] for r in crawl([])[0]], ["Acme"])
+            self.assertEqual([r["provider"] for r in crawl([], only=["Beta"])[0]], ["Beta"])
+
     def test_a_withdrawn_advisory_takes_its_rows_along(self):
         urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcdefghi"]
         with tempfile.TemporaryDirectory() as d:
@@ -224,14 +232,14 @@ class CsafTest(unittest.TestCase):
             if len(asked) == 3:
                 raise csaf.fetch.Busy(f"{url}: HTTP 429")
             return self.DOC
-        saved = csaf.fetch.get_json, csaf.list_documents
+        saved = csaf.fetch.get_json, csaf.list_documents, csaf.fetch.SLOWLY
         with tempfile.TemporaryDirectory() as d:
-            csaf.fetch.get_json, csaf.list_documents = get_json, lambda meta, unread=None, log=None: [(u, "1") for u in urls]
+            csaf.fetch.get_json, csaf.list_documents, csaf.fetch.SLOWLY = get_json, lambda meta, unread=None, log=None: [(u, "1") for u in urls], {"acme.example": 30}
             try:
-                stats = csaf.crawl_provider({"name": "Acme", "metadata": "https://acme.example/meta.json", "pause": 0.001}, catalog=catalog.load(),
+                stats = csaf.crawl_provider({"name": "Acme", "metadata": "https://acme.example/meta.json"}, catalog=catalog.load(),
                                             data_dir=Path(d), log=lambda *_: None)
             finally:
-                csaf.fetch.get_json, csaf.list_documents = saved
+                csaf.fetch.get_json, csaf.list_documents, csaf.fetch.SLOWLY = saved
         self.assertEqual((len(asked), stats["fetched"], stats["errors"], stats["remaining"]), (3, 2, 0, 3))
 
     def test_relationship_names_use_platform(self):

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from collections import Counter, defaultdict
@@ -13,7 +14,7 @@ import yaml
 from test_statements import FEED, QUIET, ROOT, _csaf, _product, _providers, _red_hat, _run, _status, _vendor, web  # noqa: F401 - web is a fixture
 from xenolith import audit, catalog, cvebase, libraries
 from xenolith.__main__ import main
-from xenolith.model import write_ndjson
+from xenolith.model import slug, write_ndjson
 from xenolith.sources import csaf
 from xenolith.statements import drift, feeds, remedies
 from xenolith.statements.store import Store
@@ -216,7 +217,7 @@ def test_a_night_that_brings_many_settled_flaws_back_waits_although_little_of_th
     for n in range(1200):                                                             # the files say "affected" of version 7
         store.put(f"CVE-2026-{1000 + n}", "2026-12-01", {("f", "openssh"): {("Red Hat", "Red Hat Enterprise Linux 7")}})
     store.save()
-    feeds._save_state(tmp_path / "state/statements.json", "redhat", {"through": "2026-12-05T00:00:00Z"})
+    feeds._save_state(tmp_path, "redhat", {"through": "2026-12-05T00:00:00Z"})
     web.update({f"{FEED['base']}2026/cve-2026-{1000 + n}.json": json.loads(json.dumps(_red_hat()).replace("CVE-2026-1001", f"CVE-2026-{1000 + n}")) for n in range(60)})
     web[FEED["base"] + "deletions.csv"] = ""
 
@@ -588,34 +589,129 @@ def test_a_refresh_that_kept_yesterdays_statements_ends_red_after_publishing():
     assert "xenolith csaf" in steps["csaf"] and "xenolith statements" in steps["statements"] and 'echo "held=true" >> "$GITHUB_OUTPUT"' in steps["known"]
 
 
-def test_a_refresh_that_main_has_overtaken_keeps_every_store_whole(tmp_path):
-    """The refresh's last step, run in a repository of its own: somebody has pushed another version of a store in the meantime. Its files point at
-    each other by line number, so half of one and half of the other would give Acme's statement to Beta."""
+class _Runner:
+    """A bare repository in place of GitHub's, with the runner's clone of it (`ours`) and somebody else's (`theirs`), who pushes to main too."""
+
+    def __init__(self, folder: Path, files: dict[str, str]):
+        self.folder, self.ours, self.theirs = folder, folder / "ours", folder / "theirs"
+        self.write(folder / "first", files)
+        self.git(folder / "first", "init", "-q", "-b", "main"), self.commit(folder / "first")
+        self.git(folder, "clone", "-q", "--bare", "first", "main.git")
+        for clone in (self.ours, self.theirs):
+            self.git(folder, "clone", "-q", str(folder / "main.git"), str(clone))
+
+    @staticmethod
     def git(folder: Path, *command: str) -> str:
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *command], cwd=folder, check=True, capture_output=True, text=True).stdout
 
-    def write(folder: Path, files: dict[str, str]) -> None:
+    @staticmethod
+    def write(folder: Path, files: dict[str, str | None]) -> None:
+        """Files by name; None takes one away."""
         for name, text in files.items():
             (folder / name).parent.mkdir(parents=True, exist_ok=True)
-            (folder / name).write_text(text)
-    store, crawl = "data/statements/vendors", "data/assertions/csaf/acme.ndjson"
-    first, ours, theirs = tmp_path / "first", tmp_path / "ours", tmp_path / "theirs"
-    first.mkdir()
-    write(first, {f"{store}/products.tsv": "Acme\n", f"{store}/2025.ndjson": "0\n", "data/state/statements.json": "{}\n", crawl: "old\n", "data/state/csaf/acme.json": "{}\n",
-                  "catalog/known_answers.jsonl": "1\n", "catalog/kev_rest.yaml": "a\n", "docs/data/products.json": "[]\n"})
-    git(first, "init", "-q", "-b", "main"), git(first, "add", "."), git(first, "commit", "-qm", "first")
-    git(tmp_path, "clone", "-q", "--bare", str(first), "main.git")
-    for clone in (ours, theirs):
-        git(tmp_path, "clone", "-q", str(tmp_path / "main.git"), str(clone))
-    write(theirs, {f"{store}/products.tsv": "Beta\nAcme\n", f"{store}/2026.ndjson": "1\n", "README": "x\n"})
-    git(theirs, "rm", "-q", f"{store}/2025.ndjson"), git(theirs, "add", "."), git(theirs, "commit", "-qm", "another reader"), git(theirs, "push", "-q")
-    write(ours, {f"{store}/products.tsv": "Acme\nGamma\n", f"{store}/2024.ndjson": "1\n", crawl: "new\n"})
-    write(tmp_path, {"bin/python": f'#!/bin/sh\necho "$@" >> {tmp_path}/called\n'})
-    (tmp_path / "bin/python").chmod(0o755)
-    (step,) = (s["run"] for s in jobs("refresh.yml")["refresh"]["steps"] if "git rebase" in str(s.get("run")))
-    done = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", step], cwd=ours, capture_output=True, text=True, env={**os.environ, "PATH": f"{tmp_path}/bin:{os.environ['PATH']}"})
-    assert done.returncode == 0, done.stdout + done.stderr
-    git(theirs, "pull", "-q")
-    assert {p.name: p.read_text() for p in (theirs / store).iterdir()} == {"products.tsv": "Beta\nAcme\n", "2026.ndjson": "1\n"}      # theirs, and nothing of ours beside it
-    assert (theirs / crawl).read_text() == "new\n" and (theirs / "README").exists()   # what nobody else has touched is ours
+            (folder / name).unlink() if text is None else (folder / name).write_text(text)
+
+    def commit(self, folder: Path, files: dict[str, str | None] | None = None) -> None:
+        self.write(folder, files or {})
+        self.git(folder, "add", "-A"), self.git(folder, "commit", "-qm", "a change")
+
+    def push(self, files: dict[str, str | None]) -> None:
+        """Somebody else's change."""
+        self.git(self.theirs, "pull", "-q"), self.commit(self.theirs, files), self.git(self.theirs, "push", "-q")
+
+    def run(self, file: str, job: str, text: str, audit: str = "") -> str:
+        """Run the workflow's step that has `text`, the way GitHub does. The census commands only note that they were called, and the audit runs `audit`."""
+        self.write(self.folder, {"bin/python": f'#!/bin/bash\necho "$@" >> {self.folder}/called\nif [ "$3" = audit ]; then :; {audit}\nfi\n'})
+        (self.folder / "bin/python").chmod(0o755)
+        (step,) = (s["run"] for s in jobs(file)[job]["steps"] if text in str(s.get("run")))
+        env = {**os.environ, "PATH": f"{self.folder}/bin:{os.environ['PATH']}", "GITHUB_OUTPUT": str(self.folder / "output"), "TMPDIR": str(self.folder)}
+        done = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", step.replace("/tmp/", f"{self.folder}/")], cwd=self.ours, capture_output=True, text=True, env=env)
+        assert done.returncode == 0, done.stdout + done.stderr
+        self.git(self.theirs, "pull", "-q")
+        return done.stdout
+
+    def main(self, *folders: str) -> dict[str, str]:
+        """The files on main, without those that nobody has touched since the start."""
+        files = self.git(self.theirs, "ls-files", *folders).split()
+        first = lambda name: (self.folder / "first" / name).read_text() if (self.folder / "first" / name).exists() else None
+        return {name: text for name in files if (text := (self.theirs / name).read_text()) != first(name)}
+
+
+STATE = "data/state/statements"
+
+
+def test_a_refresh_that_main_has_overtaken_keeps_every_store_whole(tmp_path):
+    """The refresh's last step. Somebody has pushed another version of a store in the meantime: its files point at each other by line number, so
+    half of one and half of the other would give Acme's statement to Beta. And the run that reads Microsoft's files has pushed those."""
+    vendors, microsoft, debian, crawl = "data/statements/vendors", "data/statements/microsoft", "data/statements/debian", "data/assertions/csaf"
+    runner = _Runner(tmp_path, {
+        **{f"{store}/{name}": text for store in (vendors, microsoft, debian) for name, text in {"products.tsv": "Acme\n", "2025.ndjson": "0\n"}.items()},
+        **{f"{STATE}/{feed}.json": "{}\n" for feed in ("vendors", "microsoft", "debian")},
+        **{f"{crawl}/{p}.ndjson": "old\n" for p in ("acme", "microsoft")}, **{f"data/state/csaf/{p}.json": "{}\n" for p in ("acme", "microsoft")},
+        "catalog/known_answers.jsonl": "1\n", "catalog/kev_rest.yaml": "a\n", "docs/data/products.json": "[]\n"})
+    theirs = {f"{vendors}/products.tsv": "Beta\nAcme\n", f"{vendors}/2026.ndjson": "1\n", f"{microsoft}/2026.ndjson": "1\n", f"{STATE}/microsoft.json": "{1}\n",
+              f"{crawl}/microsoft.ndjson": "new\n", "data/state/csaf/microsoft.json": "{1}\n", "catalog/known_answers.jsonl": "2\n", "README": "x\n"}
+    runner.push({**theirs, f"{vendors}/2025.ndjson": None})
+    ours = {f"{debian}/products.tsv": "Acme\nGamma\n", f"{debian}/2024.ndjson": "1\n", f"{STATE}/debian.json": "{2}\n", f"{crawl}/acme.ndjson": "new\n", "data/state/csaf/acme.json": "{2}\n"}
+    runner.write(runner.ours, {**ours, f"{vendors}/products.tsv": "Acme\nGamma\n", f"{vendors}/2024.ndjson": "1\n", f"{STATE}/vendors.json": "{2}\n", "catalog/known_answers.jsonl": "3\n"})
+    said = runner.run("refresh.yml", "refresh", "git rebase")
+    assert runner.main() == {**theirs, **ours}                                        # theirs as it was, and of ours what nobody else has touched
+    assert runner.git(runner.theirs, "ls-files", vendors).split() == [f"{vendors}/2026.ndjson", f"{vendors}/products.tsv"]
+    assert said.count("keeping that one") == 4                                        # both of Microsoft's, vendors and the known answers
     assert (tmp_path / "called").read_text().split("\n") == ["-m xenolith audit", "-m xenolith community", "-m xenolith build", ""]
+
+
+APART = {f"data/{part}": "0\n" for part in ("assertions/csaf/microsoft.ndjson", "statements/microsoft/2025.ndjson", "statements/azurelinux/2025.ndjson")}
+APART |= {f"data/state/{part}.json": "{}\n" for part in ("csaf/microsoft", "statements/microsoft", "statements/azurelinux")}
+READ = {"data/assertions/csaf/microsoft.ndjson": "1\n", "data/state/csaf/microsoft.json": "{1}\n", f"{STATE}/microsoft.json": "{1}\n", "data/statements/microsoft/2026.ndjson": "1\n",
+        "data/statements/azurelinux/2026.ndjson": "1\n", f"{STATE}/azurelinux.json": "{1}\n"}
+
+
+@pytest.fixture
+def microsoft(tmp_path):
+    """The run that reads Microsoft's files, at its step that saves them: one file of a store is gone and others are new."""
+    runner = _Runner(tmp_path, {**APART, "data/statements/vendors/2025.ndjson": "0\n", "catalog/known_answers.jsonl": "1\n"})
+    runner.write(runner.ours, {**READ, "data/statements/microsoft/2025.ndjson": None})
+    runner.save = lambda **more: runner.run("microsoft.yml", "read", "git push", **more)
+    return runner
+
+
+def test_microsofts_files_are_laid_over_main_as_it_is_by_then(microsoft):
+    others = {"data/statements/vendors/2025.ndjson": "1\n", "README": "x\n"}
+    microsoft.push(others)
+    microsoft.save(audit="echo 2 > catalog/known_answers.jsonl")
+    assert microsoft.main() == {**READ, **others, "catalog/known_answers.jsonl": "2\n"}                     # and what the audit noted
+    assert microsoft.git(microsoft.theirs, "ls-files", "data/statements/microsoft").split() == ["data/statements/microsoft/2026.ndjson"]
+    assert (microsoft.folder / "called").read_text() == "-m xenolith audit --follow\n" and not (microsoft.folder / "output").exists()
+    assert "No data changes" in microsoft.save()
+
+
+def test_a_store_of_microsofts_that_somebody_else_changed_stays_theirs(microsoft):
+    theirs = {"data/statements/azurelinux/2024.ndjson": "2\n", f"{STATE}/azurelinux.json": "{2}\n"}
+    microsoft.push(theirs)
+    assert "main has another version of data/statements/azurelinux" in microsoft.save()
+    assert microsoft.main() == {**{name: text for name, text in READ.items() if "azurelinux" not in name}, **theirs}
+
+
+def test_microsofts_files_are_not_saved_while_they_contradict_the_known_answers(microsoft):
+    assert "somebody had checked" in microsoft.save(audit="exit 1")
+    assert not microsoft.main() and (microsoft.folder / "output").read_text() == "held=true\n"
+
+
+def test_microsofts_files_are_saved_although_main_moves_in_that_moment(microsoft):
+    push = f"cd {microsoft.theirs} && [ ! -e README ] && echo x > README && git add README && git -c user.name=t -c user.email=t@example.com commit -qm x && git push -q || true"
+    assert "main moved meanwhile (attempt 1)" in microsoft.save(audit=push)
+    assert microsoft.main() == {**READ, "README": "x\n"}
+
+
+def test_what_is_read_apart_has_a_run_that_reads_and_saves_all_of_it():
+    named = lambda file, entry: [e for e in yaml.safe_load((ROOT / "catalog" / file).read_text())[entry] if e.get("apart")]
+    job = jobs("microsoft.yml")["read"]
+    steps = {s["id"]: s["run"] for s in job["steps"] if s.get("id")}
+    feeds_, providers = [f["id"] for f in named("statement_feeds.yaml", "feeds")], [p["name"] for p in named("csaf_providers.yaml", "providers")]
+    assert re.findall(r"--only (\S+)", steps["statements"]) == feeds_ and re.findall(r"--only (\S+)", steps["csaf"]) == providers
+    for store in [f"data/statements/{f} {STATE}/{f}.json" for f in feeds_] + [f"data/assertions/csaf/{slug(p)}.ndjson data/state/csaf/{slug(p)}.json" for p in providers]:
+        assert f'"{store}"' in steps["commit"]
+    minutes = [int(m) for step in steps.values() for m in re.findall(r"--minutes (\d+)", step)]
+    assert len(minutes) == 2 and sum(minutes) + 20 <= job["timeout-minutes"] < 360                           # what was read has to be saved before GitHub ends the job
+    assert "steps.csaf.outputs.held || steps.statements.outputs.held || steps.commit.outputs.held" in job["steps"][-1]["if"] and "exit 1" in job["steps"][-1]["run"]

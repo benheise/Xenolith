@@ -73,7 +73,8 @@ jobs:
       - name: Ingest incident trackers
         run: python -m xenolith trackers --src src
 
-      # Minutes on most days, like the step after it. The limits leave time for the rest when vendors' sites are slow. Both keep the stored statements
+      # Minutes on most days, like the step after it. Microsoft's files are read by a run of their own (microsoft.yml).
+      # The limits leave time for the rest when vendors' sites are slow. Both keep the stored statements
       # of a source that turns very many of them around at once or takes them back, and say so in `held` (see statements/drift.py).
       - name: Crawl vendor CSAF feeds (incremental)
         id: csaf
@@ -91,8 +92,8 @@ jobs:
           python -m xenolith audit --follow || {
             echo "held=true" >> "$GITHUB_OUTPUT"
             echo "::warning::Statements turned around that somebody had checked; keeping yesterday's until somebody has looked"
-            git checkout -- data/statements data/state/statements.json data/assertions/csaf data/state/csaf
-            git clean -fdq data/statements data/assertions/csaf data/state/csaf
+            git checkout -- data/statements data/state/statements data/assertions/csaf data/state/csaf
+            git clean -fdq data/statements data/state/statements data/assertions/csaf data/state/csaf
           }
 
       - name: Parse vendor third-party notices (incremental)
@@ -154,17 +155,18 @@ jobs:
             git rebase -X theirs origin/main || { git rebase --abort; echo "::error::could not replay the refresh on main"; exit 1; }
             # The files of a store point at each other by line number, and a merge of two versions points at the wrong products. Where somebody
             # changed one in the meantime, theirs stays as it is and the next refresh reads the news again.
+            {
+              for feed in data/statements/*/; do echo "$feed data/state/statements/$(basename "$feed").json"; done
+              for state in data/state/csaf/*.json; do echo "data/assertions/csaf/$(basename "$state" .json).ndjson $state"; done
+              echo catalog/known_answers.jsonl
+            } > /tmp/stores
             while read -r store; do
               if ! git diff --quiet "$before" origin/main -- $store; then
                 echo "::warning::main has another version of $store; keeping that one"
                 git rm -rqf --ignore-unmatch -- $store
-                git checkout origin/main -- $store
+                git ls-tree -r --name-only origin/main -- $store | xargs -r git checkout origin/main --
               fi
-            done <<'STORES'
-          data/statements data/state/statements.json
-          data/assertions/csaf data/state/csaf
-          catalog/known_answers.jsonl
-          STORES
+            done < /tmp/stores
             python -m xenolith audit || { echo "::error::the refresh and what changed on main don't fit together; run it again"; exit 1; }
             python -m xenolith community
             # Compare with the list just published, not with this refresh's own, so a product

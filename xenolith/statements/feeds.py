@@ -10,7 +10,7 @@ vendor has a file about. Four kinds of feed:
     snapshot     one download that holds everything. It is read whole and replaces what was stored.
     tracked      a per-cve feed with a file for every CVE, read only for the CVEs on the watchlist.
 
-Each feed's place is kept in data/state/statements.json: when it was last read, the newest change taken in,
+Each feed's place is kept in data/state/statements/<feed>.json: when it was last read, the newest change taken in,
 and the files to try again. A feed that can't be reached, that answers with something else than its files, or
 that suddenly holds far less than before keeps its stored statements, and the date it was last read. A site
 that asks for fewer requests (HTTP 429) is left alone until the next run, which goes on where this one stopped.
@@ -181,7 +181,7 @@ def read_per_cve(feed: dict, store: Store, state: dict, *, wanted: set[str] | No
     today = _iso(now)[:10]
     done = failed = emptied = 0
     why: list[str] = []
-    for url, doc, error in fetch.many(stamps, why, pause=float(feed.get("pause", 0)), until=until):
+    for url, doc, error in fetch.many(stamps, why, until=until):
         done += 1
         name, t, stamp = stamps[url]
         if doc is not None:
@@ -433,7 +433,7 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
         done = failed = refused = 0
         why: list[str] = []
         read: list[tuple] = []
-        for url, doc, error in fetch.many(release, why, pause=float(p.get("pause", 0)), until=until):
+        for url, doc, error in fetch.many(release, why, until=until):
             done += 1
             changed.discard(url)
             try:
@@ -526,31 +526,29 @@ def read_advisory(provider: dict, url: str, release: str, doc: dict) -> tuple:
 
 # ---------------------------------------------------------------- the run
 
-def load_state(data_dir: Path) -> dict:
-    path = data_dir / "state" / "statements.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+def load_state(data_dir: Path) -> dict[str, dict]:
+    """{feed: where its last read ended}"""
+    return {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((data_dir / "state" / "statements").glob("*.json"))}
 
 
-def _save_state(path: Path, feed_id: str, entry: dict) -> None:
-    """Write one feed's entry, leaving the others as they are on disk now."""
-    state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    state[feed_id] = entry
+def _save_state(data_dir: Path, feed_id: str, entry: dict) -> None:
+    """A file for each feed: the run that reads Microsoft's feeds and the nightly refresh each write their own."""
+    path = data_dir / "state" / "statements" / f"{feed_id}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(entry, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], only: list[str] | None = None, vendor: list[str] | None = None,
         full: bool = False, max_fetch: int | None = None, local: Path | None = None, minutes: float | None = None, log=print) -> list[dict]:
-    """Read every feed (or those in `only`), saving each one's statements and place as it finishes. After `minutes`
-    no new file is asked for: what is read by then is saved, and the rest waits for the next run, which starts with
+    """Read every feed, or those in `only`: one that is read `apart` has to be named. Each one's statements and place are saved as it finishes.
+    After `minutes` no new file is asked for: what is read by then is saved, and the rest waits for the next run, which starts with
     the feed whose turn was longest ago, whether that went well or not."""
     until = time.monotonic() + 60 * minutes if minutes else None
-    state_path = data_dir / "state" / "statements.json"
     state = load_state(data_dir)
     results = []
     turn = lambda feed: max((state.get(feed["id"]) or {}).get(k) or "" for k in ("read", "tried"))
     for feed in sorted(load_config(config), key=turn):
-        if only and feed["id"] not in only:
+        if feed["id"] not in only if only else feed.get("apart"):
             continue
         log(f"- {feed['name']} ({feed['kind']})")
         store = Store(data_dir / "statements" / feed["id"])
@@ -579,13 +577,13 @@ def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], onl
             what = str(e) if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
             log(f"  ! not read, keeping the stored statements: {what}")
             results.append({"feed": feed["id"], "error": what, **({"held": [f"{feed['id']}: {what}"]} if isinstance(e, drift.Held) else {})})
-            _save_state(state_path, feed["id"], {**(state.get(feed["id"]) or {}), "tried": _iso(datetime.now(timezone.utc))})
+            _save_state(data_dir, feed["id"], {**(state.get(feed["id"]) or {}), "tried": _iso(datetime.now(timezone.utc))})
             continue
         st["counts"] = store.save()
         st["read"] = _iso(datetime.now(timezone.utc))
         st.pop("tried", None)
         st["left"] = res["left"]                             # changed files that wait for the next run: the site says so
-        _save_state(state_path, feed["id"], st)
+        _save_state(data_dir, feed["id"], st)
         log(f"  {res['changed']} read, {res['failed']} failed, {res['left']} left for the next run; "
             f"{st['counts']['cves']} CVEs, {st['counts']['products']} products")
         results.append({"feed": feed["id"], **res})

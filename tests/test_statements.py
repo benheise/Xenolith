@@ -724,12 +724,19 @@ def _run(tmp_path: Path, config: list[dict], **more) -> list[dict]:
     return feeds.run(path, tmp_path / "none.yaml", tmp_path, tracked=set(), **QUIET, **more)
 
 
+def test_a_feed_with_a_run_of_its_own_is_read_when_it_is_named(tmp_path, web):
+    apart, other = ({"id": i, "name": i, "kind": "snapshot", "reader": "debian", "base": f"https://example.com/{i}", **more} for i, more in (("slow", {"apart": True}), ("quick", {})))
+    web.update({f["base"]: {"openssl": {"CVE-2026-1001": {"releases": {"bookworm": {"status": "open"}}}}} for f in (apart, other)})
+    assert [r["feed"] for r in _run(tmp_path, [apart, other])] == ["quick"] and set(feeds.load_state(tmp_path)) == {"quick"}
+    assert [r["feed"] for r in _run(tmp_path, [apart, other], only=["slow"])] == ["slow"] and set(feeds.load_state(tmp_path)) == {"quick", "slow"}
+
+
 def test_a_snapshot_that_shrinks_is_not_believed(tmp_path, web):
     feed = {"id": "debian", "name": "Debian", "kind": "snapshot", "reader": "debian", "base": "https://example.com/json"}
     full = {"openssl": {f"CVE-2026-{1000 + n}": {"releases": {"bookworm": {"status": "open"}}} for n in range(10)}}
     web[feed["base"]] = full
     assert _run(tmp_path, [feed]) == [{"feed": "debian", "changed": 1, "failed": 0, "left": 0}]
-    state = lambda: json.loads((tmp_path / "state/statements.json").read_text())["debian"]
+    state = lambda: json.loads((tmp_path / "state/statements/debian.json").read_text())
     stored, held = (tmp_path / "statements/debian/2026.ndjson").read_text(), state()
     web[feed["base"]] = {"openssl": dict(list(full["openssl"].items())[:3])}
     (result,) = _run(tmp_path, [feed])
@@ -777,7 +784,7 @@ def test_one_feeds_odd_answer_does_not_stop_the_next(tmp_path, web, monkeypatch)
     web[good["base"]] = {"openssl": {"CVE-2026-1001": {"releases": {"bookworm": {"status": "open"}}}}}
     first, second = _run(tmp_path, [odd, good])
     assert "AttributeError" in first["error"] and second["changed"] == 1
-    state = json.loads((tmp_path / "state/statements.json").read_text())
+    state = feeds.load_state(tmp_path)
     assert set(state["odd"]) == {"tried"} and state["debian"]["read"]                # what was read is saved, and "odd" is not said to be
 
 
@@ -809,7 +816,7 @@ def test_a_vendor_whose_files_all_lose_their_statements_does_not_stop_the_others
     release = "r2"
     web.update({u: empty for u, _ in listed("")["a"]} | {u: _csaf(tree, [_status(known_affected=["g"], fixed=["g"])]) for u, _ in listed("")["b"][:1]})
     assert stored() == {"a": 6, "b": 6}
-    providers = json.loads((tmp_path / "state/statements.json").read_text())["vendors"]
+    providers = feeds.load_state(tmp_path)["vendors"]
     assert Store(tmp_path / "statements/vendors").document("https://a/0.json")[1] == "r1" and Store(tmp_path / "statements/vendors").document("https://b/0.json")[1] == "r2"
     assert set(providers["providers"]) == {"a", "b"} and stored(full=True) == {"b": 6}
 
@@ -833,7 +840,7 @@ def test_one_vendors_odd_list_or_file_costs_only_that(tmp_path, web, monkeypatch
     web["https://b/1.json"], web["https://b/2.json"] = _csaf(tree, [_status(known_affected=["g"])]), {"error": "try later"}
     feed = _providers(tmp_path, monkeypatch, {"A": ValueError("a list in a new format"), "B": [("https://b/1.json", "r1"), ("https://b/2.json", "r1")], "C": []})
     assert _run(tmp_path, [feed]) == [{"feed": "vendors", "changed": 1, "failed": 1, "left": 0, "held": []}]
-    state = json.loads((tmp_path / "state/statements.json").read_text())["vendors"]["providers"]
+    state = feeds.load_state(tmp_path)["vendors"]["providers"]
     assert set(state) == {"B"} and state["B"]["documents"] == 2                       # the site says which vendors' lists were read, and when
     web["asked"].clear()
     _run(tmp_path, [feed])
@@ -853,11 +860,11 @@ def test_what_waits_for_the_next_run_is_recorded(tmp_path, web, monkeypatch):
     web.update({"https://b/1.json": doc, "https://b/2.json": fetch.Busy("HTTP 429"), "https://b/3.json": doc, "https://c/1.json": fetch.Busy("HTTP 429")})
     feed = _providers(tmp_path, monkeypatch, {"B": [(f"https://b/{n}.json", f"r{9 - n}") for n in (1, 2, 3)], "C": [("https://c/1.json", "r1")]})
     assert _run(tmp_path, [feed]) == [{"feed": "vendors", "changed": 1, "failed": 0, "left": 3, "held": []}]
-    state = json.loads((tmp_path / "state/statements.json").read_text())["vendors"]
+    state = feeds.load_state(tmp_path)["vendors"]
     assert state["left"] == 3 and set(state["providers"]) == {"B"}                    # nothing of C's was read today
     web.update({"https://b/2.json": doc, "https://c/1.json": doc})
     assert _run(tmp_path, [feed])[0] == {"feed": "vendors", "changed": 3, "failed": 0, "left": 0, "held": []}
-    assert json.loads((tmp_path / "state/statements.json").read_text())["vendors"]["left"] == 0
+    assert feeds.load_state(tmp_path)["vendors"]["left"] == 0
 
 
 def test_a_vendor_whose_files_are_all_refused_was_not_read_today(tmp_path, web, monkeypatch):
@@ -868,7 +875,7 @@ def test_a_vendor_whose_files_are_all_refused_was_not_read_today(tmp_path, web, 
     web.update({"https://b/1.json": refused(403), "https://b/2.json": TypeError("odd"), "https://c/1.json": refused(404)})
     feed = _providers(tmp_path, monkeypatch, {"B": [("https://b/1.json", "r1"), ("https://b/2.json", "r1")], "C": [("https://c/1.json", "r1")]})
     assert _run(tmp_path, [feed])[0]["failed"] == 3
-    assert set(json.loads((tmp_path / "state/statements.json").read_text())["vendors"]["providers"]) == {"C"}      # its list still names a file it took down
+    assert set(feeds.load_state(tmp_path)["vendors"]["providers"]) == {"C"}      # its list still names a file it took down
 
 
 def test_an_advisory_that_its_vendor_withdraws_goes(tmp_path, web, monkeypatch):
@@ -1005,11 +1012,38 @@ def test_a_vendor_that_writes_all_files_anew_is_dated_by_the_files_own_history(t
     assert dated(["2026-05-02T00:00:00Z"]) == ["2026-12-24", "2026-12-01"]
 
 
-def test_a_site_that_asks_for_a_pause_gets_one_request_at_a_time(web, monkeypatch):
-    waits = []
-    monkeypatch.setattr(fetch.time, "sleep", waits.append)
-    web.update({"https://a/1": {"n": 1}, "https://a/2": {"n": 2}})
-    assert [d for _, d, _ in fetch.many(["https://a/1", "https://a/2"], [], pause=0.5)] == [{"n": 1}, {"n": 2}] and waits == [0.5, 0.5]
+def test_every_request_to_a_site_that_is_read_slowly_waits_for_its_turn(monkeypatch):
+    """The first one too, and a list of files or a second try as much as a file."""
+    clock, asked = [100.0], []
+
+    def urlopen(req, timeout):
+        clock[0] += 2                                                                # an answer takes two seconds
+        asked.append((req.full_url, clock[0] - 2))
+        if len(asked) == 2:
+            raise urllib.error.HTTPError(req.full_url, 500, "", {}, None)
+        return _Answer([b'{"n": 1}'], [0])
+    monkeypatch.setattr(fetch, "urlopen", urlopen)
+    monkeypatch.setattr(fetch.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(fetch.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds))
+    monkeypatch.setattr(fetch, "SLOWLY", {"slow.example": 30})
+    monkeypatch.setattr(fetch, "_next_turn", {})
+    assert fetch.get_text("https://slow.example/changes.csv") == '{"n": 1}'
+    files = ["https://slow.example/1", "https://slow.example/2"]
+    assert [(u, d) for u, d, _ in fetch.many(iter(files), [])] == [(u, {"n": 1}) for u in files]
+    assert asked == [("https://slow.example/changes.csv", 130), (files[0], 160), (files[0], 190), (files[1], 220)]
+    fetch.get("https://quick.example/")
+    assert asked[-1] == ("https://quick.example/", 222)                                                      # nobody else waits
+    fetch._Redirects().redirect_request(urllib.request.Request("https://slow.example/old"), None, 301, "Moved", {}, "https://slow.example/new")
+    assert clock == [250]
+
+
+def test_the_sites_that_ask_for_it_are_read_slowly():
+    assert fetch.SLOWLY["msrc.microsoft.com"] == 30 and fetch.SLOWLY["www.sick.com"] == 4                    # what their robots.txt says
+    feed = {f["id"]: f for f in feeds.load_config(ROOT / "catalog/statement_feeds.yaml")}
+    provider = {p["name"]: p for p in csaf.load_providers(ROOT / "catalog/csaf_providers.yaml", discover=False)}
+    slow = [feed["microsoft"], feed["azurelinux"], provider["Microsoft"]]
+    assert all(x["apart"] for x in slow) and {f["id"] for f in feed.values() if f.get("apart")} == {"microsoft", "azurelinux"}
+    assert all("//msrc.microsoft.com/" in x.get("base", x.get("metadata")) for x in slow)
 
 
 def _error(code: int) -> fetch.FetchError:
@@ -1018,11 +1052,12 @@ def _error(code: int) -> fetch.FetchError:
     return error
 
 
-@pytest.mark.parametrize("more,asked", [({"pause": 0.001}, 5), ({"workers": 4}, 6)])
+@pytest.mark.parametrize("more,asked", [({}, 5), ({"workers": 4}, 6)], ids=["slowly", "four at a time"])
 @pytest.mark.parametrize("failure,said", [(fetch.NoAnswer("timed out"), "stopped answering"), (_error(502), "answers with errors"), (_error(403), "answers with errors")])
 def test_a_site_that_stops_answering_is_left_alone(web, more, asked, failure, said, monkeypatch):
     """Each file it says nothing about costs two minutes, and each server error nine seconds."""
     one_by_one(monkeypatch)
+    monkeypatch.setattr(fetch, "SLOWLY", {} if more else {"a": 30})
     urls = [f"https://a/{n}" for n in range(99)]
     web.update({u: failure for u in urls})
     web[urls[1]] = {"n": 1}                                                          # one bad file among good ones is only that
@@ -1037,7 +1072,8 @@ def test_a_site_that_stops_answering_is_left_alone(web, more, asked, failure, sa
 def test_files_that_keep_failing_do_not_stop_the_feed_every_day(tmp_path, web, monkeypatch):
     """They come last, and the date up to which the feed was read goes on without them."""
     one_by_one(monkeypatch)
-    store, state, feed = Store(tmp_path / "t"), {"through": "2026-12-01T00:00:00Z"}, {**FEED, "pause": 0.001}
+    monkeypatch.setattr(fetch, "SLOWLY", {"example.com": 30})
+    store, state, feed = Store(tmp_path / "t"), {"through": "2026-12-01T00:00:00Z"}, FEED
     files = {n: f"2026/cve-2026-{1000 + n}.json" for n in range(1, 8)}
     web[FEED["base"] + "deletions.csv"] = ""
     web[FEED["base"] + "changes.csv"] = "".join(f'"{f}","2026-12-1{n}T00:00:00Z"\n' for n, f in files.items())
@@ -1162,10 +1198,11 @@ def test_no_file_is_asked_for_when_the_time_is_up(tmp_path, web, monkeypatch):
     assert not list(fetch.many(["https://a/json"], why, until=clock[0] - 1)) and "more to read than this run has time for" in why[0]
 
 
-@pytest.mark.parametrize("pause", [0.001, 0])
-def test_a_site_that_wants_fewer_requests_is_left_alone(tmp_path, web, pause, monkeypatch):
+@pytest.mark.parametrize("slowly", [{"example.com": 30}, {}])
+def test_a_site_that_wants_fewer_requests_is_left_alone(tmp_path, web, slowly, monkeypatch):
     one_by_one(monkeypatch)
-    store, state, feed = Store(tmp_path / "t"), {"through": "2026-12-01T00:00:00Z"}, {**FEED, "pause": pause}
+    monkeypatch.setattr(fetch, "SLOWLY", slowly)
+    store, state, feed = Store(tmp_path / "t"), {"through": "2026-12-01T00:00:00Z"}, FEED
     files = {n: f"{FEED['base']}2026/cve-2026-100{n}.json" for n in range(1, 6)}
     web[FEED["base"] + "deletions.csv"] = ""
     web[FEED["base"] + "changes.csv"] = "".join(f'"2026/cve-2026-100{n}.json","2026-12-1{n}T00:00:00Z"\n' for n in files)

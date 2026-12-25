@@ -1,0 +1,88 @@
+name: Read Microsoft's advisories
+
+# The robots.txt of msrc.microsoft.com asks for 30 seconds between two requests, and xenolith/fetch.py keeps to that. 400 files take three hours and 20
+# minutes, so they are read here and not in the nightly refresh. What this run reads is on the site with the next refresh.
+on:
+  schedule:
+    - cron: "41 19 * * *"   # daily, 19:41 UTC: on a Patch Tuesday, after Microsoft's 18:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: microsoft
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355      # GitHub ends a job after 360
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Read the advisories on the watchlist's CVEs (incremental)
+        id: csaf
+        run: python -m xenolith csaf --only Microsoft --no-discover --minutes 60 || echo "::warning::Microsoft's advisories on the watchlist were not read; keeping the stored statements"
+
+      - name: Read what Microsoft says about every CVE (incremental)
+        id: statements
+        run: python -m xenolith statements --only microsoft --only azurelinux --minutes 270 || echo "::warning::Neither of Microsoft's feeds could be read; keeping the stored statements"
+
+      # The nightly refresh, the daily watch and pull requests change main while this run reads. So it lays its files over main as it is by then, each
+      # store whole, because the files of a store point at each other by line number. Where somebody changed one in the meantime, theirs stays as it is.
+      - name: Put what was read on main
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          stores=(
+            "data/assertions/csaf/microsoft.ndjson data/state/csaf/microsoft.json"
+            "data/statements/microsoft data/state/statements/microsoft.json"
+            "data/statements/azurelinux data/state/statements/azurelinux.json"
+          )
+          start=$(git rev-parse HEAD)
+          tar -cf /tmp/read.tar ${stores[*]}
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            git clean -fdq data      # a year's first file is new to git
+            for store in "${stores[@]}"; do
+              if git diff --quiet "$start" origin/main -- $store; then
+                rm -rf $store
+                tar -xf /tmp/read.tar $store
+              else
+                echo "::warning::main has another version of $store; keeping that one"
+              fi
+            done
+            python -m xenolith audit --follow || {
+              echo "held=true" >> "$GITHUB_OUTPUT"
+              echo "::warning::Statements turned around that somebody had checked; nothing of tonight is saved until somebody has looked"
+              exit 0
+            }
+            git add data catalog/known_answers.jsonl
+            if git diff --cached --quiet; then
+              echo "No data changes"
+              exit 0
+            fi
+            git commit -q -m "Refresh Microsoft's statements $(date -u +%Y-%m-%d)"
+            if git push; then exit 0; fi
+            echo "::warning::main moved meanwhile (attempt $attempt)"
+          done
+          echo "::error::main kept moving; what was read tonight is not saved"
+          exit 1
+
+      # A failed run is the one message that GitHub mails.
+      - name: Say so when something was held back
+        if: steps.csaf.outputs.held || steps.statements.outputs.held || steps.commit.outputs.held
+        run: |
+          echo "::error::Some of what was read tonight is not believed, and the statements from before are kept. The warnings of the steps above say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
+          exit 1

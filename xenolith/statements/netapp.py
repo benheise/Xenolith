@@ -16,7 +16,6 @@ from __future__ import annotations
 import html
 import json
 import re
-import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Iterable, Iterator, NamedTuple
@@ -329,11 +328,9 @@ def _advisories(feed: dict, local: Path | None) -> list[dict]:
         return data["advisories"] if isinstance(data, dict) else data
     held: dict[str, dict] = {}
     total = 0
-    for again in range(2):
+    for _ in range(2):
         held, total, skip = {}, 1, 0
         while skip < total:
-            if skip or again:
-                time.sleep(float(feed.get("pause", 2)))
             page = fetch.get_json(f"{feed['base']}?limit={PAGE}&skip={skip}&sort_by=adv_id&order=asc", timeout=120)
             held |= {a["adv_id"]: a for a in page["advisories"]}
             total, skip = int(page["total_count"]), skip + PAGE
