@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SHSDvfifxMbqlcL1W31xHA/p3nGw3vSZwiuhw0v+gv4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+grbn5IZ5PC5to6qVhqGbxaeHL5ufjFcWjEPEROx9f8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -408,6 +408,7 @@
   .thr.stt.lst thead th:nth-child(1) { width: 36%; } .thr.stt.lst thead th:nth-child(2) { width: auto; } .thr.stt.lst thead th:nth-child(3) { width: 22%; } .lst .c-name a { color: var(--ink); } .pkg .c-name, .lst .c-name { overflow-wrap: anywhere; line-height: 1.5; } .lst .c-ver { overflow-wrap: anywhere; line-height: 1.5; }
   .tag13 { font-size: 13px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
   #cves > * + * { margin-top: 10px; } .filter.pcvq { max-width: 320px; margin: 0; }
+  .rels { list-style: none; margin: 8px 0 0; padding: 0; columns: 340px; column-gap: 24px; } .rels li { padding: 3px 0; break-inside: avoid; }
   .cvegrid { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; } .cvegrid a { display: inline-block; padding: 4px 0; }
   .hist li { display: flex; gap: 12px; padding: 5px 0; line-height: 1.4; } .hist time { flex: none; width: 92px; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
   /* a vendor's status: a word in ink beside a square that takes its colour from the statement bar */
@@ -1132,7 +1133,11 @@ async function showProduct(key) {
     try { [own, to] = await Promise.all([productCves(key), loadJSON("data/moved.json").then(m => Object.hasOwn(m, key) ? m[key] : "")]); }
     catch { if (seq === routeSeq) { statusEl.textContent = "Could not look this product up. Check your connection and reload."; app.innerHTML = ""; } return; }
     if (seq !== routeSeq) return;
-    if (own) p = { k: key, s: own.s, p: own.p, c: {}, cv: own.v.length, kev: Object.keys(own.k || {}).length, vs: own.v.length - own.t.split("-").length + 1 + (own.n || []).length };
+    if (own) {
+      const with_ = letters => [...own.t].filter(t => letters.includes(t)).length;
+      const [cv, kev, vs, op, mx] = own.all || [own.v.length, Object.keys(own.k || {}).length, own.t.length - with_("-") + (own.n || []).length, with_(NO_FIX), with_("m")];
+      p = { k: key, s: own.s, p: own.p, c: {}, cv, kev, vs, op, mx, rl: (own.r || []).length };
+    }
     else if (to) { history.replaceState(null, "", `#p=${encodeURIComponent(to)}`); return showProduct(to); }
   }
   if (!p) {
@@ -1153,14 +1158,17 @@ async function showProduct(key) {
   const count = st => all.filter(r => hasStatus(r, st)).length, own = st => all.filter(r => r.st === st).length;
   const open = all.filter(r => attention(r) === 0).length, vuln = all.filter(r => r.rc === "in_range").length;
   const aka = akaShown(p);
-  const tile = (n, label, sub, jump) => jump ? `<button type="button" class="kpi" data-jump="${jump}"><b>${fmt(n)}</b><span>${label}</span><span class="sub">${sub}</span></button>`
+  const tile = (n, label, sub, jump) => jump ? `<button type="button" class="kpi" data-jump="${jump}" data-n="${n}"><b>${fmt(n)}</b><span>${label}</span><span class="sub">${sub}</span></button>`
     : `<div class="kpi"><b>${fmt(n)}</b><span>${label}</span><span class="sub">${sub}</span></div>`;
+  // What is open is counted over all of the product's CVEs, those of its releases included. Only where no feed speaks of it does the watchlist's own count stand in that place.
+  const said = [[own("fixed"), "fixed"], [own("not_affected") + own("absent"), "not affected"], [count("under_investigation"), "still under investigation"],
+    [own("runtime_dependent"), "on the host's runtime"], [own("present") + own("unknown"), "not assessed"], [vuln, "with a component version in a vulnerable range"]];
+  const words = list => list.filter(x => x[0]).map(x => `${fmt(x[0])} ${x[1]}`).join(", ");
   const tiles = [
-    comps.length || p.inv ? tile(comps.length, `watched component${comps.length === 1 ? "" : "s"} inside`, `${fmt(all.length)} statement${all.length === 1 ? "" : "s"}`) : "",
-    all.length ? tile(open, "statements with no fix", [[own("fixed"), "fixed"], [own("not_affected") + own("absent"), "not affected"],
-      [count("under_investigation"), "still under investigation"], [own("runtime_dependent"), "on the host's runtime"], [own("present") + own("unknown"), "not assessed"]]
-      .filter(x => x[0]).map(x => `${fmt(x[0])} ${x[1]}`).concat(vuln ? [`${fmt(vuln)} with a component version in a vulnerable range`] : []).join(", ")) : "",
-    p.cv || p.vs ? tile(p.cv, `CVE${p.cv === 1 ? "" : "s"} on this product`, `${fmt(p.kev || 0)} in CISA KEV; ${p.vs ? `a statement on ${fmt(p.vs)}` : "no statement on any"}`, p.kev ? "kev" : p.cv ? "all" : "clear") : "",
+    comps.length || p.inv ? tile(comps.length, `watched component${comps.length === 1 ? "" : "s"} inside`, `${fmt(all.length)} statement${all.length === 1 ? "" : "s"}${p.vs && all.length ? `: ${words([[open, "with no fix"], ...said])}` : ""}`) : "",
+    all.length && !p.vs ? tile(open, "statements with no fix", words(said)) : "",
+    p.cv || p.vs ? tile(p.cv, `CVE${p.cv === 1 ? "" : "s"} on this product${p.rl ? ` and its ${p.rl === 1 ? "release" : `${fmt(p.rl)} releases`}` : ""}`, `${fmt(p.kev || 0)} in CISA KEV${p.vs ? "" : "; no statement on any"}`, p.kev ? "kev" : p.cv ? "all" : "clear") : "",
+    p.vs ? tile(p.op || 0, `CVE${p.op === 1 ? "" : "s"} with no fix stated`, `${p.mx ? `${fmt(p.mx)} more fixed in part; ` : ""}a statement on ${fmt(p.vs)}${p.vs > p.cv ? ", “not affected” included" : ""}`, p.op ? "open" : p.mx ? "mixed" : p.cv ? "all" : "clear") : "",
     p.inv ? tile(p.inv, "components it lists", "in the vendor's own open source notices, SBOM or package repository", "inv") : "",
     p.lc ? tile(p.lc[1], `CVE${p.lc[1] === 1 ? "" : "s"} in the library versions it lists`, p.lc[1] ? `${fmt(p.lc[0])} component${p.lc[0] === 1 ? "" : "s"}, ${fmt(p.lc[2])} in CISA KEV; a lead to check, not a finding` : "in its newest list; older ones have some", "lib") : "",
   ].join("");
@@ -1211,7 +1219,7 @@ async function showProduct(key) {
       <div class="take"><span id="pst-count" role="status" aria-live="polite"></span>${all.length > PAGE ? `<button type="button" class="btn" id="pst-all">Show all ${fmt(all.length)}</button>` : ""}</div>
     </section>` : ""}
     ${comps.length || p.inv ? "" : `<p class="notice">No composition data for this product yet. It is listed because CVE records, CISA KEV or its vendor's security feed name it.</p>`}
-    ${p.cv || p.vs ? `<section class="sect" id="cves" aria-labelledby="pcv-title"></section>` : ""}
+    ${p.cv || p.vs || p.rl ? `<section class="sect" id="cves" aria-labelledby="pcv-title"></section>` : ""}
     <div class="duo"><section class="box" id="inventory"></section></div>
     <p class="small muted" style="margin-top:18px">Know what this product embeds? <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute a notices link, statement or SBOM</a>
       or <a href="${esc(issue)}" target="_blank" rel="noopener">open an issue</a> with a source link.</p>`;
@@ -1248,7 +1256,7 @@ async function showProduct(key) {
   const answers = new Map(), AS = { affected: "a", workaround: "w", under_investigation: "i", fixed: "f", not_affected: "n" };
   for (const r of all) for (const [cve, st] of Object.entries(r.c || {})) if (AS[st]) answers.set(cve, worse(answers.get(cve), AS[st]));
   const parts = p.inv ? renderInventory(p, answers) : null;
-  const list = p.cv || p.vs ? renderProductCves(p) : null;
+  const list = p.cv || p.vs || p.rl ? renderProductCves(p) : null;
   app.querySelectorAll("[data-jump]").forEach(el => el.addEventListener("click", async () => {
     const smooth = { behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" };
     if (el.dataset.jump === "inv" || el.dataset.jump === "lib") {
@@ -1259,9 +1267,12 @@ async function showProduct(key) {
       return;
     }
     await list;
-    const box = $("#cves"), toggle = box && box.querySelector(`[data-pcv="${el.dataset.jump}"]`);
+    // The list below holds the CVEs of the product as a whole. What only its releases have is on their pages, so where the tile counts more both open.
+    const box = $("#cves"), toggle = box && box.querySelector(`[data-pcv="${el.dataset.jump}"]`), rels = box && box.querySelector(".rels");
     if (toggle) toggle.click();
-    if (box) box.scrollIntoView(smooth);
+    if (rels && (!toggle || toggle.dataset.n !== el.dataset.n)) rels.closest("details").open = true;
+    const title = box && box.querySelector("h2");
+    if (title) { box.scrollIntoView(smooth); title.tabIndex = -1; title.focus({ preventScroll: true }); }
   }));
 }
 
@@ -1274,7 +1285,7 @@ async function productCves(key) {
     return cveShards.get(path);
   };
   const entry = (await read(`data/product_cves/${id}.json`))[key];
-  return entry && entry.big ? read(`data/product_cves/big/${encodeURIComponent(entry.big)}.json`) : entry || null;
+  return entry && entry.big ? { ...await read(`data/product_cves/big/${encodeURIComponent(entry.big)}.json`), r: entry.r, all: entry.all } : entry || null;
 }
 let TRACKED = null;
 function trackedCves() {
@@ -1290,14 +1301,14 @@ const PCV_SORTS = [
   ["cvss", "Highest CVSS", (a, b) => (b.s ?? -1) - (a.s ?? -1) || a.i - b.i],
   ["epss", "Highest EPSS", (a, b) => (b.e ?? -1) - (a.e ?? -1) || a.i - b.i],
 ];
+const NO_FIX = "adwil";      // the vendor has no fix, or the source doesn't say whether there is one
 const PCV_FILTERS = [
   ["all", "All", () => true],
   ["kev", "In CISA KEV", r => !!r.k],
   ["exp", "Exploited, or exploit public", r => r.x !== "n"],
-  ["open", "No fix from the vendor", r => "adwi".includes(r.t)],
+  ["open", "No fix stated", r => NO_FIX.includes(r.t)],
   ["mixed", "Fixed in part", r => r.t === "m"],
   ["fixed", "Fixed", r => r.t === "f"],
-  ["listed", "Fix not stated", r => r.t === "l"],
   ["part", "Not affected in part", r => r.t === "p"],
   ["silent", "No statement", r => r.t === "-"],
   ["clear", "Not affected", null],
@@ -1314,12 +1325,14 @@ function cveRows(rows, epss, caption, tag = () => "") {
 async function renderProductCves(p, start) {
   const box = $("#cves");
   if (!box) return;
-  const head = `<div class="hd"><h2 id="pcv-title">CVEs on this product</h2><span class="sub13">From CVE records, CISA KEV and vendors' security feeds, whatever component the bug is in</span></div>`;
-  let d;
+  let head = `<div class="hd"><h2 id="pcv-title">CVEs on this product</h2><span class="sub13">From CVE records, CISA KEV and vendors' security feeds, whatever component the bug is in</span></div>`, d;
   try { d = await productCves(p.k); }
   catch (e) { if (box.isConnected) box.innerHTML = `${head}<p>The list did not load (${esc(e.message)}). Reload to try again.</p>`; return; }
   if (!box.isConnected) return;
-  const cleared = ((d || {}).n || []).map(v => `CVE-${v}`);
+  const cleared = ((d || {}).n || []).map(v => `CVE-${v}`), releases = ((d || {}).r || []).map(([name, k, n, open]) => `<li><a href="#p=${encodeURIComponent(k)}">${esc(name)}</a>${n ? ` <span class="muted">${fmt(n)} CVE${n === 1 ? "" : "s"}${open ? `, ${fmt(open)} with no fix stated` : ""}</span>` : ""}</li>`);
+  if ((d || {}).note) head += `<p class="notice">${esc(d.note)}</p>`;
+  if (releases.length) head += `<details${releases.length > 12 ? "" : " open"}><summary>${fmt(releases.length)} release${releases.length === 1 ? " has a page" : "s have pages"} and statements of ${releases.length === 1 ? "its" : "their"} own</summary><ul class="rels sub13">${releases.join("")}</ul></details>`;
+  if (releases.length && !(d.v.length + cleared.length)) { box.innerHTML = head; return; }
   if (!d || !(d.v.length + cleared.length)) {
     box.innerHTML = `${head}<p class="sub13">The list of IDs isn't built yet for this product. ${link(`https://www.cve.org/CVERecord/SearchResults?query=${encodeURIComponent(`${p.s} ${p.p}`)}`, "Search the CVE list")} for it in the meantime.</p>`;
     return;
@@ -1330,12 +1343,12 @@ async function renderProductCves(p, start) {
   let filter = start && counts[start] ? start : rows.length ? "all" : "clear", sort = "risk", q = "", shown = PAGE;
   box.innerHTML = `${head}
     <div class="filters" role="group" aria-label="Which CVEs">${PCV_FILTERS.filter(([id]) => counts[id]).map(([id, name]) =>
-      `<button type="button" class="btn" data-pcv="${id}" aria-pressed="false">${name} <span class="muted">${fmt(counts[id])}</span></button>`).join("")}</div>
+      `<button type="button" class="btn" data-pcv="${id}" data-n="${counts[id]}" aria-pressed="false">${name} <span class="muted">${fmt(counts[id])}</span></button>`).join("")}</div>
     <div class="frow"><label class="sortby">Sort <select id="pcv-sort">${PCV_SORTS.map(([id, name]) => `<option value="${id}">${name}</option>`).join("")}</select></label>
       ${rows.length + cleared.length > PAGE ? `<input class="filter pcvq" id="pcv-q" type="search" aria-label="Find a CVE on this product" placeholder="Find a CVE, or a year such as 2026">` : ""}</div>
     <div id="pcv-out"></div>
     <div class="take"><span id="pcv-n" role="status" aria-live="polite"></span><button type="button" class="btn" id="pcv-more" hidden></button></div>
-    <p class="sub13">The statement is the worst answer given for any release or package of this product: its vendor's own, or a copy an agency keeps where the vendor has no feed.${counts.mixed ? ` “Fixed in part” means that some of them have a fix and others are still open.` : ""}${counts.listed ? ` “Fix not stated” means that the source lists the affected versions and does not say clearly whether there is a fix.` : ""}${counts.part ? ` “Not affected in part” means that only some versions or parts are clear, or that one of its releases or the CVE record says otherwise.` : ""} Open a CVE to see who says what, release by release.</p>`;
+    <p class="sub13">${d.all && d.all[0] > d.v.length ? "This list has the CVEs that name the product as a whole; its releases' lists have more. " : ""}The statement is the worst answer given for any release or package of this product: its vendor's own, or an agency's copy where the vendor's feed says nothing about the CVE.${counts.mixed ? ` “Fixed in part” means that some of them have a fix and others are still open, or that nobody says whether they have it.` : ""}${d.t.includes("l") ? ` “Affected, fix not stated” means that the source lists the affected versions and does not say clearly whether there is a fix.` : ""}${counts.part ? ` “Not affected in part” means that only some versions or parts are clear, or that the CVE record names the product or one of its releases had to be fixed.` : ""} Open a CVE to see who says what, release by release.</p>`;
   const out = $("#pcv-out"), more = $("#pcv-more");
   const mark = c => tracked.has(c) ? ` <span class="tag13">Watchlist</span>` : "";
   const draw = () => {
@@ -1496,6 +1509,12 @@ const DEV_WORDS = { kev: "added to CISA KEV", report: "newest exploitation repor
   euvd: "listed on the EU exploited list", ssvc: "CISA assessed it as exploited", exploit: "exploit offered for sale" };
 const ACT_WORDS = { epss: "today's EPSS score", kev: "listed in the last 90 days", statement: "attacks reported in the last 90 days", report: "exploitation reported in the last 90 days",
   euvd: "listed in the last 90 days", ssvc: "assessed in the last 90 days", sighting: "exploitation sighted in the last 30 days" };
+// The products that reach counts, `st` of them by the answer they gave. One more is there when CISA's KEV entry names a product without a counted statement.
+function reachWords(n, unfixed, st) {
+  const only = n - Object.values(st || {}).reduce((a, b) => a + b, 0), open = `${fmt(unfixed)} with no fix stated`, products = `${fmt(n)} product${n === 1 ? "" : "s"}`;
+  return !only ? `${products} with a vendor statement, ${open}` : only === n ? `${products} named by CISA, no vendor statement counted${unfixed ? `, ${open}` : ""}`
+    : `${products}: ${fmt(n - only)} with a vendor statement, ${fmt(only)} named by CISA; ${open}`;
+}
 function scoreParts(sc, r = {}) {
   if (!sc || sc.t == null) return "";
   const m = META.scoring, w = m.weights;
@@ -1517,7 +1536,7 @@ function scoreParts(sc, r = {}) {
     : "Not confirmed, no report, no EPSS score";
   const dev = sc.dev ? `${DEV_WORDS[sc.devk]} ${dateEl(sc.dev)}` : "no dated development";
   if (r.n == null && sc.n != null) r = { ...r, n: sc.n, u: sc.u };
-  const reach = r.off ? "not measured: this CVE is not on the watchlist" : r.n != null ? `${fmt(r.n)} product${r.n === 1 ? "" : "s"} with a vendor statement, ${fmt(r.u || 0)} with no fix stated` : "products with a vendor statement, and those with no fix";
+  const reach = r.off ? "not measured: this CVE is not on the watchlist" : r.n != null ? reachWords(r.n, r.u || 0, r.st) : "products with a vendor statement, and those with no fix";
   const cv = r.cvss ? r.cvss.score : r.s;
   const sv = r.ssvc || (r.cisa || {}).ssvc;
   const sev = (cv != null ? `CVSS ${cv.toFixed(1)}` : "no CVSS score in the CVE record")
@@ -1551,7 +1570,7 @@ function showScore() {
       <figcaption>Worked example, from today's list: <b>${esc((ex.head || [ex.component])[0])}: ${esc((ex.head || ["", ex.title])[1])}</b> <span class="id">${cveLink(es.v || ex.cves[0])}</span></figcaption>
       <div class="sc"><span class="big">${es.t}</span>${bandWord(es.t)}</div>
       <div class="parts">${slot("Exploitation", es.x, w.exploitation)}${slot("Recency", es.r, w.recency)}${slot("Reach", es.p, w.reach)}${slot("Severity", es.s, w.severity)}</div>
-      ${scoreParts(es, { x: ex.level, s: (ex.cv || {}).score, cisa: ex.cisa || {} })}
+      ${scoreParts(es, { x: ex.level, st: ex.st, s: (ex.cv || {}).score, cisa: ex.cisa || {} })}
       <p class="sub">${[es.x, es.r, es.p, es.s].map(x => +(+x).toFixed(1)).join(" + ")} = ${sum.toFixed(1)}${Math.round(sum) === es.t ? `, shown as ${es.t}` : ""}.
         The sections below say how each part is worked out.</p>
     </figure>`;
@@ -1559,7 +1578,7 @@ function showScore() {
   app.innerHTML = `<div class="method">
     <button class="back" id="back">← Back</button>
     <h1>How the threat score works</h1>
-    <p>Every flaw on the watchlist gets one score from 0 to 100. A higher score means the flaw deserves attention sooner.
+    <p>Every flaw on the watchlist, and every other flaw in CISA KEV, gets one score from 0 to 100. A higher score means the flaw deserves attention sooner.
       The Threats tab lists the ${META.threats.length} highest scores among flaws with a development in the last ${m.list_days} days.</p>
     <p>The score answers four questions and adds the answers up.</p>
     <table><thead><tr><th scope="col">Part</th><th scope="col">Question</th><th scope="col" class="n">Points</th></tr></thead><tbody>
@@ -1625,7 +1644,7 @@ function showScore() {
       If fewer than 15 flaws qualify, the list is shorter.</p>
 
     <h2>Reach: up to ${w.reach} points</h2>
-    <p>Reach counts products in the census, so it measures how much of an enterprise estate had to ask the question. A statement is any verdict from a vendor or an incident tracker, including “not affected”: the number shows how widely the component is embedded, not how many products are vulnerable.</p>
+    <p>Reach counts products in the census, so it measures how much of an enterprise estate had to ask the question. A statement is any verdict from a vendor or an incident tracker, including “not affected”: the number shows how widely the component is embedded, not how many products are vulnerable. For every flaw in CISA KEV the product that CISA names counts as one, too.</p>
     <ul>
       <li><b>Products with a statement about the flaw:</b> up to ${m.reach_products[0]} points, all of them at ${fmt(m.reach_products[1])} products.</li>
       <li><b>Products with no fix stated</b> (affected, or workaround only): up to ${m.reach_open[0]} points, all of them at ${fmt(m.reach_open[1])} products.</li>
@@ -1671,12 +1690,12 @@ function showScore() {
 
     ${top ? `<h2>Worked example: ${esc(top.title)}</h2>
     <p>The current number 1, from its highest-scoring CVE, ${cveLink(top.score.v)}.</p>
-    ${scoreParts(top.score, { x: top.level, n: null, s: (top.scores.find(r => r.v === top.score.v) || {}).s, cisa: top.cisa })}` : ""}
+    ${scoreParts(top.score, { x: top.level, n: null, st: top.st, s: (top.scores.find(r => r.v === top.score.v) || {}).s, cisa: top.cisa })}` : ""}
 
     <h2>What the score does not know</h2>
     <ul>
       <li>Your environment. It cannot see whether you run the product, whether it faces the internet, or what controls sit in front of it.</li>
-      <li>Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products, and notable critical flaws in widely used single products, are scored.</li>
+      <li>Flaws outside the watchlist and CISA KEV, unless you look one up. The watchlist holds flaws in components and vendor engines shared by many products, and notable critical flaws in widely used single products.</li>
       <li>Unreported attacks. KEV, vendor statements and EPSS all lag real activity.</li>
     </ul>
     <p>Use the score to decide what to look at first, then check the vendor's own advisory before acting.</p>
@@ -1950,8 +1969,16 @@ const SAY_ORDER = Object.keys(SAYS);
 const worse = (a, b) => !a || SAY_ORDER.indexOf(b) < SAY_ORDER.indexOf(a) ? b : a;
 // One answer for a product, from those on its releases and packages: the worst, or "m" (never in the store) where some have a fix and others are open.
 const joint = (a, b) => /m|f[adwi]|[adwi]f/.test(`${a || ""}${b}`) ? "m" : worse(a, b);
-// "red-hat/openshift-4-21" is a release of "red-hat/openshift-4": a vendor often answers for the releases, not the product.
-const releaseOf = (key, product) => key.startsWith(`${product}-`) && /\d/.test(key[product.length + 1] || "");
+// Between two releases, that one has a fix is no word on the other whose affected versions are only listed.
+const across = (a, b) => /fl|lf/.test(`${a || ""}${b}`) ? "m" : joint(a, b);
+// "red-hat/openshift-4-21" is a release of "red-hat/openshift-4", and "suse/linux-enterprise-15-sp7" of "suse/linux-enterprise-15": a vendor often
+// answers for the releases or editions, not the product. After a model number a short number or a "v2" names another model (cvesite.py has the same rule).
+function releaseOf(key, product) {
+  const rest = key.startsWith(`${product}-`) ? key.slice(product.length) : "";
+  return (/^-(?!3d(?:-|$))(?:(?:versions?|ver|v|rel(?:ease)?|service-pack|sp|update(?:-rollup)?|cumulative-update|cu|patch)-?)?\d/.test(rest)
+      || /^-(?:(?:click-to-run-)?for-(?:(?:32|64)-bit-(?:systems|editions)|(?:x64|arm64|itanium)-based-systems)|server-core-installation|installed-on-)/.test(rest))
+    && !(/^(?:intel|festo)\/|^(?:google\/chromium|siemens\/ros)$|\D(?!(?:19|20)\d\d$)\d{3,}$/.test(product) && /^-(?:v-?\d|\d\d?(?:$|-(?!x\b|slot|\d+(?:-|$))))/.test(rest));
+}
 const NAMES_SHOWN = 8, SAY_ROWS = 25;
 const cveFiles = new Map();
 let feedList = null;
@@ -2048,7 +2075,7 @@ async function mountLists(id, e) {
   if (card && card.c) for (const r of await component(card.c).catch(() => [])) if (AS[(r.c || {})[id]]) put(r.k, AS[r.c[id]]);
   if (!host.isConnected) return;
   // A vendor often answers release by release ("PAN-OS 11.1"), and its component lists are the product's.
-  const answer = key => [...said].filter(([k]) => k === key || releaseOf(k, key)).reduce((w, [, st]) => joint(w, st), "") || "-";
+  const answer = key => [...said].filter(([k]) => k === key || releaseOf(k, key)).reduce((w, [, st]) => across(w, st), "") || "-";
   const rows = (e.l || []).map(([i, parts]) => ({ s: e.p[i][0], p: e.p[i][1], k: e.p[i][2], parts, t: answer(e.p[i][2]) }))
     .sort((a, b) => LEAD_ORDER.indexOf(a.t) - LEAD_ORDER.indexOf(b.t) || a.s.localeCompare(b.s) || a.p.localeCompare(b.p));
   const silent = rows.filter(r => r.t === "-").length, PACKS = 10;
@@ -2133,7 +2160,7 @@ async function mountSaid(id) {
         ${docs ? `<td role="cell" class="c-src">${r.doc ? `<div class="stack"><span>${link(r.doc[4] || r.doc[2], r.doc[1] || shortUrl(r.doc[2]))}</span><span class="sub">${r.doc[3] ? shortEl(r.doc[3]) : ""}${r.doc[4] ? ` · ${link(r.doc[2], "machine-readable")}` : ""}</span></div>` : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>
       ${list.length > cap ? `<button type="button" class="btn" data-whole>Show all ${fmt(list.length)} rows</button>` : ""}
       <p class="sub">${[page ? link(page, /\{cve/.test(f.page) ? `${b.who}'s page for this CVE` : "the statements as published, one file for each product") : "", file ? link(file, "the statement as published, machine-readable") : "", `read ${shortEl(f.read)}`,
-        f.copy ? "a copy of vendors' statements: confirm with the vendor" : ""].filter(Boolean).join(" · ")}</p>`;
+        f.copy ? "a copy of vendors' statements: confirm with the vendor" : "", f.note ? esc(f.note) : ""].filter(Boolean).join(" · ")}</p>`;
   };
   host.innerHTML = top(`<p>${fmt(all)} statement${all === 1 ? "" : "s"} about ${fmt(products.size)} product${products.size === 1 ? "" : "s"}, from ${fmt(blocks.length)} source${blocks.length === 1 ? "" : "s"}. A product with several releases has one for each.</p>`)
     + `<div class="stbar" role="img" aria-label="${seen.map(k => `${totals[k]} ${SAYS[k][1].toLowerCase()}`).join(", ")}">${seen.map(k => `<i class="sw-${SAYS[k][0]}" style="flex:${totals[k]} 1 0"></i>`).join("")}</div>
@@ -2275,7 +2302,7 @@ function lookupHigh(daily, m) {
   }
   return null;
 }
-// The threat score, method 1.3 (scoring.score), for a CVE with no census statements: reach is 0.
+// The threat score (scoring.score, the arithmetic of methods 1.3 and 1.4) for a CVE with no census statements: reach is 0.
 function lookupScore(f, m) {
   const out = {}, w = m.weights, sv = f.ssvc || {}, active = sv.e === "active";
   const src = { kev: f.kev, ssvc: active ? sv.ts || f.today : null, euvd: f.listed };
@@ -2911,7 +2938,7 @@ function flawSections(t, page) {
   const used = new Set(events.map(x => x[1]));
   const KEY = { none: "disclosure", exploited: "report of attacks", attempted: "report of attempts", poc: "report of a working exploit", gov: "government action" };
   const st = Object.fromEntries(Object.entries(t.st || {}).map(([k, n]) => [k, Number(n) || 0])), total = Object.values(st).reduce((a, b) => a + b, 0);
-  const ST = [["a", "affected, no fix"], ["i", "investigating"], ["r", "depend on your runtime"], ["f", "fixed"], ["n", "not affected"], ["o", "other"]].filter(([k]) => st[k]);
+  const ST = [["a", "affected, no fix"], ["i", "investigating"], ["r", "depend on your runtime"], ["f", "fixed"], ["n", "not affected"], ["o", "named without a status"]].filter(([k]) => st[k]);
   const hosts = Object.entries(t.hp || {}).filter(([, n]) => [].concat(n)[0]).map(([id, n]) => {
     const h = HOSTS[id] || [compName(id), `run on ${compName(id)}`];
     const [listed, stated] = [].concat(n);
@@ -2936,7 +2963,7 @@ function flawSections(t, page) {
   const score = `<section><${H}>Threat score <span>out of 100</span></${H}>
       ${scored ? `<div class="sc"><span class="big">${sc.t}</span>${bandWord(sc.t)}${was ? `<span class="sub">${esc(was)}</span>` : ""}</div>
       <div class="parts">${part("Exploitation", sc.x, w.exploitation)}${part("Recency", sc.r, w.recency)}${part("Reach", sc.p, w.reach)}${part("Severity", sc.s, w.severity)}</div>
-      <details${page ? " open" : ""}><summary>Why these points</summary>${scoreParts(sc, t.card ? t.card : { x: t.level, s: cv ? cv.score : undefined, cisa: cz })}</details>
+      <details${page ? " open" : ""}><summary>Why these points</summary>${scoreParts(sc, t.card ? t.card : { x: t.level, st: t.st, s: cv ? cv.score : undefined, cisa: cz })}</details>
       <p class="sub">A ranking aid: not a probability, and it knows nothing about your systems. <a href="#score">How the score works</a></p>
       ${off ? `<p class="sub"><b>Reach is not measured here.</b> It counts products in the watchlist's reviewed statements, and this CVE is not on the watchlist, so its ${w.reach} points are left at 0. With them the score could be anywhere from ${sc.t} to ${Math.min(100, Math.ceil(sc.t + w.reach + (sc.act < 1 && t.card.unread.length ? META.scoring.active * (1 - sc.act) : 0)))}.</p>` : ""}`
       : off ? `<p class="sub"><b>No score.</b> A source it depends on did not load, and a score without it could be far too low.</p>` : `<p class="sub">Not scored.</p>`}
@@ -2968,10 +2995,10 @@ function flawSections(t, page) {
         : due ? `<p><b>CISA's due date:</b> ${dateEl(due.day)}, ${due.rel}.</p>` : ""}
       ${page && t.card ? cisaMore(t.card) : ""}
     </section>`;
-  const statements = `<section><${H}>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></${H}>
+  const statements = `<section><${H}>Vendor statements <span>${fmt(total)} product${total === 1 ? "" : "s"}</span></${H}>
       ${total ? `<div class="stbar" role="img" aria-label="${ST.map(([k, n]) => `${st[k]} ${n}`).join(", ")}">${ST.map(([k]) => `<i class="st-${k}" style="flex:${st[k]} 1 0"></i>`).join("")}</div>
-        <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">${(t.card || t).fill ? "The watchlist's own rows hold no vendor statement on it." : "No vendor has made a statement yet."}</p>`}
-      <p class="sub">${(t.card || t).fill ? "This CVE is here because CISA lists it as exploited. Nobody has reviewed the entry: its statements were found automatically. " : ""}${page && !t.adv ? `${(t.card || t).fill ? "" : "The watchlist's reviewed statements, counted once a product. "}Vendors' own feeds, release by release, are below. ` : ""}<a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents and notices. Patch the server they run on.` : ""}</p>
+        <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">The watchlist's own rows hold no vendor statement on it.${t.products ? ` The product that CISA names counts in the score.` : ""}</p>`}
+      <p class="sub">${(t.card || t).unreviewed ? "This CVE is here because CISA lists it as exploited. Nobody has reviewed the entry yet: its statements were found automatically. " : ""}${page && !t.adv ? `${(t.card || t).unreviewed || !total ? "" : "The watchlist's reviewed statements, counted once a product. "}Vendors' own feeds, release by release, are below. ` : ""}<a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents and notices. Patch the server they run on.` : ""}</p>
     </section>`;
   return { head, score, evid, timeline, odds, cisa, statements };
 }
@@ -3009,7 +3036,7 @@ function threatMarkdown(t) {
     ev ? `- EPSS: ${epssPct(ev.e)}${ev.pc != null ? ` (${percentile(ev.pc)} percentile)` : ""}` : "",
     t.cv && typeof t.cv.score === "number" ? `- CVSS ${t.cv.version || ""} base: ${t.cv.score.toFixed(1)}`.replace("  ", " ") : "",
     itemDue(t) ? `- CISA due date: ${itemDue(t).day}` : "",
-    t.card && t.card.off ? "- Reach: not measured, this CVE is not on the watchlist" : `- Products: ${t.products || 0} with a vendor statement, ${t.unfixed || 0} unfixed`,
+    t.card && t.card.off ? "- Reach: not measured, this CVE is not on the watchlist" : `- Reach: ${reachWords(t.products || 0, t.unfixed || 0, t.st)}`,
     `- Source: ${location.origin}${location.pathname}${threatLink(t)} (Xenolith, data as of ${String(META.built).slice(0, 10)})`].filter(Boolean).join("\n");
 }
 function copyText(text, button) {
@@ -3442,7 +3469,7 @@ function showHome() {
   const k = META.counts;
   statusEl.textContent = `${fmt(k.assertions)} sourced statements about ${fmt(k.products_with_data)} products, updated ${fmtDate(META.built)}`;
   const comps = [...META.components].sort((a, b) => b.products - a.products), every = k.every_cve || {};
-  const watched = comps.filter(c => !c.fill), filled = comps.filter(c => c.fill);
+  const watched = comps.filter(c => !c.unreviewed), added = comps.filter(c => c.unreviewed);
   app.innerHTML = `
     <h1>Which products embed which component</h1>
     <p>When a vulnerability lands in a widely embedded component, the hard question is which <b>vendor products</b> ship it inside.
@@ -3469,9 +3496,9 @@ function showHome() {
     </div>
     <h2>Components</h2>
     <div class="grid">${watched.map(c => compCard(c)).join("")}</div>
-    ${filled.length ? `<h2>The rest of CISA KEV</h2>
-      <p class="small">Products on the watchlist only because CISA lists a flaw of theirs as exploited. They come straight from CISA's catalog, without a review of their own.</p>
-      <details><summary>${fmt(filled.length)} products</summary><div class="grid" style="margin-top:10px">${filled.map(c => compCard(c)).join("")}</div></details>` : ""}
+    ${added.length ? `<h2>New from CISA KEV</h2>
+      <p class="small">Products here because CISA has lately listed a flaw of theirs as exploited. Nobody has reviewed these entries yet.</p>
+      <details><summary>${fmt(added.length)} product${added.length === 1 ? "" : "s"}</summary><div class="grid" style="margin-top:10px">${added.map(c => compCard(c)).join("")}</div></details>` : ""}
     <h2>How to read a statement</h2>
     <p class="small">Each card is one claim from one source, linked back to it. <b>Fix released</b> means the product contained
     the component and the vendor has shipped a fixed version. <b>Uses host runtime</b> means the product runs on a copy of the
@@ -3992,7 +4019,7 @@ function showAbout() {
       <a href="${REPO}/blob/main/SCORING.md#enrichment-sources-and-their-terms" target="_blank" rel="noopener">SCORING.md lists each with its terms</a>.</p>
     <h2>Vendor feeds behind every CVE's page</h2>
     <p>${fmt((k.every_cve || {}).statements)} product statements on ${fmt((k.every_cve || {}).stated)} CVEs. Statuses are the vendors'; the wording of versions and packages is shortened, and each page links the original.
-      “Affected, fix not stated” means that the source lists affected versions and does not say clearly whether a fix exists. “Not affected in part” clears some versions, packages or editions and says nothing about the rest. A product's own page gives one answer for each CVE, the worst, or “Fixed in part” where some of its packages or releases have a fix and others are open. A feed that changes faster than its site can be read says how many files are waiting, as Microsoft's do after a Patch Tuesday.</p>
+      “Affected, fix not stated” means that the source lists affected versions and does not say clearly whether a fix exists. “Not affected in part” clears some versions, packages or editions and says nothing about the rest. A product's own page gives one answer for each CVE, the worst, or “Fixed in part” where some of its packages or releases have a fix and others are open, or nobody says whether they have it. A feed that changes faster than its site can be read says how many files are waiting, as Microsoft's do after a Patch Tuesday.</p>
     <div id="about-feeds"><p class="muted">Loading…</p></div>
     <h2>Libraries inside products</h2>
     <p>Vendors' notices and SBOMs name ${fmt(k.inventory_components || 0)} components. Where one is a known open source project, its version is compared with the affected versions that

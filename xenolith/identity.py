@@ -106,6 +106,13 @@ def supplier_label(name: str) -> str:
 
 
 @lru_cache(maxsize=1)
+def product_labels() -> dict[str, str]:
+    """{product key: the name the site shows for it}, for the products named in catalog/identity.yaml."""
+    cfg = yaml.safe_load(IDENTITY_FILE.read_text(encoding="utf-8")) if IDENTITY_FILE.exists() else {}
+    return {product_key(supplier, product): label for supplier, names in (cfg.get("product_names") or {}).items() for product, label in names.items()}
+
+
+@lru_cache(maxsize=1)
 def cpe_apart() -> dict[str, frozenset[str]]:
     """{product key: CPEs that sources put on it but that name another product} (catalog/identity.yaml)."""
     cfg = yaml.safe_load(IDENTITY_FILE.read_text(encoding="utf-8")) if IDENTITY_FILE.exists() else {}
@@ -128,6 +135,14 @@ def canonical_product(supplier: str, product: str) -> str:
 
 def product_key(supplier: str, product: str) -> str:
     return f"{canonical_supplier(supplier).replace(' ', '-')}/{canonical_product(supplier, product).replace(' ', '-')}"
+
+
+_FILLER = frozenset("all and for the with of on incl including variants family series firmware version versions product products installed".split())
+
+
+def name_words(vendor: str, product: str) -> frozenset[str]:
+    """What tells a product apart from the others of its vendor (a key's first half): the words and numbers of its name."""
+    return frozenset(re.findall(r"[a-z]{2,}|\d+", product.lower())) - _FILLER - set(vendor.split("-"))
 
 
 def product_aliases(key: str) -> list[str]:

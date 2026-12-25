@@ -2,7 +2,9 @@ import json
 import sys
 import tempfile
 import unittest
+from itertools import chain, repeat
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -153,7 +155,7 @@ class CsafTest(unittest.TestCase):
     def _crawler(self, folder, web, names=("Acme",)):
         """crawl(listed URLs, release) for vendors on servers made of a dict: (results, URLs with rows, URLs asked for)."""
         (Path(folder) / "providers.yaml").write_text("providers:\n" + "".join(f"  - {{name: {n}, metadata: 'https://{n.lower()}.csaf.example/meta.json'}}\n" for n in names), encoding="utf-8")
-        asked = []
+        asked, watched = [], catalog.load()
 
         def get_json(url, **_):
             asked.append(url)
@@ -167,7 +169,7 @@ class CsafTest(unittest.TestCase):
             asked.clear()
             csaf.fetch.get_json = get_json
             csaf.list_documents = lambda meta, unread=None, log=None: unread.extend(unreadable) or [(u, release) for u in listed]
-            results = csaf.crawl(Path(folder) / "providers.yaml", catalog=catalog.load(), data_dir=Path(folder), discover=False, log=lambda *_: None, **more)
+            results = csaf.crawl(Path(folder) / "providers.yaml", catalog=watched, data_dir=Path(folder), discover=False, log=lambda *_: None, **more)
             store = Path(folder) / "assertions" / "csaf" / "acme.ndjson"
             return results, sorted({json.loads(line)["source_url"][-6:-5] for line in store.read_text().splitlines()}) if store.exists() else [], sorted(u[-6:-5] for u in asked if "/csaf/" in u)
         return crawl
@@ -185,6 +187,37 @@ class CsafTest(unittest.TestCase):
                 web[urls[0]] = self.DOC
                 self.assertEqual(crawl(urls, "2")[1:], (["a", "b"], ["a"]))                 # asked for again, the next day
 
+    def test_a_provider_with_a_run_of_its_own_is_read_when_it_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            crawl = self._crawler(d, {}, names=("Acme", "Beta"))
+            config = Path(d) / "providers.yaml"
+            config.write_text(config.read_text().replace("name: Beta,", "name: Beta, apart: true,"))
+            self.assertEqual([r["provider"] for r in crawl([])[0]], ["Acme"])
+            self.assertEqual([r["provider"] for r in crawl([], only=["Beta"])[0]], ["Beta"])
+
+    def test_a_provider_with_a_run_of_its_own_isnt_read_under_an_aggregators_address(self):
+        found = [{"name": n, "metadata": m} for n, m in (("Beta Inc.", "https://www.beta.example/.well-known/csaf/provider-metadata.json"), ("Gamma", "https://gamma.example/meta.json"))]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(csaf, "discover_providers", lambda _: found):
+            config = Path(d) / "providers.yaml"
+            config.write_text("discover_from_aggregators: [https://a.example/]\nproviders:\n  - {name: Beta, metadata: 'https://csaf.beta.example/meta.json', apart: true}\n")
+            self.assertEqual([p["name"] for p in csaf.load_providers(config)], ["Beta", "Gamma"])
+            config.write_text(config.read_text().replace(", apart: true", ""))
+            self.assertEqual([p["name"] for p in csaf.load_providers(config)], ["Beta", "Beta Inc.", "Gamma"])
+
+    def test_an_advisory_is_read_again_although_its_date_is_the_same(self):
+        """And nothing else is asked for: neither one that is new, nor another provider."""
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abc"]
+        with tempfile.TemporaryDirectory() as d:
+            web = {u: self.DOC for u in urls}
+            crawl = self._crawler(d, web, names=("Beta", "Acme"))
+            crawl(urls[:2])
+            results, stored, asked = crawl(urls, again={urls[0], "https://elsewhere.example/a.json"})
+            self.assertEqual(([r["provider"] for r in results], stored, asked), (["Beta", "Acme"], ["a", "b"], ["a", "a"]))
+            Path(d, "state", "csaf", "beta.json").unlink()
+            results, stored, asked = crawl(urls, again={urls[0]})
+            self.assertEqual(([r["provider"] for r in results], stored, asked), (["Acme"], ["a", "b"], ["a"]))
+            self.assertEqual(crawl(urls)[1:], (["a", "b", "c"], ["a", "b", "c", "c"]))
+
     def test_a_withdrawn_advisory_takes_its_rows_along(self):
         urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcdefghi"]
         with tempfile.TemporaryDirectory() as d:
@@ -196,6 +229,30 @@ class CsafTest(unittest.TestCase):
             self.assertEqual(rows, [*"bcdefghi"])                                             # four at once: more likely a list cut short
             self.assertIn("4 of 8 stored advisories are no longer in its list", result["held"][0])
             self.assertEqual(crawl(urls)[1:], ([*"abcdefghi"], ["a"]))                       # it is back
+            self.assertEqual(crawl(urls[5:], accept=True)[1], [*"fghi"])                     # somebody has looked
+
+    def test_advisories_that_lose_every_statement_at_once_are_not_believed(self):
+        """Their maker keeps the statements elsewhere now. Those of a CVE that has left the watchlist go without a word."""
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcdefgh"]
+        with tempfile.TemporaryDirectory() as d:
+            web = {u: self.DOC for u in urls}
+            crawl, store, state = self._crawler(d, web), Path(d) / "assertions" / "csaf" / "acme.ndjson", Path(d) / "state" / "csaf" / "acme.json"
+            crawl(urls)
+            web.update(dict.fromkeys(urls[:3], {**self.DOC, "vulnerabilities": []}))
+            (result,), rows, _ = crawl(urls, "2")
+            self.assertEqual((result.get("held"), rows), (None, [*"defgh"]))
+            web.update(dict.fromkeys(urls[3:7], {**self.DOC, "vulnerabilities": []}))
+            (result,), rows, _ = crawl(urls, "3")
+            self.assertEqual(rows, [*"defgh"])
+            self.assertTrue(result["held"][0].startswith("Acme: 4 advisories have no statement any more; "), result)
+            self.assertEqual(crawl(urls, "3", only=["Acme"], accept=True)[1], ["h"])
+            web.update({u: self.DOC for u in urls})
+            crawl(urls, "4")
+            for file in (store, state):
+                file.write_text(file.read_text().replace("CVE-2026-111497", "CVE-1999-0001"))
+            web.update(dict.fromkeys(urls, json.loads(json.dumps(self.DOC).replace("CVE-2026-111497", "CVE-1999-0001"))))
+            (result,), rows, asked = crawl(urls, "4")
+            self.assertEqual((result.get("error"), rows, asked), (None, [], [*"abcdefgh"]))
 
     def test_a_crawl_ends_in_time_and_leaves_a_silent_site_alone(self):
         url = "https://acme.csaf.example/csaf/a.json"
@@ -213,6 +270,159 @@ class CsafTest(unittest.TestCase):
             finally:
                 csaf.time.monotonic = saved
             self.assertEqual([r["error"] for r in results], ["this run had no time left for it"] * 3)
+            self.assertEqual([r["error"] for r in crawl([url], minutes=0)[0]], ["this run had no time left for it"] * 3)
+
+    def test_a_provider_of_which_nothing_could_be_read_was_not_read(self):
+        """Its list, or every file: the run that reads only Microsoft's would end green otherwise."""
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcde"]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(csaf.fetch, "SLOWLY", {"acme.csaf.example": 30}):
+            web = {u: self.DOC for u in urls}
+            crawl = self._crawler(d, web)
+            self.assertEqual(crawl(urls)[1], [*"abcde"])
+            self.assertEqual(crawl([], unreadable=["changes.csv: HTTP 403"])[:2], ([{"provider": "Acme", "error": "changes.csv: HTTP 403"}], [*"abcde"]))
+            self.assertEqual(crawl([])[:2], ([{"provider": "Acme", "error": "lists no advisories, where 5 were read before"}], [*"abcde"]))
+            refused = csaf.fetch.FetchError("HTTP 403")
+            web.update({u: refused for u in urls[:3]})                                         # a slow site is left alone after three
+            (result,), rows, asked = crawl(urls, "2")
+            self.assertEqual((rows, asked), ([*"abcde"], [*"abc"]))
+            self.assertEqual(result, {"provider": "Acme", "error": "csaf.example answers with errors: 5 documents wait for the next run"})
+            (result,), rows, asked = crawl(urls, "2")                                          # they come last the next day
+            self.assertEqual((result["fetched"], result["errors"], rows), (2, 3, [*"abcde"]))
+
+    def test_a_file_that_always_fails_is_not_the_site(self):
+        """On a quiet night the broken ones are all that is asked for. Until another file comes through, nobody knows that it isn't the site."""
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abc"]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(csaf.fetch, "SLOWLY", {"acme.csaf.example": 30}):
+            web = {urls[0]: self.DOC, **dict.fromkeys(urls[1:], csaf.fetch.FetchError("HTTP 500"))}
+            crawl = self._crawler(d, web)
+            said = {"provider": "Acme", "error": "csaf.example answers with errors: 1 documents wait for the next run"}
+            self.assertEqual([crawl(urls[1:2])[0] for _ in range(2)], [[said]] * 2)
+            (result,), *_ = crawl(urls)
+            self.assertEqual((result["fetched"], result["errors"]), (1, 2))
+            for _ in range(2):
+                (result,), _, asked = crawl(urls)
+                self.assertEqual((result.get("error"), result["fetched"], result["errors"], asked), (None, 0, 2, ["b", "c"]))
+            web[urls[0]] = csaf.fetch.FetchError("HTTP 403")
+            self.assertEqual(crawl(urls, "2")[0][0]["error"], "csaf.example answers with errors: 3 documents wait for the next run")
+
+    def test_a_file_that_isnt_there_is_not_the_site(self):
+        """The one new advisory of the night, listed before it is up: that takes no other night's news and no week's warning."""
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "ab"]
+        with tempfile.TemporaryDirectory() as d:
+            web = {urls[0]: self.DOC}
+            crawl = self._crawler(d, web)
+            crawl(urls[:1])
+            for code, error in ((404, None), (410, None), (503, "csaf.example answers with errors: 1 documents wait for the next run")):
+                with self.subTest(code=code), mock.patch.object(csaf.fetch.FetchError, "code", code):
+                    web[urls[1]] = csaf.fetch.FetchError(f"HTTP {code}")
+                    (result,), rows, asked = crawl(urls)
+                    self.assertEqual((result.get("error"), rows, asked), (error, ["a"], ["b"]))
+                    place = Path(d) / "state" / "csaf" / "acme.json"
+                    place.write_text(json.dumps({u: st for u, st in json.loads(place.read_text()).items() if u != urls[1]}))        # as on its first night
+
+    def test_a_provider_that_has_not_answered_for_a_week_is_one_for_a_person(self):
+        """Red Hat's list and Amazon's, for example, which the feeds of every CVE read elsewhere."""
+        url = "https://acme.csaf.example/csaf/a.json"
+        with tempfile.TemporaryDirectory() as d:
+            web = {url: self.DOC, "https://beta.csaf.example/meta.json": csaf.fetch.FetchError("HTTP 404")}
+            crawl, days = self._crawler(d, web, ("Acme", "Beta")), iter(range(1, 32))
+
+            class Clock(csaf.datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return cls(2026, 12, next(days), 7, tzinfo=tz)
+            unread = lambda: json.loads((Path(d) / "state" / "unread.json").read_text())
+            with mock.patch.object(csaf, "datetime", Clock):
+                nights = [crawl([url])[0][1] for _ in range(9)]
+                self.assertEqual((unread(), [night.get("held") for night in nights]), ({"Beta": "2026-12-01"}, [None] * 7 + [["Beta: not read any more since 2026-12-01: HTTP 404"]] * 2))
+                web["https://beta.csaf.example/meta.json"] = {}
+                crawl([url], again={"https://elsewhere.example/a.json"})                      # nobody was asked
+                self.assertEqual(unread(), {"Beta": "2026-12-01"})
+                self.assertNotIn("error", crawl([url])[0][1])
+                self.assertEqual(unread(), {})
+
+    def test_a_provider_whose_news_is_not_believed_is_not_read_until_somebody_has_looked(self):
+        """The others are. With its time cut short, or a lot of other news, the odd advisories would come in one after the other."""
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcdefghijkl"]
+        said = lambda status: {**self.DOC, "vulnerabilities": [{"cve": "CVE-2026-111497", "product_status": {status: ["CSAFPID-1"]}}]}
+        with tempfile.TemporaryDirectory() as d:
+            web = {u: said("known_affected") for u in urls}
+            crawl, place = self._crawler(d, web, ("Acme", "Beta")), Path(d) / "state" / "csaf" / "acme.json"
+            verdicts = lambda: {json.loads(line)["verdict"] for line in (Path(d) / "assertions" / "csaf" / "acme.ndjson").read_text().splitlines()}
+            crawl(urls)
+            before = json.loads(place.read_text())
+            web.update({u: said("fixed") for u in urls})
+            why, look = "12 of 12 advisories have another answer at once than before", 'the stored rows are kept until somebody has looked (`csaf --accept --only "Acme"` takes the news in)'
+            (acme, beta), rows, asked = crawl(urls, "2")
+            self.assertEqual((acme["held"], len(beta["held"]), verdicts(), len(rows), len(asked)), ([f"Acme: {why}; {look}"], 1, {"affected"}, 12, 24))
+            (beta,), _, asked = crawl(urls, "2", only=["Beta"], accept=True)
+            self.assertEqual((beta["fetched"], "error" in beta, verdicts()), (12, False, {"affected"}))
+            after = json.loads(place.read_text())
+            since = after.pop("held").pop("since")
+            self.assertEqual((after, json.loads(place.read_text())["held"]), (before, {"since": since, "why": why}))
+            told = f"held back since {since}: {why}; {look}"
+            for more in ({}, {"max_fetch": 3}, {"minutes": 0}):
+                results, rows, asked = crawl(urls, "2", **more)
+                acme, beta = sorted(results, key=lambda r: r["provider"])
+                self.assertEqual((acme, "held" in beta, len(rows), asked), ({"provider": "Acme", "error": told, "held": [f"Acme: {told}"]}, False, 12, []))
+                self.assertEqual(json.loads(place.read_text()), {**before, "held": {"since": since, "why": why}})
+            for more in ({"accept": True}, {"full": True}):                                                   # somebody means the others
+                self.assertIn(told, [r.get("error") for r in crawl(urls, "2", **more)[0]])
+            self.assertEqual([r["provider"] for r in crawl(urls, again={urls[0]})[0]], ["Beta"])              # which lists the same one here
+            self.assertFalse((Path(d) / "state" / "unread.json").exists() and "Acme" in (Path(d) / "state" / "unread.json").read_text())
+            web["https://acme.csaf.example/meta.json"] = csaf.fetch.FetchError("HTTP 503")
+            self.assertIn("HTTP 503", crawl(urls, "2", only=["Acme"], accept=True)[0][0]["error"])             # it could not be read: the mark stays
+            self.assertEqual(json.loads(place.read_text()), {**before, "held": {"since": since, "why": why}})
+            web["https://acme.csaf.example/meta.json"] = {}
+            web.update(dict.fromkeys(urls, csaf.fetch.Busy("HTTP 429")))                                       # nor when its files could not
+            self.assertIn("asked for fewer requests", crawl(urls, "2", only=["Acme"], accept=True)[0][0]["error"])
+            self.assertEqual(json.loads(place.read_text()), {**before, "held": {"since": since, "why": why}})
+            web.update({u: said("fixed") for u in urls})
+            with mock.patch.object(csaf.time, "monotonic", mock.Mock(side_effect=chain([0, 0], repeat(61)))):  # nor when the list took all the time
+                (acme,), *_ = crawl(urls, "2", only=["Acme"], accept=True, minutes=1)
+            self.assertEqual((acme.get("error"), acme["remaining"], json.loads(place.read_text())), (None, 12, {**before, "held": {"since": since, "why": why}}))
+            (acme,), rows, asked = crawl(urls, "2", only=["Acme"], accept=True)
+            self.assertEqual((acme["fetched"], "error" in acme, verdicts(), len(rows)), (12, False, {"fixed"}, 12))
+            self.assertNotIn("held", json.loads(place.read_text()))
+            self.assertEqual([r.get("error") for r in crawl(urls, "2")[0]], [None, None])
+            web.update({u: said("known_affected") for u in urls})
+            self.assertIn(why, crawl(urls, "3", only=["Acme"])[0][0]["error"])
+            (acme,), rows, asked = crawl(urls, "3", only=["Acme"], full=True)                                  # reads everything again, and believes it
+            self.assertEqual((acme["fetched"], "error" in acme, verdicts()), (12, False, {"affected"}))
+
+    def test_news_under_an_old_date_is_doubted_too(self):
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "abcdefghijkl"]
+        with tempfile.TemporaryDirectory() as d:
+            web = {u: self.DOC for u in urls}
+            crawl = self._crawler(d, web)
+            crawl(urls)
+            web.update({u: {**self.DOC, "vulnerabilities": [{"cve": "CVE-2026-111497", "product_status": {"known_not_affected": ["GW-729", "CON"]}}]} for u in urls})
+            self.assertIn("12 of 12 advisories have another answer", crawl(urls, again=set(urls))[0][0]["held"][0])
+
+    def test_the_watchlist_waits_with_the_statements_on_every_cve(self):
+        """They have read hundreds of a vendor's advisories and found their news odd. The few on the watchlist's CVEs wouldn't look it."""
+        url, mark = "https://acme.csaf.example/csaf/a.json", {"held": {"since": "2026-12-12", "why": "60 of 200 advisories have another answer"}}
+        with tempfile.TemporaryDirectory() as d:
+            crawl, config, state = self._crawler(d, {url: self.DOC}, ("Acme", "Beta")), Path(d) / "providers.yaml", Path(d) / "state" / "statements"
+            state.mkdir(parents=True)
+            told = "held back since 2026-12-12: 60 of 200 advisories have another answer; its rows on the watchlist wait with its statements on every CVE"
+            for own_feed, places in (("", {"vendors": {"providers": {"Acme": mark, "Beta": {}}}}), (" own_feed: acme-linux,", {"acme-linux": mark, "vendors": {"providers": {"Beta": {}}}})):
+                config.write_text(config.read_text().replace("name: Acme,", f"name: Acme,{own_feed}"))
+                for feed, place in places.items():
+                    (state / f"{feed}.json").write_text(json.dumps(place))
+                results, rows, _ = crawl([url])
+                acme, beta = sorted(results, key=lambda r: r["provider"])
+                self.assertEqual((acme, beta["errors"], rows), ({"provider": "Acme", "error": told, "held": [f"Acme: {told}"]}, 0, []))
+            self.assertEqual((crawl([url], accept=True)[1], crawl([url], only=["Acme"])[1], crawl([url], only=["Acme"], accept=True)[1]), ([], [], ["a"]))
+
+    def test_a_provider_without_time_left_waits(self):
+        urls = [f"https://acme.csaf.example/csaf/{n}.json" for n in "ab"]
+        with tempfile.TemporaryDirectory() as d:
+            crawl, clock = self._crawler(d, {u: self.DOC for u in urls}, ("Acme", "Beta")), [0.0]
+            steps, listed = iter((0, 100, 0)), csaf._read_so_far                          # crawl() looks at each provider's state, crawl_provider() again
+            with mock.patch.object(csaf.time, "monotonic", lambda: clock[0]), mock.patch.object(csaf, "_read_so_far", lambda *a: clock.__setitem__(0, clock[0] + next(steps)) or listed(*a)):
+                first, second = crawl(urls, minutes=1)[0]                                    # the one after its list, the other before
+        self.assertEqual((first["remaining"], first["errors"], second["waits"]), (2, 0, True))
 
     def test_a_site_that_wants_fewer_requests_is_left_alone(self):
         urls, asked = [f"https://acme.example/csaf/{n}.json" for n in range(5)], []
@@ -224,14 +434,14 @@ class CsafTest(unittest.TestCase):
             if len(asked) == 3:
                 raise csaf.fetch.Busy(f"{url}: HTTP 429")
             return self.DOC
-        saved = csaf.fetch.get_json, csaf.list_documents
+        saved = csaf.fetch.get_json, csaf.list_documents, csaf.fetch.SLOWLY
         with tempfile.TemporaryDirectory() as d:
-            csaf.fetch.get_json, csaf.list_documents = get_json, lambda meta, unread=None, log=None: [(u, "1") for u in urls]
+            csaf.fetch.get_json, csaf.list_documents, csaf.fetch.SLOWLY = get_json, lambda meta, unread=None, log=None: [(u, "1") for u in urls], {"acme.example": 30}
             try:
-                stats = csaf.crawl_provider({"name": "Acme", "metadata": "https://acme.example/meta.json", "pause": 0.001}, catalog=catalog.load(),
+                stats = csaf.crawl_provider({"name": "Acme", "metadata": "https://acme.example/meta.json"}, catalog=catalog.load(),
                                             data_dir=Path(d), log=lambda *_: None)
             finally:
-                csaf.fetch.get_json, csaf.list_documents = saved
+                csaf.fetch.get_json, csaf.list_documents, csaf.fetch.SLOWLY = saved
         self.assertEqual((len(asked), stats["fetched"], stats["errors"], stats["remaining"]), (3, 2, 0, 3))
 
     def test_relationship_names_use_platform(self):

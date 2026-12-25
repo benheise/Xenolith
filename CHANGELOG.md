@@ -3,6 +3,49 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-25: All of KEV is ranked, NetApp and IBM AIX are in, and Microsoft gets its 30 seconds
+
+Ben decided the questions that the change of 24 December had left open.
+- **KEV:** the 430 exploited flaws that the watchlist's rules leave out compete for the Threats list on the same terms as
+  every other flaw. Ben has reviewed them, and their cards no longer say that nobody has (`catalog/kev_reviewed.yaml`). One
+  that CISA adds later competes too, and says so until somebody has looked at it. In scoring method 1.4 the product that
+  CISA names counts in reach for every flaw in KEV: 370 of the 430 and 166 others gain one to three points, and five whose
+  entry had counted as two or three products lose one. The top 15 and the ten after it keep their entries. The highest of the
+  430 is Argo CD's CVE-2024-37152 with 73 points; 15th place has 77.
+- **NetApp:** what its 5,144 advisories say about 206 products and 9,146 CVEs, most of it "Not affected": NetApp lists
+  every product that it has checked.
+- **IBM AIX and VIOS:** the fixes of 356 security bulletins since 2012, for 1,634 CVEs, with the level to install where it
+  is out. IBM's table names packages such as OpenSSH and Java for AIX alone, also where the bulletin says that VIOS has
+  them; the site says so beside these statements and on VIOS's page.
+- **Product pages** count the CVEs on the product, how many of them have no fix stated and how many are fixed in part. The
+  count of open statements covered the watchlist alone before. A product whose vendor answers release by release (Red Hat
+  Enterprise Linux, Ubuntu, AIX, SUSE's service packs) links those releases and counts their CVEs with its own, and no CVE
+  reads "fixed" on it while one of its releases has no fix. 325 more products do: "SIMATIC WinCC V17" is a release of
+  SIMATIC WinCC now, a cumulative update one of Exchange Server 2019, and "Windows 11 Version 24H2 for x64-based Systems"
+  one of Windows 11 Version 24H2, whose page had no statement on any of its CVEs. 22 products lose what were other models
+  (Xeon E3-1220 v2). A score's explanation says how many of the products it counts have a vendor statement, and whether one
+  more counts because CISA names it.
+- **Terms:** NetApp's and IBM's website terms restrict automated reading. `DATA_LICENSE.md` quotes them. The CSAF files of
+  Amazon, Microsoft and Palo Alto Networks stay in, and so do Ubuntu's statements, under CC BY-SA 4.0 in a folder of their
+  own, and the component lists of Zimbra and GitLab.
+- **Microsoft:** its robots.txt asks for 30 seconds between two requests. The refresh had read its files 1.5 seconds apart,
+  400 a day for each feed. Now a nightly run of its own keeps to the 30 seconds and reads up to 590 files. The rule holds
+  for every request, and SICK's site gets the four seconds that it asks for in the same way.
+- **Nightly checks:** news that a run held back until somebody had looked was forgotten the next night, which ended green.
+  Such a source is left alone now until somebody has looked, on the watchlist too, and every night until then ends red and
+  names it. The other sources are read as always. A run that could read nothing of Microsoft's ends red, and so does the
+  refresh when a source has not answered for a week. News is not believed when a source never gives one of its answers any
+  more, when a column that we go by is empty from top to bottom, or when many advisories lose every statement. A source's
+  news is counted by advisory, not by CVE. A file that doesn't load is asked for again for as long as the vendor lists it.
+  When NetApp or IBM changes an advisory that somebody had to read by hand, the worse of two answers counts until somebody
+  has read it again.
+- **Ubuntu:** the nightly check held back what the kernel updates of 23 December changed, 5,724 of 81,090 CVEs. They are
+  genuine (USN-9894-1 to USN-9922-1) and are in.
+- **Reviewed:** sixteen independent reviewers, AI agents that had not seen the work, read it in five rounds before it was
+  published. Of the statements by NetApp and IBM that they compared with the source, 7 of 234 had a wrong status in the first
+  round, 2 of 153 in the second, 1 of 90 in the third, and none in the last two, which read the 160 rows that had changed
+  since. Those are corrected, with others of their kind.
+
 ## 2026-12-25: "Fix released" only where the vendor says so
 
 Ben asked for the statements on the live site that wrongly said "Fix released" to be fixed, and for more reviewers and

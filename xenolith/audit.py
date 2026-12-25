@@ -24,11 +24,11 @@ from collections import Counter, defaultdict
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable, Iterable, Iterator, NamedTuple
+from typing import Callable, Collection, Iterable, Iterator, NamedTuple
 
 from . import cvebase, fetch
 from .build import name_shard
-from .cvesite import BLOCK, SHARDS
+from .cvesite import BLOCK, OPEN, SHARDS, releases_of
 from .identity import product_key
 from .model import read_ndjson
 from .statements import remedies
@@ -92,6 +92,15 @@ class Census:
             return self.store(where).year(cve_key(cve)[0]).get(cve, [cve, ""])[1]
         feed, n = self.documents().get(where, ("", 0))
         return _version(self.store(feed).documents.rows[n][1]) if feed else ""
+
+    @lru_cache(maxsize=None)
+    def held_back(self) -> tuple[set[str], set[str]]:
+        """The sources whose news waits for somebody (see statements/drift.py): the feeds and the vendors of the `vendors` feed, and the watchlist's
+        providers by the name of their file. What they last read stays as it was."""
+        read = lambda folder: {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in (self.data_dir / "state" / folder).glob("*.json")}
+        feeds = read("statements")
+        vendors = (feeds.get("vendors") or {}).get("providers") or {}
+        return {name for name, place in (feeds | vendors).items() if place.get("held")}, {name for name, place in read("csaf").items() if place.get("held")}
 
     @lru_cache(maxsize=None)
     def crawled(self) -> dict[str, dict]:
@@ -234,8 +243,9 @@ def address(config: dict, kind: str, cve: str) -> str:
 
 def disagreements(census: Census, configs: Iterable[dict] = (), feed: str = "vendors") -> tuple[int, list[str], Counter]:
     """The watchlist's rows against the every-CVE feed's, where both read the same version of an advisory with the same version of our code. Also
-    says why the others are not compared."""
+    says why the others are not compared: where the news of one of the two is held back, it is that one's last reading that is behind."""
     agree, differ, skipped, config = 0, [], Counter(), {c["id"]: c for c in configs}
+    feeds_held, crawls_held = census.held_back()
     for path in sorted((census.data_dir / "assertions" / "csaf").glob("*.ndjson")):
         if not (census.data_dir / "state" / "csaf" / f"{path.stem}.json").exists():
             differ.append(f"data/state/csaf/{path.stem}.json is missing: without it nobody knows which version of an advisory the watchlist has read")
@@ -246,6 +256,9 @@ def disagreements(census: Census, configs: Iterable[dict] = (), feed: str = "ven
             for cve, status in row["cves"].items():
                 if not cve.startswith("CVE-"):         # a flaw that the watchlist has under the vendor's own number
                     skipped["are about a flaw without a CVE ID"] += 1
+                    continue
+                if path.stem in crawls_held or (own or document and document[4]) in feeds_held:
+                    skipped["are of a source whose news is held back"] += 1
                     continue
                 if own:                                # a feed with a file per CVE, which it dates by the day
                     file = census.store(own).file(cve) or address(config.get(own, {}), "file", cve)
@@ -389,10 +402,10 @@ class Shown(NamedTuple):
         return out if self.right else out + ["none of the known answers is on the site"]
 
 
-def published(known: list[dict], census: Census, get: Callable[[str], object], *, lists: bool = True) -> Shown:
+def published(known: list[dict], census: Census, get: Callable[[str], object], *, lists: bool = True, copies: Collection[str] = ()) -> Shown:
     """What the site shows for the known answers: a CVE's page, a product's list and the watchlist's rows. It has to be what the stored statements
     say. So an advisory that its vendor has changed since it was read doesn't keep the site from being published: `audit` lists it. `get` reads one
-    of the site's data files; without `lists` no product's list is asked for."""
+    of the site's data files; without `lists` no product's list is asked for. `copies` are the feeds that republish what vendors say."""
     components = {cve: c["id"] for c in get("meta.json")["components"] for incident in c["incidents"] for cve in incident["cves"]}
     todo = sorted((cve_key(cve), cve, n) for n, a in enumerate(known) for cve in a["cves"])
     out, listed_as = Shown(0, [], [], defaultdict(Counter), []), []
@@ -414,10 +427,13 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
         now: dict[str, set[str]] = defaultdict(set)              # product -> what the page says it has from this advisory or feed
         page: dict[str, set[str]] = defaultdict(set)             # a product's address on the site -> and from all of them
         leads: dict[str, set[str]] = defaultdict(set)            # product -> its address
+        repeated: set[str] = set()                               # the addresses that a copy lists as affected
         for feed, _, groups, *_ in block["c"].get(cve.split("-")[2], {}).get("s", ()):
             for status, numbers, _, *document in groups:
                 for supplier, product, at in (block["p"][i] for i in unpack(numbers)):
                     page[at].add(status)
+                    if status == "l" and feed in copies:
+                        repeated.add(at)
                     if (block["d"][document[0]][2] if document else feed) == where:
                         for name in (product_key(supplier, product), product):         # the site may write the supplier in another way
                             now[name].add(status)
@@ -438,7 +454,11 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
                 out.wrong.append(f"{what}: the watchlist shows \"{', '.join(sorted(listed))}\", and {where} says \"{words(expected)}\"")
             elif name in now or listed:
                 right, found[n] = right + 1, True
-                listed_as += [(name_shard(at, SHARDS), at, cve, frozenset(page[at])) for at in leads.get(name, ())]
+                for at in leads.get(name, ()):
+                    releases = [frozenset(page[r]) for r in releases_of(at, sorted(page))]
+                    repeats = at in repeated and page[at] == {"l"} and any(said - set("pnx") for said in releases)       # as in _write_products
+                    own = frozenset() if repeats else frozenset(page[at])
+                    listed_as.append((name_shard(at, SHARDS), at, cve, own, frozenset(releases)))
             else:
                 found.setdefault(n, False)
                 out.missing.append(f"{what}, from {where}")
@@ -446,7 +466,7 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
         document = census.store("vendors").document(known[n]["file"]) if known[n].get("file") else None
         out.sources[document[4] if document else known[n].get("feed", "advisories that are gone")]["shown" if shown else "missing"] += 1
     withdrawn = cvebase.read_rejected(census.data_dir)            # their pages keep what vendors said, and no list has them
-    for shard, key, cve, said in sorted(set(listed_as), key=lambda t: t[:3]) if lists else ():
+    for shard, key, cve, said, releases in sorted(set(listed_as), key=lambda t: t[:3]) if lists else ():
         if (products := read(f"product_cves/{shard:03x}.json")) is None:
             continue
         entry = products.get(key)
@@ -455,10 +475,14 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
         elif not entry and cve not in withdrawn:
             out.wrong.append(f"{cve} {key}: the product has no list of its CVEs")
         if entry:
+            each, of_releases = {min(s, key=WORST.index) for s in (said, *releases) if s}, frozenset().union(*releases)
+            in_part = each >= {"f", "l"} and not each & set(OPEN) and (not said or bool(said & {"f", "l"}))      # one has a fix, and of another nobody says it
+            if not said or (said | of_releases).intersection(OPEN):      # the worst answer for the product or any of its releases stands in the list
+                said |= of_releases
             short, worst = cve[4:], min(said, key=WORST.index)
             shows = "n" if short in entry.get("n", ()) else entry["t"][entry["v"].index(short)] if short in entry["v"] else ""
             # "m": some of it has a fix, the rest is open. And what the CVE's own record names is at best "not affected in part".
-            if shows not in ({""} if cve in withdrawn else {"n", "p"} if worst in "nx" else {"m"} if worst in "adwi" and "f" in said else {worst}):
+            if shows not in ({""} if cve in withdrawn else {"n", "p"} if worst in "nx" else {"m"} if in_part or worst in OPEN and "f" in said else {worst}):
                 out.wrong.append(f"{cve} {key}: the product's own list says \"{STATUS.get(shows, shows or 'nothing')}\", and the CVE's page \"{words(said)}\"")
     return out._replace(right=right)
 

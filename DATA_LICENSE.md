@@ -39,6 +39,7 @@ The folder name is the feed's `id` in [`catalog/statement_feeds.yaml`](catalog/s
 | `istio`, `solr`, `docker` | Istio's security bulletins, Apache Solr's OpenVEX file, Docker Hardened Images' OpenVEX files | Apache-2.0. Wording is shortened, and Docker's statements that rest only on an accepted risk, or on Debian planning no advisory, are left out |
 | `debian`, `rti` | Debian security tracker, RTI Connext VEX | The publishers offer these files to machines, and we found no terms for reusing them. Only facts are taken, with a link |
 | `amazon`, `microsoft`, `azurelinux` | Amazon Linux VEX, Microsoft's CSAF and VEX files | Facts only, with a link; [the companies' website terms are stricter](#where-a-vendors-website-terms-are-stricter-than-its-files) |
+| `netapp`, `aix` | NetApp's advisory list, IBM's table of security fixes for AIX and VIOS | Facts only, with a link; [the companies' website terms are stricter](#where-a-vendors-website-terms-are-stricter-than-its-files) |
 | `ncsc-nl` | NCSC-NL CSAF | Facts only, with a link; see the feed's `terms_url` |
 | `vendors` | The CSAF advisories of about 60 vendors and coordinators | Each vendor's terms; facts only, with a link to the advisory. Palo Alto Networks' [website terms are stricter](#where-a-vendors-website-terms-are-stricter-than-its-files) |
 
@@ -50,7 +51,14 @@ Amazon, Microsoft and Palo Alto Networks publish CSAF or VEX files for machines 
 - [Microsoft Terms of Use](https://www.microsoft.com/en-us/legal/terms-of-use): "Unless otherwise specified, the Services are for your personal and non-commercial use", and information from them may not be copied, published or used for derivative works.
 - [Palo Alto Networks Terms of Use](https://www.paloaltonetworks.com/legal-notices/terms-of-use): "personal and non-commercial internal use, except as otherwise may be indicated on this Site"; no part of the site may be reproduced or published without permission.
 
-None of the three says which of the two applies to the files. Xenolith reads them because publishing CSAF is how a vendor asks tools to read its advisories, and it keeps facts only: product, version, status, date and link. Whether that is enough is a decision for the maintainer, open since 24 December 2026. The watchlist's crawl has read Amazon's and Microsoft's files since before then.
+None of the three says which of the two applies to the files. Xenolith reads them because publishing CSAF is how a vendor asks tools to read its advisories, and it keeps facts only: product, version, status, date and link.
+
+Two more lists are read without such an announcement:
+
+- [NetApp Terms of Use](https://www.netapp.com/company/legal/terms-of-use/), read on 24 December 2026: the licence is "solely for your non-commercial internal use", and among what users may not do is "Use any robot, spider, scraper or other automated means to access the Site". The list is the one that NetApp's advisory site loads for its readers. The robots.txt there closes nothing.
+- [IBM Terms of Use](https://www.ibm.com/legal/terms), read on 25 December 2026: "You may only use a crawler to crawl this Web site as permitted by this Web site's robots.txt protocol", "You may not mirror any of the content from this site on another Web site or in any other media", and the use allowed is "non-commercial in nature". The table is the file that IBM's own checking script for AIX and VIOS, FLRTVC, downloads. Its host, esupport.ibm.com, has no robots.txt.
+
+That all five are read is the maintainer's decision of 25 December 2026. Anyone who reuses these statements has to weigh the terms for their own case.
 
 ## Open source advisories (`data/libraries/`)
 
