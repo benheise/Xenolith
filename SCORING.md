@@ -1,15 +1,15 @@
 # The Xenolith threat score
 
-Every flaw on the watchlist gets one score from 0 to 100, and so does every other flaw in CISA KEV.
-A higher score means the flaw deserves attention sooner. The Threats tab lists the 15 highest scores
-among watchlist flaws with a development in the last 90 days.
+Every flaw on the watchlist and every flaw in CISA KEV gets one score from 0 to 100. A higher score means
+the flaw deserves attention sooner. The Threats tab lists the 15 highest scores among those with a
+development in the last 90 days.
 
 The method is one file, [`xenolith/scoring.py`](xenolith/scoring.py). The site's
 ["How the score works"](https://benheise.github.io/Xenolith/#score) page prints its numbers from
 that file's output, so this document, the page and the code describe the same thing. If you change
 a weight, change it in `scoring.py`, update the tables here, and bump `VERSION`.
 
-Method version: 1.3
+Method version: 1.4
 
 ## The four parts
 
@@ -154,7 +154,8 @@ the question.
   A statement is any verdict from a vendor or an incident tracker, **including "not affected"**:
   about two thirds of the counted product and CVE pairs are products that say they are not
   affected. The number shows how widely the component is embedded, not how many products are
-  vulnerable. Products only listed as running on a host component (IIS, ASP.NET) are not counted.
+  vulnerable. The product that CISA names in its KEV list counts as one. Products only listed as
+  running on a host component (IIS, ASP.NET) are not counted.
 - **Products with no fix stated** (affected, or workaround only): up to 8 points, all of them at 100 products.
 
 Both use a logarithmic scale: points = maximum × log(1 + products) ÷ log(1 + the full-marks number).
@@ -200,8 +201,9 @@ before rounding, then the newer development.
 - **Top 15:** the 15 highest scores among flaws with a development in the last 90 days.
 - **Next in line:** the 10 highest scores outside that list: flaws passed by newer ones, flaws past
   the 90-day limit, and flaws with no exploitation report yet.
-- **Not in either:** the KEV flaws that the watchlist's rules leave out (`catalog/kev_rest.yaml`). They have a
-  card and a score, but nobody has reviewed them.
+
+Every flaw in CISA KEV competes, also one that the watchlist's rules leave out (`catalog/kev_rest.yaml`): home and phone
+products, retired software, flaws rated below 7.0. The card says so when nobody has reviewed its entry yet.
 
 ## What the score does not know
 
@@ -289,6 +291,20 @@ hand.
 | `docs/data/changes.json` | the last 30 days of the change log, as the site's What changed page shows it |
 | `docs/data/feed.xml`, `docs/data/feed.json` | the last seven days of log entries, and never fewer than the newest 60, as Atom and JSON Feed 1.1, one entry per event; each JSON entry carries the flaw's score, parts, evidence, KEV and due dates, EPSS and product counts under `_xenolith` |
 | `docs/data/top15.json`, `docs/data/top15.csv` | the ranked list as flat records, with CISA KEV's field names (`cveID`, `dateAdded`, `dueDate`, `knownRansomwareCampaignUse`) where the meaning is the same |
+
+## Why 1.4, and what it changed
+
+Method 1.4 (25 December 2026) keeps every weight and puts all of CISA KEV on the same footing. The refresh had added the
+430 flaws that the watchlist's rules leave out the day before, with a score but no place in either list. Ben reviewed them
+and asked for them to compete fairly.
+
+1. **All of KEV is ranked.**
+2. **The product that CISA names counts in reach** for all of them. It did already where somebody had entered CISA's listing
+   by hand. The others were up to 1.2 points behind for the same facts, or 2.4 for a product whose support has ended.
+
+Against 1.3 on that day's data (2,018 scored CVEs): 1,658 scores unchanged, and 360 of the 430 higher, by 2.4 points at most.
+Both lists kept their entries. The highest of the 430 was Argo CD's CVE-2024-37152 with 73 points, and the last place in the
+top 15 had 77.
 
 ## Why 1.3, and what was tested
 

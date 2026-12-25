@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SHSDvfifxMbqlcL1W31xHA/p3nGw3vSZwiuhw0v+gv4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pr/FrqmhVS2Ofg8cL4XaMkrUl2w2srSUce5Vg6L+WdQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -1625,7 +1625,7 @@ function showScore() {
       If fewer than 15 flaws qualify, the list is shorter.</p>
 
     <h2>Reach: up to ${w.reach} points</h2>
-    <p>Reach counts products in the census, so it measures how much of an enterprise estate had to ask the question. A statement is any verdict from a vendor or an incident tracker, including “not affected”: the number shows how widely the component is embedded, not how many products are vulnerable.</p>
+    <p>Reach counts products in the census, so it measures how much of an enterprise estate had to ask the question. A statement is any verdict from a vendor or an incident tracker, including “not affected”: the number shows how widely the component is embedded, not how many products are vulnerable. The product that CISA names in its KEV list counts as one.</p>
     <ul>
       <li><b>Products with a statement about the flaw:</b> up to ${m.reach_products[0]} points, all of them at ${fmt(m.reach_products[1])} products.</li>
       <li><b>Products with no fix stated</b> (affected, or workaround only): up to ${m.reach_open[0]} points, all of them at ${fmt(m.reach_open[1])} products.</li>
@@ -1676,7 +1676,7 @@ function showScore() {
     <h2>What the score does not know</h2>
     <ul>
       <li>Your environment. It cannot see whether you run the product, whether it faces the internet, or what controls sit in front of it.</li>
-      <li>Flaws outside the watchlist. Only flaws in components and vendor engines shared by many products, and notable critical flaws in widely used single products, are scored.</li>
+      <li>Flaws outside the watchlist and CISA KEV, unless you look one up. The watchlist holds flaws in components and vendor engines shared by many products, and notable critical flaws in widely used single products.</li>
       <li>Unreported attacks. KEV, vendor statements and EPSS all lag real activity.</li>
     </ul>
     <p>Use the score to decide what to look at first, then check the vendor's own advisory before acting.</p>
@@ -2911,7 +2911,7 @@ function flawSections(t, page) {
   const used = new Set(events.map(x => x[1]));
   const KEY = { none: "disclosure", exploited: "report of attacks", attempted: "report of attempts", poc: "report of a working exploit", gov: "government action" };
   const st = Object.fromEntries(Object.entries(t.st || {}).map(([k, n]) => [k, Number(n) || 0])), total = Object.values(st).reduce((a, b) => a + b, 0);
-  const ST = [["a", "affected, no fix"], ["i", "investigating"], ["r", "depend on your runtime"], ["f", "fixed"], ["n", "not affected"], ["o", "other"]].filter(([k]) => st[k]);
+  const ST = [["a", "affected, no fix"], ["i", "investigating"], ["r", "depend on your runtime"], ["f", "fixed"], ["n", "not affected"], ["o", "named without a status"]].filter(([k]) => st[k]);
   const hosts = Object.entries(t.hp || {}).filter(([, n]) => [].concat(n)[0]).map(([id, n]) => {
     const h = HOSTS[id] || [compName(id), `run on ${compName(id)}`];
     const [listed, stated] = [].concat(n);
@@ -2970,8 +2970,8 @@ function flawSections(t, page) {
     </section>`;
   const statements = `<section><${H}>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></${H}>
       ${total ? `<div class="stbar" role="img" aria-label="${ST.map(([k, n]) => `${st[k]} ${n}`).join(", ")}">${ST.map(([k]) => `<i class="st-${k}" style="flex:${st[k]} 1 0"></i>`).join("")}</div>
-        <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">${(t.card || t).fill ? "The watchlist's own rows hold no vendor statement on it." : "No vendor has made a statement yet."}</p>`}
-      <p class="sub">${(t.card || t).fill ? "This CVE is here because CISA lists it as exploited. Nobody has reviewed the entry: its statements were found automatically. " : ""}${page && !t.adv ? `${(t.card || t).fill ? "" : "The watchlist's reviewed statements, counted once a product. "}Vendors' own feeds, release by release, are below. ` : ""}<a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents and notices. Patch the server they run on.` : ""}</p>
+        <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">The watchlist's own rows hold no vendor statement on it.</p>`}
+      <p class="sub">${(t.card || t).unreviewed ? "This CVE is here because CISA lists it as exploited. Nobody has reviewed the entry yet: its statements were found automatically. " : ""}${page && !t.adv ? `${(t.card || t).unreviewed ? "" : "The watchlist's reviewed statements, counted once a product. "}Vendors' own feeds, release by release, are below. ` : ""}<a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents and notices. Patch the server they run on.` : ""}</p>
     </section>`;
   return { head, score, evid, timeline, odds, cisa, statements };
 }
@@ -3442,7 +3442,7 @@ function showHome() {
   const k = META.counts;
   statusEl.textContent = `${fmt(k.assertions)} sourced statements about ${fmt(k.products_with_data)} products, updated ${fmtDate(META.built)}`;
   const comps = [...META.components].sort((a, b) => b.products - a.products), every = k.every_cve || {};
-  const watched = comps.filter(c => !c.fill), filled = comps.filter(c => c.fill);
+  const watched = comps.filter(c => !c.unreviewed), added = comps.filter(c => c.unreviewed);
   app.innerHTML = `
     <h1>Which products embed which component</h1>
     <p>When a vulnerability lands in a widely embedded component, the hard question is which <b>vendor products</b> ship it inside.
@@ -3469,9 +3469,9 @@ function showHome() {
     </div>
     <h2>Components</h2>
     <div class="grid">${watched.map(c => compCard(c)).join("")}</div>
-    ${filled.length ? `<h2>The rest of CISA KEV</h2>
-      <p class="small">Products on the watchlist only because CISA lists a flaw of theirs as exploited. They come straight from CISA's catalog, without a review of their own.</p>
-      <details><summary>${fmt(filled.length)} products</summary><div class="grid" style="margin-top:10px">${filled.map(c => compCard(c)).join("")}</div></details>` : ""}
+    ${added.length ? `<h2>New from CISA KEV</h2>
+      <p class="small">Products here because CISA has lately listed a flaw of theirs as exploited. Nobody has reviewed these entries yet.</p>
+      <details><summary>${fmt(added.length)} product${added.length === 1 ? "" : "s"}</summary><div class="grid" style="margin-top:10px">${added.map(c => compCard(c)).join("")}</div></details>` : ""}
     <h2>How to read a statement</h2>
     <p class="small">Each card is one claim from one source, linked back to it. <b>Fix released</b> means the product contained
     the component and the vendor has shipped a fixed version. <b>Uses host runtime</b> means the product runs on a copy of the

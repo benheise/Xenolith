@@ -222,7 +222,7 @@ def test_an_exploited_entry_nobody_reviewed_says_so(site, browser):
     def card(route):
         answer = route.fetch()
         data = answer.json()
-        data["cves"][CVE] = {**data["cves"][CVE], "fill": True}
+        data["cves"][CVE] = {**data["cves"][CVE], "unreviewed": True}
         route.fulfill(json=data)
     with page_at(browser, 1440) as page:
         page.route("**/data/cves.json", card)

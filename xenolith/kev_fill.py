@@ -6,9 +6,10 @@ and protocol flaws. They are exploited all the same, and somebody runs them. So 
 of KEV to catalog/kev_rest.yaml: a flaw in a product the watchlist already has joins that entry, and the
 others get one entry per product, named as CISA names it.
 
-These entries have a page, a card and a score. They don't compete for the Threats top 15, they give no
-version ranges, and the checks that look for work (candidates, advisories, notable, kev --coverage) still
-treat their flaws as not reviewed. A flaw added to components.yaml leaves this file on the next run.
+These entries have a page, a card and a score, and compete for the Threats list like every other flaw. They
+give no version ranges. catalog/kev_reviewed.yaml says which of them somebody has looked at. One that CISA has
+added since says on its card that nobody has, and the checks that look for work (advisories, notable, kev
+--coverage) go on naming it. A flaw added to components.yaml leaves this file on the next run.
 """
 
 from __future__ import annotations
@@ -27,8 +28,8 @@ HEADER = """\
 # Written by `python -m xenolith kev --fill` in the daily refresh. Don't edit it by hand.
 #
 # The flaws in CISA's Known Exploited Vulnerabilities list that the watchlist's rules leave out (see
-# CONTRIBUTING.md, "The rest of KEV"). To give one a full entry, add it to components.yaml: the next run
-# drops it here.
+# CONTRIBUTING.md, "The rest of KEV"). Who has looked at them is in kev_reviewed.yaml. To give one a full
+# entry, add it to components.yaml: the next run drops it here.
 """
 
 
@@ -49,22 +50,22 @@ def _order(cve: str) -> tuple[int, int]:
     return int(year), int(number)
 
 
-def plan(kev: list[dict], reviewed: dict[str, str], components: dict) -> dict:
+def plan(kev: list[dict], entered: dict[str, str], components: dict) -> dict:
     """What catalog/kev_rest.yaml should hold.
 
-    `reviewed` maps the CVEs of components.yaml to their component; `components` are that file's entries.
+    `entered` maps the CVEs of components.yaml to their component; `components` are that file's entries.
     A flaw joins an entry only when nearly all of the same KEV product's flaws are there, and the entry
     stands for a product: a library or engine matched by name or version would flag its users wrongly."""
     homes: dict[tuple[str, str], Counter] = defaultdict(Counter)
     for r in kev:
-        cid = reviewed.get(r["cveID"].upper())
+        cid = entered.get(r["cveID"].upper())
         if cid:
             homes[(_words(r["vendorProject"]), _words(r["product"]))][cid] += 1
     joined: dict[str, list[str]] = defaultdict(list)
     fresh: dict[str, dict] = {}
     for r in kev:
         cve = r["cveID"].upper()
-        if cve in reviewed:
+        if cve in entered:
             continue
         vendor, product = _words(r["vendorProject"]), _words(r["product"])
         votes = homes.get((vendor, product))

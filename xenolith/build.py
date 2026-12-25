@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-from .catalog import KEV_FILL_INCIDENT, Catalog, normalize_name
+from .catalog import KEV_FILL_INCIDENT, KEV_NEW_INCIDENT, Catalog, normalize_name
 from .model import EXPLOITATION, contains, dedupe, product_key, read_ndjson, verdict
 from .sources.notices import DISTRO_CATEGORIES, iter_inventories, load_corrections, set_aside
 from .sources import csaf, cvelist
@@ -177,8 +177,7 @@ def _best(assertions: list[dict]) -> dict:
 
 
 # Incidents that only list KEV entries: the feed shows each of their CVEs as its own item.
-BULK_INCIDENTS = ("Exploited flaws (CISA KEV)", "Earlier exploited flaws (CISA KEV)", "Exploited flaws without version data (CISA KEV)", KEV_FILL_INCIDENT)
-KEV_ROWS = "cisa-kev"          # kev_fill's rows: CISA's word that a product is attacked, which is not a statement by its vendor
+BULK_INCIDENTS = ("Exploited flaws (CISA KEV)", "Earlier exploited flaws (CISA KEV)", "Exploited flaws without version data (CISA KEV)", KEV_FILL_INCIDENT, KEV_NEW_INCIDENT)
 THREATS_LIMIT = 15
 EARLIER_LIMIT = 10
 
@@ -216,10 +215,9 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
     for a in assertions:
         for cve, status in a["cves"].items():
             key = (a["component"], cve)
-            if a["source"] != KEV_ROWS:
-                stated[key].add(a["product_key"])
-                if status in ("affected", "workaround"):
-                    open_products[key].add(a["product_key"])
+            stated[key].add(a["product_key"])
+            if status in ("affected", "workaround"):
+                open_products[key].add(a["product_key"])
             if a.get("exploitation"):
                 flagged[key].append(a)
     items: list[dict] = []
@@ -258,7 +256,7 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
                 items.append({
                     "c": comp.id, "component": comp.name, "title": title, "cves": group, "level": level,
                     "date": max(dates),
-                    **({"fill": True} if inc.get("fill") else {}),
+                    **({"unreviewed": True} if inc.get("unreviewed") else {}),
                     **({"kev": min(k["added"] for k in kev.values()), "kev_cves": len(kev)} if kev else {}),
                     **({"ransomware": True} if any(k.get("ransomware") for k in kev.values()) else {}),
                     "note": "" if bulk else _clip(inc.get("note", "")),
@@ -448,10 +446,8 @@ def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, d
         return (bool(cz.get("ft")), -days, bool(cz.get("xp")), epss_top, round(sc["x"] + sc["r"] + sc["p"] + sc["s"], 1), sc.get("dev", ""))
     pool.sort(key=lambda t: (t["score"]["t"], *tie(t)), reverse=True)
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    # The KEV entries the watchlist's rules leave out (home routers, retired software) are scored, not ranked.
-    ranked = [t for t in pool if not t.get("fill")]
-    top = [t for t in ranked if scoring.listable(t["score"].get("dev"), today)][:THREATS_LIMIT]
-    rest = [t for t in ranked if not any(t is x for x in top)]
+    top = [t for t in pool if scoring.listable(t["score"].get("dev"), today)][:THREATS_LIMIT]
+    rest = [t for t in pool if not any(t is x for x in top)]
     if everything is not None:      # every scored item, for the caller that needs one outside the lists
         everything.extend(pool)
     return top, rest[:EARLIER_LIMIT]
@@ -900,7 +896,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         verdicts = Counter(a["verdict"] for a in rows)
         components_meta.append({
             "id": comp.id, "name": comp.name, "upstream": comp.upstream, "purl": comp.purl,
-            **({"fill": True} if comp.fill else {}),
+            **({"unreviewed": True} if comp.fill and all(inc.get("unreviewed") for inc in comp.incidents) else {}),
             "cpe": comp.cpe, "aliases": comp.aliases, "keywords": comp.keywords, "incidents": with_kev(comp.incidents, comp.id),
             "kev": sum(1 for c in comp.cves if c in kev_cves),
             "assertions": len(rows), "products": len({a["product_key"] for a in rows}),
@@ -1031,13 +1027,12 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     for a in assertions:
         for cve, status in a["cves"].items():
             key = (a["component"], cve)
-            if a["source"] != KEV_ROWS:
-                by_cve_products[key].add(a["product_key"])
-                held = by_cve_status[key].get(a["product_key"])
-                if held is None or STATUS_WORST.index(status if status in STATUS_WORST else "unknown") < STATUS_WORST.index(held):
-                    by_cve_status[key][a["product_key"]] = status if status in STATUS_WORST else "unknown"
-                if status in ("affected", "workaround"):
-                    by_cve_open[key].add(a["product_key"])
+            by_cve_products[key].add(a["product_key"])
+            held = by_cve_status[key].get(a["product_key"])
+            if held is None or STATUS_WORST.index(status if status in STATUS_WORST else "unknown") < STATUS_WORST.index(held):
+                by_cve_status[key][a["product_key"]] = status if status in STATUS_WORST else "unknown"
+            if status in ("affected", "workaround"):
+                by_cve_open[key].add(a["product_key"])
             level = a.get("exploitation")
             if level and "cisagov/kev-data" not in a["source_url"] and a["updated"][:10] <= today:
                 by_cve_report[key] = max(by_cve_report.get(key, ""), a["updated"][:10])
@@ -1066,7 +1061,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     "n": len(by_cve_products.get(key, ())), "u": len(by_cve_open.get(key, ())),
                     **({"hp": hosts_of(inc, comp.id)} if inc.get("hosts") else {}),
                     **({"adv": adv["url"]} if adv else {}),
-                    **({"fill": True} if inc.get("fill") else {}),
+                    **({"unreviewed": True} if inc.get("unreviewed") else {}),
                 }
                 # A CVE filed under a catch-all incident is named by its KEV entry.
                 bulk = inc.get("name") in BULK_INCIDENTS

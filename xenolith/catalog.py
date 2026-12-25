@@ -20,8 +20,10 @@ FULL_CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,}$", re.IGNORECASE)
 CVSS_VECTOR_RE = re.compile(r"^CVSS:(3\.[01]|4\.0)/")
 
 
-# The incident that holds the KEV entries the watchlist's rules leave out (catalog/kev_rest.yaml, kev_fill.py).
+# The incidents that hold the KEV entries the watchlist's rules leave out (catalog/kev_rest.yaml, kev_fill.py):
+# those that somebody has looked at (catalog/kev_reviewed.yaml), and those that CISA has added since.
 KEV_FILL_INCIDENT = "Other exploited flaws (CISA KEV)"
+KEV_NEW_INCIDENT = "Exploited flaws not reviewed yet (CISA KEV)"
 KEV_CATALOG = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
 
 
@@ -75,7 +77,7 @@ class Component:
     cve_products: list[dict] = field(default_factory=list)  # how CVE records name it (`advisories`, cve_watch.py)
     cve_watch: bool = True                                   # false: left out of the CVE list check (browsers)
     security_page: str = ""                                  # its own advisory page, when `upstream` isn't one
-    fill: bool = False                                       # from kev_rest.yaml: listed because CISA KEV names it, not reviewed
+    fill: bool = False                                       # from kev_rest.yaml: listed because CISA KEV names it
 
     @property
     def cves(self) -> list[str]:
@@ -134,11 +136,17 @@ class Catalog:
         return {c.upper(): comp.id for comp in self.components.values() for inc in comp.incidents if inc.get("fill") for c in inc["cves"]}
 
     @property
-    def reviewed(self) -> dict[str, str]:
-        """{CVE: component} for the flaws in components.yaml, put there by someone's decision. The checks that
-        look for work use this: a flaw CISA KEV brought in on its own still needs a look."""
+    def entered(self) -> dict[str, str]:
+        """{CVE: component} for the flaws in components.yaml, which have an entry written by hand."""
         filled = self.filled
         return {c: cid for c, cid in self.cve_to_component.items() if c not in filled}
+
+    @property
+    def reviewed(self) -> dict[str, str]:
+        """{CVE: component} for the flaws that somebody has looked at. The checks that look for work use this: a flaw
+        that CISA KEV brought in on its own needs a look until catalog/kev_reviewed.yaml names it."""
+        new = {c.upper() for comp in self.components.values() for inc in comp.incidents if inc.get("unreviewed") for c in inc["cves"]}
+        return {c: cid for c, cid in self.cve_to_component.items() if c not in new}
 
     @property
     def cve_ids(self) -> list[str]:
@@ -193,24 +201,30 @@ def _flag(entry: dict, key: str, default: bool) -> bool:
     return value
 
 
-def _add_kev_rest(comps: dict[str, Component], path: Path) -> None:
+def kev_reviewed(path: Path) -> set[str]:
+    """The flaws of catalog/kev_rest.yaml that somebody has looked at."""
+    entries = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or []
+    return {c.upper() for e in entries for c in e["cves"]}
+
+
+def _add_kev_rest(comps: dict[str, Component], path: Path, reviewed: set[str]) -> None:
     """Add the flaws of catalog/kev_rest.yaml. A flaw that components.yaml has since taken in is skipped, so
     the file never has to be corrected by hand; `kev --fill` rewrites it in the daily refresh."""
     raw = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or {}
     have = {c for comp in comps.values() for c in comp.cves}
 
-    def incident(cves: list[str]) -> list[dict]:
+    def incidents(cves: list[str]) -> list[dict]:
         cves = [c for c in cves if c.upper() not in have]
-        if not cves:
-            return []
-        return [{"name": KEV_FILL_INCIDENT, "year": max(int(c.split("-")[1]) for c in cves), "cves": cves, "fill": True,
-                 "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own."}]
+        known, new = ([c for c in cves if (c.upper() in reviewed) == seen] for seen in (True, False))
+        return [{"name": name, "year": max(int(c.split("-")[1]) for c in held), "cves": held, "fill": True, **more}
+                for name, held, more in ((KEV_FILL_INCIDENT, known, {"note": "Every CVE here is one CISA lists as exploited."}),
+                                         (KEV_NEW_INCIDENT, new, {"unreviewed": True, "note": "CISA lists every CVE here as exploited. Nobody has reviewed them yet."})) if held]
 
     for cid, cves in (raw.get("joined") or {}).items():
         if cid in comps:
-            comps[cid].incidents += incident(cves)
+            comps[cid].incidents += incidents(cves)
     for e in raw.get("components") or []:
-        found = incident(e["cves"])
+        found = incidents(e["cves"])
         if found and e["id"] not in comps:
             comps[e["id"]] = Component(id=e["id"], name=e["name"], upstream=KEV_CATALOG, incidents=found, cve_watch=False, fill=True)
 
@@ -242,7 +256,7 @@ def load(catalog_dir: Path = CATALOG) -> Catalog:
         )
         comps[c["id"]].matchers()  # validate regexes at load time
         _check_advisories(c["id"], comps[c["id"]].incidents)
-    _add_kev_rest(comps, catalog_dir / "kev_rest.yaml")
+    _add_kev_rest(comps, catalog_dir / "kev_rest.yaml", kev_reviewed(catalog_dir / "kev_reviewed.yaml"))
     src_raw = yaml.safe_load((catalog_dir / "sources.yaml").read_text(encoding="utf-8"))
     sources = {s["id"]: s for s in src_raw["sources"]}
     cat = Catalog(components=comps, sources=sources)

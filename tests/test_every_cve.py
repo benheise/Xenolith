@@ -11,7 +11,7 @@ import pytest
 import yaml
 from test_redesign_2026_12_18 import _js, needs_node
 
-from xenolith import catalog, cvebase, cvesite, fetch, identity, kev_fill, signals
+from xenolith import build, catalog, cvebase, cvesite, fetch, identity, kev_fill, scoring, signals
 from xenolith.build import name_shard
 from xenolith.sources import cvelist
 from xenolith.statements import readers
@@ -228,11 +228,52 @@ def test_every_kev_entry_is_in_the_census():
     assert set(rest["joined"]) <= set(cat.components)
 
 
-def test_flaws_nobody_reviewed_stay_open(tmp_path):
+def test_the_rest_of_kev_gives_no_version_ranges():
     cat = catalog.load()
-    assert set(cat.filled) and not set(cat.filled) & set(cat.reviewed)
-    assert set(cat.filled) | set(cat.reviewed) == set(cat.cve_to_component)
+    assert set(cat.filled) and not set(cat.filled) & set(cat.entered)
+    assert set(cat.filled) | set(cat.entered) == set(cat.cve_to_component)
     assert all(not cat.components[c].affected and not cat.components[c].notices_names for c in cat.filled.values() if cat.components[c].fill)
+
+
+def test_the_list_of_reviewed_flaws_can_be_read():
+    entries = yaml.safe_load((ROOT / "catalog" / "kev_reviewed.yaml").read_text(encoding="utf-8"))
+    cves = [c for e in entries for c in e["cves"]]
+    assert len(cves) == len(set(cves)) and all(catalog.is_cve(c) for c in cves)
+    assert all(e["by"] and str(e["date"]) >= "2026-12-25" for e in entries)
+
+
+@pytest.fixture
+def rest_of_kev(tmp_path):
+    """A watchlist of one entry written by hand and three flaws that CISA's list brought in, one of them not reviewed yet."""
+    (tmp_path / "components.yaml").write_text("components:\n- {id: plex, name: Plex, incidents: [{name: Old flaw, year: 2020, cves: [CVE-2020-1111]}]}\n")
+    (tmp_path / "kev_rest.yaml").write_text(kev_fill.dump({"joined": {"plex": ["CVE-2020-2222", "CVE-2026-3333"]}, "components": [
+        {"id": "kev-acme-router", "name": "Acme Router", "vendor": "Acme", "product": "Router", "cves": ["CVE-2026-4444"]}]}))
+    (tmp_path / "kev_reviewed.yaml").write_text("- {by: Ben, date: 2026-12-25, cves: [CVE-2020-2222, cve-2026-4444]}\n")
+    (tmp_path / "sources.yaml").write_text("sources: []\n")
+    return catalog.load(tmp_path)
+
+
+def test_a_flaw_is_open_until_somebody_has_looked_at_it(rest_of_kev):
+    cat = rest_of_kev
+    assert (set(cat.entered), set(cat.filled)) == ({"CVE-2020-1111"}, {"CVE-2020-2222", "CVE-2026-3333", "CVE-2026-4444"})
+    assert set(cat.cve_to_component) - set(cat.reviewed) == {"CVE-2026-3333"}
+    named = {c: inc["name"] for comp in cat.components.values() for inc in comp.incidents for c in inc["cves"]}
+    assert (named["CVE-2020-2222"], named["CVE-2026-3333"]) == (catalog.KEV_FILL_INCIDENT, catalog.KEV_NEW_INCIDENT)
+
+
+def test_a_flaw_from_kev_competes_like_one_entered_by_hand(rest_of_kev):
+    """Reviewed or not. The product that CISA names counts in both cases."""
+    added = {"CVE-2020-1111": "2020-05-01", "CVE-2020-2222": "2020-05-01", "CVE-2026-3333": "2026-12-20", "CVE-2026-4444": "2026-12-20"}
+    kev = [{**_kev(cve, "Plex" if cid == "plex" else "Acme", "Media Server" if cid == "plex" else "Router"), "dateAdded": added[cve]} for cve, cid in rest_of_kev.filled.items()]
+    rows = kev_fill.assertions(kev, rest_of_kev.filled)
+    by_hand = {**next(r for r in rows if r["component"] == "plex"), "cves": {"CVE-2020-1111": "fixed"}, "source": "community"}
+    items, _ = build.build_threats(rest_of_kev, [*rows, by_hand], {c: {"added": day, "name": "Example Vulnerability"} for c, day in added.items()}, limit=None)
+    assert {t["cves"][0]: (t["products"], t.get("unreviewed", False)) for t in items} == {
+        "CVE-2020-1111": (1, False), "CVE-2020-2222": (1, False), "CVE-2026-3333": (1, True), "CVE-2026-4444": (1, False)}
+    cards = {c: {"n": 1, "u": 0, "sc": scoring.score(today="2026-12-25", kev_added=day, cvss=7.0, products=1)} for c, day in added.items()}
+    top, rest = build.rank_threats(items, [], cards, today="2026-12-25")
+    assert {t["cves"][0] for t in top} == {"CVE-2026-3333", "CVE-2026-4444"}
+    assert {t["cves"][0] for t in rest} == {"CVE-2020-1111", "CVE-2020-2222"} and rest[0]["score"]["t"] == rest[1]["score"]["t"]
 
 
 def test_a_kev_entry_filed_under_the_wrong_product_is_put_right(tmp_path):

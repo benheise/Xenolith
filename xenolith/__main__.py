@@ -193,7 +193,7 @@ def cmd_community(args) -> int:
     errors += wanted_mod.validate(wanted_mod.load(ROOT / "catalog" / "wanted.yaml"), set(cat.components))
     errors += wanted_mod.validate_queue(wanted_mod.load(ROOT / "catalog" / "research_queue.yaml"))
     from . import candidates as candidates_mod
-    errors += candidates_mod.validate(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"), set(cat.reviewed))
+    errors += candidates_mod.validate(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"), set(cat.entered))
     from . import exploits as exploits_mod
     errors += exploits_mod.validate(exploits_mod.load(ROOT / "catalog" / "exploits.yaml"), set(cat.cve_to_component))
     for e in errors:
@@ -325,7 +325,7 @@ def _fill_kev(kev: list[dict]) -> tuple[int, int]:
     from . import kev_fill
     cat = catalog_mod.load()
     own = {cid: c for cid, c in cat.components.items() if not c.fill}
-    planned = kev_fill.plan(kev, cat.reviewed, own)
+    planned = kev_fill.plan(kev, cat.entered, own)
     (ROOT / "catalog" / "kev_rest.yaml").write_text(kev_fill.dump(planned), encoding="utf-8")
     cat = catalog_mod.load()
     write_ndjson(DATA / "assertions" / "trackers" / "cisa-kev.ndjson", dedupe(kev_fill.assertions(kev, cat.filled)))

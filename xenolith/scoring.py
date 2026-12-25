@@ -21,7 +21,7 @@ import math
 import re
 from datetime import date, timedelta
 
-VERSION = "1.3"            # the method the site ranks by
+VERSION = "1.4"            # the method the site ranks by
 SHADOW = None              # a candidate method to compute beside it for comparison ("1.3"), or None
 
 # Points available to each part. They sum to 100.
