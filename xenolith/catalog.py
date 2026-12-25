@@ -20,6 +20,11 @@ FULL_CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,}$", re.IGNORECASE)
 CVSS_VECTOR_RE = re.compile(r"^CVSS:(3\.[01]|4\.0)/")
 
 
+# The incident that holds the KEV entries the watchlist's rules leave out (catalog/kev_rest.yaml, kev_fill.py).
+KEV_FILL_INCIDENT = "Other exploited flaws (CISA KEV)"
+KEV_CATALOG = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+
+
 def is_cve(vuln_id: str) -> bool:
     return bool(FULL_CVE_RE.match(vuln_id or ""))
 
@@ -64,11 +69,13 @@ class Component:
     keywords: list[str] = field(default_factory=list)   # site search only: what people type to find it
     incidents: list[dict] = field(default_factory=list)
     notices_names: list = field(default_factory=list)
+    not_packages: list[str] = field(default_factory=list)   # package URLs of something else with its name (a client library)
     version_style: str = ""   # "java": drop build/packaging suffixes before range checks
     osv_packages: list[str] = field(default_factory=list)   # more package purls `advisories` asks OSV about
     cve_products: list[dict] = field(default_factory=list)  # how CVE records name it (`advisories`, cve_watch.py)
     cve_watch: bool = True                                   # false: left out of the CVE list check (browsers)
     security_page: str = ""                                  # its own advisory page, when `upstream` isn't one
+    fill: bool = False                                       # from kev_rest.yaml: listed because CISA KEV names it, not reviewed
 
     @property
     def cves(self) -> list[str]:
@@ -122,6 +129,18 @@ class Catalog:
         return set(self.cve_to_component)
 
     @property
+    def filled(self) -> dict[str, str]:
+        """{CVE: component} for the flaws that only catalog/kev_rest.yaml lists."""
+        return {c.upper(): comp.id for comp in self.components.values() for inc in comp.incidents if inc.get("fill") for c in inc["cves"]}
+
+    @property
+    def reviewed(self) -> dict[str, str]:
+        """{CVE: component} for the flaws in components.yaml, put there by someone's decision. The checks that
+        look for work use this: a flaw CISA KEV brought in on its own still needs a look."""
+        filled = self.filled
+        return {c: cid for c, cid in self.cve_to_component.items() if c not in filled}
+
+    @property
     def cve_ids(self) -> list[str]:
         """The watchlist's CVE IDs only: what EPSS, KEV, the CVE list and CISA's enrichment know."""
         return sorted(v for v in self.cve_to_component if is_cve(v))
@@ -135,17 +154,27 @@ class Catalog:
                     return a
         return None
 
-    def match_component(self, name: str, version: str = "", by_name_only: bool = False) -> str | None:
+    def match_component(self, name: str, version: str = "", by_name_only: bool = False, purl: str = "") -> str | None:
         """Return the watchlist component id a third-party component name refers to, if any.
 
         by_name_only skips the version rules. They tell a component from another project with
         the same package name (zlib the C library from Ruby's zlib gem); a fingerprint finding
-        without a version is the component's own code, so for it the name is enough."""
+        without a version is the component's own code, so for it the name is enough.
+
+        purl, where the list gives one, rules out a Helm chart (its version is the chart's, not the
+        program's) and the packages a component's `not_packages` names."""
+        if purl.startswith("pkg:helm/"):
+            return None
         if not hasattr(self, "_matchers"):
             self._matchers = [(c.id, m) for c in self.components.values() for m in c.matchers()]
+            self._named: dict[str, list[tuple[str, re.Pattern | None]]] = {}
         for variant in name_variants(name):
-            for cid, (pattern, vpattern) in self._matchers:
-                if pattern.fullmatch(variant) and (by_name_only or vpattern is None or vpattern.match(version or "")):
+            if variant not in self._named:           # inventories repeat the same names thousands of times
+                self._named[variant] = [(cid, vpattern) for cid, (pattern, vpattern) in self._matchers if pattern.fullmatch(variant)]
+            for cid, vpattern in self._named[variant]:
+                if purl and purl in self.components[cid].not_packages:
+                    continue
+                if by_name_only or vpattern is None or vpattern.match(version or ""):
                     return cid
         return None
 
@@ -162,6 +191,28 @@ def _flag(entry: dict, key: str, default: bool) -> bool:
     if not isinstance(value, bool):
         raise ValueError(f"component {entry.get('id')}: {key} must be true or false")
     return value
+
+
+def _add_kev_rest(comps: dict[str, Component], path: Path) -> None:
+    """Add the flaws of catalog/kev_rest.yaml. A flaw that components.yaml has since taken in is skipped, so
+    the file never has to be corrected by hand; `kev --fill` rewrites it in the daily refresh."""
+    raw = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or {}
+    have = {c for comp in comps.values() for c in comp.cves}
+
+    def incident(cves: list[str]) -> list[dict]:
+        cves = [c for c in cves if c.upper() not in have]
+        if not cves:
+            return []
+        return [{"name": KEV_FILL_INCIDENT, "year": max(int(c.split("-")[1]) for c in cves), "cves": cves, "fill": True,
+                 "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own."}]
+
+    for cid, cves in (raw.get("joined") or {}).items():
+        if cid in comps:
+            comps[cid].incidents += incident(cves)
+    for e in raw.get("components") or []:
+        found = incident(e["cves"])
+        if found and e["id"] not in comps:
+            comps[e["id"]] = Component(id=e["id"], name=e["name"], upstream=KEV_CATALOG, incidents=found, cve_watch=False, fill=True)
 
 
 def load(catalog_dir: Path = CATALOG) -> Catalog:
@@ -182,6 +233,7 @@ def load(catalog_dir: Path = CATALOG) -> Catalog:
             keywords=_strings(c, "keywords"),
             incidents=list(c.get("incidents", [])),
             notices_names=list(c.get("notices_names", [])),
+            not_packages=_strings(c, "not_packages"),
             version_style=c.get("version_style", ""),
             osv_packages=_strings(c, "osv_packages"),
             cve_products=cve_watch.validate(c["id"], c.get("cve_products") or []),
@@ -190,6 +242,7 @@ def load(catalog_dir: Path = CATALOG) -> Catalog:
         )
         comps[c["id"]].matchers()  # validate regexes at load time
         _check_advisories(c["id"], comps[c["id"]].incidents)
+    _add_kev_rest(comps, catalog_dir / "kev_rest.yaml")
     src_raw = yaml.safe_load((catalog_dir / "sources.yaml").read_text(encoding="utf-8"))
     sources = {s["id"]: s for s in src_raw["sources"]}
     cat = Catalog(components=comps, sources=sources)

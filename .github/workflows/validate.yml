@@ -9,6 +9,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
 
@@ -24,9 +25,22 @@ jobs:
       - name: Check community/assertions.csv
         run: python -m xenolith community --check
 
-      - name: Site data builds, and old product links keep working
+      # A change of ours must not turn a statement around that somebody has compared with the advisory. The second command shows what else it turns.
+      - name: The census still gives the known answers
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          git fetch --depth 1 origin "$BASE"
-          python tools/check_moved.py "$BASE"
+          python -m xenolith audit
+          if git fetch --depth 1 origin "$BASE"; then
+            python -m xenolith audit --against "$BASE"
+          else
+            echo "::warning::$BASE could not be fetched, so nobody has seen what else this pull request turns around"
+          fi
+
+      - name: Site data builds, and old product links keep working
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python tools/check_moved.py "$BASE"
+
+      - name: The site's pages show the known answers
+        run: python -m xenolith audit --site docs

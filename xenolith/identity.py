@@ -5,24 +5,57 @@ See catalog/identity.yaml for the alias tables and the rules applied here.
 
 from __future__ import annotations
 
+import hashlib
+import html
 import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import unquote
 
 import yaml
 
 IDENTITY_FILE = Path(__file__).resolve().parent.parent / "catalog" / "identity.yaml"
 
 LEGAL_SUFFIX = re.compile(
-    r"(?:[\s,]+(?:inc|incorporated|llc|l l c|ltd|limited|corp|corporation|co|company|gmbh|ag|se|sa|s a|nv|n v|"
-    r"bv|b v|plc|pty|oy|ab|a s|kk|k k|srl|spa|s p a|lp|l p))+$")
+    r"(?:[\s,]+(?:gmbh und co kg|inc|incorporated|llc|l l c|ltd|limited|corp|corporation|co|company|gmbh|ag|se|sa|s a|nv|n v|"
+    r"bv|b v|plc|pty|oy|ab|a s|kk|k k|srl|spa|s p a|lp|l p|kg|kgaa))+$")
 ACRONYM_PAREN = re.compile(r"\s*\(([A-Z0-9][A-Za-z0-9\-]{0,7})\)")
 
 
 def _plain(text: str) -> str:
     text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def _apart(name: str, nothing: str) -> str:
+    """The key of a name without one Latin letter or digit. Each has its own, so that a maker in Shanghai and one in
+    Bangkok are not taken for one; `nothing` is for a name that says none, such as "-"."""
+    text = "".join(c for c in unicodedata.normalize("NFKC", name or "").casefold() if c.isalnum())
+    return f"name {hashlib.sha256(text.encode()).hexdigest()[:8]}" if text else nothing
+
+
+def decoded(name: str) -> str:
+    """A name as its source meant it: "Geutebr&#195;&#188;ck" is Geutebrück, and 15\\" is 15"."""
+    text = html.unescape(name)
+    for wrong in ("latin-1", "cp1252"):              # UTF-8 that something read as one of these
+        if re.search("[ÃÂâ]", text):
+            try:
+                text = text.encode(wrong).decode("utf-8")
+            except UnicodeError:
+                pass
+    if re.fullmatch(r"\S*%[2-7][0-9A-Fa-f]\S*", text):   # "libstdc%2B%2B-devel"
+        text = unquote(text)
+    return re.sub(r"\\(?=[\"'])", "", text).strip()
+
+
+@lru_cache(maxsize=1)
+def _spellings() -> tuple[dict[str, str], dict[str, str]]:
+    """({name without spaces: canonical name}, {canonical name: label}) for the `supplier_spelling` list:
+    NVD writes "phoenixcontact" where the vendor writes "Phoenix Contact"."""
+    cfg = yaml.safe_load(IDENTITY_FILE.read_text(encoding="utf-8")) if IDENTITY_FILE.exists() else {}
+    labels = {_plain(label): label for label in cfg.get("supplier_spelling") or []}
+    return {c.replace(" ", ""): c for c in labels}, labels
 
 
 @lru_cache(maxsize=1)
@@ -56,7 +89,8 @@ def canonical_supplier(name: str) -> str:
         prev = n
         n = LEGAL_SUFFIX.sub("", n).strip()
     alias, _, _ = _tables()
-    return alias.get(n, n) or _plain(name) or "unknown"
+    n = alias.get(n) or _spellings()[0].get(n.replace(" ", "")) or n
+    return n or _plain(name) or _apart(name, "unknown")
 
 
 @lru_cache(maxsize=1)
@@ -67,7 +101,15 @@ def _labels() -> dict[str, str]:
 
 def supplier_label(name: str) -> str:
     """The supplier name the site shows: the one set in catalog/identity.yaml, else the source's own."""
-    return _labels().get(canonical_supplier(name), name)
+    canon = canonical_supplier(name)
+    return _labels().get(canon) or _spellings()[1].get(canon) or name
+
+
+@lru_cache(maxsize=1)
+def cpe_apart() -> dict[str, frozenset[str]]:
+    """{product key: CPEs that sources put on it but that name another product} (catalog/identity.yaml)."""
+    cfg = yaml.safe_load(IDENTITY_FILE.read_text(encoding="utf-8")) if IDENTITY_FILE.exists() else {}
+    return {key: frozenset(cpes) for key, cpes in (cfg.get("cpe_apart") or {}).items()}
 
 
 def canonical_product(supplier: str, product: str) -> str:
@@ -81,7 +123,7 @@ def canonical_product(supplier: str, product: str) -> str:
             break
     p = re.sub(r"\s+software$", "", p).strip() or p
     own = product_alias.get(_plain(supplier), {})     # a supplier alias can have entries of its own
-    return own.get(p) or product_alias.get(sup, {}).get(p, p) or _plain(product) or "all products"
+    return own.get(p) or product_alias.get(sup, {}).get(p, p) or _plain(product) or _apart(product, "all products")
 
 
 def product_key(supplier: str, product: str) -> str:

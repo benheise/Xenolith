@@ -139,6 +139,21 @@ class OracleTest(unittest.TestCase):
                '<tr><td>Infozip</td><td>zip 3</td><td>11.1.1.9.0</td><td>...</td></tr></table>')
         self.assertEqual(notices.ex_html_table(old), [("zip 3", "")])           # named, but not given Oracle's release
 
+    def test_a_cell_with_several_lines(self):
+        table = "<table><tr><th>Component<br>name</th><th><p>Version</p></th></tr>{}</table>".format
+        read = lambda name, version: notices.ex_html_table(table(f"<tr><td>{name}</td><td>{version}</td></tr>"))
+        self.assertEqual(read("jackson-core", "<p>2.17.1</p>\n<p>2.15.4</p><p>^2.9</p>"), [("jackson-core", v) for v in ("2.17.1", "2.15.4", "^2.9")])      # BMC
+        self.assertEqual(read("zlib", "1.3<br/>1.2.13"), [("zlib", "1.3"), ("zlib", "1.2.13")])
+        self.assertEqual(read("zlib", "1.3<br/>(patched)"), [("zlib", "1.3 (patched)")])
+        self.assertEqual(read("Linux kernel<p>(PA-Series only)</p>", "3.10.88"), [("Linux kernel (PA-Series only)", "3.10.88")])                            # Palo Alto Networks
+        self.assertEqual(read("Linux\n  <b>kernel</b>", "3.10\n"), [("Linux kernel", "3.10")])                                                              # a line of the source is none of the page
+
+    def test_what_a_product_includes(self):
+        text = ("This product includes software based on oprofile, which is protected. This product includes software with glib library utility functions. "
+                "This product includes Material Design Icons software, developed by Google. This product includes cryptographic software written by Eric Young. "
+                "This product includes material copyrighted by others.")
+        self.assertEqual([name for name, _ in notices.ex_includes_prose(text)], ["oprofile", "glib", "Material Design Icons"])
+
     def test_discover_rename_and_shipped_rule(self):
         cfg = yaml.safe_load((ROOT / "catalog" / "notices.yaml").read_text(encoding="utf-8"))
         rule = next(r for r in cfg["discover"] if r["supplier"] == "Oracle")
@@ -365,6 +380,16 @@ class CorrectionsTest(unittest.TestCase):
         self.assertTrue(rule["_name"].fullmatch("log4j-core") and rule["_version"].fullmatch("2.10.0"))
         self.assertIsNone(rule["_name"].fullmatch("org.apache.logging.log4j:log4j-core"))   # the current entries stay
         self.assertIsNone(rule["_version"].fullmatch("2.20.0"))
+
+    def test_client_libraries_named_elasticsearch(self):
+        """Lists without package URLs, where "elasticsearch" is the Ruby or Python client and not the server."""
+        rules = notices.load_corrections(ROOT / "catalog" / "notices.yaml")
+        left_out = lambda supplier, product, *versions: sorted(notices.set_aside(
+            {"supplier": supplier, "product": product, "components": [{"name": "Elasticsearch", "version": v} for v in versions]}, rules))
+        self.assertEqual(left_out("GitLab", "GitLab Enterprise Edition (self-managed)", "7.17.11"), [0])
+        self.assertEqual(left_out("Elastic", "Elastic Stack", "8.18.0", "8.19.3"), [0, 1])
+        self.assertEqual(left_out("NetApp", "ONTAP tools for VMware vSphere", "1.0.18", "5.0.4", "7.9.0"), [0, 1])
+        self.assertEqual(left_out("NetApp", "SnapCenter", "5.0.4") + left_out("Palo Alto Networks", "Panorama", "7.17.14"), [])
 
 
 class NewSourcesTest(unittest.TestCase):
@@ -641,6 +666,37 @@ class WatchlistAdditionsTest(unittest.TestCase):
             self.assertTrue(stale["_name"].fullmatch(name) and stale["_version"].fullmatch(version), name)
         self.assertIsNone(stale["_version"].fullmatch("6.2.11"))
         self.assertIsNone(stale["_name"].fullmatch("org.springframework:spring-core"))
+
+
+class OneOddSourceTest(unittest.TestCase):
+    """A maintenance page, a half-written index or a broken document costs its own inventory, never the run."""
+
+    def test_the_others_are_still_read(self):
+        notice = b"<table><tr><th>Component</th><th>Version</th><th>License</th></tr><tr><td>zlib</td><td>1.3.1</td><td>Zlib</td></tr>" \
+                 b"<tr><td>openssl</td><td>3.0.13</td><td>Apache-2.0</td></tr></table>"
+        registry = """
+documents:
+  - {supplier: Example, product: Broken, version: "1", url: "https://broken.example/notice.html"}
+  - {supplier: Example, product: Fine, version: "1", url: "https://fine.example/notice.html"}
+discover:
+  - {type: versions_json, supplier: Example, product: Moved, versions_url: "https://moved.example/versions.json", url: "https://moved.example/{version}"}
+"""
+
+        def get(url, **_):
+            if "fine" in url:
+                return notice, "text/html"
+            raise KeyError("releases")                                  # not one of the errors a download is expected to give
+
+        lines = []
+        with tempfile.TemporaryDirectory() as d:
+            reg, data = Path(d) / "notices.yaml", Path(d) / "data"
+            reg.write_text(registry, encoding="utf-8")
+            with Patch((notices, "_get", get), (fetch_mod, "get", get), (fetch_mod, "get_json", get)):
+                stats = notices.crawl(reg, data_dir=data, log=lines.append)
+            state = json.loads((data / "state" / "notices.json").read_text())
+        self.assertEqual((stats["parsed"], stats["errors"]), (1, 1))
+        self.assertEqual({u: s["status"] for u, s in state.items()}, {"https://broken.example/notice.html": "error", "https://fine.example/notice.html": "ok"})
+        self.assertTrue(any("discovery failed for" in line and "KeyError" in line for line in lines), lines)
 
 
 if __name__ == "__main__":

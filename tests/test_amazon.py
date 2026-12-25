@@ -9,6 +9,7 @@ from xenolith import build, identity
 from xenolith.__main__ import ROOT
 from xenolith.model import make_assertion, write_ndjson
 from xenolith.sources import csaf
+from xenolith.statements import feeds
 
 FEED = next(p for p in yaml.safe_load((ROOT / "catalog" / "csaf_providers.yaml").read_text())["providers"]
             if p["name"] == "Amazon Linux")
@@ -99,7 +100,38 @@ def test_without_settings_the_parser_is_unchanged():
 def test_package_labels_without_a_source_package():
     names = {"nginx1/nginx-1:1.30.7-1.amzn2.0.1.x86_64 nginx1/nginx-1:1.30.7-1.amzn2.0.1.x86_64",
              "nginx1/nginx-1:1.30.7-1.amzn2.0.1.aarch64 nginx1/nginx-1:1.30.7-1.amzn2.0.1.aarch64"}
-    assert csaf._package_labels(names) == {"nginx1/nginx 1.30.7-1.amzn2.0.1"}
+    assert csaf._package_labels({"fixed": names}) == {"fixed": ["nginx1/nginx 1.30.7-1.amzn2.0.1"]}
+
+
+def test_package_labels_name_what_a_reader_compares():
+    labels = lambda refs: csaf._package_labels({"fixed": refs})["fixed"]
+    red_hat = {"src kernel-0:5.14.0-611.5.1.el9_7.src", "x86_64 kernel-debug-debuginfo-0:5.14.0-611.5.1.el9_7.x86_64", "src kernel-0:5.14.0-570.62.1.el9_6.src",
+               "src nodejs-1:20.12.2-2.module+el9.4.0+21731+46b5b8a7.src::nodejs:20", "x86_64 npm-1:10.5.0-1.20.12.2.2.module+el9.4.0+21731+46b5b8a7.x86_64::nodejs:20"}
+    assert labels(red_hat) == ["kernel 5.14.0-570.62.1.el9_6 or 5.14.0-611.5.1.el9_7", "nodejs 20.12.2-2.module+el9.4.0+21731+46b5b8a7 (nodejs:20)"]
+    assert labels({"httpd httpd", "httpd-tools httpd-tools", "httpd.src httpd.src", "httpd-debuginfo httpd-debuginfo", "mod_ldap mod_ldap"}) == ["httpd"]
+    assert labels({"kernel kernel", "kernel-5.10/kernel kernel", "kernel-5.4/kernel kernel"}) == ["kernel", "kernel-5.4/kernel", "kernel-5.10/kernel"]
+    assert labels({"amd64 openshift4/ose-hive@sha256:54_amd64", "arm64 openshift4/ose-hive@sha256:85_arm64"}) == ["openshift4/ose-hive"]
+    # Red Hat's newer files put the source package before each binary, and call the debug packages of an open package "not affected".
+    assert csaf._package_labels({"affected": {"openssh/openssh-server openssh/openssh-server", "openssh.src openssh.src", "rhoai/odh-cli-rhel9 rhoai/odh-cli-rhel9"},
+                                 "not_affected": {"openssh/openssh-debuginfo openssh/openssh-debuginfo"}}) == {"affected": ["openssh", "rhoai/odh-cli-rhel9"]}
+
+
+def test_a_topics_package_is_not_the_core_one():
+    """CVE-2026-55276: Amazon Linux 2 has Tomcat 9 in a topic, with a fix, and Tomcat 7 in its core, which gets none.
+    Amazon Linux 2023 calls the package itself tomcat9, which makes the topic's name no source package."""
+    refs = {"amzn2": ("Amazon Linux 2", ["tomcat", "tomcat9/tomcat-0:9.0.120-1.amzn2.0.1.src", "tomcat9/tomcat-lib-0:9.0.120-1.amzn2.0.1.noarch"]),
+            "amzn2023": ("Amazon Linux 2023", ["tomcat9-1:9.0.120-1.amzn2023.0.1.src"])}
+    leaf = lambda category, pid, name: {"category": category, "name": name, "product": {"product_id": pid, "name": name}}
+    doc = {"document": {"title": "CVE-2026-55276", "tracking": {"current_release_date": "2026-10-02T00:00:00Z"}},
+           "product_tree": {"branches": [{"category": "vendor", "name": "Amazon Linux", "branches": [leaf("product_name", rid, name) for rid, (name, _) in refs.items()]
+                                          + [leaf("product_version", ref, ref) for _, held in refs.values() for ref in held]}],
+                            "relationships": [{"category": "default_component_of", "product_reference": ref, "relates_to_product_reference": rid,
+                                               "full_product_name": {"name": ref, "product_id": f"{rid}:{ref}"}} for rid, (_, held) in refs.items() for ref in held]},
+           "vulnerabilities": [{"cve": "CVE-2026-55276", "remediations": [{"category": "no_fix_planned", "details": "Will not fix", "product_ids": ["amzn2:tomcat"]}],
+                                "product_status": {"known_affected": ["amzn2:tomcat"], "fixed": [f"{rid}:{ref}" for rid, (_, held) in refs.items() for ref in held if ref != "tomcat"]}}]}
+    (record,) = feeds.DOC_READERS["amazon_linux"](doc)
+    assert {(status, detail, product) for (status, detail), products in record["rows"].items() for _, product in products} == {
+        ("d", "tomcat", "Amazon Linux 2"), ("f", "tomcat9/tomcat 9.0.120-1.amzn2.0.1", "Amazon Linux 2"), ("f", "tomcat9 9.0.120-1.amzn2023.0.1", "Amazon Linux 2023")}
 
 
 def test_crawl_passes_the_settings(tmp_path, monkeypatch):

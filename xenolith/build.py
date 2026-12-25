@@ -15,21 +15,24 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from .catalog import Catalog, normalize_name
-from .model import EXPLOITATION, dedupe, product_key, read_ndjson
-from .sources.notices import iter_inventories
-from .sources.notices import DISTRO_CATEGORIES
-from .sources import cvelist
+import yaml
+
+from .catalog import KEV_FILL_INCIDENT, Catalog, normalize_name
+from .model import EXPLOITATION, contains, dedupe, product_key, read_ndjson, verdict
+from .sources.notices import DISTRO_CATEGORIES, iter_inventories, load_corrections, set_aside
+from .sources import csaf, cvelist
 from .versions import check as range_check
 from . import bod
 from . import crosswalk
+from . import cvesite
 from . import identity
+from . import libraries
 from . import moved
+from . import signals as signals_mod
 from . import exploits as exploits_mod
 from . import history as changelog
 from . import scoring
@@ -43,7 +46,8 @@ EVIDENCE_RANK = {
     "binary-scan": 2,
     "community": 3,
     "tracker": 4,
-    "notices-file": 5,   # proves presence, says nothing about CVE status; never the headline if anything else exists
+    "package-index": 5,  # these two prove presence and say nothing about CVE status; never the headline if anything else exists
+    "notices-file": 6,
 }
 
 COMPARABLES = [
@@ -88,6 +92,32 @@ def _collapse_csaf_duplicates(assertions: list[dict]) -> list[dict]:
     return rest + list(keep.values())
 
 
+# Lists of an incident that nobody keeps up any more: CISA's stopped in 2021, NCSC-NL's in 2022.
+CLOSED_TRACKERS = {"cisa-log4j", "ncsc-nl-log4shell"}
+
+
+def _vendors_word(assertions: list[dict], copies: set[str]) -> list[dict]:
+    """Leave out what a copy says of a product and a CVE where the vendor's own CSAF file says something else. CISA's copies of
+    advisories (`copies` holds the providers that republish) and the closed trackers keep a status long after the vendor
+    changed it: "workaround" for a product that has its fix by now, or "not affected" for one that turned out to be."""
+    said: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    for a in assertions:
+        if a["source"] == "csaf" and a.get("category") not in copies and csaf.is_issuer(a["supplier"], f"{a['publisher']} {a.get('category')}"):
+            for cve, status in a["cves"].items():
+                said[cve, a["component"], a["product_key"]].add(status)
+    kept = []
+    for a in assertions:
+        if a["source"] in CLOSED_TRACKERS or a["source"] == "csaf" and a.get("category") in copies:
+            left = {cve: status for cve, status in a["cves"].items() if status in said.get((cve, a["component"], a["product_key"]), (status,))}
+            if len(left) < len(a["cves"]):
+                if not left:
+                    continue
+                a["cves"], a["verdict"] = left, verdict(left.values())
+                a["contains"] = contains(a["verdict"])
+        kept.append(a)
+    return kept
+
+
 def load_assertions(data_dir: Path) -> list[dict]:
     rows: list[dict] = []
     for path in sorted((data_dir / "assertions").rglob("*.ndjson")):
@@ -96,7 +126,8 @@ def load_assertions(data_dir: Path) -> list[dict]:
     for a in rows:
         a["product_key"] = product_key(a["supplier"], a["product"])
         a["supplier"] = identity.supplier_label(a["supplier"])
-    return dedupe(_collapse_csaf_duplicates(rows))
+    listed = yaml.safe_load((CATALOG / "csaf_providers.yaml").read_text(encoding="utf-8"))["providers"]
+    return dedupe(_collapse_csaf_duplicates(_vendors_word(rows, {p["name"] for p in listed if p.get("republished")})))
 
 
 def _combine_spine(prev: dict, sp: dict, key: str) -> dict:
@@ -128,6 +159,16 @@ def load_spine(data_dir: Path) -> list[dict]:
     return list(merged.values())
 
 
+def load_few(data_dir: Path, remap: dict[str, str]) -> dict[str, dict]:
+    """{key: {supplier, product, cves}} of the products that one or two CVEs name (data/spine/products_few.tsv)."""
+    out: dict[str, dict] = {}
+    for supplier, product, cves in cvelist.read_few(data_dir):
+        key = product_key(supplier, product)
+        held = out.setdefault(remap.get(key, key), {"supplier": identity.supplier_label(supplier), "product": product, "cves": []})
+        held["cves"] = sorted({*held["cves"], *cves}, key=cvelist.cve_order)
+    return out
+
+
 def _best(assertions: list[dict]) -> dict:
     """The assertion shown as a product's headline status for one component:
     the most authoritative evidence type, newest first within that type."""
@@ -136,7 +177,8 @@ def _best(assertions: list[dict]) -> dict:
 
 
 # Incidents that only list KEV entries: the feed shows each of their CVEs as its own item.
-BULK_INCIDENTS = ("Exploited flaws (CISA KEV)", "Earlier exploited flaws (CISA KEV)", "Exploited flaws without version data (CISA KEV)")
+BULK_INCIDENTS = ("Exploited flaws (CISA KEV)", "Earlier exploited flaws (CISA KEV)", "Exploited flaws without version data (CISA KEV)", KEV_FILL_INCIDENT)
+KEV_ROWS = "cisa-kev"          # kev_fill's rows: CISA's word that a product is attacked, which is not a statement by its vendor
 THREATS_LIMIT = 15
 EARLIER_LIMIT = 10
 
@@ -174,9 +216,10 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
     for a in assertions:
         for cve, status in a["cves"].items():
             key = (a["component"], cve)
-            stated[key].add(a["product_key"])
-            if status in ("affected", "workaround"):
-                open_products[key].add(a["product_key"])
+            if a["source"] != KEV_ROWS:
+                stated[key].add(a["product_key"])
+                if status in ("affected", "workaround"):
+                    open_products[key].add(a["product_key"])
             if a.get("exploitation"):
                 flagged[key].append(a)
     items: list[dict] = []
@@ -215,6 +258,7 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
                 items.append({
                     "c": comp.id, "component": comp.name, "title": title, "cves": group, "level": level,
                     "date": max(dates),
+                    **({"fill": True} if inc.get("fill") else {}),
                     **({"kev": min(k["added"] for k in kev.values()), "kev_cves": len(kev)} if kev else {}),
                     **({"ransomware": True} if any(k.get("ransomware") for k in kev.values()) else {}),
                     "note": "" if bulk else _clip(inc.get("note", "")),
@@ -404,8 +448,10 @@ def rank_threats(items: list[dict], watching: list[dict], cve_cards: dict[str, d
         return (bool(cz.get("ft")), -days, bool(cz.get("xp")), epss_top, round(sc["x"] + sc["r"] + sc["p"] + sc["s"], 1), sc.get("dev", ""))
     pool.sort(key=lambda t: (t["score"]["t"], *tie(t)), reverse=True)
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    top = [t for t in pool if scoring.listable(t["score"].get("dev"), today)][:THREATS_LIMIT]
-    rest = [t for t in pool if not any(t is x for x in top)]
+    # The KEV entries the watchlist's rules leave out (home routers, retired software) are scored, not ranked.
+    ranked = [t for t in pool if not t.get("fill")]
+    top = [t for t in ranked if scoring.listable(t["score"].get("dev"), today)][:THREATS_LIMIT]
+    rest = [t for t in ranked if not any(t is x for x in top)]
     if everything is not None:      # every scored item, for the caller that needs one outside the lists
         everything.extend(pool)
     return top, rest[:EARLIER_LIMIT]
@@ -698,15 +744,17 @@ def hash_text(text: str) -> int:
     return zlib.crc32(text.encode("utf-8"))
 
 
-def name_shard(name: str) -> int:
+def name_shard(name: str, shards: int = INDEX_SHARDS) -> int:
     """FNV-1a over the UTF-8 name; the site computes the same number to find a name's shard."""
     h = 0x811C9DC5
     for b in name.encode("utf-8"):
         h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
-    return h % INDEX_SHARDS
+    return h % shards
 
 
-def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: int = 10) -> dict:
+def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: int = 10, epss_file: Path | None = None) -> dict:
+    """Write the site's data. `epss_file` is FIRST's file of every EPSS score, for the products' CVE lists;
+    without it they go without that column."""
     assertions = load_assertions(data_dir)
     spine = load_spine(data_dir)
 
@@ -852,6 +900,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         verdicts = Counter(a["verdict"] for a in rows)
         components_meta.append({
             "id": comp.id, "name": comp.name, "upstream": comp.upstream, "purl": comp.purl,
+            **({"fill": True} if comp.fill else {}),
             "cpe": comp.cpe, "aliases": comp.aliases, "keywords": comp.keywords, "incidents": with_kev(comp.incidents, comp.id),
             "kev": sum(1 for c in comp.cves if c in kev_cves),
             "assertions": len(rows), "products": len({a["product_key"] for a in rows}),
@@ -866,7 +915,9 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             "exploitation": dict(Counter(level for (_, cid), level in product_exploit.items() if cid == comp.id)),
         })
 
-    inventories = build_inventories(data_dir, out_dir, remap)
+    advisories = libraries.Advisories(data_dir)
+    inventories = build_inventories(data_dir, out_dir, remap, libraries.Names(catalog, CATALOG / "library_names.yaml"), advisories,
+                                    load_corrections(CATALOG / "notices.yaml"))
     for key, inv in inventories.items():
         names.setdefault(key, (inv["s"], inv["p"]))
 
@@ -900,7 +951,19 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                          **_aka(sp["key"], sp["product"], sp)})
         spine_only += 1
     products.sort(key=lambda p: (p["s"].lower(), p["p"].lower()))
-    product_cve_lists = write_product_cves(out_dir, products, spine_by_key)
+    every_cve, cve_lists, listed = cvesite.write(data_dir, out_dir, config=CATALOG / "statement_feeds.yaml", providers=CATALOG / "csaf_providers.yaml",
+                                                 products=products, spine_by_key=spine_by_key, few=load_few(data_dir, remap), remap=remap,
+                                                 shard_of=lambda key: name_shard(key, cvesite.SHARDS), epss_file=epss_file,
+                                                 packages=advisories.by_cve(), component_lists={k: inv["listed"] for k, inv in inventories.items()},
+                                                 signals=signals_mod.load(CATALOG / "signal_sources.yaml", data_dir))
+    (out_dir / "signals.json").write_text(json.dumps(signals_mod.published(CATALOG / "signal_sources.yaml", data_dir), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for p in products:
+        if p["k"] in listed:
+            p["lc"] = listed[p["k"]]          # in its newest component list: components in an affected range, their CVEs, those in KEV
+        if p["k"] in cve_lists:
+            p["cv"], p["kev"], said = cve_lists[p["k"]]
+            if said:
+                p["vs"] = said                # CVEs its vendor has a statement on
 
     # Wanted list: guesses live only in wanted.json; product pages just get a flag.
     wanted = wanted_mod.build(
@@ -921,7 +984,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     # Links to a product whose address changed keep working (see moved.py).
     products_path = out_dir / "products.json"
     previous = json.loads(products_path.read_text(encoding="utf-8")) if products_path.exists() else []
-    redirects, lost = moved.update(previous, {p["k"] for p in products}, remap, data_dir / "history" / "moved_products.json",
+    redirects, lost = moved.update(previous, {p["k"] for p in products} | set(cve_lists), remap, data_dir / "history" / "moved_products.json",
                                     moved.load_manual(CATALOG / "moved_products.yaml"))
     (out_dir / "moved.json").write_text(json.dumps(redirects, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if lost:
@@ -968,12 +1031,13 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     for a in assertions:
         for cve, status in a["cves"].items():
             key = (a["component"], cve)
-            by_cve_products[key].add(a["product_key"])
-            held = by_cve_status[key].get(a["product_key"])
-            if held is None or STATUS_WORST.index(status if status in STATUS_WORST else "unknown") < STATUS_WORST.index(held):
-                by_cve_status[key][a["product_key"]] = status if status in STATUS_WORST else "unknown"
-            if status in ("affected", "workaround"):
-                by_cve_open[key].add(a["product_key"])
+            if a["source"] != KEV_ROWS:
+                by_cve_products[key].add(a["product_key"])
+                held = by_cve_status[key].get(a["product_key"])
+                if held is None or STATUS_WORST.index(status if status in STATUS_WORST else "unknown") < STATUS_WORST.index(held):
+                    by_cve_status[key][a["product_key"]] = status if status in STATUS_WORST else "unknown"
+                if status in ("affected", "workaround"):
+                    by_cve_open[key].add(a["product_key"])
             level = a.get("exploitation")
             if level and "cisagov/kev-data" not in a["source_url"] and a["updated"][:10] <= today:
                 by_cve_report[key] = max(by_cve_report.get(key, ""), a["updated"][:10])
@@ -1002,6 +1066,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     "n": len(by_cve_products.get(key, ())), "u": len(by_cve_open.get(key, ())),
                     **({"hp": hosts_of(inc, comp.id)} if inc.get("hosts") else {}),
                     **({"adv": adv["url"]} if adv else {}),
+                    **({"fill": True} if inc.get("fill") else {}),
                 }
                 # A CVE filed under a catch-all incident is named by its KEV entry.
                 bulk = inc.get("name") in BULK_INCIDENTS
@@ -1155,7 +1220,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             "cpe_linked_clusters": len(clusters),
             "cpe_linked_entries": len(remap),
             "spine_products": len(spine),
-            "product_cve_lists": product_cve_lists,
+            "product_cve_lists": len(cve_lists),
+            "every_cve": every_cve,
             "spine_only_shown": spine_only,
             "components": len(catalog.components),
             "scored_items": scored_items,
@@ -1184,31 +1250,16 @@ def _merge_spine(spine: list[dict], remap: dict[str, str]) -> list[dict]:
     return list(merged.values())
 
 
-def write_product_cves(out_dir: Path, products: list[dict], spine_by_key: dict[str, dict]) -> int:
-    """docs/data/product_cves/<shard>.json  {product_key: {c: [CVE, ...] newest first, k: {CVE: KEV date added}}}
+def build_inventories(data_dir: Path, out_dir: Path, remap: dict[str, str] | None = None,
+                      library_names: libraries.Names | None = None, advisories: libraries.Advisories | None = None,
+                      corrections: list[dict] | None = None) -> dict[str, dict]:
+    """Write per-product component lists from notices files, plus a name index for search. A product's `listed` in
+    the result holds, for each of its lists, the components whose version is in a CVE's affected range. An entry
+    that `corrections` (catalog/notices.yaml) calls wrong stays on the list and is compared with nothing.
 
-    A product's shard is name_shard(product key), as for the inventory index, so a product page
-    reads one small file."""
-    shards: dict[int, dict] = defaultdict(dict)
-    for p in products:
-        sp = spine_by_key.get(p["k"])
-        if sp and sp.get("cves"):
-            shards[name_shard(p["k"])][p["k"]] = {"c": sorted(sp["cves"], key=cvelist.cve_order, reverse=True),
-                                                 "k": sp.get("kev_cves") or {}}
-    target = out_dir / "product_cves"
-    if target.exists():
-        shutil.rmtree(target)
-    target.mkdir(parents=True)
-    for shard, entries in shards.items():
-        (target / f"{shard:02x}.json").write_text(json.dumps(entries, separators=(",", ":"), sort_keys=True), encoding="utf-8")
-    return sum(len(e) for e in shards.values())
-
-
-def build_inventories(data_dir: Path, out_dir: Path, remap: dict[str, str] | None = None) -> dict[str, dict]:
-    """Write per-product component lists from notices files, plus a name index for search.
-
-    docs/data/inventory/<product_key>.json   [{v, u, d, x, c: [[name, version], ...], e, fv, dp, h, a?}], newest version first
-                                             (e evidence, fv found_via, dp discovery_path, h sha256, a scanned artifact)
+    docs/data/inventory/<product_key>.json   [{v, u, d, x, c: [[name, version, what it is?], ...], e, fv, dp, h, a?}], newest version first
+                                             (e evidence, fv found_via, dp discovery_path, h sha256, a scanned artifact;
+                                             what it is: libraries.coordinate)
     docs/data/inventory_names.json           {p: [product_key, ...], n: [name, ...], shards: 256}
     docs/data/inventory_idx/<shard>.json     {name: [[product idx, product version, component version], ...]}
                                              A name's shard is name_shard(name), so a search reads the name
@@ -1229,12 +1280,13 @@ def build_inventories(data_dir: Path, out_dir: Path, remap: dict[str, str] | Non
     for pi, key in enumerate(keys):
         g = grouped[key]
         g["docs"].sort(key=lambda d: _version_key(d.get("version", "")), reverse=True)
-        payload = [{"v": d.get("version", ""), "u": d["url"], "d": d.get("retrieved", ""),
-                    "x": d.get("extractors", []), "c": [[c["name"], c.get("version", "")] for c in d["components"]],
+        wrong = [set_aside(d, corrections or []) for d in g["docs"]]
+        payload = [{"v": d.get("version", ""), "u": d["url"], "d": d.get("retrieved", ""), "x": d.get("extractors", []),
+                    "c": [_listed_component(c, None if i in skip else library_names) for i, c in enumerate(d["components"])],
                     "e": d.get("evidence", "notices-file"), "fv": d.get("found_via", ""),
                     "dp": d.get("discovery_path", []), "h": d.get("sha256", ""),
                     **({"a": d["artifact"]} if d.get("artifact") else {})}
-                   for d in g["docs"]]
+                   for d, skip in zip(g["docs"], wrong)]
         fname = key.replace("/", "__") + ".json"
         (inv_dir / fname).write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         written.add(fname)
@@ -1244,7 +1296,10 @@ def build_inventories(data_dir: Path, out_dir: Path, remap: dict[str, str] | Non
             for c in d["components"]:
                 index[normalize_name(c["name"])].append([pi, d.get("version", ""), c.get("version", "")])
                 rows += 1
-        out[key] = {"s": g["s"], "p": g["p"], "count": len(unique), "docs": len(g["docs"]), "rows": rows}
+        listed = [(d.get("version", ""), [(i, d["components"][i]["name"], d["components"][i]["version"], cves)
+                                          for i, cves in libraries.match(d["components"], library_names, advisories, skip).items()])
+                  for d, skip in zip(g["docs"], wrong)] if library_names and advisories else []
+        out[key] = {"s": g["s"], "p": g["p"], "count": len(unique), "docs": len(g["docs"]), "rows": rows, "listed": listed}
     for old in inv_dir.glob("*.json"):
         if old.name not in written:
             old.unlink()
@@ -1260,6 +1315,11 @@ def build_inventories(data_dir: Path, out_dir: Path, remap: dict[str, str] | Non
         (idx_dir / f"{i:02x}.json").write_text(json.dumps(shard, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out_dir / "inventory_index.json").unlink(missing_ok=True)   # the single 6.7 MB file this replaced
     return out
+
+
+def _listed_component(c: dict, names: libraries.Names | None) -> list[str]:
+    what = libraries.coordinate(c, names) if names else ""
+    return [c["name"], c.get("version", ""), *([what] if what else [])]
 
 
 def _advisory_details(adv: dict) -> dict:

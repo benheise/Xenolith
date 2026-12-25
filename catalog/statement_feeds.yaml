@@ -1,0 +1,249 @@
+# Where vendors publish machine-readable "affected / fixed / not affected" statements, read for every
+# CVE by `python -m xenolith statements` into data/statements/<id>/ (format: xenolith/statements/store.py).
+# catalog/csaf_providers.yaml is the other half: the watchlist crawl, and the provider list of the
+# `advisories` feed below.
+#
+#   kind      per-cve, advisories, snapshot or tracked; see xenolith/statements/feeds.py
+#   reader    the function that reads one document
+#   base      the folder with changes.csv, or the file itself for a snapshot
+#   also      a second folder with changes.csv, read for the CVEs that `base` has no file on
+#   archive   for the first read: one download with every file (or a .txt that names the newest)
+#   page      the readable page about a CVE, for the link on the site
+#   file      the machine-readable file itself, where its address follows from the CVE ID; a file that lies
+#             elsewhere is stored with its own address
+#   repo      for a snapshot in a public GitHub repository, with `paths`: the folders or file patterns to take
+#   keep      true: the source drops entries when they get old, so stored ones stay
+#   pause     seconds between two files, which then come one at a time: for a site that asks robots to go slowly
+#   republished  true: a copy of what others say; a vendor's own feed wins over it
+#   terms     what the publisher says about reuse, and where. Only facts are stored: CVE, product, status,
+#             version, date and link.
+
+feeds:
+  # Red Hat publishes two sets of files: the older (`base`), which it says will be deprecated, and a newer one that names
+  # every supported minor release (`also`). Most CVEs have a file in both. On 24 December 2026 about 1,050 CVEs, nearly
+  # all from 2026, had only the newer one.
+  - id: redhat
+    name: Red Hat
+    kind: per-cve
+    reader: red_hat
+    base: https://security.access.redhat.com/data/csaf/v2/vex/
+    also: https://security.access.redhat.com/data/csaf/v2/vex-feed/
+    archive: https://security.access.redhat.com/data/csaf/v2/vex/archive_latest.txt
+    deletions: deletions.csv
+    page: https://access.redhat.com/security/cve/{cve}
+    file: https://security.access.redhat.com/data/csaf/v2/vex/{year}/{cve_lower}.json
+    terms: CC BY 4.0
+    terms_url: https://access.redhat.com/security/data
+    covers: Every Red Hat product release, including "will not fix" and "component not present"
+
+  # The archive holds one file per CVE for every release. SUSE lists one service pack once per module
+  # and edition (server, SAP, desktop, HPC); names.py folds those. Cloud and container images are left out.
+  # The robots.txt of ftp.suse.com closes the site to crawlers, while SUSE's CSAF page (terms_url) offers this
+  # folder and its archive for download under CC BY 4.0. Only these files are read.
+  - id: suse
+    name: SUSE
+    kind: per-cve
+    reader: suse
+    base: https://ftp.suse.com/pub/projects/security/csaf-vex/
+    archive: https://ftp.suse.com/pub/projects/security/csaf-vex.tar.bz2
+    page: https://www.suse.com/security/cve/{cve}.html
+    terms: CC BY 4.0
+    terms_url: https://www.suse.com/support/security/csaf/
+    covers: SUSE Linux Enterprise, SUSE Linux Micro, Multi-Linux Manager and openSUSE Leap
+
+  - id: ubuntu
+    name: Ubuntu
+    kind: snapshot
+    reader: ubuntu
+    archive: https://security-metadata.canonical.com/vex/vex-all.tar.xz
+    page: https://ubuntu.com/security/{cve}
+    file: https://github.com/canonical/ubuntu-security-notices/blob/main/vex/cve/{year}/{cve}.json
+    terms: CC BY-SA 4.0
+    terms_url: https://github.com/canonical/ubuntu-security-notices/blob/main/LICENSE
+    covers: Ubuntu releases, with fixes that need Ubuntu Pro marked as such
+
+  - id: debian
+    name: Debian
+    kind: snapshot
+    reader: debian
+    base: https://security-tracker.debian.org/tracker/data/json
+    page: https://security-tracker.debian.org/tracker/{cve}
+    terms: Facts only, with a link
+    terms_url: https://security-tracker.debian.org/tracker/data/report
+    covers: Debian's supported releases, testing and unstable
+
+  - id: amazon
+    name: Amazon Linux
+    kind: per-cve
+    reader: amazon_linux
+    base: https://alas.aws.amazon.com/data/csaf/v2/vex/
+    page: https://explore.alas.aws.amazon.com/{cve}.html
+    file: https://alas.aws.amazon.com/data/csaf/v2/vex/{year}/{cve_lower}.json
+    terms: Facts only, with a link
+    terms_url: https://aws.amazon.com/terms/      # stricter than the files, which are TLP:WHITE: see DATA_LICENSE.md
+    covers: Amazon Linux 2 and 2023
+
+  # The site's robots.txt asks for 30 seconds between requests. The folders are published for machines to read, so
+  # they are read one file at a time with a pause, which is slower than usual and faster than asked. When the site
+  # answers that it wants fewer requests, the rest waits for the next day. So does what is over the limit of 400
+  # files: 1,306 advisories changed on the Patch Tuesday of 8 December 2026, and 300 Azure Linux files on a usual day.
+  - id: microsoft
+    name: Microsoft
+    kind: per-cve
+    reader: microsoft
+    pause: 1.5
+    max_fetch: 400
+    base: https://msrc.microsoft.com/csaf/advisories/
+    page: https://msrc.microsoft.com/update-guide/vulnerability/{cve}
+    file: https://msrc.microsoft.com/csaf/advisories/{year}/msrc_{cve_lower}.json
+    terms: Facts only, with a link
+    terms_url: https://www.microsoft.com/en-us/legal/terms-of-use      # stricter than the files: see DATA_LICENSE.md
+    covers: Windows, Office, server products and developer tools, with the KB article and fixed build
+
+  # Microsoft's VEX directory also repeats the advisories above; only its Azure Linux packages are read. A tenth of
+  # the files lie in the folder of the year after the CVE's.
+  - id: azurelinux
+    name: Microsoft Azure Linux
+    kind: per-cve
+    reader: azure_linux
+    pause: 1.5
+    max_fetch: 400
+    base: https://msrc.microsoft.com/csaf/vex/
+    page: https://msrc.microsoft.com/update-guide/vulnerability/{cve}
+    file: https://msrc.microsoft.com/csaf/vex/{year}/msrc_{cve_lower}.json
+    terms: Facts only, with a link
+    terms_url: https://www.microsoft.com/en-us/legal/terms-of-use      # stricter than the files: see DATA_LICENSE.md
+    covers: Azure Linux and CBL-Mariner packages
+
+  # SOFA is the Mac Admins community's copy of Apple's release pages. Apple's own site forbids robots.
+  - id: apple
+    name: Apple (via SOFA)
+    kind: snapshot
+    reader: apple
+    base: https://sofafeed.macadmins.io/v2/{part}_data_feed.json
+    terms: Apache-2.0
+    terms_url: https://github.com/macadmins/sofa/blob/main/LICENSE
+    covers: macOS, iOS and iPadOS releases and the CVEs each one fixes
+
+  - id: kubernetes
+    name: Kubernetes
+    kind: snapshot
+    reader: kubernetes
+    base: https://kubernetes.io/docs/reference/issues-security/official-cve-feed/index.json
+    terms: CC BY 4.0
+    terms_url: https://github.com/kubernetes/website/blob/main/LICENSE
+    covers: Kubernetes and its subprojects, for the entries that name the affected versions (92 of 102 on 24 December 2026)
+
+  - id: gke
+    name: Google Kubernetes Engine
+    kind: snapshot
+    reader: gke
+    base: https://docs.cloud.google.com/kubernetes-engine/security-bulletins
+    terms: CC BY 4.0
+    terms_url: https://developers.google.com/terms/site-policies
+    covers: GKE, its Istio add-on and Google Distributed Cloud, where the bulletin lists fixed versions
+
+  - id: intel
+    name: Intel processors
+    kind: snapshot
+    reader: intel
+    base: https://raw.githubusercontent.com/intel/Intel-affected-processor-list/main/Intel_affected_processor_list.csv
+    terms: 0BSD
+    terms_url: https://github.com/intel/Intel-affected-processor-list/blob/main/license.md
+    covers: Which processors each hardware flaw affects, and which it does not
+
+  # GitHub removes a release line's notes when its support ends.
+  - id: github
+    name: GitHub Enterprise Server
+    kind: snapshot
+    reader: github_enterprise
+    repo: github/docs
+    paths: [data/release-notes/enterprise-server]
+    keep: true
+    terms: CC BY 4.0
+    terms_url: https://github.com/github/docs/blob/main/LICENSE
+    covers: GitHub Enterprise Server's patch releases and the CVEs each one fixes, those in bundled components included
+
+  # The two folders are the bulletins and the release announcements, in that order.
+  - id: istio
+    name: Istio
+    kind: snapshot
+    reader: istio
+    repo: istio/istio.io
+    paths: [content/en/news/security, content/en/news/releases]
+    terms: Apache-2.0
+    terms_url: https://github.com/istio/istio.io/blob/master/LICENSE
+    covers: Istio's security bulletins, with the CVEs in the Envoy proxy it bundles
+
+  - id: solr
+    name: Apache Solr
+    kind: snapshot
+    reader: solr
+    base: https://solr.apache.org/solr.openvex.json
+    terms: Apache-2.0
+    terms_url: https://solr.apache.org/security.html
+    covers: Solr, and why most CVEs in its bundled libraries don't reach it
+
+  - id: docker
+    name: Docker Hardened Images
+    kind: snapshot
+    reader: docker_hardened
+    repo: docker-hardened-images/advisories
+    paths: ["/pkg/oci/**/*.vex.json"]
+    page: https://github.com/docker-hardened-images/advisories/tree/main/pkg/oci/dhi.io
+    terms: Apache-2.0
+    terms_url: https://github.com/docker-hardened-images/advisories/blob/main/LICENSE
+    covers: Docker's hardened images. Left out are the CVEs it closes because it accepts the risk or because Debian plans no advisory for them
+
+  - id: rti
+    name: RTI Connext
+    kind: snapshot
+    reader: connext
+    base: https://community.rti.com/static/documentation/connext-dds/current/doc/vulnerabilities/_static/{part}.vex.json
+    parts:
+      ConnextPro: Connext Professional
+      ConnextMicro: Connext Micro
+      ConnextCert: Connext Cert
+      ConnextOther: AUTOSAR Platform Integration Toolkit
+    terms: Facts only, with a link
+    terms_url: https://community.rti.com/static/documentation/connext-dds/current/doc/vulnerabilities/index.html
+    covers: RTI's data distribution software for defence, medical and industrial systems, and the third-party code inside it
+
+  # Every CSAF provider in catalog/csaf_providers.yaml that has no feed of its own above, those found
+  # through its aggregators, and three vendors that publish CSAF without a provider file.
+  - id: vendors
+    name: Vendors' CSAF advisories
+    kind: advisories
+    terms: Each vendor's terms; facts only, with a link
+    terms_url: https://github.com/benheise/Xenolith/blob/main/catalog/csaf_providers.yaml
+    covers: Cisco, Siemens, Schneider Electric, ABB, Palo Alto Networks, HPE Aruba, NVIDIA, Fortinet, CISA's ICS advisories and the vendors behind CERT@VDE and BSI
+    more:
+      - name: HPE Aruba Networking
+        listing: directory
+        base: https://csaf.arubanetworking.hpe.com/
+        supplier: HPE Aruba Networking
+      - name: NVIDIA
+        listing: nvidia
+        reader: nvidia
+        base: https://raw.githubusercontent.com/NVIDIA/product-security/main/
+        supplier: NVIDIA
+      # The RSS feed carries the 50 newest advisories. Fortinet's robots.txt closes the full list, so
+      # older advisories are missing; the store grows from here.
+      - name: Fortinet
+        listing: rss
+        base: https://filestore.fortinet.com/fortiguard/rss/ir.xml
+        supplier: Fortinet
+        reader: fortinet
+
+  # One file per CVE, merged by the Dutch national centre from the CVE record, NVD and vendors' own pages.
+  # Read only for the watchlist's CVEs: it is the one open route to Ivanti, Citrix, F5, Juniper and Broadcom.
+  - id: ncsc-nl
+    name: NCSC-NL
+    kind: tracked
+    reader: ncsc_nl
+    base: https://vulnerabilities.ncsc.nl/csaf/v2/
+    file: https://vulnerabilities.ncsc.nl/csaf/v2/{year}/{cve_lower}.json
+    republished: true
+    terms: Facts only, with a link
+    terms_url: https://www.ncsc.nl/copyright
+    covers: Watchlist CVEs, as merged by the Dutch national cyber security centre

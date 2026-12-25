@@ -64,13 +64,18 @@ def _confidence(c: dict) -> float | None:
 
 
 def _walk(components: list) -> list[dict]:
+    from .notices import package_name, short_purl
     out, stack = [], list(components or [])
     while stack:
         c = stack.pop()
         if isinstance(c, dict):
             if c.get("name"):
-                name = f"{c['group']}:{c['name']}" if c.get("group") else str(c["name"])
+                purl = str(c.get("purl") or "")
+                name = package_name(f"{c['group']}:{c['name']}" if c.get("group") else str(c["name"]), purl)
                 entry = {"name": name, "version": str(c.get("version") or "")}
+                short = short_purl(purl)
+                if short and not short.startswith("pkg:generic/"):      # a generic one says no more than the name
+                    entry["purl"] = short
                 conf = _confidence(c)
                 if conf is not None:
                     entry["confidence"] = round(conf, 2)
@@ -83,13 +88,12 @@ def _walk(components: list) -> list[dict]:
             if entry:
                 out.append(entry)
             stack.extend(c.get("components") or [])
-    seen, uniq = set(), []
+    seen: dict[tuple[str, str], dict] = {}
     for c in out:
-        key = (c["name"].lower(), c["version"])
-        if key not in seen:
-            seen.add(key)
-            uniq.append(c)
-    return sorted(uniq, key=lambda c: (c["name"].lower(), c["version"]))
+        held = seen.setdefault((c["name"].lower(), c["version"]), c)
+        if "purl" in c:
+            held.setdefault("purl", c["purl"])
+    return sorted(seen.values(), key=lambda c: (c["name"].lower(), c["version"]))
 
 
 def validate(path: Path, repo_root: Path) -> tuple[dict | None, list[str]]:

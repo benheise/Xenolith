@@ -338,6 +338,6 @@ def run(cat, candidates, days: int, min_severity: str = "HIGH", include_candidat
     matchers = covered(cat.components.values(), osv_queryable or (lambda p: package_purl(p) is not None))
     records, errors = load_records(since, today, get)
     skipped: dict = {}
-    found = gaps(matchers, records, set(cat.cve_to_component), candidates, min_severity, include_candidates,
+    found = gaps(matchers, records, set(cat.reviewed), candidates, min_severity, include_candidates,
                  unrated, any_vector, skipped)
     return found, errors, len(matchers), len(records), skipped.get("vector", 0)

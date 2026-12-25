@@ -2,13 +2,15 @@
 # third-party notices, acknowledgments, published SBOMs).
 #
 # Adding a document is the easiest way to contribute: paste its URL with the
-# supplier, product and product version. PDF, HTML, plain text, CycloneDX and
-# SPDX all work. The crawler extracts the full component list, stores it under
+# supplier, product and product version. PDF, HTML, plain text, CycloneDX, SPDX,
+# Excel workbooks and lock files all work, also inside a zip or tar.gz (`member`
+# picks the files). The crawler extracts the full component list, stores it under
 # data/notices/, and matches it against catalog/components.yaml.
 #
 # `discover` rules find documents automatically from an index page: `link` is a
 # regex on the document URL, `title` a regex on the link text with named groups
-# `product` and `version`.
+# `product` and `version`. `type` picks another way to find them; CONTRIBUTING.md
+# lists the types (container_image reads the SBOM attached to a vendor's image).
 #
 # Documents are re-fetched every two weeks; a document whose content hasn't
 # changed is not re-parsed.
@@ -242,7 +244,8 @@ discover:
       linux_amd64: Atlas Kubernetes Operator
 
   # JFrog publishes, per Artifactory release, the OpenJDK and Tomcat versions it bundles
-  # (two tables on the release index). Each row becomes a short inventory.
+  # (two tables on the release index). Each row becomes a short inventory. Since December 2026 the
+  # page asks for a JFrog sign-in, so the rule finds nothing new and the stored rows stay.
   - type: version_table
     supplier: JFrog
     product: Artifactory
@@ -300,7 +303,302 @@ discover:
     rename:
       Oracle Webservices Manage: Oracle Web Services Manager
 
+  # SBOMs attached to vendors' own container images (SPDX, CC0): a BuildKit attestation in the image's
+  # index, an OCI referrer or a cosign tag, read with an anonymous pull token and without the image's
+  # layers (xenolith/sources/sboms.py). Docker Hub counts every manifest read against 100 in six hours,
+  # so only the newest release is kept. The image adds its Linux packages and a Java runtime that an
+  # installer-based server may not have; distribution packages are marked as such.
+  - type: container_image
+    supplier: Atlassian
+    index: https://hub.docker.com/u/atlassian
+    tag: '^(?P<version>\d+\.\d+\.\d+)$'
+    products:
+      atlassian/confluence: Confluence Data Center
+      atlassian/jira-software: Jira Data Center
+      atlassian/jira-servicemanagement: Jira Service Management Data Center
+      atlassian/bitbucket: Bitbucket Data Center
+      atlassian/bamboo: Bamboo Data Center
+      atlassian/crowd: Crowd Data Center
+
+  # Atlassian's long-term support releases, which most Data Center customers stay on.
+  - type: container_image
+    supplier: Atlassian
+    index: https://hub.docker.com/u/atlassian
+    tag: '^(?P<version>(?:9\.2|10\.2)\.\d+)$'
+    latest: 2
+    products:
+      atlassian/confluence: Confluence Data Center
+      atlassian/jira-software: {name: Jira Data Center, tag: '^(?P<version>(?:10\.3|11\.3)\.\d+)$'}
+      atlassian/bitbucket: {name: Bitbucket Data Center, tag: '^(?P<version>(?:9\.4|10\.2)\.\d+)$'}
+  - type: container_image
+    supplier: SonarSource
+    index: https://hub.docker.com/_/sonarqube
+    tag: '^(?P<version>\d{4}\.\d+\.\d+)-enterprise$'
+    latest: 2
+    products:
+      library/sonarqube: SonarQube Server
+  - type: container_image
+    supplier: Neo4j
+    index: https://hub.docker.com/_/neo4j
+    tag: '^(?P<version>\d+\.\d+\.\d+)-enterprise$'
+    products:
+      library/neo4j: Neo4j Enterprise Edition
+  - type: container_image
+    supplier: Cribl
+    index: https://hub.docker.com/u/cribl
+    tag: '^(?P<version>\d+\.\d+\.\d+)$'
+    products:
+      cribl/cribl: Cribl Stream
+  - type: container_image
+    supplier: Portainer
+    index: https://hub.docker.com/u/portainer
+    tag: '^(?P<version>\d+\.\d+\.\d+)$'
+    products:
+      portainer/portainer-ee: Portainer Business Edition
+  - type: container_image
+    supplier: ONLYOFFICE
+    index: https://hub.docker.com/u/onlyoffice
+    tag: '^(?P<version>\d+\.\d+\.\d+)(?:\.\d+)?$'
+    products:
+      onlyoffice/documentserver-ee: ONLYOFFICE Docs
+  - type: container_image
+    supplier: Collabora
+    index: https://hub.docker.com/u/collabora
+    tag: '^(?P<version>\d+\.\d+\.\d+)(?:\.\d+)*$'
+    products:
+      collabora/code: Collabora Online
+  - type: container_image
+    supplier: Zabbix
+    index: https://hub.docker.com/u/zabbix
+    tag: '^ubuntu-(?P<version>\d+\.\d+\.\d+)$'
+    products:
+      zabbix/zabbix-server-pgsql: Zabbix
+      zabbix/zabbix-web-nginx-pgsql: Zabbix web frontend
+  - type: container_image
+    supplier: IBM
+    index: https://hub.docker.com/_/websphere-liberty
+    tag: '^(?P<version>\d+\.0\.0\.\d+)-full-java17-openj9$'
+    products:
+      library/websphere-liberty: WebSphere Application Server Liberty
+  - type: container_image
+    supplier: EMQX
+    index: https://hub.docker.com/u/emqx
+    tag: '^(?P<version>\d+\.\d+\.\d+)$'
+    products:
+      emqx/emqx-enterprise: EMQX Enterprise
+  - type: container_image
+    supplier: Aerospike
+    index: https://hub.docker.com/u/aerospike
+    tag: '^(?P<version>\d+\.\d+\.\d+\.\d+)$'
+    products:
+      aerospike/aerospike-server-enterprise: Aerospike Database Server
+  - type: container_image
+    supplier: GLPI Project
+    index: https://hub.docker.com/u/glpi
+    tag: '^(?P<version>\d+\.\d+\.\d+)$'
+    products:
+      glpi/glpi: GLPI
+  - type: container_image
+    supplier: Grokability
+    index: https://hub.docker.com/u/snipe
+    tag: '^v(?P<version>\d+\.\d+\.\d+)$'
+    products:
+      snipe/snipe-it: Snipe-IT
+  - type: container_image
+    supplier: Odoo
+    index: https://hub.docker.com/_/odoo
+    tag: '^(?P<version>\d+\.0)$'
+    products:
+      library/odoo: Odoo
+
+  # Rancher Prime: a CycloneDX SBOM per release, linked from the release index.
+  - type: versions_json
+    supplier: SUSE
+    product: Rancher
+    versions_url: https://prime.ribs.rancher.io/index.html
+    versions_in_page: 'rancher/v(?P<version>\d+\.\d+\.\d+)/rancher-sbom-cyclonedx\.json'
+    limit: 3
+    url_template: https://prime.ribs.rancher.io/rancher/v{version}/rancher-sbom-cyclonedx.json
+
+  # TrueNAS: the versions are the options of a list on its SBOM page.
+  - type: versions_json
+    supplier: TrueNAS
+    product: TrueNAS
+    versions_url: https://security.truenas.com/scale/scale-sbom/
+    versions_in_page: '<option[^>]*>\s*(?P<version>\d+(?:\.\d+)+)\s*<'
+    limit: 3
+    url_template: https://security.truenas.com/sboms/{version}.json
+
+  # Kubernetes: the release's own SPDX document of its source, with every Go module and version.
+  - type: versions_json
+    supplier: Kubernetes
+    product: Kubernetes
+    versions_url: https://dl.k8s.io/release/stable.txt
+    versions_in_page: '^v(?P<version>\d+\.\d+\.\d+)'
+    keep_latest_per_minor: false
+    limit: 1
+    url_template: https://sbom.k8s.io/v{version}/source
+
+  # Apache Airflow: one CycloneDX file per Python version; "-full" adds every provider package.
+  - supplier: Apache
+    index: https://airflow.apache.org/docs/apache-airflow/stable/sbom/
+    link: 'apache-airflow-sbom-[\d.]+-python3\.12-full\.json$'
+    title: '.'
+    product: Airflow
+    version_from_url: 'apache-airflow-sbom-(?P<version>\d+\.\d+\.\d+)-'
+
+  # AXIS OS: a CycloneDX SBOM beside each model's firmware. The software is the same for every model
+  # of a track (checked for three cameras on 12.11), only the set of packages differs, so one camera
+  # and one door controller stand for the rest.
+  - type: autoindex
+    supplier: Axis Communications
+    index: https://ftp.axis.com/pub_soft/
+    file: '_sbom\.(?:cdx|cyclonedx)\.json$'
+    version: '^(?P<v>(?:11_11|12_11|1[3-9]_\d+)(?:_\d+)+)$'    # the long-term tracks and the active one
+    separator: _
+    per_minor: true
+    latest: 4
+    max_folders: 40
+    products:
+      MPQT/P1388: AXIS OS
+      PACS/A1601: AXIS OS
+
+  # MongoDB Server: the CycloneDX list of the third-party code it is built with, kept in its repository.
+  # Community Server and Enterprise Advanced are built from the same code.
+  - type: git_tags
+    supplier: MongoDB
+    product: MongoDB Server
+    repo: mongodb/mongo
+    tag: 'r(?P<version>\d+\.\d+\.\d+)'
+    latest: 5
+    url_template: https://raw.githubusercontent.com/mongodb/mongo/{tag}/sbom.json
+
+  # Adobe Commerce is Magento Open Source with more modules on top; the lock file names what both install.
+  - type: git_tags
+    supplier: Adobe
+    product: Magento Open Source
+    repo: magento/magento2
+    tag: '(?P<version>\d+\.\d+\.\d+(?:-p\d+)?)'
+    latest: 3
+    line: 3
+    url_template: https://raw.githubusercontent.com/magento/magento2/{tag}/composer.lock
+
+  # SBOMs attached to GitHub releases of software that organisations run themselves.
+  - type: git_tags
+    supplier: n8n
+    product: n8n
+    repo: n8n-io/n8n
+    tag: 'n8n@(?P<version>\d+\.\d+\.\d+)'
+    latest: 1
+    url_template: https://github.com/n8n-io/n8n/releases/download/{tag}/sbom-source.cdx.json
+  - type: git_tags
+    supplier: Coder
+    product: Coder
+    repo: coder/coder
+    tag: 'v(?P<version>\d+\.\d+\.\d+)'
+    url_template: https://github.com/coder/coder/releases/download/{tag}/coder_{version}_sbom.spdx.json
+  - type: git_tags
+    supplier: Argo Project
+    product: Argo CD
+    repo: argoproj/argo-cd
+    tag: 'v(?P<version>\d+\.\d+\.\d+)'
+    url_template: https://github.com/argoproj/argo-cd/releases/download/{tag}/sbom.tar.gz
+    member: '\.(?:json|spdx)$'
+  - type: git_tags
+    supplier: k0s
+    product: k0s
+    repo: k0sproject/k0s
+    tag: 'v(?P<version>\d+\.\d+\.\d+\+k0s\.\d+)'
+    url_template: https://github.com/k0sproject/k0s/releases/download/{tag}/spdx.json
+  - type: git_tags
+    supplier: Sidero Labs
+    product: Talos Linux
+    repo: siderolabs/talos
+    tag: 'v(?P<version>\d+\.\d+\.\d+)'
+    url_template: https://github.com/siderolabs/talos/releases/download/{tag}/talos-amd64.spdx.json
+  - type: git_tags
+    supplier: OWASP
+    product: Dependency-Track
+    repo: DependencyTrack/dependency-track
+    tag: '(?P<version>\d+\.\d+\.\d+)'
+    url_template: https://github.com/DependencyTrack/dependency-track/releases/download/{tag}/bom.json
+  - type: git_tags
+    supplier: Istio
+    product: Istio
+    repo: istio/istio
+    tag: '(?P<version>\d+\.\d+\.\d+)'
+    url_template: https://github.com/istio/istio/releases/download/{tag}/istio-release.spdx
+
+  # Esri: a zip per product and release with one workbook per part of it. 50 to 70 MB each, so the
+  # server products and ArcGIS Pro only.
+  - supplier: Esri
+    index: https://www.esri.com/en-us/legal/requirements/open-source-acknowledgements
+    link: '/arcgis-(?:enterprise|enterprise-kubernetes|pro|monitor)-\d[\d-]*-open-source-disclosure\.zip$'
+    title: '.'
+    product_from_url: '/(?P<product>arcgis-(?:enterprise-kubernetes|enterprise|pro|monitor))-\d'
+    version_from_url: '-(?P<version>\d+(?:-\d+)*)-open-source-disclosure\.zip$'
+    separator: '-'
+    latest: 1
+    rename: {arcgis-enterprise: ArcGIS Enterprise, arcgis-enterprise-kubernetes: ArcGIS Enterprise on Kubernetes, arcgis-pro: ArcGIS Pro, arcgis-monitor: ArcGIS Monitor}
+    member: '\.xlsx$'
+
+  # Package repositories of appliances whose vendor publishes no SBOM: what installing the product (the package
+  # named under root) takes from them, with the version an updated host gets. For Proxmox that is what it ships on
+  # top of Debian. A repository also offers optional packages, such as OPNsense's plugins: they are left out.
+  - type: package_repo
+    supplier: Proxmox
+    product: Proxmox VE
+    version: "9"
+    format: deb
+    index: https://download.proxmox.com/debian/pve/dists/trixie/pve-no-subscription/
+    packages: [https://download.proxmox.com/debian/pve/dists/trixie/pve-no-subscription/binary-amd64/Packages.gz]
+    root: proxmox-ve
+  - type: package_repo
+    supplier: Proxmox
+    product: Proxmox Backup Server
+    version: "4"
+    format: deb
+    index: https://download.proxmox.com/debian/pbs/dists/trixie/pbs-no-subscription/
+    packages: [https://download.proxmox.com/debian/pbs/dists/trixie/pbs-no-subscription/binary-amd64/Packages.gz]
+    root: proxmox-backup
+  - type: package_repo
+    supplier: Proxmox
+    product: Proxmox Mail Gateway
+    version: "9"
+    format: deb
+    index: https://download.proxmox.com/debian/pmg/dists/trixie/pmg-no-subscription/
+    packages: [https://download.proxmox.com/debian/pmg/dists/trixie/pmg-no-subscription/binary-amd64/Packages.gz]
+    root: proxmox-mailgateway
+  - type: package_repo
+    supplier: Vates
+    product: XCP-ng
+    version: "8.3"
+    format: rpm
+    index: https://updates.xcp-ng.org/8/8.3/updates/x86_64/
+    packages: [https://updates.xcp-ng.org/8/8.3/base/x86_64/, https://updates.xcp-ng.org/8/8.3/updates/x86_64/]
+    root: xcp-ng-deps
+  - type: package_repo
+    supplier: Deciso
+    product: OPNsense
+    version: "26.7"
+    format: freebsd
+    index: https://pkg.opnsense.org/FreeBSD:15:amd64/26.7/latest/
+    packages: [https://pkg.opnsense.org/FreeBSD:15:amd64/26.7/latest/packagesite.pkg]
+    root: opnsense
+
 documents:
+  # Adobe ColdFusion: the catalog its package manager (cfpm) reads, one file per release line, with the
+  # jars of every installable package. The core server's own libraries are not in it.
+  - supplier: Adobe
+    product: ColdFusion 2025
+    version: "2025"
+    url: https://cfmodules.adobe.com/cf2025/bundlesdependency.json
+    found_at: https://helpx.adobe.com/coldfusion/using/coldfusion-package-manager.html
+  - supplier: Adobe
+    product: ColdFusion 2023
+    version: "2023"
+    url: https://cfmodules.adobe.com/cf2023/bundlesdependency.json
+    found_at: https://helpx.adobe.com/coldfusion/using/coldfusion-package-manager.html
   # ManageEngine: ADSelfService Plus publishes a "third-party components" PDF
   # (bundled JARs with versions), updated per build.
   - supplier: ManageEngine
@@ -637,24 +935,50 @@ corrections:
     evidence:
       - https://resources.jetbrains.com/storage/third-party-libraries/youtrack/youtrack-2026.2.19840.json
       - https://resources.jetbrains.com/storage/third-party-libraries/hub/hub-2026.2.52570.json
+  # "elasticsearch" is also what Elastic's client libraries are called, and the server's CVE ranges say nothing
+  # about them. A list with package URLs tells the two apart (`not_packages` in components.yaml); these have none.
+  - supplier: GitLab
+    names: 'elasticsearch'
+    reason: "the Ruby client library, a dependency of gitlab-rails next to elasticsearch-api and elasticsearch-transport"
+    evidence:
+      - https://gitlab-org.gitlab.io/omnibus-gitlab/gitlab-ee/19.7/19.7.0-ee.0.json
+      - https://rubygems.org/gems/elasticsearch
+  - supplier: Elastic
+    products: 'Elastic Stack'
+    names: 'elasticsearch'
+    reason: "the Ruby and Python client libraries, which carry the server's name: the report lists what Elastic's products use"
+    evidence: https://artifacts.elastic.co/reports/dependencies/dependencies-9.6.0.html
+  - supplier: NetApp
+    products: 'ONTAP tools for VMware vSphere'
+    names: 'elasticsearch'
+    versions: '1\.0\.18|5\.0\.4'
+    reason: "releases of the Ruby client library; Elasticsearch itself went from 1.0.3 to 1.1.0 and from 5.0.2 to 5.1.1"
+    evidence:
+      - https://opensource.netapp.com/ONTAP_Tools_for_VMware_vSphere/9.8D1/NOTICE.pdf
+      - https://rubygems.org/gems/elasticsearch/versions
+      - https://central.sonatype.com/artifact/org.elasticsearch/elasticsearch/versions
 
-# Vendors checked and not crawlable (November 2026):
+# Vendors checked and not crawlable (November and December 2026):
 #   Cisco "Open Source Used In" PDFs: blocked for automated clients (HTTP 403).
 #   VMware/Broadcom open_source_licenses.txt: behind the Broadcom support login.
 #   Fortinet: exported from the FortiOS GUI (System > Legal Third Party), not published.
-#   Splunk: credits PDFs are served through short-lived signed URLs.
+#   Splunk: credits PDFs are served through short-lived signed URLs, and its site terms forbid automated reading.
 #   Juniper: per-release attribution pages stop at Junos 16.1; newer ones moved behind HPE networking docs.
 #   SonicWall, Synology, HPE Aruba: no public component lists (GPL source on request or tarballs only).
-#   Atlassian: SBOMs ship inside the installation directory only.
+#   Atlassian: SBOMs ship inside the installation directory only; its container images carry one, read above.
 #   Barracuda (Web Application Firewall, CloudGen Firewall): the open source list is shown only in the
 #     appliance's own interface, with source tarballs on request.
 #   Ping Identity (PingFederate, PingDirectory, PingAccess): LICENSE files carry a generic open source
 #     clause without a versioned component list; the Docker Hub pages point to no public list.
-#   Adobe: notices PDFs list only attribution-required components, without versions; low value.
+#   Adobe: notices PDFs list only attribution-required components, without versions; low value. ColdFusion's
+#     package catalog and Magento's lock file are read above.
 #   JetBrains: legal/third-party-software is drawn client-side from the release API; crawled from the API (see discover).
 #   Check Point: one prose copyright page, no per-product component list.
 #   Docker Desktop: acknowledgements only inside the app.
-#   Axis: per-model text files exist only for legacy firmware (5.x).
+#   Container images without an attached SBOM (December 2026): Splunk, Sonatype Nexus, GitLab, JFrog Artifactory,
+#     Vault and Consul Enterprise, IBM MQ, Mattermost and about 80 more.
+#   Kong Gateway and Mesh, Raspberry Pi OS: an SBOM beside each release, on hosts whose robots.txt closes them to
+#     crawlers (packages.konghq.com, downloads.raspberrypi.com). A file downloaded by hand fits community/sboms/.
 #   Nutanix, Zscaler: no public component lists found.
 #   SolarWinds Platform (NPM, SAM, NCM ...): list withdrawn; "request an SBOM". Kiwi Syslog Server and Kiwi
 #     CatTools (NG and legacy) were withdrawn the same way; rendering them in a browser shows only that notice.

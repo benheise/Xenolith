@@ -1,0 +1,876 @@
+# What a bare name in a vendor's component list stands for.
+#
+# An SBOM gives most components a package URL, and "@babel/traverse", "github.com/gin-gonic/gin" and
+# "org.jsoup:jsoup" say themselves which ecosystem they belong to. Open source notices mostly write "lodash
+# 4.17.15" or "libxml2 2.9.4". xenolith/libraries.py compares such a component with a library's affected
+# versions only when this file, or a watchlist entry's notices_names, says what the name means.
+#
+# A name belongs here when it means one project to anyone who reads such lists. Where another project shares
+# it, `version` (a regular expression, matched from the start) says which versions are this one's: tar 6.2.1
+# is npm's package and tar 1.34 is GNU's. Names that several ecosystems use for different things (json, yaml,
+# redis, protobuf, util) stay out. Names compare in lower case.
+#
+#   packages.<ecosystem>.same_name     lists call it what the ecosystem does
+#   packages.<ecosystem>.other_names   {name in lists: {package, version}}, or several of them for one name. `package` is a list
+#                                      where a name covers several, as one version of them all: "Spring Boot 3.1.2"
+#                                      {io.netty:netty-codec-http3: '4.2'} in such a list is a package that came with that version
+#   packages.<ecosystem>.modules       {watchlist component: [packages]}, the same for a component on the watchlist. "Apache
+#                                      Tomcat 9.0.80" is the server, and its advisories are filed under a dozen of its
+#                                      modules. The first package stands for the whole and is the one the site names. A name that
+#                                      is another one's ("spring-web", "tomcat catalina") means that module alone, so each module
+#                                      that a watchlist name can mean is listed, with advisories or without
+#   projects                           software outside any package manager, by the vendor:product NVD files it under
+#   left_out                           watchlist components whose listed version says too little to compare it, all of
+#                                      their versions or those that match `version`
+
+packages:
+  npm:
+    same_name:
+      [adm-zip, ag-grid-community, ajv, angular-sanitize, ansi-html, ansi-regex, app-builder-lib, atob, aws-sdk, axios,
+       babel-traverse, backbone, baseline-browser-mapping, basic-auth-connect, basic-ftp, bl, bn.js, body-parser,
+       bootstrap, bootstrap-multiselect, bootstrap-sass, bootstrap-select, bootstrap-tagsinput, brace-expansion,
+       braces, browserify-sign, browserslist, builder-util-runtime, canvg, chart.js, chownr, chrome-launcher,
+       chromedriver, cipher-base, color-convert, color-name, color-string, colord, colors, compression,
+       cookie-signature, cookiejar, copy-props, critters, cron-parser, cross-spawn, cryptiles, crypto-js, css-what,
+       datatables, datatables.net, decamelize, decode-uri-component, deep-extend, deep-object-diff, degenerator,
+       dexie, dicer, dijit, dns-packet, doc-path, dojo, dojox, dompurify, domutils, dot-object, dot-prop, dottie, dset,
+       echarts, ejs, elliptic, emojione, engine.io, engine.io-client, error-ex, es-toolkit, es5-ext,
+       eslint-config-prettier, eslint-plugin-prettier, eslint-utils, express-rate-limit, extend,
+       extract-zip, fast-csv, fast-json-patch, fast-uri, fast-xml-builder, fast-xml-parser, fflate, file-type, flat,
+       flatted, follow-redirects, form-data, formidable, forwarded, fresh, fsevents, fstream, get-func-name, getobject,
+       glob-parent, got, graphiql, graphql-scalars, growl, grunt, handlebars, hawk, highcharts, highlight.js, hoek,
+       hono, hosted-git-info, html-minifier, html-parse-stringify, http-cache-semantics, http-proxy, http-proxy-agent,
+       http-proxy-middleware, http-signature, https-proxy-agent, i18next, i18next-http-backend, image-size, immutable,
+       import-in-the-middle, ip-address, is-arrayish, is-svg, is-url, joi, jpeg-js, jquery-bbq, jquery-ui,
+       jquery-validation, js-cookie, js-yaml, jsbn, json-2-csv, json-bigint, json-pointer, json-ptr,
+       jsondiffpatch, jsonpath-plus, jspdf, jsrsasign, jszip, just-extend, jwt-simple, karma, katex, keycloak-js,
+       kind-of, klona, knex, knockout, koa, launch-editor, lilconfig, linkify-it, linkifyjs, liquidjs, loader-utils,
+       lodash, lodash-es, lodash.defaultsdeep, lodash.omit, lodash.pick, lodash.set, lodash.template, lodash.trim,
+       log4js, luxon, mailparser, maplibre-gl, markdown-it, markdown-to-jsx, marked, mathjax, mdast-util-to-hast,
+       merge-deep, merge-options, mermaid, method-override, micromatch, min-document, minimatch, minimist, mixin-deep,
+       mockjs, moment, mout, mpath, mquery, msgpackr, multer, mxgraph, nanoid, nconf, negotiator, netmask, ng-packagr,
+       no-case, node-extend, node-fetch, node-forge, node-ipc, node-jose, node-notifier, node-sass, node-uuid,
+       nodemailer, normalize-url, npm, npm-user-validate, nth-check, nunjucks, object-path, on-headers, pac-resolver,
+       pacote, papaparse, parse5, parseuri, passport, passport-azure-ad, passport-oauth2, path-parse, path-to-regexp,
+       pathval, pbkdf2, pdfjs-dist, pdfmake, phantomjs, picomatch, piscina, playwright, plotly.js, pnpm, postcss,
+       postcss-selector-parser, preact, prismjs, promzard, property-expr, prosemirror-view, protobufjs,
+       protocol-buffers-schema, proxy-addr, pug, pug-code-gen, puppeteer, qs, quill, randomatic, re2js, react,
+       react-dev-utils, react-devtools-core, react-dom, react-native, react-router, react-router-dom, redoc,
+       reduce-css-calc, remarkable, requirejs, reveal.js, rgb2hex, rollup, sanitize-html, scss-tokenizer,
+       secure-compare, select2, semver-regex, sequelize, serialize-javascript, serve-index, serve-static, set-getter,
+       set-value, sha.js, shell-quote, shelljs, simple-git, simple-swizzle, smol-toml, socket.io, socket.io-parser,
+       sockjs, source-map-js, sshpk, ssri, static-eval, stringstream, striptags, superagent, superjson, svgo,
+       swagger-ui, swagger-ui-dist, synckit, tar-fs, tedious, terser, thenify, three, tinymce, tinypool, tmp, tmpl,
+       tough-cookie, tree-kill, trim-newlines, trim-off-newlines, ua-parser-js, uglify-js, undefsafe, underscore,
+       undici, uri-js, uri-template-lite, urijs, url-parse, uws, vega-expression, vega-functions,
+       vega-interpreter, vega-selections, vega-util, vitest, vm2, vue, vue-i18n, vue-template-compiler, webpack,
+       webpack-dev-middleware, webpack-dev-server, webpack-subresource-integrity, websocket-extensions, word-wrap,
+       xml-crypto, xml2js, xmlhttprequest, xmlhttprequest-ssl, y18n, yargs-parser, yarn, yauzl, zod, zrender]
+    other_names:
+      angular: {version: '^1\.'}
+      angular.js: {package: angular, version: '^1\.'}
+      angularjs: {package: angular, version: '^1\.'}
+      async: {version: '^[0-3]\.'}
+      axios.js: {package: axios}
+      backbone.js: {package: backbone}
+      'bootstrap (twitter)': {package: bootstrap}
+      codemirror: {version: '^[2-6]\.'}
+      colors.js: {package: colors}
+      cookie: {version: '^[0-2]\.'}
+      debug: {version: '^(?:0\.[3-8]|1\.0|[2-4]\.\d+)\.\d'}      # 0.2.1 and 1.1 to 1.13 are Ruby's
+      diff: {version: '^(?:[12]\.[0-4]|(?:[3-9]|\d\d)\.\d+)\.\d'}      # diff 3.3 is GNU's
+      eventsource: {version: '^(?:0\.0\.(?:\d|10)$|0\.1\.|[1-9])'}      # 0.0.17 is event-source-polyfill
+      express: {version: '^[2-5]\.'}
+      glob: {version: '^\d'}
+      graphql: {version: '^1[4-9]\.'}
+      handlebars.js: {package: handlebars}
+      highlightjs: {package: highlight.js}
+      immer: {version: '^[1-9]'}
+      ini: {version: '^[1-9]\.'}
+      ip: {version: '^[12]\.'}
+      jose: {version: '^[2-6]\.'}
+      'jquery ui': {package: jquery-ui}
+      json-schema: {version: '^0\.'}
+      json5: {version: '^(?:0\.[1-5]|[12])\.'}      # 0.8 and later are Python's
+      jsonwebtoken: {version: '^(?:[4-8]|9\.0)\.'}
+      jws: {version: '^[2-4]\.'}
+      knockout.js: {package: knockout}
+      lo-dash: {package: lodash}
+      lodash.js: {package: lodash}
+      marked.js: {package: marked}
+      mime: {version: '^[1-9]'}
+      moment.js: {package: moment}
+      ms: {version: '^[0-3]\.'}
+      mysql2: {version: '^[1-3]\.'}
+      node-qs: {package: qs}
+      node-semver: {package: semver, version: '^[4-7]\.'}
+      openpgp: {version: '^[4-6]\.'}
+      'qs - qs querystring': {package: qs}
+      request: {version: '^2\.'}
+      semver: {version: '^[4-7]\.'}
+      send: {version: '^[01]\.'}
+      'send for node.js': {package: send}
+      tar: {version: '^[2-9]'}
+      'twitter bootstrap': {package: bootstrap}
+      underscore.js: {package: underscore}
+      useragent: {version: '^[12]\.'}      # 0.16 is Ruby's
+      uuid: {version: '^(?:[3-9]|1\d)\.'}
+      vue.js: {package: vue}
+      ws: {version: '^[1-9]'}
+
+  PyPI:
+    same_name:
+      [accelerate, aiohttp, aiomysql, anyio, apscheduler, asyncpg, asyncssh, authlib, awscli, azure-storage-queue,
+       blosc2, bokeh, bracex, certifi, cherrypy, configobj, cryptography, dask, datasets, distributed,
+       djangorestframework, dnspython, docutils, donfig, dulwich, ecdsa, eventlet, fastapi, fastmcp, filelock, flask,
+       flask-cors, flask-httpauth, fonttools, foreman-mcp-server, fsspec, future, gdown, geopandas, gevent, gitpython,
+       graphql-core, grpcio, gunicorn, h11, html5lib, httplib2, httpx, hydra-core, impacket, ipython, jaraco-context,
+       jinja2, joblib, joserfc, jupyter-core, jupyter-lsp, jupyter-server, jupyter-server-proxy, jupyterhub,
+       jupyterhub-firstuseauthenticator, jupyterhub-kubespawner, jupyterhub-ltiauthenticator, jupyterlab, keylime,
+       keyring, langchain-anthropic, langchain-core, langchain-openai, langgraph-checkpoint-postgres, lightgbm, lxml,
+       m2crypto, mako, markdown-it-py, memray, mistune, mpmath, multidict, nbconvert, notebook, numcodecs, numexpr,
+       oauthenticator, oauthlib, openpyxl, opentelemetry-instrumentation, orjson, pacparser, pandas, paramiko,
+       parso, pillow, pip, pipenv, poetry, psutil, pulp-ansible, py, py-rattler, py7zr, pyarrow, pyasn1, pycares,
+       pycrypto, pycryptodome, pycryptodomex, pydantic, pydantic-settings, pygments, pygresql, pyjwt, pylint, pymongo,
+       pymysql, pynacl, pyopenssl, pypdf, pypdf2, pytest, python-apt, python-dotenv, python-engineio, python-gnupg,
+       python-jose, python-ldap, python-multipart, python-socketio, pywbem,
+       pywin32, pyyaml, quart, reportlab, requests-kerberos, rope, rtslib-fb, scapy, scikit-learn, scipy,
+       sentencepiece, setuptools, simplejson, soupsieve, sqlalchemy, sqlparse, tablib, tensorflow, tornado, tqdm,
+       twisted, typed-ast, ujson, untangle, urllib3, urwid, uvicorn, virtualenv, waitress, wcmatch, weasyprint,
+       websockets, werkzeug, wheel, zipp]
+    other_names:
+      babel: {version: '^[0-2]\.'}
+      black: {version: '^2\d\.'}
+      bleach: {version: '^[1-6]\.'}
+      cbor2: {version: '^(?:2\.0|[3-9])\.'}      # 2.1 to 2.4 are npm's
+      idna: {version: '^[23]\.'}
+      numpy: {version: '^(?:0\.9|[12])\.'}
+      pil: {package: pillow, version: '^[2-9]|^\d\d'}
+      'pygments - python syntax highlighter': {package: pygments}
+      'python imaging library (fork)': {package: pillow}
+      python-cryptography: {package: cryptography}
+      python-jinja2: {package: jinja2}
+      python-jwt:                              # Red Hat's package of that name is PyJWT; the project so called went from 1.2 to 2.0
+        - {package: pyjwt, version: '^(?:1\.[3-7]|2\.[1-9]\d*)\.'}
+        - {version: '^[34]\.'}
+      python-libarchive: {version: '^[34]\.'}
+      python-lxml: {package: lxml}
+      python-requests: {package: requests}
+      python-urllib3: {package: urllib3}
+      pytorch: {package: torch}
+      'pyyaml - a yaml parser and emitter for python': {package: pyyaml}
+      requests: {version: '^[0-2]\.'}
+      rsa: {version: '^[1-4]\.'}
+
+  RubyGems:
+    modules:
+      rails: [rails, actioncable, actionmailbox, actionmailer, actionpack, actiontext, actionview, activejob, activemodel, activerecord,
+              activestorage, activesupport, railties]
+    same_name:
+      [actionmailbox, actionmailer, actiontext, activejob, activemodel, activestorage, activesupport, addressable,
+       apollo_upload_server, arr-pm, asciidoctor, asciidoctor-include-ext, aws-sdk-s3, bindata, bundler, carrierwave,
+       concurrent-ruby, crass, css_parser, dalli, devise, devise-two-factor, diffy, doorkeeper,
+       doorkeeper-openid_connect, excon, faraday, fluent-plugin-s3, fugit, gitaly, globalid, gon, grape, httparty,
+       jquery-rails, json-jwt, kaminari, kramdown, kubeclient, loofah, marginalia, mini_magick, minitar,
+       mixlib-archive, multi_xml, net-imap, net-ldap, nokogiri, oj, omniauth, omniauth-auth0, omniauth-oauth2,
+       omniauth-saml, opensearch-ruby, puma, rack-cors, rack-protection, rack-session, rails-html-sanitizer, railties,
+       rdoc, redcloth, redis-store, request_store, rest-client, restforce, rexml, rotp, rubocop, ruby-saml,
+       rubygems-update, rubyzip, sidekiq, sidekiq-cron, sprockets, sqlite3-ruby, tzinfo, view_component, webrick,
+       yajl-ruby, yard]
+    other_names:
+      cgi: {version: '^0\.'}
+      ffi: {version: '^1\.'}
+      rack: {version: '^[1-3]\.'}
+      rake: {version: '^1[0-3]\.'}
+
+  NuGet:
+    same_name:
+      [anglesharp, automapper, awssdk.core, azure.identity, azure.storage.blobs, azure.storage.queues,
+       bouncycastle.cryptography, cefsharp.common, cefsharp.offscreen, corewcf.netframingbase, corewcf.primitives,
+       dotnetzip, google.protobuf, htmlsanitizer, identityserver4, kubernetesclient, litedb, log4net, mailkit,
+       messagepack, microsoft.aspnet.identity.owin, microsoft.aspnetcore.authentication.jwtbearer,
+       microsoft.aspnetcore.authentication.negotiate, microsoft.aspnetcore.dataprotection,
+       microsoft.aspnetcore.grpc.jsontranscoding, microsoft.aspnetcore.http, microsoft.aspnetcore.httpoverrides,
+       microsoft.aspnetcore.mvc, microsoft.aspnetcore.mvc.abstractions, microsoft.aspnetcore.mvc.apiexplorer,
+       microsoft.aspnetcore.mvc.core, microsoft.aspnetcore.mvc.cors, microsoft.aspnetcore.mvc.dataannotations,
+       microsoft.aspnetcore.mvc.formatters.json, microsoft.aspnetcore.mvc.localization,
+       microsoft.aspnetcore.mvc.newtonsoftjson, microsoft.aspnetcore.mvc.razor, microsoft.aspnetcore.mvc.taghelpers,
+       microsoft.aspnetcore.mvc.viewfeatures, microsoft.aspnetcore.server.iis,
+       microsoft.aspnetcore.server.iisintegration, microsoft.aspnetcore.server.kestrel.core,
+       microsoft.aspnetcore.server.kestrel.transport.sockets, microsoft.aspnetcore.signalr.common,
+       microsoft.aspnetcore.spaservices, microsoft.aspnetcore.websockets, microsoft.aspnetcore.webutilities,
+       microsoft.bcl.cryptography, microsoft.bcl.memory, microsoft.build, microsoft.build.utilities.core,
+       microsoft.data.odata, microsoft.data.sqlclient, microsoft.diasymreader.native,
+       microsoft.extensions.caching.memory, microsoft.extensions.identity.core, microsoft.identity.client,
+       microsoft.identitymodel.clients.activedirectory, microsoft.identitymodel.jsonwebtokens, microsoft.io.redist,
+       microsoft.kiota.abstractions, microsoft.netcore.app.runtime.linux-musl-x64, microsoft.openapi,
+       microsoft.openapi.kiota, microsoft.openapi.readers, microsoft.owin, microsoft.owin.security.cookies,
+       microsoft.powershell.sdk, microsoft.rest.clientruntime, mimekit, mongodb.driver, newtonsoft.json, nhibernate,
+       npgsql, nuget.commandline, nuget.commands, nuget.common, nuget.packaging, nuget.protocol, opentelemetry.api,
+       opentelemetry.exporter.jaeger, opentelemetry.exporter.opentelemetryprotocol, opentelemetry.exporter.zipkin,
+       opentelemetry.instrumentation.aspnetcore, opentelemetry.instrumentation.http, razorengine, restsharp,
+       sharpcompress, sharpziplib, skiasharp, snappier, sqlitepclraw.lib.e_sqlite3, ssh.net, sustainsys.saml2,
+       system.data.sqlclient, system.directoryservices.protocols, system.drawing.common, system.formats.asn1,
+       system.formats.nrbf, system.identitymodel.tokens.jwt, system.io.packaging, system.io.pipelines,
+       system.linq.dynamic.core, system.management.automation, system.net.http, system.net.http.winhttphandler,
+       system.net.websockets.websocketprotocol, system.private.servicemodel, system.security.cryptography.pkcs,
+       system.security.cryptography.x509certificates, system.security.cryptography.xml, system.servicemodel.duplex,
+       system.servicemodel.http, system.servicemodel.nettcp, system.servicemodel.primitives,
+       system.servicemodel.security, system.text.encodings.web, system.text.json, yamldotnet, yarp.reverseproxy]
+    other_names:
+      json.net: {package: newtonsoft.json}
+
+  Maven:
+    modules:
+      activemq:
+        [org.apache.activemq:apache-activemq, org.apache.activemq:activemq-all, org.apache.activemq:activemq-amqp,
+         org.apache.activemq:activemq-broker, org.apache.activemq:activemq-client, org.apache.activemq:activemq-console,
+         org.apache.activemq:activemq-core, org.apache.activemq:activemq-http, org.apache.activemq:activemq-jaas,
+         org.apache.activemq:activemq-jms-pool, org.apache.activemq:activemq-kahadb-store, org.apache.activemq:activemq-mqtt,
+         org.apache.activemq:activemq-openwire-generator, org.apache.activemq:activemq-openwire-legacy, org.apache.activemq:activemq-parent,
+         org.apache.activemq:activemq-pool, org.apache.activemq:activemq-runtime-config, org.apache.activemq:activemq-spring,
+         org.apache.activemq:activemq-stomp, org.apache.activemq:activemq-web, org.apache.activemq:activemq-web-console]
+      apache-xmlrpc:
+        [org.apache.xmlrpc:xmlrpc, org.apache.xmlrpc:xmlrpc-client, org.apache.xmlrpc:xmlrpc-common, org.apache.xmlrpc:xmlrpc-server]
+      flink:
+        [org.apache.flink:flink-runtime, org.apache.flink:flink-core, org.apache.flink:flink-runtime_2.11, org.apache.flink:flink-runtime_2.12,
+         org.apache.flink:flink-table-api-java, org.apache.flink:flink-table-planner_2.12, org.apache.flink:flink-table-runtime]
+      keycloak:                                     # the server; its client adapters have releases of their own
+        [org.keycloak:keycloak-parent, org.keycloak:keycloak-account-ui, org.keycloak:keycloak-admin-ui, org.keycloak:keycloak-broker-saml,
+         org.keycloak:keycloak-common, org.keycloak:keycloak-core, org.keycloak:keycloak-ldap-federation, org.keycloak:keycloak-model-infinispan,
+         org.keycloak:keycloak-model-jpa, org.keycloak:keycloak-model-storage-services, org.keycloak:keycloak-quarkus-dist,
+         org.keycloak:keycloak-quarkus-server, org.keycloak:keycloak-rest-admin-ui-ext, org.keycloak:keycloak-saml-core,
+         org.keycloak:keycloak-server, org.keycloak:keycloak-server-spi-private, org.keycloak:keycloak-services]
+      log4j-core:
+        [org.apache.logging.log4j:log4j, org.apache.logging.log4j:log4j-api, org.apache.logging.log4j:log4j-core,
+         org.apache.logging.log4j:log4j-layout-template-json]
+      shiro:
+        [org.apache.shiro:shiro-root, org.apache.shiro:shiro-all, org.apache.shiro:shiro-core, org.apache.shiro:shiro-guice,
+         org.apache.shiro:shiro-jakarta-ee, org.apache.shiro:shiro-spring, org.apache.shiro:shiro-spring-boot-starter, org.apache.shiro:shiro-web]
+      spark:
+        [org.apache.spark:spark-core_2.12, org.apache.spark:spark-core_2.10, org.apache.spark:spark-core_2.11, org.apache.spark:spark-core_2.13,
+         org.apache.spark:spark-hive-thriftserver_2.12, org.apache.spark:spark-network-common_2.12, org.apache.spark:spark-parent_2.11,
+         org.apache.spark:spark-parent_2.12]
+      spring-framework:
+        [org.springframework:spring-framework-bom, org.springframework:spring, org.springframework:spring-aop, org.springframework:spring-beans,
+         org.springframework:spring-context, org.springframework:spring-core, {org.springframework:spring-expression: '3.0'}, org.springframework:spring-jms,
+         {org.springframework:spring-messaging: '4.0'}, {org.springframework:spring-oxm: '3.0'}, org.springframework:spring-web, {org.springframework:spring-webflux: '5.0'},
+         org.springframework:spring-webmvc, {org.springframework:spring-websocket: '4.0'}]
+      spring-security:
+        [org.springframework.security:spring-security-bom, org.springframework.security:spring-security-aspects,
+         org.springframework.security:spring-security-cas, org.springframework.security:spring-security-config,
+         org.springframework.security:spring-security-core, org.springframework.security:spring-security-crypto,
+         {org.springframework.security:spring-security-oauth2-client: '5.0'}, {org.springframework.security:spring-security-oauth2-jose: '5.1'},
+         {org.springframework.security:spring-security-saml2-service-provider: '5.2'}, org.springframework.security:spring-security-web]
+      struts2:
+        [org.apache.struts:struts2-parent, org.apache.struts.xwork:xwork-core, org.apache.struts:struts2-bean-validation-plugin,
+         org.apache.struts:struts2-convention-plugin, org.apache.struts:struts2-core, org.apache.struts:struts2-dojo-plugin,
+         org.apache.struts:struts2-javatemplates-plugin, org.apache.struts:struts2-json-plugin, org.apache.struts:struts2-rest-plugin,
+         org.apache.struts:struts2-struts1-plugin]
+      tika:
+        [org.apache.tika:tika, org.apache.tika:tika-core, org.apache.tika:tika-parser-pdf-module, org.apache.tika:tika-parsers,
+         org.apache.tika:tika-server]
+      tomcat:
+        [org.apache.tomcat:tomcat, org.apache.tomcat:jasper, org.apache.tomcat:jsp-api, org.apache.tomcat:servlet-api,
+         org.apache.tomcat:tomcat-catalina, org.apache.tomcat:tomcat-coyote, org.apache.tomcat:tomcat-coyote-ffm,
+         org.apache.tomcat:tomcat-jasper, org.apache.tomcat:tomcat-juli, org.apache.tomcat:tomcat-servlet-api, org.apache.tomcat:tomcat-tribes,
+         org.apache.tomcat:tomcat-util, org.apache.tomcat:tomcat-util-scan, org.apache.tomcat:tomcat-websocket,
+         org.apache.tomcat.embed:tomcat-embed-core, org.apache.tomcat.embed:tomcat-embed-jasper, org.apache.tomcat.embed:tomcat-embed-websocket]
+    other_names:
+      aircompressor: {package: io.airlift:aircompressor}
+      akka-actor: {package: com.typesafe.akka:akka-actor}
+      amqp-client: {package: com.rabbitmq:amqp-client}
+      ant: {package: org.apache.ant:ant}
+      antisamy: {package: org.owasp.antisamy:antisamy}
+      'apache ant': {package: org.apache.ant:ant}
+      'apache commons compress': {package: org.apache.commons:commons-compress}
+      'apache commons configuration': &configuration1 {package: commons-configuration:commons-configuration, version: '^1\.'}
+      'commons configuration': *configuration1
+      commons-configuration: *configuration1
+      'apache commons httpclient': {package: commons-httpclient:commons-httpclient, version: '^3\.'}
+      'apache commons io': {package: commons-io:commons-io}
+      'apache commons lang': [{package: commons-lang:commons-lang, version: '^2\.'}, {package: org.apache.commons:commons-lang3, version: '^3\.'}]
+      'apache commons net': {package: commons-net:commons-net}
+      'apache derby': {package: org.apache.derby:derby}
+      'apache httpclient': [{package: commons-httpclient:commons-httpclient, version: '^3\.'}, {package: org.apache.httpcomponents:httpclient, version: '^4\.'}]
+      'apache ivy': {package: org.apache.ivy:ivy}
+      'apache james mime4j': {package: [org.apache.james:apache-mime4j-core, org.apache.james:apache-mime4j-dom, org.apache.james:apache-mime4j-storage]}
+      'apache neethi': {package: org.apache.neethi:neethi}
+      'apache pdfbox': {package: org.apache.pdfbox:pdfbox}
+      'apache poi': {package: [org.apache.poi:poi, org.apache.poi:poi-ooxml, org.apache.poi:poi-scratchpad]}
+      'apache santuario (java)': {package: org.apache.santuario:xmlsec}
+      'apache velocity': {package: [org.apache.velocity:velocity, org.apache.velocity:velocity-engine-core, org.apache.velocity:velocity-engine-parent]}
+      'apache xalan (java)': {package: xalan:xalan}
+      'apache xerces2 j': {package: xerces:xercesImpl, version: '^\d+(?:\.\d+)+(?:_\d+)?$'}      # not JBoss's builds with fixes of their own (2.11.0.SP5)
+      apache-mime4j-core: {package: org.apache.james:apache-mime4j-core}
+      apache-mime4j-storage: {package: org.apache.james:apache-mime4j-storage}
+      artemis-commons: {package: org.apache.activemq:artemis-commons}
+      artemis-core-client: {package: org.apache.activemq:artemis-core-client}
+      artemis-server: {package: org.apache.activemq:artemis-server}
+      artemis-stomp-protocol: {package: org.apache.artemis:artemis-stomp-protocol}
+      assertj-core: {package: org.assertj:assertj-core}
+      async-http-client: {package: org.asynchttpclient:async-http-client}
+      avatica-core: {package: org.apache.calcite.avatica:avatica-core}
+      aws-advanced-jdbc-wrapper: {package: software.amazon.jdbc:aws-advanced-jdbc-wrapper}
+      aws-encryption-sdk-java: {package: com.amazonaws:aws-encryption-sdk-java}
+      aws-java-sdk-s3: {package: com.amazonaws:aws-java-sdk-s3}
+      axis2: {package: org.apache.axis2:axis2}
+      axis2-transport-http: {package: org.apache.axis2:axis2-transport-http}
+      azure-core-amqp: {package: com.azure:azure-core-amqp}
+      batik: {version: '^1\.\d+(?:\.\d+)?$', package: [org.apache.xmlgraphics:batik, org.apache.xmlgraphics:batik-bridge, org.apache.xmlgraphics:batik-script,
+                        org.apache.xmlgraphics:batik-svgbrowser, org.apache.xmlgraphics:batik-svgrasterizer, org.apache.xmlgraphics:batik-transcoder]}
+      bc-fips: {package: org.bouncycastle:bc-fips}
+      bcel: {package: org.apache.bcel:bcel}
+      bcpkix-fips: {package: org.bouncycastle:bcpkix-fips}
+      bcpkix-jdk15on: {package: org.bouncycastle:bcpkix-jdk15on}
+      bcpkix-jdk18on: {package: org.bouncycastle:bcpkix-jdk18on}
+      bcprov-jdk15on: {package: org.bouncycastle:bcprov-jdk15on}
+      bcprov-jdk18on: {package: org.bouncycastle:bcprov-jdk18on}
+      bctls-fips: {package: org.bouncycastle:bctls-fips}
+      'bouncy castle':
+        - {package: [org.bouncycastle:bcprov-jdk15on, org.bouncycastle:bcprov-jdk18on, org.bouncycastle:bcpkix-jdk15on, org.bouncycastle:bcpkix-jdk18on], version: '^1\.(?:4[6-9]|5\d|6\d|70)$'}
+        - {package: [org.bouncycastle:bcprov-jdk18on, org.bouncycastle:bcpkix-jdk18on], version: '^1\.(?:7[1-9]|[89]\d)'}
+      c3p0: {package: com.mchange:c3p0}
+      camel-management: {package: org.apache.camel:camel-management}
+      camel-support: {package: org.apache.camel:camel-support}
+      cas-server-core-services-api: {package: org.apereo.cas:cas-server-core-services-api}
+      cas-server-core-services-authentication: {package: org.apereo.cas:cas-server-core-services-authentication}
+      cas-server-core-web: {package: org.apereo.cas:cas-server-core-web}
+      classgraph: {package: io.github.classgraph:classgraph}
+      clojure: {package: org.clojure:clojure}
+      'commons compress': {package: org.apache.commons:commons-compress}
+      'commons io': {package: commons-io:commons-io}
+      'commons lang': [{package: commons-lang:commons-lang, version: '^2\.'}, {package: org.apache.commons:commons-lang3, version: '^3\.'}]
+      'commons net': {package: commons-net:commons-net}
+      commons-compress: {package: org.apache.commons:commons-compress}
+      commons-email: {package: org.apache.commons:commons-email}
+      commons-fileupload2-core: {package: org.apache.commons:commons-fileupload2-core}
+      commons-httpclient: {package: commons-httpclient:commons-httpclient, version: '^[23]\.'}
+      commons-io: {package: commons-io:commons-io}
+      commons-lang: {package: commons-lang:commons-lang}
+      commons-lang3: {package: org.apache.commons:commons-lang3}
+      commons-net: {package: commons-net:commons-net}
+      cron-utils: {package: com.cronutils:cron-utils}
+      cryptacular: {package: org.cryptacular:cryptacular}
+      cxf-rt-databinding-aegis: {package: org.apache.cxf:cxf-rt-databinding-aegis}
+      cxf-rt-frontend-jaxrs: {package: org.apache.cxf:cxf-rt-frontend-jaxrs}
+      cxf-rt-management: {package: org.apache.cxf:cxf-rt-management}
+      cxf-rt-rs-security-jose: {package: org.apache.cxf:cxf-rt-rs-security-jose}
+      cxf-rt-rs-service-description: {package: org.apache.cxf:cxf-rt-rs-service-description}
+      cxf-rt-transports-http: {package: org.apache.cxf:cxf-rt-transports-http}
+      cxf-rt-transports-jms: {package: org.apache.cxf:cxf-rt-transports-jms}
+      cxf-rt-ws-security: {package: org.apache.cxf:cxf-rt-ws-security}
+      'data mapper for jackson': {package: org.codehaus.jackson:jackson-mapper-asl, version: '^1\.'}
+      dd-plist: {package: com.googlecode.plist:dd-plist}
+      derby: {package: org.apache.derby:derby}
+      dnsjava: {package: dnsjava:dnsjava}
+      dom4j: [{package: dom4j:dom4j, version: '^1\.'}, {package: org.dom4j:dom4j, version: '^2\.'}]
+      'dom4j: flexible xml framework for java': [{package: dom4j:dom4j, version: '^1\.'}, {package: org.dom4j:dom4j, version: '^2\.'}]
+      drools-core: {package: org.drools:drools-core}
+      elasticsearch-grok: {package: org.elasticsearch:elasticsearch-grok}
+      esapi: {package: org.owasp.esapi:esapi}
+      flex-messaging-core: {package: org.apache.flex.blazeds:flex-messaging-core}
+      flex-messaging-remoting: {package: org.apache.flex.blazeds:flex-messaging-remoting}
+      flink-table-planner_2.12: {package: org.apache.flink:flink-table-planner_2.12}
+      flink-table-runtime: {package: org.apache.flink:flink-table-runtime}
+      freemarker: {package: org.freemarker:freemarker}
+      'google gson': {package: com.google.code.gson:gson}
+      'google guava': {package: com.google.guava:guava}
+      google-oauth-client: {package: com.google.oauth-client:google-oauth-client}
+      graphql-java: {package: com.graphql-java:graphql-java}
+      grpc-netty-shaded: {package: io.grpc:grpc-netty-shaded}
+      gson: {package: com.google.code.gson:gson, version: '^[1-3]\.'}      # 0.6.1 is a Ruby gem
+      guava: {package: com.google.guava:guava}
+      guava-osgi: {package: com.googlecode.guava-osgi:guava-osgi}
+      'guava: google core libraries for java': {package: com.google.guava:guava}
+      h2: {package: com.h2database:h2, version: '^[12]\.\d\.\d{2,3}$'}
+      h2o-core: {package: ai.h2o:h2o-core}
+      hadoop-client: {package: org.apache.hadoop:hadoop-client}
+      'hibernate orm': {package: org.hibernate:hibernate-core, version: '^[3-5]\.'}
+      'hibernate validator': [{package: org.hibernate:hibernate-validator, version: '^[45]\.'}, {package: org.hibernate.validator:hibernate-validator, version: '^[6-9]\.'}]
+      hibernate-core: {package: org.hibernate:hibernate-core}
+      hibernate-validator: [{package: org.hibernate:hibernate-validator, version: '^[45]\.'}, {package: org.hibernate.validator:hibernate-validator, version: '^[6-9]\.'}]
+      hsqldb: {package: org.hsqldb:hsqldb}
+      http2-common: {package: org.eclipse.jetty.http2:http2-common}
+      http2-hpack: {package: org.eclipse.jetty.http2:http2-hpack}
+      http2-server: {package: org.eclipse.jetty.http2:http2-server}
+      httpclient: {package: org.apache.httpcomponents:httpclient, version: '^4\.'}
+      httpclient5: {package: org.apache.httpcomponents.client5:httpclient5}
+      httpcore5: {package: org.apache.httpcomponents.core5:httpcore5}
+      httpcore5-h2: {package: org.apache.httpcomponents.core5:httpcore5-h2}
+      imageio-metadata: {package: com.twelvemonkeys.imageio:imageio-metadata}
+      ini4j: {package: org.ini4j:ini4j}
+      itext: {package: com.lowagie:itext}
+      itext-rups: {package: com.itextpdf:itext-rups}
+      ivy: {package: org.apache.ivy:ivy}
+      'jackson core': {package: com.fasterxml.jackson.core:jackson-core, version: '^2\.'}
+      'jackson dataformat xml': {package: com.fasterxml.jackson.dataformat:jackson-dataformat-xml, version: '^2\.'}
+      'jackson datatype jsr310': {package: com.fasterxml.jackson.datatype:jackson-datatype-jsr310, version: '^2\.'}
+      jackson-core: [{package: com.fasterxml.jackson.core:jackson-core, version: '^2\.'}, {package: tools.jackson.core:jackson-core, version: '^3\.'}]
+      jackson-dataformat-cbor: {package: com.fasterxml.jackson.dataformat:jackson-dataformat-cbor}
+      jackson-dataformat-xml: {package: com.fasterxml.jackson.dataformat:jackson-dataformat-xml}
+      jackson-datatype-jsr310: {package: com.fasterxml.jackson.datatype:jackson-datatype-jsr310}
+      jackson-mapper-asl: {package: org.codehaus.jackson:jackson-mapper-asl}
+      jakarta.mail: {package: com.sun.mail:jakarta.mail}
+      jasypt: {package: org.jasypt:jasypt}
+      java-websocket: {package: org.java-websocket:Java-WebSocket}
+      java-xmlbuilder: {package: com.jamesmurty.utils:java-xmlbuilder}
+      'jayway jsonpath': {package: com.jayway.jsonpath:json-path, version: '^[0-2]\.'}
+      jbcrypt: {package: org.mindrot:jbcrypt}
+      jberet-core: {package: org.jberet:jberet-core}
+      jdom: {package: org.jdom:jdom, version: '^1\.'}
+      jdom2: {package: org.jdom:jdom2}
+      jersey-client: {package: org.glassfish.jersey.core:jersey-client}
+      jersey-common: {package: org.glassfish.jersey.core:jersey-common}
+      jersey-core: {package: com.sun.jersey:jersey-core}
+      jettison: {package: org.codehaus.jettison:jettison}
+      jetty-ee10-servlets: {package: org.eclipse.jetty.ee10:jetty-ee10-servlets}
+      jetty-http: {package: org.eclipse.jetty:jetty-http}
+      jetty-security: {package: org.eclipse.jetty:jetty-security}
+      jetty-server: {package: org.eclipse.jetty:jetty-server}
+      jetty-servlets: {package: org.eclipse.jetty:jetty-servlets}
+      jetty-util: {package: org.eclipse.jetty:jetty-util}
+      jetty-webapp: {package: org.eclipse.jetty:jetty-webapp}
+      jgroups: {package: org.jgroups:jgroups}
+      jjwt-impl: {package: io.jsonwebtoken:jjwt-impl}
+      jline-builtins: {package: org.jline:jline-builtins}
+      jline-reader: {package: org.jline:jline-reader}
+      jline-remote-telnet: {package: org.jline:jline-remote-telnet}
+      jms-messaging: {package: org.jenkins-ci.plugins:jms-messaging}
+      jolokia-core: {package: org.jolokia:jolokia-core}
+      jose4j: {package: org.bitbucket.b_c:jose4j}
+      jruby: {package: [org.jruby:jruby, org.jruby:jruby-core, org.jruby:jruby-parent, org.jruby:jruby-stdlib]}
+      jruby-stdlib: {package: org.jruby:jruby-stdlib}
+      jsch: {package: com.jcraft:jsch}
+      'json in java': {package: org.json:json, version: '^20\d{6}$'}
+      json-java: {package: org.json:json, version: '^20\d{6}$'}
+      json-path: {package: com.jayway.jsonpath:json-path, version: '^[0-2]\.'}
+      json-sanitizer: {package: com.mikesamuel:json-sanitizer}
+      json-smart: {package: net.minidev:json-smart}
+      jsoup: {package: org.jsoup:jsoup}
+      junit: {package: junit:junit, version: '^[34]\.'}
+      junrar: {package: com.github.junrar:junrar}
+      jyaml: {package: org.jyaml:jyaml}
+      jython: {package: org.python:jython}
+      kafka-clients: {package: org.apache.kafka:kafka-clients}
+      kafka-metadata: {package: org.apache.kafka:kafka-metadata}
+      kerb-server: {package: org.apache.kerby:kerb-server}
+      kerby-asn1: {package: org.apache.kerby:kerby-asn1}
+      keycloak-adapter-core: {package: org.keycloak:keycloak-adapter-core}
+      keycloak-authz-client: {package: org.keycloak:keycloak-authz-client}
+      keycloak-common: {package: org.keycloak:keycloak-common}
+      keycloak-core: {package: org.keycloak:keycloak-core}
+      keycloak-policy-enforcer: {package: org.keycloak:keycloak-policy-enforcer}
+      keycloak-server-spi-private: {package: org.keycloak:keycloak-server-spi-private}
+      kotlin-stdlib: {package: org.jetbrains.kotlin:kotlin-stdlib}
+      libthrift: {package: org.apache.thrift:libthrift}
+      liquibase-core: {package: org.liquibase:liquibase-core}
+      log4j-layout-template-json: {package: org.apache.logging.log4j:log4j-layout-template-json}
+      logback: {package: ch.qos.logback:logback-core}
+      logback-classic: {package: ch.qos.logback:logback-classic}
+      logback-core: {package: ch.qos.logback:logback-core}
+      lz4-java: [{package: org.lz4:lz4-java, version: '^1\.[0-8]'}, {package: at.yawk.lz4:lz4-java, version: '^1\.(?:9|1\d)'}]
+      mariadb-java-client: {package: org.mariadb.jdbc:mariadb-java-client}
+      mchange-commons-java: {package: com.mchange:mchange-commons-java}
+      metadata-extractor: {package: com.drewnoakes:metadata-extractor}
+      micrometer-core: {package: io.micrometer:micrometer-core}
+      mina-core: {package: org.apache.mina:mina-core}
+      mongo-java-driver: {package: org.mongodb:mongo-java-driver}
+      mongodb-driver-sync: {package: org.mongodb:mongodb-driver-sync}
+      'mozilla rhino': {package: org.mozilla:rhino}
+      msal4j: {package: com.microsoft.azure:msal4j}
+      mssql-jdbc: {package: com.microsoft.sqlserver:mssql-jdbc}
+      mvel2: {package: org.mvel:mvel2}
+      mybatis: {package: org.mybatis:mybatis}
+      mybatis-plus: {package: com.baomidou:mybatis-plus}
+      mysql-connector-j: {package: com.mysql:mysql-connector-j, version: '^[89]\.'}
+      neethi: {package: org.apache.neethi:neethi}
+      neko-htmlunit: {package: net.sourceforge.htmlunit:neko-htmlunit}
+      nekohtml: {package: org.nokogiri:nekohtml, version: '.*noko'}      # its one advisory "applies only to" Nokogiri's fork
+      netty-all: {package: [io.netty:netty-all, io.netty:netty-codec, io.netty:netty-codec-compression, io.netty:netty-codec-dns,
+                            io.netty:netty-codec-haproxy, io.netty:netty-codec-http, io.netty:netty-codec-http2, {io.netty:netty-codec-http3: '4.2'},
+                            io.netty:netty-codec-mqtt, io.netty:netty-codec-redis, io.netty:netty-codec-smtp, io.netty:netty-codec-stomp,
+                            io.netty:netty-codec-xml, io.netty:netty-common, io.netty:netty-handler, io.netty:netty-handler-proxy,
+                            {io.netty:netty-handler-ssl-ocsp: '4.1.86'}, io.netty:netty-resolver-dns, io.netty:netty-transport-native-epoll,
+                            io.netty:netty-transport-native-kqueue, io.netty:netty-transport-sctp]}
+      netty-codec: {package: io.netty:netty-codec}
+      netty-codec-compression: {package: io.netty:netty-codec-compression}
+      netty-codec-dns: {package: io.netty:netty-codec-dns}
+      netty-codec-haproxy: {package: io.netty:netty-codec-haproxy}
+      netty-codec-http: {package: io.netty:netty-codec-http}
+      netty-codec-http2: {package: io.netty:netty-codec-http2}
+      netty-codec-mqtt: {package: io.netty:netty-codec-mqtt}
+      netty-codec-redis: {package: io.netty:netty-codec-redis}
+      netty-codec-smtp: {package: io.netty:netty-codec-smtp}
+      netty-codec-stomp: {package: io.netty:netty-codec-stomp}
+      netty-codec-xml: {package: io.netty:netty-codec-xml}
+      netty-common: {package: io.netty:netty-common}
+      netty-handler: {package: io.netty:netty-handler}
+      netty-handler-proxy: {package: io.netty:netty-handler-proxy}
+      netty-handler-ssl-ocsp: {package: io.netty:netty-handler-ssl-ocsp}
+      netty-resolver-dns: {package: io.netty:netty-resolver-dns}
+      netty-transport-classes-epoll: {package: io.netty:netty-transport-classes-epoll}
+      netty-transport-native-epoll: {package: io.netty:netty-transport-native-epoll}
+      netty-transport-native-kqueue: {package: io.netty:netty-transport-native-kqueue}
+      netty-transport-sctp: {package: io.netty:netty-transport-sctp}
+      nimbus-jose-jwt: {package: com.nimbusds:nimbus-jose-jwt}
+      odata-client-core: {package: org.apache.olingo:odata-client-core}
+      okhttp: {package: com.squareup.okhttp3:okhttp, version: '^[345]\.'}
+      okio: {package: com.squareup.okio:okio}
+      okio-jvm: {package: com.squareup.okio:okio-jvm}
+      openjpa: {package: org.apache.openjpa:openjpa}
+      opennlp-tools: {package: org.apache.opennlp:opennlp-tools}
+      opensaml: {package: org.opensaml:opensaml}
+      opensearch-security: {package: org.opensearch.plugin:opensearch-security}
+      opentelemetry-extension-trace-propagators: {package: io.opentelemetry:opentelemetry-extension-trace-propagators}
+      org.apache.karaf.config.core: {package: org.apache.karaf.config:org.apache.karaf.config.core}
+      org.apache.karaf.management.server: {package: org.apache.karaf.management:org.apache.karaf.management.server}
+      org.apache.karaf.specs.java.xml: {package: org.apache.karaf.specs:org.apache.karaf.specs.java.xml}
+      org.eclipse.jgit: {package: org.eclipse.jgit:org.eclipse.jgit}
+      org.eclipse.paho.client.mqttv3: {package: org.eclipse.paho:org.eclipse.paho.client.mqttv3}
+      parquet-avro: {package: org.apache.parquet:parquet-avro}
+      parsson: {package: org.eclipse.parsson:parsson}
+      pax-logging-log4j2: {package: org.ops4j.pax.logging:pax-logging-log4j2}
+      pdfbox: {package: org.apache.pdfbox:pdfbox}
+      plexus-archiver: {package: org.codehaus.plexus:plexus-archiver}
+      plexus-utils: {package: org.codehaus.plexus:plexus-utils}
+      poi: {package: org.apache.poi:poi}
+      poi-examples: {package: org.apache.poi:poi-examples}
+      poi-ooxml: {package: org.apache.poi:poi-ooxml}
+      poi-scratchpad: {package: org.apache.poi:poi-scratchpad}
+      protobuf-java: {package: com.google.protobuf:protobuf-java, version: '^[2-9]\.'}
+      protobuf-javalite: {package: com.google.protobuf:protobuf-javalite}
+      protobuf-kotlin: {package: com.google.protobuf:protobuf-kotlin}
+      proton-j: {package: org.apache.qpid:proton-j}
+      quarkus-cache: {package: io.quarkus:quarkus-cache}
+      quarkus-core: {package: io.quarkus:quarkus-core}
+      quarkus-rest: {package: io.quarkus:quarkus-rest}
+      quarkus-vertx: {package: io.quarkus:quarkus-vertx}
+      quarkus-vertx-http: {package: io.quarkus:quarkus-vertx-http}
+      quartz: {package: org.quartz-scheduler:quartz}
+      'reactor netty': {package: [io.projectreactor.netty:reactor-netty, io.projectreactor.netty:reactor-netty-core, io.projectreactor.netty:reactor-netty-http]}
+      reactor-core: {package: io.projectreactor:reactor-core}
+      reactor-netty: {package: io.projectreactor.netty:reactor-netty}
+      reactor-netty-core: {package: io.projectreactor.netty:reactor-netty-core}
+      reactor-netty-http: {package: io.projectreactor.netty:reactor-netty-http}
+      redisson: {package: org.redisson:redisson}
+      reindex-client: {package: org.elasticsearch.plugin:reindex-client}
+      resteasy-client: {package: org.jboss.resteasy:resteasy-client}
+      resteasy-core: {package: org.jboss.resteasy:resteasy-core}
+      resteasy-jaxb-provider: {package: org.jboss.resteasy:resteasy-jaxb-provider}
+      resteasy-jaxrs: {package: org.jboss.resteasy:resteasy-jaxrs}
+      resteasy-multipart-provider: {package: org.jboss.resteasy:resteasy-multipart-provider}
+      resteasy-reactive: {package: io.quarkus.resteasy.reactive:resteasy-reactive}
+      resteasy-reactive-common: {package: io.quarkus.resteasy.reactive:resteasy-reactive-common}
+      retrofit: {package: com.squareup.retrofit2:retrofit}
+      rhino: {package: org.mozilla:rhino}
+      scala-compiler: {package: org.scala-lang:scala-compiler}
+      scala-library: {package: org.scala-lang:scala-library}
+      slf4j-ext: {package: org.slf4j:slf4j-ext}
+      smallrye-config: {package: io.smallrye.config:smallrye-config}
+      snappy-java: {package: org.xerial.snappy:snappy-java}
+      snowflake-jdbc: {package: net.snowflake:snowflake-jdbc}
+      spark-network-common_2.13: {package: org.apache.spark:spark-network-common_2.13}
+      'spring boot': {package: [org.springframework.boot:spring-boot, org.springframework.boot:spring-boot-actuator,
+                                org.springframework.boot:spring-boot-actuator-autoconfigure, org.springframework.boot:spring-boot-autoconfigure,
+                                org.springframework.boot:spring-boot-cassandra, org.springframework.boot:spring-boot-devtools,
+                                org.springframework.boot:spring-boot-elasticsearch, org.springframework.boot:spring-boot-loader,
+                                org.springframework.boot:spring-boot-loader-classic, org.springframework.boot:spring-boot-rabbitmq,
+                                org.springframework.boot:spring-boot-security, org.springframework.boot:spring-boot-starter-actuator,
+                                org.springframework.boot:spring-boot-starter-mail, org.springframework.boot:spring-boot-starter-web,
+                                org.springframework.boot:spring-boot-starter-webflux]}
+      spring-batch-core: {package: org.springframework.batch:spring-batch-core}
+      spring-boot: {package: org.springframework.boot:spring-boot}
+      spring-boot-actuator: {package: org.springframework.boot:spring-boot-actuator}
+      spring-boot-actuator-autoconfigure: {package: org.springframework.boot:spring-boot-actuator-autoconfigure}
+      spring-boot-autoconfigure: {package: org.springframework.boot:spring-boot-autoconfigure}
+      spring-boot-starter-actuator: {package: org.springframework.boot:spring-boot-starter-actuator}
+      spring-boot-starter-mail: {package: org.springframework.boot:spring-boot-starter-mail}
+      spring-boot-starter-web: {package: org.springframework.boot:spring-boot-starter-web}
+      spring-boot-starter-webflux: {package: org.springframework.boot:spring-boot-starter-webflux}
+      spring-cloud-context: {package: org.springframework.cloud:spring-cloud-context}
+      spring-cloud-openfeign-core: {package: org.springframework.cloud:spring-cloud-openfeign-core}
+      spring-cloud-sleuth-instrumentation: {package: org.springframework.cloud:spring-cloud-sleuth-instrumentation}
+      spring-data-jpa: {package: org.springframework.data:spring-data-jpa}
+      spring-data-keyvalue: {package: org.springframework.data:spring-data-keyvalue}
+      spring-data-relational: {package: org.springframework.data:spring-data-relational}
+      spring-data-rest-core: {package: org.springframework.data:spring-data-rest-core}
+      spring-hateoas: {package: org.springframework.hateoas:spring-hateoas}
+      spring-integration-core: {package: org.springframework.integration:spring-integration-core}
+      spring-integration-file: {package: org.springframework.integration:spring-integration-file}
+      spring-kafka: {package: org.springframework.kafka:spring-kafka}
+      spring-ldap-core: {package: org.springframework.ldap:spring-ldap-core}
+      spring-messaging: {package: org.springframework:spring-messaging}
+      spring-oxm: {package: org.springframework:spring-oxm}
+      spring-retry: {package: org.springframework.retry:spring-retry}
+      spring-security-config: {package: org.springframework.security:spring-security-config}
+      spring-security-crypto: {package: org.springframework.security:spring-security-crypto}
+      spring-security-oauth: {package: org.springframework.security.oauth:spring-security-oauth}
+      spring-security-oauth2: {package: org.springframework.security.oauth:spring-security-oauth2}
+      spring-security-oauth2-jose: {package: org.springframework.security:spring-security-oauth2-jose}
+      spring-security-saml2-service-provider: {package: org.springframework.security:spring-security-saml2-service-provider}
+      spring-webflux: {package: org.springframework:spring-webflux}
+      spring-websocket: {package: org.springframework:spring-websocket}
+      sqlite-jdbc: {package: org.xerial:sqlite-jdbc}
+      sshd-common: {package: org.apache.sshd:sshd-common}
+      sshd-core: {package: org.apache.sshd:sshd-core}
+      sshd-sftp: {package: org.apache.sshd:sshd-sftp}
+      sshlib: {package: org.connectbot.sshlib:sshlib}
+      swagger-codegen: {package: io.swagger:swagger-codegen}
+      swagger-parser: {package: io.swagger:swagger-parser}
+      taglibs-standard: {package: org.apache.taglibs:taglibs-standard}
+      taglibs-standard-impl: {package: org.apache.taglibs:taglibs-standard-impl}
+      testng: {package: org.testng:testng}
+      thymeleaf: {package: org.thymeleaf:thymeleaf}
+      thymeleaf-spring5: {package: org.thymeleaf:thymeleaf-spring5}
+      tomcat-coyote-ffm: {package: org.apache.tomcat:tomcat-coyote-ffm}
+      tomcat-embed-websocket: {package: org.apache.tomcat.embed:tomcat-embed-websocket}
+      tomcat-jasper: {package: org.apache.tomcat:tomcat-jasper}
+      tomcat-juli: {package: org.apache.tomcat:tomcat-juli}
+      tomcat-servlet-api: {package: org.apache.tomcat:tomcat-servlet-api}
+      tomcat-tribes: {package: org.apache.tomcat:tomcat-tribes}
+      tomcat-util: {package: org.apache.tomcat:tomcat-util}
+      tomcat-util-scan: {package: org.apache.tomcat:tomcat-util-scan}
+      tomcat-websocket: {package: org.apache.tomcat:tomcat-websocket}
+      unboundid-ldapsdk: {package: com.unboundid:unboundid-ldapsdk}
+      vaadin: {package: com.vaadin:vaadin}
+      velocity: {package: org.apache.velocity:velocity, version: '^1\.'}
+      vertx-core: {package: io.vertx:vertx-core}
+      vertx-grpc-client: {package: io.vertx:vertx-grpc-client}
+      vertx-grpc-server: {package: io.vertx:vertx-grpc-server}
+      vertx-web: {package: io.vertx:vertx-web}
+      wire-runtime-jvm: {package: com.squareup.wire:wire-runtime-jvm}
+      wiremock-jre8-standalone: {package: com.github.tomakehurst:wiremock-jre8-standalone}
+      wiremock-standalone: {package: org.wiremock:wiremock-standalone}
+      woodstox: {package: com.fasterxml.woodstox:woodstox-core, version: '^[56]\.'}
+      woodstox-core: {package: com.fasterxml.woodstox:woodstox-core}
+      wss4j-ws-security-dom: {package: org.apache.wss4j:wss4j-ws-security-dom}
+      xalan: {package: xalan:xalan, version: '^2\.'}      # 1.11 is Xalan-C++
+      'xerces2 java parser': {package: xerces:xercesImpl}
+      xercesimpl: {package: xerces:xercesImpl, version: '^\d+(?:\.\d+)+(?:_\d+)?$'}
+      xmlbeans: {package: org.apache.xmlbeans:xmlbeans}
+      xmlgraphics-commons: {package: org.apache.xmlgraphics:xmlgraphics-commons}
+      xmlsec: {package: org.apache.santuario:xmlsec, version: '^(?:1\.[45]|[2-9])\.'}      # 1.2 and 1.3 are the C library's (xmlsec1)
+      xmlunit-core: {package: org.xmlunit:xmlunit-core}
+      xmpcore: {package: com.adobe.xmp:xmpcore}
+      xnio-api: {package: org.jboss.xnio:xnio-api}
+      zip4j: {package: net.lingala.zip4j:zip4j}
+      zookeeper: {package: org.apache.zookeeper:zookeeper}
+
+  Packagist:
+    modules:
+      typo3:
+        [typo3/cms, typo3/cms-backend, typo3/cms-belog, typo3/cms-beuser, typo3/cms-core, typo3/cms-dashboard, typo3/cms-extbase,
+         typo3/cms-extensionmanager, typo3/cms-felogin, typo3/cms-filelist, typo3/cms-fluid, typo3/cms-form, typo3/cms-frontend,
+         typo3/cms-indexed-search, typo3/cms-install, typo3/cms-lowlevel, typo3/cms-recordlist, typo3/cms-recycler, typo3/cms-redirects,
+         typo3/cms-scheduler, typo3/cms-setup, typo3/cms-webhooks, typo3/cms-workspaces]
+
+  crates.io:
+    same_name:
+      [aws-lc-sys, quinn-proto, rustls, rustls-webpki, tokio, tracing-subscriber]
+    other_names:
+      bytes: {version: '^1\.(?:[2-9]|1\d)'}
+      hyper: {version: '^[01]\.'}
+      idna: {version: '^[01]\.'}
+      openssl: {version: '^0\.10\.'}
+      ring: {version: '^0\.1[67]'}
+
+  Go:
+    other_names:
+      go: {package: stdlib, version: '^(?:go)?1\.\d+'}
+      'go programming language': {package: stdlib}
+      golang: {package: stdlib, version: '^(?:go)?1\.\d+'}
+      'golang standard library': {package: stdlib}
+      'the go programming language': {package: stdlib}
+
+projects:
+  - {names: [libxml2, libxml], cpe: xmlsoft:libxml2}
+  - {names: [libxslt], cpe: xmlsoft:libxslt}
+  - {names: [sqlite, sqlite3], cpe: sqlite:sqlite, version: '^3\.'}
+  - {names: [ncurses, 'gnu ncurses', libncurses], cpe: invisible-island:ncurses}
+  - {names: [iptables], cpe: netfilter:iptables}
+  - {names: [bzip2, libbzip2, libbz2], cpe: bzip:bzip2, version: '^1\.0'}
+  - {names: [libpcap], cpe: tcpdump:libpcap}
+  - {names: [tcpdump], cpe: tcpdump:tcpdump, version: '^[2-4]\.'}
+  - {names: [util-linux, util-linux-ng], cpe: kernel:util-linux}
+  - {names: [e2fsprogs], cpe: e2fsprogs_project:e2fsprogs}
+  - {names: [gzip, 'gnu gzip'], cpe: gnu:gzip, version: '^1\.'}
+  - {names: [tar, 'gnu tar'], cpe: gnu:tar, version: '^1\.\d\d'}
+  - {names: [cpio, 'gnu cpio'], cpe: gnu:cpio, version: '^2\.'}
+  - {names: [binutils, 'gnu binutils'], cpe: gnu:binutils, version: '^2\.'}
+  - {names: [patch, 'gnu patch'], cpe: gnu:patch, version: '^2\.'}
+  - {names: [wget, 'gnu wget'], cpe: gnu:wget, version: '^1\.'}
+  - {names: [less, 'gnu less'], cpe: [greenwoodsoftware:less, gnu:less], version: '^\d{3}'}
+  - {names: [grub2, 'gnu grub', 'grub 2'], cpe: gnu:grub2, version: '^2\.'}
+  - {names: [libtasn1, 'gnu libtasn1'], cpe: gnu:libtasn1}
+  - {names: [libidn, 'gnu libidn'], cpe: gnu:libidn, version: '^1\.'}
+  - {names: [libidn2], cpe: gnu:libidn2}
+  - {names: [gnutls], cpe: gnu:gnutls}
+  - {names: [libmicrohttpd, 'gnu libmicrohttpd'], cpe: gnu:libmicrohttpd}
+  - {names: [openldap], cpe: openldap:openldap}
+  - {names: [glib, glib2, glib-2.0, 'gnome glib'], cpe: gnome:glib, version: '^2\.'}
+  - {names: [gdk-pixbuf, gdk-pixbuf2], cpe: gnome:gdk-pixbuf}
+  - {names: [libsoup], cpe: gnome:libsoup}
+  - {names: [pango], cpe: gnome:pango}
+  - {names: [librsvg], cpe: gnome:librsvg}
+  - {names: [libgcrypt], cpe: gnupg:libgcrypt}
+  - {names: [libksba], cpe: gnupg:libksba}
+  - {names: [gnupg, gnupg2, 'gnu privacy guard'], cpe: gnupg:gnupg}
+  - {names: [gmp, libgmp, 'gnu mp', 'gnu multiple precision arithmetic library'], cpe: gmplib:gmp}
+  - {names: [pcre, libpcre, 'pcre - perl compatible regular expressions'], cpe: pcre:pcre, version: '^\d\.\d\d?$'}
+  - {names: [pcre2, libpcre2], cpe: pcre:pcre2, version: '^10\.'}
+  - {names: [procps, procps-ng], cpe: procps-ng_project:procps-ng}
+  - {names: [busybox], cpe: busybox:busybox}
+  - {names: [logrotate], cpe: logrotate_project:logrotate}
+  - {names: [libpng, 'png reference library'], cpe: libpng:libpng}
+  - {names: [json-c, libjson-c], cpe: json-c:json-c}
+  - {names: [jansson], cpe: jansson_project:jansson}
+  - {names: [cjson], cpe: [davegamble:cjson, cjson_project:cjson], version: '^1\.\d'}
+  - {names: [nettle], cpe: nettle_project:nettle}
+  - {names: [sysstat], cpe: sysstat_project:sysstat}
+  - {names: [boost, 'boost c++ libraries'], cpe: boost:boost, version: '^1\.'}
+  - {names: [file, libmagic], cpe: file_project:file, version: '^\d\.\d\d$'}
+  - {names: [libtirpc], cpe: libtirpc_project:libtirpc}
+  - {names: [rpcbind], cpe: rpcbind_project:rpcbind}
+  - {names: [nfs-utils], cpe: [nfs:nfs-utils, linux-nfs:nfs-utils]}
+  - {names: [systemd, libsystemd], cpe: systemd_project:systemd, version: '^\d{3}'}
+  - {names: [libevent], cpe: libevent_project:libevent}
+  - {names: [libyaml], cpe: pyyaml:libyaml, version: '^0\.[12]\.'}
+  - {names: [linux-pam, pam], cpe: linux-pam:linux-pam, version: '^\d\.\d+(?:\.\d+)?$'}
+  - {names: [perl, 'perl 5'], cpe: perl:perl, version: '^5\.\d+'}
+  - {names: [hiredis], cpe: [redis:hiredis, redislabs:hiredis]}
+  - {names: [libarchive], cpe: libarchive:libarchive}
+  - {names: [lua], cpe: lua:lua, version: '^5\.'}
+  - {names: [tinyxml], cpe: tinyxml_project:tinyxml, version: '^2\.'}
+  - {names: [tinyxml2, tinyxml-2], cpe: tinyxml2_project:tinyxml2}
+  - {names: [dhcp, 'isc dhcp', 'dhcp (isc)', isc-dhcp], cpe: isc:dhcp, version: '^[34]\.'}
+  - {names: [dhcpcd], cpe: dhcpcd_project:dhcpcd}
+  - {names: [nss, 'mozilla nss', 'network security services (nss)'], cpe: [mozilla:network_security_services, mozilla:nss], version: '^3\.'}
+  - {names: [rpm, 'rpm package manager'], cpe: rpm:rpm, version: '^4\.'}
+  - {names: [libssh2], cpe: libssh2:libssh2}
+  - {names: [vim, 'vi improved'], cpe: vim:vim, version: '^[6-9]\.'}
+  - {names: [freeradius], cpe: freeradius:freeradius}
+  - {names: [libuv], cpe: libuv:libuv}
+  - {names: [c-ares], cpe: [c-ares_project:c-ares, c-ares:c-ares]}
+  - {names: [nghttp2, libnghttp2], cpe: nghttp2:nghttp2}
+  - {names: [protobuf-c], cpe: protobuf-c_project:protobuf-c}
+  - {names: [strongswan], cpe: strongswan:strongswan}
+  - {names: [u-boot, 'das u-boot', uboot], cpe: denx:u-boot, version: '^(?:1\.\d|20\d\d\.)'}
+  - {names: [libzip], cpe: libzip:libzip}
+  - {names: [rsyslog], cpe: rsyslog:rsyslog}
+  - {names: [syslog-ng], cpe: oneidentity:syslog-ng}
+  - {names: [hostapd], cpe: w1.fi:hostapd}
+  - {names: [wpa_supplicant, 'wpa supplicant'], cpe: w1.fi:wpa_supplicant}
+  - {names: [ipmitool], cpe: ipmitool_project:ipmitool}
+  - {names: [libjpeg, 'ijg jpeg', 'ijg libjpeg'], cpe: ijg:libjpeg, version: '^\d[a-f]?$'}
+  - {names: [libjpeg-turbo, 'libjpeg turbo'], cpe: libjpeg-turbo:libjpeg-turbo}
+  - {names: [p11-kit], cpe: p11-kit_project:p11-kit}
+  - {names: [socat], cpe: dest-unreach:socat}
+  - {names: [zeromq, libzmq, '0mq'], cpe: zeromq:libzmq, version: '^[2-4]\.'}
+  - {names: [apr-util, 'apache portable runtime utility library'], cpe: apache:apr-util}
+  - {names: [apr, 'apache portable runtime'], cpe: apache:portable_runtime}
+  - {names: [avahi], cpe: avahi:avahi}
+  - {names: [libtiff, tiff], cpe: libtiff:libtiff, version: '^[34]\.'}
+  - {names: [openslp], cpe: openslp:openslp}
+  - {names: [qemu], cpe: qemu:qemu}
+  - {names: [cyrus-sasl, 'cyrus sasl'], cpe: cyrusimap:cyrus-sasl}
+  - {names: [dbus, d-bus], cpe: [freedesktop:dbus, d-bus_project:d-bus], version: '^[01]\.'}
+  - {names: [iperf3], cpe: es:iperf3, version: '^3\.'}
+  - {names: [jq], cpe: [jqlang:jq, jq_project:jq], version: '^1\.'}
+  - {names: [harfbuzz], cpe: harfbuzz_project:harfbuzz}
+  - {names: [cairo], cpe: cairographics:cairo, version: '^1\.'}
+  - {names: [fontconfig], cpe: fontconfig_project:fontconfig}
+  - {names: [gstreamer], cpe: gstreamer:gstreamer, version: '^[01]\.'}
+  - {names: [mbedtls, 'mbed tls', polarssl], cpe: [trustedfirmware:mbed_tls, arm:mbed_tls, polarssl:polarssl]}
+  - {names: [wolfssl, 'wolfssl embedded ssl/tls library'], cpe: wolfssl:wolfssl}
+  - {names: [libressl], cpe: openbsd:libressl}
+  - {names: [dropbear, 'dropbear ssh'], cpe: dropbear_ssh_project:dropbear_ssh}
+  - {names: [lighttpd], cpe: lighttpd:lighttpd}
+  - {names: [haproxy], cpe: haproxy:haproxy}
+  - {names: [mosquitto, 'eclipse mosquitto'], cpe: eclipse:mosquitto}
+  - {names: [ffmpeg], cpe: ffmpeg:ffmpeg, version: '^\d\.\d'}
+  - {names: [openjpeg], cpe: uclouvain:openjpeg}
+  - {names: [libvorbis], cpe: xiph.org:libvorbis}
+  - {names: [libsndfile], cpe: libsndfile_project:libsndfile}
+  - {names: [flac, libflac], cpe: [flac:libflac, flac_project:flac], version: '^1\.'}
+  - {names: [memcached], cpe: memcached:memcached}
+  - {names: [mariadb, 'mariadb server'], cpe: mariadb:mariadb, version: '^(?:5\.[1-5]|1\d\.\d+)\.'}
+  - {names: [postgresql], cpe: postgresql:postgresql, version: '^(?:8|9|1\d)\.(?!.*jdbc)'}
+  - {names: [unixodbc], cpe: unixodbc:unixodbc}
+  - {names: [icu, icu4c, 'international components for unicode'], cpe: icu-project:international_components_for_unicode, version: '^\d\d'}
+  - {names: [libexif], cpe: libexif_project:libexif}
+  - {names: [libgd, 'gd graphics library'], cpe: libgd:libgd}
+  - {names: [giflib], cpe: giflib_project:giflib}
+  - {names: [lz4], cpe: lz4_project:lz4, version: '^1\.\d'}
+  - {names: [zstd, zstandard], cpe: facebook:zstandard, version: '^1\.'}
+  - {names: [unzip, 'info-zip unzip'], cpe: [unzip_project:unzip, info-zip:unzip], version: '^[56]\.'}
+  - {names: [p7zip], cpe: '7-zip:p7zip'}
+  - {names: [krb5, 'mit kerberos', 'mit kerberos 5', 'kerberos 5'], cpe: mit:kerberos_5, version: '^1\.'}
+  - {names: [heimdal], cpe: heimdal_project:heimdal, version: '^\d\.'}
+  - {names: [ntp, 'network time protocol project (ntp)'], cpe: ntp:ntp, version: '^4\.'}
+  - {names: [chrony], cpe: tuxfamily:chrony}
+  - {names: [unbound], cpe: nlnetlabs:unbound, version: '^1\.'}
+  - {names: [lwip], cpe: lwip_project:lwip}
+  - {names: [ppp, pppd], cpe: point-to-point_protocol_project:point-to-point_protocol, version: '^2\.'}
+  - {names: [openvpn], cpe: openvpn:openvpn, version: '^2\.'}
+  - {names: [bluez], cpe: bluez:bluez}
+  - {names: [uclibc], cpe: uclibc:uclibc}
+  - {names: [uclibc-ng], cpe: uclibc-ng_project:uclibc-ng}
+  - {names: [musl, 'musl libc'], cpe: musl-libc:musl}
+  - {names: [elfutils], cpe: elfutils_project:elfutils}
+  - {names: [nanopb], cpe: nanopb_project:nanopb}
+  - {names: [civetweb], cpe: civetweb_project:civetweb}
+  - {names: [libcoap], cpe: libcoap:libcoap}
+  - {names: [libmodbus], cpe: libmodbus:libmodbus}
+  - {names: [rabbitmq, rabbitmq-server], cpe: broadcom:rabbitmq_server, version: '^[34]\.'}
+  - {names: [cups], cpe: [openprinting:cups, apple:cups], version: '^[12]\.'}
+  - {names: [lldpd], cpe: lldpd_project:lldpd}
+  - {names: [frr, frrouting, 'free range routing'], cpe: frrouting:frrouting}
+  - {names: [quagga], cpe: quagga:quagga}
+  - {names: [keepalived], cpe: keepalived:keepalived}
+  - {names: [poppler], cpe: freedesktop:poppler}
+  - {names: [openexr], cpe: openexr:openexr}
+  - {names: [opencv], cpe: opencv:opencv}
+  - {names: [hdf5], cpe: hdfgroup:hdf5}
+  - {names: [gdal], cpe: osgeo:gdal}
+  - {names: [libyang], cpe: cesnet:libyang}
+  - {names: [uriparser], cpe: uriparser_project:uriparser}
+  - {names: [xerces-c, xerces-c++, 'apache xerces-c++', 'apache xerces c++'], cpe: apache:xerces-c++, version: '^[23]\.'}
+  - {names: [poco, 'poco c++ libraries'], cpe: pocoproject:poco}
+  - {names: [grpc], cpe: grpc:grpc, version: '^1\.'}
+  - {names: ['apache thrift'], cpe: apache:thrift}
+  - {names: [clamav], cpe: clamav:clamav}
+  - {names: [libmspack], cpe: libmspack_project:libmspack}
+  - {names: [cabextract], cpe: cabextract_project:cabextract}
+  - {names: [liblouis], cpe: liblouis:liblouis}
+  - {names: [leptonica], cpe: leptonica:leptonica}
+  - {names: [stunnel], cpe: stunnel:stunnel}
+  - {names: [dovecot], cpe: dovecot:dovecot}
+  - {names: [postfix], cpe: postfix:postfix}
+  - {names: [miniupnpd], cpe: miniupnp_project:miniupnpd}
+  - {names: [libupnp], cpe: libupnp_project:libupnp}
+  - {names: [opensc], cpe: opensc_project:opensc}
+  - {names: [pcsc-lite], cpe: muscle:pcsc-lite}
+  - {names: [freertos], cpe: amazon:freertos}
+  - {names: [zephyr], cpe: zephyrproject:zephyr}
+  - {names: [open-vm-tools], cpe: [vmware:open_vm_tools, vmware:open-vm-tools]}
+  - {names: [shadow, shadow-utils, 'shadow tool suite'], cpe: [shadow_project:shadow, debian:shadow]}
+  - {names: [libheif], cpe: struktur:libheif}
+  - {names: [libde265], cpe: struktur:libde265}
+  - {names: [python, cpython, 'python programming language'], cpe: python:python, version: '^[23]\.\d+(?:\.\d+)?$'}
+  - {names: [tcpreplay], cpe: broadcom:tcpreplay}
+
+left_out:
+  - component: linux-kernel
+    why: a product's kernel is a branch its vendor patches for years, and its version matches hundreds of fixed flaws
+  - component: dotnet-framework
+    why: Windows Update patches 4.8 in place, and NVD names the release alone
+  - component: aspnet-framework
+    why: part of the .NET Framework, patched the same way
+  - component: iis
+    why: part of Windows, patched in place under one version
+  - component: openjdk
+    why: NVD writes Java 8's updates in words (8 update 432) and files most Java flaws under Oracle's own builds
+  - component: curl
+    version: '^4\.\d\.0$'
+    why: the number of the library's interface (libcurl.so.4.8.0), not a release

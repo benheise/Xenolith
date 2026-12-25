@@ -207,30 +207,6 @@ vendors:
           - {component: openssl, confidence: likely, basis: "HTTPS REST API and web UI."}
           - {component: openssh, confidence: likely, basis: "SSH management."}
 
-  - supplier: Atlassian
-    blocked: in-product
-    detail: "Third-party lists (and SBOMs for newer releases) ship only inside the installation directory."
-    where: "<install-dir>/licenses/ and the bundled third-party licensing files; also visible in WEB-INF/lib jar names."
-    products:
-      - product: Jira Data Center
-        key: atlassian/jira-server-and-data-center
-        guesses:
-          - {component: spring-framework, confidence: likely, basis: "Jira's plugin system and services are built on Spring."}
-          - {name: Apache Tomcat, confidence: named, basis: "Jira installers bundle Tomcat."}
-          - {component: commons-text, confidence: possible, basis: "Common transitive dependency of Java web applications."}
-      - product: Confluence Data Center
-        key: atlassian/confluence-server-and-data-center
-        guesses:
-          - {component: spring-framework, confidence: likely, basis: "Confluence is built on Spring."}
-          - {name: Apache Tomcat, confidence: named, basis: "Confluence installers bundle Tomcat."}
-          - {component: commons-text, confidence: possible, basis: "Common transitive dependency of Java web applications."}
-      - product: Bitbucket Data Center
-        key: atlassian/bitbucket-data-center
-        guesses:
-          - {name: Logback, confidence: named, basis: "Atlassian: Bitbucket uses Logback, not Log4j.", source: "https://support.atlassian.com/atlassian-knowledge-base/kb/faq-for-cve-2021-44228-cve-2021-45046-and-cve-2021-45105"}
-          - {name: Elasticsearch / OpenSearch (bundled search), confidence: named, basis: "Atlassian's Log4j FAQ: Bitbucket was vulnerable through its bundled Elasticsearch.", source: "https://support.atlassian.com/atlassian-knowledge-base/kb/faq-for-cve-2021-44228-cve-2021-45046-and-cve-2021-45105"}
-          - {component: spring-framework, confidence: likely, basis: "Spring Boot application."}
-
   - supplier: Adobe
     blocked: no-versions
     detail: "Adobe's notices PDFs list only attribution-required components, without versions."
@@ -243,9 +219,10 @@ vendors:
           - {component: brotli, confidence: likely, basis: "Chromium (via CEF) bundles Brotli."}
       - product: ColdFusion
         key: adobe/coldfusion
+        detail: "Adobe's package catalog names the jars of every installable package and is read for ColdFusion 2023 and 2025. The core server's own libraries, Tomcat among them, are not in it."
+        where: "The lib and cfusion/lib folders of an installation, or the notices file beside them."
         guesses:
           - {component: spring-framework, confidence: possible, basis: "Java EE server bundling many Java libraries."}
-          - {component: commons-text, confidence: possible, basis: "Common transitive dependency of Java servers."}
           - {name: Apache Tomcat, confidence: likely, basis: "ColdFusion's built-in web server is Tomcat-based."}
 
   - supplier: JetBrains
@@ -296,19 +273,6 @@ vendors:
           - {component: libwebp, confidence: likely, basis: "The dashboard is an Electron app; Electron bundles Chromium and libwebp."}
           - {component: brotli, confidence: likely, basis: "Chromium (via Electron) bundles Brotli."}
           - {component: openssl, confidence: possible, basis: "The Linux VM and helper tools; may be BoringSSL or Go crypto instead."}
-
-  - supplier: Axis Communications
-    blocked: not-published
-    detail: "Per-model open source text files exist only for legacy firmware (5.x); AXIS OS has none public."
-    where: "Device web UI > About > Open source licenses, or the license file in the firmware package."
-    products:
-      - product: AXIS OS
-        key: axis/os
-        guesses:
-          - {component: openssl, confidence: likely, basis: "HTTPS, 802.1X and signed firmware on a Linux-based camera OS."}
-          - {component: glibc, confidence: possible, basis: "Linux-based; the C library is not public."}
-          - {component: curl, confidence: possible, basis: "Common in Linux camera firmware for uploads and cloud services."}
-          - {component: openssh, confidence: possible, basis: "SSH can be enabled on AXIS OS devices."}
 
   - supplier: Nutanix
     blocked: not-published

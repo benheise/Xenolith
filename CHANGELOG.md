@@ -3,6 +3,94 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-25: "Fix released" only where the vendor says so
+
+Ben asked for the statements on the live site that wrongly said "Fix released" to be fixed, and for more reviewers and
+checks so that it stays that way. We had put them at 164. They were 321: the vendor had only announced the update, had
+refused one, had it for other models or only in new hardware, or said that the product isn't affected (53). 144 came from
+Cisco's advisories, 74 from ABB's, 50 from Siemens', 43 from CISA's, 6 from Schneider Electric's and 4 from SICK's. 207
+other statements were wrong the other way round and now say that a fix is out.
+- **Read again:** 22 independent reviewers, AI agents that had not seen the work before, compared the census with the
+  advisories. A second program, written apart from the first one, looked for words that speak against "an update is out" in
+  all 10,000 vendor advisories and disputed 507 of them; the reviewers read every one, and 122 had a wrong "Fix released"
+  for some product or CVE. General rules put right what a rule can read, and `catalog/csaf_corrections.yaml` holds the
+  rest: 299 entries, each with the vendor's words.
+- **How often it was still wrong:** of 120 random watchlist statements none was, of 120 random ones from vendors' advisories
+  8 were, and of 68 random ones from all sources 3. After those were corrected, with others of their kind, a new sample of
+  120 from vendors' advisories still had 7: one "Fix released" of 90, and six that were too pessimistic or named a
+  workaround where the advisory only says whom to ask. They are corrected as well.
+- **Known answers:** 8,043 of the statements that they read are in `catalog/known_answers.jsonl`, with the words that
+  decide. `python -m xenolith audit` compares the census with them, and the two separate readings of each vendor's
+  advisories with each other. It runs on every pull request, before and after each refresh, and on the site's pages:
+  pages that contradict a known answer aren't published.
+- **Hold:** when one read of a source turns more than 5% of its answers around, or brings many settled flaws back, the
+  stored statements stay until somebody has looked. So they do when a statement turns around that somebody had checked.
+  The site is published with the statements from before, and the run ends red so that somebody hears of it.
+- **Every week** fresh reviewers compare a sample of statements with their sources. `data/history/reviews.jsonl` keeps the
+  count.
+- **Smaller corrections:** the X-Force notes in the Dutch NCSC's files, which tell the user of an IBM product to take a
+  newer Log4j or Spring, no longer count as IBM's fix (about 1,000 statements). A Red Hat release takes in what Red Hat
+  says of its repositories: RHEL 6 read "Not affected" for Heartbleed, which has a fix there. Hitachi Vantara's Java4Shell
+  alert has a fix for VSP 360 and clears seven servers since 3 December; we still had its November text.
+
+## 2026-12-24: Every published CVE, the rest of KEV, and what vendors say about each
+
+Ben asked for every CVE and KEV entry in the census, with the vendors' "affected / not affected" statements and SBOMs
+that go with them, and for a panel of independent reviewers to find sources we don't use. The rules and commands are in
+`CONTRIBUTING.md` and `README.md`, and every source's terms are in `DATA_LICENSE.md` and on the About tab.
+- **Every CVE has a page:** all 433,932 published CVEs, 427,046 of them with a severity score. A CVE without a score in
+  its record takes NVD's, and the page says whose it is. An ID that the CVE Program withdrew keeps its page when a vendor
+  still names it; the page says so, and the ID counts in no list.
+- **The rest of KEV:** the 430 exploited flaws that the watchlist's rules leave out are in too, so all 1,867 are. They
+  have a card and a score, say that nobody has reviewed them, and don't compete for the Threats top 15.
+- **What vendors say:** 4.57 million statements, each about one product and one CVE, for 137,259 CVEs. They come from Red
+  Hat, SUSE, Ubuntu, Debian, Amazon Linux, Microsoft, Azure Linux, Apple, Kubernetes, Google Kubernetes Engine, Intel,
+  GitHub Enterprise Server, Istio, Solr, Docker Hardened Images, RTI Connext, the Dutch NCSC and the CSAF advisories of
+  59 vendors. Each leads to the vendor's own machine-readable file. Four statuses are new: "No fix planned", "Affected,
+  fix not stated" (the source doesn't say clearly whether there is a fix), "Not affected in part" (it clears some versions
+  or packages only) and, on a product's page, "Fixed in part" (some of its packages or releases have a fix and others are
+  open).
+- **Products:** 150,280 have a list of their CVEs, up from 5,776. The registry reads every CVE record now, not only recent
+  ones, and grew from 17,453 to 39,179 products; a search also finds the 135,156 others, most of which only one or two
+  CVEs name.
+- **Corrected watchlist statements:** the vendor's own words now decide what a remedy is and which product it is for, not
+  only the category it was filed under: see the entry above. 221 rows from Red Hat had said "Workaround only" where Red Hat
+  writes that it has none, and 135 rows that said so, most of them CISA's, have an update.
+- **The build with the fix on Azure Linux:** Microsoft's files list as fixed the build that was current when the CVE came
+  out, which as a rule still has the flaw. 27 of the 65 "Fix released" rows named a build older than the one Microsoft's
+  own text says to install: Apache 2.4.71 for CVE-2026-137827, which is fixed in 2.4.72. They name that one now. For about
+  one kernel CVE in 17 it is still older than the upstream release with the fix (6.6.162.1 for CVE-2026-99484, fixed in
+  6.6.163). Microsoft may have taken the change over early, so the page shows what its file says.
+- **Mistakes in vendors' files:** `catalog/csaf_corrections.yaml` lists what a person had to read, with the evidence for
+  each: ten wrong CVE IDs in eight files, files that name a product under another maker, and the remedies whose words no
+  rule can tell apart.
+- **Watchlist statements:** three more CSAF sources: Palo Alto Networks, Trend Micro, and CERT@VDE, which publishes for
+  German industrial vendors such as Phoenix Contact, WAGO and CODESYS.
+- **SBOMs and component lists:** 74 more, 616 in all: Atlassian Data Center, SonarQube, Neo4j, Rancher, TrueNAS, MongoDB,
+  ArcGIS Enterprise, Magento, ColdFusion, AXIS OS, Proxmox, OPNsense and others. New rule types read the SBOM attached to
+  a vendor's container image, a file that goes with each git tag, and the packages an appliance installs from its
+  vendor's repository.
+- **Libraries inside products:** the versions in every stored list are compared with the ranges that OSV.dev and NVD
+  publish. 221 products list an affected version for at least one of 17,263 CVEs. A match is shown as a lead beside what
+  the vendor says, never as a statement. A package that only shares a program's name (`elasticsearch` on npm, `minio` on
+  PyPI) no longer counts as that program.
+- **Who uses a CVE, and detection rules:** the groups, campaigns and ransomware that public reports name (285 CVEs), and the
+  Suricata, Sigma, Splunk, YARA, CrowdSec, Sentinel, Elastic and Google SecOps rules that name a CVE (3,133 CVEs). Only
+  an index with links is stored.
+- **Daily refresh:** new steps for the CVE list, KEV, the vendor feeds, library advisories and detection rules. The site's
+  files for every CVE are made when the site is published and aren't committed. A site that asks for fewer requests is
+  left alone until the next run, and the site says how many files are still to be read: Microsoft's can run days behind
+  after a Patch Tuesday.
+- **Supplier names:** suppliers that sources spell several ways are merged (Huawei, TP-Link, Barracuda, TIBCO, and cPanel
+  under WebPros, among others). Old product links forward.
+- **Left out because of their terms:** Oracle's CSAF files, NetApp's advisory API, IBM's AIX advisories, and the pages of
+  Splunk, Elastic, MongoDB, Grafana, Nutanix, SAP, Synology and others, whose terms forbid or restrict automated reading
+  or reuse; and Chainguard's feed, which allows no derived works. The SBOMs of Kong and Raspberry Pi OS lie on hosts that
+  close them to crawlers. Dell, Lenovo, Juniper, F5, Citrix and others refuse automated clients.
+- **An open question about terms:** the website terms of Amazon, Microsoft and Palo Alto Networks are stricter than the
+  CSAF files those companies publish for machines to read. The files are read, for facts only; `DATA_LICENSE.md` quotes
+  both sides.
+
 ## 2026-12-24: Daily watch
 
 - **Forgejo:** added for CVE-2026-159194 (9.9, needs an account), which its CVE record says was exploited in December.

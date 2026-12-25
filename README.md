@@ -13,7 +13,8 @@ When a vulnerability lands in a widely embedded component (Log4Shell in 2021, PH
 Xenolith keeps that table permanently, indexed by component, so the next incident starts from what is already known. Every entry is a **sourced statement**: one claim, from one source, with a link and a date.
 
 - **Covers:** commercial and closed-source *products*: appliances, firmware, enterprise and hosted software, management consoles.
-- **Doesn't cover:** open source *packages* (libraries, frameworks, distro packages, base images). Use [deps.dev](https://deps.dev/), [ecosyste.ms](https://ecosyste.ms/), [OSV.dev](https://osv.dev/), the [GitHub Advisory Database](https://github.com/advisories) or [Repology](https://repology.org/) for those.
+- **Every CVE has a page:** all published CVEs, with what vendors say about each one, product by product (affected, fixed, no fix planned, not affected), the products whose component lists name an affected library version, the groups known to use it and the detection rules that name it.
+- **Doesn't cover:** open source *packages* (libraries, frameworks, distro packages, base images) as entries of their own. Use [deps.dev](https://deps.dev/), [ecosyste.ms](https://ecosyste.ms/), [OSV.dev](https://osv.dev/), the [GitHub Advisory Database](https://github.com/advisories) or [Repology](https://repology.org/) for those.
 
 In geology, a xenolith is a fragment of foreign rock sealed inside a host rock: the copy of PHP inside a firewall's management console, the Brotli decoder bundled into an IDE, the Log4j jar buried in an appliance.
 
@@ -49,6 +50,9 @@ catalog/components.yaml       watchlist: components, the CVEs that identify them
         │                                  │
 CVE records + CISA KEV ──► data/spine/products.ndjson       (product registry with CPEs, ranked by KEV and CVE counts)
                                            │
+Every other CVE: data/cves/ (one line each) · data/statements/ (vendors' answers) · data/libraries/ (affected
+library versions, compared with stored component lists) · data/signals/ (who uses it, what detects it)
+                                           │
                     identity aliases + CPE links merge each product onto one page
                                            ▼
                              docs/  (static search site on GitHub Pages, rebuilt daily)
@@ -56,35 +60,41 @@ CVE records + CISA KEV ──► data/spine/products.ndjson       (product regis
 
 1. **Component watchlist.** [`catalog/components.yaml`](catalog/components.yaml) lists widely embedded components, the CVEs that identify them, the names they appear under in notices, and the affected version ranges from each CVE record.
 2. **Vendor advisories (automated).** A crawler reads CSAF 2.x feeds from Cisco, Microsoft, Red Hat, Siemens, Schneider Electric, ABB, SICK, CISA and every provider on BSI's CSAF aggregator. A vendor's status for a watchlist CVE is a statement about whether the product embeds the component. The crawl is incremental.
-3. **Vendor open source notices (automated).** "Open Source Used In" documents, OSS listings and third-party notices are the closest public stand-in for an SBOM of a closed product. `python -m xenolith notices` fetches the documents in [`catalog/notices.yaml`](catalog/notices.yaml) (PDF, HTML, text, CycloneDX, SPDX), keeps the **full** component list and matches it against the watchlist. Sources so far: NetApp (NOTICE reports for ONTAP, Active IQ Unified Manager, SnapCenter, SANtricity (E-Series), Element and more than a dozen other products, discovered from its open source site), Extreme Networks (an Open Source Declaration for each release of about 50 products), Veeam (component lists for 18 products), Palo Alto Networks (every OSS listing), Elastic (per-release dependency reports), Apple (the open source projects in each macOS and iOS release, with upstream versions resolved from Apple's GitHub mirrors), NVIDIA networking (MLNX_OFED, ConnectX firmware, MFT, HPC-X, UFM and the other components listed on each release's legal page), Ivanti (Connect Secure, Secure Access Client, Neurons for ITSM and Service Director attribution reports), BMC Helix (Innovation Suite, the platform under Helix ITSM, and Operations Management), Zimbra Collaboration, Commvault, Axway Gateway, Siemens Smart Infrastructure (Desigo, APOGEE, MSIB Readme-OSS documents), CyberArk PAM (its Common Criteria Security Target), OpenText Fortify, WatchGuard Fireware, ManageEngine ADSelfService Plus, SolarWinds Dameware and Serv-U, Tenable, F5 BIG-IP and Citrix NetScaler, JetBrains (TeamCity, YouTrack, Hub, IDE Services, Datalore Enterprise and the IDEs, from the release API behind its third-party software page) and Oracle (the Licensing Information User Manual of each Fusion Middleware 14.1.2 product: WebLogic Server, HTTP Server, SOA Suite and 20 more), GitLab (the Omnibus license manifest of each self-managed release: nginx, OpenSSL, curl, PostgreSQL and every Ruby, Go and JavaScript dependency), JFrog (the OpenJDK and Tomcat versions bundled in each Artifactory release) and Red Hat (the public SPDX SBOMs of its customer-run products: Keycloak, JBoss EAP and Web Server, AMQ, Data Grid, Satellite, Ansible Automation Platform, Quay and more). Vendors checked and found not crawlable are listed at the bottom of that file.
+3. **Vendor open source notices (automated).** "Open Source Used In" documents, OSS listings and third-party notices are the closest public stand-in for an SBOM of a closed product. `python -m xenolith notices` fetches the documents in [`catalog/notices.yaml`](catalog/notices.yaml) (PDF, HTML, text, CycloneDX, SPDX, Excel, also inside archives), keeps the **full** component list and matches it against the watchlist. Sources so far: NetApp (NOTICE reports for ONTAP, Active IQ Unified Manager, SnapCenter, SANtricity (E-Series), Element and more than a dozen other products, discovered from its open source site), Extreme Networks (an Open Source Declaration for each release of about 50 products), Veeam (component lists for 18 products), Palo Alto Networks (every OSS listing), Elastic (per-release dependency reports), Apple (the open source projects in each macOS and iOS release, with upstream versions resolved from Apple's GitHub mirrors), NVIDIA networking (MLNX_OFED, ConnectX firmware, MFT, HPC-X, UFM and the other components listed on each release's legal page), Ivanti (Connect Secure, Secure Access Client, Neurons for ITSM and Service Director attribution reports), BMC Helix (Innovation Suite, the platform under Helix ITSM, and Operations Management), Zimbra Collaboration, Commvault, Axway Gateway, Siemens Smart Infrastructure (Desigo, APOGEE, MSIB Readme-OSS documents), CyberArk PAM (its Common Criteria Security Target), OpenText Fortify, WatchGuard Fireware, ManageEngine ADSelfService Plus, SolarWinds Dameware and Serv-U, Tenable, F5 BIG-IP and Citrix NetScaler, JetBrains (TeamCity, YouTrack, Hub, IDE Services, Datalore Enterprise and the IDEs, from the release API behind its third-party software page) and Oracle (the Licensing Information User Manual of each Fusion Middleware 14.1.2 product: WebLogic Server, HTTP Server, SOA Suite and 20 more), GitLab (the Omnibus license manifest of each self-managed release: nginx, OpenSSL, curl, PostgreSQL and every Ruby, Go and JavaScript dependency), JFrog (the OpenJDK and Tomcat versions bundled in each Artifactory release) and Red Hat (the public SPDX SBOMs of its customer-run products: Keycloak, JBoss EAP and Web Server, AMQ, Data Grid, Satellite, Ansible Automation Platform, Quay and more). SBOMs also come from vendors' own container images (Atlassian Data Center products, SonarQube, Neo4j, Zabbix, WebSphere Liberty and others), from release pages and repositories (AXIS OS, Rancher, TrueNAS, MongoDB Server, Esri ArcGIS, Magento, Argo CD) and from the package repositories that appliances update from (Proxmox, XCP-ng, OPNsense). Vendors checked and found not crawlable are listed at the bottom of that file.
 4. **Incident trackers (seed data).** NCSC-NL php2shell and log4shell, and CISA's log4j-affected-db, imported with full provenance.
 5. **Community submissions.** Statements and SBOMs contributed by pull request (see [Contribute](#contribute)).
-6. **Product registry.** Vendor/product names from CNA-published CVE records and the CISA KEV catalog, ranked by exploitation, with the CPE identifiers the CNA or CISA's ADP container gives them. Products with no composition data yet are listed too, which makes the gaps visible.
+6. **Product registry.** Vendor/product names from CNA-published CVE records and the CISA KEV catalog, ranked by exploitation, with the CPE identifiers the CNA, CISA's ADP container or NVD gives them. Products with no composition data yet are listed too, which makes the gaps visible. A product that only one or two CVEs name is kept as a name with its CVEs (`products_few.tsv`), so a search finds it.
 7. **Vulnerable-version check.** When a notices file or SBOM lists a component version inside a CVE's affected range, the statement is flagged "Vulnerable version listed". Vendors often backport fixes without changing the version string, so this is a reason to ask the vendor, not proof of exposure. Linux distribution packages are never range-checked: an SBOM entry from a dpkg, rpm or apk database (by its purl or the scanner's package type), or a version only a package manager writes (`2.36-9+deb12u13`, `3.0.7-27.el9`, `1.2.12-r3`), says nothing about a CVE range, because distributions backport fixes. Only a component's upstream-versioned copies are checked.
 8. **One page per product.** Supplier and product names are canonicalized ([`catalog/identity.yaml`](catalog/identity.yaml): legal suffixes, repeated vendor names, aliases like Pulse Connect Secure → Connect Secure). Entries that share a CPE vendor:product (from CVE records or vendor CSAF product trees) are then linked automatically, with guards against generic CPEs, mismatched names and different release numbers. Every link is listed in `docs/data/crosswalk.json`.
-9. **Static site.** `python -m xenolith build` writes JSON for the single-page search UI in `docs/`. A daily GitHub Actions run refreshes everything and republishes.
+9. **Every CVE.** `data/cves/` holds one line for each published CVE. `python -m xenolith statements` reads what vendors publish about all of them ([`catalog/statement_feeds.yaml`](catalog/statement_feeds.yaml): Red Hat, SUSE, Ubuntu, Debian, Amazon, Microsoft, Apple, Kubernetes, Google, Intel, GitHub Enterprise Server, Istio, Solr, Docker Hardened Images, RTI Connext, and about 60 vendors' CSAF advisories). A status is the vendor's: "fixed" is taken only from a sentence that offers the fix to that product. `libraries` reads OSV.dev's advisories, and the build compares them, and NVD's version ranges, with every stored component list: a match is shown as a lead, never as a statement. `signals` indexes public reports of who uses a CVE and the detection rules that name it. Only facts and links are stored ([terms](DATA_LICENSE.md)).
+10. **Checked against the sources.** `python -m xenolith audit` compares the census with several thousand statements that somebody has read in the advisory itself ([`catalog/known_answers.jsonl`](catalog/known_answers.jsonl)), and two separate readings of each vendor's advisories with each other. A page that contradicts them isn't published. A second reader looks for words that speak against "an update is out", and reviewers read a sample of statements every week (`data/history/reviews.jsonl`). [CONTRIBUTING.md](CONTRIBUTING.md) says how to take part.
+11. **Static site.** `python -m xenolith build` writes JSON for the single-page search UI in `docs/`. A daily GitHub Actions run refreshes everything and republishes. The files for every CVE are made at that point and are not committed.
 
 ### Reading a statement
 
 | Status | Meaning |
 |---|---|
 | Affected, no fix | Product contains a vulnerable version; no fix stated |
+| No fix planned | Affected, and the vendor says it won't fix it (CVE and product pages) |
 | Workaround only | Affected; vendor published a mitigation but no fix |
 | Fix released | Product contained the component; vendor has shipped a fixed version |
 | Investigating | Vendor or tracker hasn't concluded |
 | Uses host runtime | Product runs on a copy you install and patch yourself (e.g. a PHP app) |
 | Contains, not assessed | Component is listed in the vendor's notices, an SBOM or a scan; no CVE assessed |
 | Vulnerable version listed | The listed component version falls inside the CVE record's affected range. Confirm with the vendor |
+| Fixed in part | Some of the product's packages or releases have a fix, and others are still open (product pages) |
+| Affected, fix not stated | Affected, and the source doesn't say clearly whether a fix exists: look in the vendor's advisory (CVE and product pages) |
+| Not affected in part | Some versions, packages or editions aren't affected, and nothing is said about the rest (CVE and product pages) |
 | Not affected | Vendor says the product isn't affected |
 | Not present | Vendor says the component isn't in the product at all |
 
-On the site each status is that word beside a small square: vermillion for affected (hatched when there is only a workaround), amber for a host runtime, blue for a fix, sky blue for not affected and not present, hatched grey for investigating, an outline for "contains". A row whose CVEs differ says so under its status ("Fix released, 1 CVE investigating"), and the per-CVE statuses are in the row's detail.
+On the site each status is that word beside a small square: vermillion for affected (hatched when there is only a workaround), amber for a host runtime, blue for a fix (half vermillion when it covers only a part), sky blue for not affected and not present (striped when that covers only a part), hatched grey for investigating, a grey outline for "contains" and a vermillion one for affected with the fix not stated. A row whose CVEs differ says so under its status ("Fix released, 1 CVE investigating"), and the per-CVE statuses are in the row's detail.
 
 Tracker rows are only as current as the tracker (the Log4j trackers were archived in 2022–2023). Always confirm against the vendor's own advisory before acting.
 
 ## Threat score
 
-Every watchlist CVE gets a score from 0 to 100 built from exploitation (CISA KEV, sourced reports,
+Every watchlist CVE, and every other flaw in CISA KEV, gets a score from 0 to 100 built from exploitation (CISA KEV, sourced reports,
 EPSS and LEV), recency, reach across census products, and severity (CVSS plus CISA's automatable
 and technical-impact answers). Each CVE card also shows CISA's SSVC assessment, the BOD 26-04
 deadline pair, public exploit code and a change history. The Threats tab is one ranked table of the 15
@@ -103,12 +113,16 @@ pip install -r requirements.txt
 
 python -m xenolith community --check                   # validate community/ (what pull requests run)
 python -m xenolith notices --only "Example Networks"   # fetch and parse notices documents (incremental)
-python -m xenolith csaf --only Cisco --max-fetch 200   # vendor CSAF feeds (incremental)
-python -m xenolith spine                               # KEV-only registry; add --cves <cvelistV5/cves> for the full one
+python -m xenolith csaf --only Cisco --max-fetch 200   # vendor CSAF feeds, for the watchlist (incremental)
+python -m xenolith statements --only debian            # what vendors say about every CVE (incremental)
+python -m xenolith libraries --only PyPI               # affected versions of open source packages
+python -m xenolith signals --only sigma                # who uses a CVE, and the detection rules that name it
+python -m xenolith spine --cves all_CVEs.zip           # every CVE and the product registry, from cvelistV5's daily archive
 python -m xenolith build                               # write docs/data/
+python -m xenolith audit                               # compare the statements with catalog/known_answers.jsonl
 
 python -m http.server -d docs 8000                     # open http://localhost:8000
-python -m unittest discover -s tests
+python -m pytest -q
 ```
 
 Incident trackers are ingested from local clones: `git clone --depth 1 https://github.com/NCSC-NL/php2shell src/NCSC-NL_php2shell` (likewise `NCSC-NL/log4shell` and `cisagov/log4j-affected-db`), then `python -m xenolith trackers --src src`.
@@ -117,11 +131,15 @@ Incident trackers are ingested from local clones: `git clone --depth 1 https://g
 
 | Path | What |
 |---|---|
-| `catalog/` | Component watchlist with affected ranges, fingerprints, wanted list, data source registry, CSAF provider list, notices document list, identity aliases, extra TLS intermediates |
+| `catalog/` | Component watchlist with affected ranges, the rest of KEV, fingerprints, wanted list, data source registry, CSAF provider list, statement feeds, library names, threat and detection sources, notices document list, identity aliases, extra TLS intermediates |
 | `community/` | Contributions: `assertions.csv`, `sboms/` and `examples/` |
 | `data/assertions/` | Normalized statements per source (NDJSON). The open data dump |
 | `data/notices/`, `data/community_sboms/` | Full component inventories, one JSON file per document or SBOM |
-| `data/spine/products.ndjson` | Product registry |
+| `data/spine/` | Product registry (`products.ndjson`, and `products_few.tsv` for products that only one or two CVEs name), with EPSS, KEV and CISA's assessments for the watchlist |
+| `data/cves/` | One line for every published CVE, and the IDs that were withdrawn |
+| `data/statements/` | What vendors say about every CVE, one folder per feed |
+| `data/libraries/` | Affected versions of open source packages, from OSV.dev and NVD |
+| `data/signals/` | Who uses a CVE and which detection rules name it, as an index with links |
 | `data/state/` | Crawl state so documents are only re-fetched when they change |
 | `docs/` | The GitHub Pages site (`index.html` + generated `data/`) and `presentations/`, the conference deck (PowerPoint and PDF) |
 | `schema/assertion.schema.json` | JSON Schema for one statement |

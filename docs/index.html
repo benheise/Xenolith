@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZahdWRC2vpBpEYTywQcDyKoACqho6/hPGW9P4wuYeqQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SHSDvfifxMbqlcL1W31xHA/p3nGw3vSZwiuhw0v+gv4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -27,7 +27,7 @@
     --accent: #2F6F6A /* 5.8 */; --accent-ink: #FFFFFF; --sel: #EAF3F2; --rule: #E4E4E0; --track: #DCDCD7;
     --crit: #B42318 /* 6.6 */; --high: #B54708 /* 5.4 */; --medium: #7D5D00 /* 6.1 */; --low: #57606A /* 6.4 */;
     /* Vendor-statement bar: Okabe-Ito hues, always printed with their counts. */
-    --st-aff: #D55E00; --st-inv: #8A8A8A; --st-run: #E69F00; --st-fix: #0072B2; --st-not: #56B4E9;
+    --st-aff: #D55E00; --st-wont: #8F3F00; --st-inv: #8A8A8A; --st-run: #E69F00; --st-fix: #0072B2; --st-not: #56B4E9;
     /* Names the census views use. */
     --panel: var(--surface); --muted: var(--ink-2); --line: var(--rule); --chip: #EEEEEA; --edge: var(--ink-3);
     /* Warm and cool accents the Why it matters page and the wanted list use. A vendor's status has its own squares (.sw). */
@@ -69,10 +69,6 @@
   .stats { display: flex; gap: 18px; flex-wrap: wrap; margin: 6px 0 2px; }
   .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: 15px; }
-  .cvelist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
-  .cvelist li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 9px 12px;
-    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-  .cvelist a { font-family: var(--mono); font-weight: 600; min-height: 24px; display: inline-flex; align-items: center; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
   .chip { border: 1px solid var(--edge); background: var(--chip); color: var(--ink); border-radius: 999px;
     padding: 6px 12px; font: inherit; font-size: 15px; cursor: pointer; }
@@ -243,7 +239,7 @@
   .lead .sum { margin: 0; max-width: 68ch; }
   .lead .asof { margin: 0; font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
   .lead .asof .id { white-space: normal; }
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; } .kpis:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .kpi { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .kpi b { font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; }
   .kpi .sub { font-size: 13px; color: var(--ink-3); }
@@ -390,6 +386,29 @@
   .lkverdict { border-bottom: 1px solid var(--rule); padding: 0 0 16px; margin: 0 0 16px; display: flex; flex-direction: column; gap: 4px; max-width: 76ch; }
   .lkverdict b { font-size: 20px; line-height: 1.3; }
   .lkaff { list-style: none; margin: 0; padding: 0; } .lkaff li { padding: 4px 0; overflow-wrap: anywhere; line-height: 1.45; }
+  .cveh { margin: 6px 0 12px; font-size: 28px; } .cveh .id { font-size: inherit; font-weight: 500; white-space: normal; }
+  /* what vendors say about a CVE: one fold a vendor, its rows inside */
+  .said { margin-top: 16px; padding-bottom: 18px; } .said > * + * { margin-top: 10px; } .said .filter { margin: 10px 0 0; } .said .acts { margin-top: 12px; }
+  .fl .sayer { border-top: 1px solid var(--rule); } .fl .sayer:last-child { border-bottom: 1px solid var(--rule); }
+  .fl .sayer > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; padding: 10px 0; font-size: 15px; color: var(--ink); list-style: none; }
+  .sayer > summary::-webkit-details-marker { display: none; }
+  .sayer > summary::before { content: ""; width: 7px; height: 7px; flex: none; margin: 0 4px 0 3px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(-45deg); }
+  .sayer[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+  .sayer > summary:hover b { text-decoration: underline; text-underline-offset: 3px; } .sayer > summary time { margin-left: auto; font-size: 13px; color: var(--ink-3); }
+  .sayer .cnt { display: inline-flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--ink-2); } .sayer .cnt .stw { font-weight: 400; } .sayer .cnt b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .saybody { padding: 0 0 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } .saybody > .tscroll { align-self: stretch; } .saybody:empty { display: none; }
+  .thr.stt.say thead th:nth-child(1) { width: 20%; } .thr.stt.say thead th:nth-child(2) { width: 40%; } .thr.stt.say thead th:nth-child(3) { width: auto; } .thr.stt.say thead th:nth-child(4) { width: 22%; }
+  .say .c-name { line-height: 1.5; overflow-wrap: anywhere; } .say .c-name a { color: var(--ink); } .say .c-src { font-size: 13px; } .say .stw { white-space: normal; }
+  /* the CVEs on a product */
+  .thr.stt.pcv thead th { width: auto; } .pcv .id { font-size: 15px; } .pcv .c-num { white-space: nowrap; font-variant-numeric: tabular-nums; } .pcv .c-num b { font-weight: 600; } .pcv .ev.sub { font-weight: 400; }
+  .invt { width: 100%; border-collapse: collapse; } .invt > tbody > tr > td { padding: 3px 6px 3px 0; overflow-wrap: anywhere; vertical-align: baseline; } .invt td.v { text-align: right; overflow-wrap: anywhere; } .invt td.h { text-align: right; white-space: nowrap; padding-left: 10px; }
+  .invt .linkbtn { font-size: 13px; min-height: 24px; padding: 2px 0; } .invt .hitrow > td { padding: 4px 0 12px; } #invleads { margin: 10px 0 0; } #invleads[hidden] { display: none; }
+  .sig { list-style: none; margin: 0; padding: 0; } .sig li { padding: 3px 0; line-height: 1.45; overflow-wrap: anywhere; } .sigk { display: block; font-size: 13px; color: var(--ink-3); font-weight: 600; margin-top: 4px; }
+  .said section > * + * { margin-top: 8px; } .said section > .btn { align-self: flex-start; } .said section h3 { font-size: 15px; } .thr.stt.pkg thead th:nth-child(1) { width: 38%; } .thr.stt.pkg thead th:nth-child(2) { width: auto; } .thr.stt.pkg thead th:nth-child(3) { width: 22%; }
+  .thr.stt.lst thead th:nth-child(1) { width: 36%; } .thr.stt.lst thead th:nth-child(2) { width: auto; } .thr.stt.lst thead th:nth-child(3) { width: 22%; } .lst .c-name a { color: var(--ink); } .pkg .c-name, .lst .c-name { overflow-wrap: anywhere; line-height: 1.5; } .lst .c-ver { overflow-wrap: anywhere; line-height: 1.5; }
+  .tag13 { font-size: 13px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+  #cves > * + * { margin-top: 10px; } .filter.pcvq { max-width: 320px; margin: 0; }
+  .cvegrid { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; } .cvegrid a { display: inline-block; padding: 4px 0; }
   .hist li { display: flex; gap: 12px; padding: 5px 0; line-height: 1.4; } .hist time { flex: none; width: 92px; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
   /* a vendor's status: a word in ink beside a square that takes its colour from the statement bar */
   .stw { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
@@ -397,9 +416,12 @@
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px var(--ink-3);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .stbar i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .sw-affected { background: var(--st-aff); } .sw-runtime_dependent { background: var(--st-run); } .sw-fixed { background: var(--st-fix); }
+  .sw-affected { background: var(--st-aff); } .sw-no_fix { background: var(--st-wont); } .sw-runtime_dependent { background: var(--st-run); } .sw-fixed { background: var(--st-fix); }
   .sw-not_affected, .sw-absent { background: var(--st-not); }
   .sw-workaround { background: var(--st-aff) repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 5px); }
+  .sw-listed { box-shadow: inset 0 0 0 2.5px var(--st-aff); }
+  .sw-in_part { background: var(--st-not) repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 5px); }
+  .sw-part_fixed { background: linear-gradient(90deg, var(--st-fix) 50%, var(--st-aff) 50%); }
   .sw-under_investigation { background: var(--st-inv) repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 5px); }
   .sw-present, .sw-unknown { box-shadow: inset 0 0 0 1.5px var(--ink-3); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 70%, transparent); }
   .sw.sw-unknown { box-shadow: none; border: 1.5px dotted var(--ink-3); border-color: color-mix(in srgb, currentColor 70%, transparent); }
@@ -453,7 +475,7 @@
   footer { padding: 16px 0 32px; } footer p { margin: 0 0 6px; }
   .flinks { display: flex; gap: 2px 18px; flex-wrap: wrap; margin: 0 0 6px; }
   .flinks a { padding-block: 4px; }
-  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .kpis, .kpis:has(> :nth-child(5):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* 320 pixels wide is the narrowest a page must reflow to. A card never grows past its column,
      and the small CVE table gives up its CVSS column, which the CVE's own page still shows. */
   .list { grid-template-columns: minmax(0, 1fr); } .card { min-width: 0; overflow-wrap: anywhere; }
@@ -482,7 +504,7 @@
     .thr .fig, .thr .ev { font-size: 13px; }
     .thr [data-l]::before { content: attr(data-l) " "; color: var(--ink-3); }
     .thr .c-prod .sub::before, .thr .c-due .sub::before, .thr .c-ev .rw::before { content: "· "; }
-    .thr.stt tbody tr { padding-left: 16px; } .stt .c-st, .stt .c-ver, .stt .c-flaw { flex: 0 0 100%; min-width: 0; }
+    .thr.stt tbody tr { padding-left: 16px; } .stt .c-ev, .stt .c-num { font-size: 13px; } .pcv .c-st { flex: 0 1 auto; } .pcv .c-name { display: flex; gap: 8px; align-items: baseline; } .filter.pcvq { max-width: none; margin-top: 8px; } .stt .c-st, .stt .c-ver, .stt .c-flaw { flex: 0 0 100%; min-width: 0; }
     .stt .c-rep, .stt .c-src, .stt .c-upd, .stt .c-more { font-size: 13px; color: var(--ink-2); white-space: nowrap; text-align: left; } .stt .c-src { white-space: normal; }
     .thr.stt tbody tr.sel { background: var(--sel); }
     .thr.stt tbody tr.drow { display: block; padding: 0 16px 10px; } .stt tr.drow > td { display: block; padding: 0; background: none; }
@@ -550,7 +572,7 @@ function exploitBadge(level, cves) {
 const CONTAINS = new Set(["affected", "workaround", "fixed", "present"]);
 const EVIDENCE = {
   "tracker": "Incident tracker", "vendor-advisory": "Vendor advisory", "vendor-sbom": "Vendor SBOM",
-  "notices-file": "Third-party notices", "binary-scan": "Binary scan", "community": "Community submission"
+  "notices-file": "Third-party notices", "package-index": "Package repository", "binary-scan": "Binary scan", "community": "Community submission"
 };
 const FILTERS = [
   ["all", "All", () => true],
@@ -613,9 +635,14 @@ function staleFeeds(now = Date.now()) {
   if (META.epss_date && days(META.epss_date) > 4) out.push(`EPSS (scores of ${fmtDate(META.epss_date)})`);
   return out;
 }
+// The same for the feeds of vendors' statements and detection rules, by the day each was last read (cvesite.py).
+function staleStatements(now = Date.now()) {
+  return Object.entries((META.counts.every_cve || {}).read || {}).filter(([, day]) => (now - Date.parse(day || "2000-01-01")) / 864e5 > 4).map(([name, day]) => `${name} (last read ${day ? fmtDate(day) : "never"})`);
+}
 function staleNote() {
-  const s = staleFeeds();
-  return s.length ? `<p class="small" role="status"><b>Some feeds are out of date:</b> ${esc(s.join(", "))}. Scores may lag; check the sources before you act.</p>` : "";
+  const s = staleFeeds(), v = staleStatements();
+  return (s.length ? `<p class="small" role="status"><b>Some feeds are out of date:</b> ${esc(s.join(", "))}. Scores may lag; check the sources before you act.</p>` : "")
+    + (v.length ? `<p class="small" role="status"><b>Vendors' statements not read lately:</b> ${esc(v.length > 8 ? `${v.slice(0, 8).join(", ")} and ${v.length - 8} more` : listWords(v))}. A newer fix would not show here.</p>` : "");
 }
 function dateEl(iso) { return `<time datetime="${esc(String(iso).slice(0, 10))}">${esc(fmtDate(iso))}</time>`; }
 function norm(s) { return String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, ""); }
@@ -709,8 +736,11 @@ input.addEventListener("input", () => {
 });
 input.addEventListener("keydown", e => {
   if (e.key === "Enter") {
-    const hit = exactComponent(input.value.trim());
-    if (hit) go({ c: hit.id });
+    clearTimeout(typingTimer);
+    const q = input.value.trim(), cve = CVE_ID.exec(q.toUpperCase());
+    if (cve) return go({ v: cve[0] });
+    const hit = exactComponent(q);
+    go(hit ? { c: hit.id } : q ? { q } : { census: 1 });
   }
 });
 $("#skip").addEventListener("click", e => { e.preventDefault(); (app.querySelector("h1") || app).focus(); });
@@ -759,6 +789,30 @@ function matchProducts(q, limit = 60) {
     if (tokens.every(t => PINDEX[i].includes(t) || (squash(t) && PSQUASH[i].includes(squash(t))))) out.push(PRODUCTS[i]);
   }
   out.sort((a, b) => (b.n > 0) - (a.n > 0) || (b.kev || 0) - (a.kev || 0) || (b.n - a.n));
+  return { total: out.length, items: out.slice(0, limit) };
+}
+
+// The rest of the products, known from CVE records or a vendor's feed alone. The list is read on the first
+// search: {"supplier key|Supplier": [[product, CVEs, in KEV, the product's half of its key unless its name gives it], ...]}.
+let moreList = null;
+function moreProducts() {
+  return moreList || (moreList = loadJSON("data/products_more.json").then(groups => {
+    const items = [], terms = [], squashed = [];
+    for (const [head, products] of Object.entries(groups)) {
+      const at = head.indexOf("|"), sup = head.slice(0, at), s = head.slice(at + 1);
+      for (const [p, cv, kev, rest] of products) {
+        const k = `${sup}/${rest ?? p.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
+        items.push({ k, s, p, cv, kev, n: 0, c: {} });
+        terms.push(norm(`${s} ${p} ${k}`)); squashed.push(squash(`${s} ${p} ${k}`));
+      }
+    }
+    return { items, terms, squashed };
+  }).catch(e => { moreList = null; throw e; }));
+}
+async function matchMore(q, limit = 60) {
+  const tokens = norm(q).split(/\s+/).filter(Boolean), { items, terms, squashed } = await moreProducts();
+  const out = tokens.length ? items.filter((_, i) => tokens.every(t => terms[i].includes(t) || (squash(t) && squashed[i].includes(squash(t))))) : [];
+  out.sort((a, b) => (b.kev || 0) - (a.kev || 0) || b.cv - a.cv);
   return { total: out.length, items: out.slice(0, limit) };
 }
 
@@ -822,12 +876,13 @@ async function showSearch(q) {
   const prods = matchProducts(q);
   const idx = await inventoryIndex();
   const nhits = noticeMatches(idx, q);
-  const rowsBy = await noticeRows(idx, nhits);
+  const [rowsBy, rest] = await Promise.all([noticeRows(idx, nhits), matchMore(q).catch(() => null)]);
   if (input.value.trim() !== q) return;   // a newer search replaced this one
-  statusEl.textContent = `${comps.length} component${comps.length === 1 ? "" : "s"}, ${fmt(prods.total)} product${prods.total === 1 ? "" : "s"}, ${nhits.length} notices name${nhits.length === 1 ? "" : "s"} match`;
+  const found = prods.total + (rest ? rest.total : 0);
+  statusEl.textContent = `${comps.length} component${comps.length === 1 ? "" : "s"}, ${fmt(found)} product${found === 1 ? "" : "s"}, ${nhits.length} notices name${nhits.length === 1 ? "" : "s"} match`;
   let html = `<h1 class="sr-only">Search results for ${esc(q)}</h1>`;
   if (/^(CVE-\d{4}-\d{4,}|GHSA(-[a-z0-9]{4}){3})$/i.test(q.trim())) {
-    html += `<div class="notice">Open ${cveLink(q.trim().toUpperCase())}: its score, evidence of exploitation, EPSS, CVSS and the products that have made a statement.</div>`;
+    html += `<div class="notice">Open ${cveLink(q.trim().toUpperCase())}: its score, evidence of exploitation, EPSS, CVSS, and which products vendors say are affected, fixed or not affected.</div>`;
   }
   if (exact) {
     html += `<div class="notice">“${esc(q)}” is <b>${esc(exact.name)}</b>. <a href="#c=${encodeURIComponent(exact.id)}">See every product that embeds it</a></div>`;
@@ -840,8 +895,13 @@ async function showSearch(q) {
     html += `<h2>Products${prods.total > prods.items.length ? ` <span class="muted small">(first ${prods.items.length} of ${fmt(prods.total)})</span>` : ""}</h2>`;
     html += `<div class="list">${prods.items.map(p => productCard(p, q)).join("")}</div>`;
   }
-  if (!comps.length && !prods.total && !nhits.length) {
-    html += `<p class="muted">Nothing matches “${esc(q)}”. The census only covers commercial products and the components on the
+  if (rest && rest.total) {
+    html += `<h2>Also in CVE records and vendors' feeds${rest.total > rest.items.length ? ` <span class="muted small">(first ${rest.items.length} of ${fmt(rest.total)})</span>` : ""}</h2>
+      <p class="small muted">Products the census knows from their CVEs alone, with nothing yet on what is inside them.</p>
+      <div class="list">${rest.items.map(p => productCard(p, "")).join("")}</div>`;
+  } else if (!rest) html += `<p class="muted">The longer product list did not load, so some products may be missing here.</p>`;
+  if (!comps.length && !found && !nhits.length) {
+    html += `<p class="muted">Nothing matches “${esc(q)}”. The census covers products with a CVE, a vendor statement or published notices, and the components on the
       <a href="${REPO}/blob/main/catalog/components.yaml" target="_blank" rel="noopener">watchlist</a>.
       For open source packages, try <a href="https://deps.dev/" target="_blank" rel="noopener">deps.dev</a> or
       <a href="https://osv.dev/" target="_blank" rel="noopener">OSV.dev</a>.</p>`;
@@ -882,7 +942,7 @@ function productCard(p, q) {
   const vr = new Set(p.vr || []);
   const badges = comps.length
     ? comps.map(([cid, st]) => `<span class="cst"><i class="sw sw-${esc(st)}" aria-hidden="true"></i>${esc(compName(cid))}: ${vr.has(cid) && st === "present" ? `<b>vulnerable version listed</b>` : esc((VERDICTS[st] || st).toLowerCase())}</span>`).join("")
-    : `<span class="small muted">${p.inv ? "No watchlist components listed" : "No composition data yet"}</span>`;
+    : p.inv ? `<span class="small muted">No watchlist components listed</span>` : "";
   const exploits = Object.entries(p.x || {}).map(([cid, level]) => exploitBadge(level, [compName(cid)])).join("");
   const facts = [];
   if (p.inv) facts.push(`${fmt(p.inv)} components in vendor notices`);
@@ -1063,13 +1123,19 @@ function rowProv(r) {
 
 // ---------------------------------------------------------------- product view
 async function showProduct(key) {
-  const p = PBYKEY.get(key);
+  let p = PBYKEY.get(key);
   if (!p) {
-    // The product may have been renamed or joined with another: go to its current address.
-    const seq = routeSeq, to = await loadJSON("data/moved.json").then(m => Object.hasOwn(m, key) ? m[key] : "", () => null);
+    // Not in the product list. It may be known from CVE records or a vendor's feed alone; or it was renamed
+    // or joined with another, and its old address leads to the current one.
+    const seq = routeSeq;
+    let own, to;
+    try { [own, to] = await Promise.all([productCves(key), loadJSON("data/moved.json").then(m => Object.hasOwn(m, key) ? m[key] : "")]); }
+    catch { if (seq === routeSeq) { statusEl.textContent = "Could not look this product up. Check your connection and reload."; app.innerHTML = ""; } return; }
     if (seq !== routeSeq) return;
-    if (to === null) { statusEl.textContent = "Could not check whether this product moved. Check your connection and reload."; app.innerHTML = ""; return; }
-    if (PBYKEY.has(to)) { history.replaceState(null, "", `#p=${encodeURIComponent(to)}`); return showProduct(to); }
+    if (own) p = { k: key, s: own.s, p: own.p, c: {}, cv: own.v.length, kev: Object.keys(own.k || {}).length, vs: own.v.length - own.t.split("-").length + 1 + (own.n || []).length };
+    else if (to) { history.replaceState(null, "", `#p=${encodeURIComponent(to)}`); return showProduct(to); }
+  }
+  if (!p) {
     statusEl.textContent = ""; app.innerHTML = `<h1>Unknown product</h1><p class="muted">The census has no product with this address. <a href="#census">Browse the census</a> or use the search box.</p>`; return; }
   statusEl.textContent = `Loading ${p.p}…`;
   const comps = Object.keys(p.c || {});
@@ -1094,8 +1160,9 @@ async function showProduct(key) {
     all.length ? tile(open, "statements with no fix", [[own("fixed"), "fixed"], [own("not_affected") + own("absent"), "not affected"],
       [count("under_investigation"), "still under investigation"], [own("runtime_dependent"), "on the host's runtime"], [own("present") + own("unknown"), "not assessed"]]
       .filter(x => x[0]).map(x => `${fmt(x[0])} ${x[1]}`).concat(vuln ? [`${fmt(vuln)} with a component version in a vulnerable range`] : []).join(", ")) : "",
-    p.cv ? tile(p.cv, `CVE${p.cv === 1 ? "" : "s"} name this product`, `${fmt(p.kev || 0)} of them in CISA KEV`, p.kev ? "kev" : "all") : "",
-    p.inv ? tile(p.inv, "components in its notices", "from the vendor's own third-party notices", "inv") : "",
+    p.cv || p.vs ? tile(p.cv, `CVE${p.cv === 1 ? "" : "s"} on this product`, `${fmt(p.kev || 0)} in CISA KEV; ${p.vs ? `a statement on ${fmt(p.vs)}` : "no statement on any"}`, p.kev ? "kev" : p.cv ? "all" : "clear") : "",
+    p.inv ? tile(p.inv, "components it lists", "in the vendor's own open source notices, SBOM or package repository", "inv") : "",
+    p.lc ? tile(p.lc[1], `CVE${p.lc[1] === 1 ? "" : "s"} in the library versions it lists`, p.lc[1] ? `${fmt(p.lc[0])} component${p.lc[0] === 1 ? "" : "s"}, ${fmt(p.lc[2])} in CISA KEV; a lead to check, not a finding` : "in its newest list; older ones have some", "lib") : "",
   ].join("");
   // The flaw a statement is about: the incident its first CVE belongs to, and whether CISA lists any of them.
   const flawOf = r => {
@@ -1143,8 +1210,9 @@ async function showProduct(key) {
         <tbody role="rowgroup" id="prows">${all.map(row).join("")}</tbody></table></div>
       <div class="take"><span id="pst-count" role="status" aria-live="polite"></span>${all.length > PAGE ? `<button type="button" class="btn" id="pst-all">Show all ${fmt(all.length)}</button>` : ""}</div>
     </section>` : ""}
-    ${comps.length || p.inv ? "" : `<p class="notice">No composition data for this product yet. It is listed because it appears in CVE records or the CISA KEV catalog.</p>`}
-    <div class="duo"><section class="box" id="inventory"></section>${p.cv ? `<section class="box" id="cves"></section>` : ""}</div>
+    ${comps.length || p.inv ? "" : `<p class="notice">No composition data for this product yet. It is listed because CVE records, CISA KEV or its vendor's security feed name it.</p>`}
+    ${p.cv || p.vs ? `<section class="sect" id="cves" aria-labelledby="pcv-title"></section>` : ""}
+    <div class="duo"><section class="box" id="inventory"></section></div>
     <p class="small muted" style="margin-top:18px">Know what this product embeds? <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute a notices link, statement or SBOM</a>
       or <a href="${esc(issue)}" target="_blank" rel="noopener">open an issue</a> with a source link.</p>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({ census: 1 }));
@@ -1176,131 +1244,241 @@ async function showProduct(key) {
     });
     apply();
   }
-  if (p.inv) renderInventory(key);
-  const list = p.cv ? renderProductCves(p) : null;
+  // The vendor's answers in the reviewed rows above, for the CVEs of the libraries it lists.
+  const answers = new Map(), AS = { affected: "a", workaround: "w", under_investigation: "i", fixed: "f", not_affected: "n" };
+  for (const r of all) for (const [cve, st] of Object.entries(r.c || {})) if (AS[st]) answers.set(cve, worse(answers.get(cve), AS[st]));
+  const parts = p.inv ? renderInventory(p, answers) : null;
+  const list = p.cv || p.vs ? renderProductCves(p) : null;
   app.querySelectorAll("[data-jump]").forEach(el => el.addEventListener("click", async () => {
     const smooth = { behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" };
-    if (el.dataset.jump === "inv") { const inv = $("#inventory"); if (inv) inv.scrollIntoView(smooth); return; }
+    if (el.dataset.jump === "inv" || el.dataset.jump === "lib") {
+      await parts;
+      const inv = $("#inventory"), leads = el.dataset.jump === "lib" && inv && inv.querySelector('[data-leads="cve"]');
+      if (leads) leads.click();
+      if (inv) inv.scrollIntoView(smooth);
+      return;
+    }
     await list;
-    const box = $("#cves"), toggle = box && box.querySelector(`[data-kev="${el.dataset.jump === "kev" ? 1 : 0}"]`);
+    const box = $("#cves"), toggle = box && box.querySelector(`[data-pcv="${el.dataset.jump}"]`);
     if (toggle) toggle.click();
     if (box) box.scrollIntoView(smooth);
   }));
 }
 
-// The CVE IDs behind a product's counts live in one of 256 files, picked by the same FNV-1a
-// hash as the inventory index.
+// The CVEs behind a product's counts live in one of 1,024 files, picked by the same FNV-1a hash as the
+// inventory index. A product with thousands of CVEs has a file of its own, and the first file names it.
 const cveShards = new Map();
 async function productCves(key) {
-  const id = nameShard(key, 256).toString(16).padStart(2, "0");
-  if (!cveShards.has(id)) cveShards.set(id, loadJSON(`data/product_cves/${id}.json`).catch(() => ({})));
-  return (await cveShards.get(id))[key] || null;
+  const id = nameShard(key, 1024).toString(16).padStart(3, "0"), read = path => {
+    if (!cveShards.has(path)) cveShards.set(path, loadJSON(path).catch(e => { cveShards.delete(path); if (/HTTP 404$/.test(e.message)) return {}; throw e; }));
+    return cveShards.get(path);
+  };
+  const entry = (await read(`data/product_cves/${id}.json`))[key];
+  return entry && entry.big ? read(`data/product_cves/big/${encodeURIComponent(entry.big)}.json`) : entry || null;
 }
 let TRACKED = null;
 function trackedCves() {
   if (!TRACKED) TRACKED = new Set(META.components.flatMap(c => (c.incidents || []).flatMap(i => i.cves || [])));
   return TRACKED;
 }
-async function renderProductCves(p) {
+// Evidence of exploitation, one letter a CVE (xenolith/cvesite.py), strongest first.
+const XLETTERS = { k: ["exploited", "In CISA KEV"], a: ["exploited", "Exploited"], m: ["poc", "Exploit module public"], p: ["poc", "Proof of concept"], n: ["none", "None known"] };
+const XORDER = Object.keys(XLETTERS);
+const PCV_SORTS = [
+  ["risk", "Exploited first", (a, b) => XORDER.indexOf(a.x) - XORDER.indexOf(b.x) || (b.k || "").localeCompare(a.k || "") || (b.e ?? -1) - (a.e ?? -1) || (b.s ?? -1) - (a.s ?? -1) || a.i - b.i],
+  ["new", "Newest first", (a, b) => a.i - b.i],
+  ["cvss", "Highest CVSS", (a, b) => (b.s ?? -1) - (a.s ?? -1) || a.i - b.i],
+  ["epss", "Highest EPSS", (a, b) => (b.e ?? -1) - (a.e ?? -1) || a.i - b.i],
+];
+const PCV_FILTERS = [
+  ["all", "All", () => true],
+  ["kev", "In CISA KEV", r => !!r.k],
+  ["exp", "Exploited, or exploit public", r => r.x !== "n"],
+  ["open", "No fix from the vendor", r => "adwi".includes(r.t)],
+  ["mixed", "Fixed in part", r => r.t === "m"],
+  ["fixed", "Fixed", r => r.t === "f"],
+  ["listed", "Fix not stated", r => r.t === "l"],
+  ["part", "Not affected in part", r => r.t === "p"],
+  ["silent", "No statement", r => r.t === "-"],
+  ["clear", "Not affected", null],
+];
+// A product's CVEs as a table: exploitation, CVSS, EPSS and the answer given for it. A row is {v, x, k, s, e, t}.
+function cveRows(rows, epss, caption, tag = () => "") {
+  return `<div class="tscroll"><table class="thr stt pcv" role="table"><caption class="sr-only">${esc(caption)}</caption><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">CVE</th><th role="columnheader" scope="col">Exploitation</th>
+    <th role="columnheader" scope="col">CVSS</th>${epss ? `<th role="columnheader" scope="col">EPSS</th>` : ""}<th role="columnheader" scope="col">Statement</th></tr></thead><tbody role="rowgroup">${rows.map(r => `<tr role="row"><th role="rowheader" scope="row" class="c-name"><a class="id" href="#v=${r.v}">${r.v}</a>${tag(r.v)}</th>
+    <td role="cell" class="c-ev"><span class="ev${r.x === "n" ? " sub" : ""}">${r.x === "n" ? "" : `${ico(XLETTERS[r.x][0])} `}${XLETTERS[r.x][1]}</span>${r.k ? ` <span class="sub">${shortEl(r.k)}</span>` : ""}</td>
+    <td role="cell" class="c-num" data-l="CVSS">${r.s != null ? `<b>${r.s.toFixed(1)}</b> <span class="sub">${sevWord(r.s)}</span>` : `<span class="sub">none</span>`}</td>
+    ${epss ? `<td role="cell" class="c-num" data-l="EPSS">${r.e != null ? `<b>${r.e >= 99.9 ? "99.9" : r.e}%</b>` : `<span class="sub">none</span>`}</td>` : ""}
+    <td role="cell" class="c-st">${r.t === "-" ? `<span class="sub">no statement</span>` : sayMark(r.t)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+async function renderProductCves(p, start) {
   const box = $("#cves");
   if (!box) return;
-  const d = await productCves(p.k);
+  const head = `<div class="hd"><h2 id="pcv-title">CVEs on this product</h2><span class="sub13">From CVE records, CISA KEV and vendors' security feeds, whatever component the bug is in</span></div>`;
+  let d;
+  try { d = await productCves(p.k); }
+  catch (e) { if (box.isConnected) box.innerHTML = `${head}<p>The list did not load (${esc(e.message)}). Reload to try again.</p>`; return; }
   if (!box.isConnected) return;
-  const search = `https://www.cve.org/CVERecord/SearchResults?query=${encodeURIComponent(`${p.s} ${p.p}`)}`;
-  if (!d || !d.c.length) {
-    box.innerHTML = `<h2>CVEs that name this product</h2><p class="small muted">The list of IDs isn't built yet for this product.
-      ${link(search, "Search the CVE list")} for it in the meantime.</p>`;
+  const cleared = ((d || {}).n || []).map(v => `CVE-${v}`);
+  if (!d || !(d.v.length + cleared.length)) {
+    box.innerHTML = `${head}<p class="sub13">The list of IDs isn't built yet for this product. ${link(`https://www.cve.org/CVERecord/SearchResults?query=${encodeURIComponent(`${p.s} ${p.p}`)}`, "Search the CVE list")} for it in the meantime.</p>`;
     return;
   }
-  const tracked = trackedCves(), kev = d.k || {};
-  // Exploited first (newest KEV listing first), then the rest newest first.
-  const ids = [...Object.keys(kev).sort((a, b) => (kev[b] || "").localeCompare(kev[a] || "")), ...d.c.filter(c => !(c in kev))];
-  let kevOnly = false, all = false;
+  const kev = d.k || {}, tracked = trackedCves();
+  const rows = d.v.map((v, i) => ({ i, v: `CVE-${v}`, s: d.c[i], e: d.e ? d.e[i] : null, x: d.x[i], t: d.t[i], k: kev[`CVE-${v}`] || "" }));
+  const counts = Object.fromEntries(PCV_FILTERS.map(([id, , test]) => [id, test ? rows.filter(test).length : cleared.length]));
+  let filter = start && counts[start] ? start : rows.length ? "all" : "clear", sort = "risk", q = "", shown = PAGE;
+  box.innerHTML = `${head}
+    <div class="filters" role="group" aria-label="Which CVEs">${PCV_FILTERS.filter(([id]) => counts[id]).map(([id, name]) =>
+      `<button type="button" class="btn" data-pcv="${id}" aria-pressed="false">${name} <span class="muted">${fmt(counts[id])}</span></button>`).join("")}</div>
+    <div class="frow"><label class="sortby">Sort <select id="pcv-sort">${PCV_SORTS.map(([id, name]) => `<option value="${id}">${name}</option>`).join("")}</select></label>
+      ${rows.length + cleared.length > PAGE ? `<input class="filter pcvq" id="pcv-q" type="search" aria-label="Find a CVE on this product" placeholder="Find a CVE, or a year such as 2026">` : ""}</div>
+    <div id="pcv-out"></div>
+    <div class="take"><span id="pcv-n" role="status" aria-live="polite"></span><button type="button" class="btn" id="pcv-more" hidden></button></div>
+    <p class="sub13">The statement is the worst answer given for any release or package of this product: its vendor's own, or a copy an agency keeps where the vendor has no feed.${counts.mixed ? ` “Fixed in part” means that some of them have a fix and others are still open.` : ""}${counts.listed ? ` “Fix not stated” means that the source lists the affected versions and does not say clearly whether there is a fix.` : ""}${counts.part ? ` “Not affected in part” means that only some versions or parts are clear, or that one of its releases or the CVE record says otherwise.` : ""} Open a CVE to see who says what, release by release.</p>`;
+  const out = $("#pcv-out"), more = $("#pcv-more");
+  const mark = c => tracked.has(c) ? ` <span class="tag13">Watchlist</span>` : "";
   const draw = () => {
-    const shown = ids.filter(c => !kevOnly || c in kev), cap = all ? shown.length : 25;
-    box.innerHTML = `<h2>CVEs that name this product</h2>
-      <p class="small muted">From CVE records and the CISA KEV catalog: about the product itself, whatever component the bug is in. CVEs on the watchlist open their census page; the rest open the CVE record.</p>
-      ${Object.keys(kev).length ? `<div class="chips" role="group" aria-label="Which CVEs">
-        <button class="chip" data-kev="0" aria-pressed="${!kevOnly}">All <span class="muted">${fmt(ids.length)}</span></button>
-        <button class="chip" data-kev="1" aria-pressed="${kevOnly}">In CISA KEV <span class="muted">${fmt(Object.keys(kev).length)}</span></button></div>` : ""}
-      <ul class="cvelist">${shown.slice(0, cap).map(c => `<li>
-        ${tracked.has(c) ? `<a href="#v=${encodeURIComponent(c)}">${esc(c)}</a>` : `<a href="https://www.cve.org/CVERecord?id=${encodeURIComponent(c)}" target="_blank" rel="noopener">${esc(c)}</a>`}
-        ${c in kev ? `<span class="badge x-exploited">CISA KEV${kev[c] ? ` · ${esc(kev[c])}` : ""}</span>` : ""}
-        ${tracked.has(c) ? `<span class="badge">On the watchlist</span>` : ""}</li>`).join("")}</ul>
-      ${shown.length > cap ? `<button class="chip" id="cves-all">Show all ${fmt(shown.length)}</button>` : ""}`;
-    box.querySelectorAll("[data-kev]").forEach(el => el.addEventListener("click", () => { kevOnly = el.dataset.kev === "1"; draw(); }));
-    const more = box.querySelector("#cves-all");
-    if (more) more.addEventListener("click", () => { all = true; draw(); });
+    const find = r => !q || (r.v || r).toLowerCase().includes(q);
+    box.querySelectorAll("[data-pcv]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pcv === filter)));
+    $("#pcv-sort").disabled = filter === "clear";
+    const list = filter === "clear" ? cleared.filter(find) : rows.filter(PCV_FILTERS.find(f => f[0] === filter)[2]).filter(find).sort(PCV_SORTS.find(s => s[0] === sort)[2]);
+    const part = list.slice(0, filter === "clear" ? shown * 4 : shown);
+    out.innerHTML = !list.length ? `<p class="muted">No CVE matches.</p>` : filter === "clear"
+      ? `<p class="sub13">Every statement on this product says that these do not affect it, or that the flawed code is not in it.</p><ul class="cvegrid">${part.map(c => `<li><a class="id" href="#v=${c}">${c}</a></li>`).join("")}</ul>`
+      : cveRows(part, d.e, `CVEs on ${p.p}`, mark);
+    $("#pcv-n").textContent = part.length < list.length ? `Showing ${fmt(part.length)} of ${fmt(list.length)}` : "";
+    more.hidden = part.length >= list.length;
+    more.textContent = `Show ${fmt(Math.min(list.length - part.length, 200))} more`;
   };
+  box.querySelectorAll("[data-pcv]").forEach(b => b.addEventListener("click", () => { filter = b.dataset.pcv; shown = PAGE; draw(); }));
+  $("#pcv-sort").addEventListener("change", ev => { sort = ev.target.value; shown = PAGE; draw(); });
+  more.addEventListener("click", () => {
+    const at = out.querySelectorAll("a.id").length;
+    shown += filter === "clear" ? PAGE : 200; draw();
+    const next = out.querySelectorAll("a.id")[at];
+    if (next) next.focus();
+  });
+  const find = $("#pcv-q");
+  if (find) find.addEventListener("input", () => { q = find.value.trim().toLowerCase(); shown = PAGE; draw(); });
   draw();
 }
 
-async function renderInventory(key) {
-  const box = $("#inventory");
-  let docs;
-  try { docs = await loadJSON(`data/inventory/${encodeURIComponent(key.replace("/", "__"))}.json`); }
+// Everything the vendor lists, and the CVEs whose affected range holds the version listed (xenolith/libraries.py).
+// `answers` is what the reviewed rows say the vendor answered; its own feed adds the rest.
+async function renderInventory(p, answers) {
+  const box = $("#inventory"), file = `${encodeURIComponent(p.k.replace("/", "__"))}.json`, quiet = job => job.catch(() => null);
+  let docs, lib, own;
+  try { [docs, lib, own] = await Promise.all([loadJSON(`data/inventory/${file}`), p.lc ? quiet(loadJSON(`data/library_cves/${file}`)) : null, p.lc ? quiet(productCves(p.k)) : null]); }
   catch { return; }
   if (!box || !box.isConnected || !docs.length) return;      // the reader may have gone to another page while the list loaded
-  box.innerHTML = `<h2>Components in its notices</h2>
-    <p class="small muted">Everything the vendor lists in its own open source notices. Pick a product version, then filter.</p>
+  const says = new Map(answers);
+  if (own) { own.v.forEach((v, i) => { if (own.t[i] !== "-") says.set(`CVE-${v}`, joint(says.get(`CVE-${v}`), own.t[i])); }); (own.n || []).forEach(v => { if (!says.has(`CVE-${v}`)) says.set(`CVE-${v}`, "n"); }); }
+  const flaws = lib ? lib.v.map((v, i) => ({ i: -i, v: `CVE-${v}`, s: lib.c[i], e: lib.e ? lib.e[i] : null, x: lib.x[i], k: (lib.k || {})[`CVE-${v}`] || "", t: says.get(`CVE-${v}`) || "-" })) : [];
+  const risk = PCV_SORTS[0][2], none = [];
+  const hits = docs.map((d, i) => new Map(Object.entries((lib && lib.m[i]) || {}).map(([at, ids]) => [+at, unpack(ids).map(n => flaws[n]).sort(risk)])));
+  box.innerHTML = `<h2>Components it lists</h2>
+    <p class="small muted">${docs.every(d => d.e === "package-index") ? "What installing the product takes from the vendor's package repository." : "Everything the vendor lists in its own open source notices or SBOM."} Pick a product version, then filter.</p>
     <div class="chips" role="group" aria-label="Product version">${docs.map((d, i) =>
       `<button class="chip" data-doc="${i}" aria-pressed="${i === 0}">${esc(d.v || "all")} <span class="muted">${fmt(d.c.length)}</span></button>`).join("")}</div>
+    <div class="filters" role="group" aria-label="Which components" id="invleads"></div>
     <input class="filter" id="invfilter" type="search" aria-label="Filter components" placeholder="Filter components…">
     <div class="meta" id="invsrc"></div>
+    ${lib ? `<p class="small muted"><b>A CVE count is a lead, not a finding.</b> It is how many published CVEs have the listed version in their affected range (from OSV.dev and NVD). The vendor may have patched a flaw without changing the number, or may not use the code it is in. Linux distribution packages are not compared, because a distribution does the first all the time.</p>`
+      : p.lc ? `<p class="small muted">The CVEs of these versions did not load. That says nothing about whether there are any. Reload to try again.</p>` : ""}
     <button class="chip" id="cdx" style="margin:8px 0">Download as CycloneDX</button>
-    <div class="card"><table class="small" style="width:100%;border-collapse:collapse" id="invtable"></table></div>
+    <div class="card"><table class="small invt" id="invtable"></table></div>
     <button type="button" class="btn" id="invall" style="margin-top:8px" hidden></button>`;
-  let cur = 0, whole = false;      // a long list opens at its first 30 rows; the filter or the button shows the rest
+  let cur = 0, whole = false, leads = "";      // a long list opens at its first 30 rows; the filter or the button shows the rest
+  const open = new Set();
   const draw = () => {
-    const d = docs[cur], t = norm($("#invfilter").value);
-    const rows = d.c.filter(([n]) => !t || norm(n).includes(t));
+    const d = docs[cur], t = norm($("#invfilter").value), hit = hits[cur], inKev = at => (hit.get(at) || none).some(f => f.k);
+    const LEADS = [["", "All", d.c.length], ["cve", "Affected version listed", hit.size], ["kev", "With a CVE in CISA KEV", [...hit.keys()].filter(inKev).length]];
+    $("#invleads").hidden = !hit.size;
+    $("#invleads").innerHTML = LEADS.filter(([, , n]) => n).map(([id, name, n]) => `<button type="button" class="btn" data-leads="${id}" aria-pressed="${id === leads}">${name} <span class="muted">${fmt(n)}</span></button>`).join("");
+    let rows = d.c.map(([n, v], at) => ({ n, v, at })).filter(r => (!t || norm(r.n).includes(t)) && (!leads || hit.has(r.at)) && (leads !== "kev" || inKev(r.at)));
+    if (leads) rows = rows.sort((a, b) => risk(hit.get(a.at)[0], hit.get(b.at)[0]) || a.at - b.at);
     const prov = provParts(d.fv, d.dp, d.h, d.e, true);
-    $("#invsrc").innerHTML = `Source: ${link(d.u)}${d.a ? ` (scan of ${esc(d.a)})` : ""} · retrieved ${dateEl(d.d)} · ${fmt(Math.min(rows.length, whole || t ? 400 : 30))} of ${fmt(d.c.length)} shown${t ? `, ${fmt(rows.length)} match the filter` : ""}`
+    $("#invsrc").innerHTML = `Source: ${link(d.u)}${d.a ? ` (scan of ${esc(d.a)})` : ""} · retrieved ${dateEl(d.d)} · ${fmt(Math.min(rows.length, whole || t ? 400 : 30))} of ${fmt(d.c.length)} shown${t || leads ? `, ${fmt(rows.length)} match the filter` : ""}`
       + (prov ? `<br>${prov}` : "");
     const cap = whole || t ? 400 : 30;
-    $("#invtable").innerHTML = rows.slice(0, cap).map(([n, v]) =>
-      `<tr><td style="padding:3px 6px 3px 0;overflow-wrap:anywhere">${esc(n)}</td><td style="padding:3px 0;text-align:right;white-space:nowrap" class="muted">${esc(v)}</td></tr>`).join("")
-      + (rows.length > 400 && cap === 400 ? `<tr><td colspan="2" class="muted">… ${fmt(rows.length - 400)} more; use the filter</td></tr>` : "");
+    $("#invtable").innerHTML = rows.slice(0, cap).map(({ n, v, at }) => {
+      const f = hit.get(at), listed = f && f.filter(x => x.k).length;
+      return `<tr data-at="${at}"><td>${esc(n)}</td><td class="muted v">${esc(v)}</td>${hit.size ? `<td class="h">${f ? `${listed ? `<span class="ev sm">${ico("exploited")} KEV</span> ` : ""}<button type="button" class="linkbtn" data-hit="${at}" aria-expanded="${open.has(at)}">${fmt(f.length)} CVE${f.length === 1 ? "" : "s"}<span class="sr-only"> with ${esc(n)} ${esc(v)} in the affected range</span></button>` : ""}</td>` : ""}</tr>
+        ${f && open.has(at) ? `<tr class="hitrow"><td colspan="3">${hitTable(f, n, v)}</td></tr>` : ""}`;
+    }).join("")
+      + (rows.length > 400 && cap === 400 ? `<tr><td colspan="3" class="muted">… ${fmt(rows.length - 400)} more; use the filter</td></tr>` : "");
     const all = $("#invall");
     all.hidden = rows.length <= cap || cap === 400;
     all.textContent = rows.length > 400 ? `Show the first 400 of ${fmt(rows.length)}` : `Show all ${fmt(rows.length)}`;
   };
+  const hitTable = (f, n, v) => cveRows(f.slice(0, 100), lib.e, `CVEs with ${n} ${v} in the affected range`)
+    + (f.length > 100 ? `<p class="sub13">The 100 worst of ${fmt(f.length)}. The CycloneDX file has them all.</p>` : "");
   box.querySelectorAll("[data-doc]").forEach(el => el.addEventListener("click", () => {
     cur = Number(el.dataset.doc);
+    open.clear();
+    if (leads && !hits[cur].size) leads = "";
     box.querySelectorAll("[data-doc]").forEach(b => b.setAttribute("aria-pressed", String(b === el)));
     draw();
   }));
+  $("#invleads").addEventListener("click", ev => {
+    const btn = ev.target.closest("[data-leads]");
+    if (!btn) return;
+    leads = btn.dataset.leads; whole = false; draw();
+    const next = box.querySelector(`[data-leads="${leads}"]`);
+    if (next) next.focus();
+  });
+  $("#invtable").addEventListener("click", ev => {
+    const btn = ev.target.closest("[data-hit]");
+    if (!btn) return;
+    const at = Number(btn.dataset.hit);
+    if (!open.delete(at)) open.add(at);
+    draw();
+    $("#invtable").querySelector(`[data-hit="${at}"]`).focus();
+  });
   $("#invfilter").addEventListener("input", draw);
-  $("#invall").addEventListener("click", () => { whole = true; draw(); const first = $("#invtable").rows[30]; if (first) { first.tabIndex = -1; first.focus(); } });
-  $("#cdx").addEventListener("click", () => downloadCycloneDX(PBYKEY.get(key), docs[cur]));
+  $("#invall").addEventListener("click", () => { whole = true; draw(); const first = $("#invtable").querySelectorAll("tr[data-at]")[30]; if (first) { first.tabIndex = -1; first.focus(); } });
+  $("#cdx").addEventListener("click", () => downloadCycloneDX(p, docs[cur], hits[cur]));
   draw();
 }
 
-function downloadCycloneDX(p, d) {
+// The third field of a listed component (libraries.coordinate): "npm" is pkg:npm/<its name>, "maven/org.x/y" says
+// the path too, a "~" in front means the census worked it out from the name, and "~cpe/a:b" is NVD's vendor:product.
+function componentIds([name, version, what]) {
+  if (!what) return {};
+  const guess = what[0] === "~", text = guess ? what.slice(1) : what, at = text.indexOf("/"), kind = at < 0 ? text : text.slice(0, at);
+  if (kind === "cpe") return { cpe: `cpe:2.3:a:${text.slice(4).replace(/[^\w.:-]/g, "\\$&")}:${(version || "*").replace(/[^\w.*-]/g, "\\$&")}:*:*:*:*:*:*:*`, guess };
+  const path = at < 0 ? (kind === "maven" ? name.replace(":", "/") : name).split("/").map(encodeURIComponent).join("/") : text.slice(at + 1);
+  return { purl: `pkg:${kind}/${path}${version ? `@${encodeURIComponent(version)}` : ""}`, guess };
+}
+function downloadCycloneDX(p, d, hits) {
   // A CycloneDX 1.6 BOM built from the vendor's public notices. It is evidence, not a vendor SBOM.
-  const uuid = (crypto.randomUUID ? crypto.randomUUID() : "00000000-0000-4000-8000-" + Date.now().toString(16).padStart(12, "0"));
-  const bom = {
-    bomFormat: "CycloneDX", specVersion: "1.6", serialNumber: `urn:uuid:${uuid}`, version: 1,
+  const found = new Map();
+  for (const [at, flaws] of hits) for (const f of flaws) (found.get(f.v) || found.set(f.v, { f, refs: [] }).get(f.v)).refs.push(`c${at}`);
+  const SAID = { a: "exploitable", d: "exploitable", w: "exploitable", l: "exploitable", m: "exploitable", i: "in_triage", f: "resolved", n: "not_affected", x: "not_affected" };      // "p" fits none
+  saveJson({
+    bomFormat: "CycloneDX", specVersion: "1.6", serialNumber: `urn:uuid:${newUuid()}`, version: 1,
     metadata: {
       timestamp: new Date().toISOString(),
       tools: { components: [{ type: "application", name: "Xenolith", externalReferences: [{ type: "website", url: REPO }] }] },
       supplier: { name: p.s },
       component: { type: "application", "bom-ref": "product", name: p.p, version: d.v || undefined, supplier: { name: p.s } },
       properties: [
-        { name: "xenolith:evidence", value: "Derived from the vendor's published third-party notices; not a vendor-issued SBOM" },
+        { name: "xenolith:evidence", value: d.e === "vendor-sbom" ? "Derived from the vendor's published SBOM, and edited by the census" : d.e === "package-index" ? "Derived from the vendor's package repository: the packages that installing the product takes from it; not a vendor-issued SBOM" : "Derived from the vendor's published third-party notices; not a vendor-issued SBOM" },
         { name: "xenolith:source", value: d.u },
         { name: "xenolith:retrieved", value: d.d },
+        ...(found.size ? [{ name: "xenolith:vulnerabilities", value: "CVEs whose affected range (OSV.dev, NVD) holds the version listed. Leads to check, not findings: the vendor may have patched a flaw without changing the version, or not use the code. analysis is present only where the census holds a statement on this product." }] : []),
       ],
     },
-    components: d.c.map(([n, v], i) => ({ type: "library", "bom-ref": `c${i}`, name: n, ...(v ? { version: v } : {}) })),
+    components: d.c.map((c, i) => {
+      const { purl, cpe, guess } = componentIds(c);
+      return { type: "library", "bom-ref": `c${i}`, name: c[0], ...(c[1] ? { version: c[1] } : {}), ...(purl ? { purl } : {}), ...(cpe ? { cpe } : {}),
+        ...(guess ? { properties: [{ name: "xenolith:identifier", value: "worked out by the census from the name; the vendor gives none" }] } : {}) };
+    }),
     dependencies: [{ ref: "product", dependsOn: d.c.map((_, i) => `c${i}`) }],
-  };
-  const blob = new Blob([JSON.stringify(bom, null, 2)], { type: "application/vnd.cyclonedx+json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `${p.k.replace("/", "_")}${d.v ? "_" + d.v.replace(/[^\w.-]+/g, "_") : ""}.cdx.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    ...(found.size ? { vulnerabilities: [...found].map(([id, { f, refs }]) => ({ id, source: { name: "CVE", url: `https://www.cve.org/CVERecord?id=${id}` }, ...(f.s != null ? { ratings: [{ score: f.s }] } : {}),
+      ...(SAID[f.t] ? { analysis: { state: SAID[f.t], detail: `Statement on this product: ${SAYS[f.t][1].toLowerCase()}` } } : {}), affects: refs.map(ref => ({ ref })) })) } : {}),
+  }, `${p.k.replace("/", "_")}${d.v ? "_" + d.v.replace(/[^\w.-]+/g, "_") : ""}.cdx.json`);
 }
 
 // ---------------------------------------------------------------- home
@@ -1339,7 +1517,7 @@ function scoreParts(sc, r = {}) {
     : "Not confirmed, no report, no EPSS score";
   const dev = sc.dev ? `${DEV_WORDS[sc.devk]} ${dateEl(sc.dev)}` : "no dated development";
   if (r.n == null && sc.n != null) r = { ...r, n: sc.n, u: sc.u };
-  const reach = r.off ? "not measured: this CVE is not in the census" : r.n != null ? `${fmt(r.n)} product${r.n === 1 ? "" : "s"} with a vendor statement, ${fmt(r.u || 0)} with no fix stated` : "products with a vendor statement, and those with no fix";
+  const reach = r.off ? "not measured: this CVE is not on the watchlist" : r.n != null ? `${fmt(r.n)} product${r.n === 1 ? "" : "s"} with a vendor statement, ${fmt(r.u || 0)} with no fix stated` : "products with a vendor statement, and those with no fix";
   const cv = r.cvss ? r.cvss.score : r.s;
   const sv = r.ssvc || (r.cisa || {}).ssvc;
   const sev = (cv != null ? `CVSS ${cv.toFixed(1)}` : "no CVSS score in the CVE record")
@@ -1699,23 +1877,27 @@ async function showCve(id) {
   statusEl.textContent = `Loading ${id}…`;
   let data;
   try { data = await cves(); } catch (e) { app.innerHTML = `<p class="muted">Could not load CVE data (${esc(e.message)}).</p>`; return; }
-  const r = data.cves[id];
-  const back = `<button class="back" id="back">← Back</button>`;
-  if (!r) {
-    statusEl.textContent = "Not on the watchlist";
+  const r = data.cves[id], back = `<button class="back" id="back">← Back</button>`, leave = () => $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
+  if (!r && !CVE_ID.test(id)) {
+    statusEl.textContent = "Not in the census";
     app.innerHTML = `${back}<article class="fpage fl"><div class="top"><h1 class="id">${esc(id)}</h1>
-      <p>This CVE is not on the watchlist, so the census has no page for it. The watchlist covers flaws in components and vendor engines
-      shared by many products, and notable critical flaws in widely used single products.</p>
-      ${CVE_ID.test(id) ? `<div class="acts"><a class="btn" href="#lookup=${id}">Look it up: CISA assessment, EPSS and score</a></div>` : ""}
-      <p class="sub">${link(`https://www.cve.org/CVERecord?id=${id}`, "CVE record")} · ${link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD")}</p></div></article>`;
-    $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
+      <p>The census has no page under this ID. It holds every published CVE, and an advisory without a CVE only while the watchlist tracks it.</p></div></article>`;
+    leave();
+    return;
+  }
+  if (!r) {          // any other published CVE: what the lookup finds, then what vendors say
+    app.innerHTML = `${back}<h1 class="cveh"><span class="id">${id}</span></h1>
+      <div id="lkout" tabindex="-1" role="region" aria-label="${id}: assessment and scores"></div><div id="lksaid"></div>${lookupNote()}`;
+    leave();
+    runLookup(id, true);
     return;
   }
   const p = cvePage(id, r);
   statusEl.textContent = `${id}, scores as of ${fmtDate(data.epss_date || META.built)}`;
-  app.innerHTML = back + p.html;
-  $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
+  app.innerHTML = back + p.html + (r.adv ? "" : saidPanel());
+  leave();
   p.mount();
+  mountSaid(id);
 }
 // A watchlist CVE's page as {html, mount}: the CVE page draws it, and so does the lookup.
 function cvePage(id, r, lookup) {
@@ -1753,6 +1935,301 @@ function mountTrend(id) {
   const trend = $("#epsstrend");
   if (trend) epssSeries().then(d => { if (trend.isConnected && d.s[id]) epssSection(trend, d.dates, d.s[id], d.wide || {}); else if (trend.isConnected) trend.closest("section").remove(); })
     .catch(() => { if (trend.isConnected) trend.closest("section").remove(); });
+}
+
+// ---------------------------------------------------------------- what vendors say, for every CVE
+// The daily build reads vendors' own machine-readable feeds for every published CVE and writes one file for
+// each hundred CVEs (data/cve/2024/63.json): the dates and scores from the CVE list and NVD, and each vendor's
+// answer product by product. They stand apart from the watchlist's own rows, which are checked one by one.
+const SAYS = {        // the store's letter: [the status it is drawn as, the words for it], worst first
+  a: ["affected", "Affected, no fix named"], d: ["no_fix", "No fix planned"], w: ["workaround", "Workaround only"],
+  i: ["under_investigation", "Investigating"], m: ["part_fixed", "Fixed in part"], f: ["fixed", "Fix released"], l: ["listed", "Affected, fix not stated"],
+  p: ["in_part", "Not affected in part"], n: ["not_affected", "Not affected"], x: ["absent", "Not present"],
+};
+const SAY_ORDER = Object.keys(SAYS);
+const worse = (a, b) => !a || SAY_ORDER.indexOf(b) < SAY_ORDER.indexOf(a) ? b : a;
+// One answer for a product, from those on its releases and packages: the worst, or "m" (never in the store) where some have a fix and others are open.
+const joint = (a, b) => /m|f[adwi]|[adwi]f/.test(`${a || ""}${b}`) ? "m" : worse(a, b);
+// "red-hat/openshift-4-21" is a release of "red-hat/openshift-4": a vendor often answers for the releases, not the product.
+const releaseOf = (key, product) => key.startsWith(`${product}-`) && /\d/.test(key[product.length + 1] || "");
+const NAMES_SHOWN = 8, SAY_ROWS = 25;
+const cveFiles = new Map();
+let feedList = null;
+function feeds() { return feedList || (feedList = loadJSON("data/feeds.json").catch(e => { feedList = null; throw e; })); }
+// {b: [published, CNA, CVSS, basis, SSVC], s: statements, p: products, d: documents}, or null when the census's
+// copy of the CVE list does not have this CVE.
+async function everyCve(id) {
+  const m = CVE_ID.exec(id);
+  if (!m) return null;
+  const path = `data/cve/${m[1]}/${Math.floor(Number(m[2]) / 100)}.json`;
+  if (!cveFiles.has(path)) cveFiles.set(path, loadJSON(path).catch(e => { cveFiles.delete(path); if (/HTTP 404$/.test(e.message)) return null; throw e; }));
+  const file = await cveFiles.get(path), entry = file && file.c[m[2]];
+  return entry ? { ...entry, p: file.p, d: file.d } : null;
+}
+function unpack(text) {        // "0-2,9" -> [0, 1, 2, 9]
+  return text.split(",").flatMap(part => { const [a, b = a] = part.split("-").map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
+}
+function sayMark(letter, n) {
+  const [kind, words] = SAYS[letter];
+  return `<span class="stw"><i class="sw sw-${kind}" aria-hidden="true"></i>${n == null ? words : `<b>${fmt(n)}</b>&nbsp;${words.toLowerCase()}`}</span>`;
+}
+// CVSS as the census's own copy of the CVE list has it: "3.1c" is version 3.1 from the CVE's own numbering
+// authority, "a" is CISA's score in the record, "o" another contributor's, "n" NVD's.
+function baseScore(b) {
+  if (!b || b[2] == null) return null;
+  const by = b[3].slice(-1);
+  return { score: b[2], version: b[3].slice(0, -1), by: by === "n" ? "NVD" : by === "a" ? "CISA" : by === "o" ? "another contributor to the record" : "" };
+}
+function feedUrl(template, id) {
+  return template ? template.replace("{cve_lower}", id.toLowerCase()).replace("{cve}", id).replace("{year}", id.slice(4, 8)) : "";
+}
+// The statements by who makes them: a feed, or one vendor among those whose advisories share a feed.
+function saidBlocks(e, list) {
+  const info = Object.fromEntries(list.map(f => [f.id, f])), by = new Map();
+  for (const [feed, date, groups, at] of e.s || []) for (const [st, ids, detail, doc] of groups) {
+    const f = info[feed] || { id: feed, name: feed }, d = doc == null ? null : e.d[doc], who = d ? d[0] : f.name;
+    const b = by.get(who) || by.set(who, { who, feed: f, file: at || f.file, date: "", rows: [], n: {}, total: 0 }).get(who);
+    const products = unpack(ids).map(i => e.p[i]), day = (d ? d[3] : date) || "";
+    b.rows.push({ st, products, detail, doc: d });
+    b.n[st] = (b.n[st] || 0) + products.length;
+    b.total += products.length;
+    if (day > b.date) b.date = day;
+  }
+  const cna = squash((e.b || [])[1]);
+  for (const b of by.values()) {
+    b.rows.sort((x, y) => SAY_ORDER.indexOf(x.st) - SAY_ORDER.indexOf(y.st) || x.products[0][1].localeCompare(y.products[0][1], undefined, { numeric: true }));
+    b.single = new Set(b.rows.flatMap(r => r.products.map(p => p[0]))).size === 1;
+    b.first = cna.length > 2 && squash(b.who).includes(cna);
+  }
+  // The vendor that numbered the CVE first, then the ones with the most products; a copy of others' statements last.
+  return [...by.values()].sort((x, y) => !!x.feed.copy - !!y.feed.copy || y.first - x.first || y.total - x.total || x.who.localeCompare(y.who));
+}
+function saidPanel() {
+  return `<article class="fpage fl said" id="said" aria-labelledby="said-h"><div class="top"><h2 id="said-h">What vendors say, product by product</h2>
+    <p class="muted" role="status">Loading vendors' statements…</p></div></article><article class="fpage fl said" id="signals" aria-labelledby="signals-h" hidden></article><article class="fpage fl said" id="inlists" aria-labelledby="inlists-h" hidden></article>`;
+}
+// Who uses the CVE and which detection rules name it, from public indexes (xenolith/signals.py).
+let signalList = null;
+function signalSources() { return signalList || (signalList = loadJSON("data/signals.json").catch(e => { signalList = null; throw e; })); }
+async function mountSignals(id, e) {
+  const host = $("#signals"), rows = (e || {}).g || [];
+  if (!host || !rows.length) return;
+  const list = await signalSources().catch(() => []);
+  if (!host.isConnected) return;
+  const from = Object.fromEntries(list.map(s => [s.id, s.name])), of = (...kinds) => rows.filter(r => kinds.includes(r[1])), SOME = 8;
+  const once = (list, key) => [...new Map(list.map(r => [key(r), r]).reverse()).values()].reverse();
+  const fold = items => items.length <= SOME ? `<ul class="sig">${items.join("")}</ul>` : `<ul class="sig">${items.slice(0, SOME).join("")}</ul><details><summary>${fmt(items.length - SOME)} more</summary><ul class="sig">${items.slice(SOME).join("")}</ul></details>`;
+  const actors = once(of("actor"), r => r[3]).map(r => `<li>${link(r[4], r[3].replace(/ \((?:group|campaign|malware|tool)\)$/, ""))} <span class="sub">${esc((/\((\w+)\)$/.exec(r[3]) || ["", ""])[1])}, ${esc(from[r[0]] || r[0])}${r[3].startsWith(r[2]) ? "" : ` ${esc(r[2])}`}</span></li>`);
+  const ROLE = / \((ransomware affiliate|access broker|suspected state actor)\)$/;
+  const gangs = once(of("ransomware"), r => r[3]).map(r => `<li>${link(r[4], r[3].replace(ROLE, ""))} <span class="sub">${esc((ROLE.exec(r[3]) || ["", "ransomware group"])[1])}, ${esc(from[r[0]] || r[0])}</span></li>`);
+  const technique = kind => once(of(kind), r => r[2]).map(r => link(r[4], `${r[2]} ${r[3]}`)).join(", ");
+  const rules = [["network", "Network"], ["waf", "Web firewall"], ["log", "Logs"], ["file", "Files"]].map(([kind, name]) => [name, once(of(kind), r => `${r[0]}|${r[2] || r[3]}`)]).filter(([, r]) => r.length);
+  const rule = r => `<li>${r[1] === "network" ? `${link(r[4], from[r[0]] || r[0])}: ${esc(r[3])} <span class="sub">${esc(r[2].replace(/ \+(\d+)$/, " and $1 more").replace(/ (?=\d+(?: |$))(?!\d+ more)/g, ", "))}</span>` : `${link(r[4], r[3])} <span class="sub">${esc(from[r[0]] || r[0])}</span>`}</li>`;
+  const how = technique("technique"), gives = technique("impact");
+  host.innerHTML = `<div class="top"><h2 id="signals-h">Who uses it, and what can catch it</h2></div>
+    ${actors.length || gangs.length ? `<section><h3>Tied to it in public reports</h3>${fold([...actors, ...gangs])}<p class="sub">Each name links to the report, or to the source's table where it cites several. A report says who was seen using the flaw, not who else has it.</p></section>` : ""}
+    ${how || gives ? `<section><h3>ATT&amp;CK techniques</h3>${how ? `<p><b>How it is exploited:</b> ${how}</p>` : ""}${gives ? `<p><b>What it gives an attacker:</b> ${gives}</p>` : ""}</section>` : ""}
+    ${rules.length ? `<section><h3>Detection rules that name it</h3>${rules.map(([name, r]) => `<div><b class="sigk">${name}</b>${fold(r.map(rule))}</div>`).join("")}
+      <p class="sub">A rule that names a CVE can still miss attempts. Test it on your own traffic and logs before you count on it.</p></section>` : ""}`;
+  host.hidden = false;
+}
+// Where the flaw is: the open source packages it is in, and the products whose own component lists name an
+// affected version. The second is a lead (see xenolith/libraries.py), so the vendor's answer stands beside it.
+const LEAD_ORDER = "adwiml-pfnx";
+function rangeText(text) {        // ">=2.0 <2.17.1 || =3.0-beta1 || +4" -> ">= 2.0, < 2.17.1; = 3.0-beta1; and 4 more ranges"
+  return text.split(" || ").map(r => r === "*" ? "every version" : r[0] === "+" ? `and ${fmt(+r.slice(1))} more range${r === "+1" ? "" : "s"}` : r.split(" ").map(x => x.replace(/^([<>]=?|=)/, "$1 ")).join(", ")).join("; ");
+}
+async function mountLists(id, e) {
+  const host = $("#inlists");
+  if (!host || !e || !(e.o || e.l)) return;
+  const said = new Map(), put = (key, st) => said.set(key, joint(said.get(key), st));
+  for (const [, , groups] of e.s || []) for (const [st, ids] of groups) for (const i of unpack(ids)) put(e.p[i][2], st);
+  const AS = { affected: "a", workaround: "w", under_investigation: "i", fixed: "f", not_affected: "n" }, card = e.l && (await cves().catch(() => ({ cves: {} }))).cves[id];
+  if (card && card.c) for (const r of await component(card.c).catch(() => [])) if (AS[(r.c || {})[id]]) put(r.k, AS[r.c[id]]);
+  if (!host.isConnected) return;
+  // A vendor often answers release by release ("PAN-OS 11.1"), and its component lists are the product's.
+  const answer = key => [...said].filter(([k]) => k === key || releaseOf(k, key)).reduce((w, [, st]) => joint(w, st), "") || "-";
+  const rows = (e.l || []).map(([i, parts]) => ({ s: e.p[i][0], p: e.p[i][1], k: e.p[i][2], parts, t: answer(e.p[i][2]) }))
+    .sort((a, b) => LEAD_ORDER.indexOf(a.t) - LEAD_ORDER.indexOf(b.t) || a.s.localeCompare(b.s) || a.p.localeCompare(b.p));
+  const silent = rows.filter(r => r.t === "-").length, PACKS = 10;
+  let q = "", whole = false, packs = false;
+  const pack = ([eco, name, affected, adv]) => `<tr role="row"><th role="rowheader" scope="row" class="c-name">${esc(name)} <span class="tag13">${esc(eco)}</span></th><td role="cell" class="c-ver"><span class="ver">${esc(rangeText(affected))}</span></td>
+    <td role="cell" class="c-src">${link(`https://osv.dev/vulnerability/${encodeURIComponent(adv)}`, adv)}</td></tr>`;
+  const lists = r => r.parts.slice(0, 3).map(([n, v, versions]) => { const named = versions.filter(Boolean); return `<div>${esc(n)} <b>${esc(v)}</b>${named.length ? ` <span class="sub">in ${esc(named.slice(0, 2).join(", "))}${named.length > 2 ? ` and ${fmt(named.length - 2)} more` : ""}</span>` : ""}</div>`; }).join("")
+    + (r.parts.length > 3 ? `<div class="sub">and ${fmt(r.parts.length - 3)} more component${r.parts.length === 4 ? "" : "s"}</div>` : "");
+  host.innerHTML = `<div class="top"><h2 id="inlists-h">Libraries it is in, and products that list them</h2></div>
+    ${e.o ? `<section><h3>Open source packages affected</h3><div class="tscroll"><table class="thr stt pkg" role="table"><caption class="sr-only">Open source packages affected by ${esc(id)}</caption><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Package</th><th role="columnheader" scope="col">Affected versions</th><th role="columnheader" scope="col">Advisory</th></tr></thead>
+      <tbody role="rowgroup" id="packs"></tbody></table></div>${e.o.length > PACKS ? `<button type="button" class="btn" id="packs-all">Show all ${fmt(e.o.length)}</button>` : ""}
+      <p class="sub">From OSV.dev, which collects the advisories of GitHub, Go, PyPA, RustSec and others.</p></section>` : ""}
+    ${rows.length ? `<section><h3>Products that list an affected version <span class="muted">${fmt(rows.length)}</span></h3>
+      <p>Their own open source notices or SBOMs name a version in the affected range. <b>That is a lead, not a finding:</b> the vendor may have patched it without changing the number, or may not use the flawed code.
+        ${silent === rows.length ? "The feeds the census reads hold no statement on this CVE for any of them." : silent ? `${fmt(silent)} of them ${silent === 1 ? "has" : "have"} no statement on this CVE in the feeds the census reads.` : "Each has a statement on this CVE."}</p>
+      ${rows.length > 8 ? `<input class="filter" id="listfilter" type="search" aria-label="Filter by product, vendor or component" placeholder="Filter by product, vendor or component">` : ""}
+      <div class="tscroll"><table class="thr stt lst" role="table"><caption class="sr-only">Products whose component lists name a version affected by ${esc(id)}</caption><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Product</th><th role="columnheader" scope="col">It lists</th><th role="columnheader" scope="col">Statement</th></tr></thead><tbody role="rowgroup" id="lists"></tbody></table></div>
+      <button type="button" class="btn" id="lists-all" hidden></button><p class="sub" id="lists-none" role="status"></p></section>` : ""}`;
+  const draw = () => {
+    if (e.o) $("#packs").innerHTML = e.o.slice(0, packs ? undefined : PACKS).map(pack).join("");
+    if (!rows.length) return;
+    const words = norm(q).split(/\s+/).filter(Boolean), found = rows.filter(r => { const text = norm(`${r.s} ${r.p} ${r.parts.map(x => `${x[0]} ${x[1]}`).join(" ")}`); return words.every(w => text.includes(w)); });
+    $("#lists").innerHTML = found.slice(0, whole ? undefined : SAY_ROWS).map(r => `<tr role="row"><th role="rowheader" scope="row" class="c-name"><a href="#p=${encodeURIComponent(r.k)}">${esc(norm(r.p).startsWith(norm(r.s)) ? r.p : `${r.s} ${r.p}`)}</a></th>
+      <td role="cell" class="c-ver">${lists(r)}</td><td role="cell" class="c-st">${r.t === "-" ? `<span class="sub">no statement</span>` : sayMark(r.t)}</td></tr>`).join("");
+    $("#lists-all").hidden = whole || found.length <= SAY_ROWS;
+    $("#lists-all").textContent = `Show all ${fmt(found.length)}`;
+    $("#lists-none").textContent = found.length ? "" : "No product matches this filter.";
+  };
+  host.hidden = false;
+  draw();
+  const more = $("#lists-all"), field = $("#listfilter"), morePacks = $("#packs-all");
+  if (more) more.addEventListener("click", () => { whole = true; draw(); const next = $("#lists").querySelectorAll("tr")[SAY_ROWS]; if (next) next.querySelector("a").focus(); });
+  if (morePacks) morePacks.addEventListener("click", () => { packs = true; morePacks.remove(); draw(); const next = $("#packs").querySelectorAll("tr")[PACKS]; if (next) next.querySelector("a").focus(); });
+  if (field) field.addEventListener("input", () => { q = field.value.trim(); draw(); });
+}
+async function mountSaid(id) {
+  const host = $("#said");
+  if (!host) return;
+  const top = (text, more = "") => `<div class="top"><h2 id="said-h">What vendors say, product by product</h2>${text}${more}</div>`;
+  let e, list;
+  try { [e, list] = await Promise.all([everyCve(id), feeds()]); }
+  catch (err) {
+    if (host.isConnected) host.innerHTML = top(`<p>Vendors' statements did not load (${esc(err.message)}). That says nothing about whether a product is affected. Reload to try again.</p>`);
+    return;
+  }
+  if (!host.isConnected) return;
+  mountSignals(id, e);
+  mountLists(id, e);
+  const read = list.map(f => f.read).sort().pop() || "", blocks = e ? saidBlocks(e, list) : [], has = new Set(((e || {}).s || []).map(s => s[0]));
+  const others = list.filter(f => !has.has(f.id) && !f.copy), many = f => Object.keys(f.providers || {}).length, old = f => f.read !== read && daysFrom(f.read || "2000-01-01", read) > 2;
+  const silent = others.length ? `<p class="sub">Read${read ? ` ${shortEl(read)}` : ""}, with no statement on this CVE: ${esc(listWords(others.map(f => (many(f) ? `the advisories of ${many(f)} more vendors` : f.name) + (old(f) ? ` (last read ${f.read ? shortDate(f.read) : "never"})` : f.left ? ` (${fmt(f.left)} changed files not read yet)` : ""))))}.
+    <b>No statement is not the same as not affected.</b> <a href="#about">What each feed covers</a></p>` : "";
+  if (!blocks.length) {
+    host.innerHTML = top(e ? "<p>No vendor feed the census reads has a statement about this CVE.</p>"
+      : `<p>The census's copy of the CVE list${read ? `, read ${shortEl(read)},` : ""} does not have this CVE, so no vendor statement is tied to it yet. The feeds are read once a day.</p>`, e ? silent : "");
+    return;
+  }
+  const totals = {}, products = new Set();
+  for (const b of blocks) for (const r of b.rows) { totals[r.st] = (totals[r.st] || 0) + r.products.length; r.products.forEach(p => products.add(p[2])); }
+  const seen = SAY_ORDER.filter(k => totals[k]), rows = blocks.reduce((n, b) => n + b.rows.length, 0), all = Object.values(totals).reduce((a, b) => a + b, 0);
+  let q = "", only = "";
+  const opened = new Map(blocks.map((b, i) => [i, rows <= 14 || (i === 0 && b.first && b.rows.length <= 14)])), whole = new Set();
+  const label = (p, b) => esc(b.single || norm(p[1]).startsWith(norm(p[0])) ? p[1] : `${p[0]} ${p[1]}`);
+  // A block's rows that pass the filter; a row keeps the products that match, or all of them when its own text does.
+  const match = b => {
+    const words = norm(q).split(/\s+/).filter(Boolean), hit = text => words.every(w => text.includes(w));
+    return b.rows.filter(r => !only || r.st === only).map(r => {
+      if (!words.length || hit(norm(`${b.who} ${r.detail} ${r.doc ? r.doc[1] : ""}`))) return r;
+      const kept = r.products.filter(p => hit(norm(`${p[0]} ${p[1]} ${r.detail}`)));
+      return kept.length ? { ...r, products: kept } : null;
+    }).filter(Boolean);
+  };
+  const names = (r, b, every) => r.products.slice(0, every ? undefined : NAMES_SHOWN).map(p => `<a href="#p=${encodeURIComponent(p[2])}">${label(p, b)}</a>`).join(", ");
+  const table = (b, i, list) => {
+    const docs = b.rows.some(r => r.doc), cap = whole.has(i) ? list.length : SAY_ROWS;
+    const f = b.feed, page = docs ? "" : safeUrl(feedUrl(f.page, id)), file = docs ? "" : safeUrl(feedUrl(b.file, id));
+    return `<div class="tscroll"><table class="thr stt say" role="table"><caption class="sr-only">${esc(b.who)}: statements about ${esc(id)}, worst first</caption>
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Products</th><th role="columnheader" scope="col">Package, version or fix</th>${docs ? `<th role="columnheader" scope="col">Advisory</th>` : ""}</tr></thead>
+      <tbody role="rowgroup">${list.slice(0, cap).map((r, k) => `<tr role="row"><td role="cell" class="c-st">${sayMark(r.st)}</td>
+        <td role="cell" class="c-name">${names(r, b)}${r.products.length > NAMES_SHOWN ? ` <button type="button" class="linkbtn" data-names="${k}">and ${fmt(r.products.length - NAMES_SHOWN)} more</button>` : ""}</td>
+        <td role="cell" class="c-ver"><span class="ver">${r.detail ? esc(r.detail) : `<span class="sub">not stated</span>`}</span></td>
+        ${docs ? `<td role="cell" class="c-src">${r.doc ? `<div class="stack"><span>${link(r.doc[4] || r.doc[2], r.doc[1] || shortUrl(r.doc[2]))}</span><span class="sub">${r.doc[3] ? shortEl(r.doc[3]) : ""}${r.doc[4] ? ` · ${link(r.doc[2], "machine-readable")}` : ""}</span></div>` : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>
+      ${list.length > cap ? `<button type="button" class="btn" data-whole>Show all ${fmt(list.length)} rows</button>` : ""}
+      <p class="sub">${[page ? link(page, /\{cve/.test(f.page) ? `${b.who}'s page for this CVE` : "the statements as published, one file for each product") : "", file ? link(file, "the statement as published, machine-readable") : "", `read ${shortEl(f.read)}`,
+        f.copy ? "a copy of vendors' statements: confirm with the vendor" : ""].filter(Boolean).join(" · ")}</p>`;
+  };
+  host.innerHTML = top(`<p>${fmt(all)} statement${all === 1 ? "" : "s"} about ${fmt(products.size)} product${products.size === 1 ? "" : "s"}, from ${fmt(blocks.length)} source${blocks.length === 1 ? "" : "s"}. A product with several releases has one for each.</p>`)
+    + `<div class="stbar" role="img" aria-label="${seen.map(k => `${totals[k]} ${SAYS[k][1].toLowerCase()}`).join(", ")}">${seen.map(k => `<i class="sw-${SAYS[k][0]}" style="flex:${totals[k]} 1 0"></i>`).join("")}</div>
+    <div class="filters" role="group" aria-label="Filter by status">
+      <button type="button" class="btn" data-say="" aria-pressed="true">All <span class="muted">${fmt(all)}</span></button>
+      ${seen.map(k => `<button type="button" class="btn" data-say="${k}" aria-pressed="false"><i class="sw sw-${SAYS[k][0]}" aria-hidden="true"></i>${SAYS[k][1]} <span class="muted">${fmt(totals[k])}</span></button>`).join("")}</div>
+    ${rows > 8 ? `<input class="filter" id="sayfilter" type="search" aria-label="Filter by product, version or vendor" placeholder="Filter by product, version or vendor">` : ""}
+    <div id="sayers"></div><p class="sub" id="saynone" role="status"></p>
+    ${silent}
+    <div class="acts"><button type="button" class="btn" id="sayvex">Download as VEX (CycloneDX 1.6)</button></div>
+    <p class="sub">Compiled by the census from the feeds above, not issued by the vendors. Confirm in the vendor's own advisory before you act.</p>`;
+  const wrap = $("#sayers");
+  const fill = (el, i) => {
+    const body = el.querySelector(".saybody"), list = match(blocks[i]);
+    body.innerHTML = table(blocks[i], i, list);
+    body.querySelectorAll("[data-names]").forEach(btn => btn.addEventListener("click", () => {
+      const cell = btn.parentElement;
+      cell.innerHTML = names(list[+btn.dataset.names], blocks[i], true);
+      const next = cell.querySelectorAll("a")[NAMES_SHOWN];
+      if (next) next.focus();
+    }));
+    const more = body.querySelector("[data-whole]");
+    if (more) more.addEventListener("click", () => { whole.add(i); fill(el, i); const next = body.querySelectorAll("tbody tr")[SAY_ROWS]; if (next) next.querySelector("a").focus(); });
+  };
+  const draw = () => {
+    let shown = 0;
+    wrap.innerHTML = blocks.map((b, i) => {
+      const list = match(b);
+      if (!list.length) return "";
+      shown++;
+      const n = {};
+      for (const r of list) n[r.st] = (n[r.st] || 0) + r.products.length;
+      return `<details class="sayer" data-b="${i}"><summary><b>${esc(b.who)}</b>${b.feed.copy ? ` <span class="sub">collects others' statements</span>` : ""}
+        <span class="cnt">${SAY_ORDER.filter(k => n[k]).map(k => sayMark(k, n[k])).join("")}</span>${b.date ? shortEl(b.date) : ""}</summary><div class="saybody"></div></details>`;
+    }).join("");
+    $("#saynone").textContent = shown ? "" : "No statement matches this filter.";
+    wrap.querySelectorAll("details").forEach(el => {
+      const i = +el.dataset.b, start = q ? shown <= 6 : opened.get(i) || (only && shown <= 3);
+      if (start) { el.open = true; fill(el, i); }
+      el.addEventListener("toggle", () => { if (!q && !only) opened.set(i, el.open); if (el.open && !el.querySelector("table")) fill(el, i); });
+    });
+  };
+  host.querySelectorAll("[data-say]").forEach(btn => btn.addEventListener("click", () => {
+    only = btn.dataset.say;
+    host.querySelectorAll("[data-say]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    draw();
+  }));
+  const field = $("#sayfilter");
+  let wait = null;
+  if (field) field.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => { q = field.value.trim(); draw(); }, 150); });
+  $("#sayvex").addEventListener("click", () => downloadVex(id, e, list));
+  draw();
+}
+// The same statements as a CycloneDX 1.6 VEX file. A product gets one state, its worst, with every statement on it in the
+// detail: a release can have one package fixed and another open. Products with the same answer share an entry.
+function downloadVex(id, e, list) {
+  const info = Object.fromEntries(list.map(f => [f.id, f])), held = new Map(), entries = new Map(), components = [];
+  const STATE = { a: { state: "exploitable" }, d: { state: "exploitable", response: ["will_not_fix"] }, w: { state: "exploitable", response: ["workaround_available"] }, i: { state: "in_triage" },
+    f: { state: "resolved", response: ["update"] }, l: { state: "exploitable" }, n: { state: "not_affected" }, x: { state: "not_affected", justification: "code_not_present" } };
+  for (const [feed, date, groups, at] of e.s) for (const [st, ids, detail, doc] of groups) {
+    const f = info[feed] || { name: feed }, d = doc == null ? null : e.d[doc], url = d ? d[2] : feedUrl(at || f.file || f.page, id), day = d ? d[3] : date;
+    const text = `${d ? d[0] : f.name}${f.copy ? ", which collects vendors' statements" : ""}: ${SAYS[st][1].toLowerCase()}${detail ? ` (${detail})` : ""}${day ? `, statement of ${day}` : ""}.`;
+    for (const i of unpack(ids)) {
+      const [supplier, name, key] = e.p[i], p = held.get(key) || held.set(key, { supplier, name, st: "", texts: [], urls: new Set() }).get(key);
+      p.st = worse(p.st, st);
+      p.texts.push([SAY_ORDER.indexOf(st), text]);
+      if (url) p.urls.add(url);
+    }
+  }
+  // Clear in some versions or parts only, or one of its releases is not: no VEX state says that, so it stays out.
+  const clear = "nx", inPart = new Set([...held].filter(([key, p]) => p.st === "p" || (clear.includes(p.st) && [...held].some(([k, r]) => releaseOf(k, key) && !`p${clear}`.includes(r.st)))).map(([key]) => key));
+  for (const [key, p] of held) {
+    if (inPart.has(key)) continue;
+    const ref = `product-${components.length}`, detail = [...new Set(p.texts.sort((a, b) => a[0] - b[0]).map(x => x[1]))].join(" "), same = `${p.st} ${detail}`;
+    components.push({ type: "application", "bom-ref": ref, name: p.name, supplier: { name: p.supplier }, properties: [{ name: "xenolith:product", value: key }] });
+    if (!entries.has(same)) entries.set(same, { id, source: { name: "CVE", url: `https://www.cve.org/CVERecord?id=${id}` }, analysis: { ...STATE[p.st], detail },
+      ...(p.urls.size ? { advisories: [...p.urls].map(url => ({ url })) } : {}), affects: [] });
+    entries.get(same).affects.push({ ref });
+  }
+  const terms = [...new Set(e.s.map(s => info[s[0]]).filter(f => f && /CC BY/.test(f.terms || "")).map(f => `${f.name}: ${f.terms}`))];
+  saveJson({
+    bomFormat: "CycloneDX", specVersion: "1.6", serialNumber: `urn:uuid:${newUuid()}`, version: 1,
+    metadata: { timestamp: new Date().toISOString(), tools: { components: [{ type: "application", name: "Xenolith", externalReferences: [{ type: "website", url: REPO }] }] },
+      properties: [{ name: "xenolith:notice", value: "Compiled by the Xenolith census from vendors' published statements. Not issued by the vendors. Check the linked statement before acting." },
+        ...(inPart.size ? [{ name: "xenolith:left-out", value: `${inPart.size} product${inPart.size === 1 ? "" : "s"} whose statements clear only some versions or parts, which no VEX state expresses: ${[...inPart].join(", ")}` }] : []),
+        ...terms.map(t => ({ name: "xenolith:terms", value: t }))] },
+    components, vulnerabilities: [...entries.values()],
+  }, `${id}-vendor-statements.cdx.json`);
+}
+function newUuid() { return crypto.randomUUID ? crypto.randomUUID() : "00000000-0000-4000-8000-" + Date.now().toString(16).padStart(12, "0"); }
+function saveJson(data, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/vnd.cyclonedx+json" }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 // ---------------------------------------------------------------- CVE lookup
@@ -1899,7 +2376,8 @@ function readAffected(list) {
     const vendor = blank(a.vendor) ? "" : String(a.vendor).trim(), product = blank(a.product) ? pkg : String(a.product).trim();
     if (!vendor && !product) continue;
     const name = !vendor || product.toLowerCase().startsWith(vendor.toLowerCase()) ? product || vendor : `${vendor} ${product}`.trim();
-    const only = [pkg && pkg !== product ? pkg : "", (a.platforms || []).slice(0, 4).join(", ") + ((a.platforms || []).length > 4 ? " and others" : "")].filter(Boolean).join("; ");
+    const on = (a.platforms || []).filter(x => !blank(x));          // Microsoft's records say "Unknown" here
+    const only = [pkg && pkg !== product ? pkg : "", on.slice(0, 4).join(", ") + (on.length > 4 ? " and others" : "")].filter(Boolean).join("; ");
     const key = `${name}|${only}`, row = by.get(key) || by.set(key, { name, only, yes: [], no: [], unk: [], git: false, all: false, rest: false }).get(key);
     const versions = a.versions || [];
     if (a.defaultStatus === "affected") row[versions.length ? "rest" : "all"] = true;
@@ -1980,12 +2458,14 @@ async function lookupExploitDb(id) {
 async function lookupCve(id) {
   const [, year, num] = CVE_ID.exec(id), path = `${year}/${num.slice(0, -3)}xxx/${id}.json`, failed = [];
   const attempt = async (name, job) => { try { return await job; } catch (e) { failed.push(name); return undefined; } };
+  const ownJob = everyCve(id).catch(() => null);       // the census's daily copy: a second source for the score and the dates
   const recordJob = attempt("CVE record", lookupGet(`https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/${path}`));
   const indexJob = attempt("KEV and exploit indexes", loadJSON(`data/lookup/${year}.json`));
   const repoJob = attempt("CISA Vulnrichment repository", lookupGet(`https://raw.githubusercontent.com/cisagov/vulnrichment/develop/${path}`));
   const [raw, index] = await Promise.all([recordJob, indexJob]), x = index ? index.cves[id] || {} : {};
-  if (raw === null) return { kind: "none", id, x, index, failed };
-  if (!raw) return { kind: "failed", id, x, index, failed };
+  const own = ((await ownJob) || {}).b;
+  if (raw === null) return { kind: "none", id, x, index, failed, own };
+  if (!raw) return { kind: "failed", id, x, index, failed, own };
   const version = META.ssvc_tree.version, rec = readRecord(raw, version);
   if (rec.state === "REJECTED") return { kind: "rejected", id, x, index, failed, why: rec.d };
   const kevDay = x.k ? x.k.a : rec.kev || null;
@@ -2001,6 +2481,7 @@ async function lookupCve(id) {
     unread: [epss ? "" : "EPSS", sight ? "" : "CIRCL sightings"].filter(Boolean) };
   if (rec.cisaExploit.length) r.refs.exploit = [...new Set([...(r.refs.exploit || []), ...rec.cisaExploit])].slice(0, 3);
   if (rec.cwe.length) r.cwe = rec.cwe.slice(0, 4);
+  if (!rec.cvss && baseScore(own)) r.nvd = baseScore(own);
   if (kevDay) { r.k = kevDay; r.kn = (x.k || {}).n; if ((x.k || {}).rw) r.rw = true; if (x.k && (x.k.d || x.k.ft)) r.kx = { due: x.k.d, ...(x.k.ft ? { ft: true } : {}) }; }
   if (rec.ssvc) {
     r.ssvc = { ...rec.ssvc };
@@ -2071,7 +2552,7 @@ function showLookup(asked) {
   const id = readCveId(asked);
   statusEl.textContent = "";
   app.innerHTML = `<h1 data-title="CVE lookup">Look up a CVE</h1>
-    <p class="lkintro">CISA's Vulnrichment assessment, KEV, EPSS, CVSS, public exploit code and Xenolith's threat score for any published CVE, whether or not it is on the watchlist.</p>
+    <p class="lkintro">CISA's Vulnrichment assessment, KEV, EPSS, CVSS, public exploit code, Xenolith's threat score, and which products vendors say are affected, fixed or not affected, for any published CVE.</p>
     <form class="lkform" id="lkform" novalidate>
       <label for="lkid">CVE ID</label>
       <div class="lkrow"><input id="lkid" name="cve" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="CVE-2026-145930" aria-describedby="lkerr" value="${esc(id || asked)}">
@@ -2079,9 +2560,7 @@ function showLookup(asked) {
       <p id="lkerr" class="lkerr" role="alert"></p>
       <p class="sub">Try ${LOOKUP_TRY.map(([v, name]) => `<a href="#lookup=${v}">${v}</a> (${name})`).join(", ")}</p>
     </form>
-    <div id="lkout" tabindex="-1" role="region" aria-label="Lookup result"></div>
-    <p class="note13 lknote">Your browser asks GitHub (the CVE list and CISA's Vulnrichment repository), FIRST.org and CIRCL about the CVE you enter, so those services see the request. Xenolith has no server and keeps nothing.
-      Exploit-DB entries are found through CIRCL and the CVE record. KEV, Metasploit and Nuclei modules and the EU list come from this site's daily copy.</p>`;
+    <div id="lkout" tabindex="-1" role="region" aria-label="Lookup result"></div><div id="lksaid"></div>${lookupNote()}`;
   const field = $("#lkid"), err = $("#lkerr");
   const bad = () => { err.textContent = "Enter a CVE ID such as CVE-2026-145930."; field.setAttribute("aria-invalid", "true"); field.focus(); };
   $("#lkform").addEventListener("submit", ev => {
@@ -2092,9 +2571,16 @@ function showLookup(asked) {
   });
   if (id) runLookup(id); else if (asked) bad();
 }
-async function runLookup(id) {
+function lookupNote() {
+  return `<p class="note13 lknote">Your browser asks GitHub (the CVE list and CISA's Vulnrichment repository), FIRST.org and CIRCL about this CVE, so those services see the request. Xenolith has no server and keeps nothing.
+      Exploit-DB entries are found through CIRCL and the CVE record. KEV, Metasploit and Nuclei modules, the EU list and vendors' statements come from this site's daily copy.</p>`;
+}
+// The answer for one CVE, in the lookup tab or, with `page`, on the CVE's own page.
+async function runLookup(id, page) {
   const seq = ++lookupSeq, out = $("#lkout"), still = () => seq === lookupSeq && out.isConnected;
-  $("#lkerr").textContent = ""; $("#lkid").removeAttribute("aria-invalid");
+  if (!page) { $("#lkerr").textContent = ""; $("#lkid").removeAttribute("aria-invalid"); }
+  $("#lksaid").innerHTML = saidPanel();
+  mountSaid(id);
   statusEl.textContent = `Looking up ${id}…`;
   out.innerHTML = `<p class="muted" aria-hidden="true">Looking up ${esc(id)}…</p>`;
   out.setAttribute("aria-busy", "true");
@@ -2102,7 +2588,7 @@ async function runLookup(id) {
   try {
     const data = await cves();
     if (data.cves[id]) {
-      const p = cvePage(id, data.cves[id], true);
+      const p = cvePage(id, data.cves[id], "tab");
       html = `<p class="notice">This CVE is on the watchlist. This is its census page, with its reach across products counted. <a href="#v=${id}">Open it on its own</a></p>${p.html}`;
       mount = p.mount; said = `${id}, scores as of ${fmtDate(data.epss_date || META.built)}`;
     } else {
@@ -2110,7 +2596,7 @@ async function runLookup(id) {
       const a = await looked.get(id);
       if (a.kind !== "card" || a.failed.length) looked.delete(id);       // ask again next time
       if (!still()) return;
-      ({ html, mount, said } = lookupPage(a));
+      ({ html, mount, said } = lookupPage(a, page));
     }
   } catch (e) {
     looked.delete(id);
@@ -2121,24 +2607,32 @@ async function runLookup(id) {
   out.innerHTML = html;
   mount();
   // Drawing the page again took the form, and the reader's focus, away: put it at the answer.
-  if (lookedBefore && (!document.activeElement || document.activeElement === document.body)) out.focus({ preventScroll: true });
-  lookedBefore = true;
+  if (!page && lookedBefore && (!document.activeElement || document.activeElement === document.body)) out.focus({ preventScroll: true });
+  if (!page) lookedBefore = true;
   statusEl.textContent = said;
-  document.title = `${id}: CVE lookup | Xenolith`;
+  const flaw = out.querySelector(".lkname");
+  document.title = page ? `${id}${flaw ? `: ${flaw.textContent}` : ""} | Xenolith` : `${id}: CVE lookup | Xenolith`;
 }
-function lookupPage(a) {
+// The census's own copy of the CVE list in a sentence, for when the record itself did not load.
+function baseWords(b) {
+  if (!b) return "";
+  const v = baseScore(b), [e] = b[4] || "";
+  return ` The census's daily copy has it published ${fmtDate(b[0])} by ${esc(b[1])}${v ? `, with CVSS ${v.score.toFixed(1)}${v.by ? ` from ${v.by}` : ""}` : ", with no CVSS score"}${e ? `; CISA's assessment then said ${{ a: "it is exploited", p: "a proof of concept is public", n: "no exploitation is known" }[e]}` : ""}.`;
+}
+function lookupPage(a, page) {
   const id = a.id, nvd = link(`https://nvd.nist.gov/vuln/detail/${id}`, "NVD"), org = link(`https://www.cve.org/CVERecord?id=${id}`, "CVE.org"), none = () => {};
   const plain = (head, text) => `<article class="fpage fl lk"><div class="top"><h2>${head}</h2><p>${text}</p><p class="sub">${org} · ${nvd}</p></div></article>`;
   // The daily copy may know the CVE even where its record is missing, withdrawn or did not load.
   const x = a.x || {}, known = x.k ? `<b>It is in CISA KEV since ${fmtDate(x.k.a)}${x.k.rw ? ", with known ransomware use" : ""}, so treat it as exploited.</b> `
     : x.eu ? `<b>It is on the EU exploited list since ${fmtDate(x.eu.added)}, so treat it as exploited.</b> ` : "";
+  const again = page ? "Reload the page to try again." : "Press Look up to try again.";
   const kevNote = known ? "" : a.index ? " It is not in this site's copy of CISA KEV." : " The KEV check did not load either.";
   if (a.kind === "none") return { mount: none, said: `No published record for ${id}${known ? "; listed as exploited" : ""}`, html: plain(`No published record for ${esc(id)}`, `${known}The CVE list has no record under this ID. It may be mistyped, reserved and not yet published, or only minutes old.${kevNote}${known ? "" : " That says nothing about whether the flaw is real or exploited."}`) };
   if (a.kind === "rejected") return { mount: none, said: `${id} was rejected${known ? "; listed as exploited" : ""}`, html: plain(`${esc(id)} was rejected`, `${known}The CVE Program withdrew this ID, so it has no score. ${esc(a.why)}`) };
-  if (a.kind === "failed") return { mount: none, said: `The CVE record did not load${known ? "; listed as exploited" : ""}`, html: plain("The CVE record did not load", `${known}GitHub, which hosts the CVE list, did not answer.${kevNote}${known ? "" : ` Nothing here says whether ${esc(id)} is exploited.`} Press Look up to try again.`) };
+  if (a.kind === "failed") return { mount: none, said: `The CVE record did not load${known ? "; listed as exploited" : ""}`, html: plain("The CVE record did not load", `${known}GitHub, which hosts the CVE list, did not answer.${baseWords(a.own)}${kevNote}${known ? "" : ` Nothing here says whether ${esc(id)} is exploited.`} ${again}`) };
   const r = a.r, first = r.affected[0], name = r.i || r.kn || "", product = first && !norm(name).includes(norm(first.name)) ? first.name : "";
   r.hd = [product, name || id];
-  const t = { ...flawFromCard(id, r), lookup: true };
+  const t = { ...flawFromCard(id, r), lookup: page ? "page" : "tab" };
   if (!r.xp && ((r.ssvc || {}).e === "poc" || (r.refs.exploit || []).length)) t.cisa.poc = (r.ssvc || {}).e === "poc" ? "CISA says a public proof of concept exists" : "the CVE record links an exploit write-up";
   if (!a.kevRead) t.kevUnread = true;
   if (!a.epssRead) t.epssUnread = true;
@@ -2155,12 +2649,12 @@ function lookupPage(a) {
     mount: () => { const h = $("#lktrend"); if (h) epssSection(h, r.series, r.row, {}); },
     html: `<article class="fpage fl lk">
       <div class="lkverdict"><p><b>${ico(mark, 14)} ${esc(head)}</b></p>${r.sc ? `<p>Threat score <b>${r.sc.t}</b> of 100 ${bandWord(r.sc.t)}, with reach not measured</p>` : ""}<p>${esc(text)}</p><p class="sub">${asOf}</p></div>
-      ${a.failed.length ? `<div class="notice" role="status"><p><b>Not read:</b> ${esc(listWords(a.failed))}. Treat what they would have said as unknown. Press Look up to try again.</p></div>` : ""}
+      ${a.failed.length ? `<div class="notice" role="status"><p><b>Not read:</b> ${esc(listWords(a.failed))}. Treat what they would have said as unknown. ${again}</p></div>` : ""}
       ${old.length ? `<div class="notice"><p><b>Out of date:</b> ${esc(old.join(", "))}. A newer listing or exploit would not show here.</p></div>` : ""}
       ${s.head}
       <div class="cols"><div>${s.score}${s.evid}${s.timeline}</div><div>${s.odds}${s.cisa}
         <section><h2>Affected products <span>${r.affectedBy ? "from CISA's part of the CVE record" : "from the CVE record"}</span></h2>${lookupAffected(r)}
-          <p class="sub">Not on the watchlist, so the census holds no vendor statements about it.</p></section></div></div>
+          <p class="sub">Vendors' own statements, release by release, are below.</p></section></div></div>
       ${r.e != null ? `<section><div class="epss" id="lktrend"></div></section>` : ""}
       <section><h2>From the CVE record and the exploit indexes</h2><div class="kv">${rows.join("")}</div></section>
       <section><p class="sub">${org} · ${nvd} · ${link(`https://github.com/cisagov/vulnrichment/blob/develop/${id.slice(4, 8)}/${id.slice(9, -3)}xxx/${id}.json`, "CISA Vulnrichment")}
@@ -2288,7 +2782,7 @@ function evidence(t) {
     : cz.xp ? "code is public, no attacks reported" : cz.poc ? `${cz.poc}, no attacks reported` : "no exploitation report";
   return { mark, word, why };
 }
-function threatLink(t) { if (t.lookup) return `#lookup=${t.id}`; return `#v=${encodeURIComponent((t.score || {}).v || t.cves[0])}`; }
+function threatLink(t) { if (t.lookup === "tab") return `#lookup=${t.id}`; return `#v=${encodeURIComponent((t.score || {}).v || t.cves[0])}`; }
 function moveCell(t) {
   if (!META.since) return "";
   if (!t.prev) return `<span class="mv new">NEW<span class="sr-only"> in the list since ${esc(sinceWord(META.since.day))}</span></span>`;
@@ -2388,7 +2882,7 @@ function eventName(e) {
 function flawSections(t, page) {
   const sc = t.score || {}, cz = t.cisa || {}, e = evidence(t), ev = t.ev, cve = sc.v || t.cves[0], w = META.scoring.weights;
   const [product, flaw] = t.head || [t.component, t.title];
-  const off = !!(t.card && t.card.off);          // looked up, not in the census
+  const off = !!(t.card && t.card.off);          // looked up, not on the watchlist
   const due = itemDue(t), scored = sc.t != null, H = page ? "h2" : "h3";
   const part = (label, got, max) => `<div style="flex:${max} 1 0"><div class="bar"><i style="width:${Math.round(Math.min(1, got / max) * 100)}%"></i></div>
     <div class="lab">${label}<b>${+(+got).toFixed(1)} of ${max}</b></div></div>`;
@@ -2426,7 +2920,7 @@ function flawSections(t, page) {
   const tree = t.tree ? (t.tree[0] === t.tree[2] ? `<b>${esc(t.tree[0])}</b> whatever your mission impact`
     : `<b>${esc(t.tree[0])}</b> if it is low, <b>${esc(t.tree[1])}</b> if medium and <b>${esc(t.tree[2])}</b> if high`) : "";
   const was = t.prev && t.prev[1] !== sc.t ? `was ${t.prev[1]} ${META.since ? (sinceWord(META.since.day) === "yesterday" ? "yesterday" : `on ${sinceWord(META.since.day)}`) : "before"}` : "";
-  const cv = t.cv && typeof t.cv.score === "number" ? t.cv : null, d = (ev && ev.d) || [];
+  const cv = t.cv && typeof t.cv.score === "number" ? t.cv : null, nvd = (t.card || {}).nvd, d = (ev && ev.d) || [];
   const delta = [["1 day", d[0]], ["7 days", d[1]], ["30 days", d[2]]].filter(([, x]) => x != null)
     .map(([n, x]) => Math.abs(x) < 5e-6 ? `no change in ${n}` : `${x > 0 ? "+" : "−"}${ptsText(x)} in ${n}`).join(" · ");
   const rankLine = t.rank ? `Rank ${t.rank}${page ? ` on the <a href="#">threat list</a>` : ""}${t.prev && t.prev[0] !== t.rank ? `, was ${t.prev[0]}` : !t.prev && META.since ? ", new in the list" : ""}` : "";
@@ -2444,7 +2938,7 @@ function flawSections(t, page) {
       <div class="parts">${part("Exploitation", sc.x, w.exploitation)}${part("Recency", sc.r, w.recency)}${part("Reach", sc.p, w.reach)}${part("Severity", sc.s, w.severity)}</div>
       <details${page ? " open" : ""}><summary>Why these points</summary>${scoreParts(sc, t.card ? t.card : { x: t.level, s: cv ? cv.score : undefined, cisa: cz })}</details>
       <p class="sub">A ranking aid: not a probability, and it knows nothing about your systems. <a href="#score">How the score works</a></p>
-      ${off ? `<p class="sub"><b>Reach is not measured here.</b> It counts census products, and this CVE is not in the census, so its ${w.reach} points are left at 0. With them the score could be anywhere from ${sc.t} to ${Math.min(100, Math.ceil(sc.t + w.reach + (sc.act < 1 && t.card.unread.length ? META.scoring.active * (1 - sc.act) : 0)))}.</p>` : ""}`
+      ${off ? `<p class="sub"><b>Reach is not measured here.</b> It counts products in the watchlist's reviewed statements, and this CVE is not on the watchlist, so its ${w.reach} points are left at 0. With them the score could be anywhere from ${sc.t} to ${Math.min(100, Math.ceil(sc.t + w.reach + (sc.act < 1 && t.card.unread.length ? META.scoring.active * (1 - sc.act) : 0)))}.</p>` : ""}`
       : off ? `<p class="sub"><b>No score.</b> A source it depends on did not load, and a score without it could be far too low.</p>` : `<p class="sub">Not scored.</p>`}
     </section>`;
   const evid = `<section><${H}>Evidence of exploitation</${H}>
@@ -2462,7 +2956,8 @@ function flawSections(t, page) {
         <div><span class="sub">EPSS, chance of exploitation in the next 30 days</span>${ev ? `<span class="mid">${epssPct(ev.e)}${ev.pc != null ? ` <span>${percentile(ev.pc)} percentile</span>` : ""}</span>
           ${page ? "" : spark(ev.s, 150, 28, 3)}<span class="sub">${page ? "" : `${esc(sparkWords(ev))}${delta ? "<br>" : ""}`}${delta}</span>` : `<span class="mid"><span>${t.adv ? "none until a CVE is assigned" : t.epssUnread ? "did not load" : "not scored yet"}</span></span>`}</div>
         <div><span class="sub">${cv && cv.version ? `CVSS ${esc(cv.version)} base` : "CVSS base"}</span>${cv ? `<span class="mid">${cv.score.toFixed(1)} <span>${sevWord(cv.score)}</span></span>
-          ${cv.vector ? `<span class="id" style="white-space:normal;overflow-wrap:anywhere;color:var(--ink-2)">${esc(cv.vector)}</span>` : ""}` : `<span class="mid"><span>${t.adv ? "none in the advisory" : "none in the CVE record"}</span></span>`}</div>
+          ${cv.vector ? `<span class="id" style="white-space:normal;overflow-wrap:anywhere;color:var(--ink-2)">${esc(cv.vector)}</span>` : ""}` : nvd ? `<span class="mid">${nvd.score.toFixed(1)} <span>${sevWord(nvd.score)}</span></span><span class="sub">CVSS ${esc(nvd.version)}${nvd.by ? ` from ${nvd.by}` : ""}; the CVE record has none, and the threat score does not use it</span>`
+          : `<span class="mid"><span>${t.adv ? "none in the advisory" : "none in the CVE record"}</span></span>`}</div>
       </div>${lag}
     </section>`;
   const cisa = `<section><${H}>CISA assessment and deadline</${H}>
@@ -2475,8 +2970,8 @@ function flawSections(t, page) {
     </section>`;
   const statements = `<section><${H}>Vendor statements <span>${fmt(t.products || 0)} product${t.products === 1 ? "" : "s"}</span></${H}>
       ${total ? `<div class="stbar" role="img" aria-label="${ST.map(([k, n]) => `${st[k]} ${n}`).join(", ")}">${ST.map(([k]) => `<i class="st-${k}" style="flex:${st[k]} 1 0"></i>`).join("")}</div>
-        <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">No vendor has made a statement yet.</p>`}
-      <p class="sub"><a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents and notices. Patch the server they run on.` : ""}</p>
+        <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">${(t.card || t).fill ? "The watchlist's own rows hold no vendor statement on it." : "No vendor has made a statement yet."}</p>`}
+      <p class="sub">${(t.card || t).fill ? "This CVE is here because CISA lists it as exploited. Nobody has reviewed the entry: its statements were found automatically. " : ""}${page && !t.adv ? `${(t.card || t).fill ? "" : "The watchlist's reviewed statements, counted once a product. "}Vendors' own feeds, release by release, are below. ` : ""}<a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents and notices. Patch the server they run on.` : ""}</p>
     </section>`;
   return { head, score, evid, timeline, odds, cisa, statements };
 }
@@ -2514,7 +3009,7 @@ function threatMarkdown(t) {
     ev ? `- EPSS: ${epssPct(ev.e)}${ev.pc != null ? ` (${percentile(ev.pc)} percentile)` : ""}` : "",
     t.cv && typeof t.cv.score === "number" ? `- CVSS ${t.cv.version || ""} base: ${t.cv.score.toFixed(1)}`.replace("  ", " ") : "",
     itemDue(t) ? `- CISA due date: ${itemDue(t).day}` : "",
-    t.card && t.card.off ? "- Reach: not measured, this CVE is not in the census" : `- Products: ${t.products || 0} with a vendor statement, ${t.unfixed || 0} unfixed`,
+    t.card && t.card.off ? "- Reach: not measured, this CVE is not on the watchlist" : `- Products: ${t.products || 0} with a vendor statement, ${t.unfixed || 0} unfixed`,
     `- Source: ${location.origin}${location.pathname}${threatLink(t)} (Xenolith, data as of ${String(META.built).slice(0, 10)})`].filter(Boolean).join("\n");
 }
 function copyText(text, button) {
@@ -2588,7 +3083,7 @@ function statementSource(r) {
 // and the vulnerable one is the component's: each is said by name.
 function versionCell(r) {
   const clip = text => text.length > 96 ? text.slice(0, 95).replace(/[\s,;]+\S*$/, "") + "…" : text;
-  const notices = r.e === "notices-file" || !!r.cv;
+  const notices = r.e === "notices-file" || r.e === "package-index" || !!r.cv;
   const inRange = r.rc === "in_range", cver = inRange && (r.rcv || []).length ? r.rcv.join(", ") : r.cv;
   const lines = [cver ? `<span class="ver">component ${esc(clip(String(cver)))}</span>` : "",
     r.v ? `<span class="${cver ? "sub" : "ver"}">${notices ? "product version " : ""}${esc(clip(String(r.v)))}</span>` : ""].join("");
@@ -2601,7 +3096,7 @@ function statementDetail(r, opts = {}) {
   const refs = (r.r || []).map(u => link(u)).join(" · ");
   const pv = rowProv(r), prov = provParts(pv.fv, pv.dp, pv.h, r.e, false);
   const own = ownReport(r), rm = REPORT_MARKS[own], url = safeUrl(r.u), hit = (r.pxc || []).filter(v => v in (r.c || {}));
-  const version = [r.v ? `<p>${r.e === "notices-file" ? "Product version" : "Versions"}: ${esc(r.v)}</p>` : "",
+  const version = [r.v ? `<p>${r.e === "notices-file" || r.e === "package-index" ? "Product version" : "Versions"}: ${esc(r.v)}</p>` : "",
     r.cv ? `<p>Component version: <b>${esc(r.cv)}</b></p>` : "",
     r.rc === "in_range" ? `<p><span class="flag hot">Vulnerable version listed</span> ${esc((r.rcv || []).join(", "))} is in the affected range of ${(r.rcc || []).map(cveLink).join(" ")}.
       The vendor may have backported a fix; ask them or check their advisory.</p>` : "",
@@ -2946,23 +3441,37 @@ async function showChanges(kind) {
 function showHome() {
   const k = META.counts;
   statusEl.textContent = `${fmt(k.assertions)} sourced statements about ${fmt(k.products_with_data)} products, updated ${fmtDate(META.built)}`;
-  const comps = [...META.components].sort((a, b) => b.products - a.products);
+  const comps = [...META.components].sort((a, b) => b.products - a.products), every = k.every_cve || {};
+  const watched = comps.filter(c => !c.fill), filled = comps.filter(c => c.fill);
   app.innerHTML = `
     <h1>Which products embed which component</h1>
     <p>When a vulnerability lands in a widely embedded component, the hard question is which <b>vendor products</b> ship it inside.
     Asset scanners can't see into appliances and SaaS. Xenolith collects vendor CSAF/VEX statements, vendors' own open source notices
     and community incident trackers into one searchable, permanent index, organized by component. Search any library name to see which
-    products list it in their notices.</p>
+    products list it in their notices, any product to see its CVEs, or any CVE to see which products vendors say are affected, fixed or not affected.</p>
     <p class="small"><a class="act" href="#why">Why this matters: the incidents, the rules and the evidence</a></p>
+    <h2>Every published CVE</h2>
     <div class="stats">
+      <div class="stat"><b>${fmt(every.cves)}</b><span>published CVEs</span></div>
+      <div class="stat"><b>${fmt(every.kev)}</b><span>of them in CISA KEV, all of its list</span></div>
+      <div class="stat"><b>${fmt(every.stated)}</b><span>with a vendor's statement</span></div>
+      <div class="stat"><b>${fmt(every.statements)}</b><span>product statements in vendors' feeds</span></div>
+      <div class="stat"><b>${fmt(every.products)}</b><span>products with a CVE list</span></div>
+    </div>
+    <details id="home-feeds"><summary>The ${fmt(every.feeds)} feeds behind them, what each covers and when it was read</summary><div class="feedbox"><p class="muted">Loading…</p></div></details>
+    <h2>The watchlist</h2>
+    <p class="small">Components and engines shared by many products, each statement reviewed or taken from the vendor's own advisory.</p>
+    <div class="stats">
+      <div class="stat"><b>${fmt(watched.length)}</b><span>components tracked</span></div>
       <div class="stat"><b>${fmt(k.assertions)}</b><span>sourced statements</span></div>
       <div class="stat"><b>${fmt(k.products_with_data)}</b><span>products with data</span></div>
-      <div class="stat"><b>${fmt(k.components)}</b><span>components tracked</span></div>
-      <div class="stat"><b>${fmt(k.inventories || 0)}</b><span>vendor notices parsed</span></div>
-      <div class="stat"><b>${fmt(k.spine_products)}</b><span>products in the registry</span></div>
+      <div class="stat"><b>${fmt(k.inventories || 0)}</b><span>vendor notices and SBOMs parsed</span></div>
     </div>
     <h2>Components</h2>
-    <div class="grid">${comps.map(c => compCard(c)).join("")}</div>
+    <div class="grid">${watched.map(c => compCard(c)).join("")}</div>
+    ${filled.length ? `<h2>The rest of CISA KEV</h2>
+      <p class="small">Products on the watchlist only because CISA lists a flaw of theirs as exploited. They come straight from CISA's catalog, without a review of their own.</p>
+      <details><summary>${fmt(filled.length)} products</summary><div class="grid" style="margin-top:10px">${filled.map(c => compCard(c)).join("")}</div></details>` : ""}
     <h2>How to read a statement</h2>
     <p class="small">Each card is one claim from one source, linked back to it. <b>Fix released</b> means the product contained
     the component and the vendor has shipped a fixed version. <b>Uses host runtime</b> means the product runs on a copy of the
@@ -2981,6 +3490,31 @@ function showHome() {
         <h3>The wanted list</h3><div class="small muted">${fmt(k.wanted)} widely deployed products whose component lists we couldn't get, with what's blocking each and where the list lives.</div></a>` : ""}
     </div>`;
   bindCards();
+  const box = $("#home-feeds");
+  box.addEventListener("toggle", () => { if (box.open) feedTable(box.querySelector(".feedbox")); }, { once: true });
+}
+// The statement feeds, with their terms: Red Hat's and SUSE's data is CC BY 4.0, which asks for the credit given here.
+async function feedTable(host) {
+  let list;
+  try { list = await feeds(); } catch (e) { host.innerHTML = `<p class="muted">The list of feeds did not load (${esc(e.message)}).</p>`; return; }
+  if (!host.isConnected) return;
+  const vendors = list.flatMap(f => Object.entries(f.providers || {})).sort((a, b) => a[0].localeCompare(b[0]));
+  host.innerHTML = `<p class="scroll-hint">Swipe the table sideways to see every column.</p>
+    <div class="scroll"><table class="tbl"><caption class="sr-only">Vendor statement feeds</caption>
+      <thead><tr><th scope="col">Feed</th><th scope="col">Covers</th><th scope="col">Holds</th><th scope="col">Terms</th><th scope="col">Read</th></tr></thead>
+      <tbody>${list.map(f => `<tr><th scope="row">${esc(f.name)}${f.copy ? `<div class="small muted">collects others' statements</div>` : ""}</th><td>${esc(f.covers)}</td>
+        <td>${fmt(f.cves)} CVEs, ${fmt(f.products)} product${f.products === 1 ? "" : "s"}</td><td>${link(f.terms_url, f.terms)}</td><td>${f.read ? dateEl(f.read) : ""}${f.left ? `<div class="small muted">${fmt(f.left)} changed file${f.left === 1 ? "" : "s"} not read yet</div>` : ""}</td></tr>`).join("")}</tbody></table></div>
+    ${vendors.length ? `<details><summary>The ${vendors.length} publishers in the feed of vendors' advisories</summary><p class="small">${vendors.map(([n, c]) => `${esc(n)} (${fmt(c)})`).join(", ")}</p></details>` : ""}`;
+}
+
+async function signalTable(host) {
+  let list;
+  try { list = await signalSources(); } catch (e) { host.innerHTML = `<p class="muted">The list of sources did not load (${esc(e.message)}).</p>`; return; }
+  if (!host.isConnected) return;
+  host.innerHTML = `<div class="scroll"><table class="tbl"><caption class="sr-only">Sources for who uses a CVE and which detection rules name it</caption>
+      <thead><tr><th scope="col">Source</th><th scope="col">Covers</th><th scope="col">Holds</th><th scope="col">Terms</th><th scope="col">Read</th></tr></thead>
+      <tbody>${list.map(f => `<tr><th scope="row">${esc(f.name)}</th><td>${esc(f.covers)}</td><td>${fmt(f.cves)} CVEs</td>
+        <td>${link(f.terms_url, f.terms)}${f.attribution ? `<div class="small muted">${esc(f.attribution)}</div>` : ""}</td><td>${f.read ? dateEl(f.read) : ""}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 // ---------------------------------------------------------------- wanted list
@@ -3426,7 +3960,7 @@ function showWhy() {
 // sources with their licences) is a page of its own.
 function renderFooter() {
   $("#footer").innerHTML = `
-    <p><b>Xenolith</b> is an open census of which commercial products embed which components. Statements are reproduced from their sources, with links.
+    <p><b>Xenolith</b> is an open census of which commercial products embed which components, and of what vendors say about every CVE. Statements are reproduced from their sources, with links.
       Confirm against the vendor's own advisory before you act.</p>
     <nav class="flinks" aria-label="About this site"><a href="#about">Scope, sources and licences</a><a href="#score">How the score works</a><a href="#changes">Feeds</a>
       <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a><a href="${REPO}" target="_blank" rel="noopener">GitHub</a></nav>
@@ -3443,23 +3977,40 @@ function showAbout() {
     <button class="back" id="back">← Back</button>
     <h1>Scope, sources and licences</h1>
     <h2>Scope</h2>
-    <p>Xenolith covers <b>products</b>: appliances, firmware, enterprise and hosted software, management consoles.
-      It does not index open source <b>packages</b> (libraries, frameworks, distro packages, base images). These services already do that well:</p>
+    <p>Xenolith covers <b>products</b>: appliances, firmware, enterprise and hosted software, operating systems, management consoles.
+      It has two parts. The <b>watchlist</b> is reviewed: components and engines shared by many products, scored daily, with each product's statement.
+      <b>Every published CVE</b> is the rest: what the CVE list, CISA, NVD and FIRST.org say about each, and what vendors' own feeds say, product by product, taken in without a review.</p>
+    <p>It does not index open source <b>packages</b> (libraries, frameworks, base images) on their own. These services already do that well:</p>
     <ul>${comp}</ul>
     <h2>Sources</h2>
     <p>${fmt(k.assertions)} sourced statements about ${fmt(k.products_with_data)} products. Each is one claim from one source and links back to it.</p>
     <p class="scroll-hint">Swipe the table sideways to see every column.</p>
     <div class="scroll"><table class="tbl"><caption class="sr-only">Sources, their licences and how much each contributes</caption>
       <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col">Holds</th><th scope="col">Newest</th></tr></thead><tbody>${src}</tbody></table></div>
-    ${pubs.length ? `<p>CSAF publishers so far: ${pubs.map(([n, c]) => `${esc(n)} (${fmt(c)})`).join(", ")}.</p>` : ""}
+    ${pubs.length ? `<p>CSAF publishers on the watchlist so far: ${pubs.map(([n, c]) => `${esc(n)} (${fmt(c)})`).join(", ")}.</p>` : ""}
     <p>The scores also read CISA KEV and Vulnrichment, FIRST.org EPSS, the EU exploited list, CIRCL sightings and three exploit indexes.
       <a href="${REPO}/blob/main/SCORING.md#enrichment-sources-and-their-terms" target="_blank" rel="noopener">SCORING.md lists each with its terms</a>.</p>
+    <h2>Vendor feeds behind every CVE's page</h2>
+    <p>${fmt((k.every_cve || {}).statements)} product statements on ${fmt((k.every_cve || {}).stated)} CVEs. Statuses are the vendors'; the wording of versions and packages is shortened, and each page links the original.
+      “Affected, fix not stated” means that the source lists affected versions and does not say clearly whether a fix exists. “Not affected in part” clears some versions, packages or editions and says nothing about the rest. A product's own page gives one answer for each CVE, the worst, or “Fixed in part” where some of its packages or releases have a fix and others are open. A feed that changes faster than its site can be read says how many files are waiting, as Microsoft's do after a Patch Tuesday.</p>
+    <div id="about-feeds"><p class="muted">Loading…</p></div>
+    <h2>Libraries inside products</h2>
+    <p>Vendors' notices and SBOMs name ${fmt(k.inventory_components || 0)} components. Where one is a known open source project, its version is compared with the affected versions that
+      ${link("https://osv.dev/", "OSV.dev")} and ${link("https://nvd.nist.gov/", "NVD")} publish: ${fmt((k.every_cve || {}).listing)} products list an affected version, for ${fmt((k.every_cve || {}).listed)} CVEs.
+      <b>Each match is a lead, not a finding.</b> A vendor may have patched the flaw without changing the number, or may not use the code it is in. Linux distribution packages are not compared, because distributions patch that way as a rule.
+      Where a product is installed from its vendor's package repository, its list holds what an installation takes, not the optional packages beside it.</p>
+    <p class="small muted">OSV.dev collects the advisories of the GitHub Advisory Database, the Python Packaging Advisory Database, the Go Vulnerability Database and the Erlang Ecosystem Foundation (CC BY 4.0), RustSec (CC0) and Drupal, among others. A CVE's page links the advisory.</p>
+    <h2>Who uses a CVE, and what can catch it</h2>
+    <p>Public reports tie a named group, campaign or malware to ${fmt((k.every_cve || {}).named)} CVEs, and ${fmt((k.every_cve || {}).rules)} have a detection rule in one of these collections. Only the index is kept, with links: no rule's text.</p>
+    <div id="about-signals"><p class="muted">Loading…</p></div>
     <h2>Data and contributions</h2>
     <p>All data is in the repository as NDJSON under <a href="${REPO}/tree/main/data" target="_blank" rel="noopener">data/</a>, refreshed daily;
       <a href="${REPO}/blob/main/DATA_LICENSE.md" target="_blank" rel="noopener">DATA_LICENSE.md</a> says what may be reused and how.
       Contribute notices links, statements or SBOMs through <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">pull requests</a>.
       </p></div>`;
   $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
+  feedTable($("#about-feeds"));
+  signalTable($("#about-signals"));
 }
 
 // ---------------------------------------------------------------- boot

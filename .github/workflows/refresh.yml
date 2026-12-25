@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       full_spine:
-        description: "Rebuild the product registry from the full cvelistV5 dump (runs automatically on Sundays)"
+        description: "Read all of NVD again for the CVE list (runs automatically on Sundays; other days read its recent changes)"
         type: boolean
         default: false
 
@@ -41,6 +41,9 @@ jobs:
       - name: Check community/ and the catalog files
         run: python -m xenolith community --check
 
+      - name: The census still gives the known answers
+        run: python -m xenolith audit
+
   refresh:
     needs: test
     if: github.event_name != 'push'
@@ -48,6 +51,8 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write
+    outputs:
+      held: ${{ steps.csaf.outputs.held || steps.statements.outputs.held || steps.known.outputs.held }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
 
@@ -60,52 +65,71 @@ jobs:
       - name: Clone incident trackers
         run: |
           mkdir -p src
-          git clone --depth 1 https://github.com/NCSC-NL/php2shell src/NCSC-NL_php2shell
-          git clone --depth 1 https://github.com/NCSC-NL/log4shell src/NCSC-NL_log4shell
-          git clone --depth 1 https://github.com/cisagov/log4j-affected-db src/cisagov_log4j-affected-db
-          # A personal repository: if it goes away, keep the stored rows rather than fail the refresh.
-          git clone --depth 1 https://github.com/malwarejake/nemesiis-vendor-watchlist src/malwarejake_nemesiis-vendor-watchlist \
-            || echo "::warning::IIS vendor inventory not cloned; keeping the stored rows"
+          # The stored rows of one that can't be cloned today are kept.
+          for repository in NCSC-NL/php2shell NCSC-NL/log4shell cisagov/log4j-affected-db malwarejake/nemesiis-vendor-watchlist; do
+            git clone --depth 1 "https://github.com/$repository" "src/${repository/\//_}" || { rm -rf "src/${repository/\//_}"; echo "::warning::$repository not cloned; keeping the stored rows"; }
+          done
 
       - name: Ingest incident trackers
         run: python -m xenolith trackers --src src
 
+      # Minutes on most days, like the step after it. The limits leave time for the rest when vendors' sites are slow. Both keep the stored statements
+      # of a source that turns very many of them around at once or takes them back, and say so in `held` (see statements/drift.py).
       - name: Crawl vendor CSAF feeds (incremental)
-        run: python -m xenolith csaf || echo "::warning::No CSAF provider could be reached; keeping the stored statements"
+        id: csaf
+        run: python -m xenolith csaf --minutes 25 || echo "::warning::No CSAF provider could be reached; keeping the stored statements"
+
+      - name: Read what vendors say about every CVE (incremental)
+        id: statements
+        run: python -m xenolith statements --minutes 45 || echo "::warning::No statement feed could be read; keeping the stored statements"
+
+      # The code passed this check a moment ago, so what fails here comes from a vendor: an advisory that says something else and is dated as before.
+      # The run goes on with yesterday's statements, and ends red (the last job), which is how somebody hears of it.
+      - name: Compare what was read with the known answers
+        id: known
+        run: |
+          python -m xenolith audit --follow || {
+            echo "held=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::Statements turned around that somebody had checked; keeping yesterday's until somebody has looked"
+            git checkout -- data/statements data/state/statements.json data/assertions/csaf data/state/csaf
+            git clean -fdq data/statements data/assertions/csaf data/state/csaf
+          }
 
       - name: Parse vendor third-party notices (incremental)
         env:
           GITHUB_TOKEN: ${{ github.token }}   # GitHub's file-tree API for github_tree discovery rules
-        run: python -m xenolith notices
+        run: python -m xenolith notices || echo "::warning::The third-party notices were not read; keeping the stored inventories"
 
       - name: Ingest community submissions
         run: python -m xenolith community
 
-      - name: Rebuild product registry
+      # Every published CVE, from the CVE Program's daily archive. NVD fills in the score or product a record
+      # leaves out: its changes of the last eight days each day, and all of it on Sundays.
+      - name: Rebuild the CVE list and the product registry
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ inputs.full_spine }}" = "true" ] || [ "$(date -u +%u)" = "7" ]; then
-            mkdir -p /tmp/cvelist
-            gh release download --repo CVEProject/cvelistV5 --pattern '*_all_CVEs_at_midnight*' --dir /tmp/cvelist
-            cd /tmp/cvelist
-            for z in *.zip; do unzip -q -o "$z"; done
-            for z in *.zip; do unzip -q -o "$z" 2>/dev/null || true; done
-            CVES_DIR="$(find /tmp/cvelist -type d -name cves | head -1)"
-            cd "$GITHUB_WORKSPACE"
-            python -m xenolith spine --cves "$CVES_DIR"
-          else
-            echo "Not a full-registry day; keeping data/spine/products.ndjson"
-          fi
+          if [ "${{ inputs.full_spine }}" = "true" ] || [ "$(date -u +%u)" = "7" ]; then NVD=all; else NVD=modified; fi
+          mkdir -p /tmp/cvelist
+          gh release download --repo CVEProject/cvelistV5 --pattern '*_all_CVEs_at_midnight*' --dir /tmp/cvelist \
+            && python -m xenolith spine --cves "$(find /tmp/cvelist -name '*.zip*' | head -1)" --nvd "$NVD" \
+            || echo "::warning::The CVE list was not rebuilt; keeping data/cves and data/spine/products.ndjson"
+
+      # Before EPSS and the enrichment, which look up every CVE this step puts in the census.
+      - name: Give every CISA KEV entry a place in the census
+        run: python -m xenolith kev --fill || echo "::warning::KEV fetch failed; keeping catalog/kev_rest.yaml and data/spine/kev_watchlist.json"
 
       - name: Fetch EPSS scores, EPSS history for LEV, and CVE details for watchlist CVEs
         run: python -m xenolith epss || echo "::warning::EPSS fetch failed or was refused; keeping data/spine/epss.json"
 
-      - name: Check watchlist CVEs against CISA KEV
-        run: python -m xenolith kev || echo "::warning::KEV fetch failed; keeping data/spine/kev_watchlist.json"
-
       - name: Fetch CISA SSVC, KEV detail, exploit availability, EU exploited list and CWE names
         run: python -m xenolith enrich || echo "::warning::Enrichment failed; keeping data/spine/enrich.json"
+
+      - name: Read the open source advisories that the products' component lists are compared with
+        run: python -m xenolith libraries || echo "::warning::OSV.dev's advisories were not read; keeping data/libraries"
+
+      - name: Index who uses each CVE and which detection rules name it
+        run: python -m xenolith signals || echo "::warning::No threat or detection source could be read; keeping data/signals"
 
       - name: Build site data
         run: python -m xenolith build
@@ -114,7 +138,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs/data
+          git add data docs/data catalog/kev_rest.yaml catalog/known_answers.jsonl
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0
@@ -126,13 +150,28 @@ jobs:
             if git push; then exit 0; fi
             echo "::warning::main moved during the refresh; rebasing (attempt $attempt)"
             git fetch origin main
+            before=$(git merge-base HEAD origin/main)
             git rebase -X theirs origin/main || { git rebase --abort; echo "::error::could not replay the refresh on main"; exit 1; }
+            # The files of a store point at each other by line number, and a merge of two versions points at the wrong products. Where somebody
+            # changed one in the meantime, theirs stays as it is and the next refresh reads the news again.
+            while read -r store; do
+              if ! git diff --quiet "$before" origin/main -- $store; then
+                echo "::warning::main has another version of $store; keeping that one"
+                git rm -rqf --ignore-unmatch -- $store
+                git checkout origin/main -- $store
+              fi
+            done <<'STORES'
+          data/statements data/state/statements.json
+          data/assertions/csaf data/state/csaf
+          catalog/known_answers.jsonl
+          STORES
+            python -m xenolith audit || { echo "::error::the refresh and what changed on main don't fit together; run it again"; exit 1; }
             python -m xenolith community
             # Compare with the list just published, not with this refresh's own, so a product
             # renamed on main in the meantime is still noticed.
             git checkout origin/main -- docs/data/products.json
             python -m xenolith build
-            git add data docs/data
+            git add data docs/data catalog/known_answers.jsonl
             git diff --cached --quiet || git commit -m "Rebuild site data after rebase"
           done
           echo "::error::main kept moving; the refresh was not pushed"
@@ -142,6 +181,7 @@ jobs:
     needs: [test, refresh]
     if: ${{ always() && needs.test.result == 'success' && needs.refresh.result != 'failure' && needs.refresh.result != 'cancelled' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       pages: write
@@ -158,11 +198,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      # The pages for every CVE and product (docs/data/cve and the others in .gitignore) are made here only.
+      # FIRST's file of every EPSS score sorts the products' CVE lists; without it they go without that column.
       - name: Build site data
         run: |
           pip install -r requirements.txt
-          python -m xenolith build
+          curl -sSfL --retry 3 -o /tmp/epss.csv.gz https://epss.empiricalsecurity.com/epss_scores-current.csv.gz \
+            || { rm -f /tmp/epss.csv.gz; echo "::warning::EPSS file not downloaded; the products' CVE lists go without EPSS"; }
+          python -m xenolith build $([ -s /tmp/epss.csv.gz ] && echo "--epss /tmp/epss.csv.gz")
           python tools/csp_hash.py --write    # the page's script must match its Content-Security-Policy hash
+
+      - name: The pages show the known answers, or they are not published
+        run: python -m xenolith audit --site docs
 
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b   # v5.0.0
 
@@ -176,3 +223,18 @@ jobs:
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e   # v4.0.5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: The published site shows this build, and what it says is right
+        run: python -m xenolith audit --site "${{ steps.deploy.outputs.page_url }}"
+
+  # A failed run is the one message that GitHub mails. The site is published by then, with the stored statements of whatever was held back.
+  somebody-has-to-look:
+    needs: [refresh, publish]
+    if: ${{ always() && needs.refresh.outputs.held == 'true' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Say so
+        run: |
+          echo "::error::Some of what was read tonight is not believed, and the site shows the statements from before. The warnings of the steps 'Crawl vendor CSAF feeds', 'Read what vendors say about every CVE' and 'Compare what was read with the known answers' say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
+          exit 1

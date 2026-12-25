@@ -1,0 +1,227 @@
+# Products that some of Microsoft's CSAF files list by number only ("16792"), and never say what the number stands for.
+# Most of these files have no product tree at all: 29 of 11,505 on 24 December 2026, the one for CVE-2013-3900 (in
+# CISA KEV) among them. Without a name the site would say that Microsoft has no statement.
+#
+#   products       number: name, as Microsoft's other files write it, or as the CVE record does where a file lists one product
+#   files          for numbers that no other file explains: the products of Microsoft's own CVE record for the flaw.
+#                  Every number in such a file has the same status, so it doesn't matter which one is which
+#   not_fixed      files that list products as fixed although Microsoft's own text says that no update protects them:
+#                  what it says about each, under the CSAF category that fits ("workaround" or "no_fix_planned"). With
+#                  `products`, only those of the file, and with `source`, the page that says so where the file doesn't
+#   fixed_by_text  files that list products as fixed, ask customers to act, and name no update for them. The site calls such
+#                  a product "unclear" (Exchange CVE-2026-145693 looked like this while the fix was still to come), unless a
+#                  person has read the file and it says in words how the update comes. `text` is that passage, and it has to
+#                  be in the file still. With `source`, it stands on that page instead
+#
+# xenolith/sources/csaf.py (name_products) reads it.
+
+products:
+  9312: Windows Server 2008 for 32-bit Systems Service Pack 2
+  9318: Windows Server 2008 for x64-based Systems Service Pack 2
+  9344: Windows Server 2008 for x64-based Systems Service Pack 2 (Server Core installation)
+  10047: Windows 7 for 32-bit Systems Service Pack 1
+  10048: Windows 7 for x64-based Systems Service Pack 1
+  10049: Windows Server 2008 R2 for x64-based Systems Service Pack 1 (Server Core installation)
+  10051: Windows Server 2008 R2 for x64-based Systems Service Pack 1
+  10287: Windows Server 2008 for 32-bit Systems Service Pack 2 (Server Core installation)
+  10378: Windows Server 2012
+  10379: Windows Server 2012 (Server Core installation)
+  10481: Windows 8.1 for 32-bit systems
+  10482: Windows 8.1 for x64-based systems
+  10483: Windows Server 2012 R2
+  10484: Windows RT 8.1
+  10543: Windows Server 2012 R2 (Server Core installation)
+  10729: Windows 10 for 32-bit Systems
+  10735: Windows 10 for x64-based Systems
+  10816: Windows Server 2016
+  10852: Windows 10 Version 1607 for 32-bit Systems
+  10853: Windows 10 Version 1607 for x64-based Systems
+  10855: Windows Server 2016 (Server Core installation)
+  11497: Windows 10 Version 1803 for 32-bit Systems
+  11498: Windows 10 Version 1803 for x64-based Systems
+  11563: Windows 10 Version 1803 for ARM64-based Systems
+  11568: Windows 10 Version 1809 for 32-bit Systems
+  11569: Windows 10 Version 1809 for x64-based Systems
+  11570: Windows 10 Version 1809 for ARM64-based Systems
+  11571: Windows Server 2019
+  11572: Windows Server 2019 (Server Core installation)
+  11655: Microsoft Edge (Chromium-based)
+  11712: Windows 10 Version 1909 for 32-bit Systems
+  11713: Windows 10 Version 1909 for x64-based Systems
+  11714: Windows 10 Version 1909 for ARM64-based Systems
+  11715: Windows Server, version 1909 (Server Core installation)
+  11743: Azure Service Fabric
+  11766: Windows 10 Version 2004 for 32-bit Systems
+  11767: Windows 10 Version 2004 for ARM64-based Systems
+  11768: Windows 10 Version 2004 for x64-based Systems
+  11769: Windows Server, version 2004 (Server Core installation)
+  11771: Microsoft Bing Search for Android
+  11796: Azure Sphere
+  11801: Windows 10 Version 20H2 for 32-bit Systems
+  11802: Windows 10 Version 20H2 for ARM64-based Systems
+  11803: Windows Server, version 20H2 (Server Core Installation)
+  11815: Microsoft Edge for Android
+  11849: Remote Desktop client for Windows Desktop
+  11923: Windows Server 2022
+  11924: Windows Server 2022 (Server Core installation)
+  11926: Windows 11 version 21H2 for x64-based Systems
+  11927: Windows 11 version 21H2 for ARM64-based Systems
+  11929: Windows 10 Version 21H2 for 32-bit Systems
+  11930: Windows 10 Version 21H2 for ARM64-based Systems
+  11931: Windows 10 Version 21H2 for x64-based Systems
+  11935: Microsoft Visual Studio 2019 version 16.11 (includes 16.0 - 16.10)
+  11936: MPEG-2 Video Extension
+  11951: Microsoft Office LTSC for Mac 2021
+  11958: Dynamics 365 Sales
+  12004: Azure Data Explorer
+  12009: .NET 6.0
+  12057: System Center Operations Manager (SCOM) 2019
+  12058: System Center Operations Manager (SCOM) 2022
+  12085: Windows 11 Version 22H2 for ARM64-based Systems
+  12086: Windows 11 Version 22H2 for x64-based Systems
+  12097: Windows 10 Version 22H2 for x64-based Systems
+  12098: Windows 10 Version 22H2 for ARM64-based Systems
+  12099: Windows 10 Version 22H2 for 32-bit Systems
+  12223: Skype for Business Server 2019 CU7
+  12228: Azure Logic Apps
+  12242: Windows 11 Version 23H2 for ARM64-based Systems
+  12243: Windows 11 Version 23H2 for x64-based Systems
+  12244: Windows Server 2022, 23H2 Edition (Server Core installation)
+  12304: Azure Compute Gallery
+  12389: Windows 11 Version 24H2 for ARM64-based Systems
+  12390: Windows 11 Version 24H2 for x64-based Systems
+  12436: Windows Server 2025
+  12437: Windows Server 2025 (Server Core installation)
+  12440: Microsoft Office LTSC for Mac 2024
+  12458: System Center Operations Manager 2025
+  12497: Microsoft Power Pages
+  12512: Microsoft Defender for Identity
+  16792: Microsoft Exchange Server Subscription Edition RTM
+  20437: Windows 11 Version 25H2 for ARM64-based Systems
+  20438: Windows 11 Version 25H2 for x64-based Systems
+  20518: ASP.NET Core 2.3
+  20853: Windows 11 version 26H1 for x64-based Systems
+  20854: Windows 11 Version 26H1 for ARM64-based Systems
+  21063: Microsoft Copilot
+  21307: Azure API Management (APIM)
+  21368: Microsoft Office 365 for Mac
+  21438: Windows Narrator Braille
+  21945: Windows 11 Version 26H2 for ARM64-based Systems
+  21946: Windows 11 Version 26H2 for x64-based Systems
+  22043: Microsoft Visual Studio 2026 version 18.13
+  22233: Microsoft Visual Studio 2026 version 18.11
+  22234: Microsoft Visual Studio 2026 version 18.12
+
+files:
+  CVE-2026-122187:
+    - msquic.openssl
+  CVE-2026-48581:
+    - Microsoft Surface Go
+    - Microsoft Surface Hub
+    - Microsoft Surface Laptop Go
+    - Microsoft Surface Laptop Go 3
+    - Microsoft Surface Pro
+    - Microsoft Surface Pro 8
+    - Surface Laptop 4 with AMD Processor
+    - Surface Laptop 4 with Intel Processor
+    - Surface Windows Dev Kit
+  CVE-2026-25166:
+    - "Windows ADK for Windows 10, version 2004"
+    - "Windows ADK for Windows 11, version 22H2"
+    - "Windows ADK for Windows 11, version 23H2"
+    - "Windows ADK for Windows 11, version 24H2"
+    - Windows ADK for Windows Server 2022
+  CVE-2025-27743:
+    - System Center Data Protection Manager 2019
+    - System Center Data Protection Manager 2022
+    - System Center Data Protection Manager 2025
+    - System Center Orchestrator 2019
+    - System Center Orchestrator 2022
+    - System Center Orchestrator 2025
+    - System Center Service Manager 2019
+    - System Center Service Manager 2022
+    - System Center Service Manager 2025
+    - System Center Virtual Machine Manager 2019
+    - System Center Virtual Machine Manager 2022
+    - System Center Virtual Machine Manager 2025
+  CVE-2025-21194:
+    - Microsoft Surface Go
+    - Microsoft Surface Hub
+    - Microsoft Surface Laptop Go
+    - Microsoft Surface Laptop Go 3
+    - Microsoft Surface Pro
+    - Microsoft Surface Pro 8
+    - Microsoft Surface Pro 9 ARM
+    - Surface Laptop 3 with Intel Processor
+    - Surface Laptop 4 with AMD Processor
+    - Surface Laptop 4 with Intel Processor
+    - Surface Windows Dev Kit
+
+not_fixed:
+  CVE-2013-3900:
+    category: workaround
+    text: The stricter signature check is off until the registry value EnableCertPaddingCheck turns it on.
+  CVE-2021-26887:
+    category: workaround
+    text: No update closes this one on Windows servers. Folder Redirection has to be set up again, with Offline Files and restricted permissions.
+  CVE-2023-23378:
+    category: no_fix_planned
+    text: Microsoft does not plan to fix Print 3D, which is deprecated. It advises to move to 3D Builder.
+  CVE-2024-43488:
+    category: no_fix_planned
+    text: Microsoft does not plan to fix the Visual Studio Code extension for Arduino, which is deprecated.
+  CVE-2024-20695:
+    category: workaround
+    text: There is no download for this one. Microsoft says to set up the file share again with the steps in its documentation.
+  CVE-2024-35264:
+    category: no_fix_planned
+    products: [.NET 6.0]
+    text: HTTP/3 was experimental in .NET 6.0 and is not patched there. Microsoft says to move to .NET 8.
+  CVE-2026-55145:
+    category: workaround
+    text: Microsoft's mitigation works once Outlook's external sender tagging is turned on.
+  CVE-2026-145693:
+    category: workaround
+    text: Microsoft's mitigation blocks the attack. The permanent fix is still to come, in a future update for Exchange Server SE.
+    source: https://techcommunity.microsoft.com/blog/exchange/released-december-2026-exchange-server-security-updates/4579442
+
+fixed_by_text:
+  CVE-2020-1195:
+    text: The version that contains the update is 83.0.478.37.
+  CVE-2021-27074:
+    text: All versions of Azure Sphere that are 21.02 and higher are protected from this vulnerability.
+  CVE-2021-27080:
+    text: All versions of Azure Sphere that are 21.02 and higher are protected from this vulnerability.
+  CVE-2021-33753:
+    text: Tap the Update box next to the Bing Search app.
+  CVE-2021-38644:
+    text: App package versions 1.0.42152.0 and later contain this update.
+  CVE-2022-23256:
+    text: The update will be automatically downloaded.
+  CVE-2022-30137:
+    text: should upgrade their Linux clusters to the most recent Service Fabric release
+  CVE-2022-37966:
+    text: The issue is addressed by out-of-band updates released to Microsoft Update Catalog on and after November 17, 2022.
+  CVE-2025-21194:
+    text: Surface devices get updates through Windows Update.
+  CVE-2025-24989:
+    text: This vulnerability has already been mitigated in the service and all affected customers have been notified.
+    source: https://www.cve.org/CVERecord?id=CVE-2025-24989
+  CVE-2025-26685:
+    text: No admin action is required.
+  CVE-2025-27743:
+    text: then download the latest version of their System Center product
+  CVE-2025-59291:
+    text: update to Helm chart version 1.3012.25080101 or later
+  CVE-2025-59292:
+    text: update to Helm chart version 1.3012.25080101 or later
+  CVE-2025-62563:
+    text: As of December 16, 2025, the security update for Microsoft Office LTSC for Mac 2021 and 2024 are available.
+  CVE-2026-32171:
+    text: Customers are protected through service-side (control plane) updates, which are automatically applied
+  CVE-2026-48565:
+    text: Microsoft recommends installing the latest BRLTTY feature update to help protect systems from this vulnerability.
+  CVE-2026-48581:
+    text: Surface devices get updates through Windows Update.
+  CVE-2026-139934:
+    text: Microsoft remediated the platform issue on November 19, 2026

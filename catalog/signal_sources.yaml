@@ -1,0 +1,136 @@
+# Who uses a CVE, and what can catch it: indexes read by `python -m xenolith signals` into data/signals/<id>.tsv
+# (xenolith/signals.py). Only an index is kept: which CVE, which group, technique or rule, and a link. No rule's
+# text is stored, and none is used to write fingerprints.
+#
+#   reader    the function that reads it
+#   url       a file to download, or
+#   repo      a GitHub repository, with the folders to check out (`paths`), or only its file names (`names: true`)
+#   days      read again after this many days
+#   terms     what the publisher says about reuse, and where
+
+sources:
+  - id: attack
+    name: MITRE ATT&CK
+    reader: attack
+    url: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json
+    days: 7
+    terms: ATT&CK terms of use
+    terms_url: https://attack.mitre.org/resources/legal-and-branding/terms-of-use/
+    attribution: © The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
+    covers: Groups, campaigns and malware that a public report ties to a CVE, each with the report
+
+  - id: kev-attack
+    name: KEV to ATT&CK mappings
+    reader: kev_attack
+    url: https://raw.githubusercontent.com/center-for-threat-informed-defense/mappings-explorer/main/mappings/kev/attack-16.1/kev-07.28.2025/enterprise/kev-07.28.2025_attack-16.1-enterprise.json
+    days: 30
+    terms: Apache License 2.0
+    terms_url: https://github.com/center-for-threat-informed-defense/mappings-explorer/blob/main/LICENSE.txt
+    covers: How a flaw is exploited and what it gives an attacker, for KEV entries up to July 2025 (Center for Threat-Informed Defense)
+
+  - id: ransomware
+    name: Ransomware Vulnerability Matrix
+    reader: ransomware
+    repo: BushidoUK/Ransomware-Vulnerability-Matrix
+    paths: [Vulnerabilities]
+    days: 7
+    terms: CC BY 4.0
+    terms_url: https://github.com/BushidoUK/Ransomware-Vulnerability-Matrix/blob/main/LICENSE
+    attribution: Will Thomas (BushidoUK)
+    covers: Ransomware groups that a public report ties to a CVE, each with the report
+
+  # The robots.txt of this host closes it to crawlers. The file itself is the one that suricata-update downloads on
+  # its own schedule, and only that file is read, once a day.
+  - id: et-open
+    name: Emerging Threats Open
+    reader: suricata
+    url: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz
+    page: https://rules.emergingthreats.net/open/
+    days: 1
+    terms: BSD
+    terms_url: https://rules.emergingthreats.net/open/suricata-7.0.3/LICENSE
+    covers: Suricata network rules that name a CVE, by rule number
+
+  - id: sigma
+    name: Sigma
+    reader: sigma
+    repo: SigmaHQ/sigma
+    paths: [rules, rules-emerging-threats, rules-threat-hunting]
+    days: 1
+    terms: Detection Rule License 1.1
+    terms_url: https://github.com/SigmaHQ/Detection-Rule-License
+    covers: Log rules that name a CVE, by title
+
+  - id: splunk
+    name: Splunk Security Content
+    reader: splunk
+    repo: splunk/security_content
+    paths: [detections]
+    days: 1
+    terms: Apache License 2.0
+    terms_url: https://github.com/splunk/security_content/blob/develop/LICENSE
+    covers: Splunk detections that name a CVE, by title and log source
+
+  - id: crowdsec
+    name: CrowdSec Hub
+    reader: crowdsec
+    url: https://raw.githubusercontent.com/crowdsecurity/hub/master/.index.json
+    days: 1
+    terms: MIT
+    terms_url: https://github.com/crowdsecurity/hub/blob/master/LICENSE
+    covers: Web firewall rules (virtual patches) and log scenarios for a CVE
+
+  - id: signature-base
+    name: signature-base (YARA)
+    reader: rule_names
+    repo: Neo23x0/signature-base
+    names: true
+    kind: file
+    days: 7
+    terms: Detection Rule License 1.1
+    terms_url: https://github.com/Neo23x0/signature-base/blob/master/LICENSE
+    covers: YARA rules whose file name has a CVE ID
+
+  - id: sentinel
+    name: Microsoft Sentinel content
+    reader: rule_names
+    repo: Azure/Azure-Sentinel
+    names: true
+    kind: log
+    days: 7
+    terms: MIT
+    terms_url: https://github.com/Azure/Azure-Sentinel/blob/master/LICENSE
+    covers: Queries whose file name has a CVE ID
+
+  - id: elastic-rules
+    name: Elastic detection rules
+    reader: rule_names
+    repo: elastic/detection-rules
+    names: true
+    kind: log
+    days: 7
+    terms: Facts only, with a link
+    terms_url: https://github.com/elastic/detection-rules/blob/main/LICENSE.txt
+    covers: Rules whose file name has a CVE ID
+
+  - id: elastic-protections
+    name: Elastic Defend artifacts
+    reader: rule_names
+    repo: elastic/protections-artifacts
+    names: true
+    kind: file
+    days: 7
+    terms: Facts only, with a link
+    terms_url: https://github.com/elastic/protections-artifacts/blob/main/LICENSE.txt
+    covers: YARA and behavior rules whose file name has a CVE ID
+
+  - id: secops
+    name: Google SecOps rules
+    reader: rule_names
+    repo: chronicle/detection-rules
+    names: true
+    kind: log
+    days: 7
+    terms: Apache License 2.0
+    terms_url: https://github.com/chronicle/detection-rules/blob/main/LICENSE
+    covers: YARA-L rules whose file name has a CVE ID

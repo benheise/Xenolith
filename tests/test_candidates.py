@@ -21,7 +21,7 @@ def _entry(**over):
 class CandidatesTest(unittest.TestCase):
     def test_shipped_file_is_valid(self):
         cfg = cand.load(ROOT / "catalog" / "candidates.yaml")
-        tracked = set(catalog.load().cve_to_component)
+        tracked = set(catalog.load().reviewed)               # a flaw only kev_rest.yaml lists can still be a candidate
         self.assertEqual(cand.validate(cfg, tracked), [])
 
     def test_errors(self):
