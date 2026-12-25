@@ -63,7 +63,7 @@ def test_a_line_of_the_lists_is_a_product_and_the_part_it_is_about(listed, name,
 
 def test_a_product_that_got_another_name_keeps_one_page():
     page = lambda name: identity.product_key("NetApp", name)
-    assert page("Clustered Data ONTAP") == page("ONTAP 9") == "netapp/ontap-9"
+    assert page("Clustered Data ONTAP") == page("ONTAP 9") == page("ONTAP") == "netapp/ontap"      # its component lists are of releases 9.x
     assert page("OnCommand Unified Manager") == page("Active IQ Unified Manager")
     assert page("NetApp SolidFire & HCI Storage Node (Element Software)") == page("Solidfire & HCI Storage Node") != page("Element Software")
     assert page("FAS/AFF Baseboard Management Controller (BMC)") == page("AFF Baseboard Management Controller Firmware")

@@ -3,6 +3,27 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-25: All of KEV is ranked, NetApp and IBM AIX are in, and Microsoft gets its 30 seconds
+
+Ben decided the questions that the change of 24 December had left open.
+- **KEV:** the 430 exploited flaws that the watchlist's rules leave out compete for the Threats list on the same terms as
+  every other flaw. Ben has reviewed them, and their cards no longer say that nobody has (`catalog/kev_reviewed.yaml`). One
+  that CISA adds later competes too, and says so until somebody has looked at it. In scoring method 1.4 the product that
+  CISA names counts in reach for all of them: 360 of the 430 gain up to 2.4 points, and no other score changes. The top 15
+  and the ten after it keep their entries. The highest of the 430 is Argo CD's CVE-2024-37152 with 73 points; 15th place
+  has 77.
+- **NetApp:** what 5,140 of its advisories say about 208 products and 9,328 CVEs, most of it "Not affected": NetApp lists
+  every product that it has checked.
+- **IBM AIX and VIOS:** the fixes of 358 security bulletins since 2012, for 1,634 CVEs, with the level to install where it
+  is out. IBM's table names packages such as OpenSSH and Java for AIX alone, also where the bulletin says that VIOS has
+  them.
+- **Terms:** NetApp's and IBM's website terms restrict automated reading. `DATA_LICENSE.md` quotes them. The CSAF files of
+  Amazon, Microsoft and Palo Alto Networks stay in, and so do Ubuntu's statements, under CC BY-SA 4.0 in a folder of their
+  own, and the component lists of Zimbra and GitLab.
+- **Microsoft:** its robots.txt asks for 30 seconds between two requests. The refresh had read its files 1.5 seconds apart,
+  400 a day for each feed. Now a nightly run of its own keeps to the 30 seconds and reads up to 660 files. The rule holds
+  for every request, and SICK's site gets the four seconds that it asks for in the same way.
+
 ## 2026-12-25: "Fix released" only where the vendor says so
 
 Ben asked for the statements on the live site that wrongly said "Fix released" to be fixed, and for more reviewers and

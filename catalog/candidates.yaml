@@ -94,7 +94,8 @@ candidates:
       A community FTP server that hosting panels and NAS firmware ship. The 2015 mod_copy flaw
       (fixed in 1.3.5a) was added to CISA KEV on 8 October 2026; it is ProFTPD's only KEV entry.
       Ben decided on 10 December 2026 to leave it out: Linux distributions backport the fix, so a
-      version check would flag builds that are already patched.
+      version check would flag builds that are already patched. Since 25 December 2026 it is ranked
+      with the rest of KEV (kev_rest.yaml); this decision is about an entry that checks versions.
     recheck: >-
       A new exploited ProFTPD flaw whose fix a version check can read, which goes back to Ben.
     since: 2026-12-06
@@ -938,7 +939,8 @@ candidates:
       its C library and build options, not on the OpenSSH version, so a version range would flag
       nearly every product. It had no entry here because it was decided before this file existed;
       recorded on 14 December, when Fortinet published FG-IR-26-297 about it (the advisory names no
-      affected Fortinet product).
+      affected Fortinet product). Since 25 December it is ranked with the rest of KEV
+      (kev_rest.yaml); this decision is about an entry that checks versions.
     recheck: >-
       A vendor advisory wave naming musl-based products, or a way to tell musl builds apart in the
       inventories; either goes back to Ben.
@@ -960,7 +962,8 @@ candidates:
       In CISA KEV since 16 December 2026, but rated medium (5.3): /api/v1/settings returned
       sensitive settings without a login in Argo CD 2.9.3 to 2.11.2 (fixed in 2.9.17, 2.10.12 and
       2.11.3). The watchlist needs a critical or high flaw. Argo CD is an open-source server
-      organisations self-host, so it could join under that category.
+      organisations self-host, so it could join under that category. Since 25 December 2026 it is
+      ranked with the rest of KEV (kev_rest.yaml); this entry is about a full one.
     recheck: >-
       A critical or high Argo CD flaw with exploitation reported (KEV or a named source); then it
       becomes a needs-decision entry for adding `argo-cd` as an open-source server.
