@@ -7,6 +7,7 @@
                   they have to say the same.
   second reader   statements/second.py looks only for words that speak against "an update is out". Where it finds some in an advisory
                   that the census calls fixed, the statement is disputed until somebody has read it.
+  the pages       What a CVE's page, a product's list and the watchlist show has to be what the stored statements say.
 
 None of this proves a statement right. For that somebody has to read the advisory, and `sample` picks what to read next: what is
 disputed, what changed since it was read, announcements that must have come true or not by now, news on exploited flaws, and some at
@@ -15,17 +16,19 @@ random, which measure how often the census is wrong. `record` puts what they fou
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import random
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, NamedTuple
 
-from . import fetch
-from .cvesite import BLOCK
+from . import cvebase, fetch
+from .build import name_shard
+from .cvesite import BLOCK, SHARDS
 from .identity import product_key
 from .model import read_ndjson
 from .statements import remedies
@@ -33,10 +36,12 @@ from .statements.readers import STATUS, WORST
 from .statements.store import Store, _write_lines, cve_key, unpack
 
 LETTER = {word: letter for letter, word in STATUS.items()}
-FIELDS = ("file", "feed", "release", "cves", "products", "says", "quote", "note", "was", "read", "by")      # of a known answer, in this order
+FIELDS = ("file", "feed", "release", "seen", "cves", "products", "says", "quote", "note", "was", "settles", "read", "by")      # of a known answer, in this order
 QUOTE = 240                           # characters of a vendor's text that a known answer keeps
 FRESH = 21                            # days that a statement counts as new in a sample
 BY_HAND = "community/assertions.csv"
+OWN_FEED = {"red-hat": "redhat", "microsoft": "microsoft", "amazon-linux": "amazon"}      # a provider of the watchlist -> the feed that reads its files for every CVE
+SHOWN, SHOWN_LIVE = 0.9, 0.7          # the share of the known answers that the site has to show, before it is published and after, when only some are asked for
 Product = tuple[str, str]             # (supplier, product)
 
 
@@ -47,6 +52,15 @@ def words(said: Iterable[str]) -> str:
 
 def letters(says: str) -> frozenset[str]:
     return frozenset(LETTER[word.strip()] for word in says.split(","))
+
+
+def _version(release: str) -> str:
+    """A stored release without what was put right by hand in the file."""
+    return release.split(" corrected: ")[0]
+
+
+def digest(sentence: str) -> str:
+    return hashlib.sha256(sentence.encode()).hexdigest()[:8]
 
 
 # ---------------------------------------------------------------- what the census says
@@ -76,7 +90,12 @@ class Census:
         if where in self.feeds:
             return self.store(where).year(cve_key(cve)[0]).get(cve, [cve, ""])[1]
         feed, n = self.documents().get(where, ("", 0))
-        return self.store(feed).documents.rows[n][1].split(" corrected: ")[0] if feed else ""
+        return _version(self.store(feed).documents.rows[n][1]) if feed else ""
+
+    @lru_cache(maxsize=None)
+    def crawled(self) -> dict[str, dict]:
+        """The address of each advisory that the watchlist has read -> what its crawl notes of it: "r" the version, "pv" that of our reader."""
+        return {url: read for path in sorted((self.data_dir / "state" / "csaf").glob("*.json")) for url, read in json.loads(path.read_text(encoding="utf-8")).items()}
 
     def says(self, where: str, cve: str) -> dict[Product, set[str]]:
         if where in self.feeds:
@@ -120,12 +139,15 @@ def _keys(answer: dict) -> Iterator[tuple[str, str, str, str]]:
     return ((_where(answer), cve, *product) for cve in answer["cves"] for product in _products(answer))
 
 
+OPTIONAL = ("release", "seen", "note", "was", "settles")
+
+
 def problems(known: list[dict]) -> list[str]:
     """What is wrong with the list itself."""
-    out, seen = [], {}
+    out, seen = [] if known else ["there are no known answers to compare with"], {}
     for n, a in enumerate(known, 1):
         if not all(a.get(k) for k in ("cves", "products", "says", "quote", "read", "by")) or not (a.get("file") or a.get("feed")) or set(a) - set(FIELDS):
-            out.append(f"line {n}: needs file or feed, cves, products, says, quote, read and by, and may have release, note and was")
+            out.append(f"line {n}: needs file or feed, cves, products, says, quote, read and by, and may have {', '.join(OPTIONAL)}")
             continue
         if unknown := [w.strip() for field in ("says", "was") for w in a.get(field, "fixed").split(",") if w.strip() not in LETTER]:
             out.append(f"line {n}: no status is called {unknown[0]!r}; there are {', '.join(LETTER)}")
@@ -159,18 +181,18 @@ def compare(known: list[dict], census: Census) -> tuple[int, list[Finding]]:
                 if now == expected:
                     right += 1
                 else:
-                    found.append(Finding(a, cve, product, now, bool(release) and release == a.get("release")))
+                    found.append(Finding(a, cve, product, now, bool(release) and release == a.get("seen", a.get("release"))))
     return right, found
 
 
 def follow(known: list[dict], census: Census) -> int:
-    """Move answers on to the newest version of their advisory where it says the same as before. Vendors date their files anew all the time, and
-    without this the list would soon speak of old versions only, where a turned answer is the vendor's news and no error of ours."""
+    """Note the newest version of each advisory that says the same as the one that was read ("seen"). Vendors date their files anew all the time,
+    and without this the list would soon speak of old versions only, where a turned answer is the vendor's news and no error of ours."""
     moved = 0
     for a in known:
         releases = {census.release(_where(a), cve) for cve in a["cves"]}
-        if releases != {a.get("release", "")} and len(releases) == 1 and not compare([a], census)[1]:
-            a["release"], moved = releases.pop(), moved + 1
+        if releases != {a.get("seen", a.get("release", ""))} and len(releases) == 1 and "" not in releases and not compare([a], census)[1]:
+            a["seen"], moved = releases.pop(), moved + 1
     return moved
 
 
@@ -194,34 +216,63 @@ def _same_product(supplier: str, product: str) -> str:
     return product_key(supplier, product)
 
 
-def disagreements(census: Census, feed: str = "vendors") -> tuple[int, list[str]]:
-    """The watchlist's rows against the every-CVE feed's, where both read the same version of an advisory."""
-    agree, differ = 0, []
+def _of_product(answers: dict[Product, set[str]], supplier: str, product: str, alike: bool) -> set[str]:
+    """What a reading says of a product: of the one with that name, or else, with `alike`, of those that only write it in another way. "SIPROTEC 5
+    7SA82 (CP150)" has a fix that the same device with a CP100 doesn't get."""
+    plain = lambda *name: " ".join(" ".join(name).lower().split())
+    if not (named := [said for name, said in answers.items() if plain(*name) == plain(supplier, product)]) and alike:
+        key = _same_product(supplier, product)
+        named = [said for name, said in answers.items() if _same_product(*name) == key]
+    return set().union(*named)
+
+
+def address(config: dict, kind: str, cve: str) -> str:
+    """A feed's pattern for the file ("file") or the readable page ("page") of a CVE, filled in."""
+    return (config.get(kind) or "").replace("{year}", cve[4:8]).replace("{cve_lower}", cve.lower()).replace("{cve}", cve)
+
+
+def disagreements(census: Census, configs: Iterable[dict] = (), feed: str = "vendors") -> tuple[int, list[str], Counter]:
+    """The watchlist's rows against the every-CVE feed's, where both read the same version of an advisory with the same version of our code. Also
+    says why the others are not compared."""
+    agree, differ, skipped, config = 0, [], Counter(), {c["id"]: c for c in configs}
     for path in sorted((census.data_dir / "assertions" / "csaf").glob("*.ndjson")):
-        state = census.data_dir / "state" / "csaf" / f"{path.stem}.json"
-        read = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+        if not (census.data_dir / "state" / "csaf" / f"{path.stem}.json").exists():
+            differ.append(f"data/state/csaf/{path.stem}.json is missing: without it nobody knows which version of an advisory the watchlist has read")
+        own = OWN_FEED.get(path.stem, "")
         for row in read_ndjson(path):
-            url, key = row["source_url"], _same_product(row["supplier"], row["product"])
+            url, crawled = row["source_url"], census.crawled().get(row["source_url"]) or {}
             document = census.store(feed).document(url)
-            if not document or document[1] != (read.get(url) or {}).get("r"):
-                continue
             for cve, status in row["cves"].items():
-                said = {letter for product, found in census.says(url, cve).items() if _same_product(*product) == key for letter in found}
-                if said and status in watchlist_status(said):
+                if own:                                # a feed with a file per CVE, which it dates by the day
+                    file = census.store(own).file(cve) or address(config.get(own, {}), "file", cve)
+                    where, same = own, url == file and census.release(own, cve) == row["updated"][:10]
+                else:
+                    where, same = url, bool(document) and document[1] == crawled.get("r") and document[6] == str(crawled.get("pv"))
+                if not same:
+                    skipped["were read in different versions or files"] += 1
+                    continue
+                said = _of_product(census.says(where, cve), row["supplier"], row["product"], alike=not own)
+                if own and not said:
+                    skipped["have no product of this name in the vendor's own feed"] += 1
+                elif said and status in watchlist_status(said):
                     agree += 1
                 else:
                     differ.append(f"{url} {cve} {row['supplier']} {row['product']}: the watchlist says \"{status}\", and the feed says \"{words(said)}\"")
-    return agree, differ
+    return agree, differ, skipped
 
 
 # ---------------------------------------------------------------- what somebody should read
 
+DISPUTED = "disputed: "
+
+
 def disputes(census: Census, known: list[dict], feed: str = "vendors") -> list[dict]:
-    """The "fixed" statements that the second reader doubts and nobody has settled, one entry for each sentence."""
-    settled = {(*key, a.get("release", "")) for a in known for key in _keys(a)}
-    return [{"where": url, "cves": left, "products": [(supplier, product)], "why": f"disputed: {sentence}"}
+    """The "fixed" statements that the second reader doubts, one entry for each sentence that nobody has settled. A known answer settles the
+    sentences that it was read for, whatever version of the advisory they stand in, and no others."""
+    settled = {(*key, sentence) for a in known for key in _keys(a) for sentence in a.get("settles", ())}
+    return [{"where": url, "cves": left, "products": [(supplier, product)], "why": f"{DISPUTED}{sentence}"}
             for url, doubts in sorted(census.store(feed).disputed.items()) for cves, supplier, product, sentence in doubts
-            if (left := [cve for cve in cves if (url, cve, supplier, product, census.release(url, cve)) not in settled])]
+            if (left := [cve for cve in cves if (url, cve, supplier, product, digest(sentence)) not in settled])]
 
 
 def overdue(census: Census, known: list[dict], today: str) -> list[dict]:
@@ -244,11 +295,11 @@ def sample(census: Census, known: list[dict], number: int, seed: int, *, exploit
     def add(found: dict, why: str) -> None:
         cve, product = found["cves"][0], draw.choice(sorted(found["products"]))
         where, feed = found["where"], census.feed_of(found["where"])
-        address = lambda kind: (config.get(feed, {}).get(kind) or "").replace("{year}", cve[4:8]).replace("{cve_lower}", cve.lower()).replace("{cve}", cve)
+        pattern = lambda kind: address(config.get(feed, {}), kind, cve)
         document = census.store(feed).document(where) if where != feed else None
         details = [s["detail"] for s in census.statements(feed, cve) if s["where"] == where and product in s["products"] and s["detail"]]
-        sheet.append({"id": len(sheet) + 1, "why": why, "source": document[0] if document else census.store(feed).file(cve) or address("file"),
-                      "page": document and document[5] or address("page"), "file" if document else "feed": where, "release": census.release(where, cve),
+        sheet.append({"id": len(sheet) + 1, "why": why, "source": document[0] if document else census.store(feed).file(cve) or pattern("file"),
+                      "page": document and document[5] or pattern("page"), "file" if document else "feed": where, "release": census.release(where, cve),
                       "cves": found["cves"], "products": {product[0]: [product[1]]}, "we_say": words(census.says(where, cve).get(product, ())),
                       "detail": "; ".join(details), "should_say": "", "quote": "", "note": ""})
 
@@ -288,7 +339,15 @@ def record(sheet: list[dict], known: list[dict], *, by: str, day: str) -> tuple[
     split = lambda says: {word.strip() for word in says.split(",")}
     wrong = [item for item in read if split(item["should_say"]) != split(item["we_say"])]
     new = [{**{k: item[k] for k in ("file", "feed", "release", "cves", "products", "quote", "note") if item.get(k)}, "says": item["should_say"],
-            **({"was": item["we_say"]} if item in wrong else {}), "read": day, "by": by} for item in read if not item.get("row")]
+            **({"was": item["we_say"]} if item in wrong else {}), **({"settles": [digest(item["why"][len(DISPUTED):])]} if item["why"].startswith(DISPUTED) else {}),
+            "read": day, "by": by} for item in read if not item.get("row")]
+    before: dict[tuple, set[str]] = defaultdict(set)       # what older answers have settled stays settled
+    for a in known:
+        for key in _keys(a) if a.get("settles") else ():
+            before[key] |= set(a["settles"])
+    for a in new:
+        if settles := set(a.get("settles", ())).union(*(before[key] for key in _keys(a) if key in before)):
+            a["settles"] = sorted(settles)
     again, kept = {key for a in new for key in _keys(a)}, []
     for a in known:
         left = [key for key in _keys(a) if key not in again]
@@ -307,31 +366,78 @@ def record(sheet: list[dict], known: list[dict], *, by: str, day: str) -> tuple[
 
 # ---------------------------------------------------------------- the published site
 
-def published(known: list[dict], get: Callable[[str], object]) -> tuple[int, list[str]]:
-    """Known answers against what the site shows: a CVE's page, and the watchlist's rows about it. An advisory that the site leaves out, because
-    the vendor speaks for itself elsewhere, is no error. `get` reads one of the site's data files."""
+class Shown(NamedTuple):
+    right: int
+    wrong: list[str]
+    missing: list[str]                # what the stored statements say and the site doesn't show
+    lost: list[str]                   # files that could not be read
+
+    def errors(self, share: float) -> list[str]:
+        """`share` of the statements asked for have to be on the site. A few of them it leaves out: the copies of advisories that the vendor has
+        published himself."""
+        few = self.right < share * (self.right + len(self.missing))
+        return self.wrong + ([f"only {self.right} of {self.right + len(self.missing)} known statements are on the site; missing are {'; '.join(self.missing[:3])}"] if few or not self.right else [])
+
+
+def published(known: list[dict], census: Census, get: Callable[[str], object], *, lists: bool = True) -> Shown:
+    """What the site shows for the known answers: a CVE's page, a product's list and the watchlist's rows. It has to be what the stored statements
+    say. So an advisory that its vendor has changed since it was read doesn't keep the site from being published: `audit` lists it. `get` reads one
+    of the site's data files; without `lists` no product's list is asked for."""
     components = {cve: c["id"] for c in get("meta.json")["components"] for incident in c["incidents"] for cve in incident["cves"]}
     todo = sorted(((cve_key(cve), cve, a) for a in known if a.get("file") for cve in a["cves"]), key=lambda t: t[:2])
-    right, wrong = 0, []
+    out, listed_as = Shown(0, [], [], []), []
+
+    def read(name: str):
+        try:
+            return get(name)
+        except (fetch.FetchError, OSError) as e:
+            if name not in out.lost:
+                out.lost.append(f"{name}: {e}")
+
+    right = 0
     for (year, number), cve, a in todo:
-        block, expected = get(f"cve/{year}/{number // BLOCK}.json"), letters(a["says"])
-        now: dict[str, set[str]] = defaultdict(set)
+        if (block := read(f"cve/{year}/{number // BLOCK}.json")) is None:
+            continue
+        stored, same = census.says(a["file"], cve), census.release(a["file"], cve) == a.get("seen", a.get("release"))
+        now: dict[str, set[str]] = defaultdict(set)              # product -> what the page says it has from this advisory
+        page: dict[str, set[str]] = defaultdict(set)             # and from all
         for _, _, groups, *_ in block["c"].get(cve.split("-")[2], {}).get("s", ()):
             for status, numbers, _, *document in groups:
-                if document and block["d"][document[0]][2] == a["file"]:
-                    for n in unpack(numbers):
-                        now[product_key(*block["p"][n][:2])].add(status)
-        rows = get(f"components/{components[cve]}.json") if cve in components else ()
+                for n in unpack(numbers):
+                    key = product_key(*block["p"][n][:2])
+                    page[key].add(status)
+                    if document and block["d"][document[0]][2] == a["file"]:
+                        now[key].add(status)
+        # The watchlist may have read another version of the advisory than the feed.
+        rows = (read(f"components/{components[cve]}.json") or ()) if cve in components and _version(census.crawled().get(a["file"], {}).get("r", "")) == census.release(a["file"], cve) else ()
         for product in _products(a):
-            key = product_key(*product)
+            expected = letters(a["says"]) if same else frozenset(stored.get(product, ()))
+            if not expected:
+                continue                                        # the vendor took it back
+            key, what = product_key(*product), f"{cve} {' '.join(product)}"
             listed = {r["c"][cve] for r in rows if r["u"] == a["file"] and r["k"] == key and cve in r["c"]}
-            if key in now and now[key] != expected:
-                wrong.append(f"{cve} {' '.join(product)}: its page says \"{words(now[key])}\", and {a['file']} \"{a['says']}\"")
+            if key in now and now[key] != expected and not (len(alike := [p for p in stored if product_key(*p) == key]) > 1 and now[key] == set().union(*(stored[p] for p in alike))):
+                out.wrong.append(f"{what}: its page says \"{words(now[key])}\", and {a['file']} \"{words(expected)}\"")
             elif listed - watchlist_status(expected):
-                wrong.append(f"{cve} {' '.join(product)}: the watchlist shows \"{', '.join(sorted(listed))}\", and {a['file']} says \"{a['says']}\"")
+                out.wrong.append(f"{what}: the watchlist shows \"{', '.join(sorted(listed))}\", and {a['file']} says \"{words(expected)}\"")
+            elif key in now or listed:
+                right += 1
+                if key in now:
+                    listed_as.append((name_shard(key, SHARDS), key, cve, frozenset(page[key])))
             else:
-                right += key in now or bool(listed)
-    return right, wrong
+                out.missing.append(f"{what}, from {a['file']}")
+    withdrawn = cvebase.read_rejected(census.data_dir)            # their pages keep what vendors said, and no list has them
+    for shard, key, cve, said in sorted(set(listed_as), key=lambda t: t[:3]) if lists else ():
+        entry = (read(f"product_cves/{shard:03x}.json") or {}).get(key)
+        if entry and "big" in entry:
+            entry = read(f"product_cves/big/{entry['big']}.json")
+        if entry:
+            short, worst = cve[4:], min(said, key=WORST.index)
+            shows = "n" if short in entry.get("n", ()) else entry["t"][entry["v"].index(short)] if short in entry["v"] else ""
+            # "m": some of it has a fix, the rest is open. And what the CVE's own record names is at best "not affected in part".
+            if shows not in ({""} if cve in withdrawn else {"n", "p"} if worst in "nx" else {"m"} if worst in "adwi" and "f" in said else {worst}):
+                out.wrong.append(f"{cve} {key}: the product's own list says \"{STATUS.get(shows, shows or 'nothing')}\", and the CVE's page \"{words(said)}\"")
+    return out._replace(right=right)
 
 
 def reader(site: str) -> Callable[[str], object]:
@@ -355,15 +461,27 @@ def wait_for(site: str, built: str, minutes: float = 10, log=print) -> bool:
 
 # ---------------------------------------------------------------- a change of ours
 
-def turned(before: Census, now: Census, feed: str = "vendors") -> dict[tuple[str, str], list[str]]:
-    """(old answer, new answer) -> the statements that turned around although the advisory is the same version: the work of a change to the code or to
-    the corrections."""
-    old, new = before.store(feed), now.store(feed)
-    same = {n: new.documents.index[row[0],] for n, row in enumerate(old.documents.rows) if row[1] and (new.document(row[0]) or ["", ""])[1] == row[1]}
+def turned(before: Path, now: Path, feed: str = "vendors") -> dict[tuple[str, str], list[str]]:
+    """(old answer, new answer) -> the statements that turned around although their source is the same version: the work of a change to the code or
+    to the corrections. `before` and `now` are data folders. Of a feed that doesn't say which version it has read, nothing can be told."""
+    old, new = (Store(folder / "statements" / feed) for folder in (before, now))
+    same = {n: new.documents.index[row[0],] for n, row in enumerate(old.documents.rows) if row[1] and _version((new.document(row[0]) or ["", ""])[1]) == _version(row[1])}
     out: dict[tuple[str, str], list[str]] = defaultdict(list)
-    for cve in old.cves():
-        for n in sorted({group[3] for group in old.year(cve_key(cve)[0])[cve][2]} & same.keys()):
-            x, y = old.answers(cve, n), new.answers(cve, same[n])
-            for product in sorted(p for p in x.keys() | y.keys() if x.get(p) != y.get(p)):
-                out[words(x.get(product, ())), words(y.get(product, ()))].append(f"{old.documents.rows[n][0]} {cve} {' '.join(product)}")
+    for year in old.year_files():
+        for cve, day, groups in old.entries(year):
+            if any(len(group) > 3 for group in groups):
+                both = [(old.documents.rows[n][0], old.answers(cve, n), new.answers(cve, same[n])) for n in sorted({group[3] for group in groups} & same.keys())]
+            else:
+                both = [(feed, old.answers(cve), new.answers(cve))] if day and day == new.year(year).get(cve, [cve, ""])[1] else []
+            for where, x, y in both:
+                for product in sorted(p for p in x.keys() | y.keys() if x.get(p) != y.get(p)):
+                    out[words(x.get(product, ())), words(y.get(product, ()))].append(f"{where} {cve} {' '.join(product)}")
+        old.years.clear(), new.years.clear()
     return dict(out)
+
+
+def moved_answers(before: list[dict], now: list[dict]) -> Counter:
+    """(old answer, new answer, advisory or feed) -> how many known answers a change turns around or takes out of the list ("gone"): whoever looks at
+    the change has to see that the measure moved, too."""
+    says = {key: a["says"] for a in now for key in _keys(a)}
+    return Counter((a["says"], new, _where(a)) for a in before for key in _keys(a) if (new := says.get(key, "gone")) == "gone" or letters(new) != letters(a["says"]))

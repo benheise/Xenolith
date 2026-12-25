@@ -93,7 +93,9 @@ makers:
 #
 # `text` is the passage it was read from. The entry holds as long as the file says the same, so an advisory that is
 # updated later goes by its new text. A new entry makes the file be read again by itself. With `listed_early`, the file
-# lists a release as fixed that its text says is still to come, and the products lose their place in that list.
+# lists a release as fixed that its text says is still to come, or is for new units or other flaws only, and the
+# products lose their place in that list. With `listed_as_safe`, the releases that the file lists as not affected are the
+# ones with the fix: some of Palo Alto Networks' older files list nothing else, and don't name the versions.
 # Read on 24 December 2026, after two reviews found "Fix released" on products that the text excludes.
 
 remedies:
@@ -835,11 +837,6 @@ remedies:
     offers: [never]
     text: EcoStruxure™ Power SCADA Operation 2020 (PSO) - Advanced Reporting and Dashboards Module is at its end-of-life support.
     why: as above
-  - file: va-26-258-01.json
-    offers: [never]
-    listed_early: true
-    text: arbitrary-location reads of files with an allowed image extension remain possible by design (accepted residual risk)
-    why: 1.6.2 limits the type of the file and not its folder
   - file: vde-2020-003.json
     cves: [CVE-2020-9435]
     offers: [planned, advice]
@@ -989,3 +986,444 @@ remedies:
     offers: [clear]
     text: Any product not listed in the Affected Products section of this advisory is to be considered not vulnerable.
     why: listed as affected in the file's data, and not in its table of affected products
+  # Read on 25 December 2026, after two reviewers looked for wrong statements that none of the checks notices.
+  - file: icsa-24-074-14.json
+    offers: [none, advice]
+    text: Mitsubishi Electric recommends that users consider replacing with MELSEC iQ-R Series.
+    why: "only newly made units come with it: a unit in use can't be updated; Mitsubishi Electric's own notice 2023-024 says that updating to the fixed version is not available"
+  - file: icsa-21-334-02.json
+    products: MELSEC [LQ] Series .* The first 5 digits of serial No\.|MELIPC Series MI5122-VW Firmware
+    offers: [none, advice]
+    text: "MELSEC Q Series Q03UDECPU The first 5 digits of serial No.: 23122 or later"
+    why: "only newly made units come with it: a unit in use can't be updated; \"Not updatable in any version\" in Mitsubishi Electric's notice 2021-019, and in CISA's icsa-20-303-01 about the same modules"
+  - file: icsa-22-165-03.json
+    products: MELSEC-[LQ] Series .*
+    offers: [unclear, advice]
+    text: "MELSEC-Q Series QJ71E71-100: First five digits of serial number 24062 and later"
+    why: a serial number is a newly made unit, and neither the text nor Mitsubishi Electric's own notice 2022-006 says whether one in use can be updated
+  - file: icsa-23-138-02.json
+    offers: [none, advice]
+    text: "WS0-GETH00200: Serial numbers 2311**** and later."
+    why: "only newly made units come with it: a unit in use can't be updated; SICK, which builds it, names a strong password as the remedy (sca-2023-0002)"
+  - file: sca-2023-0002.json
+    offers: [none, advice]
+    listed_early: true
+    text: SICK recommends to set a strong password for the Telnet protocol once the Gateway is put into operation.
+    why: listed as fixed from serial number 2311xxxx on, which are new units; those in use get a password and no update
+  - file: vde-2021-021.json
+    products: IL .*|AXL F BK (ETH NET2|PN|PN XC|SAS)
+    offers: [none, advice]
+    text: For the following devices, a firmware update is available that disables the above-mentioned undocumented FTP access.
+    why: the table that follows leaves these models out
+  - file: sevd-2018-081-01.json
+    products: Modicon M340
+    cves: [CVE-2011-4859, CVE-2018-7240, CVE-2018-7241]
+    offers: [none, advice]
+    listed_early: true
+    text: Version 3.50 of Modicon M340 includes a fix for CVE-2018-7242 vulnerability
+    why: and for no other; the file lists V3.50 itself as affected by these three
+  - file: vde-2018-009.json
+    products: i\.roc Ci70-Ex|Cx70-Ex
+    offers: [none, advice]
+    text: For i.roc Ci70-Ex and Cx70-Ex Mitigate w/ Security Controls
+    why: the updates that it names are for other models
+  - file: vde-2024-053.json
+    products: VisiWinNET .*
+    offers: [none, advice]
+    text: The other two tools are no longer recommended for new applications and are being prepared for discontinuation.
+    why: these are the other two; only the EASY UI Designer has an update
+  - file: sevd-2025-343-01.json
+    offers: [none, advice]
+    listed_early: true
+    text: The recommendation is to upgrade to latest Foxboro server (V95, H94) and workstations (Dell D96)
+    why: those are new computers, and the file lists them as fixed
+  - file: icsa-26-020-01.json
+    offers: [none, advice]
+    listed_early: true
+    text: The recommendation is to upgrade to latest Foxboro server (V95, H94) and workstations (Dell D96)
+    why: CISA's copy of sevd-2025-343-01
+  - file: icsa-25-352-07.json
+    products: Micro820
+    offers: [none, advice]
+    text: update to newer Micro820 controllers (L20E V23.011 or later)
+    why: the L20E is another controller, and its firmware does not run on the L20 that is affected
+  - file: icsa-22-172-05.json
+    products: ILC (1x1|3xx)|RFC 4[678]0\w|AXC .*
+    offers: [none, advice]
+    text: Information for which controllers and from which firmware version communication protocols can be disabled are described in Phoenix Contact's application note
+    why: the firmware versions in the list that follows can switch a protocol off; they don't fix the flaw (vde-2019-015)
+  - file: icsa-20-126-02.json
+    offers: [none, advice]
+    text: SAE IT-systems recommends replacing the CPU card with a new one.
+    why: new hardware
+  - file: icsa-25-338-04.json
+    products: iSTAR (Ultra LT.*|eX|Edge)
+    offers: [none, advice]
+    text: "Note: TLS 1.3 is not supported on iSTAR eX, iSTAR Edge, and iSTAR Ultra LT panels"
+    why: the update brings TLS 1.3; these panels get a new certificate, or are replaced with newer ones
+  - file: vde-2021-041.json
+    products: P\+F DTMLibrary Modbus in DTM used with S1SD-1TI-1U
+    offers: [none, advice]
+    text: External countermeasures are needed for the remaining products.
+    why: the table of updates leaves it out
+  - file: vde-2019-022.json
+    cves: [CVE-2019-5078]
+    offers: [none, advice]
+    listed_early: true
+    text: the following CVEs can be fixed alternatively by a firmware update >= FW 15. CVE-2019-5073 CVE-2019-5074 CVE-2019-5075 CVE-2019-5079 CVE-2019-5081 CVE-2019-5082
+    why: this one is not among them; what is left is to close port 6626 after commissioning
+  - file: icsa-22-221-02.json
+    offers: [none, advice]
+    text: Emerson ControlWave firmware updates can be restricted by the following methods
+    why: how to block a firmware update, and none that fixes the flaw
+  - file: icsa-21-285-02.json
+    cves: [CVE-2021-33023]
+    offers: [none, advice]
+    text: In order to address the heap-based buffer overflow vulnerability, Advantech recommends users directly add the remote access code
+    why: this is the heap-based one; Version 9.1.1 is for the stack-based one, CVE-2021-38389
+  - file: vde-2017-005.json
+    products: Ex-Handy \d+|Tab-Ex 01
+    offers: [none]
+    text: This advisory will be updated as further details and/or software updates become available.
+    why: the table of updates names the Smart-Ex 01 and 201 only
+  - file: icsa-24-247-01.json
+    cves: [CVE-2023-46384]
+    offers: [planned]
+    text: "For CVE-2023-46384: Patch will be published in LINX Configurator."
+    why: "\"update to version 8.2.8\" is for the others"
+  - file: vde-2026-111.json
+    products: LabX Standard
+    offers: [planned]
+    text: This vulnerability will be addressed in an upcoming release. In the meantime, updating to LabX Standard 24.5.26 is recommended, as this version includes fixes for several other known vulnerabilities.
+    why: 24.5.26 fixes others, so it is no workaround for these
+  - file: cisco-sa-ucs-uefi-sb-bypass-eb6xc5gw.json
+    products: Cisco Enterprise NFV Infrastructure Software
+    offers: [planned]
+    text: 4.12 4.12.9 (Jan 2027) 4.13 Migrate to a fixed release. 4.14 Migrate to a fixed release. 4.15 4.15.7 (Dec 2026)
+    why: a table inside the paragraph about the 5000 Series ENCS, with both releases still to come on 25 November 2026
+  - file: sevd-2021-222-04.json
+    products: Modicon Momentum Unity M1E Processor \(part numbers 171CBU\*\).*
+    cves: [CVE-2021-22790, CVE-2021-22791, CVE-2021-22792]
+    offers: [planned]
+    listed_early: true
+    text: Schneider Electric is establishing a remediation plan for all future versions of Modicon MC80 and Modicon Momentum MDI
+    why: V2.6 is for CVE-2021-22789 only
+  - file: icsa-23-143-01.json
+    products: AFS660/665[CS]|AFS670v2
+    offers: [unclear, advice]
+    text: update to upcoming 7.1.08 when available
+    why: Hitachi Energy tells the users of other flaws to install 7.1.08 (icsa-24-205-02, July 2024), so it is out
+  - file: icsa-23-278-01.json
+    products: AFS660-C|AFS66X-[BS]|AFS670-V20
+    offers: [unclear, advice]
+    text: update to upcoming AFS66X, AFS670-V20 7.1.08 FW when released
+    why: as above
+  - file: icsa-22-102-02.json
+    offers: [unclear, advice]
+    text: Update to 24032 (first 5 digits of serial number) or later.
+    why: "as in icsa-22-165-03: a serial number, and nothing about units in use, also not in Mitsubishi Electric's own notice 2022-001"
+  - file: icsa-25-224-02.json
+    products: iSTAR Ultra G2( SE)?
+    cves: [CVE-2025-53699]
+    offers: [unclear]
+    text: Johnson Controls recommends users upgrade iStar Ultra and Ultra SE door controllers to version 6.9.8
+    why: other models than these
+  - file: icsa-21-194-12.json
+    products: (?!SINAMICS PERFECT HARMONY).*
+    offers: [never, advice]
+    text: Siemens recommends that the affected product versions listed as All versions prior to v4.1.4 to Update to v4.1.4 or later.
+    why: none of these is listed with a version; "Currently no fix is planned" for all of them in Siemens' own ssa-560465
+  - file: icsa-21-194-12.json
+    products: SINAMICS PERFECT HARMONY.*
+    offers: [none, advice]
+    text: Siemens recommends that the affected product versions listed as All versions prior to v4.1.4 to Update to v4.1.4 or later.
+    why: it isn't listed with that version; Siemens' own ssa-910883 says to switch the DHCP client off
+  - file: icsa-20-065-01.json
+    cves: [CVE-2019-5080]
+    offers: [never, advice]
+    text: WAGO recommends updating to the latest firmware, FW 15 or above.
+    why: FW 15 fixes the others; WAGO's own vde-2025-080 says of this one that all versions are affected and no fix is planned
+  - file: icsa-19-344-02.json
+    products: SiNVR 3 Central Control Server \(CCS\)
+    offers: [never]
+    text: Siemens recommends users to update to v5.0.0 or later.
+    why: that is the Video Server's; "Currently no fix is planned" for this one in Siemens' own ssa-761844
+  - file: icsa-25-105-07.json
+    products: COMMGR \(Version 1\)
+    offers: [never, advice]
+    text: COMMGR software Version 1 has reached end of life (EOL).
+    why: what follows are precautions
+  - file: icsa-18-004-01.json
+    offers: [never, advice]
+    text: Delta Industrial Automation Screen Editor Version 2.00.23.00 has been removed from Delta Electronics' web site and replaced with DOPSoft, Version 2.
+    why: a program that was withdrawn, and a successor under another name
+  - file: vde-2021-059.json
+    offers: [never, advice]
+    text: The abovementioned BLUEMARK printers are discontinued
+    why: no update named, and none to come
+  - file: icsa-25-105-07.json
+    products: COMMGR \(Version 2\)
+    offers: [fix]
+    text: Delta Electronics has released COMMGR v2.10.0.
+    why: a release of version 2; the other product is version 1
+  - file: sevd-2019-281-02.json
+    products: Modicon M340
+    cves: [CVE-2019-6841]
+    offers: [fix]
+    text: Version 3.50 of Modicon M340 includes a fix for the vulnerability and is available for download here
+    why: filed under a second entry for the same controller
+  - file: sevd-2020-343-09.json
+    products: Modicon M258 Firmware
+    offers: [fix]
+    text: Version 5.0.4.11 of the Modicon M258 Logic Controller
+    why: the same controller, listed twice
+  - file: sevd-2022-039-05.json
+    products: EcoStruxure Geo SCADA Expert .*
+    cves: [CVE-2022-24320]
+    offers: [fix]
+    text: The Geo SCADA Expert 2021 product includes fixes for all the above vulnerabilities and is available for download
+    why: filed under the other CVEs only
+  - file: sevd-2025-014-06.json
+    products: .* - Security Administrator
+    offers: [fix]
+    text: Version R3.6.4 Security Administrator configuration software includes a fix for this vulnerability and is available for download here
+    why: filed under the ID of the other program
+  - file: icsa-23-278-03.json
+    products: .* NZ2MHG-TSNT4
+    offers: [fix]
+    text: Update CC-Link IE TSN Industrial Managed Switch NZ2MHG-TSNT8F2 and NZ2MHG-TSNT4 to firmware version 06 or later
+    why: filed under the TSNT8F2 only
+  - file: icsa-25-058-01.json
+    products: .* BMXCRA31210
+    offers: [fix]
+    text: Version SV02.80 of BMECRA31210, BMXCRA31200, BMXCRA31210 includes a fix for these vulnerabilities and is available for download.
+    why: named in the middle of a list
+  - file: icsa-25-352-04.json
+    products: ICONICS Suite
+    offers: [fix]
+    text: recommends users of GENESIS64, IONICS Suite, or MobileHMI upgrade to the GENESIS64 v10.97.3 or higher
+    why: misspelt there
+  - file: icsa-15-013-01.json
+    products: SIMATIC WinCC Sm@rtClient
+    offers: [fix]
+    text: Siemens has released SIMATIC WinCC Sm@rtClient V1.0.2 for iOS, which fixes these vulnerabilities and recommends upgrading as soon as possible.
+    why: the app itself, next to its Lite edition
+  - file: icsa-25-072-12.json
+    products: WiNet Firmware
+    offers: [fix]
+    text: Users are encouraged to apply version WINET-SV200.001.00.P028 or higher.
+    why: filed under the Android app for some of the CVEs
+  - file: icsa-26-225-01.json
+    products: Enterprise SCADA
+    offers: [fix]
+    text: "Servers: AVEVA Enterprise SCADA v2025 P1 or higher, AVEVA Enterprise SCADA v2024 SP1 P2"
+    why: the servers, next to the HMI
+  - file: icsa-12-032-01.json
+    products: Proficy Historian
+    offers: [fix]
+    text: GE Intelligent Platforms recommends that customers apply product updates to Proficy Historian Versions 3.1, 3.5, 4.0, and 4.5.
+    why: its name is part of the other two products' names
+  - file: icsa-11-332-01a.json
+    products: Wonderware InBatch
+    offers: [fix]
+    text: update their systems to either InBatch 9.0 SP2 or 9.5
+    why: listed twice, under two names
+  - file: icsma-17-332-01.json
+    offers: [fix]
+    text: The update was made available on November 29, 2017.
+    why: "the product version is that day: \"< november 29 2017\""
+  - file: icsa-22-244-01.json
+    offers: [fix]
+    text: Delta Electronics recommends users either update to DOPSoft v4.00.16 or later or migrate to DIAScreen in DIAStudio v1.1.2 or later.
+    why: two ways out, and the first is an update
+  - file: icsa-12-018-01b.json
+    offers: [fix]
+    text: Schneider Electric has created firmware upgrades that resolve the Telnet and Windriver debug port vulnerabilities for all affected products by removing the Telnet and Windriver services from these modules.
+    why: for all of them; the list of versions that follows spells some of the names in another way
+  - file: icsa-21-299-01.json
+    offers: [fix]
+    text: "TELLUS Lite software: Version 4.0.12.0 Disk1"
+    why: links to the release that the file names as the first one not affected
+  - file: icsa-22-354-02.json
+    products: ControlLogix5570 redundancy
+    offers: [fix]
+    text: "For ControlLogix 5570 redundancy: Users should upgrade to versions 33.052, 34.051, or later."
+    why: written without the space in the list of products
+  - file: icsa-26-139-02.json
+    offers: [fix]
+    text: Contact customer support to receive patch and update information
+    why: "Siemens' own ssa-967325 names the versions: V11.2.10-h6 and V11.2.10-h7"
+  - file: icsa-17-054-03.json
+    products: (M340|M580|Quantum) CPUs with firmware
+    offers: [fix]
+    text: "M340: https://www.schneider-electric.fr/fr/search/V2.9?filters=CAT_PRD_DOC_FIRMUPD"
+    why: "links to the firmware that the file names as the first one not affected: 2.9, 2.3 and 3.52"
+  - file: icsa-17-187-03f.json
+    products: SIPROTEC 7SJ66
+    offers: [fix]
+    text: "Install V 4.30 - Download: https://support.industry.siemens.com/cs/us/en/view/109743555"
+    why: a download, among those for its Ethernet module
+  - file: icsa-17-187-03f.json
+    products: SIPROTEC 7SJ686
+    offers: [fix]
+    text: "Install V 4.87 - Download: http://www.siemensenergysector.com/ProductRelatedDown.aspx?ProductId=51"
+    why: as above
+  - file: icsa-17-187-03f.json
+    products: SIPROTEC 7UT686
+    offers: [fix]
+    text: "Install V4.02 - Download: http://www.siemensenergysector.com/ProductRelatedDown.aspx?ProductId=68"
+    why: as above
+  - file: icsa-17-187-03f.json
+    products: SIPROTEC 7SD686
+    offers: [fix]
+    text: "Install V4.05 - Download: http://www.siemensenergysector.com/ProductRelatedDown.aspx?ProductId=64"
+    why: as above
+  - file: icsa-22-167-02.json
+    products: D0-06.*
+    offers: [fix]
+    text: Update all D0-06 series CPUs to firmware version 2.72 or later
+    why: the models of that series
+  - file: icsa-22-167-02.json
+    products: D0-05.*
+    offers: [fix]
+    text: Update all DL05 series CPUs to firmware version 5.41 or later
+    why: DL05 is the D0-05 series
+  - file: icsa-19-353-04.json
+    offers: [fix]
+    text: Reliable Controls has released MACH-ProWebCom/Sys firmware revision 8.26.4 and software revision 2.15 to resolve the vulnerability.
+    why: "\"ProWebCom/Sys\" is both of them"
+  - file: icsa-16-231-01-0.json
+    offers: [fix]
+    text: Locus Energy has produced the following procedure to update LGate
+    why: for the whole LGate family
+  - file: icsa-18-352-03.json
+    offers: [fix]
+    text: 3S-Smart Software Solutions GmbH recommends updating to the latest software Version 3.5.14.0 or newer.
+    why: for all products of the advisory
+  - file: icsa-21-035-01.json
+    offers: [fix]
+    text: Luxion has released an update to KeyShot (v10.1) and recommends users update to the latest version.
+    why: "KeyVR is part of the same release: the file lists it as affected before 10.1"
+  - file: icsa-18-065-02.json
+    products: AltivarDtmLibrary
+    offers: [fix]
+    text: ATV32 / ATV71 / ATV61 / ATV LIFT / ATV31_312 / ATV212 / ATV12 AltivarDtmLibraryV12.7.0
+    why: the library itself, in its new version
+  - file: icsa-14-087-01a.json
+    offers: [fix]
+    text: Siemens/RuggedCom provide firmware updates ROS v3.11.5, ROS v3.12.4, and ROS v4.1.0
+    why: "\"which fix the vulnerability\" is in the next sentence, filed on its own"
+  - file: icsa-14-051-03b.json
+    offers: [fix]
+    text: Siemens/RuggedCom provides firmware updates ROS v3.11.5, ROS v3.12.4, and ROS v4.1.0 that fix the vulnerability
+    why: "\"products running ROS v3.12 and prior\" takes in the older ones"
+  - file: icsa-16-313-03.json
+    products: PI Data Archive 2105
+    offers: [fix]
+    text: PI Data Archive 2016 Version 3.4.400.1162 or later
+    why: the 2015 release, misspelt
+  - file: icsa-20-042-11.json
+    offers: [fix]
+    text: Update to V20.8 (V2x.8 corresponds to V2.8 of the S7-1500 CPU firmware)
+    why: one update for the two products that it is filed under
+  - file: ssa-462066.json
+    products: SCALANCE S6(02|12|23|27-2M)
+    cves: [CVE-2019-8460]
+    offers: [fix]
+    text: Update to V4.1 Update is only available via Siemens Support contact
+    why: next to the advice for the other CVEs, to move to the SC-600 "and apply patches when available"
+  - file: icsma-24-200-01.json
+    cves: [CVE-2021-28165]
+    offers: [fix]
+    text: Vue PACS version 12.2.8.410* released in October 2023 prevents this vulnerability.
+    why: "\"new releases will be made available\" is about customers of the managed service"
+  - file: icsa-16-049-02a.json
+    cves: [CVE-2015-8362]
+    offers: [fix]
+    text: AMX has reported the release of standard firmware versions and Hotfix firmware versions, which mitigates vulnerability, CVE-2015-8362, in the affected products.
+    why: "\"until standard firmware versions are available\" is about the hotfixes, which are out"
+  - file: icsa-26-225-14.json
+    products: Metasys 15
+    offers: [fix]
+    text: "Metasys 15.0: Patch released 2026-03-25"
+    why: "\"when available\" is about 14.1.5"
+  - file: icsa-19-050-01.json
+    offers: [fix]
+    text: Intel recommends that affected users contact an Intel Data Center Manager SDK reseller for the Version 5.0.2 update.
+    why: the update comes from the reseller
+  - file: icsa-25-322-02.json
+    offers: [fix]
+    text: versions later than 1.6.0 are not vulnerable to the exploit
+    why: "\"did not respond\" is about CISA's questions"
+  - file: icsa-17-264-02.json
+    offers: [unclear]
+    text: V6.00.11, which is now available on all models currently in production.
+    why: for the Z4400, Z4500 and Z4550; it does not say whether a 4200 can be updated
+  - file: icsma-21-196-01.json
+    products: Ypsomed mylife App
+    offers: [fix]
+    text: Ypsomed recommends users with the affected mobile application to update to the latest available application Version 1.7.5 or later.
+    why: the app, next to the cloud service
+  - file: sevd-2021-159-02.json
+    products: PowerLogic PM5563
+    offers: [fix]
+    text: Version 2.8.3 of the PowerLogic PM5560, 5563, 5580 firmware includes fixes for these vulnerabilities.
+    why: "\"5563\" in the list"
+  - file: icsa-24-331-01.json
+    products: PowerLogic PM5563
+    offers: [fix]
+    text: Version 2.8.3 of the PowerLogic PM5560, 5563, 5580 firmware includes fixes for these vulnerabilities.
+    why: as above
+  - file: icsa-16-308-01.json
+    products: OnCell G3470A-LTE
+    offers: [fix]
+    text: Patches have been released for OnCellG3470A-LTE
+    why: written without the space
+  - file: icsma-21-294-01.json
+    products: Battery [Pp]ack SP with Wi-?Fi
+    offers: [fix]
+    text: Battery pack SP with Wi-Fi, software 028U00093 (SN 138852 and lower)
+    why: the battery pack itself; the names differ by a hyphen
+  - file: icsa-11-280-01.json
+    products: Cogent DataHub
+    offers: [fix]
+    text: Upgrade to Version 7.1.2 of DataHub
+    why: "\"DataHub\" alone is Cogent's; the other two have 6.4.20"
+  - file: icsa-17-117-01b.json
+    products: (MX350 Relay|RPTCS) firmware
+    offers: [fix]
+    text: has released the following updated firmware versions
+    why: both are in the list that follows
+  - file: ssa-840188.json
+    products: SIMATIC PCS 7 V(8\.2|9\.0)
+    cves: [CVE-2021-40359]
+    offers: [fix]
+    text: To fix CVE-2021-40359 see chapter "Additional Information"
+    why: "the file leaves that chapter out, and Siemens' page has it: V8.2 SP1 with WinCC V7.4 SP1 Update 19, and V9.0 SP3 UC04"
+  - file: icsa-21-315-03.json
+    products: SIMATIC PCS 7 V(8\.2|9\.0)
+    cves: [CVE-2021-40359]
+    offers: [fix]
+    text: To fix CVE-2021-40359 see chapter "Additional Information"
+    why: CISA's copy of ssa-840188
+  - file: cve-2014-0224.json
+    offers: [fix]
+    listed_as_safe: true
+    text: While our client-side is vulnerable, the server-side is not.
+    why: the page says "PAN-OS 6.0.4; PAN-OS 5.1.9; PAN-OS 5.0.14", and that all versions before are affected
+  - file: cve-2015-0235.json
+    offers: [fix]
+    listed_as_safe: true
+    text: An update to PAN-OS will be made available that addresses CVE-2015-0235 in a regularly scheduled software maintenance update.
+    why: the page says "This issue affects PAN-OS versions prior to PAN-OS 7.0.1", and names 7.0.1 as the solution
+  - file: cve-2017-6356.json
+    offers: [fix]
+    listed_as_safe: true
+    text: This issue affects TS agent 6.0, TS agent 7.0, and TS agent 8.0.
+    why: the page says "TS agent 8.0.1 and later releases", also for customers with 6.0 and 7.0
+  - file: vde-2021-041.json
+    products: All contained DTMs in (DTM Collection (Level Control Technology .*|WirelessHART)|DTM Library HART used with 6500 Series|HART DTM Library Enhanced used with PS3500-DM|TMI-FF DTM)
+    offers: [advice]
+    listed_early: true
+    text: External countermeasures are needed for the remaining products.
+    why: these five aren't among the updates that the text lists, and the file calls them fixed in the release of another product (2.0.1.208, below their own 2.4.11.59)

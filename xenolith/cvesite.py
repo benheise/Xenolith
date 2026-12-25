@@ -191,7 +191,7 @@ class _Block:
                     local.append(self.products.setdefault(product, len(self.products)))
                 group = [status, pack(local), detail]
                 if document:
-                    url, _, day, title, provider, page = feed.store.documents.rows[document[0]]
+                    url, _, day, title, provider, page, _ = feed.store.documents.rows[document[0]]
                     if url not in self.documents:
                         self.documents[url] = len(self.documents)
                         self.rows.append([provider, title, url, day] + ([page] if page else []))

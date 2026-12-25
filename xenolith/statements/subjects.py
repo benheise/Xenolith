@@ -58,7 +58,9 @@ _OWN_WAY = frozenset("version versions release releases firmware software latest
 _ALL_OF_THEM = re.compile(r"\b(?:all|any|the)(?: of)?(?: the| these)? (?:affected|above|listed|mentioned) (?:products?|devices?|versions?|models?|systems?)\b", re.I)
 _HEADING = re.compile(r"(?::|^\s*#+ .*)\s*$")
 _BEFORE_A_NAME = "".join(rf"(?<!\b{x})" for x in (r"Inc\.", r"Co\.", r"Ltd\.", r"Corp\.", r"No\.", r"e\.g\.", r"i\.e\.", r"vs\.", r"[Vv]er\.", r"[Rr]ev\.", r"[Vv]\.", r"approx\."))
-_SENTENCE = re.compile(rf"(?<=[.;!?]){_BEFORE_A_NAME}\s+(?=[A-Z(\[*•#|])|\s+[•*]\s+|(?<=[.;:)])\s+-\s+(?=[A-Z])")
+# "Update to 4.24. The release of this version is planned for February.": the second sentence takes the first one back.
+_NOT_YET = r"(?:(?:The )?[Rr]elease of )?(?:[Tt]h(?:is|ese|e) )?(?:new |fixed |updated )?(?:firmware |software )?(?:versions?|releases?|updates?|fix(?:es)?|patch(?:es)?|firmware) (?:is|are) (?:currently )?(?:planned|scheduled|expected)\b"
+_SENTENCE = re.compile(rf"(?<=[.;!?]){_BEFORE_A_NAME}\s+(?!{_NOT_YET})(?=[A-Z(\[*•#|])|\s+[•*]\s+|(?<=[.;:)])\s+-\s+(?=[A-Z])")
 _BULLET = re.compile(r"\s*(?:[-•*|]|\d+[.)])\s*")
 _IN_A_NAME = re.compile(r"[\s,/&+.\-–_()'™®:]{0,4}")        # between two words of one name
 _CLOSE = re.compile(r"[\s\-–(™®]{0,3}")                     # "CECC-X Gen3": two pieces of one name

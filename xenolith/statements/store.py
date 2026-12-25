@@ -3,8 +3,9 @@
     products.tsv     one product per line, "supplier<TAB>product"; a product's number is its line, from 0.
                      Lines are only ever added, so the numbers in the year files keep their meaning.
     documents.tsv    for feeds whose advisories cover several CVEs, numbered the same way:
-                     "url<TAB>release<TAB>date<TAB>title<TAB>provider<TAB>page". `release` is what the provider's list
-                     says about the file, to tell when it changed; `page` is the readable page, when it is not the url.
+                     "url<TAB>release<TAB>date<TAB>title<TAB>provider<TAB>page<TAB>reader". `release` is what the
+                     provider's list says about the file, to tell when it changed; `page` is the readable page, when it is
+                     not the url; `reader` is the version of our own code that read it (csaf.PARSER_VERSION).
                      A document that changes keeps its line; one that is withdrawn keeps its number and loses its
                      release and its rows.
     disputed.jsonl   for the same feeds, what the second reader (second.py) holds against a "fixed", by document:
@@ -112,7 +113,7 @@ class Store:
     def __init__(self, folder: Path):
         self.folder = folder
         self.products = Table(folder / "products.tsv", 2, 2)
-        self.documents = Table(folder / "documents.tsv", 6, 1)
+        self.documents = Table(folder / "documents.tsv", 7, 1)
         self.years: dict[int, dict[str, list]] = {}
         self._dirty: set[int] = set()
         self._where: dict[int, set[str]] | None = None          # document -> the CVEs it has rows for
@@ -218,10 +219,10 @@ class Store:
         return drift.turned(before, after)
 
     def put_document(self, url: str, release: str, date: str, title: str, provider: str, page: str,
-                     records: list[tuple[str, Rows]], disputed: Iterable[list] = ()) -> None:
+                     records: list[tuple[str, Rows]], disputed: Iterable[list] = (), reader: str = "") -> None:
         """Replace one advisory's statements, across every CVE it names, and what the second reader holds against them."""
         self.drop_document(url)
-        n = self.documents.number(url, release, date, title, provider, page)
+        n = self.documents.number(url, release, date, title, provider, page, reader)
         for cve, rows in records:
             year = cve_key(cve)[0]
             held = self.year(year).setdefault(cve, [cve, date, []])
@@ -233,7 +234,7 @@ class Store:
             self.disputed[url] = disputed
 
     def document(self, url: str) -> list[str] | None:
-        """[url, release, date, title, provider, page] of an advisory, when it is stored."""
+        """[url, release, date, title, provider, page, reader] of an advisory, when it is stored."""
         n = self.documents.index.get((_field(url),))
         return self.documents.rows[n] if n is not None else None
 

@@ -85,7 +85,7 @@ def cmd_csaf(args) -> int:
         print(f"csaf: provenance added to {n} stored statements")
         return 0
     results = csaf.crawl(ROOT / "catalog" / "csaf_providers.yaml", catalog=cat, data_dir=DATA,
-                         only=args.only, max_fetch=args.max_fetch, minutes=args.minutes, discover=not args.no_discover)
+                         only=args.only, max_fetch=args.max_fetch, minutes=args.minutes, discover=not args.no_discover, accept=args.full)
     failed = [r for r in results if "error" in r]
     print(f"{len(results) - len(failed)} providers crawled, {len(failed)} not read")
     for r in failed:
@@ -102,10 +102,12 @@ def cmd_statements(args) -> int:
         print(f"statements: no feed called {', '.join(sorted(set(args.only) - known))}; there are {', '.join(sorted(known))}")
         return 2
     results = feeds.run(config, ROOT / "catalog" / "csaf_providers.yaml", DATA, tracked=set(catalog_mod.load().cve_ids),
-                        only=args.only, full=args.full, max_fetch=args.max_fetch, local=Path(args.file) if args.file else None, minutes=args.minutes)
+                        only=args.only, vendor=args.provider, full=args.full, max_fetch=args.max_fetch, local=Path(args.file) if args.file else None, minutes=args.minutes)
     failed = [r for r in results if "error" in r]
     for r in failed:
         print(f"::warning::statement feed {r['feed']} not read; its stored statements are kept ({r['error']})")
+    for held in (held for r in results for held in r.get("held", ())):
+        print(f"::warning::{held}")
     print(f"statements: {len(results) - len(failed)} of {len(results)} feeds read")
     return 1 if results and len(failed) == len(results) else 0
 
@@ -220,22 +222,32 @@ def cmd_audit(args) -> int:
                 f.write(json.dumps(went) + "\n")
             print(f"{went['read']} statements read, {went['wrong']} of them wrong; at random {went['random']}, {went['random_wrong']} of them wrong")
     elif args.against:
+        git = lambda *command: subprocess.run(["git", "-C", str(ROOT), *command], capture_output=True, check=True).stdout
         with tempfile.TemporaryDirectory(prefix="xenolith-") as folder:
-            tar = subprocess.run(["git", "-C", str(ROOT), "archive", args.against, "data/statements/vendors"], capture_output=True, check=True).stdout
-            subprocess.run(["tar", "-x", "-C", folder], input=tar, check=True)
-            turned = audit.turned(audit.Census(Path(folder) / "data"), audit.Census(DATA))
-        print(f"{sum(map(len, turned.values()))} statements turned around since {args.against}, of advisories that did not change")
-        for (old, new), those in sorted(turned.items(), key=lambda kv: -len(kv[1])):
-            print(f"  {len(those):>6}  {old} -> {new}, e.g. {those[0]}")
+            subprocess.run(["tar", "-x", "-C", folder], input=git("archive", args.against, "data/statements", "catalog"), check=True)
+            before = Path(folder)
+            for feed in sorted(p.name for p in (before / "data" / "statements").iterdir() if (DATA / "statements" / p.name).is_dir()):
+                if turned := audit.turned(before / "data", DATA, feed):
+                    print(f"{feed}: {sum(map(len, turned.values()))} statements turned around since {args.against}, of sources that did not change")
+                for (old, new), those in sorted(turned.items(), key=lambda kv: -len(kv[1])):
+                    print(f"  {len(those):>6}  {old} -> {new}, e.g. {those[0]}")
+            moved = audit.moved_answers(audit.load(before / "catalog" / KNOWN_ANSWERS.name), known)
+        print(f"{moved.total()} known answers are gone or say something else than at {args.against}")
+        for (old, new, where), n in moved.most_common(20):
+            print(f"  {n:>6}  {old} -> {new}, {where}")
         return 0
     elif args.site:
         if args.site.startswith("http"):
             if not audit.wait_for(args.site, json.loads((DOCS_DATA / "meta.json").read_text(encoding="utf-8"))["built"]):
                 return 1
             known = random.Random(today).sample(known, min(len(known), args.sample or 40))        # each is a file or two to ask for
-        right, errors = audit.published(known, audit.reader(args.site))
-        print(f"{args.site}: shows {right} of the known answers")
-        errors += [] if right else [f"{args.site} shows none of the known answers"]
+        live = args.site.startswith("http")
+        shown = audit.published(known, audit.Census(DATA), audit.reader(args.site), lists=not live)
+        errors = shown.errors(audit.SHOWN_LIVE if live else audit.SHOWN)
+        print(f"{args.site}: shows {shown.right} of the known answers; {len(shown.missing)} are not on it, {len(shown.wrong)} are not what the census has")
+        if shown.lost:                                    # a file that GitHub didn't hand out is no wrong statement
+            print(*(f"::warning::{name}" for name in shown.lost[:5]), sep="\n")
+            errors += [f"{len(shown.lost)} of the site's files could not be read"] if not live or len(shown.lost) > 5 else []
     else:
         census, errors = audit.Census(DATA), audit.problems(known)
         right, found = audit.compare(known, census) if not errors else (0, [])
@@ -243,14 +255,16 @@ def cmd_audit(args) -> int:
         print(f"known answers: the census still gives {right} of {right + len(found)}, about {len({a.get('file') or a.get('feed') for a in known})} advisories and feeds")
         if news := [str(f) for f in found if not f.same]:
             print(f"  {len(news)} changed with their advisory and are to be read again (`audit --sample`):", *news[:20], sep="\n    ")
-        agree, differ = audit.disagreements(census)
+        agree, differ, skipped = audit.disagreements(census, feeds_mod.load_config(ROOT / "catalog" / "statement_feeds.yaml"))
         errors += differ
-        print(f"two readings of the same advisory: {agree} statements agree, {len(differ)} don't")
+        print(f"two readings of the same advisory: {agree} statements agree, {len(differ)} don't; {', '.join(f'{n} {why}' for why, n in skipped.most_common())}")
+        doubted = census.store("vendors").disputed
+        errors += [] if doubted else ["data/statements/vendors/disputed.jsonl is empty: the second reader has never found nothing"]
         disputed = {d["where"] for d in audit.disputes(census, known)}
-        print(f"second reader: doubts a \"fixed\" in {len(census.store('vendors').disputed)} advisories; {len(disputed)} of them have not been read by anybody")
+        print(f"second reader: doubts a \"fixed\" in {len(doubted)} advisories; {len(disputed)} of them have not been read by anybody")
         if args.follow and not errors and (moved := audit.follow(known, census)):
             audit.save(KNOWN_ANSWERS, known)
-            print(f"{moved} known answers moved on to a new version of their advisory that says the same")
+            print(f"{moved} known answers stand in a newer version of their advisory, too")
     for e in errors[:50]:
         print(f"::error::{e}")
     if errors:
@@ -722,6 +736,7 @@ def main(argv: list[str] | None = None) -> int:
 
     c = sub.add_parser("csaf", help="crawl CSAF providers for watchlist CVEs (incremental)")
     c.add_argument("--only", nargs="*", help="only providers whose name contains one of these strings")
+    c.add_argument("--full", action="store_true", help="read the watchlist's advisories again, and accept a provider whose advisories say something else at once, or are gone (with --only)")
     c.add_argument("--max-fetch", type=int, help="override per-provider fetch cap for this run")
     c.add_argument("--minutes", type=float, help="ask for no new file after this long; the rest waits for the next run")
     c.add_argument("--no-discover", action="store_true", help="skip aggregator discovery")
@@ -730,7 +745,8 @@ def main(argv: list[str] | None = None) -> int:
 
     st = sub.add_parser("statements", help="read vendors' statements about every CVE from catalog/statement_feeds.yaml (incremental)")
     st.add_argument("--only", action="append", metavar="ID", help="read only this feed (repeat for more)")
-    st.add_argument("--full", action="store_true", help="start from the vendor's archive again, where there is one, and accept a feed that holds far less than before")
+    st.add_argument("--provider", action="append", metavar="NAME", help="of the vendors' advisories, only those of providers with this in their name (repeat for more)")
+    st.add_argument("--full", action="store_true", help="read everything again, from the vendor's archive where there is one, and accept a feed that holds far less than before or says something else")
     st.add_argument("--file", help="with --only: read the feed's archive or file from this path instead of downloading it")
     st.add_argument("--max-fetch", type=int, help="cap on files fetched per feed or provider this run")
     st.add_argument("--minutes", type=float, help="ask for no new file after this long; the rest waits for the next run")

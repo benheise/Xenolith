@@ -1,6 +1,8 @@
 """The checks that keep the statements right: known answers, two readings, the second reader's doubts, and a hold on sources that change too much at once."""
 
 import json
+import os
+import subprocess
 from collections import defaultdict
 from pathlib import Path
 
@@ -8,21 +10,22 @@ import pytest
 import yaml
 
 from test_statements import QUIET, ROOT, _csaf, _product, _providers, _run, _status, _vendor, web  # noqa: F401 - web is a fixture
-from xenolith import audit, catalog
+from xenolith import audit, catalog, cvebase, libraries
 from xenolith.model import write_ndjson
 from xenolith.sources import csaf
-from xenolith.statements import drift, feeds
+from xenolith.statements import drift, feeds, remedies
 from xenolith.statements.store import Store
+from xenolith.statements.subjects import Products
 
 FILE, OTHER, CVE = "https://acme.example/csaf/a-1.json", "https://acme.example/csaf/a-2.json", "CVE-2026-1001"
 GATEWAY = ("Acme", "Gateway")
 
 
-def _census(folder: Path, letter: str = "f", release: str = "r1", detail: str = "fixed in 2.0", disputed=()) -> audit.Census:
+def _census(folder: Path, letter: str = "f", release: str = "r1", detail: str = "fixed in 2.0", disputed=(), reader: str = feeds.READER) -> audit.Census:
     """A census with one advisory that says `letter` of Acme's Gateway, and an operating system's feed with a file per CVE."""
     vendors, linux = Store(folder / "statements/vendors"), Store(folder / "statements/linux")
     if letter:
-        vendors.put_document(FILE, release, "2026-12-20", "A-1", "Acme", "https://acme.example/a-1", [(CVE, {(letter, detail): {GATEWAY}})], disputed)
+        vendors.put_document(FILE, release, "2026-12-20", "A-1", "Acme", "https://acme.example/a-1", [(CVE, {(letter, detail): {GATEWAY}})], disputed, reader)
     linux.put(CVE, "2026-12-21", {("n", ""): {("Lin", "Linux 9")}})
     linux.put("CVE-2025-1", "2025-01-02", {("f", "a 1.2"): {("Lin", "Linux 9")}})
     vendors.save(), linux.save()
@@ -53,9 +56,11 @@ def test_a_release_that_a_person_corrected_is_the_same_release(tmp_path):
 
 
 def test_an_answer_follows_its_advisory_while_it_says_the_same(tmp_path):
-    known = [_answer(), _answer("affected", products={"Acme": ["Router"]})]
-    assert audit.follow(known, _census(tmp_path, release="r2")) == 1
-    assert [a["release"] for a in known] == ["r2", "r1"]
+    known, census = [_answer(), _answer("affected", products={"Acme": ["Router"]})], _census(tmp_path, release="r2")
+    assert (audit.follow(known, census), audit.follow(known, census)) == (1, 0)
+    assert [(a["release"], a.get("seen")) for a in known] == [("r1", "r2"), ("r1", None)]      # which version somebody has read stays on record
+    (ours,), (theirs,) = (audit.compare(known[:1], _census(tmp_path / r, "a", r))[1] for r in ("r2", "r3"))
+    assert ours.same and not theirs.same
 
 
 def test_the_list_says_what_is_wrong_with_it():
@@ -63,6 +68,7 @@ def test_the_list_says_what_is_wrong_with_it():
     for bad, why in ((_answer("repaired"), "'repaired'"), (_answer(quote="x" * 300), "longer"), (_answer(quote=""), "needs"), (_answer(proof="y"), "needs"),
                      (_answer(cves=["CVE-2026-9", CVE]), "line 1 too")):
         assert why in audit.problems([_answer(), {**bad, "cves": bad["cves"]} if "too" in why else {**bad, "cves": ["CVE-2026-9"]}])[0]
+    assert audit.problems([]) == ["there are no known answers to compare with"]      # a list that got lost must not read as "all is well"
 
 
 def test_the_repositorys_own_list_is_in_order(tmp_path):
@@ -73,20 +79,56 @@ def test_the_repositorys_own_list_is_in_order(tmp_path):
     assert (tmp_path / "again.jsonl").read_text() == path.read_text()
 
 
+def test_the_rules_do_not_take_the_words_of_a_known_no_for_a_fix():
+    """The sentence that made somebody say "there is no fix" stands in one advisory today, and the next vendor may copy it. Left out are files that
+    were corrected by hand, because no rule reads them right, and these, where the file says elsewhere what the sentence leaves out."""
+    elsewhere = {"icsa-23-334-03.json", "icsa-26-260-02.json", "2nga003256.json"}
+    wrong, asked = [], 0
+    for a in audit.load(ROOT / "catalog/known_answers.jsonl"):
+        if not (name := a.get("file", "").rsplit("/", 1)[-1]) or "fixed" in a["says"] or name in csaf._corrections() or name in elsewhere:
+            continue
+        ids = {str(n): product for n, product in enumerate(audit._products(a))}
+        fix = {"category": "vendor_fix", "details": a["quote"], "product_ids": list(ids)}
+        offered = remedies.offers({"cve": a["cves"][0], "product_status": {"known_affected": list(ids)}, "remediations": [fix]}, {}, Products(ids))
+        asked += 1
+        wrong += [f"{name}: {a['quote']}"] if any("fix" in what for what in offered.values()) else []
+    assert asked > 200 and wrong == []
+
+
 # ---------------------------------------------------------------- two readings
 
-def test_two_readings_of_one_version_have_to_agree(tmp_path):
-    census = _census(tmp_path)
+def _watchlist(folder: Path, provider: str, row: dict, release: str = "r1", reader: str = feeds.READER) -> tuple[int, list[str], dict]:
+    """How a row of the watchlist's crawl compares with the feeds that are in the folder."""
+    write_ndjson(folder / f"assertions/csaf/{provider}.ndjson", [{"component": "x", "product_key": "k", **row}])
+    (folder / "state/csaf").mkdir(parents=True, exist_ok=True)
+    (folder / f"state/csaf/{provider}.json").write_text(json.dumps({row["source_url"]: {"r": release, "pv": int(reader)}}))
+    agree, differ, skipped = audit.disagreements(audit.Census(folder))
+    return agree, differ, dict(skipped)
 
-    def differ(status: str, release: str = "r1", product: str = "Gateway") -> list[str]:
-        write_ndjson(tmp_path / "assertions/csaf/acme.ndjson", [{"source_url": FILE, "supplier": "Acme", "product": product, "cves": {CVE: status}, "component": "x", "product_key": "k"}])
-        (tmp_path / "state/csaf").mkdir(parents=True, exist_ok=True)
-        (tmp_path / "state/csaf/acme.json").write_text(json.dumps({FILE: {"r": release}}))
-        return audit.disagreements(census)[1]
-    assert differ("fixed") == [] and differ("fixed", product="Acme Gateway") == []
-    assert 'watchlist says "affected"' in differ("affected")[0]
-    assert 'feed says "nothing"' in differ("fixed", product="Router")[0]
-    assert differ("affected", "r2") == []                                             # one of the two has read a newer version
+
+def test_two_readings_of_one_version_have_to_agree(tmp_path):
+    _census(tmp_path)
+    read = lambda status, product="Gateway", **version: _watchlist(tmp_path, "acme", {"source_url": FILE, "supplier": "Acme", "product": product, "cves": {CVE: status}}, **version)
+    assert read("fixed") == read("fixed", "Acme Gateway") == (1, [], {})
+    assert 'watchlist says "affected"' in read("affected")[1][0]
+    assert 'feed says "nothing"' in read("fixed", "Router")[1][0]
+    other = (0, [], {"were read in different versions or files": 1})
+    assert read("affected", release="r2") == read("affected", reader="1") == other      # of the advisory, or of our reader
+    (tmp_path / "state/csaf/acme.json").unlink()
+    assert "acme.json is missing" in audit.disagreements(audit.Census(tmp_path))[1][0]
+
+
+def test_the_watchlists_rows_of_an_operating_system_are_compared_with_its_own_feed(tmp_path):
+    _census(tmp_path)
+    url, linux = "https://red.example/2026/cve-2026-1001.json", ("Red Hat", "Red Hat Enterprise Linux 6")
+    store = Store(tmp_path / "statements/redhat")
+    store.put(CVE, "2026-12-20", {("f", "openssl 1"): {linux}, ("n", "openssl098e"): {linux}}, url)
+    store.save()
+    read = lambda status, product=linux[1], day="2026-12-20": _watchlist(tmp_path, "red-hat", {"source_url": url, "supplier": "Red Hat", "product": product, "cves": {CVE: status}, "updated": day})
+    assert read("fixed") == (1, [], {})
+    assert 'watchlist says "not_affected", and the feed says "fixed, not affected"' in read("not_affected")[1][0]
+    assert read("not_affected", day="2026-12-19")[2] == {"were read in different versions or files": 1}
+    assert read("not_affected", "Red Hat Enterprise Linux Server (v. 6)")[2] == {"have no product of this name in the vendor's own feed": 1}
 
 
 @pytest.mark.parametrize("letters, statuses", [("f", {"fixed"}), ("af", {"fixed"}), ("a", {"affected"}), ("w", {"workaround"}), ("d", {"affected", "workaround"}),
@@ -112,7 +154,8 @@ def test_the_second_readers_doubts_are_kept_with_the_advisory(tmp_path, web, mon
     census = audit.Census(tmp_path)
     assert audit.words(census.says(FILE, CVE)[GATEWAY]) == "fixed"                    # nothing is changed: somebody has to read it
     assert [d["where"] for d in audit.disputes(census, [])] == [FILE]
-    assert audit.disputes(census, [_answer()]) == [] and audit.disputes(census, [_answer(release="r0")])     # an older version doesn't settle it
+    settled = lambda *sentences: not audit.disputes(census, [_answer(release="r0", settles=[audit.digest(s) for s in sentences])])
+    assert settled("Another doubt.", doubt) and not settled("Another doubt.") and not settled()      # whoever read it before had other words to judge
     web[FILE] = _doc("Version 2.0 is out.")
     _run(tmp_path, [_providers(tmp_path, monkeypatch, {"Acme": [(FILE, "r2")]})])
     assert held() == {} and not (tmp_path / "statements/vendors/disputed.jsonl").exists()
@@ -140,7 +183,7 @@ def test_a_vendor_that_turns_many_answers_around_waits_for_someone_to_look(tmp_p
     def read(release: str, fixed: dict[str, int], **more) -> dict[str, int]:
         web.update({u: _csaf(tree, [_status(known_affected=["g"], fixed=["h"] if n < fixed[v] else [])]) for v in "ab" for n, u in enumerate(urls[v])})
         (result,) = _run(tmp_path, [_providers(tmp_path, monkeypatch, {v: [(u, release) for u in urls[v]] for v in "ab"})], **more)
-        assert "error" not in result
+        assert "error" not in result and [h[:32] for h in result["held"]] == ["a: 11 of 12 advisories say somet"] * (release == "r2" and not more)
         census = audit.Census(tmp_path)
         return {v: sum(census.says(u, CVE)[GATEWAY] == {"f"} for u in urls[v]) for v in "ab"}
     assert read("r1", {"a": 0, "b": 0}) == {"a": 0, "b": 0}
@@ -164,16 +207,57 @@ def test_the_watchlists_crawl_waits_too_unless_the_parser_is_new(tmp_path, monke
         {"cve": "CVE-2026-111497", "product_status": {"known_affected": ["g"], "fixed": ["h"] if fixed else []}}]}
     monkeypatch.setattr(csaf.fetch, "get_json", lambda url, **_: web_.get(url, {}))
 
-    def crawl(release: str, fixed: bool) -> dict:
+    def crawl(release: str, fixed: bool, **more) -> dict:
         web_.update({u: doc(fixed) for u in urls})
         monkeypatch.setattr(csaf, "list_documents", lambda meta, unread=None, log=None: [(u, release) for u in urls])
-        csaf.crawl_provider({"name": "Acme", "metadata": "https://acme.example/meta.json"}, catalog=catalog.load(), data_dir=tmp_path, log=lambda *_: None)
+        csaf.crawl_provider({"name": "Acme", "metadata": "https://acme.example/meta.json"}, catalog=catalog.load(), data_dir=tmp_path, log=lambda *_: None, **more)
         return {s for line in (tmp_path / "assertions/csaf/acme.ndjson").read_text().splitlines() for s in json.loads(line)["cves"].values()}
     assert crawl("1", False) == {"affected"}
     with pytest.raises(csaf.fetch.FetchError, match="12 of 12 advisories"):
         crawl("2", True)
     monkeypatch.setattr(csaf, "PARSER_VERSION", csaf.PARSER_VERSION + 1)
     assert crawl("2", True) == {"fixed"}
+    assert crawl("2", False) == {"fixed"} and crawl("2", False, accept=True) == {"affected"}      # nothing is new; `csaf --full` reads it all the same
+
+
+def test_what_an_older_version_of_our_code_has_read_is_read_again_after_the_news(tmp_path, web, monkeypatch):  # noqa: F811
+    tree, urls = _vendor("Acme", _product("Gateway", ("<2.0", "g"), ("2.0", "h"))), [f"https://acme/{n:02}.json" for n in range(20)]
+    says = lambda fixed: {u: _csaf(tree, [_status(known_affected=["g"], fixed=["h"] if fixed else [])]) for u in urls}
+    listed = {u: "2026-12-01" for u in urls}
+
+    def read(**more) -> tuple[dict, dict[str, str]]:
+        (result,) = _run(tmp_path, [_providers(tmp_path, monkeypatch, {"Acme": list(listed.items())})], **more)
+        return result, {row[0]: row[6] for row in Store(tmp_path / "statements/vendors").documents.rows}
+    web.update(says(False))
+    assert set(read()[1].values()) == {feeds.READER} and read()[0]["changed"] == 0
+    old = feeds.READER
+    monkeypatch.setattr(feeds, "READER", "99")                                        # our change turns every answer around
+    web.update(says(True))
+    listed[urls[3]] = "2026-12-02"
+    result, readers = read(max_fetch=5)
+    assert (readers[urls[3]], sorted(readers.values())) == ("99", sorted([old] * 15 + ["99"] * 5))
+    assert (result["left"], result["held"]) == (0, [])                                # no news of the vendor's is waiting, and none is held back
+    assert set(read()[1].values()) == {"99"}
+
+
+def test_one_vendors_advisories_can_be_read_on_their_own(tmp_path, web, monkeypatch):  # noqa: F811
+    """What somebody does who has corrected a file by hand."""
+    docs = {"Acme": [("https://a/1.json", "r1")], "Other": [("https://o/1.json", "r1")]}
+    web.update({u: _doc("") for listed in docs.values() for u, _ in listed})
+    _run(tmp_path, [_providers(tmp_path, monkeypatch, docs)], vendor=["acm"])
+    assert [row[0] for row in Store(tmp_path / "statements/vendors").documents.rows] == ["https://a/1.json"]
+
+
+def test_a_site_that_does_not_answer_is_not_asked_for_its_other_files(tmp_path, monkeypatch):
+    """Each wait takes minutes, and NVD's twenty would use up the time that the whole refresh has."""
+    asked = []
+
+    def silent(url, **_):
+        asked.append(url)
+        raise cvebase.fetch.NoAnswer(f"{url}: no answer")
+    monkeypatch.setattr(cvebase.fetch, "get", silent)
+    assert cvebase.fetch_nvd([2024, 2025, 2026], **QUIET) == {} and len(asked) == 1
+    assert libraries.refresh(tmp_path, ["PyPI", "npm"], **QUIET) == {} and len(asked) == 2
 
 
 # ---------------------------------------------------------------- what somebody reads next
@@ -220,14 +304,20 @@ def test_what_a_reviewer_found_becomes_a_known_answer():
         (FILE, "CVE-2026-1", "Acme", "Gateway"): ("fixed", None, "a reviewer"), (FILE, "CVE-2026-1", "Acme", "Router"): ("fixed", None, "a reviewer"),
         (FILE, "CVE-2026-2", "Acme", "Gateway"): ("fixed", None, "a reviewer"), (FILE, "CVE-2026-2", "Acme", "Router"): ("affected", "fixed", "me"),
         (FILE, "CVE-2026-3", "Acme", "Router"): ("fixed", None, "me")}
+    settles = lambda known: [a.get("settles") for a in known if a["cves"] == ["CVE-2026-3"]]
+    assert settles(after) == [[audit.digest("x")]] and not any(a.get("settles") for a in after if a["cves"] != ["CVE-2026-3"])
+    again, _ = audit.record([{**item, "why": "disputed: y", "cves": ["CVE-2026-3"]}], after, by="you", day="2027-01-01")
+    assert settles(again) == [sorted(map(audit.digest, "xy"))]                        # a doubt stays settled when the next one is read
 
 
 # ---------------------------------------------------------------- the published site
 
-def _site(folder: Path, letter: str, status: str = "", built: str = "2026-12-25T01:00:00Z") -> str:
+def _site(folder: Path, letter: str, status: str = "", listed: dict | None = None, built: str = "2026-12-25T01:00:00Z") -> str:
+    listed = {"v": ["2026-1001"], "t": letter} if listed is None else listed
     pages = {"meta.json": {"built": built, "components": [{"id": "x", "incidents": [{"cves": [CVE] if status else []}]}]},
              "cve/2026/10.json": {"p": [["Acme", "Gateway", "acme/gateway"]], "d": [["Acme", "A-1", FILE, 0]], "c": {"1001": {"s": [[0, "", [[letter, "0", "", 0]]]] if letter else []}}},
-             "components/x.json": [{"u": FILE, "k": "acme/gateway", "c": {CVE: status}}]}
+             "components/x.json": [{"u": FILE, "k": "acme/gateway", "c": {CVE: status}}],
+             f"product_cves/{audit.name_shard('acme/gateway', audit.SHARDS):03x}.json": {"acme/gateway": listed}}
     for name, body in pages.items():
         (folder / "data" / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / "data" / name).write_text(json.dumps(body))
@@ -235,11 +325,38 @@ def _site(folder: Path, letter: str, status: str = "", built: str = "2026-12-25T
 
 
 def test_a_page_that_says_something_else_is_found(tmp_path):
-    shows = lambda *page: audit.published([_answer()], audit.reader(_site(tmp_path / "-".join(page), *page)))
-    assert shows("f") == (1, []) and shows("f", "fixed") == (1, [])
-    assert "its page says \"affected\"" in shows("a", "fixed")[1][0]
-    assert "the watchlist shows \"workaround\"" in shows("f", "workaround")[1][0]
-    assert shows("") == (0, [])                                                       # left out for the vendor's own word: no contradiction
+    _census(tmp_path)
+    _watchlist(tmp_path, "acme", {"source_url": FILE, "supplier": "Acme", "product": "Gateway", "cves": {CVE: "fixed"}})
+    census, sites = audit.Census(tmp_path), iter(range(99))
+    shows = lambda *page, known=(_answer(),), census=census, **more: audit.published(list(known), census, audit.reader(_site(tmp_path / f"site{next(sites)}", *page)), **more)
+    assert shows("f") == shows("f", "fixed") == (1, [], [], [])
+    assert "its page says \"affected\"" in shows("a", "fixed").wrong[0]
+    assert "the watchlist shows \"workaround\"" in shows("f", "workaround").wrong[0]
+    for listed in ({"v": ["2026-1001"], "t": "a"}, {"v": ["2026-1"], "t": "f"}, {"v": [], "t": "", "n": ["2026-1001"]}):      # the product's own list
+        (found,) = shows("f", "fixed", listed).wrong
+        assert "the product's own list says" in found and not shows("f", "fixed", listed, lists=False).wrong
+    # The vendor has news, and nobody has read it yet: the page has to show what the store says now, and publishing goes on.
+    news = _census(tmp_path / "news", "w", "r2", "")
+    assert shows("w", census=news) == (1, [], [], []) and "\"workaround\"" in shows("f", census=news).wrong[0]
+
+
+def test_a_site_that_shows_too_little_is_not_published(tmp_path):
+    census, site = _census(tmp_path), audit.reader(_site(tmp_path / "site", ""))
+    left_out = audit.published([_answer()], census, site)
+    assert (left_out.right, left_out.wrong, len(left_out.missing)) == (0, [], 1) and "only 0 of 1" in left_out.errors(audit.SHOWN)[0]
+    assert audit.Shown(9, [], ["x"], []).errors(0.9) == [] and audit.Shown(8, [], ["x", "y"], []).errors(0.9)      # copies of a vendor's own advisory are left out
+    assert audit.published([_answer(cves=["CVE-2020-1"])], _census(tmp_path / "b"), site).errors(0.9)              # a block of the site is gone
+
+
+def test_a_file_that_a_live_site_does_not_hand_out_is_no_wrong_statement(tmp_path):
+    get, census = audit.reader(_site(tmp_path / "site", "f")), _census(tmp_path)
+
+    def broken(name: str):
+        if name.startswith("product_cves/"):
+            raise audit.fetch.FetchError("HTTP Error 503")
+        return get(name)
+    shown = audit.published([_answer()], census, broken)
+    assert (shown.right, shown.wrong, len(shown.lost)) == (1, [], 1)
 
 
 def test_the_site_is_asked_until_it_shows_the_new_build(monkeypatch):
@@ -252,18 +369,75 @@ def test_the_site_is_asked_until_it_shows_the_new_build(monkeypatch):
 
 
 def test_what_a_change_turned_around_is_listed(tmp_path):
-    before, now = _census(tmp_path / "a"), _census(tmp_path / "b", "w", detail="")
-    assert audit.turned(before, now) == {("fixed", "workaround"): [f"{FILE} {CVE} Acme Gateway"]}
-    assert audit.turned(before, _census(tmp_path / "c", "w", "r2")) == {}             # the vendor's news, not ours
+    _census(tmp_path / "a"), _census(tmp_path / "b", "w", "r1 corrected: 1f3a", ""), _census(tmp_path / "c", "w", "r2")
+    turned = lambda folder, feed="vendors": audit.turned(tmp_path / "a", tmp_path / folder, feed)
+    assert turned("b") == {("fixed", "workaround"): [f"{FILE} {CVE} Acme Gateway"]}
+    assert turned("c") == {}                                                          # the vendor's news, not ours
+    for folder, day in (("b", "2025-01-02"), ("c", "2026-12-01")):                    # a feed with a file per CVE says the day only
+        linux = Store(tmp_path / folder / "statements/linux")
+        linux.put("CVE-2025-1", day, {("a", ""): {("Lin", "Linux 9")}})
+        linux.save()
+    assert turned("b", "linux") == {("fixed", "affected"): ["linux CVE-2025-1 Lin Linux 9"]} and turned("c", "linux") == {}
+
+
+def test_a_known_answer_that_a_change_moves_is_listed():
+    before = [_answer(products={"Acme": ["Gateway", "Router"]}), _answer("affected, fixed", cves=["CVE-2026-2"])]
+    after = [_answer("workaround"), _answer("fixed, affected", cves=["CVE-2026-2"]), _answer(cves=["CVE-2026-3"])]
+    assert audit.moved_answers(before, after) == {("fixed", "workaround", FILE): 1, ("fixed", "gone", FILE): 1}
+    assert not audit.moved_answers(before, before)
 
 
 # ---------------------------------------------------------------- where the checks run
 
+jobs = lambda file: yaml.safe_load((ROOT / ".github/workflows" / file).read_text())["jobs"]
+
+
 def test_nothing_is_merged_kept_or_published_before_the_checks():
-    steps = lambda file, job: [str(s.get("run") or s.get("uses")) for s in yaml.safe_load((ROOT / ".github/workflows" / file).read_text())["jobs"][job]["steps"]]
+    steps = lambda file, job: [str(s.get("run") or s.get("uses")) for s in jobs(file)[job]["steps"]]
     at = lambda found, text: next(n for n, s in enumerate(found) if text in s)
     assert any("xenolith audit\n" in s + "\n" for s in steps("validate.yml", "validate")) and at(steps("validate.yml", "validate"), "audit --site docs")
     assert any("xenolith audit\n" in s + "\n" for s in steps("refresh.yml", "test"))
     refresh, publish = steps("refresh.yml", "refresh"), steps("refresh.yml", "publish")
     assert at(refresh, "xenolith statements") < at(refresh, "audit --follow") < at(refresh, "xenolith build") < at(refresh, "git commit")
     assert at(publish, "xenolith build") < at(publish, "audit --site docs") < at(publish, "upload-pages-artifact") < at(publish, "deploy-pages") < at(publish, "page_url")
+
+
+def test_a_refresh_that_kept_yesterdays_statements_ends_red_after_publishing():
+    refresh = jobs("refresh.yml")
+    last = refresh["somebody-has-to-look"]
+    assert "publish" in last["needs"] and "always()" in last["if"] and "needs.refresh.outputs.held == 'true'" in last["if"] and "exit 1" in last["steps"][-1]["run"]
+    (check,) = (s for s in refresh["refresh"]["steps"] if s.get("id") == "known")
+    assert refresh["refresh"]["outputs"]["held"] == "${{ steps.known.outputs.held }}" and 'echo "held=true" >> "$GITHUB_OUTPUT"' in check["run"]
+
+
+def test_a_refresh_that_main_has_overtaken_keeps_every_store_whole(tmp_path):
+    """The refresh's last step, run in a repository of its own: somebody has pushed another version of a store in the meantime. Its files point at
+    each other by line number, so half of one and half of the other would give Acme's statement to Beta."""
+    def git(folder: Path, *command: str) -> str:
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *command], cwd=folder, check=True, capture_output=True, text=True).stdout
+
+    def write(folder: Path, files: dict[str, str]) -> None:
+        for name, text in files.items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_text(text)
+    store, crawl = "data/statements/vendors", "data/assertions/csaf/acme.ndjson"
+    first, ours, theirs = tmp_path / "first", tmp_path / "ours", tmp_path / "theirs"
+    first.mkdir()
+    write(first, {f"{store}/products.tsv": "Acme\n", f"{store}/2025.ndjson": "0\n", "data/state/statements.json": "{}\n", crawl: "old\n", "data/state/csaf/acme.json": "{}\n",
+                  "catalog/known_answers.jsonl": "1\n", "catalog/kev_rest.yaml": "a\n", "docs/data/products.json": "[]\n"})
+    git(first, "init", "-q", "-b", "main"), git(first, "add", "."), git(first, "commit", "-qm", "first")
+    git(tmp_path, "clone", "-q", "--bare", str(first), "main.git")
+    for clone in (ours, theirs):
+        git(tmp_path, "clone", "-q", str(tmp_path / "main.git"), str(clone))
+    write(theirs, {f"{store}/products.tsv": "Beta\nAcme\n", f"{store}/2026.ndjson": "1\n", "README": "x\n"})
+    git(theirs, "rm", "-q", f"{store}/2025.ndjson"), git(theirs, "add", "."), git(theirs, "commit", "-qm", "another reader"), git(theirs, "push", "-q")
+    write(ours, {f"{store}/products.tsv": "Acme\nGamma\n", f"{store}/2024.ndjson": "1\n", crawl: "new\n"})
+    write(tmp_path, {"bin/python": f'#!/bin/sh\necho "$@" >> {tmp_path}/called\n'})
+    (tmp_path / "bin/python").chmod(0o755)
+    (step,) = (s["run"] for s in jobs("refresh.yml")["refresh"]["steps"] if "git rebase" in str(s.get("run")))
+    done = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", step], cwd=ours, capture_output=True, text=True, env={**os.environ, "PATH": f"{tmp_path}/bin:{os.environ['PATH']}"})
+    assert done.returncode == 0, done.stdout + done.stderr
+    git(theirs, "pull", "-q")
+    assert {p.name: p.read_text() for p in (theirs / store).iterdir()} == {"products.tsv": "Beta\nAcme\n", "2026.ndjson": "1\n"}      # theirs, and nothing of ours beside it
+    assert (theirs / crawl).read_text() == "new\n" and (theirs / "README").exists()   # what nobody else has touched is ours
+    assert (tmp_path / "called").read_text().split("\n") == ["-m xenolith audit", "-m xenolith community", "-m xenolith build", ""]

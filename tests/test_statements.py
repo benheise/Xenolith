@@ -72,6 +72,44 @@ def test_red_hat_releases_and_statuses():
         "Red Hat OpenShift Container Platform 4": ("i", "openssh")}
 
 
+def test_a_release_takes_in_the_fixes_of_its_repositories():
+    """Red Hat's file on Heartbleed: the fixed openssl stands under "Server (v. 6)", and RHEL 6 itself has only openssl098e, which isn't affected.
+    In CVE-2022-25235 it is mingw-expat, which stays open. A release that has nothing else keeps its answer, and so does another product's row."""
+    platform = lambda name, pid, cpe: {"category": "product_name", "name": name, "product": {"product_id": pid, "name": name, "product_identification_helper": {"cpe": cpe}}}
+    related = [("srv:openssl", "openssl-0:1.0.1e-16.el6_5.7.src", "srv"), ("6:openssl098e", "openssl098e", "6"), ("5:openssl", "openssl", "5"), ("eap:openssl", "openssl", "eap")]
+    doc = lambda other: _csaf(
+        _vendor("Red Hat", platform("Red Hat Enterprise Linux Server (v. 6)", "srv", "cpe:/o:redhat:enterprise_linux:6::server"),
+                platform("Red Hat Enterprise Linux 6", "6", "cpe:/o:redhat:enterprise_linux:6"), platform("Red Hat Enterprise Linux 5", "5", "cpe:/o:redhat:enterprise_linux:5"),
+                platform("Red Hat JBoss Enterprise Application Platform 6", "eap", "cpe:/a:redhat:jboss_enterprise_application_platform:6"),
+                *({"category": "product_version", "name": ref, "product": {"product_id": ref, "name": ref}} for ref in ("openssl", "openssl098e", "openssl-0:1.0.1e-16.el6_5.7.src"))),
+        [{"cve": "CVE-2026-1001", "product_status": {"fixed": ["srv:openssl"], "known_not_affected": ["5:openssl", "eap:openssl", *(["6:openssl098e"] if not other else [])],
+                                                     **({other: ["6:openssl098e"]} if other else {})},
+          "remediations": [{"category": "vendor_fix", "details": "Apply advisory RHSA-2014:0376", "product_ids": ["srv:openssl"]}]}],
+        relationships=[{"category": "default_component_of", "full_product_name": {"product_id": pid, "name": pid}, "product_reference": ref, "relates_to_product_reference": to} for pid, ref, to in related])
+    read = lambda provider, other: {r["product"]: (r["cves"]["CVE-2026-1001"], r["version"]) for r in csaf.parse_advisory(
+        doc(other), "https://example.com/a.json", {"CVE-2026-1001": "openssl"}, provider, rpm_labels=True)[0]}
+    assert read("Red Hat", "under_investigation") == {
+        "Red Hat Enterprise Linux Server (v. 6)": ("fixed", "fixed: openssl 1.0.1e-16.el6_5.7"),
+        "Red Hat Enterprise Linux 6": ("fixed", "fixed: openssl 1.0.1e-16.el6_5.7; under investigation: openssl098e"),
+        "Red Hat Enterprise Linux 5": ("not_affected", "not affected: openssl"),
+        "Red Hat JBoss Enterprise Application Platform 6": ("not_affected", "not affected: openssl")}
+    assert read("Red Hat", "")["Red Hat Enterprise Linux 6"] == ("fixed", "fixed: openssl 1.0.1e-16.el6_5.7; not affected: openssl098e")
+    assert read("Another", "")["Red Hat Enterprise Linux 6"] == ("not_affected", "not affected: openssl098e")       # only Red Hat's names say which repository belongs where
+
+
+def test_a_package_listed_by_name_alone_keeps_its_erratum():
+    """Red Hat's older files: "kernel-rt" is fixed by an erratum under one ID and "affected" under another, both without a build."""
+    platform = lambda name, pid: {"category": "product_name", "name": name, "product": {"product_id": pid, "name": name}}
+    package = lambda pid, name: {"category": "product_version", "name": name, "product": {"product_id": pid, "name": name}}
+    tree = _vendor("Red Hat", platform("Red Hat Enterprise MRG 2.5", "mrg-2"), platform("Red Hat Enterprise MRG 2.5", "mrg-2.5.z"), package("a", "kernel-rt"), package("b", "kernel-rt"), package("c", "kernel-0:3.10.0-1.el7.src"))
+    related = [("mrg-2:kernel-rt-1", "a", "mrg-2"), ("mrg-2.5.z:kernel-rt", "b", "mrg-2.5.z")]
+    doc = lambda affected, *more: _csaf(tree, [{"cve": "CVE-2026-1001", "product_status": {"fixed": ["mrg-2:kernel-rt-1"], "known_affected": affected}}], relationships=[
+        {"category": "default_component_of", "full_product_name": {"product_id": pid, "name": pid}, "product_reference": ref, "relates_to_product_reference": to} for pid, ref, to in [*related, *more]])
+    read = lambda doc: [(r["cves"]["CVE-2026-1001"], r["version"]) for r in csaf.parse_advisory(doc, "https://example.com/a.json", {"CVE-2026-1001": "linux-kernel"}, "Red Hat", rpm_labels=True)[0]]
+    assert read(doc(["mrg-2.5.z:kernel-rt"])) == [("fixed", "fixed: kernel-rt")]
+    assert read(doc(["mrg-2.5.z:kernel"], ("mrg-2.5.z:kernel", "c", "mrg-2.5.z"))) == [("fixed", "affected: kernel 3.10.0-1.el7; fixed: kernel-rt")]
+
+
 @pytest.mark.parametrize("product,cpe,expected", [
     ("Red Hat Enterprise Linux CodeReady Linux Builder (v. 9)", "cpe:/a:redhat:enterprise_linux:9::crb", "Red Hat Enterprise Linux 9"),
     ("Red Hat Enterprise Linux BaseOS EUS (v.9.2)", "cpe:/o:redhat:rhel_eus:9.2::baseos", "Red Hat Enterprise Linux 9.2 EUS"),
@@ -493,6 +531,31 @@ def test_ncsc_nl_gives_the_windows_update_by_its_number():
         "Windows Server": ("f", "affected 10.0.17763.0 <10.0.17763.7922; later versions are not")}
 
 
+def test_ncsc_nl_takes_a_librarys_release_for_the_librarys_fix_alone():
+    """CVE-2021-44228 and CVE-2024-38474: X-Force's one text stands on every IBM product with Log4j or Apache's server in it."""
+    tree = _vendor("IBM", _product("Apache Log4j", ("vers:unknown/2.14", "log4j")), _product("Watson Knowledge Catalog InstaScan", ("vers:unknown/1.1.6", "watson")),
+                   _product("HTTP Server", ("vers:unknown/9.0", "ihs")), _product("Apache HTTP Server", ("vers:unknown/2.4.59", "httpd")), _product("MQ", ("vers:unknown/9.3", "mq")))
+    remedy = lambda details, *pids: {"category": "vendor_fix", "details": details, "product_ids": list(pids)}
+    rows = _rows(readers.ncsc_nl(_csaf(tree, [{**_status(known_affected=["log4j", "watson", "ihs", "httpd", "mq"]), "remediations": [
+        remedy("upgrade to the latest version of log4j (2.15.0 or later) available from the apache web site see references.", "log4j", "watson"),
+        remedy("upgrade to the latest version of apache http server (2.4.60 or later) available from the apache web site see references.", "ihs", "httpd"),
+        remedy("Upgrade to IBM MQ 9.3.0.21", "mq")]}])))
+    assert {product: status for product, (status, _) in rows.items()} == {
+        "Apache Log4j": "f", "Apache HTTP Server": "f", "MQ": "f", "Watson Knowledge Catalog InstaScan": "l", "HTTP Server": "l"}
+
+
+def test_ncsc_nl_lists_a_version_once():
+    """CVE-2025-20333: 206 releases of ASA as "vers:cisco" with Cisco's update and again as "vers:unknown" without one. CVE-2020-1147: the same with a range that names no version."""
+    tree = _vendor("Cisco", _product("ASA Software", ("vers:cisco/9.22.1.2", "a"), ("vers:cisco/9.20.3", "b"), ("vers:unknown/9.22.1.2", "c")),
+                   _product("FTD Software", ("vers:cisco/7.6.0", "d"), ("vers:unknown/7.7.0", "e")), _product("IOS", ("vers:unknown/10.0.0|<publication", "f"), ("vers:unknown/unspecified", "g")))
+    fix = {"category": "vendor_fix", "details": "Cisco has released software updates that address this vulnerability.", "product_ids": ["a", "b", "d", "f"]}
+    (record,) = readers.ncsc_nl(_csaf(tree, [{**_status(known_affected=list("abcdefg")), "remediations": [fix]}]))
+    assert {(p[1], status, detail) for (status, detail), products in record["rows"].items() for p in products} == {
+        ("ASA Software", "f", "affected 9.22.1.2, 9.20.3; an update is out"),
+        ("FTD Software", "f", "affected 7.6.0; an update is out"), ("FTD Software", "l", "7.7.0"),                # one that has no fix of its own stays
+        ("IOS", "f", "affected 10.0.0 <publication; an update is out")}
+
+
 # ---------------------------------------------------------------- feeds that are one table
 
 def test_intel_table(tmp_path):
@@ -547,6 +610,15 @@ def test_gke_keeps_the_two_kinds_of_nodes_apart(tmp_path):
         ("f", "Container-Optimized OS nodes: fixed in 1.33.2-gke.1111000, 1.32.6-gke.1013000"): {("Google", "Google Kubernetes Engine (GKE)")},
         ("f", "Ubuntu nodes: fixed in 1.32.6-gke.1025000"): {("Google", "Google Kubernetes Engine (GKE)")},
         ("n", "GDC software for VMware isn't affected"): {("Google", "Google Distributed Cloud (VMware)")}}}
+
+
+def test_gke_does_not_put_a_fix_on_nodes_that_never_had_the_flaw(tmp_path):
+    """GCP-2023-003, whose versions are for Container-Optimized OS."""
+    path = tmp_path / "gke.html"
+    path.write_text("""<h2 id="gcp-2023-003">GCP-2023-003</h2><h3>GKE</h3><p>CVE-2023-23586. GKE clusters with COS using Linux Kernel version 5.10 until 5.10.162 are affected.
+      GKE clusters using Ubuntu images or using GKE Sandbox are unaffected. The following versions of GKE have been updated with code to fix these vulnerabilities: 1.22.17-gke.4000</p>""")
+    ((_, _, _, by_cve),) = tables.gke({"base": "https://x/bulletins"}, path)
+    assert by_cve == {"CVE-2023-23586": {("f", "fixed in 1.22.17-gke.4000"): {("Google", "Google Kubernetes Engine (GKE)")}}}
 
 
 def test_gke_add_on_has_versions_of_its_own(tmp_path):
@@ -760,7 +832,7 @@ def test_one_vendors_odd_list_or_file_costs_only_that(tmp_path, web, monkeypatch
     tree = _vendor("Acme", _product("Gateway", ("<2.0", "g")))
     web["https://b/1.json"], web["https://b/2.json"] = _csaf(tree, [_status(known_affected=["g"])]), {"error": "try later"}
     feed = _providers(tmp_path, monkeypatch, {"A": ValueError("a list in a new format"), "B": [("https://b/1.json", "r1"), ("https://b/2.json", "r1")], "C": []})
-    assert _run(tmp_path, [feed]) == [{"feed": "vendors", "changed": 1, "failed": 1, "left": 0}]
+    assert _run(tmp_path, [feed]) == [{"feed": "vendors", "changed": 1, "failed": 1, "left": 0, "held": []}]
     state = json.loads((tmp_path / "state/statements.json").read_text())["vendors"]["providers"]
     assert set(state) == {"B"} and state["B"]["documents"] == 2                       # the site says which vendors' lists were read, and when
     web["asked"].clear()
@@ -780,11 +852,11 @@ def test_what_waits_for_the_next_run_is_recorded(tmp_path, web, monkeypatch):
     doc = _csaf(_vendor("Acme", _product("Gateway", ("<2.0", "g"))), [_status(known_affected=["g"])])
     web.update({"https://b/1.json": doc, "https://b/2.json": fetch.Busy("HTTP 429"), "https://b/3.json": doc, "https://c/1.json": fetch.Busy("HTTP 429")})
     feed = _providers(tmp_path, monkeypatch, {"B": [(f"https://b/{n}.json", f"r{9 - n}") for n in (1, 2, 3)], "C": [("https://c/1.json", "r1")]})
-    assert _run(tmp_path, [feed]) == [{"feed": "vendors", "changed": 1, "failed": 0, "left": 3}]
+    assert _run(tmp_path, [feed]) == [{"feed": "vendors", "changed": 1, "failed": 0, "left": 3, "held": []}]
     state = json.loads((tmp_path / "state/statements.json").read_text())["vendors"]
     assert state["left"] == 3 and set(state["providers"]) == {"B"}                    # nothing of C's was read today
     web.update({"https://b/2.json": doc, "https://c/1.json": doc})
-    assert _run(tmp_path, [feed])[0] == {"feed": "vendors", "changed": 3, "failed": 0, "left": 0}
+    assert _run(tmp_path, [feed])[0] == {"feed": "vendors", "changed": 3, "failed": 0, "left": 0, "held": []}
     assert json.loads((tmp_path / "state/statements.json").read_text())["vendors"]["left"] == 0
 
 
@@ -910,8 +982,9 @@ def test_a_file_that_names_another_company_as_the_maker(tmp_path, web, monkeypat
 def test_remedies_read_by_hand_name_the_passage_and_the_reason():
     entries = yaml.safe_load(csaf.CORRECTIONS.read_text())["remedies"]
     for c in entries:
-        assert set(c) <= {"file", "products", "cves", "offers", "listed_early", "text", "why"} and c["file"].endswith(".json") and c["why"], c
-        assert c["offers"] and set(c["offers"]) <= {"fix", "planned", "none", "never", "advice", "unclear", "clear"} and c.get("listed_early", True) is True, c
+        assert set(c) <= {"file", "products", "cves", "offers", "listed_early", "listed_as_safe", "text", "why"} and c["file"].endswith(".json") and c["why"], c
+        assert c["offers"] and set(c["offers"]) <= {"fix", "planned", "none", "never", "advice", "unclear", "clear"} and {c.get(k, True) for k in ("listed_early", "listed_as_safe")} == {True}, c
+        assert not c.get("listed_as_safe") or c["offers"] == ["fix"], c
         assert len(c["text"]) > 25 and c["text"] == " ".join(c["text"].split()) and re.compile(c.get("products", "")), c
         assert all(re.fullmatch(r"CVE-\d{4}-\d{4,}", cve) for cve in c.get("cves", [])) and c.get("cves", ["any"]), c
     assert len(entries) == len({(c["file"], c.get("products"), *c.get("cves", [])) for c in entries}) == sum(len(known["offers"]) for known in csaf._corrections().values())

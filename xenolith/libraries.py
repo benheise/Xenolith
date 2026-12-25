@@ -225,6 +225,8 @@ def refresh(data_dir: Path, ecosystems=ECOSYSTEMS, folder: Path | None = None, l
             rows = read_export(body, ecosystem)
         except Exception as e:
             log(f"  ! OSV {ecosystem}: {e}")
+            if isinstance(e, fetch.NoAnswer):
+                break                                # the others come from the same server
             continue
         path = _file(data_dir, ecosystem)
         held = path.read_text(encoding="utf-8").count("\n") if path.exists() else 0

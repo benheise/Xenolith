@@ -67,7 +67,10 @@ NO = _any(          # a refusal
     r"\b(?:<FIX>|<MEND>)\b<GAP>\b(?:vulnerabilit\w+|issues|CVEs?)\b[^.;]{0,12}\bexcept\b", r"\b<MEND> (?:only )?(?:one|two|three|four) of the\b(?!.*\bboth\b)",
     r"\bnot (?:address|fix|patch|resolv|correct|remediat)ing\b", r"\bnot include countermeasures\b", r"\bnot all (?:products|devices|models|versions)\b",
     r"\bstill (?:contains|present on|affected by CVE)\b", r"\bremain possible\b", r"\bcorrects only\b",
-    r"\bhardware vulnerability\b", r"\bboth the hardware and\b", r"\bnot in mainstream support\b",
+    r"\bhardware vulnerability\b", r"\bboth the hardware and\b", r"\bnot in mainstream support\b", r"\bcountermeasures are (?:needed|required)\b",
+    # the fix comes with new units only
+    r"\bnew hardware(?: (?:version|revision|platform|generation))?\b[^.;]{0,30}\b(?:required|needed|necessary)\b",
+    r"\bserial (?:no\b\.?|numbers?)[^;]{0,30}?(?:>|\d\S* (?:and|or) (?:later|higher|above|greater|newer)\b)",
     r"\b(?:nicht|keine?)\b")            # one file is in German (vde-2021-009): every "not" counts there
 
 LATER = _any(       # a promise
@@ -95,6 +98,7 @@ DEAD = _any(        # the end of support, or another product instead: a doubt on
     r"\bno longer (?!be available|available for)(?:\w+ ){0,3}?(?:support\w*|maintain\w*|updated|developed|produced|production|sold|sells?|available)\b",
     r"\b(?:migrat\w+|replac\w+|upgrad\w+) (?:[\w-]+ ){0,6}?(?:successor|succeeding|follow[- ]up|replacement|newer|new|contemporary|up-to-date) (?:[\w-]+ ){0,2}?"
     r"(?:products?|models?|hardware|platform|solution)\b(?! version)", r"\busers to use \w+ [\w ]+ as a replacement\b", r"\b(?:not be maintained|to replace this product)\b",
+    r"\breplac\w+ (?:[\w-]+ ){1,6}?(?:with|by) (?:an? )?new (?:ones?|units?|devices?)\b", r"\bfor discontinuation\b",
     r"\b(?:migrat\w+|transition\w*) (?:[\w'-]+ ){0,4}?to (?:the )?(?-i:(?![A-Z]?\d|\S+ [vV]?\d|Version|Release|Fixed|Cisco|Packet|Linux)[A-Z])",
     r"(?<!by )\breplac(?:e|ing|ement of) (?:[\w'®™,/.-]+ ){1,9}?(?:with|by) (?:[\w-]+'s )?(?:\w+ ){0,3}?(?-i:[A-Z])")
 GIVES = _any(       # words that hand out an update: a version, and what to do with it

@@ -51,6 +51,8 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write
+    outputs:
+      held: ${{ steps.known.outputs.held }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
 
@@ -63,12 +65,10 @@ jobs:
       - name: Clone incident trackers
         run: |
           mkdir -p src
-          git clone --depth 1 https://github.com/NCSC-NL/php2shell src/NCSC-NL_php2shell
-          git clone --depth 1 https://github.com/NCSC-NL/log4shell src/NCSC-NL_log4shell
-          git clone --depth 1 https://github.com/cisagov/log4j-affected-db src/cisagov_log4j-affected-db
-          # A personal repository: if it goes away, keep the stored rows rather than fail the refresh.
-          git clone --depth 1 https://github.com/malwarejake/nemesiis-vendor-watchlist src/malwarejake_nemesiis-vendor-watchlist \
-            || echo "::warning::IIS vendor inventory not cloned; keeping the stored rows"
+          # The stored rows of one that can't be cloned today are kept.
+          for repository in NCSC-NL/php2shell NCSC-NL/log4shell cisagov/log4j-affected-db malwarejake/nemesiis-vendor-watchlist; do
+            git clone --depth 1 "https://github.com/$repository" "src/${repository/\//_}" || { rm -rf "src/${repository/\//_}"; echo "::warning::$repository not cloned; keeping the stored rows"; }
+          done
 
       - name: Ingest incident trackers
         run: python -m xenolith trackers --src src
@@ -81,9 +81,12 @@ jobs:
         run: python -m xenolith statements --minutes 45 || echo "::warning::No statement feed could be read; keeping the stored statements"
 
       # The code passed this check a moment ago, so what fails here comes from a vendor: an advisory that says something else and is dated as before.
+      # The run goes on with yesterday's statements, and ends red (the last job), which is how somebody hears of it.
       - name: Compare what was read with the known answers
+        id: known
         run: |
           python -m xenolith audit --follow || {
+            echo "held=true" >> "$GITHUB_OUTPUT"
             echo "::warning::Statements turned around that somebody had checked; keeping yesterday's until somebody has looked"
             git checkout -- data/statements data/state/statements.json data/assertions/csaf data/state/csaf
             git clean -fdq data/statements data/assertions/csaf data/state/csaf
@@ -144,13 +147,28 @@ jobs:
             if git push; then exit 0; fi
             echo "::warning::main moved during the refresh; rebasing (attempt $attempt)"
             git fetch origin main
+            before=$(git merge-base HEAD origin/main)
             git rebase -X theirs origin/main || { git rebase --abort; echo "::error::could not replay the refresh on main"; exit 1; }
+            # The files of a store point at each other by line number, and a merge of two versions points at the wrong products. Where somebody
+            # changed one in the meantime, theirs stays as it is and the next refresh reads the news again.
+            while read -r store; do
+              if ! git diff --quiet "$before" origin/main -- $store; then
+                echo "::warning::main has another version of $store; keeping that one"
+                git rm -rqf --ignore-unmatch -- $store
+                git checkout origin/main -- $store
+              fi
+            done <<'STORES'
+          data/statements data/state/statements.json
+          data/assertions/csaf data/state/csaf
+          catalog/known_answers.jsonl
+          STORES
+            python -m xenolith audit || { echo "::error::the refresh and what changed on main don't fit together; run it again"; exit 1; }
             python -m xenolith community
             # Compare with the list just published, not with this refresh's own, so a product
             # renamed on main in the meantime is still noticed.
             git checkout origin/main -- docs/data/products.json
             python -m xenolith build
-            git add data docs/data
+            git add data docs/data catalog/known_answers.jsonl
             git diff --cached --quiet || git commit -m "Rebuild site data after rebase"
           done
           echo "::error::main kept moving; the refresh was not pushed"
@@ -205,3 +223,15 @@ jobs:
 
       - name: The published site shows this build, and what it says is right
         run: python -m xenolith audit --site "${{ steps.deploy.outputs.page_url }}"
+
+  # A failed run is the one message that GitHub mails. The site is published by then, with yesterday's statements.
+  somebody-has-to-look:
+    needs: [refresh, publish]
+    if: ${{ always() && needs.refresh.outputs.held == 'true' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Say so
+        run: |
+          echo "::error::Statements turned around that somebody had checked. The site shows yesterday's. The step 'Compare what was read with the known answers' lists them; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
+          exit 1

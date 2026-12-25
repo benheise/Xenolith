@@ -44,7 +44,8 @@ OVERLAP = timedelta(days=2)       # a changes list is read again this far back, 
 RETRY_DAYS = 14                   # a file that keeps failing is tried for this long
 SHRINK = 0.8                      # a snapshot with less than this share of the stored statements is not believed
 GONE = 0.02                       # nor a day on which more than this share of a feed's CVEs lose every statement
-LOOK = "keeping those until someone looks (`statements --full --only <feed>` accepts the change)"
+LOOK = "keeping those until someone looks (`statements --full --only <feed>` accepts the change, for vendors' advisories with `--provider <name>`)"
+READER = str(csaf.PARSER_VERSION)      # an advisory that an older version of our code read is read again
 EARLIEST = datetime(1999, 1, 1, tzinfo=timezone.utc)      # before any vendor's first file
 
 
@@ -384,9 +385,11 @@ def _withdrawn(store: Store, provider: str, listed: set[str], accept: bool = Fal
 
 def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, *, max_fetch: int | None = None,
                     only: list[str] | None = None, discover: bool = True, until: float | None = None, accept: bool = False, log=print) -> dict:
-    """Every CSAF provider's advisories that are new or changed since the last read, newest first."""
-    total, answered = {"changed": 0, "failed": 0, "left": 0}, 0
+    """Every CSAF provider's advisories that are new or changed since the last read, newest first, and then those that an
+    older version of our code has read. With `accept` all of them, however much they change."""
+    total, answered = {"changed": 0, "failed": 0, "left": 0, "held": []}, 0
     held = {r[0]: r[1] for r in store.documents.rows}
+    same_reader = {r[0] for r in store.documents.rows if r[6] == READER}
     providers, failing = state.setdefault("providers", {}), state.setdefault("failing", {})
     silent: set[str] = set()                              # sites that did not answer: 35 of the providers share certvde.com
     todo_all = [p for p in csaf.load_providers(config, discover=discover) if not p.get("own_feed")] + extra
@@ -418,16 +421,19 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
             total["changed"] += _withdrawn(store, p["name"], {u for u, _ in docs}, accept, log)
         skip = re.compile(p["skip_documents"]) if p.get("skip_documents") else None
         bad = set(failing.pop(p["name"], ()))
-        todo = [(u, r) for u, r in docs if held.get(u) != r and not (skip and skip.search(u))]
+        wanted = [(u, r) for u, r in docs if not (skip and skip.search(u))]
+        changed = {u for u, r in wanted if held.get(u) != r}
+        todo = [(u, r) for u, r in wanted if accept or u in changed or u not in same_reader]
         todo.sort(key=lambda d: d[1], reverse=True)
-        todo.sort(key=lambda d: d[0] in bad)              # what failed before comes last
-        cap = max_fetch or int(p.get("max_fetch", 1500))
+        todo.sort(key=lambda d: (d[0] in bad, d[0] not in changed))        # what failed before comes last
+        cap = max_fetch or (len(todo) if accept else int(p.get("max_fetch", 1500)))
         release = dict(todo[:cap])
         done = failed = refused = 0
         why: list[str] = []
         read: list[tuple] = []
         for url, doc, error in fetch.many(release, why, pause=float(p.get("pause", 0)), until=until):
             done += 1
+            changed.discard(url)
             try:
                 if doc is None:
                     raise error
@@ -443,20 +449,23 @@ def read_advisories(config: Path, extra: list[dict], store: Store, state: dict, 
         if bad := sorted(bad & {u for u, _ in docs}):
             failing[p["name"]] = bad
         stored = sum(r[4] == p["name"] and bool(r[1]) for r in store.documents.rows)
-        emptied = sum(not records and store.speaks(url) for url, *_, records, _ in read)
+        emptied = sum(not records and store.speaks(url) for url, *_, records, _ in read if url in same_reader)
         if emptied > max(3, stored * GONE) and not accept:
-            log(f"  ! {p['name']}: {emptied} advisories have no statement any more: has their format changed? {LOOK}")
+            total["held"].append(f"{p['name']}: {emptied} advisories have no statement any more: has their format changed? {LOOK}")
+            log(f"  ! {total['held'][-1]}")
             continue
-        if drift.too_many(turned := sum(store.turns(url, records) for url, *_, records, _ in read), stored) and not accept:
-            log(f"  ! {p['name']}: {turned} of {stored} advisories say something else at once than before: has their format changed? {LOOK}")
+        # A change of ours may turn any number of answers: the pull request that makes it shows them (`audit --against`).
+        if drift.too_many(turned := sum(store.turns(url, records) for url, *_, records, _ in read if url in same_reader), stored) and not accept:
+            total["held"].append(f"{p['name']}: {turned} of {stored} advisories say something else at once than before: has their format changed? {LOOK}")
+            log(f"  ! {total['held'][-1]}")
             continue
         for advisory in read:
-            store.put_document(*advisory)
+            store.put_document(*advisory, reader=READER)
         if disputed := sum(bool(advisory[-1]) for advisory in read):
             log(f"  {p['name']}: the second reader disputes a \"fixed\" in {disputed} of the advisories read (`audit --sample` lists them first)")
         total["changed"] += done - failed
         total["failed"] += failed
-        total["left"] += len(todo) - done
+        total["left"] += len(changed)
         answered += 1
         if done < len(release):
             log(f"  ! {p['name']}: {_rest_waits(next(iter(release)), why, len(release) - done)}")
@@ -527,8 +536,8 @@ def _save_state(path: Path, feed_id: str, entry: dict) -> None:
     path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], only: list[str] | None = None, full: bool = False,
-        max_fetch: int | None = None, local: Path | None = None, minutes: float | None = None, log=print) -> list[dict]:
+def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], only: list[str] | None = None, vendor: list[str] | None = None,
+        full: bool = False, max_fetch: int | None = None, local: Path | None = None, minutes: float | None = None, log=print) -> list[dict]:
     """Read every feed (or those in `only`), saving each one's statements and place as it finishes. After `minutes`
     no new file is asked for: what is read by then is saved, and the rest waits for the next run, which starts with
     the feed whose turn was longest ago, whether that went well or not."""
@@ -549,7 +558,7 @@ def run(config: Path, providers: Path, data_dir: Path, *, tracked: set[str], onl
             continue
         try:
             if feed["kind"] == "advisories":
-                res = read_advisories(providers, feed.get("more") or [], store, st, max_fetch=max_fetch, until=until, accept=full, log=log)
+                res = read_advisories(providers, feed.get("more") or [], store, st, max_fetch=max_fetch, only=vendor, until=until, accept=full, log=log)
             elif feed["kind"] == "snapshot":
                 res = read_snapshot(feed, store, st, local=local, accept=full, log=log)
             elif feed.get("archive") and (full or not st.get("through")):

@@ -166,9 +166,11 @@ _FOR_MOST = re.compile(r"\b(?:fix|address|remediat|resolv|correct)\w*\b[^.;]{0,2
 _TAKEN_OUT = re.compile(r"(?:^|(?<=[.;:]))(?![^.;]*(?:\bre-?install|\bnew(?:er)?\b|\blatest\b|\bupdat|\bupgrad|\bbefore\b|\binstall(?:ing)? (?:the|a|version)\b))[^.;]*\buninstall(?:ing)?\b[^.;]*[.;]?", re.I)
 # "CVE-2020-14479 does not have a fix in place", not "users who do not have a fixed version"
 _OPEN_FLAW = re.compile(r"\b(?:CVE-\d{4}-\d{4,}|(?:this|the) (?:\w+ )?(?:vulnerability|issue|flaw)) (?:currently |still )?does not (?:currently |yet )?have an? (?:fix|patch|update)\b", re.I)
-# Only new units come with it: "has released the fixed version, but updating the product to the fixed version is not available"
+# Only new units come with it: "has released the fixed version, but updating the product to the fixed version is not available",
+# "in order to update, a new hardware version is required", which CISA's copies also spell "if required", or cut off after "update"
 _BARRED = re.compile(r"\b(?:updat|upgrad)\w* the (?:affected )?(?:products?|devices?) to the (?:fixed|enhanced|corrected) versions?\b[^.;]{0,60}? is not (?:available|possible)\b"
-                     r"|\breleased (?:the )?fixed versions?\b[^.;]{0,30}?, but the products? cannot be updated\b|\bnot updat(?:e)?able in any version\b", re.I)
+                     r"|\breleased (?:the )?fixed versions?\b[^.;]{0,30}?, but the products? cannot be updated\b|\bnot updat(?:e)?able in any version\b"
+                     r"|\bin order to update(?:, a new hardware version i[sf] required\b|\W*$)", re.I)
 _STILL_OPEN = re.compile(r"\bexploits? (?:is|are) still (?:successful|possible)\b|\bexploitation\b[^.;]{0,40}? remains possible\b|\b(?:versions?|updates?|products?|devices?) (?:remains?|(?:is|are) still) (?:vulnerable|exploitable)\b", re.I)
 _PLANNED = _any(
     r"\b(?:is|are|was|were|being) (?:currently |also |actively )?(?:planned|scheduled|expected|targeted|working on|preparing|developing|in (?:the )?(?:progress|process|development|preparation))\b|\b(?:patch|fix|update) in progress\b",
@@ -176,15 +178,15 @@ _PLANNED = _any(
     r"\b(?<!mitigation )(?<!action )plan(?:s|ning)? (?:to (?:releas|fix|provid|issu|address|updat|patch|correct|remediat)\w*|(?:an?|the) (?:\w+ )?(?:update|release|fix|patch|version)\b)|\btarget(?:ed|ing)? to release\b|\byet to be (?:released|published|available)\b",
     r"\bwill (?:soon |also |then |shortly )?(?:be (?:fixed|released|available|addressed|resolved|corrected|provided|published|integrated|included|implemented|patched|remediated|made available|updated (?:in|with))|releas|provid|publish|issu)\w*|\bwill (?:\w+ )?(?:receive|get) (?:an? |the )?(?:\w+ ){0,2}?(?:bug-?fix|fix|patch|update)\w*",
     r"\b(?:upcoming|forthcoming|future|next) (?:\w+ ){0,2}(?:version|release|update|firmware|patch|fix)(?:e?s)?\b|\bforecast release\b|\bunder development\b|\bin development\b",
-    r"\bas soon as (?:it|they|the|a)\b[^.;]{0,60}\bavailable\b|\b(?:when|once|until)\b[^.;]{0,60}\b(?:becomes?|(?:is|are) made) available\b|\bwhen (?:the|an?|this|these|it|they)\b[^.;]{0,40}\b(?:is|are) (?:available|released)\b|\buntil (?:\w+ ){1,6}(?:is|are) available\b|\bwhen (?:made )?available\b|\bnot yet (?:released|available|scheduled)\b",
-    r"\b(?:when|once|until|as soon as)\b[^.;]{0,40}? releases (?:the|its|an?|this|these)\b|\bas (?:\w+ ){1,5}(?:is|are|become) (?:released|available)\b|\b(?:when released|upon availability)\b|\b(?:once|until) (?:the|a|an)\b[^.;]{0,40}\b(?:is|are|has been|have been) (?:released|delivered|provided|published)\b",
+    r"\bas soon as (?:it|they|the|a)\b[^.;]{0,60}\bavailable\b|\b(?:when|once|until)\b[^.;]{0,60}\b(?:becomes?|(?:is|are) made) available\b|\bwhen (?:the|an?|this|these|it|they)\b[^.;]{0,40}\b(?:is|are) (?:available|released)\b|\buntil (?:\w+ ){1,6}(?:is|are) available\b|\b(?:when|once) (?:made )?(?:available|released)\b|\bnot yet (?:released|available|scheduled)\b",
+    r"\b(?:when|once|until|as soon as)\b[^.;]{0,40}? releases (?:the|its|an?|this|these)\b|\bas (?:\w+ ){1,5}(?:is|are|become) (?:released|available)\b|\bupon availability\b|\b(?:once|until) (?:the|a|an)\b[^.;]{0,40}\b(?:is|are|has been|have been) (?:released|delivered|provided|published)\b",
     r"\(pending\)",
 )
 # The update a text names is itself still to come: "Update to version 3.3.5 ... expected to be released in September".
 _NOT_OUT = _any(
     rf"\b(?:{_UPDATE}\b|{_NUMBER})[^.;]{{0,90}}?\b(?:is|are|was|were) (?:currently |also )?(?:expected|scheduled|planned|targeted|not (?:yet |currently )?(?:available|released))\b",
     rf"\b(?:{_UPDATE}\b|{_NUMBER})[^.;]{{0,90}}?\bwill (?:soon |also |then |shortly )?be (?:available|released|provided|published|made available)\b",
-    r"\b(?:until|as soon as|once|when) (?:it|they|the|a|an|this|these)\b[^.;]{0,60}\b(?:available|released|delivered)\b|\bwhen (?:made )?(?:available|released)\b|\bas (?:\w+ ){1,5}(?:is|are|become) (?:released|available)\b|\b(?:yet to be released|upon availability)\b"
+    r"\b(?:until|as soon as|once|when) (?:it|they|the|a|an|this|these)\b[^.;]{0,60}\b(?:available|released|delivered)\b|\b(?:when|once) (?:made )?(?:available|released)\b|\bas (?:\w+ ){1,5}(?:is|are|become) (?:released|available)\b|\b(?:yet to be released|upon availability)\b"
     r"|\b(?:when|once|until|as soon as)\b[^.;]{0,40}? releases (?:the|its|an?|this|these)\b",
     r"\((?:planned|pending|expected|scheduled|available (?:in|from)|ETA)\b[^)]*\)",
 )

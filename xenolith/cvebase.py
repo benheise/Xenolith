@@ -128,6 +128,8 @@ def fetch_nvd(names: Iterable[int | str], folder: Path | None = None, log=print,
                 also(feed)
         except Exception as e:
             log(f"  ! NVD {name}: {e}")
+            if isinstance(e, fetch.NoAnswer):
+                break                         # nor will it answer for the other twenty files, and each wait takes minutes
     return out
 
 

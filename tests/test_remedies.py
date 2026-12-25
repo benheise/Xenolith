@@ -36,6 +36,7 @@ def _status(records: list[dict]) -> dict[str, str]:
     ("vendor_fix", "Update to V17 or later version. Note: some versions are not available as a separate download.", "fix"),
     ("vendor_fix", "The update to version 2.0 will be available from October 2026 on.", "planned"),
     ("vendor_fix", "Update to version 5.2 (pending).", "planned"),
+    ("vendor_fix", "Install the patch once released.", "planned"),
     ("vendor_fix", "Version 3.1 fixes most of the vulnerabilities listed above.", "unclear"),            # and this one?
     ("vendor_fix", "Uninstall the add-in from the control panel.", "advice"),
     ("vendor_fix", "Uninstall the old driver, then install version 4.2 or later.", "fix"),
@@ -151,7 +152,11 @@ def test_a_part_of_a_vendors_text_is_read_like_the_whole():
     ("mitigation", "Acme plans an update in the fourth quarter.", "planned"),
     ("mitigation", "When the supplier releases its update, Acme will test it.", "planned"),
     ("mitigation", "Older modules are not capable of accepting the update.", "none"),
-    ("mitigation", "Acme has released the fixed version, but updating the product to the fixed version is not available.", "none")])
+    ("mitigation", "Acme has released the fixed version, but updating the product to the fixed version is not available.", "none"),
+    ("vendor_fix", "Update to V8.3. Notice that in order to update, a new hardware version is required.", "none"),
+    ("vendor_fix", "Update to V8.3. Notice that in order to update, a new hardware version if required.", "none"),
+    ("vendor_fix", "Update to V8.3. Notice that in order to update", "none"),
+    ("vendor_fix", "Update to V8.3. In order to update the device, use the web interface.", "fix")])
 def test_a_coordinators_remediation_has_to_name_the_update(category, text, offer):
     assert remedy(category, text, trusted=False) == offer
 
@@ -190,6 +195,9 @@ def _read(text: str | list[str], names: list[str], *, category: str = "vendor_fi
     ("### Fixed firmware\n\n| Article | Status |\n|---|---|\n| 750-8202 | available |\n| 750-8203 | End of Q3 2027 |", {"750-8202": "f", "750-8203": "a"}),
     ("Patches are available for the F10 platform and will be available in May for the F20 platform.", {"F10 platform": "f", "F20 platform": "a"}),
     ("Update Suite One to version 3.1 or higher and update Portal Two to version 3.2 or higher.", {"Suite One": "f", "Portal Two": "f"}),
+    ("Update the following products to version 4.24.0.0. The release of this version is planned for February 2099.", {"Suite One": "a", "Portal Two": "a"}),
+    ("Update to version 4.24.0.0. This version is scheduled for February 2099.", {"Suite One": "a", "Portal Two": "a"}),
+    ("Update to version 4.24.0.0. The update is available on our website.", {"Suite One": "f", "Portal Two": "f"}),
     ("Migrate from the Relay 300 to the Relay 500. Update the Relay 500 to version 2.0.", {"Relay 300": "w", "Relay 500": "f"})])
 def test_one_text_for_several_products_is_read_product_by_product(text, statuses, loose):
     assert _read(text, list(statuses), loose=loose) == statuses
@@ -607,6 +615,18 @@ def test_a_release_that_a_file_lists_as_fixed_too_early(monkeypatch):
     assert _both(recommended()) == ({"Gateway": "workaround"}, {"Gateway": "w"})
     _by_hand(monkeypatch, says)
     assert _both(recommended()) == ({"Gateway": "fixed"}, {"Gateway": "f"})
+
+
+def test_the_fixed_releases_that_a_file_only_calls_not_affected(monkeypatch):
+    """Palo Alto Networks' cve-2015-0235: the one product ID stands under "known_not_affected", and means PAN-OS from 7.0.1."""
+    doc = lambda: {**_doc(), "vulnerabilities": [{"cve": "CVE-2026-1001", "notes": [{"text": "This issue affects TS agent 6.0."}],
+                                                  "product_status": {"known_not_affected": ["PANW-PAN-OS-478", "PANW-Cortex-XDR-Agent-1"]}}]}
+    settings = {"product_ids": r"^PANW-(?P<product>.+)-\d+$"}
+    says = {"offers": ["fix"], "products": "PAN-OS|PANW-PAN-OS-.*", "text": "This issue affects TS agent 6.0."}
+    _by_hand(monkeypatch, says)
+    assert _both(doc(), **settings) == ({"PAN-OS": "not_affected", "Cortex XDR Agent": "not_affected"}, {"PAN-OS": "n", "Cortex XDR Agent": "n"})
+    _by_hand(monkeypatch, {**says, "listed_as_safe": True})
+    assert _both(doc(), **settings) == ({"PAN-OS": "fixed", "Cortex XDR Agent": "not_affected"}, {"PAN-OS": "f", "Cortex XDR Agent": "n"})
 
 
 def test_an_update_for_flaws_that_the_text_names_by_their_kind():

@@ -208,7 +208,7 @@ def _version_order(label: str) -> tuple:
 NO_FIX_LABEL = re.compile(r"\bno\b.*\b(?:update|fix|patch|version)\b.*\b(?:available|planned|released?|provided)\b|will not be fixed|won'?t fix", re.I)
 
 
-MS_FIX = re.compile(r"^(?P<build>[\w.()\s-]{1,40}):(?P<kind>[^:]+):")
+MS_FIX = re.compile(r"^(?P<build>[\w.()\s-]{1,40}):(?P<kind>(?!\s*https?:)[^:]+):")
 MS_KB = re.compile(r"(?:/help/|[?&]q=KB|^KB)(\d{6,8})", re.I)
 
 
@@ -427,6 +427,41 @@ CPE_NAME = re.compile(r"[a-z0-9]+(?:[.-][a-z0-9]+)*|[a-z0-9.\\&/+!()-]*_[a-z0-9_
 OPEN_RANGE = re.compile(r"(?<![<>=])<(?!=)\s*v?\d", re.I)
 
 
+# IBM X-Force gives one text to every product with a library in it: "upgrade to the latest version of log4j (2.15.0 or later) available from
+# the apache web site see references." That is a release of Log4j, and none of the 533 products listed for CVE-2021-44228.
+X_FORCE = re.compile(r"\bsee references\b", re.I)
+ITS_LIBRARY = re.compile(r"\blatest version of (?P<name>[^(]+?) ?\(", re.I)
+AFFECTED_PART = re.compile(r"(?:^|; )affected (?P<versions>.+?)(?:; an update is out)?$")
+# A range that names no version: a CVE record's default, and Microsoft's "10.0.0 <publication", up to the day it was published.
+NO_RANGE = re.compile(r"unknown|unspecified|(?:\S+ )?<publication", re.I)
+
+
+def _plain(version: str) -> str:
+    """">=12.2.3 <=12.2.14" and "v12.2.3 <=12.2.14" are one range."""
+    return re.sub(r"^>=", "", version.lower()).replace("v", "")
+
+
+def _library_advice(doc: dict) -> dict:
+    """The file with X-Force's remedies on the library they are about, and off the products that contain it."""
+    words = lambda text: set(re.findall(r"[a-z0-9]+", text.lower()))
+    names: dict[str, dict] = {}
+    vulns = []
+    for v in doc.get("vulnerabilities") or []:
+        kept = []
+        for r in v.get("remediations") or []:
+            details = str(r.get("details") or "")
+            if X_FORCE.search(details):
+                names = names or index_product_tree(doc.get("product_tree") or {}, "", "")[0]
+                library = ITS_LIBRARY.search(details)
+                its = lambda pid: words(library["name"]) <= words(names.get(pid, {}).get("product") or "") <= words(details)
+                r = {**r, "product_ids": [pid for pid in r.get("product_ids") or [] if library and its(pid)]}
+                if not r["product_ids"]:
+                    continue
+            kept.append(r)
+        vulns.append({**v, "remediations": kept})
+    return {**doc, "vulnerabilities": vulns}
+
+
 def ncsc_nl(doc: dict) -> list[Record]:
     """A file of NCSC-NL's vulnerability portal: what vendors, the CVE record and NVD say about one CVE,
     merged. For vendors with no open feed of their own (Ivanti, Citrix, F5, Juniper, Broadcom, SAP) it is
@@ -441,17 +476,24 @@ def ncsc_nl(doc: dict) -> list[Record]:
         details, url = str(r.get("details") or ""), str(r.get("url") or "")
         return re.sub(r"^\d{6,8}$", r"KB\g<0>", details) + (f" {url}" if "/errata/RH" in url and url not in details else "")
 
+    doc = _library_advice(doc)
     vulns = [{**v, "remediations": [{**r, "details": told(r)} for r in v.get("remediations") or []]} for v in doc.get("vulnerabilities") or []]
     out = []
     for r in vendor_csaf({**doc, "vulnerabilities": vulns}, keep_all=True, microsoft=True):
         rows: Rows = defaultdict(set)
         makers = {supplier for products in r["rows"].values() for supplier, _ in products} - {SEVERAL}
+        remedied: dict[tuple[str, str], set[str]] = defaultdict(set)           # product -> its versions that have a fix
         for (status, detail), products in r["rows"].items():
-            ranges = [x for x in detail.split(", ") if x and x != "unknown"]
+            for p in products if status == "f" else ():
+                remedied[p] |= {_plain(x) for x in m["versions"].split(", ")} if (m := AFFECTED_PART.search(detail)) else set()
+        for (status, detail), products in r["rows"].items():
+            ranges = [x for x in detail.split(", ") if x and not NO_RANGE.fullmatch(x)]
             text = some(ranges, 4)
             if status == "a":
                 ends = ranges and all(OPEN_RANGE.search(x) for x in ranges)
                 status, text = ("f", f"affected {text}; later versions are not") if ends else ("l", text)
+                if status == "l":          # listed twice: "vers:cisco/9.22.1.2" with the vendor's fix, "vers:unknown/9.22.1.2" with none
+                    products = {p for p in products if p not in remedied or not {_plain(x) for x in ranges} <= remedied[p]}
             keep = {(next((m for m in makers if p[0] == SEVERAL and p[1].lower().startswith(f"{m.lower()} ")), p[0]), p[1])
                     for p in products if not CPE_NAME.fullmatch(p[1])}          # "n/a / VMware ESXi", as some CVE records have it
             if keep:

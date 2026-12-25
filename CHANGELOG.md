@@ -6,21 +6,29 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 ## 2026-12-25: "Fix released" only where the vendor says so
 
 Ben asked for the statements on the live site that wrongly said "Fix released" to be fixed, and for more reviewers and
-checks so that it stays that way. We had put them at 164. They were 323: the vendor had only announced the update, had
-refused one, or had it for other models. 144 came from Cisco's advisories, 74 from ABB's, 50 from Siemens', 45 from
-CISA's, 6 from Schneider Electric's and 4 from SICK's.
-- **Read by people:** 13 independent reviewers compared the census with the advisories. A second program, written apart
+checks so that it stays that way. We had put them at 164. They were 321: the vendor had only announced the update, had
+refused one, had it for other models or only in new hardware, or said that the product isn't affected (53). 144 came from
+Cisco's advisories, 74 from ABB's, 50 from Siemens', 43 from CISA's, 6 from Schneider Electric's and 4 from SICK's. 207
+other statements were wrong the other way round and now say that a fix is out.
+- **Read by people:** 19 independent reviewers compared the census with the advisories. A second program, written apart
   from the first one, looked for words that speak against "an update is out" in all 10,000 vendor advisories and disputed
   507 of them; the reviewers read every one, and 122 had a wrong "Fix released" for some product or CVE. General rules put
-  right what a rule can read, and `catalog/csaf_corrections.yaml` holds the rest: 181 entries, each with the vendor's words.
-- **Known answers:** 6,400 of the statements that they read are in `catalog/known_answers.jsonl`, with the words that
+  right what a rule can read, and `catalog/csaf_corrections.yaml` holds the rest: 270 entries, each with the vendor's words.
+- **How often it was still wrong:** of 120 random watchlist statements none was, of 120 random ones from vendors' advisories
+  8 were, and of 68 random ones from all sources 3. Those are corrected too, with others of their kind.
+- **Known answers:** 7,198 of the statements that they read are in `catalog/known_answers.jsonl`, with the words that
   decide. `python -m xenolith audit` compares the census with them, and the two separate readings of each vendor's
   advisories with each other. It runs on every pull request, before and after each refresh, and on the site's pages:
   pages that contradict a known answer aren't published.
 - **Hold:** when one read of a source turns more than 5% of its answers around, the stored statements stay until somebody
-  has looked.
+  has looked. When a statement turns around that somebody had checked, the site goes on with yesterday's, and the run
+  ends red so that somebody hears of it.
 - **Every week** fresh reviewers compare a sample of statements with their sources. `data/history/reviews.jsonl` keeps the
   count.
+- **Smaller corrections:** the X-Force notes in the Dutch NCSC's files, which tell the user of an IBM product to take a
+  newer Log4j or Spring, no longer count as IBM's fix (about 1,000 statements). A Red Hat release takes in what Red Hat
+  says of its repositories: RHEL 6 read "Not affected" for Heartbleed, which has a fix there. Hitachi Vantara's Java4Shell
+  alert has a fix for VSP 360 and clears seven servers since 3 December; we still had its November text.
 
 ## 2026-12-24: Every published CVE, the rest of KEV, and what vendors say about each
 
@@ -43,8 +51,8 @@ that go with them, and for a panel of independent reviewers to find sources we d
   ones, and grew from 17,453 to 39,179 products; a search also finds the 135,156 others, most of which only one or two
   CVEs name.
 - **Corrected watchlist statements:** the vendor's own words now decide what a remedy is and which product it is for, not
-  only the category it was filed under: see the entry above. 235 rows from Red Hat had said "Workaround only" where Red Hat
-  writes that it has none, and 94 rows that said so, most of them CISA's, have an update.
+  only the category it was filed under: see the entry above. 221 rows from Red Hat had said "Workaround only" where Red Hat
+  writes that it has none, and 135 rows that said so, most of them CISA's, have an update.
 - **The build with the fix on Azure Linux:** Microsoft's files list as fixed the build that was current when the CVE came
   out, which as a rule still has the flaw. 27 of the 65 "Fix released" rows named a build older than the one Microsoft's
   own text says to install: Apache 2.4.71 for CVE-2026-137827, which is fixed in 2.4.72. They name that one now. For about

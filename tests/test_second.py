@@ -38,6 +38,12 @@ def about(doc, cve=CVE):
     ("2026-11-04", "Node.js 20 is not covered by a fixed release."),                                            # 4jno000550-1189
     ("2025-05-22", "AXC F 3152 (1069208) Not yet released"),                                                    # vde-2022-010
     ("2025-06-05", "Mitsubishi Electric has no plans to release fixed versions for the following products:"),   # icsa-21-049-02
+    # the fix comes with new units only
+    ("2023-05-18", "WS0-GETH00200: Serial numbers 2311xxxx and later"),                                         # icsa-23-138-02
+    ("2021-11-30", "MELSEC Q Series Q03UDECPU The first 5 digits of serial No.: 23122 or later"),               # icsa-21-334-02
+    ("2022-10-13", "Note that in order to update, a new hardware version is required"),           # icsa-22-286-01
+    ("2020-05-05", "SAE IT-systems recommends replacing the CPU card with a new one."),                         # icsa-20-126-02
+    ("2021-09-20", "External countermeasures are needed for the remaining products."),                          # vde-2021-041
     ("2022-07-21", "Upgrading the Orchestrator application does not resolve these vulnerabilities."),           # hpe_aruba_networking_-_2022-009
     ("2018-07-12", "Medtronic has not developed a product update to address the vulnerabilities"),              # icsma-18-137-01
     ("2024-05-30", "Customers using the MELSEC L Series will be unable to update to the respective fixed versions."),           # icsa-22-172-01

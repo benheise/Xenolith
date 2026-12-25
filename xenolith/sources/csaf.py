@@ -34,15 +34,18 @@ from .. import fetch
 from ..catalog import Catalog
 from ..identity import decoded
 from ..model import VERDICT_PRIORITY, make_assertion, read_ndjson, slug, stamp, write_ndjson
-from ..statements import cisco, drift, packages, remedies, subjects
+from ..statements import cisco, drift, names as releases, packages, remedies, subjects
 
 SOURCE_ID = "csaf"
 # Bump when parse_advisory extracts more: documents that matched the watchlist
 # are re-fetched once so their stored statements pick up the new fields.
 # 2: CPEs from product_identification_helper; 3: CPE 2.2 URIs; 4: installed_on names the installed product, A-B
 # product IDs; 5: "fixed" and "workaround" only where a remediation's text offers one; 6: and offers it to this product;
-# 7: Cisco's tables of releases, updates that leave a flaw out, "fixed" releases that are only announced
-PARSER_VERSION = 7
+# 7: Cisco's tables of releases, updates that leave a flaw out, "fixed" releases that are only announced; 8: a Red Hat
+# release takes in the fixes of its repositories, a new hardware version is no update
+# The statement store keeps the same number for each advisory in the "vendors" feed: bump it for a change to anything in
+# xenolith/statements/ that reads one, too.
+PARSER_VERSION = 8
 # Relationship categories where product_reference can be the product the statement is about
 # (see _installed_is_the_product). For the component categories (default_component_of and the
 # like, Red Hat's package-in-a-product) the product is always relates_to_product_reference.
@@ -106,7 +109,7 @@ def _from_path(path: list[tuple[str, str]], full_name: str, helper: dict | None 
             name = name.removeprefix(vendor or "").strip()
             product = name if name and not SORT_OF_PRODUCT.fullmatch(name) else product
     return {"vendor": vendor and decoded(vendor), "product": decoded(product), "version": " ".join(versions),
-            "cpe": _cpe_vp((helper or {}).get("cpe"))}
+            "cpe": (helper or {}).get("cpe")}
 
 
 def unnamed_supplier(document: dict, publisher: str) -> str:
@@ -170,10 +173,12 @@ def correct(doc: dict, url: str) -> None:
         held = [c for c in known["offers"] if vuln["cve"] in c.get("cves", [vuln["cve"]]) and c["text"] in said]
         if held:
             vuln[remedies.BY_HAND] = [(c.get("products", ".*"), frozenset(c["offers"])) for c in held]
-        if early := [c.get("products", ".*") for c in held if c.get("listed_early")]:
-            names, status = index_product_tree(doc.get("product_tree") or {})[0], vuln.get("product_status") or {}
-            is_early = lambda pid: any(re.fullmatch(p, (names.get(pid) or {}).get("product") or pid) for p in early)
-            vuln["product_status"] = {**status, **{kind: [pid for pid in status[kind] or [] if not is_early(pid)] for kind in remedies.RELEASED if kind in status}}
+        for flag, kinds, instead in (("listed_early", remedies.RELEASED, None), ("listed_as_safe", ("known_not_affected",), "fixed")):
+            if patterns := [c.get("products", ".*") for c in held if c.get(flag)]:
+                names, status = index_product_tree(doc.get("product_tree") or {})[0], vuln.get("product_status") or {}
+                meant = {pid for kind in kinds for pid in status.get(kind) or [] if any(re.fullmatch(p, (names.get(pid) or {}).get("product") or pid) for p in patterns)}
+                vuln["product_status"] = {**status, **{kind: [pid for pid in status[kind] or [] if pid not in meant] for kind in kinds if kind in status},
+                                          **({instead: [*(status.get(instead) or []), *sorted(meant)]} if instead else {})}
 
 
 def corrected_cve(url: str, cve: str) -> str:
@@ -359,7 +364,7 @@ def index_product_tree(pt: dict, issuer: str = "", title: str = "") -> tuple[dic
     for fp in pt.get("full_product_names") or []:
         if fp.get("product_id"):
             names.setdefault(fp["product_id"], {"vendor": None, "product": fp.get("name", ""), "version": "",
-                                                "cpe": _cpe_vp((fp.get("product_identification_helper") or {}).get("cpe"))})
+                                                "cpe": (fp.get("product_identification_helper") or {}).get("cpe")})
     for rel in pt.get("relationships") or []:
         fp = rel.get("full_product_name") or {}
         pid = fp.get("product_id")
@@ -437,6 +442,26 @@ def _package_labels(by_status: dict[str, set[str]], title: str = "") -> dict[str
     refs = {st: [max(label.split(), key=len) for label in labels] for st, labels in by_status.items()}      # the longest word: the one with the repository
     sources = packages.source_names(ref for of_status in refs.values() for ref in of_status)
     return {st: packages.labels(found, True, title) for st, found in packages.without_debug({st: packages.gather(r, sources) for st, r in refs.items()}).items()}
+
+
+def _names_no_build(label: str) -> bool:
+    """"acroread acroread": a package without the build that has the fix."""
+    return not packages.package(max(label.split(), key=len))[1]
+
+
+def _with_repositories(rows: dict[tuple[str, str, str], dict[str, dict[str, tuple[str, str]]]], cpes: dict[tuple[str, str, str], set[str]]) -> None:
+    """Put what Red Hat says of a release's repositories into the row of the release, too.
+
+    The packages with a fix stand under the repositories ("Red Hat Enterprise Linux Server (v. 6)": openssl), and the others
+    under the release itself ("Red Hat Enterprise Linux 6": openssl098e). Read on its own, the second row said that RHEL 6
+    is not affected by Heartbleed."""
+    release = {key: {releases.red_hat(key[2], cpe) for cpe in cpes.get(key) or ("",)} for key in rows}
+    for key, per_cve in rows.items():
+        for other, theirs in rows.items():
+            if other != key and other[:2] == key[:2] and key[2] in release[other]:
+                for cve, versions in per_cve.items():
+                    for label, says in (theirs.get(cve) or {}).items():
+                        versions.setdefault(label, says)
 
 
 # What a row says of its versions where the status alone would mislead: "fixed: <V3.0" would call the open ones the fixed ones, and
@@ -541,9 +566,12 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
                     remarks[key] = remedies.UNCLEAR
                 listed = [x for x in (versions.get(v), (st, told)) if x]
                 # A product without version labels stands under "affected" and under "fixed": its maker has a fixed release (PAN-OS CVE-2017-15944).
+                # So does a package that Red Hat lists by its name alone, once with an erratum and once more without.
                 released = [x for x in listed if x == ("fixed", "fixed")]
-                versions[v] = released[0] if released and not v else min(reversed(listed), key=lambda x: VERDICT_PRIORITY.index(x[0]))
+                versions[v] = released[0] if released and (not v or rpm_labels and _names_no_build(v)) else min(reversed(listed), key=lambda x: VERDICT_PRIORITY.index(x[0]))
 
+    if provider == "Red Hat":
+        _with_repositories(rows, row_cpes)
     out = []
     named = {vendor for _, vendor, product in rows if not SORT_OF_PRODUCT.fullmatch(product)}
     for (comp, vendor, product), per_cve in rows.items():
@@ -577,7 +605,7 @@ def parse_advisory(doc: dict, url: str, cve_map: dict[str, str], provider: str, 
             notes=title,
             category=provider,
             updated=updated,
-            cpes=row_cpes.get((comp, vendor, product), ()),
+            cpes={name for cpe in row_cpes.get((comp, vendor, product), ()) if (name := _cpe_vp(cpe))},
         ))
     return out, sorted(set(all_cves))
 
@@ -678,7 +706,7 @@ PROVIDER_OPTIONS = ("supplier", "rpm_labels", "product_ids", "reader", "loose_ca
 
 
 def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
-                   max_fetch: int | None = None, until: float | None = None, log=print) -> dict:
+                   max_fetch: int | None = None, until: float | None = None, accept: bool = False, log=print) -> dict:
     cve_map = catalog.cve_to_component
     watch = set(cve_map)
     pslug = slug(provider["name"])
@@ -702,7 +730,7 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
         st = state.get(url)
         if st is None or st.get("r") != release:
             return True
-        if st.get("x") and st.get("pv", 1) < PARSER_VERSION:
+        if st.get("x") and (accept or st.get("pv", 1) < PARSER_VERSION):
             return True
         return set(st.get("c", [])) & watch != set(st.get("x", []))
 
@@ -742,8 +770,9 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
     answers = lambda rows: _answers(a for a in rows if a["source_url"] in same_parser)
     before, after = answers(existing), answers(new_assertions)
     turned = sum(drift.turned(before[u], after[u]) for u in before.keys() & after.keys())
-    if drift.too_many(turned, stored := len({a["source_url"] for a in existing})):
-        raise fetch.FetchError(f"{turned} of {stored} advisories say something else at once than before: has their format changed? The stored rows are kept until someone looks")
+    if drift.too_many(turned, stored := len({a["source_url"] for a in existing})) and not accept:
+        raise fetch.FetchError(f"{turned} of {stored} advisories say something else at once than before: has their format changed? The stored rows are kept "
+                               f"until someone looks (`csaf --full --only \"{provider['name']}\"` accepts the change)")
     if why:
         waiting = len(batch) - stats["fetched"] - stats["errors"]
         stats["remaining"] += waiting
@@ -752,7 +781,7 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
     kept = [a for a in existing if a["source_url"] not in refreshed]
     sources = {a["source_url"] for a in kept}
     gone = sources - listed if listed and not unread else set()
-    if len(gone) > max(3, len(sources) * GONE):
+    if len(gone) > max(3, len(sources) * GONE) and not accept:
         log(f"  ! {len(gone)} of {len(sources)} stored advisories are no longer in the provider's list; their rows are kept until someone looks")
     elif gone:
         log(f"  {len(gone)} withdrawn, e.g. {sorted(gone)[0]}")
@@ -771,7 +800,7 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
 
 
 def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str] | None = None,
-          max_fetch: int | None = None, minutes: float | None = None, discover: bool = True, log=print) -> list[dict]:
+          max_fetch: int | None = None, minutes: float | None = None, discover: bool = True, accept: bool = False, log=print) -> list[dict]:
     """Read every provider. After `minutes` no new file is asked for, and the rest waits for the next run. Every day
     starts with another provider then, so that a slow one doesn't cost the same ones their turn each time."""
     until = time.monotonic() + 60 * minutes if minutes else None
@@ -791,7 +820,7 @@ def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str
                 raise fetch.FetchError("this run had no time left for it")
             if where in silent:
                 raise fetch.FetchError(f"{where} did not answer")
-            st = crawl_provider(p, catalog=catalog, data_dir=data_dir, max_fetch=max_fetch, until=until, log=log)
+            st = crawl_provider(p, catalog=catalog, data_dir=data_dir, max_fetch=max_fetch, until=until, accept=accept, log=log)
         except Exception as e:  # noqa: BLE001 - nor does one vendor's odd list stop the others
             silent |= {where} if isinstance(e, fetch.NoAnswer) else set()
             what = str(e) if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"

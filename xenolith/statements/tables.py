@@ -130,6 +130,7 @@ GKE_PRODUCTS = {"gke": "Google Kubernetes Engine (GKE)", "gdc (vmware)": "Google
                 "gdc (bare metal)": "Google Distributed Cloud (bare metal)", "gke on bare metal": "Google Distributed Cloud (bare metal)",
                 "gke on aws": "GKE on AWS", "gke on azure": "GKE on Azure"}
 GKE_NODES = re.compile(r"\bUbuntu\b|\bContainer-Optimized OS\b")
+GKE_SAFE = re.compile(r"\bunaffected\b|(?:\bnot|n['’]t)(?: be)? (?:affected|impacted|vulnerable)\b", re.I)      # "clusters using Ubuntu images are unaffected"
 GKE_CLEAR = re.compile(r"\bno action (?:is )?required\.? (?P<why>[^.]*?\b(?:isn['’]t|is not|aren['’]t|are not) (?:affected|impacted)\b[^.]*)", re.I)
 
 
@@ -145,7 +146,7 @@ def _gke_fixed(text: str) -> dict[tuple[str, str], list[str]]:
     for run in re.finditer(r"(?:\d\.\d+\.\d+-gke\.\d+(?:\s*(?:,|;|and|or(?: later)?)?\s*))+", text):
         lead = re.split(r"(?<=[.:]) ", text[before: run.start()].strip())
         before = run.end()
-        told = [s for s in lead[-3:] if GKE_NODES.search(s)]
+        told = [s for s in lead[-3:] if GKE_NODES.search(s) and not GKE_SAFE.search(s)]
         add_on = GKE_ADD_ON if IN_ADD_ON.search(" ".join(lead[-2:])) else ""
         for nodes in set(GKE_NODES.findall(told[-1])) if told else {""}:
             for v in sorted(GKE_VERSION.findall(run.group()), key=lambda v: [int(x) for x in re.findall(r"\d+", v)]):
