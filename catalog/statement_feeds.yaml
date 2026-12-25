@@ -227,6 +227,19 @@ feeds:
     terms_url: https://www.netapp.com/company/legal/terms-of-use/      # stricter: see DATA_LICENSE.md
     covers: NetApp's whole range, with the Brocade and ATTO products it sells. For an advisory on several CVEs, NetApp mostly gives one status for all of them
 
+  # The table that IBM's checking script for AIX, FLRTVC, downloads. Its rows on packages such as OpenSSH, Java and Python name AIX alone, also where the
+  # bulletin says that VIOS has them.
+  # IBM's website terms rule out automated reading beyond robots.txt, which this host doesn't have. It is read since 25 December 2026 at the
+  # maintainer's decision: see DATA_LICENSE.md.
+  - id: aix
+    name: IBM AIX and VIOS
+    kind: snapshot
+    reader: ibm_aix
+    base: https://esupport.ibm.com/customercare/flrt/doc?page=aparCSV
+    terms: Facts only, with a link
+    terms_url: https://www.ibm.com/legal/terms      # stricter: see DATA_LICENSE.md
+    covers: AIX and VIOS security fixes since 2012, with the fix level where it is out
+
   # Every CSAF provider in catalog/csaf_providers.yaml that has no feed of its own above, those found
   # through its aggregators, and three vendors that publish CSAF without a provider file.
   - id: vendors

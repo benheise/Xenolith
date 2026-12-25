@@ -24,7 +24,7 @@ import yaml
 
 from .. import fetch
 from ..sources import enrich
-from . import names, netapp, readers, remedies
+from . import aix, names, netapp, readers, remedies
 from .packages import clip, leads, some, version_numbers
 from .readers import CVE, Rows
 
@@ -480,4 +480,4 @@ def connext(feed: dict, local: Path | None) -> Iterator[Document]:
 
 
 READERS = {"debian": debian, "apple": apple, "kubernetes": kubernetes, "gke": gke, "intel": intel, "github_enterprise": github_enterprise,
-           "istio": istio, "solr": solr, "docker_hardened": docker_hardened, "connext": connext, "netapp": netapp.netapp}
+           "istio": istio, "solr": solr, "docker_hardened": docker_hardened, "connext": connext, "netapp": netapp.netapp, "ibm_aix": aix.ibm_aix}
