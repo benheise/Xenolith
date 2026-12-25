@@ -108,6 +108,57 @@ supplier_names:
   bbraun: B. Braun
   nodejs: Node.js
 
+# The product name shown on the site, by the name its page address is made of. Without an entry here a product shows
+# its sources' most common spelling, which can be a former name, a typing error or a CPE's small letters.
+product_names:
+  ibm:
+    vios: VIOS
+  netapp:
+    beegfs csi driver: BeeGFS CSI Driver
+    brocade san navigator: Brocade SAN Navigator (SANnav)
+    cloud volumes ontap mediator: Cloud Volumes ONTAP Mediator
+    cn1610 firmware: CN1610 Firmware
+    console agent: NetApp Console Agent
+    data classification: NetApp Data Classification
+    data infrastructure insights acquisition unit: Data Infrastructure Insights Acquisition Unit
+    data infrastructure insights storage workload security agent: Data Infrastructure Insights Storage Workload Security Agent
+    data infrastructure insights telegraf agent: Data Infrastructure Insights Telegraf Agent
+    data ontap edge: Data ONTAP Edge
+    e series bios: E-Series BIOS
+    e series performance analyzer: E-Series Performance Analyzer
+    e series santricity management plug ins: E-Series SANtricity Management Plug-ins
+    e series santricity os controller: E-Series SANtricity OS Controller
+    e series santricity storage manager: E-Series SANtricity Storage Manager
+    e series santricity web services: E-Series SANtricity Web Services
+    fas aff baseboard management controller: FAS/AFF Baseboard Management Controller
+    fas aff bios: FAS/AFF BIOS
+    fas aff service processor: FAS/AFF Service Processor
+    hci bootstrap os: NetApp HCI Bootstrap OS
+    hci compute node bios: NetApp HCI Compute Node BIOS
+    hci storage node bios: NetApp HCI Storage Node BIOS
+    manageability sdk: NetApp Manageability SDK
+    management services for element software and netapp hci: Management Services for Element Software and NetApp HCI
+    oncommand api services: OnCommand API Services
+    oncommand balance: OnCommand Balance
+    oncommand performance manager: OnCommand Performance Manager
+    oncommand report: OnCommand Report
+    oncommand shift: OnCommand Shift
+    oncommand system manager: OnCommand System Manager
+    oncommand unified manager core package: OnCommand Unified Manager Core Package
+    ontap antivirus connector: ONTAP Antivirus Connector
+    ontap select deploy administration utility: ONTAP Select Deploy
+    plug in for symantec netbackup: Plug-in for Symantec NetBackup
+    santricity unified manager: SANtricity Unified Manager
+    smi s provider: SMI-S Provider
+    snapprotect: SnapProtect
+    solidfire baseboard management controller: SolidFire Baseboard Management Controller
+    solidfire bios: SolidFire BIOS
+    solidfire hci management node: SolidFire & HCI Management Node
+    solidfire hci storage node: SolidFire & HCI Storage Node
+    solidfire storage replication adapter: SolidFire Storage Replication Adapter
+    steelstore cloud integrated storage: SteelStore Cloud Integrated Storage
+    storage replication adapter for clustered data ontap: Storage Replication Adapter for Clustered Data ONTAP
+
 # Suppliers that some sources write as one word. NVD's product names do: "phoenixcontact" for
 # Phoenix Contact, "dlink" for D-Link. Each name here also matches itself with the spaces and
 # punctuation left out, and is the name the site shows. List a supplier only when both spellings
@@ -287,6 +338,7 @@ cpe_apart:
   heateor/social-login-wordpress: ["bestwebsoft:social_login"]
   hewlett-packard-enterprise/hp-ux-oncplus: ["hp:hp-ux"]               # one part of HP-UX
   hyperledger-firefly/firefly: ["firefly:firefly"]                     # a PHP application of 2007
+  ibm/aix: ["ibm:vios"]                                                # IBM's records on AIX name both
   ibm/websphere-automation: ["ibm:websphere"]
   itsourcecode/real-estate-management-system: ["real_estate_management_software:real_estate_management_software"]
   manageengine/servicedesk-plus-servicedesk-plus-msp-supportcenter-plus: ["manageengine:servicedesk_plus", "manageengine:supportcenter_plus"]
@@ -305,6 +357,8 @@ cpe_apart:
 products:
   # canonical supplier:
   #   canonical product: [aliases]
+  cisco:
+    smart licensing utility: [smart license utility]                  # Cisco's advisories and CISA's list
   amazon:
     # The Log4j tracker's spellings. Its "OpenSearch" is the managed service; AWS's CVE records
     # use that name for the open source engine, which the "aws" entry below keeps apart.
@@ -326,6 +380,7 @@ products:
     ve: [virtual environment]
   ivanti:
     connect secure: [pulse connect secure, ics]
+    virtual traffic manager: [vtm]
     # Spellings in the IIS vendor inventory (iis-inventory) for products already in the census
     automation: [automation web server components]
     endpoint security: [endpoint security server]
@@ -373,11 +428,16 @@ products:
     active iq unified manager: [oncommand unified manager, oncommand unified manager for clustered data ontap]
     oncommand unified manager core package: [oncommand unified manager for 7 mode core package]
     storagegrid: [storagegrid webscale, storagegrid formerly storagegrid webscale]
+    # NetApp's own renames: Cloud Manager, then BlueXP (November 2022), then NetApp Console (October 2025), whose part on premises is the Console agent.
+    console agent: [console, bluexp, cloud manager, oncommand cloud manager]
+    data classification: [bluexp classification, cloud data sense]
+    active iq config advisor: [config advisor]
+    fas aff service processor: [service processor]
     trident: [astra trident]
     trident autosupport: [astra trident autosupport]
     data infrastructure insights acquisition unit: [cloud insights acquisition unit]
     data infrastructure insights telegraf agent: [cloud insights telegraf agent]
-    data infrastructure insights storage workload security agent: [cloud insights storage workload security agent]
+    data infrastructure insights storage workload security agent: [cloud insights storage workload security agent, cloud secure agent]
     snapcenter: [snapcenter server]
     snapcenter plug in for vmware vsphere: [snapcenter plug in for vmware vsphere bluexp backup and recovery for virtual machine]
     virtual storage console: [virtual storage console for vmware vsphere]

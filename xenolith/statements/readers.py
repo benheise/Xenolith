@@ -47,6 +47,23 @@ def worst(statuses: Iterable[str]) -> str:
     return min(statuses, key=WORST.index)
 
 
+def worse_of(one: dict[str, Rows], other: dict[str, Rows]) -> dict[str, Rows]:
+    """The statements of `one`, but those of `other` for each CVE and product where they are worse news. What `other` alone speaks about counts when it
+    is open."""
+    out: dict[str, Rows] = {}
+    for cve in {**one, **other}:
+        a, b = ({product: [row for row, products in rows.items() if product in products] for product in set().union(*rows.values())} if rows else {}
+                for rows in (one.get(cve), other.get(cve)))
+        rank = lambda rows: WORST.index(worst(status for status, _ in rows)) if rows else WORST.index("f")
+        rows: Rows = {}
+        for product in a.keys() | b.keys():
+            for row in (b if product in b and rank(b[product]) < rank(a.get(product)) else a).get(product, ()):
+                rows.setdefault(row, set()).add(product)
+        if rows or cve in one:
+            out[cve] = rows
+    return out
+
+
 def plain_name(name: str, supplier: str = "") -> str:
     """A product's name without a CPE's backslashes ("notepad\\+\\+") or its supplier said twice ("Axis Axis OS")."""
     name = re.sub(r"\\(\W|$)", r"\1", re.sub(r"\s+", " ", name)).strip()

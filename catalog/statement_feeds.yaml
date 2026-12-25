@@ -18,6 +18,9 @@
 #   settles   true: the publisher lists products as under investigation first and settles hundreds of them in one day,
 #             so what becomes of those doesn't count among the changes that hold a night's news back
 #   republished  true: a copy of what others say; a vendor's own feed wins over it
+#   partial   true: about some of the vendor's products only, so a copy's rows on the others stay
+#   note      what a reader has to know about these statements, shown under them on a CVE's page
+#   lacks     what a product's list of CVEs lacks, by product key, shown above that list on the product's page
 #   terms     what the publisher says about reuse, and where. Only facts are stored: CVE, product, status,
 #             version, date and link.
 
@@ -78,6 +81,7 @@ feeds:
   - id: amazon
     name: Amazon Linux
     kind: per-cve
+    partial: true
     reader: amazon_linux
     base: https://alas.aws.amazon.com/data/csaf/v2/vex/
     page: https://explore.alas.aws.amazon.com/{cve}.html
@@ -106,6 +110,7 @@ feeds:
   - id: azurelinux
     name: Microsoft Azure Linux
     kind: per-cve
+    partial: true
     reader: azure_linux
     apart: true
     base: https://msrc.microsoft.com/csaf/vex/
@@ -137,6 +142,7 @@ feeds:
   - id: gke
     name: Google Kubernetes Engine
     kind: snapshot
+    partial: true
     reader: gke
     base: https://docs.cloud.google.com/kubernetes-engine/security-bulletins
     terms: CC BY 4.0
@@ -178,6 +184,7 @@ feeds:
   - id: solr
     name: Apache Solr
     kind: snapshot
+    partial: true
     reader: solr
     base: https://solr.apache.org/solr.openvex.json
     terms: Apache-2.0
@@ -231,11 +238,15 @@ feeds:
   - id: aix
     name: IBM AIX and VIOS
     kind: snapshot
+    partial: true
     reader: ibm_aix
     base: https://esupport.ibm.com/customercare/flrt/doc?page=aparCSV
     terms: Facts only, with a link
     terms_url: https://www.ibm.com/legal/terms      # stricter: see DATA_LICENSE.md
     covers: AIX and VIOS security fixes since 2012, with the fix level where it is out
+    note: "IBM's table files the fixes for packages such as OpenSSH, OpenSSL, Java and Python under AIX alone. Nearly all of its bulletins name VIOS too: read the bulletin for a VIOS server. “For 3 CVEs together” means that the table has one list of versions for all three, and the bulletin may say that a version has only some of them"
+    lacks:
+      ibm/vios: "This list is incomplete. IBM's table files the fixes for packages such as OpenSSH, OpenSSL, Java and Python under AIX alone, and nearly all of those bulletins name VIOS too. Look at the list for AIX as well."
 
   # Every CSAF provider in catalog/csaf_providers.yaml that has no feed of its own above, those found
   # through its aggregators, and three vendors that publish CSAF without a provider file.
