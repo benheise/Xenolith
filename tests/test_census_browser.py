@@ -142,6 +142,64 @@ def test_old_product_address_opens_the_current_page(site, browser):
         page.get_by_role("heading", name="Unknown product").wait_for()
 
 
+def open_product(page, site, **entry):
+    """The page of a product that only the CVE lists know, with this list."""
+    page.route("**/data/product_cves/*.json", lambda r: r.fulfill(json={"example/suite": {"s": "Example", "p": "Suite", "v": [], "c": [], "x": "", "t": "", **entry}}))
+    page.goto(site + "#p=example%2Fsuite")
+    page.wait_for_selector("#cves h2")
+    return [" ".join(x.split()) for x in page.locator(".kpi").all_inner_texts()]
+
+
+def test_a_product_page_counts_what_is_open_on_all_of_it(site, browser):
+    """NetApp's pages opened with "0 statements with no fix", the watchlist's count, above lists full of open flaws."""
+    with page_at(browser, 1440) as page:
+        tiles = open_product(page, site, v=["2026-5", "2026-4", "2026-3", "2026-2", "2026-1"], c=[8, 9.8, 7, 5, None], x="nnnnn", t="lam-f", n=["2025-1"], k={"CVE-2026-4": "2026-12-01"},
+                             note="This list is incomplete.")
+        assert tiles == ["5 CVEs on this product 1 in CISA KEV", "2 CVEs with no fix stated 1 more fixed in part; a statement on 5"]
+        assert page.inner_text("#cves .notice") == "This list is incomplete."
+        page.click(".kpi:nth-child(2)")                                             # leads to the open ones, and to those of which nobody says whether there is a fix
+        assert page.locator("#pcv-out a.id").all_inner_texts() == ["CVE-2026-4", "CVE-2026-5"] and page.evaluate("document.activeElement.id") == "pcv-title"
+
+
+def test_a_count_with_flaws_of_releases_in_it_opens_both_lists(site, browser):
+    """StorageGRID's 57 open flaws led to its list of all 402, beside the releases."""
+    with page_at(browser, 1440) as page:
+        open_product(page, site, v=["2026-4", "2026-3"], c=[9.8, 7], x="nn", t="fa", all=[3, 0, 3, 2, 0], r=[["Suite 9", "example/suite-9", 2, 1]])
+        page.click(".kpi:nth-child(2)")
+        assert page.locator("#pcv-out a.id").all_inner_texts() == ["CVE-2026-3"] and page.locator("#cves details[open] li").count() == 1
+
+
+def test_a_product_counts_the_flaws_of_its_releases_too(site, browser):
+    """Ubuntu's page said "0 CVEs with no fix": it had two CVEs of its own, and Ubuntu 24.04 LTS 17,000 open ones."""
+    with page_at(browser, 1440) as page:
+        tiles = open_product(page, site, v=["2026-4"], c=[9.8], x="n", t="f", all=[30, 2, 28, 12, 1],
+                             r=[["Suite 4.2", "example/suite-4-2", 1, 1], *([f"Suite {n}", f"example/suite-{n}", 1200, 0] for n in range(20, 0, -1))])
+        assert tiles == ["30 CVEs on this product and its 21 releases 2 in CISA KEV", "12 CVEs with no fix stated 1 more fixed in part; a statement on 28"]
+        assert not page.locator("#cves details[open]").count() and "its releases' lists have more" in page.inner_text("#cves")
+        page.click(".kpi:nth-child(2)")                                             # its own list has none of the 12, so this leads to the releases
+        page.wait_for_selector("#cves details[open]")
+        assert page.locator("#cves details li").all_inner_texts()[:2] == ["Suite 4.2 1 CVE, 1 with no fix stated", "Suite 20 1,200 CVEs"]
+        assert page.locator("#cves details a").first.get_attribute("href") == "#p=example%2Fsuite-4-2"
+
+
+def test_a_product_known_by_its_releases_leads_to_them(site, browser):
+    with page_at(browser, 390) as page:
+        assert open_product(page, site, r=[[f"Suite {n}", f"example/suite-{n}", n, 0] for n in range(20, 0, -1)], all=[20, 0, 20, 0, 0]) == [
+            "20 CVEs on this product and its 20 releases 0 in CISA KEV", "0 CVEs with no fix stated a statement on 20"]
+        assert "isn't built yet" not in page.inner_text("#cves") and not page.locator("#cves details[open]").count()       # a long list is folded
+        page.click("#cves summary")
+        assert page.locator("#cves details a").count() == 20 and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_the_watchlists_own_count_stands_where_no_feed_speaks(site, browser):
+    products = json.loads((DOCS / "data" / "products.json").read_text(encoding="utf-8"))
+    key = next(p["k"] for p in products if p["c"] and not p.get("vs"))
+    with page_at(browser, 1440) as page:
+        page.goto(site + "#p=" + key.replace("/", "%2F"))
+        page.wait_for_selector(".kpis")
+        assert "statements with no fix" in page.inner_text(".kpis") and "with no fix stated" not in page.inner_text(".kpis")
+
+
 # ---------------------------------------------------------------- what vendors say, on a CVE's page
 
 CVE = "CVE-2021-44228"                    # on the watchlist, so its page asks no outside service
@@ -205,6 +263,28 @@ def test_vex_download_gives_a_product_one_state(site, browser):
     assert [names[a["ref"]] for a in same["affects"]] == ["Same One", "Same Two"] and same["analysis"]["response"] == ["update"]
     refused = next(v for v in vex["vulnerabilities"] if any(names[a["ref"]] == "Refused" for a in v["affects"]))
     assert refused["analysis"]["response"] == ["will_not_fix"]
+
+
+def test_a_feeds_note_stands_under_its_statements(site, browser):
+    """IBM's table names AIX for the flaws of OpenSSH and Java. Its page says that VIOS has them, too."""
+    aix = next(f for f in json.loads((DOCS / "data" / "feeds.json").read_text(encoding="utf-8")) if f["id"] == "aix")
+    with page_at(browser, 1440) as page:
+        open_cve(page, site, wait="#sayers .saybody p", feeds=[aix, FEEDS[0]], s=[["aix", "2026-12-20", [["f", "0", "7.2.0.1"]]], ["vendor", "2026-12-20", [["f", "1", "2"]]]])
+        said = {b.locator("summary > b").inner_text(): b.locator(".saybody p").inner_text() for b in page.locator("#sayers details").all()}
+        assert "name VIOS too" in said["IBM AIX and VIOS"] and "VIOS" not in said["Example Vendor"]
+
+
+def test_a_card_does_not_call_cisas_listing_a_vendor_statement(site, browser):
+    def card(route):
+        data = route.fetch().json()
+        data["cves"][CVE] = {**data["cves"][CVE], "n": 1, "u": 0, "st": None}
+        route.fulfill(json=data)
+    with page_at(browser, 1440) as page:
+        page.route("**/data/cves.json", card)
+        page.route("**/data/meta.json", lambda r: r.fulfill(json={**r.fetch().json(), "threats": [], "earlier": []}))
+        open_cve(page, site, s=STATEMENTS)
+        text = " ".join(page.inner_text("#app").split())
+        assert "1 product named by CISA, no vendor statement counted" in text and "hold no vendor statement on it. The product that CISA names counts in the score" in text
 
 
 def test_who_uses_it_says_what_each_name_is(site, browser):

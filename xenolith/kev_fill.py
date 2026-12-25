@@ -19,11 +19,15 @@ from collections import Counter, defaultdict
 
 import yaml
 
-from .model import make_assertion, slug, stamp
+from .identity import name_words
+from .model import make_assertion, product_key, slug, stamp
 
 KEV_PAGE = "https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv"
+SOURCE = "cisa-kev"           # of the rows below: CISA's word that a product is attacked, which is not a statement by its vendor
 SAME_PRODUCT = 0.95           # a KEV product joins an entry when this share of its listed flaws is already there
 VAGUE = re.compile(r"(?:multiple|various|several)\b", re.I)          # "Multiple Products", "Multiple Routers": names no product
+RETIRED = re.compile(r"\bimpacted products? (?:is|are)\b[^.]*\bend.of.(?:life|service)|\ball associated hardware revisions have reached their end", re.I)
+SUPPORTED = re.compile(r"\bapply updates\b|\bsupported versions\b", re.I)
 HEADER = """\
 # Written by `python -m xenolith kev --fill` in the daily refresh. Don't edit it by hand.
 #
@@ -88,10 +92,9 @@ def dump(planned: dict) -> str:
 
 def status_of(action: str) -> str:
     """What CISA's required action says about the product. "Apply updates per vendor instructions" is its standard
-    sentence up to 2024, also for products that never got an update (D-Link DNS-320), so it says nothing about a fix."""
-    if re.search(r"\bimpacted products? (?:is|are)\b[^.]*\bend.of.(?:life|service)|have reached their end|end-of-life and should be disconnected", action, re.I):
-        return "affected"
-    return "unknown"
+    sentence up to 2024, also for products that never got an update (D-Link DNS-320), so it says nothing about a fix.
+    Where it retires a part of the product only (SharePoint 2013, the Flash Player in Adobe Reader), it doesn't either."""
+    return "affected" if RETIRED.search(action) and not SUPPORTED.search(action) else "unknown"
 
 
 def assertions(kev: list[dict], filled: dict[str, str]) -> list[dict]:
@@ -110,7 +113,38 @@ def assertions(kev: list[dict], filled: dict[str, str]) -> list[dict]:
     out = []
     for (cid, vendor, product), held in sorted(rows.items()):
         a = make_assertion(component=cid, supplier=vendor, product=product, version="", cves=held["cves"], evidence="tracker",
-                           source="cisa-kev", publisher="CISA", source_url=KEV_PAGE, updated=held["date"], exploitation="exploited",
+                           source=SOURCE, publisher="CISA", source_url=KEV_PAGE, updated=held["date"], exploitation="exploited",
                            notes="CISA lists " + ("this" if len(held["cves"]) == 1 else "each of these") + " as exploited in this product.")
         out.append(stamp(a, "auto-discovered", [KEV_PAGE]))
+    return out
+
+
+def _named(key: str, product: str, rows: list[dict]) -> str:
+    """The product of `rows` that CISA's name means: "ADC and NetScaler Gateway" is NetScaler ADC, "iOS" is iOS and iPadOS, and "Multiple Products"
+    are any. The nearest name of the same vendor wins; without one it is the product with this key."""
+    vendor = key.split("/", 1)[0]
+    words = frozenset() if VAGUE.match(product) else name_words(vendor, product)
+    near = [(len(words ^ theirs), a["product_key"]) for a in rows if a["product_key"].split("/", 1)[0] == vendor
+            and (words <= (theirs := name_words(vendor, a["product"])) or theirs <= words)]
+    return key if any(k == key for _, k in near) else min(near)[1] if near else key
+
+
+def counted(watched: dict[str, str], kev: dict[str, dict], actions: dict[str, str], rows: list[dict], remap: dict[str, str]) -> list[dict]:
+    """The rows as the score and the cards count them. CISA's word on a listed flaw counts alike, whoever entered it and in whatever words: one
+    product (build.in_reach), open only where CISA says that its support has ended, and no statement by its vendor. A listed flaw without such a
+    row gets one here, "Multiple Products" included. `watched` maps CVEs to components, `actions` CVEs to CISA's required action."""
+    out, said, on = [], set(), defaultdict(list)
+    for a in rows:
+        if a["source_url"] == KEV_PAGE:
+            a = {**a, "source": SOURCE, "cves": {cve: status_of(actions.get(cve, "")) for cve in a["cves"]}}
+            said |= {(a["component"], cve) for cve in a["cves"]}
+        for cve in a["cves"]:
+            on[a["component"], cve].append(a)
+        out.append(a)
+    for cve, cid in sorted(watched.items()):
+        if cve in kev and (cid, cve) not in said:
+            vendor, product = _words(kev[cve]["vendor"]), _words(kev[cve]["product"])
+            key = product_key(vendor, product)
+            out.append({"component": cid, "cves": {cve: status_of(actions.get(cve, ""))}, "source": SOURCE, "source_url": KEV_PAGE,
+                        "product_key": _named(remap.get(key, key), product, on[cid, cve])})
     return out

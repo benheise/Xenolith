@@ -30,6 +30,7 @@ from . import bod
 from . import crosswalk
 from . import cvesite
 from . import identity
+from . import kev_fill
 from . import libraries
 from . import moved
 from . import signals as signals_mod
@@ -199,6 +200,22 @@ def _clip(text: str, limit: int = 300) -> str:
     return text[: cut + 1] if cut > limit // 2 else text[: limit - 1].rstrip() + "…"
 
 
+def in_reach(rows: Iterable[dict]) -> tuple[dict[tuple[str, str], set[str]], dict[tuple[str, str], set[str]]]:
+    """{(component, CVE): the products that reach counts}, and which of them have no fix: every product with a statement, and one for what CISA's
+    entry names beside them, also where it names two."""
+    stated, named, unfixed = defaultdict(set), defaultdict(set), defaultdict(set)
+    for a in rows:
+        for cve, status in a["cves"].items():
+            key = a["component"], cve
+            (named if a["source"] == kev_fill.SOURCE else stated)[key].add(a["product_key"])
+            if status in ("affected", "workaround"):
+                unfixed[key].add(a["product_key"])
+    for key, products in named.items():
+        if only := products - stated[key]:
+            stated[key].add(min(only & unfixed[key] or only))
+    return dict(stated), {key: products & unfixed[key] for key, products in stated.items()}
+
+
 def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, dict], *, limit: int | None = THREATS_LIMIT,
                   all_years: bool = False) -> tuple[list[dict], list[dict]]:
     """The front-page feed: watchlist flaws with an exploitation signal, newest signal first.
@@ -210,16 +227,11 @@ def build_threats(catalog: Catalog, assertions: list[dict], kev_cves: dict[str, 
     """
     rank = {level: i for i, level in enumerate(EXPLOITATION)}
     flagged: dict[tuple[str, str], list[dict]] = defaultdict(list)   # (component, cve) -> flagged statements
-    stated: dict[tuple[str, str], set[str]] = defaultdict(set)       # (component, cve) -> products with any statement
-    open_products: dict[tuple[str, str], set[str]] = defaultdict(set)
+    stated, open_products = in_reach(assertions)
     for a in assertions:
-        for cve, status in a["cves"].items():
-            key = (a["component"], cve)
-            stated[key].add(a["product_key"])
-            if status in ("affected", "workaround"):
-                open_products[key].add(a["product_key"])
-            if a.get("exploitation"):
-                flagged[key].append(a)
+        if a.get("exploitation"):
+            for cve in a["cves"]:
+                flagged[a["component"], cve].append(a)
     items: list[dict] = []
     watching: list[dict] = []
     this_year = datetime.now(timezone.utc).year
@@ -274,7 +286,7 @@ EXPORT_COLUMNS = ["cve", "component", "incident", "threat_score", "band", "cvss"
                   "kev_due", "ransomware", "forensic_triage", "ssvc_exploitation", "ssvc_automatable", "ssvc_technical_impact",
                   "ssvc_assessed", "bod2604_exposed_days", "bod2604_exposed_forensic_triage", "bod2604_internal_days",
                   "metasploit", "nuclei", "exploit_db", "cwe", "products_with_statement", "products_no_fix_stated", "newest_development",
-                  "exploitation_basis", "lev_90d", "activity", "exploit_sold"]
+                  "exploitation_basis", "lev_90d", "activity", "exploit_sold", "products_in_reach"]
 
 
 def export_rows(cve_cards: dict[str, dict]) -> list[dict]:
@@ -293,10 +305,10 @@ def export_rows(cve_cards: dict[str, dict]) -> list[dict]:
             "ssvc_assessed": sv.get("ts", ""), "bod2604_exposed_days": bd["x"][0] if bd else "",
             "bod2604_exposed_forensic_triage": yes(bd["x"][1]) if bd else "", "bod2604_internal_days": bd["n"][0] if bd else "",
             "metasploit": yes("msf" in xp), "nuclei": yes("nuclei" in xp), "exploit_db": yes("edb" in xp),
-            "cwe": " ".join(w for w, _ in r.get("cwe", [])), "products_with_statement": r.get("n", 0), "products_no_fix_stated": r.get("u", 0),
+            "cwe": " ".join(w for w, _ in r.get("cwe", [])), "products_with_statement": sum(r.get("st", {}).values()), "products_no_fix_stated": r.get("u", 0),
             "newest_development": sc.get("dev", ""),
             "exploitation_basis": sc.get("basis", ""), "lev_90d": sc.get("lev90", ""), "activity": sc.get("act", ""),
-            "exploit_sold": " ".join(f"{e['by']}:{e['d']}" for e in r.get("xs") or []),
+            "exploit_sold": " ".join(f"{e['by']}:{e['d']}" for e in r.get("xs") or []), "products_in_reach": r.get("n", 0),
         })
     rows.sort(key=lambda x: (-(x["threat_score"] or 0), x["cve"]))
     return rows
@@ -572,7 +584,7 @@ def _csv_text(value):
 TOP15_COLUMNS = ["rank", "previousRank", "cveID", "otherCveIDs", "component", "product", "vulnerabilityName", "threatScore", "band",
                  "exploitationPoints", "recencyPoints", "reachPoints", "severityPoints", "evidence", "dateAdded", "dueDate",
                  "knownRansomwareCampaignUse", "epss", "epssPercentile", "cvss", "cvssVersion", "productsWithStatement",
-                 "productsNoFixStated", "newestDevelopment", "url"]
+                 "productsNoFixStated", "newestDevelopment", "url", "productsInReach"]
 
 
 def top15_rows(threats: list[dict]) -> list[dict]:
@@ -593,7 +605,7 @@ def top15_rows(threats: list[dict]) -> list[dict]:
             "knownRansomwareCampaignUse": "Known" if (t.get("own") or {}).get("rw") else "Unknown",
             "epss": (t.get("ev") or {}).get("e"), "epssPercentile": (t.get("ev") or {}).get("pc"),
             "cvss": (t.get("cv") or {}).get("score"), "cvssVersion": (t.get("cv") or {}).get("version"),
-            "productsWithStatement": t.get("products", 0), "productsNoFixStated": t.get("unfixed", 0),
+            "productsWithStatement": sum(t.get("st", {}).values()), "productsNoFixStated": t.get("unfixed", 0), "productsInReach": t.get("products", 0),
             "newestDevelopment": sc.get("dev"), "url": f"{SITE_URL}#v={cve}",
         })
     return rows
@@ -642,7 +654,7 @@ def event_record(e: dict, card: dict, rank: int | None = None) -> dict:
         # CISA's own two values. There is no "No": a flaw outside KEV has no entry to read.
         "ransomware": "Known" if card.get("rw") else "Unknown",
         "epss": card.get("e"), "epss_percentile": card.get("pc"),
-        "products": card.get("n", 0), "products_no_fix": card.get("u", 0),
+        "products": card.get("n", 0), "products_no_fix": card.get("u", 0), "products_with_statement": sum(card.get("st", {}).values()),
     }
 
 
@@ -657,8 +669,8 @@ def event_summary(e: dict, rec: dict) -> str:
         parts.append("Known ransomware use.")
     if rec["epss"] is not None:
         parts.append(f"EPSS {changelog.pct(rec['epss'])}" + (f", {rec['epss_percentile'] * 100:.1f} percentile." if rec["epss_percentile"] is not None else "."))
-    if rec["products"]:
-        parts.append(f"{rec['products']} product{'s have' if rec['products'] != 1 else ' has'} a vendor statement, {rec['products_no_fix']} with no fix stated.")
+    if stated := rec["products_with_statement"]:
+        parts.append(f"{stated} product{'s have' if stated != 1 else ' has'} a vendor statement, {min(stated, rec['products_no_fix'])} with no fix stated.")
     return " ".join(parts)
 
 
@@ -772,6 +784,10 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     for a in assertions:
         a["product_key"] = remap.get(a["product_key"], a["product_key"])
     spine = _merge_spine(spine, remap)
+    labels = identity.product_labels()
+    for sp in spine:
+        if (label := labels.get(sp["key"], sp["product"])) != sp["product"]:
+            sp["product"], sp["aka"] = label, sorted({*(sp.get("aka") or []), sp["product"]} - {label})
     product_cpes: dict[str, set[str]] = defaultdict(set)
     for vp, keys in links.items():
         for k in keys:
@@ -792,6 +808,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         if sp["key"] in name_votes:
             name_votes[sp["key"]][(sp["supplier"], sp["product"])] += 3
     names: dict[str, tuple[str, str]] = {k: v.most_common(1)[0][0] for k, v in name_votes.items()}
+    names.update({k: (names[k][0], label) for k, label in labels.items() if k in names})
 
     comp_dir = out_dir / "components"
     comp_dir.mkdir(parents=True, exist_ok=True)
@@ -957,9 +974,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         if p["k"] in listed:
             p["lc"] = listed[p["k"]]          # in its newest component list: components in an affected range, their CVEs, those in KEV
         if p["k"] in cve_lists:
-            p["cv"], p["kev"], said = cve_lists[p["k"]]
-            if said:
-                p["vs"] = said                # CVEs its vendor has a statement on
+            p.update({k: n for k, n in zip((*cvesite.COUNTS, "rl"), cve_lists[p["k"]]) if n or k in ("cv", "kev")})      # "rl" is how many releases have a list
 
     # Wanted list: guesses live only in wanted.json; product pages just get a flag.
     wanted = wanted_mod.build(
@@ -1004,35 +1019,32 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             entry["fv"], entry["dp"] = source_prov[sid][0], list(source_prov[sid][1])
         sources_meta.append(entry)
 
-    threats, watching = build_threats(catalog, assertions, kev_cves, limit=None, all_years=True)
-
     # One record per watchlist CVE for the site's CVE card: EPSS, CVSS, KEV and the census's own signals.
     def _load(name: str) -> dict:
         path = data_dir / "spine" / name
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    epss = _load("epss.json")
-    cve_details = _load("cve_details.json")
-    cve_cards: dict[str, dict] = {}
-    by_cve_products: dict[tuple[str, str], set[str]] = defaultdict(set)
-    by_cve_open: dict[tuple[str, str], set[str]] = defaultdict(set)
-    by_cve_level: dict[tuple[str, str], str] = {}
-    by_cve_report: dict[tuple[str, str], str] = {}     # newest dated exploitation report
-    by_cve_status: dict[tuple[str, str], dict[str, str]] = defaultdict(dict)   # each product's worst status for the CVE
-    history = _load("epss_history.json")
-    daily = _load("epss_daily.json")
     enrich = _load("enrich.json")
     enriched = enrich.get("cves", {})
     cwe_names = enrich.get("cwe_names", {})
+    counted = kev_fill.counted(catalog.cve_to_component, kev_cves, {c: (e.get("kev") or {}).get("action") or "" for c, e in enriched.items()}, assertions, remap)
+    threats, watching = build_threats(catalog, counted, kev_cves, limit=None, all_years=True)
+    epss = _load("epss.json")
+    cve_details = _load("cve_details.json")
+    cve_cards: dict[str, dict] = {}
+    by_cve_products, by_cve_open = in_reach(counted)
+    by_cve_level: dict[tuple[str, str], str] = {}
+    by_cve_report: dict[tuple[str, str], str] = {}     # newest dated exploitation report
+    by_cve_status: dict[tuple[str, str], dict[str, str]] = defaultdict(dict)   # each product's worst status for the CVE, CISA's listing apart
+    history = _load("epss_history.json")
+    daily = _load("epss_daily.json")
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    for a in assertions:
+    for a in counted:
         for cve, status in a["cves"].items():
             key = (a["component"], cve)
-            by_cve_products[key].add(a["product_key"])
-            held = by_cve_status[key].get(a["product_key"])
-            if held is None or STATUS_WORST.index(status if status in STATUS_WORST else "unknown") < STATUS_WORST.index(held):
-                by_cve_status[key][a["product_key"]] = status if status in STATUS_WORST else "unknown"
-            if status in ("affected", "workaround"):
-                by_cve_open[key].add(a["product_key"])
+            if a["source"] != kev_fill.SOURCE:
+                held = by_cve_status[key].get(a["product_key"])
+                if held is None or STATUS_WORST.index(status if status in STATUS_WORST else "unknown") < STATUS_WORST.index(held):
+                    by_cve_status[key][a["product_key"]] = status if status in STATUS_WORST else "unknown"
             level = a.get("exploitation")
             if level and "cisagov/kev-data" not in a["source_url"] and a["updated"][:10] <= today:
                 by_cve_report[key] = max(by_cve_report.get(key, ""), a["updated"][:10])
@@ -1068,7 +1080,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                 row_product = short_names(comp.name, "", comp.short)[0]
                 flaw = kev_flaw_name(kev, row_product) if bulk and kev and kev.get("name") else inc.get("name", "") or cve
                 cve_cards[cve]["hd"] = short_names(comp.name, flaw, comp.short, "" if bulk else str(inc.get("short", "") or ""))
-                counts = Counter(STATUS_BUCKETS[s] for s in by_cve_status.get(key, {}).values())
+                counts = Counter(STATUS_BUCKETS[s] for s in by_cve_status.get(key, {}).values())      # what "n" has beyond these, only CISA names
                 if counts:
                     cve_cards[cve]["st"] = {k: counts[k] for k in "airfno" if counts[k]}
                 if by_cve_report.get(key):
@@ -1215,7 +1227,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             "cpe_linked_clusters": len(clusters),
             "cpe_linked_entries": len(remap),
             "spine_products": len(spine),
-            "product_cve_lists": len(cve_lists),
+            "product_cve_lists": every_cve["products"],
             "every_cve": every_cve,
             "spine_only_shown": spine_only,
             "components": len(catalog.components),

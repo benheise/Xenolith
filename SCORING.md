@@ -152,11 +152,13 @@ the question.
 
 - **Products with a statement about the flaw:** up to 12 points, all of them at 1,000 products.
   A statement is any verdict from a vendor or an incident tracker, **including "not affected"**:
-  about two thirds of the counted product and CVE pairs are products that say they are not
+  just under half of the counted product and CVE pairs are products that say they are not
   affected. The number shows how widely the component is embedded, not how many products are
-  vulnerable. The product that CISA names in its KEV list counts as one. Products only listed as
-  running on a host component (IIS, ASP.NET) are not counted.
-- **Products with no fix stated** (affected, or workaround only): up to 8 points, all of them at 100 products.
+  vulnerable. For a flaw in CISA KEV the product that CISA names counts as one, too, whether or not
+  its vendor has a statement, and one it stays where CISA names several. Products only listed as running on a host component (IIS, ASP.NET) are
+  not counted.
+- **Products with no fix stated** (affected, or workaround only): up to 8 points, all of them at 100
+  products. The product that CISA names is one of them where CISA says that its support has ended.
 
 Both use a logarithmic scale: points = maximum × log(1 + products) ÷ log(1 + the full-marks number).
 
@@ -284,7 +286,7 @@ hand.
 | `data/history/changes.jsonl` | append-only log of what changed for each CVE, and of flaws entering, leaving or moving in the top 15 |
 | `data/history/ranks.json` | the top 15 of each of the last 35 days (the list of that day's last build), so the site can say what moved since the day before; filled back from git history on 18 December 2026 with `tools/backfill_ranks.py` |
 | `docs/data/epss_series.json` | the same daily scores for the site's trend chart, plus `wide`: days on which a quarter or more of the CVEs moved by a point or more |
-| `docs/data/cves.csv` | one row per CVE with every score and flag, including what set the exploitation points, LEV over 90 days, activity and sold exploits |
+| `docs/data/cves.csv` | one row per CVE with every score and flag, including what set the exploitation points, LEV over 90 days, activity and sold exploits. `products_in_reach` is the number that the score counts: the products with a vendor's statement, and the one that CISA names |
 | `docs/data/vex/<component>.cdx.json` | the component's vendor statements as CycloneDX 1.6 VEX |
 | `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev` and `lev90`, activity `act` and what showed it `actk`, ransomware `rw`, newest development `dev`; sold exploits under `xs` |
 | `docs/data/meta.json` | `threats` (top 15, each with what its table row and detail pane print), `earlier` (next 10), `scoring` (the weights the site prints), `kpi` (the four figures above the table), `since` (the earlier day the list is compared with, and what left it) |
@@ -299,12 +301,14 @@ Method 1.4 (25 December 2026) keeps every weight and puts all of CISA KEV on the
 and asked for them to compete fairly.
 
 1. **All of KEV is ranked.**
-2. **The product that CISA names counts in reach** for all of them. It did already where somebody had entered CISA's listing
-   by hand. The others were up to 1.2 points behind for the same facts, or 2.4 for a product whose support has ended.
+2. **The product that CISA names counts in reach** for every flaw in KEV. Until then it had depended on how CISA's listing had
+   been entered, so of two flaws with the same facts one could be 1.2 points behind, or 2.4 where the product's support has
+   ended. It counts as one product where the entry names two or three.
 
-Against 1.3 on that day's data (2,018 scored CVEs): 1,658 scores unchanged, and 360 of the 430 higher, by 2.4 points at most.
-Both lists kept their entries. The highest of the 430 was Argo CD's CVE-2024-37152 with 73 points, and the last place in the
-top 15 had 77.
+Against 1.3 on that day's data (2,018 scored CVEs): 1,477 scores unchanged, 536 higher, by 2.4 points at most before
+rounding, and five one point lower because CISA's entry had counted as two or three products. Of the 536, 370 are among the
+430 and 166 among the other 1,437 flaws in KEV; nothing changed outside KEV. Both lists kept their entries. Tomcat's CVE-2023-45648 rose from 80 to 81 points and from 7th to 5th place. The highest of the 430
+was Argo CD's CVE-2024-37152 with 73 points, and the last place in the top 15 had 77.
 
 ## Why 1.3, and what was tested
 

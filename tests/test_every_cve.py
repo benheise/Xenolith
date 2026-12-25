@@ -11,8 +11,10 @@ import pytest
 import yaml
 from test_redesign_2026_12_18 import _js, needs_node
 
+from xenolith import __main__ as cli
 from xenolith import build, catalog, cvebase, cvesite, fetch, identity, kev_fill, scoring, signals
 from xenolith.build import name_shard
+from xenolith.model import make_assertion, product_key, read_ndjson, write_ndjson
 from xenolith.sources import cvelist
 from xenolith.statements import readers
 from xenolith.statements.store import Store
@@ -213,6 +215,10 @@ def test_kev_plan_joins_products_and_not_libraries():
 
 @pytest.mark.parametrize("action,status", [
     ("Apply updates per vendor instructions.", "unknown"), ("The impacted product is end-of-life and should be disconnected if still in use.", "affected"),
+    ("This vulnerability affects legacy D-Link products. All associated hardware revisions have reached their end-of-life (EOL) or end-of-service (EOS) life cycle and should be retired and replaced per vendor instructions.", "affected"),
+    ("The impacted product could be end-of-life (EoL) and/or end-of-service (EoS). Users should discontinue product utilization if a current mitigation is unavailable.", "unknown"),
+    ("Disconnect public-facing versions of SharePoint Server that have reached their end-of-life (EOL) or end-of-service (EOS) to include SharePoint Server 2013 and earlier versions. For supported versions, please follow the mitigations.", "unknown"),
+    ("For Adobe Acrobat and Reader, apply updates per vendor instructions. For Adobe Flash Player, the impacted product is end-of-life and should be disconnected if still in use.", "unknown"),
     ("Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.", "unknown")])
 def test_kev_action_says_no_more_than_it_does(action, status):
     assert kev_fill.status_of(action) == status
@@ -244,9 +250,10 @@ def test_the_list_of_reviewed_flaws_can_be_read():
 
 @pytest.fixture
 def rest_of_kev(tmp_path):
-    """A watchlist of one entry written by hand and three flaws that CISA's list brought in, one of them not reviewed yet."""
+    """A watchlist of one entry written by hand and four flaws that CISA's list brought in, two of them not reviewed yet."""
     (tmp_path / "components.yaml").write_text("components:\n- {id: plex, name: Plex, incidents: [{name: Old flaw, year: 2020, cves: [CVE-2020-1111]}]}\n")
     (tmp_path / "kev_rest.yaml").write_text(kev_fill.dump({"joined": {"plex": ["CVE-2020-2222", "CVE-2026-3333"]}, "components": [
+        {"id": "kev-acme-camera", "name": "Acme Camera", "vendor": "Acme", "product": "Camera", "cves": ["CVE-2026-5555"]},
         {"id": "kev-acme-router", "name": "Acme Router", "vendor": "Acme", "product": "Router", "cves": ["CVE-2026-4444"]}]}))
     (tmp_path / "kev_reviewed.yaml").write_text("- {by: Ben, date: 2026-12-25, cves: [CVE-2020-2222, cve-2026-4444]}\n")
     (tmp_path / "sources.yaml").write_text("sources: []\n")
@@ -255,24 +262,90 @@ def rest_of_kev(tmp_path):
 
 def test_a_flaw_is_open_until_somebody_has_looked_at_it(rest_of_kev):
     cat = rest_of_kev
-    assert (set(cat.entered), set(cat.filled)) == ({"CVE-2020-1111"}, {"CVE-2020-2222", "CVE-2026-3333", "CVE-2026-4444"})
-    assert set(cat.cve_to_component) - set(cat.reviewed) == {"CVE-2026-3333"}
+    assert (set(cat.entered), set(cat.filled)) == ({"CVE-2020-1111"}, {"CVE-2020-2222", "CVE-2026-3333", "CVE-2026-4444", "CVE-2026-5555"})
+    assert set(cat.cve_to_component) - set(cat.reviewed) == {"CVE-2026-3333", "CVE-2026-5555"}
     named = {c: inc["name"] for comp in cat.components.values() for inc in comp.incidents for c in inc["cves"]}
     assert (named["CVE-2020-2222"], named["CVE-2026-3333"]) == (catalog.KEV_FILL_INCIDENT, catalog.KEV_NEW_INCIDENT)
 
 
+def test_the_refresh_keeps_a_reviewed_flaw_in_its_place(rest_of_kev, tmp_path, monkeypatch):
+    """Only an entry in components.yaml takes a flaw out of kev_rest.yaml. A review leaves it there, with CISA's row."""
+    (tmp_path / "catalog").mkdir()
+    for name in ("components.yaml", "kev_rest.yaml", "kev_reviewed.yaml", "sources.yaml"):
+        (tmp_path / name).rename(tmp_path / "catalog" / name)
+    load = catalog.load
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.setattr(cli, "DATA", tmp_path / "data")
+    monkeypatch.setattr(cli.catalog_mod, "load", lambda: load(tmp_path / "catalog"))
+    before = yaml.safe_load((tmp_path / "catalog" / "kev_rest.yaml").read_text())
+    listed = [_kev(c, "Plex", "Media Server") for c in ("CVE-2020-1111", "CVE-2020-2222", "CVE-2026-3333")] + [_kev("CVE-2026-4444", "Acme", "Router"), _kev("CVE-2026-5555", "Acme", "Camera")]
+    assert cli._fill_kev(listed) == (4, 2)
+    assert yaml.safe_load((tmp_path / "catalog" / "kev_rest.yaml").read_text()) == before
+    assert {c for r in read_ndjson(tmp_path / "data" / "assertions" / "trackers" / "cisa-kev.ndjson") for c in r["cves"]} == set(rest_of_kev.filled)
+
+
+def _row(cve: str, status: str, product="Media Server", **more) -> dict:
+    return make_assertion(**{"component": "plex", "supplier": "Plex", "product": product, "version": "", "cves": {cve: status}, "evidence": "vendor-advisory", "source": "community",
+                             "publisher": "Plex", "source_url": "https://plex.example/1", "updated": "2020-05-02", "notes": "", **more})
+
+
+def test_cisas_product_counts_for_every_flaw_in_its_list(rest_of_kev, tmp_path):
+    """Entered by hand or brought in by the list, with a row that has CISA's word or without one, and whatever CISA calls the product."""
+    gone = "The impacted product is end-of-life and should be disconnected if still in use."
+    listed = [_kev("CVE-2020-1111", "Plex", "Media Server"), _kev("CVE-2020-2222", "Plex", "Media Server"), _kev("CVE-2026-3333", "Plex", "Multiple Products", gone),
+              _kev("CVE-2026-4444", "Acme", "Router", gone), _kev("CVE-2026-5555", "Acme", "Camera")]
+    data, out = tmp_path / "data", tmp_path / "out"
+    (data / "spine").mkdir(parents=True)
+    (data / "spine" / "kev_watchlist.json").write_text(json.dumps({"cves": {r["cveID"]: {"added": r["dateAdded"], "vendor": r["vendorProject"], "product": r["product"], "name": "A Vulnerability"} for r in listed}}))
+    (data / "spine" / "enrich.json").write_text(json.dumps({"cves": {r["cveID"]: {"kev": {"due": "2026-02-01", "action": r["requiredAction"]}} for r in listed}}))
+
+    def cards(*rows):
+        write_ndjson(data / "assertions" / "rows.ndjson", [*kev_fill.assertions(listed, rest_of_kev.filled), *rows])
+        build.build(rest_of_kev, data, out)
+        return {c: (r["n"], r["u"], r.get("st"), "unreviewed" in r) for c, r in json.loads((out / "cves.json").read_text())["cves"].items()}
+
+    assert cards(_row("CVE-2020-2222", "fixed"), _row("CVE-2020-2222", "not_affected", "Client")) == {
+        "CVE-2020-1111": (1, 0, None, False),                                  # entered by hand, and nobody typed CISA's word
+        "CVE-2020-2222": (2, 0, {"f": 1, "n": 1}, False),                      # its vendor speaks of the product CISA names, and of another
+        "CVE-2026-3333": (1, 1, None, True),                                   # "Multiple Products", which have no row
+        "CVE-2026-4444": (1, 1, None, False), "CVE-2026-5555": (1, 0, None, True)}
+    scores = {c: r["sc"]["p"] for c, r in json.loads((out / "cves.json").read_text())["cves"].items()}
+    assert scores["CVE-2020-1111"] == scores["CVE-2026-5555"] == 1.2 and scores["CVE-2026-3333"] == scores["CVE-2026-4444"] == 2.4
+    meta = json.loads((out / "meta.json").read_text())
+    assert {c["id"] for c in meta["components"] if c.get("unreviewed")} == {"kev-acme-camera"}                # plex has reviewed flaws, too
+    assert {t["cves"][0]: (t["products"], t["unfixed"]) for t in meta["threats"] + meta["earlier"]} == {
+        "CVE-2020-1111": (1, 0), "CVE-2020-2222": (2, 0), "CVE-2026-3333": (1, 1), "CVE-2026-4444": (1, 1), "CVE-2026-5555": (1, 0)}
+    # CISA's word typed by hand, under another name and with a status of its own: it counts once, like the others, and is no vendor's statement.
+    for status in ("fixed", "affected"):
+        typed = _row("CVE-2020-1111", status, "Plex Media Server for Windows", source_url=kev_fill.KEV_PAGE, exploitation="exploited")
+        assert cards(typed)["CVE-2020-1111"] == (1, 0, None, False)
+    # A vendor's name for the product that CISA means, and one for another product.
+    assert cards(_row("CVE-2020-1111", "fixed", "Media Server 4"))["CVE-2020-1111"] == (1, 0, {"f": 1}, False)
+    assert cards(_row("CVE-2020-1111", "fixed", "Media Player"))["CVE-2020-1111"] == (2, 0, {"f": 1}, False)
+    assert cards(_row("CVE-2026-3333", "fixed", "Client"))["CVE-2026-3333"] == (1, 1, {"f": 1}, True)           # "Multiple Products" are those that the vendor names
+
+
+@pytest.mark.parametrize("vendor, product, rows, named", [
+    ("Citrix", "ADC and NetScaler Gateway", ["NetScaler Gateway Plug-in", "NetScaler ADC"], "citrix/netscaler-adc"), ("Apple", "iOS", ["iOS and iPadOS", "tvOS"], "apple/ios-and-ipados"),
+    ("Cisco", "IOS XE Web UI", ["IOS XR Software"], "cisco/ios-xe-web-ui"), ("Microsoft", "Windows", ["Windows Server 2019", "Windows 11"], "microsoft/windows-11"),
+    ("Acme", "Multiple Products", ["Router"], "acme/router"), ("Acme", "Router", [], "acme/router")])
+def test_cisas_name_for_a_product_that_a_vendor_names(vendor, product, rows, named):
+    others = [{"product_key": product_key(s, p), "product": p} for s, p in [("Other", product), *((vendor, r) for r in rows)]]
+    assert kev_fill._named(product_key(vendor, product), product, others) == named
+
+
 def test_a_flaw_from_kev_competes_like_one_entered_by_hand(rest_of_kev):
     """Reviewed or not. The product that CISA names counts in both cases."""
-    added = {"CVE-2020-1111": "2020-05-01", "CVE-2020-2222": "2020-05-01", "CVE-2026-3333": "2026-12-20", "CVE-2026-4444": "2026-12-20"}
+    added = {"CVE-2020-1111": "2020-05-01", "CVE-2020-2222": "2020-05-01", "CVE-2026-3333": "2026-12-20", "CVE-2026-4444": "2026-12-20", "CVE-2026-5555": "2026-12-20"}
     kev = [{**_kev(cve, "Plex" if cid == "plex" else "Acme", "Media Server" if cid == "plex" else "Router"), "dateAdded": added[cve]} for cve, cid in rest_of_kev.filled.items()]
     rows = kev_fill.assertions(kev, rest_of_kev.filled)
     by_hand = {**next(r for r in rows if r["component"] == "plex"), "cves": {"CVE-2020-1111": "fixed"}, "source": "community"}
     items, _ = build.build_threats(rest_of_kev, [*rows, by_hand], {c: {"added": day, "name": "Example Vulnerability"} for c, day in added.items()}, limit=None)
     assert {t["cves"][0]: (t["products"], t.get("unreviewed", False)) for t in items} == {
-        "CVE-2020-1111": (1, False), "CVE-2020-2222": (1, False), "CVE-2026-3333": (1, True), "CVE-2026-4444": (1, False)}
+        "CVE-2020-1111": (1, False), "CVE-2020-2222": (1, False), "CVE-2026-3333": (1, True), "CVE-2026-4444": (1, False), "CVE-2026-5555": (1, True)}
     cards = {c: {"n": 1, "u": 0, "sc": scoring.score(today="2026-12-25", kev_added=day, cvss=7.0, products=1)} for c, day in added.items()}
     top, rest = build.rank_threats(items, [], cards, today="2026-12-25")
-    assert {t["cves"][0] for t in top} == {"CVE-2026-3333", "CVE-2026-4444"}
+    assert {t["cves"][0] for t in top} == {"CVE-2026-3333", "CVE-2026-4444", "CVE-2026-5555"}
     assert {t["cves"][0] for t in rest} == {"CVE-2020-1111", "CVE-2020-2222"} and rest[0]["score"]["t"] == rest[1]["score"]["t"]
 
 
@@ -368,18 +441,114 @@ def test_a_copy_gives_way_to_the_makers_own_word_alone(tmp_path):
     assert left(copy, ("CODESYS GmbH", (codesys, "CODESYS HMI V3"), (codesys, "CODESYS"))) == {"CODESYS Control RTE V3", "Controller CECC-D"}
 
 
+def test_a_feed_on_some_of_a_vendors_products_silences_no_copy_on_the_others(tmp_path):
+    """IBM's table is about AIX and VIOS. With it, what NCSC-NL lists of Db2, MQ and 124 more had gone from the pages of the same CVEs."""
+    own, copy = Store(tmp_path / "own"), Store(tmp_path / "copy")
+    own.put("CVE-2014-0160", "2014-04-10", {("f", "fixed in 1.0.1.502"): {("IBM", "AIX"), ("IBM", "AIX 7.1")}})
+    copy.put("CVE-2014-0160", "2014-04-09", {("l", ""): {("IBM", "AIX"), ("IBM", "DB2"), ("Other", "Box")}})
+    def left(**config):
+        feeds = [cvesite._Feed({"id": "own", **config}, own, {}, set()), cvesite._Feed({"id": "copy", "republished": True}, copy, {}, set())]
+        entries = [(feed, *next(iter(feed.store.entries(2014)))[1:]) for feed in feeds]
+        return {copy.products.rows[i][1] for feed, _, rows in cvesite._own_rows(entries) if feed.id == "copy" for g in rows for i in g[1]}
+    assert left() == {"Box"} and left(partial=True) == {"DB2", "Box"}
+
+
 def test_product_files(site):
     shard = site["load"]("product_cves", f"{name_shard('acme/gateway', cvesite.SHARDS):03x}.json")["acme/gateway"]
     # Newest first; "not affected" apart, but not 1002, which the CVE record names the product for: there the vendor's word counts for some releases.
     assert shard["v"] == ["2026-2001", "2026-1002", "2026-1001"] and shard["n"] == ["2026-1003"]
     assert shard["c"] == [7.0, 5.0, 9.8] and shard["e"] == [None, 0.04, 94.3] and shard["x"] == "nmk" and shard["t"] == "-pf"
-    assert shard["k"] == {"CVE-2026-1001": "2026-01-05"} and site["sizes"]["acme/gateway"] == (3, 1, 3)
+    assert shard["k"] == {"CVE-2026-1001": "2026-01-05"} and site["sizes"]["acme/gateway"] == (3, 1, 3, 0, 0, 0)
     console = site["load"]("product_cves", f"{name_shard('acme/console', cvesite.SHARDS):03x}.json")["acme/console"]
-    assert (console["v"], console["t"], console.get("n")) == (["2026-1003", "2026-1002", "2026-1001"], "p-a", None)          # its release 4 is affected; 1002's record names it
+    assert (console["v"], console["t"], console.get("n")) == (["2026-1003", "2026-1002", "2026-1001"], "a-a", None)          # cleared, and its release 4 is affected; 1002's record names it
     linux = site["load"]("product_cves", f"{name_shard('acme/linux-9', cvesite.SHARDS):03x}.json")["acme/linux-9"]
     assert (linux["v"], linux["t"]) == (["2026-1003", "2026-1002"], "f" + cvesite.MIXED)                         # in 1002 one package has a fix and another gets none
     more = site["load"]("products_more.json")
     assert more == {"acme|Acme": [["Console", 3, 1], ["Console 4", 1, 0], ["Linux 9", 2, 0], ["Widget", 1, 0]], "other|Other": [["Box", 1, 1]], "tiny|Tiny": [["Tool", 1, 0]]}
+
+
+@pytest.mark.parametrize("big", [2500, 3])
+def test_a_product_answered_for_release_by_release(tmp_path, monkeypatch, big):
+    """IBM answers for AIX 7.2 and 7.3 where they differ, and a CVE's record names AIX: the product's list gives the worst of their
+    answers for a CVE it has, unless there is one on the product itself, and leads to each release."""
+    monkeypatch.setattr(cvesite, "BIG", big)
+    ids = [f"CVE-2026-{n}" for n in range(1001, 1007)]
+    codes = lambda said: [at * cvesite.CODE + cvesite.STATUSES.index(status) for at, status in said]
+    names = {"ibm/aix": "AIX", "ibm/aix-7-2": "AIX 7.2", "ibm/aix-7-10": "AIX 7.10", "ibm/aix-toolbox": "AIX Toolbox", "ibm/powerha": "PowerHA", "ibm/powerha-7": "PowerHA 7"}
+    stated = {"ibm/aix": codes([(0, "n")]), "ibm/aix-7-2": codes([(0, "f"), (1, "f"), (2, "n"), (3, "f"), (5, "a")]), "ibm/aix-7-10": codes([(1, "f"), (2, "x"), (3, "d")]),
+              "ibm/aix-toolbox": codes([(4, "a")]), "ibm/powerha-7": codes([(4, "f")])}
+    sizes = cvesite._write_products(tmp_path, {k: ("IBM", name) for k, name in names.items()}, stated, {"ibm/aix": {"cves": ids[:5]}}, ids, {c: i for i, c in enumerate(ids)}, [""] * 6, ["n"] * 6,
+                                    {}, {}, lambda k: name_shard(k, cvesite.SHARDS), {"ibm/aix", "ibm/powerha"})
+    load = lambda *path: json.loads(tmp_path.joinpath("product_cves", *path).read_text())
+    entry = load(f"{name_shard('ibm/aix', cvesite.SHARDS):03x}.json")["ibm/aix"]
+    assert entry["r"] == [["AIX 7.10", "ibm/aix-7-10", 2, 1], ["AIX 7.2", "ibm/aix-7-2", 4, 1]]               # the newest first; the toolbox is another product
+    own = load("big", "ibm__aix.json") if big == 3 else entry
+    assert (own["v"], own["t"]) == (["2026-1005", "2026-1004", "2026-1003", "2026-1002", "2026-1001"], "-" + cvesite.MIXED + "pfp")      # 1006 is AIX 7.2's alone
+    assert sizes["ibm/aix"] == (*entry["all"], 2) == (6, 0, 5, 1, 1, 2) and sizes["ibm/aix-7-2"] == (4, 0, 5, 1, 0, 0)      # and 1006 is counted
+    powerha = load(f"{name_shard('ibm/powerha', cvesite.SHARDS):03x}.json")["ibm/powerha"]
+    assert (powerha["v"], powerha["r"], sizes["ibm/powerha"]) == ([], [["PowerHA 7", "ibm/powerha-7", 1, 0]], (1, 0, 1, 0, 0, 1))      # known by its release only
+    assert "all" not in load(f"{name_shard('ibm/aix-7-2', cvesite.SHARDS):03x}.json")["ibm/aix-7-2"]
+
+
+@pytest.mark.parametrize("own, release, shown", [("f", "d", "m"), ("f", "a", "m"), ("n", "a", "a"), ("p", "i", "i"), ("a", "f", "m"), ("a", "w", "a"),      # an open release shows
+                                                 ("n", "f", "p"), ("f", "n", "f"), ("n", "x", None), ("", "l", "l"), ("l", "l", "l"),
+                                                 ("f", "l", "m"), ("l", "f", "m"), ("fl", "f", "f"), ("n", "l", "p"), ("p", "l", "p")])        # nobody says that the other one has the fix
+def test_a_product_is_not_fixed_while_one_of_its_releases_is_open(tmp_path, own, release, shown):
+    """StorageGRID's page said "Fix released" about CVE-2020-2830, and its release StorageGRID 9 gets none."""
+    code = lambda letters: [cvesite.STATUSES.index(letter) for letter in letters]
+    sizes = cvesite._write_products(tmp_path, {"netapp/storagegrid": ("NetApp", "StorageGRID"), "netapp/storagegrid-9": ("NetApp", "StorageGRID 9")},
+                                    {**({"netapp/storagegrid": code(own)} if own else {}), "netapp/storagegrid-9": code(release)}, {} if own else {"netapp/storagegrid": {"cves": ["CVE-2020-2830"]}},
+                                    ["CVE-2020-2830"], {"CVE-2020-2830": 0}, [""], ["n"], {}, {"CVE-2020-2830": {"k": {"a": "2026-01-01"}}}, lambda k: 0, notes={"netapp/storagegrid": "It lacks some."})
+    entries = json.loads((tmp_path / "product_cves" / "000.json").read_text())
+    entry = entries["netapp/storagegrid"]
+    assert (entry["t"], entry.get("n")) == ((shown, None) if shown else ("", ["2020-2830"]))
+    assert {e["note"] for e in entries.values()} == {"It lacks some."}
+    open_, part = {"m": (0, 1), "a": (1, 0), "i": (1, 0), "l": (1, 0)}.get(shown, (0, 0))
+    assert sizes["netapp/storagegrid"] == (int(bool(shown)), int(bool(shown)), 1, open_, part, 1)
+
+
+@needs_node
+def test_a_service_pack_and_a_version_are_releases_too():
+    """SUSE Linux Enterprise 15 read "Fix released" for 1,618 CVEs that are open in one of its service packs, and Microsoft answers for "Windows 10 Version 22H2"."""
+    product = "example/suite"
+    yes = ["7", "7-3", "sp7", "sp-3", "sp7-ltss", "service-pack-2", "version-22h2-for-x64-based-systems", "version1", "update-3", "cu-19", "cu10"]
+    no = ["r2", "v2", "plug-in-7", "spare-2", "server-2019", "versions", "u6-access-point", "for-32-bit-systems"]
+    keys = sorted([product, "example/suitecase-7", "example/other-7", *(f"{product}-{x}" for x in yes + no)])
+    assert sorted(cvesite.releases_of(product, keys)) == sorted(f"{product}-{x}" for x in yes)
+    assert _js(["releaseOf"], f"{json.dumps(keys)}.filter(k => releaseOf(k, {json.dumps(product)}))") == [k for k in keys if k in cvesite.releases_of(product, keys)]
+    windows = ["1909", "2004", "20H2", "21H1", "22H2"]                          # as they came out
+    assert sorted(reversed(windows), key=lambda v: cvesite._numbers(f"-version-{v.lower()}-for-32-bit-systems")) == windows
+    assert _js(["SAYS", "SAY_ORDER", "worse", "joint", "across"], '[across("f", "l"), across("l", "f"), across("m", "l"), across("f", "a"), across("f", "n"), across("", "f"), joint("l", "f")]') == [
+        "m", "m", "m", "m", "f", "f", "f"]
+
+
+def test_what_cisa_names_is_one_product_in_reach():
+    """Its entry on CVE-2018-13382 names FortiOS and FortiProxy, and those on others with the same facts name one."""
+    def reach(*rows):
+        products, unfixed = build.in_reach([{"component": "c", "source": source, "cves": {"CVE-2018-13382": status}, "product_key": key} for source, key, status in rows])
+        return len(products["c", "CVE-2018-13382"]), len(unfixed["c", "CVE-2018-13382"])
+    cisa, vendor = kev_fill.SOURCE, "community"
+    two = [(cisa, "fortinet/fortios", "present"), (cisa, "fortinet/fortiproxy", "present")]
+    assert reach(*two) == reach(two[0]) == (1, 0)
+    assert reach(*two, (vendor, "fortinet/fortios", "fixed")) == (2, 0) and reach(*two, *((vendor, key, "fixed") for _, key, _ in two)) == (2, 0)
+    assert reach(two[0], (cisa, "fortinet/fortiproxy", "affected")) == (1, 1)                                         # out of support, says CISA
+    assert reach(*two, (vendor, "fortinet/fortiweb", "affected")) == (2, 1)
+
+
+@needs_node
+def test_reach_says_which_products_only_cisa_names():
+    say = lambda *a: _js(["reachWords"], f"reachWords({', '.join(map(json.dumps, a))})")
+    assert say(3, 1, {"f": 2, "a": 1}) == "3 products with a vendor statement, 1 with no fix stated"
+    assert say(3, 1, {"f": 2}) == "3 products: 2 with a vendor statement, 1 named by CISA; 1 with no fix stated"
+    # The page's other table may have an agency's word on it, so it isn't "only CISA", and nobody has said that the product has a fix.
+    assert say(1, 0, None) == "1 product named by CISA, no vendor statement counted" and say(1, 1, None) == "1 product named by CISA, no vendor statement counted, 1 with no fix stated"
+    assert say(0, 0, None) == "0 products with a vendor statement, 0 with no fix stated"
+
+
+def test_names_the_site_shows_lead_back_to_their_product():
+    labels = identity.product_labels()
+    assert labels["netapp/brocade-san-navigator"] == "Brocade SAN Navigator (SANnav)"
+    assert {key: identity.product_key(key.split("/")[0], label) for key, label in labels.items()} == {key: key for key in labels}
 
 
 def test_a_withdrawn_cve_has_a_page_and_no_place_in_lists_or_counts(site):
