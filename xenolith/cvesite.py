@@ -296,6 +296,7 @@ def write(data_dir: Path, out_dir: Path, *, config: Path, providers: Path, produ
     evidence: list[str] = []
     position: dict[str, int] = {}
     by_product: dict[str, array] = defaultdict(lambda: array("L"))      # key -> position * CODE + status
+    listed_by_copies: dict[str, set[int]] = defaultdict(set)            # key -> the positions of those that a feed of copies lists as affected
     counts: Counter = Counter()
     years = sorted(set(cvebase.years(data_dir)) | {y for f in feeds for y in f.store.year_files()})
     for year in years:
@@ -333,6 +334,8 @@ def write(data_dir: Path, out_dir: Path, *, config: Path, providers: Path, produ
                     counts[status] += len(numbers)
                     for i in numbers:
                         by_product[feed.keys[i]].append(code)
+                        if feed.copied and status == STATUSES[LISTED]:
+                            listed_by_copies[feed.keys[i]].add(at)
         folder = cve_dir / str(year)
         folder.mkdir(parents=True)
         for block, b in blocks.items():
@@ -340,7 +343,7 @@ def write(data_dir: Path, out_dir: Path, *, config: Path, providers: Path, produ
 
     on_page = {p["k"] for p in products}
     sizes = _write_products(out_dir, names, by_product, named_by, ids, position, scores, evidence, epss, known, shard_of, on_page,
-                            {remap.get(k, k): text for c in configs for k, text in (c.get("lacks") or {}).items()})
+                            {remap.get(k, k): text for c in configs for k, text in (c.get("lacks") or {}).items()}, listed_by_copies)
     counts["products"] = len(by_product.keys() | {k for k, sp in named_by.items() if sp.get("cves")})
     newest = _write_library_cves(out_dir, component_lists or {}, ids, position, scores, evidence, epss, known)
     counts["listing"] = sum(1 for lists in (component_lists or {}).values() if any(rows for _, rows in lists))
@@ -383,9 +386,11 @@ def _together(answers: list[tuple[dict[int, int], set[int]]]) -> tuple[dict[int,
 
 def _write_products(out_dir: Path, names: dict, by_product: dict[str, array], named_by: dict[str, dict], ids: list[str], position: dict[str, int],
                     scores: list[str], evidence: list[str], epss: dict[str, float], known: dict, shard_of, shown: set[str] = frozenset(),
-                    notes: dict[str, str] | None = None) -> dict[str, tuple[int, ...]]:
+                    notes: dict[str, str] | None = None, listed_by_copies: dict[str, set[int]] | None = None) -> dict[str, tuple[int, ...]]:
     """Each product's CVE list; returns {key: (*COUNTS, releases with a list of their own)}, with the releases' CVEs counted in. A product in
-    `shown` that no CVE and no statement names gets a list for its releases. `notes` says what the lists of a product and its releases lack."""
+    `shown` that no CVE and no statement names gets a list for its releases. `notes` says what the lists of a product and its releases lack. What a
+    feed of copies lists under the product's bare name gives way to the answers for its releases: beside each release of Windows and its fix,
+    NCSC-NL has "Microsoft Windows" once more, with the versions as the CVE record words them."""
     target = out_dir / "product_cves"
     if target.exists():
         shutil.rmtree(target)
@@ -400,8 +405,12 @@ def _write_products(out_dir: Path, names: dict, by_product: dict[str, array], na
         sp = named_by.get(key) or {}
         named = {position[c] for c in sp.get("cves") or () if c in position}
         releases = releases_of(key, stated)
-        whole, mended = _together([(worst, fixed), *(_worst(by_product[r]) for r in releases)]) if releases else (worst, fixed)
-        for at in (named | worst.keys()) & whole.keys() if releases else ():
+        answers, own = [_worst(by_product[r]) for r in releases], named | worst.keys()
+        for at in (listed_by_copies or {}).get(key, ()):
+            if worst[at] == LISTED and any(said.get(at, NO_STATEMENT) < PART for said, _ in answers):
+                del worst[at]
+        whole, mended = _together([(worst, fixed), *answers]) if releases else (worst, fixed)
+        for at in own & whole.keys() if releases else ():
             if at not in worst or whole[at] < FIXED or whole[at] == LISTED and worst[at] <= LISTED:
                 worst[at] = whole[at]
                 fixed |= {at} & mended
@@ -458,17 +467,21 @@ def _write_products(out_dir: Path, names: dict, by_product: dict[str, array], na
     return sizes
 
 
-RELEASE = re.compile(r"-(?:(?:version|service-pack|sp|update|cu)-?)?\d")
+RELEASE = re.compile(r"-(?!3d(?:-|$))(?:(?:versions?|ver|v|rel(?:ease)?|service-pack|sp|update(?:-rollup)?|cumulative-update|cu|patch)-?)?\d")
+# After a model number (three digits or more, and no year) a short number or a "v2" names another model: D2-250-1, Xeon E3-1220 v2.
+MODEL = re.compile(r"^intel/|\D(?!(?:19|20)\d\d$)\d{3,}$")
+OTHER_MODEL = re.compile(r"-(?:v-?\d|\d\d?(?:$|-(?!x\b|slot|\d)))")
 
 
 def releases_of(key: str, keys: list[str]) -> list[str]:
     """The keys, out of the sorted `keys`, of a product's releases: "red-hat/openshift-4" and "...-4-21" for "red-hat/openshift", "...-sp7" for
-    "suse/linux-enterprise-15", and "...-version-22h2-for-x64-based-systems" for "microsoft/windows-10". The page has the same rule."""
-    out = []
+    "suse/linux-enterprise-15", "...-version-22h2-for-x64-based-systems" for "microsoft/windows-10", and "...-v17" for "siemens/simatic-wincc". The
+    page has the same rule."""
+    out, model = [], MODEL.search(key)
     for i in range(bisect_left(keys, key + "-"), len(keys)):
         if not keys[i].startswith(key + "-"):
             break
-        if RELEASE.match(keys[i], len(key)):
+        if RELEASE.match(keys[i], len(key)) and not (model and OTHER_MODEL.match(keys[i], len(key))):
             out.append(keys[i])
     return out
 

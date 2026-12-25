@@ -616,9 +616,10 @@ NO_FLAW = re.compile(r"\bno longer considered a vulnerability\b", re.I)      # a
 OTHERS_NAME = {"StorageGRID"}          # in the notes until 2019 this is the older product, which the lists of today call StorageGRID9
 
 
-def _noted(advisory: dict, names: Names, fixes: Iterable[Item]) -> dict[Item, str]:
-    """What the last of NetApp's notes on a line says against the lists of today, with its day: a product that the list clears went to the affected ones, one
-    that is still on their list was cleared, or there is a fix, or none any more, where the list of fixes has no entry."""
+def _noted(advisory: dict, names: Names, fixes: Iterable[Item]) -> dict[Item, tuple[str, str]]:
+    """What the last of NetApp's notes on a line says against the lists of today, with its day, and the note: a product that the list clears went to the
+    affected ones, one that is still on their list was cleared, or there is a fix, or none any more, where the list of fixes has no entry. One note can name a
+    product twice, "moved to Products Not Affected" and "moved to Affected Products": where one of the two is what the list says, the list has the last word."""
     notes = []
     for note in sorted(advisory.get("kb_rev_history") or [], key=lambda n: str(n.get("date"))):
         text, parts = " ".join(FORMERLY.sub("", plain(note.get("comment"))).split()), defaultdict(set)
@@ -632,18 +633,23 @@ def _noted(advisory: dict, names: Names, fixes: Iterable[Item]) -> dict[Item, st
         if not re.fullmatch(r"\d{8}", day) or i.name in OTHERS_NAME:
             continue
         as_told = {" ".join(FORMERLY.sub("", line).split()), re.sub(r"^.*? \(formerly ([^()]*)\)", r"\1", " ".join(line.split()))}
-        m = re.search(rf"(?:^|[,;.] |\b(?:and|review|moved) |& )(?P<name>{'|'.join(map(re.escape, as_told))})(?![\w-])", text, re.I)             # the whole of an item
-        move = MOVED.match(text, m.end()) if m else None
-        how, source, to = (move["how"].lower(), move["source"] or "", move["to"] or "") if move else ("", "", "")
-        when, says = f"note of {date(int(day[:4]), int(day[4:6]), int(day[6:])):%-d %b %Y}", f"{how} to {to}"
-        if status == "n" and to and "not" not in to.lower():
-            out[i] = f"NetApp's list says not affected, its {when} \"{says}\""
-        elif status == "a" and "not" in to.lower():
-            out[i] = f"NetApp's {when} says \"{says}\", its list still says affected"
-        elif status == "a" and i not in fixes and to.lower().startswith("software"):
-            out[i] = f"NetApp's {when} says \"{says}\", which has no fix for it"
-        elif status == "a" and i not in fixes and source.lower().startswith("software"):
-            out[i] = f"NetApp's {when}: \"{_quoted(text[m.start('name'):move.end()], 90)}\""
+        mentions = re.finditer(rf"(?:^|[,;.] |\b(?:and|review|moved) |& )(?P<name>{'|'.join(map(re.escape, as_told))})(?![\w-])", text, re.I)    # as the whole of an item
+        when, said = f"note of {date(int(day[:4]), int(day[4:6]), int(day[6:])):%-d %b %Y}", []
+        for m in mentions:
+            if move := MOVED.match(text, m.end()):
+                how, source, to = move["how"].lower(), (move["source"] or "").lower(), move["to"] or ""
+                kind = "n" if "not" in to.lower() else "fix" if to.lower().startswith("software") else "a" if to else "no fix" if source.startswith("software") else ""
+                said.append((kind, f"{how} to {to}", _quoted(text[m.start("name"):move.end()], 90)))
+        kinds = {kind for kind, *_ in said}
+        told = lambda *of: next((words, whole) for kind, words, whole in reversed(said) if kind in of)
+        if status == "n" and kinds & {"a", "fix"} and "n" not in kinds:
+            out[i] = f"NetApp's list says not affected, its {when} \"{told('a', 'fix')[0]}\"", text
+        elif status == "a" and "n" in kinds and not kinds & {"a", "fix"}:
+            out[i] = f"NetApp's {when} says \"{told('n')[0]}\", its list still says affected", text
+        elif status == "a" and i not in fixes and "fix" in kinds:
+            out[i] = f"NetApp's {when} says \"{told('fix')[0]}\", which has no fix for it", text
+        elif status == "a" and i not in fixes and "no fix" in kinds:
+            out[i] = f"NetApp's {when}: \"{told('no fix')[1]}\"", text
     return out
 
 
@@ -672,11 +678,13 @@ def statements(advisory: dict, names: Names, unread: list[str] | None = None, ma
         out, beside = [], plain(fixes[i].get("instructions")) if i in fixes else ""
         where = "" if _read(beside) else limits.about(i, cve)        # what was read by hand has the versions already
         says = limits.says(i, cve) if len(cves) > 1 else "yes"
+        remark, note = noted.get(i, ("", ""))
+        remark = "" if len(cves) > 1 and cve in note else remark     # "moved to Products Not Affected ... vulnerable only to CVE-2016-4954"
         for status, detail in answer(fixes[i], cve, links, i.name) if i in fixes else [("a", "")]:
             around = status in "ad" and _has_workaround(i, cve, workarounds, names)
             sorted_out = says or cve in beside or any(cve in told for told, _ in limits.where[i])
             out.append(("w" if around and status == "a" else status, _joined(
-                detail, noted.get(i, "") if status in "ad" else "", "the text doesn't name this CVE for it" if says == "unsaid" else "", "workaround in the advisory" if around else "",
+                detail, remark if status in "ad" else "", "the text doesn't name this CVE for it" if says == "unsaid" else "", "workaround in the advisory" if around else "",
                 besides[1] if status == "f" and besides[0].search(i.name) else "", where, "" if sorted_out else f"one status for the advisory's {len(cves)} CVEs")))
         return out
 
@@ -695,7 +703,7 @@ def statements(advisory: dict, names: Names, unread: list[str] | None = None, ma
             elif status == "n" and (told := limits.about(i, cve)):
                 products[name]["p", told].append(i.part)
             elif status == "n" and i in noted:
-                products[name]["p", noted[i]].append(i.part)
+                products[name]["p", noted[i][0]].append(i.part)
             else:
                 products[name][status, ""].append(i.part)
         if instead := INSTEAD.get((number, cve)) or INSTEAD.get((number, "")):

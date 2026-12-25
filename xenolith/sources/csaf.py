@@ -703,11 +703,13 @@ def _answers(rows: Iterable[dict]) -> dict[str, dict[tuple[str, str], set[str]]]
     return out
 
 
+HELD = "held"
 PROVIDER_OPTIONS = ("supplier", "rpm_labels", "product_ids", "reader", "loose_categories", "regenerated")      # what parse_advisory takes
 
 
 def _read_so_far(data_dir: Path, provider: dict) -> tuple[Path, dict[str, dict]]:
-    """The file with a provider's state, and what it has: {address of an advisory: which version of it was read, and the CVEs in it}."""
+    """The file with a provider's state, and what it has: {address of an advisory: which version of it was read, and the CVEs in it}. Under HELD it
+    has the mark of a provider whose news is not believed (see statements/drift.py)."""
     path = data_dir / "state" / "csaf" / f"{slug(provider['name'])}.json"
     return path, json.loads(path.read_text()) if path.exists() else {}
 
@@ -717,12 +719,19 @@ def _write_state(path: Path, state: dict[str, dict]) -> None:
     path.write_text(json.dumps(state, sort_keys=True, separators=(",", ":")) + "\n")
 
 
+def _look(provider: dict) -> str:
+    return f"the stored rows are kept until somebody has looked (`csaf --accept --only \"{provider['name']}\"` takes the news in)"
+
+
 def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
-                   max_fetch: int | None = None, until: float | None = None, accept: bool = False, again: set[str] | None = None, log=print) -> dict:
-    """Read a provider's new and changed advisories or, with `again`, those at these addresses, changed or not."""
+                   max_fetch: int | None = None, until: float | None = None, full: bool = False, accept: bool = False, again: set[str] | None = None,
+                   log=print) -> dict:
+    """Read a provider's new and changed advisories or, with `again`, those at these addresses, changed or not, or with `full` all of the watchlist's.
+    With `accept` they are believed however much they turn around."""
     cve_map = catalog.cve_to_component
     watch = set(cve_map)
     state_path, state = _read_so_far(data_dir, provider)
+    mark = {HELD: held} if (held := state.pop(HELD, None)) else {}         # stays when nothing could be read
     store_path = data_dir / "assertions" / "csaf" / f"{state_path.stem}.ndjson"
     stats = {"provider": provider["name"], "documents": 0, "candidates": 0, "fetched": 0,
              "errors": 0, "assertions": 0, "remaining": 0}
@@ -745,7 +754,7 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
         st = state.get(url)
         if st is None or st.get("r") != release:
             return True
-        if st.get("x") and (accept or st.get("pv", 1) < PARSER_VERSION):
+        if st.get("x") and (full or st.get("pv", 1) < PARSER_VERSION):
             return True
         return set(st.get("c", [])) & watch != set(st.get("x", []))
 
@@ -786,15 +795,14 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
         new_assertions.extend(assertions)
     if not stats["fetched"] and (refused or stats["errors"] < len(batch) and why != [fetch.LATER]):       # nothing was read
         if stats["errors"] < len(batch):
-            _write_state(state_path, state)                          # what failed comes last tomorrow
+            _write_state(state_path, {**state, **mark})              # what failed comes last tomorrow
         # else it was the site's doing: only what fails beside others that are read is a broken file
         raise fetch.FetchError(f"{fetch.site(provider['metadata'])} {(why or ['answers with errors'])[0]}: {len(batch)} documents wait for the next run")
     answers = lambda rows: _answers(a for a in rows if a["source_url"] in same_parser)
     before, after = answers(existing), answers(new_assertions)
     changes = Counter(drift.change(before[u], after[u]) for u in before.keys() & after.keys())
-    look = f"are kept until someone looks (`csaf --full --only \"{provider['name']}\"` accepts the change)"
     if (odd := drift.too_many(changes, len({a["source_url"] for a in existing}), "advisories")) and not accept:
-        raise drift.Held(f"{odd}: has their format changed? The stored rows {look}")
+        raise drift.Held(odd)
     if why:
         waiting = len(batch) - stats["fetched"] - stats["errors"]
         stats["remaining"] += waiting
@@ -804,7 +812,7 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
     sources = {a["source_url"] for a in kept}
     gone = sources - listed if listed and not unread else set()
     if len(gone) > max(3, len(sources) * GONE) and not accept:
-        stats["held"] = [f"{provider['name']}: {len(gone)} of {len(sources)} stored advisories are no longer in its list; their rows {look}"]
+        stats["held"] = [f"{provider['name']}: {len(gone)} of {len(sources)} stored advisories are no longer in its list; {_look(provider)}"]
         log(f"  ! {stats['held'][0]}")
     elif gone:
         log(f"  {len(gone)} withdrawn, e.g. {sorted(gone)[0]}")
@@ -822,12 +830,15 @@ def crawl_provider(provider: dict, *, catalog: Catalog, data_dir: Path,
 
 
 def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str] | None = None,
-          max_fetch: int | None = None, minutes: float | None = None, discover: bool = True, accept: bool = False, again: set[str] | None = None, log=print) -> list[dict]:
+          max_fetch: int | None = None, minutes: float | None = None, discover: bool = True, full: bool = False, accept: bool = False,
+          again: set[str] | None = None, log=print) -> list[dict]:
     """Read every provider, or those in `only`: one that is read `apart` has to be named. After `minutes` no new file is asked for, and the rest
     waits for the next run. Every day starts with another provider then, so that a slow one doesn't cost the same ones their turn each time.
-    With `again`, only the advisories at these addresses are read, and no provider without one of them is asked for anything.
+    With `again`, only the advisories at these addresses are read, and no provider without one of them is asked for anything. With `accept` the news is
+    taken in however much it turns around; with `full` as well, and the watchlist's advisories are read again.
     A result with an `error` is a provider that was not read: with `waits` when only the time was up, with `held` when somebody has to look, because the
     news isn't believed or because there has been none for a week (data/state/unread.json has the first day of each that wasn't read)."""
+    accept = accept or full
     until = time.monotonic() + 60 * minutes if minutes else None
     results = []
     unread_path, today = data_dir / "state" / "unread.json", datetime.now(timezone.utc).date()
@@ -840,7 +851,14 @@ def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str
     for p in providers:
         if not any(o.lower() in p["name"].lower() for o in only) if only else p.get("apart"):
             continue
-        if again is not None and not again & _read_so_far(data_dir, p)[1].keys():
+        place, so_far = _read_so_far(data_dir, p)
+        if so_far.get(HELD) and not accept:                       # nothing more is read, whether there is time left for the others or not
+            if again is None:
+                what = f"{drift.told(so_far[HELD])}; {_look(p)}"
+                log(f"- {p['name']}\n  ! {what}")
+                results.append({"provider": p["name"], "error": what, "held": [f"{p['name']}: {what}"]})
+            continue
+        if again is not None and not again & so_far.keys():
             continue
         log(f"- {p['name']} ({p.get('mode', 'full')})")
         where = fetch.site(p["metadata"])
@@ -849,15 +867,19 @@ def crawl(config_path: Path, *, catalog: Catalog, data_dir: Path, only: list[str
                 raise fetch.NoTime("this run had no time left for it")
             if where in silent:
                 raise fetch.FetchError(f"{where} did not answer")
-            st = crawl_provider(p, catalog=catalog, data_dir=data_dir, max_fetch=max_fetch, until=until, accept=accept, again=again, log=log)
+            st = crawl_provider(p, catalog=catalog, data_dir=data_dir, max_fetch=max_fetch, until=until, full=full, accept=accept, again=again, log=log)
         except Exception as e:  # noqa: BLE001 - nor does one vendor's odd list stop the others
             silent |= {where} if isinstance(e, fetch.NoAnswer) else set()
             what = str(e) if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
-            since = unread.setdefault(p["name"], today.isoformat()) if again is None else today.isoformat()
-            if long := (today - date.fromisoformat(since)).days >= drift.SILENT:
-                what = f"not read any more since {since}: {what}"
+            if held := isinstance(e, drift.Held):
+                _write_state(place, {**so_far, HELD: drift.mark(today.isoformat(), what)})
+                what += f"; {_look(p)}"
+            else:
+                since = unread.setdefault(p["name"], today.isoformat()) if again is None else today.isoformat()
+                if long := (today - date.fromisoformat(since)).days >= drift.SILENT:
+                    what = f"not read any more since {since}: {what}"
             log(f"  ! skipped: {what}")
-            results.append({"provider": p["name"], "error": what, **({"held": [f"{p['name']}: {what}"]} if long or isinstance(e, drift.Held) else {}),
+            results.append({"provider": p["name"], "error": what, **({"held": [f"{p['name']}: {what}"]} if held or long else {}),
                             **({"waits": True} if isinstance(e, fetch.NoTime) else {})})
             continue
         if again is None:

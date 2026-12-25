@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable, Iterable, Iterator, NamedTuple
+from typing import Callable, Collection, Iterable, Iterator, NamedTuple
 
 from . import cvebase, fetch
 from .build import name_shard
@@ -389,10 +389,10 @@ class Shown(NamedTuple):
         return out if self.right else out + ["none of the known answers is on the site"]
 
 
-def published(known: list[dict], census: Census, get: Callable[[str], object], *, lists: bool = True) -> Shown:
+def published(known: list[dict], census: Census, get: Callable[[str], object], *, lists: bool = True, copies: Collection[str] = ()) -> Shown:
     """What the site shows for the known answers: a CVE's page, a product's list and the watchlist's rows. It has to be what the stored statements
     say. So an advisory that its vendor has changed since it was read doesn't keep the site from being published: `audit` lists it. `get` reads one
-    of the site's data files; without `lists` no product's list is asked for."""
+    of the site's data files; without `lists` no product's list is asked for. `copies` are the feeds that republish what vendors say."""
     components = {cve: c["id"] for c in get("meta.json")["components"] for incident in c["incidents"] for cve in incident["cves"]}
     todo = sorted((cve_key(cve), cve, n) for n, a in enumerate(known) for cve in a["cves"])
     out, listed_as = Shown(0, [], [], defaultdict(Counter), []), []
@@ -414,10 +414,13 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
         now: dict[str, set[str]] = defaultdict(set)              # product -> what the page says it has from this advisory or feed
         page: dict[str, set[str]] = defaultdict(set)             # a product's address on the site -> and from all of them
         leads: dict[str, set[str]] = defaultdict(set)            # product -> its address
+        repeated: set[str] = set()                               # the addresses that a copy lists as affected
         for feed, _, groups, *_ in block["c"].get(cve.split("-")[2], {}).get("s", ()):
             for status, numbers, _, *document in groups:
                 for supplier, product, at in (block["p"][i] for i in unpack(numbers)):
                     page[at].add(status)
+                    if status == "l" and feed in copies:
+                        repeated.add(at)
                     if (block["d"][document[0]][2] if document else feed) == where:
                         for name in (product_key(supplier, product), product):         # the site may write the supplier in another way
                             now[name].add(status)
@@ -438,7 +441,11 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
                 out.wrong.append(f"{what}: the watchlist shows \"{', '.join(sorted(listed))}\", and {where} says \"{words(expected)}\"")
             elif name in now or listed:
                 right, found[n] = right + 1, True
-                listed_as += [(name_shard(at, SHARDS), at, cve, frozenset(page[at]), frozenset(frozenset(page[r]) for r in releases_of(at, sorted(page)))) for at in leads.get(name, ())]
+                for at in leads.get(name, ()):
+                    releases = [frozenset(page[r]) for r in releases_of(at, sorted(page))]
+                    repeats = at in repeated and page[at] == {"l"} and any(said - set("pnx") for said in releases)       # as in _write_products
+                    own = frozenset() if repeats else frozenset(page[at])
+                    listed_as.append((name_shard(at, SHARDS), at, cve, own, frozenset(releases)))
             else:
                 found.setdefault(n, False)
                 out.missing.append(f"{what}, from {where}")
@@ -456,8 +463,8 @@ def published(known: list[dict], census: Census, get: Callable[[str], object], *
             out.wrong.append(f"{cve} {key}: the product has no list of its CVEs")
         if entry:
             each, of_releases = {min(s, key=WORST.index) for s in (said, *releases) if s}, frozenset().union(*releases)
-            in_part = each >= {"f", "l"} and not each & set(OPEN) and bool(said & {"f", "l"})      # one has a fix, and of another nobody says it
-            if (said | of_releases).intersection(OPEN):          # the worst answer for the product or any of its releases stands in the list
+            in_part = each >= {"f", "l"} and not each & set(OPEN) and (not said or bool(said & {"f", "l"}))      # one has a fix, and of another nobody says it
+            if not said or (said | of_releases).intersection(OPEN):      # the worst answer for the product or any of its releases stands in the list
                 said |= of_releases
             short, worst = cve[4:], min(said, key=WORST.index)
             shows = "n" if short in entry.get("n", ()) else entry["t"][entry["v"].index(short)] if short in entry["v"] else ""

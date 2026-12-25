@@ -147,6 +147,9 @@ def test_a_product_with_a_part_that_is_open_isnt_cleared():
     ([("20261005", "SnapCenter moved to Affected Products"), ("20261012", "SnapCenter moved to Products Not Affected")], ("n", "")),
     ([("20261005", "SnapCenter moved to Affected Products"), ("20261005", "SnapCenter moved to Products Not Affected after additional review")], ("n", "")),
     ([("20261005", "SnapCenter added to Software Versions and Fixes"), ("20261012", "SnapCenter moved from Software Versions and Fixes to Workarounds as it is tracked as Not Affected")], ("n", "")),
+    # both in one note, in whatever order: the list has the last word
+    ([("20261005", "After additional review SnapCenter moved to Products Not Affected, SnapCenter moved to Affected Products, Final status")], ("n", "")),
+    ([("20261005", "SnapCenter moved to Affected Products, SnapCenter moved to Products Not Affected")], ("n", "")),
     # still looked at then, about something else, or about another product
     ([("20261005", "SnapCenter moved to Products Under Investigation")], ("n", "")),
     ([("20261005", "SnapCenter added to Workarounds, StorageGRID added to Software Versions and Fixes")], ("n", "")),
@@ -177,6 +180,12 @@ def test_a_note_on_a_product_with_a_former_name_or_with_models():
     ("SnapCenter 6.1P1 and 6.2 removed from Software Versions and Fixes", 'NetApp\'s note of 5 Oct 2026: "SnapCenter 6.1P1 and 6.2 removed from Software Versions and Fixes"'),
     ("SnapCenter moved to Affected Products", ""), ("SnapCenter moved from Products Under Investigation", ""), ("SnapCenter removed from Workarounds", ""),
     ("SnapCenter Plug-in for VMware vSphere moved to Products Not Affected", ""),
+    # more than one thing about it: what isn't on the lists of today is told, and of two that contradict each other nothing
+    ("SnapCenter moved to Affected Products, SnapCenter added to Software Versions and Fixes",
+     'NetApp\'s note of 5 Oct 2026 says "added to Software Versions and Fixes", which has no fix for it'),
+    ("SnapCenter moved to Affected Products, SnapCenter moved to Products Not Affected", ""), ("SnapCenter moved to Products Not Affected, SnapCenter moved to Affected Products", ""),
+    ("SnapCenter 6.1 added to Software Versions and Fixes, SnapCenter 6.0 removed from Software Versions and Fixes",
+     'NetApp\'s note of 5 Oct 2026 says "added to Software Versions and Fixes", which has no fix for it'),
 ])
 def test_a_note_that_contradicts_the_list_of_affected_products_is_told(note, detail):
     """The list counts, but who reads "affected" with no word on a fix wants to know that NetApp has said something else."""
@@ -184,6 +193,15 @@ def test_a_note_that_contradicts_the_list_of_affected_products_is_told(note, det
     assert _said(affected)[A]["SnapCenter"] == {("a", detail)}
     fixed = affected | {"kb_fixes": [_fix("SnapCenter", f"{SITE}/x/downloads-tab/download/1/6.3")]}
     assert _said(fixed)[A]["SnapCenter"] == {("f", "fixed in 6.3")}
+
+
+def test_a_note_that_names_the_cve_is_not_about_the_others_alone():
+    """ntap-20160722-0001 moved ONTAP to the products not affected, "vulnerable only to CVE-2016-4954", and has it as one affected by that CVE."""
+    note = ("20261005", f"SnapCenter moved to Products Not Affected after additional review. It was found to be vulnerable only to {B}.")
+    said = _said(_advisory([A, B], ["SnapCenter"], notes=[note], impact=f"SnapCenter: Affected in all Full Support versions: {B}"))
+    told = 'NetApp\'s note of 5 Oct 2026 says "moved to Products Not Affected", its list still says affected'
+    assert said[B]["SnapCenter"] == {("a", "")} and said[A]["SnapCenter"] == {("a", f"{told}; the text doesn't name this CVE for it")}
+    assert _said(_advisory([B], ["SnapCenter"], notes=[note]))[B]["SnapCenter"] == {("a", told)}
 
 
 def test_what_netapp_no_longer_calls_a_flaw_is_not_in_part_affected():
@@ -573,7 +591,8 @@ def test_a_publisher_that_settles_hundreds_at_once_isnt_held_back(tmp_path, monk
     assert "error" not in night(False, 0)
     assert "another answer" in night(False, 15, **both)["held"][0]
     assert "error" not in night(True, 15, **both)
-    assert "84 of 100 advisories that were under investigation have an answer at once" in night(True, 99, **both)["held"][0]
+    assert "75 of 100 advisories that were under investigation have an answer at once" in night(True, 90, **both)["held"][0]
+    assert 'hardly a statement says "under investigation" (85 did, and 1 do now)' in night(True, 99, **both)["held"][0]
     assert "held" in night(True, 99, affected=["StorageGRID"], clear=["SnapCenter"])
     by_cve = {cve: {g[0] for g in groups} for cve, _, groups, *_ in Store(data / "statements" / "netapp").entries(2026)}
     assert [by_cve[c] for c in (cves[0], cves[-1])] == [{"n"}, {"i", "n"}]

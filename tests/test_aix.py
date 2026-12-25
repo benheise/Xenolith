@@ -122,7 +122,8 @@ def test_the_releases_share_the_page_of_their_product():
     ("Java", "Java8:<8.0.0.815 Java7.jre:<7.0.0.705", "See Bulletin", "Java SDK <7.0.0.705, <8.0.0.815; fix in the bulletin"),
     ("Python39", "python3.9.base:3.9.0.0-3.9.24.0", "python-3.11.16.0.tar.Z", "Python 3.9.0.0-3.9.24.0; fixed in 3.11.16.0"),
     ("Openssh", "openssh.base:4.0.0.5200-6.0.0.6106", "OpenSSH_6.0.0.6107.tar.Z DEPRECATED::6201_mfix", "OpenSSH 4.0.0.5200-6.0.0.6106; fixed in 6.0.0.6107"),
-    ("zlib :: zlibNX", "rpm.rte:4.9.1.3-4.15.1.1005 zlibNX.rte:7.3.0.0", "rpm.rte.4.15.1.1006 IJ41754s4a.220829.epkg.Z", "zlib, zlibNX filesets 4.9.1.3-4.15.1.1005, 7.3.0.0; fixed in 4.15.1.1006"),
+    ("zlib :: zlibNX", "rpm.rte:4.9.1.3-4.15.1.1005 zlibNX.rte:7.3.0.0", "rpm.rte.4.15.1.1006 IJ41754s4a.220829.epkg.Z",
+     "zlib, zlibNX filesets 4.9.1.3-4.15.1.1005, 7.3.0.0; fixed in 4.15.1.1006; interim fix for zlibNX"),
     # the number of BIND 9.18.28 for AIX 7.3, PostgreSQL's by the VIOS release that has it, and tmux 3.5 beside NTP
     ("BIND", "bind.rte:7.3.918.0-7.3.918.2800", "See Bulletin", "BIND filesets 7.3.918.0-7.3.918.2800; fix in the bulletin"),
     ("PostgreSQL", "ios.database.rte:7.3.4.0", "See Bulletin", "PostgreSQL filesets 7.3.4.0; fix in the bulletin"),
@@ -192,7 +193,7 @@ def test_a_bulletin_is_one_document_with_its_latest_date(tmp_path):
 def test_the_right_levels_are_levels_of_the_line_they_stand_for():
     lines = [(line, right) for said in aix.BULLETINS.values() for line, right in said.get("levels", {}).items() if right]
     assert lines and all(aix._line("vios" if "." in line else "aix", aix.level(right)) == line for line, right in lines)
-    assert {key for said in aix.BULLETINS.values() for key in said} <= {"ids", "more", "date", "levels", "apars", "versions", "workaround", "needs", "also", "really", "read", "only", "files"}
+    assert {key for said in aix.BULLETINS.values() for key in said} <= {"ids", "more", "date", "levels", "apars", "versions", "workaround", "needs", "also", "really", "read", "only", "files", "offer"}
     assert all(aix.APAR.fullmatch(apar) for said in aix.BULLETINS.values() for apar in said.get("apars", {}).values())
 
 
@@ -243,6 +244,22 @@ def test_a_cve_that_isnt_in_all_of_the_versions_gets_its_own(tmp_path):
     assert elsewhere == "OpenSSL 1.0.2.500-1.0.2.2104, 1.1.1.0-1.1.1.1201, 1.1.2.0-1.1.2.1201 (for 2 CVEs together); interim fix available"
     ntp = _row("NTPv4 :: tmux", filesets="ntp.rte:7.4.2.8100-7.4.2.8172 tmux.rte:3.5.1.0", apars="CVE-2026-63379 / CVE-2026-63381", cvss="", bulletin=SITE + "ntp_tmux_advisory15.asc")
     assert "tmux" in _said(tmp_path, ntp, cve="CVE-2026-63381")["AIX"][1] and "tmux" not in _said(tmp_path, ntp, cve="CVE-2026-63379")["AIX"][1]
+
+
+def test_the_fix_of_another_line_is_none_for_a_cve_that_only_one_has(tmp_path):
+    """CVE-2014-0198 is in OpenSSL 1.0.1 alone, and the bulletin has fixes for 0.9.8 too."""
+    row = _row("Openssl", filesets="openssl.base:1.0.1.500-1.0.1.510 openssl.base:0.9.8.401-0.9.8.2501", ifixes="openssl-1.0.1.511.tar.Z openssl-0.9.8.2502.tar.Z",
+               apars="CVE-2014-0198 / CVE-2014-0221", cvss="", bulletin=SITE + "openssl_advisory9.asc")
+    assert _said(tmp_path, row, cve="CVE-2014-0198") == {"AIX": ("f", "OpenSSL 1.0.1.500-1.0.1.510; fixed in 1.0.1.511")}
+    assert _said(tmp_path, row, cve="CVE-2014-0221") == {"AIX": ("f", "OpenSSL 0.9.8.401-0.9.8.2501, 1.0.1.500-1.0.1.510; fixed in 0.9.8.2502, 1.0.1.511")}
+
+
+def test_the_interim_fix_of_the_system_is_none_for_the_package_beside_it(tmp_path):
+    """The table names the interim fix for bos.net.tcp.bind under bind.rte too, for which the bulletin has "a new fileset that is available for download"."""
+    row = _row("BIND", filesets="bind.rte:7.3.916.0-7.3.916.2600", ifixes="IJ49093s7.231109.epkg.Z")
+    assert _said(tmp_path, row | {"bulletinUrl": SITE + "bind_advisory25.asc"}) == {
+        "AIX": ("f", "BIND filesets 7.3.916.0-7.3.916.2600; fixed in a newer fileset, which the bulletin links")}
+    assert _said(tmp_path, row | {"bulletinUrl": SITE + "bind_advisory26.asc"})["AIX"][1].endswith("; interim fix available")
 
 
 def test_the_versions_of_a_cves_own_are_columns_of_the_table():

@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "41 19 * * *"   # daily, 19:41 UTC: on a Patch Tuesday, after Microsoft's 18:00
   workflow_dispatch:
+    inputs:
+      accept:
+        description: "Take in the news that was held back: somebody has looked at it"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,6 +25,8 @@ jobs:
     timeout-minutes: 355      # GitHub ends a job after 360
     permissions:
       contents: write
+    env:
+      ACCEPT: ${{ inputs.accept && '--accept' || '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
@@ -37,13 +44,13 @@ jobs:
         id: csaf
         timeout-minutes: 65
         continue-on-error: true
-        run: python -m xenolith csaf --only Microsoft --no-discover --minutes 55
+        run: python -m xenolith csaf --only Microsoft --no-discover --minutes 55 $ACCEPT
 
       - name: Read what Microsoft says about every CVE (incremental)
         id: statements
         timeout-minutes: 250
         continue-on-error: true
-        run: python -m xenolith statements --only microsoft --only azurelinux --minutes 240
+        run: python -m xenolith statements --only microsoft --only azurelinux --minutes 240 $ACCEPT
 
       # Microsoft dates a file by the day. When it corrects one on the day it came out, between the two steps' turns, they disagree about a file that
       # neither would ask for again, and the audit below would hold back what is read every night from then on.
@@ -87,7 +94,11 @@ jobs:
             python -m xenolith audit --follow || {
               echo "held=true" >> "$GITHUB_OUTPUT"
               echo "::warning::Statements turned around that somebody had checked; nothing of tonight is saved until somebody has looked"
-              exit 0
+              # Only the mark of a source that was held back is, or the next night would forget why.
+              { grep -lE '"held": ?\{' data/state/statements/{microsoft,azurelinux}.json data/state/csaf/microsoft.json || true; } | tar -cf /tmp/held.tar -T -
+              git reset -q --hard
+              git clean -fdq data
+              tar -xf /tmp/held.tar
             }
             git add data catalog/known_answers.jsonl
             if git diff --cached --quiet; then

@@ -104,8 +104,11 @@ def cmd_csaf(args) -> int:
         n = csaf.stamp_existing(ROOT / "catalog" / "csaf_providers.yaml", DATA)
         print(f"csaf: provenance added to {n} stored statements")
         return 0
+    if args.accept and not args.only:
+        print("csaf: --accept needs --only: somebody has looked at the news of one source")
+        return 2
     results = csaf.crawl(ROOT / "catalog" / "csaf_providers.yaml", catalog=cat, data_dir=DATA,
-                         only=args.only, max_fetch=args.max_fetch, minutes=args.minutes, discover=not args.no_discover, accept=args.full, again=_addresses(args.again))
+                         only=args.only, max_fetch=args.max_fetch, minutes=args.minutes, discover=not args.no_discover, full=args.full, accept=args.accept, again=_addresses(args.again))
     failed = [r for r in results if "error" in r]
     print(f"{len(results) - len(failed)} providers crawled, {len(failed)} not read")
     for r in failed:
@@ -122,8 +125,11 @@ def cmd_statements(args) -> int:
     if args.only and set(args.only) - known:
         print(f"statements: no feed called {', '.join(sorted(set(args.only) - known))}; there are {', '.join(sorted(known))}")
         return 2
+    if args.accept and not (args.only and (args.provider or "vendors" not in args.only)):
+        print("statements: --accept needs --only, and for the vendors' advisories --provider: somebody has looked at the news of one source")
+        return 2
     results = feeds.run(config, ROOT / "catalog" / "csaf_providers.yaml", DATA, tracked=set(catalog_mod.load().cve_ids),
-                        only=args.only, vendor=args.provider, full=args.full, max_fetch=args.max_fetch, local=Path(args.file) if args.file else None, minutes=args.minutes, again=_addresses(args.again))
+                        only=args.only, vendor=args.provider, full=args.full, accept=args.accept, max_fetch=args.max_fetch, local=Path(args.file) if args.file else None, minutes=args.minutes, again=_addresses(args.again))
     failed = [r for r in results if "error" in r]
     for r in failed:
         if "held" not in r:
@@ -282,9 +288,10 @@ def cmd_audit(args) -> int:
                 return 1
             known = random.Random(today).sample(known, min(len(known), args.sample or 40))        # each is a file or two to ask for
         live, feeds = args.site.startswith("http"), feeds_mod.load_config(ROOT / "catalog" / "statement_feeds.yaml")
-        shown = audit.published(known, audit.Census(DATA), audit.reader(args.site), lists=not live)
+        copies = {f["id"] for f in feeds if f.get("republished")}
+        shown = audit.published(known, audit.Census(DATA), audit.reader(args.site), lists=not live, copies=copies)
         listed = yaml.safe_load((ROOT / "catalog" / "csaf_providers.yaml").read_text(encoding="utf-8"))["providers"]
-        errors = shown.errors({f["id"] for f in feeds if f.get("republished")} | {p["name"] for p in listed if p.get("republished")})
+        errors = shown.errors(copies | {p["name"] for p in listed if p.get("republished")})
         print(f"{args.site}: shows {shown.right} of the known answers; {len(shown.missing)} are not on it, {len(shown.wrong)} are not what the census has")
         if shown.lost:                                    # a file that GitHub didn't hand out is no wrong statement
             print(*(f"::warning::{name}" for name in shown.lost[:5]), sep="\n")
@@ -778,7 +785,8 @@ def main(argv: list[str] | None = None) -> int:
 
     c = sub.add_parser("csaf", help="crawl CSAF providers for watchlist CVEs (incremental)")
     c.add_argument("--only", nargs="*", help="only providers whose name contains one of these strings")
-    c.add_argument("--full", action="store_true", help="read the watchlist's advisories again, and accept a provider whose advisories say something else at once, or are gone (with --only)")
+    c.add_argument("--accept", action="store_true", help="with --only: take in the news of a provider that was held back, after somebody has looked at it")
+    c.add_argument("--full", action="store_true", help="read the watchlist's advisories again, and take in whatever they say (with --only)")
     c.add_argument("--max-fetch", type=int, help="override per-provider fetch cap for this run")
     c.add_argument("--minutes", type=float, help="ask for no new file after this long; the rest waits for the next run")
     c.add_argument("--no-discover", action="store_true", help="skip aggregator discovery")
@@ -789,7 +797,8 @@ def main(argv: list[str] | None = None) -> int:
     st = sub.add_parser("statements", help="read vendors' statements about every CVE from catalog/statement_feeds.yaml (incremental)")
     st.add_argument("--only", action="append", metavar="ID", help="read only this feed (repeat for more)")
     st.add_argument("--provider", action="append", metavar="NAME", help="of the vendors' advisories, only those of providers with this in their name (repeat for more)")
-    st.add_argument("--full", action="store_true", help="read everything again, from the vendor's archive where there is one, and accept a feed that holds far less than before or says something else")
+    st.add_argument("--accept", action="store_true", help="with --only: take in the news of a feed that was held back, after somebody has looked at it")
+    st.add_argument("--full", action="store_true", help="read everything again, from the vendor's archive where there is one, and take in whatever it says")
     st.add_argument("--file", help="with --only: read the feed's archive or file from this path instead of downloading it")
     st.add_argument("--max-fetch", type=int, help="cap on files fetched per feed or provider this run")
     st.add_argument("--minutes", type=float, help="ask for no new file after this long; the rest waits for the next run")

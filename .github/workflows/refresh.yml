@@ -95,15 +95,18 @@ jobs:
           fi
 
       # The code passed this check a moment ago, so what fails here comes from a vendor: an advisory that says something else and is dated as before.
-      # The run goes on with yesterday's statements, and ends red (the last job), which is how somebody hears of it.
+      # The run goes on with yesterday's statements, and ends red (the last job), which is how somebody hears of it. A source that was held back in the
+      # steps above keeps its place: its statements are yesterday's anyway, and without the mark in it the next night would forget why.
       - name: Compare what was read with the known answers
         id: known
         run: |
           python -m xenolith audit --follow || {
             echo "held=true" >> "$GITHUB_OUTPUT"
             echo "::warning::Statements turned around that somebody had checked; keeping yesterday's until somebody has looked"
+            { grep -lE '"held": ?\{' data/state/statements/*.json data/state/csaf/*.json || true; } | tar -cf /tmp/held.tar -T -
             git checkout -- data/statements data/state/statements data/assertions/csaf data/state/csaf
             git clean -fdq data/statements data/state/statements data/assertions/csaf data/state/csaf
+            tar -xf /tmp/held.tar
           }
 
       - name: Parse vendor third-party notices (incremental)

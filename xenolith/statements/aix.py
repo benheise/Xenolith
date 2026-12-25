@@ -40,6 +40,7 @@ NTPV4_STEPS = "NTPv4: no service pack has the fix, the bulletin links an install
 #   needs       what the fix doesn't do alone, on these products and for these CVEs (none: on all, for all)
 #   only        what a row says for a CVE that isn't in all of the versions or packages that the table has for the bulletin's CVEs together
 #   files       fixes that the table leaves out
+#   offer       what the fix of the bulletin's package is, where the table names the interim fix of another fileset
 #   also        releases that the bulletin has fixes for and that the table leaves out, in whole or in part
 #   really      the bulletin that the row is about, where the table links another one
 # They were read on this day. When the table has a newer row of a bulletin, the worse of two answers counts, the entry's and that of the table without it, and
@@ -59,6 +60,7 @@ BULLETINS: dict[str, dict] = {
     "bind_advisory13.asc": {"also": {"VIOS 2.2": "fixed in 2.2.3.90, 2.2.4.40, 2.2.5.20 (APAR IV89828)"}},
     "bind_advisory16.asc": {"also": {"VIOS 2.2": "interim fix for 2.2.6 (APAR IV98826)"}},
     "bind_advisory20.asc": {"levels": {"3.1.3": "3.1.3.20"}},
+    "bind_advisory25.asc": {"offer": "fixed in a newer fileset, which the bulletin links"},
     "efs_advisory.asc": {"levels": {"7200-05": "7200-05-03-2147"}},
     "freebsd_advisory.asc": {"levels": {"7100-04": "7100-04-08", "7200-01": "7200-01-06", "7200-02": "7200-02-04"}},
     "fuser_advisory.asc": {"also": {"AIX 6.1": "fixed in 6100-06-11, 6100-07-07, 6100-08-02 (APAR IV28151, IV28749, IV29289)",
@@ -68,7 +70,7 @@ BULLETINS: dict[str, dict] = {
     "java_apr2014_advisory.asc": {"versions": {"5.0.0.0-5.0.0.575": "<5.0.0.575", "6.0.0.0-6.0.0.455": "<6.0.0.455", "7.0.0.0-7.0.0.130": "<7.0.0.130", "7.1.0.0-7.1.0.10": "<7.1.0.10"}},
     "java_jul2014_advisory.asc": {"versions": {"5.0.0.0-5.0.0.579": "<5.0.0.579", "6.0.0.0-6.0.0.459": "<6.0.0.459", "7.0.0.0-7.0.0.134": "<7.0.0.134", "7.1.0.0-7.1.0.14": "<7.1.0.14"}},
     "java_april2016_advisory.asc": {"versions": {"<6.0.0.560": "<6.0.0.561"}},
-    "java_oct2015_advisory.asc": {"workaround": {"CVE-2015-4911": "IBM points to a setting, not to an update: the property javax.xml.stream.supportDTD"}},
+    "java_oct2015_advisory.asc": {"workaround": {"CVE-2015-4911": "\"addressed by IBM in June 2008\", the bulletin points to a setting: the property javax.xml.stream.supportDTD"}},
     "java_oct2016_advisory.asc": {"ids": {"CVE-2016-5582": ""}},                                  # "does NOT impact AIX"
     "java_oct2017_advisory.asc": {"ids": {"CVE-2017-10165": "CVE-2016-10165"}},
     "java_jan2019_advisory.asc": {"date": "20190416"},
@@ -222,9 +224,9 @@ def _instead(fileset: str, versions: str, issued: str) -> str:
     return next((instead for start, below, since, instead in ENDED if fileset.startswith(start) and last < below and since <= issued), "")
 
 
-def _package(row: dict[str, str], cves: int, room: int) -> Iterator[tuple[str, str]]:
-    """What a row says about a package, with its status: "OpenSSH 9.2.112.0-9.7.3013.1000; interim fix available". The versions are those of all its CVEs together,
-    and as many of them as there is room for."""
+def _package(row: dict[str, str], cves: int, room: int, offer: str = "") -> Iterator[tuple[str, str]]:
+    """What a row says about a package, with its status: "OpenSSH 9.2.112.0-9.7.3013.1000; interim fix available", or what the bulletin offers. The versions are
+    those of all its CVEs together, and as many of them as there is room for."""
     names = [PACKAGES.get(n.lower(), n) for n in map(str.strip, row["versions"].split("::"))]
     name = ", ".join(names) + (" filesets" if names != ["RPM"] and any(OWN_NUMBERS.match(x) and ":" in x for x in row["filesets"].split()) else "")
     affected: dict[str, set[str]] = defaultdict(set)                 # by what IBM advises instead of a fix
@@ -232,10 +234,16 @@ def _package(row: dict[str, str], cves: int, room: int) -> Iterator[tuple[str, s
         fileset, *versions = told.split(":")
         for v in versions:
             affected[_instead(fileset, v, row["issued"])].add("-".join(dict.fromkeys(v.strip(".").split("-"))))
-    fixed = {m[1] for x in _files(row) if (m := re.fullmatch(r"[A-Za-z]+(?:[-_.][A-Za-z]+)*[-_.](\d+(?:\.\d+)+)(?:\.tar\.Z)?", x))}       # openssh-7.5.102.1100.tar.Z
+    fixed = {m[2]: m[1] for x in _files(row) if (m := re.fullmatch(r"([A-Za-z]+(?:[-_.][A-Za-z]+)*)[-_.](\d+(?:\.\d+)+)(?:\.tar\.Z)?", x))}   # openssh-7.5.102.1100.tar.Z
+    if not offer and fixed:
+        line = lambda v: version_numbers(v)[:3]                      # with a CVE that only OpenSSL 1.0.1 has, the row's fix for 0.9.8 has no part in it
+        lines = [line(v.rpartition("-")[2]) for versions in affected.values() for v in versions]
+        offer = f"fixed in {some(_in_order([v for v in fixed if line(v) in lines] or fixed), 4)}"
+        if any(".epkg." in x for x in _files(row)):                  # "rpm.rte.4.15.1.1006", and an interim fix for zlibNX.rte
+            offer += f"; interim fix for {', '.join(dict.fromkeys(x.split('.')[0] for x in row['filesets'].split() if x.split(':')[0] not in fixed.values()))}"
     for instead, versions in sorted(affected.items()) or [("", set())]:
-        offer = f"out of support, IBM advises {instead}" if instead else f"fixed in {some(_in_order(fixed), 4)}" if fixed else _offer([row])
-        says = [" ".join(filter(None, (name, some(_in_order(versions), keep), f"(for {cves} CVEs together)" if versions and cves > 1 else ""))) + f"; {offer}" for keep in range(8, 0, -1)]
+        about = f"out of support, IBM advises {instead}" if instead else offer or _offer([row])
+        says = [" ".join(filter(None, (name, some(_in_order(versions), keep), f"(for {cves} CVEs together)" if versions and cves > 1 else ""))) + f"; {about}" for keep in range(8, 0, -1)]
         yield "d" if instead else "f", next((text for text in says if len(text) <= room), says[-1])
 
 
@@ -295,7 +303,8 @@ def _statements(rows: list[dict[str, str]], said: dict, seen: set[Level]) -> dic
                 releases[cve, _outlook(r), r["product"], at[-1].release, all(x.startswith(NTPV4) for x in r["filesets"].split()) and bool(r["filesets"])].append(r)
             else:
                 own, sorted_out = said.get("only", {}).get(cve), bool(said.get("only"))            # with those, the versions of the row are the other CVEs' own
-                for status, detail in _package(r | own if own else r, 1 if sorted_out else len(cves), DETAIL_LIMIT - (len(needs) + 2 if needs else 0)):
+                room = DETAIL_LIMIT - (len(needs) + 2 if needs else 0)
+                for status, detail in _package(r | own if own else r, 1 if sorted_out else len(cves), room, said.get("offer", "")):
                     for system in systems:
                         add(cve, status, detail, system)
     for (cve, status, system, release, ntpv4), about in releases.items():
