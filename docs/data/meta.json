@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T14:50:10Z",
+ "built": "2026-12-26T14:08:53Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -60,9 +60,9 @@
     "actk": "epss",
     "rw": true,
     "sev": "ssvc",
-    "t": 91,
+    "t": 90,
     "x": 40.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 11.0,
     "s": 14.8,
     "basis": "kev",
@@ -99,7 +99,7 @@
      "s": 9.8,
      "e": 0.9984,
      "k": "2026-12-09",
-     "t": 91
+     "t": 90
     }
    ],
    "cvss": 9.8,
@@ -161,7 +161,7 @@
     "due": "2026-12-12",
     "rw": true
    },
-   "sight30": 51,
+   "sight30": 53,
    "hp": {
     "iis": [
      59,
@@ -199,22 +199,22 @@
    "note": "A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November).",
    "flagged": [],
    "flagged_total": 0,
-   "products": 29,
+   "products": 30,
    "unfixed": 13,
    "score": {
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
-    "t": 85,
+    "t": 84,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 10.5,
     "s": 14.2,
     "basis": "kev",
     "dev": "2026-12-11",
     "devk": "kev",
     "v": "CVE-2026-140097",
-    "n": 29,
+    "n": 30,
     "u": 13
    },
    "cisa": {
@@ -244,7 +244,7 @@
      "s": 9.1,
      "e": 0.59478,
      "k": "2026-12-11",
-     "t": 85
+     "t": 84
     }
    ],
    "cvss": 9.1,
@@ -309,7 +309,7 @@
    "own": {
     "due": "2026-12-14"
    },
-   "sight30": 24,
+   "sight30": 25,
    "st": {
     "a": 13,
     "f": 5,
@@ -472,7 +472,7 @@
     "sev": "ssvc",
     "t": 81,
     "x": 35.0,
-    "r": 23.9,
+    "r": 23.4,
     "p": 12.2,
     "s": 10.0,
     "basis": "kev",
@@ -586,7 +586,146 @@
    },
    "prev": [
     4,
-    82
+    81
+   ]
+  },
+  {
+   "c": "tomcat",
+   "component": "Apache Tomcat",
+   "title": "Trailer header request smuggling",
+   "cves": [
+    "CVE-2023-45648"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 61,
+   "unfixed": 23,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 81,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 12.7,
+    "s": 7.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2023-45648",
+    "n": 61,
+    "u": 23
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial",
+     "ts": "2026-12-17"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.27812,
+   "scores": [
+    {
+     "v": "CVE-2023-45648",
+     "s": 5.3,
+     "e": 0.27812,
+     "k": "2026-12-16",
+     "t": 81
+    }
+   ],
+   "cvss": 5.3,
+   "head": [
+    "Apache Tomcat",
+    "Trailer header request smuggling"
+   ],
+   "ev": {
+    "e": 0.27812,
+    "pc": 0.98193,
+    "s": [
+     0.0683,
+     0.0683,
+     0.0683,
+     0.0683,
+     0.0683,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0588,
+     0.0588,
+     0.2519,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781
+    ],
+    "from": "2026-11-26",
+    "d": [
+     0.0,
+     0.0,
+     0.20983
+    ]
+   },
+   "dues": [
+    "2026-12-19"
+   ],
+   "due": "2026-12-19",
+   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
+   "pub": "2023-10-10",
+   "tree": [
+    "Attend",
+    "Attend",
+    "Act"
+   ],
+   "cv": {
+    "score": 5.3,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+   },
+   "k": "2026-12-16",
+   "own": {
+    "due": "2026-12-19"
+   },
+   "sight30": 3,
+   "st": {
+    "a": 23,
+    "f": 20,
+    "n": 17
+   },
+   "prev": [
+    7,
+    80
    ]
   },
   {
@@ -731,7 +870,7 @@
     "n": 28
    },
    "prev": [
-    6,
+    5,
     80
    ]
   },
@@ -862,147 +1001,8 @@
     "n": 1
    },
    "prev": [
-    7,
+    6,
     80
-   ]
-  },
-  {
-   "c": "tomcat",
-   "component": "Apache Tomcat",
-   "title": "Trailer header request smuggling",
-   "cves": [
-    "CVE-2023-45648"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 60,
-   "unfixed": 23,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 80,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 12.6,
-    "s": 7.8,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2023-45648",
-    "n": 60,
-    "u": 23
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "partial",
-     "ts": "2026-12-17"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.27812,
-   "scores": [
-    {
-     "v": "CVE-2023-45648",
-     "s": 5.3,
-     "e": 0.27812,
-     "k": "2026-12-16",
-     "t": 80
-    }
-   ],
-   "cvss": 5.3,
-   "head": [
-    "Apache Tomcat",
-    "Trailer header request smuggling"
-   ],
-   "ev": {
-    "e": 0.27812,
-    "pc": 0.98193,
-    "s": [
-     0.0683,
-     0.0683,
-     0.0683,
-     0.0683,
-     0.0683,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0506,
-     0.0506,
-     0.0506,
-     0.0506,
-     0.0588,
-     0.0588,
-     0.2519,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781
-    ],
-    "from": "2026-11-26",
-    "d": [
-     0.0,
-     0.0,
-     0.20983
-    ]
-   },
-   "dues": [
-    "2026-12-19"
-   ],
-   "due": "2026-12-19",
-   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
-   "pub": "2023-10-10",
-   "tree": [
-    "Attend",
-    "Attend",
-    "Act"
-   ],
-   "cv": {
-    "score": 5.3,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
-   },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
-   },
-   "sight30": 3,
-   "st": {
-    "a": 23,
-    "f": 20,
-    "n": 17
-   },
-   "prev": [
-    5,
-    81
    ]
   },
   {
@@ -1020,7 +1020,7 @@
    "note": "Two of the July 2024 mod_rewrite \"confusion\" flaws, both in CISA KEV (CVE-2024-38474 since 16 December 2026). CVE-2024-38475 needs rules whose substitution starts with a backreference or variable; CVE-2024-38474 needs rules that capture and substitute unsafely, so an encoded question mark reaches s…",
    "flagged": [],
    "flagged_total": 0,
-   "products": 46,
+   "products": 47,
    "unfixed": 2,
    "score": {
     "act": 1.0,
@@ -1035,7 +1035,7 @@
     "dev": "2026-12-16",
     "devk": "kev",
     "v": "CVE-2024-38474",
-    "n": 46,
+    "n": 47,
     "u": 2
    },
    "cisa": {
@@ -1151,144 +1151,6 @@
    },
    "prev": [
     8,
-    79
-   ]
-  },
-  {
-   "c": "iis",
-   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
-   "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
-   "cves": [
-    "CVE-2026-105519"
-   ],
-   "level": "exploited",
-   "date": "2026-12-10",
-   "kev": "2026-12-10",
-   "kev_cves": 1,
-   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authenti…",
-   "flagged": [
-    {
-     "k": "microsoft/internet-information-services",
-     "s": "Microsoft",
-     "p": "Internet Information Services (IIS)",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 79,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 79,
-    "x": 35.0,
-    "r": 24.5,
-    "p": 8.8,
-    "s": 10.3,
-    "basis": "kev",
-    "dev": "2026-12-10",
-    "devk": "kev",
-    "v": "CVE-2026-105519",
-    "n": 79,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total",
-     "ts": "2026-12-11"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.9918,
-   "scores": [
-    {
-     "v": "CVE-2026-105519",
-     "s": 8.1,
-     "e": 0.9918,
-     "k": "2026-12-10",
-     "t": 79
-    }
-   ],
-   "cvss": 8.1,
-   "head": [
-    "Microsoft IIS and HTTP.sys",
-    "Path-equivalence access bypass"
-   ],
-   "ev": {
-    "e": 0.9918,
-    "pc": 0.99936,
-    "s": [
-     0.0948,
-     0.5547,
-     0.5547,
-     0.5547,
-     0.8794,
-     0.9576,
-     0.9857,
-     0.9918,
-     0.9918,
-     0.9918,
-     0.9918,
-     0.9918,
-     0.9918,
-     0.9918,
-     0.9918
-    ],
-    "from": "2026-12-11",
-    "d": [
-     0.0,
-     0.0,
-     null
-    ]
-   },
-   "dues": [
-    "2026-12-13"
-   ],
-   "due": "2026-12-13",
-   "d": "Improper resolution of path equivalence in Microsoft Internet Information Services allows an unauthorized attacker to execute code over a network.",
-   "pub": "2026-12-10",
-   "tree": [
-    "Track",
-    "Attend",
-    "Act"
-   ],
-   "euvd": {
-    "id": "EUVD-2026-153468",
-    "added": "2026-12-10"
-   },
-   "cv": {
-    "score": 8.1,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C"
-   },
-   "k": "2026-12-10",
-   "own": {
-    "due": "2026-12-13"
-   },
-   "sight30": 13,
-   "rep": "2026-12-10",
-   "st": {
-    "a": 1,
-    "r": 4,
-    "f": 72,
-    "n": 2
-   },
-   "prev": [
-    9,
     79
    ]
   },
@@ -1428,6 +1290,144 @@
    "prev": [
     10,
     78
+   ]
+  },
+  {
+   "c": "iis",
+   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
+   "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
+   "cves": [
+    "CVE-2026-105519"
+   ],
+   "level": "exploited",
+   "date": "2026-12-10",
+   "kev": "2026-12-10",
+   "kev_cves": 1,
+   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authenti…",
+   "flagged": [
+    {
+     "k": "microsoft/internet-information-services",
+     "s": "Microsoft",
+     "p": "Internet Information Services (IIS)",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 79,
+   "unfixed": 1,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 78,
+    "x": 35.0,
+    "r": 23.9,
+    "p": 8.8,
+    "s": 10.3,
+    "basis": "kev",
+    "dev": "2026-12-10",
+    "devk": "kev",
+    "v": "CVE-2026-105519",
+    "n": 79,
+    "u": 1
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total",
+     "ts": "2026-12-11"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.9918,
+   "scores": [
+    {
+     "v": "CVE-2026-105519",
+     "s": 8.1,
+     "e": 0.9918,
+     "k": "2026-12-10",
+     "t": 78
+    }
+   ],
+   "cvss": 8.1,
+   "head": [
+    "Microsoft IIS and HTTP.sys",
+    "Path-equivalence access bypass"
+   ],
+   "ev": {
+    "e": 0.9918,
+    "pc": 0.99936,
+    "s": [
+     0.0948,
+     0.5547,
+     0.5547,
+     0.5547,
+     0.8794,
+     0.9576,
+     0.9857,
+     0.9918,
+     0.9918,
+     0.9918,
+     0.9918,
+     0.9918,
+     0.9918,
+     0.9918,
+     0.9918
+    ],
+    "from": "2026-12-11",
+    "d": [
+     0.0,
+     0.0,
+     null
+    ]
+   },
+   "dues": [
+    "2026-12-13"
+   ],
+   "due": "2026-12-13",
+   "d": "Improper resolution of path equivalence in Microsoft Internet Information Services allows an unauthorized attacker to execute code over a network.",
+   "pub": "2026-12-10",
+   "tree": [
+    "Track",
+    "Attend",
+    "Act"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-153468",
+    "added": "2026-12-10"
+   },
+   "cv": {
+    "score": 8.1,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C"
+   },
+   "k": "2026-12-10",
+   "own": {
+    "due": "2026-12-13"
+   },
+   "sight30": 13,
+   "rep": "2026-12-10",
+   "st": {
+    "a": 1,
+    "r": 4,
+    "f": 72,
+    "n": 2
+   },
+   "prev": [
+    9,
+    79
    ]
   },
   {
@@ -1710,8 +1710,7 @@
    },
    "sight30": 3,
    "st": {
-    "a": 1,
-    "f": 1
+    "a": 1
    },
    "prev": [
     12,
@@ -1751,8 +1750,8 @@
    "unfixed": 38,
    "score": {
     "like": 0.9065,
-    "lev": 0.17029,
-    "lev90": 0.17029,
+    "lev": 0.18554,
+    "lev90": 0.18554,
     "sev": "ssvc",
     "t": 78,
     "x": 25.4,
@@ -1791,35 +1790,35 @@
      "s": 9.2,
      "e": 0.9065,
      "t": 78,
-     "l": 0.17029
+     "l": 0.18554
     },
     {
      "v": "CVE-2026-123633",
      "s": 9.2,
      "e": 0.24259,
-     "t": 48,
-     "l": 0.11823
+     "t": 47,
+     "l": 0.12579
     },
     {
      "v": "CVE-2026-123634",
      "s": 9.2,
      "e": 0.18333,
      "t": 45,
-     "l": 0.05801
+     "l": 0.06402
     },
     {
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.17334,
-     "t": 45,
-     "l": 0.05725
+     "t": 44,
+     "l": 0.06292
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.14872,
      "t": 44,
-     "l": 0.04997
+     "l": 0.05485
     }
    ],
    "cvss": 9.2,
@@ -1887,147 +1886,10 @@
     "i": 29,
     "f": 86,
     "n": 101
-   }
-  },
-  {
-   "c": "fortimanager",
-   "component": "Fortinet FortiManager and FortiAnalyzer (shared management codebase)",
-   "title": "Administrative interface authentication bypass (December 2026)",
-   "cves": [
-    "CVE-2026-147577"
-   ],
-   "level": "exploited",
-   "date": "2026-12-10",
-   "kev": "2026-12-10",
-   "kev_cves": 1,
-   "note": "A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1 to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected.",
-   "flagged": [
-    {
-     "k": "fortinet/fortianalyzer",
-     "s": "Fortinet",
-     "p": "FortiAnalyzer",
-     "x": "exploited"
-    },
-    {
-     "k": "fortinet/fortimanager",
-     "s": "Fortinet",
-     "p": "FortiManager",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 4,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 77,
-    "x": 35.0,
-    "r": 24.5,
-    "p": 2.8,
-    "s": 14.6,
-    "basis": "kev",
-    "dev": "2026-12-10",
-    "devk": "kev",
-    "v": "CVE-2026-147577",
-    "n": 4,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-08"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.10608,
-   "scores": [
-    {
-     "v": "CVE-2026-147577",
-     "s": 9.6,
-     "e": 0.10608,
-     "k": "2026-12-10",
-     "t": 77
-    }
-   ],
-   "cvss": 9.6,
-   "head": [
-    "Fortinet FortiManager and FortiAnalyzer",
-    "Administrative interface authentication bypass"
-   ],
-   "ev": {
-    "e": 0.10608,
-    "pc": 0.96039,
-    "s": [
-     0.0099,
-     0.04,
-     0.04,
-     0.04,
-     0.04,
-     0.04,
-     0.04,
-     0.04,
-     0.04,
-     0.1061,
-     0.1061,
-     0.1061,
-     0.1061,
-     0.1061,
-     0.1061,
-     0.1061
-    ],
-    "from": "2026-12-10",
-    "d": [
-     0.0,
-     0.06606,
-     null
-    ]
-   },
-   "dues": [
-    "2026-12-13"
-   ],
-   "due": "2026-12-13",
-   "d": "An improper authentication vulnerability in Fortinet FortiAnalyzer 8.0.1 through 8.0.2, FortiAnalyzer 7.6.8, FortiAnalyzer Cloud 8.0.1 through 8.0.2, FortiAnalyzer Cloud 7.6.8, FortiManager 8.0.1 through 8.0.2, FortiManager 7.6.8, FortiManager Cloud 8.0.1 through 8.0.2, FortiManager Cloud 7.6.8 may allow an unauthenticated attacker to execute unauthorized code or commands via crafted HTTP or HTTPS requests.",
-   "pub": "2026-12-09",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "euvd": {
-    "id": "EUVD-2026-152089",
-    "added": "2026-12-09"
-   },
-   "cv": {
-    "score": 9.6,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C"
-   },
-   "k": "2026-12-10",
-   "own": {
-    "due": "2026-12-13"
-   },
-   "sight30": 12,
-   "rep": "2026-12-09",
-   "st": {
-    "f": 4
    },
    "prev": [
-    14,
-    77
+    13,
+    78
    ]
   },
   {
@@ -2151,10 +2013,7 @@
     15,
     77
    ]
-  }
- ],
- "epss_date": "2026-12-25",
- "earlier": [
+  },
   {
    "c": "adodb",
    "component": "ADOdb (PHP database library)",
@@ -2198,7 +2057,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-17"
     },
     "bod": {
      "x": [
@@ -2222,8 +2082,82 @@
      "t": 77
     }
    ],
-   "cvss": 10.0
-  },
+   "cvss": 10.0,
+   "head": [
+    "ADOdb",
+    "SQL Injection"
+   ],
+   "ev": {
+    "e": 0.01602,
+    "pc": 0.77284,
+    "s": [
+     0.0099,
+     0.0099,
+     0.0099,
+     0.0099,
+     0.0099,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0077,
+     0.0077,
+     0.0077,
+     0.0077,
+     0.0077,
+     0.0077,
+     0.0077,
+     0.0077,
+     0.0077,
+     0.0077,
+     0.0137,
+     0.016,
+     0.016,
+     0.016,
+     0.016,
+     0.016,
+     0.016,
+     0.016,
+     0.016
+    ],
+    "from": "2026-11-26",
+    "d": [
+     0.0,
+     0.0,
+     0.00616
+    ]
+   },
+   "dues": [
+    "2026-12-19"
+   ],
+   "due": "2026-12-19",
+   "d": "ADOdb is a PHP database class library that provides abstractions for performing queries and managing databases. Prior to version 5.22.9, improper escaping of a query parameter may allow an attacker to execute arbitrary SQL statements when the code using ADOdb connects to a PostgreSQL database and calls pg_insert_id() with user-supplied data. This issue has been patched in version 5.22.9.",
+   "pub": "2025-05-01",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 10.0,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:L"
+   },
+   "k": "2026-12-16",
+   "own": {
+    "due": "2026-12-19"
+   },
+   "sight30": 3,
+   "st": {
+    "f": 1,
+    "n": 1
+   }
+  }
+ ],
+ "epss_date": "2026-12-25",
+ "earlier": [
   {
    "c": "iis",
    "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
@@ -2332,90 +2266,6 @@
     }
    ],
    "cvss": 9.9
-  },
-  {
-   "c": "php",
-   "component": "PHP runtime",
-   "title": "PHP2Shell",
-   "cves": [
-    "CVE-2026-109618",
-    "CVE-2026-109619"
-   ],
-   "level": "exploited",
-   "date": "2026-11-12",
-   "kev": "2026-10-26",
-   "kev_cves": 2,
-   "note": "",
-   "flagged": [
-    {
-     "k": "check-point/quantum-security-gateway",
-     "s": "Check Point",
-     "p": "Quantum Security Gateway",
-     "x": "exploited"
-    },
-    {
-     "k": "palo-alto-networks/pan-os",
-     "s": "Palo Alto Networks",
-     "p": "PAN-OS",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 1074,
-   "unfixed": 257,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 9.2,
-    "p": 20.0,
-    "s": 11.3,
-    "basis": "kev",
-    "dev": "2026-11-12",
-    "devk": "report",
-    "v": "CVE-2026-109618",
-    "n": 1071,
-    "u": 256
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.99999,
-   "scores": [
-    {
-     "v": "CVE-2026-109618",
-     "s": 9.2,
-     "e": 0.99999,
-     "k": "2026-10-26",
-     "t": 76
-    },
-    {
-     "v": "CVE-2026-109619",
-     "s": 9.2,
-     "e": 0.99999,
-     "k": "2026-10-26",
-     "t": 76
-    }
-   ],
-   "cvss": 9.2
   },
   {
    "c": "fortiweb",
@@ -2586,7 +2436,7 @@
     "sev": "ssvc",
     "t": 76,
     "x": 35.0,
-    "r": 23.9,
+    "r": 23.4,
     "p": 2.8,
     "s": 14.4,
     "basis": "kev",
@@ -2625,6 +2475,81 @@
     }
    ],
    "cvss": 9.3
+  },
+  {
+   "c": "fortimanager",
+   "component": "Fortinet FortiManager and FortiAnalyzer (shared management codebase)",
+   "title": "Administrative interface authentication bypass (December 2026)",
+   "cves": [
+    "CVE-2026-147577"
+   ],
+   "level": "exploited",
+   "date": "2026-12-10",
+   "kev": "2026-12-10",
+   "kev_cves": 1,
+   "note": "A crafted HTTP or HTTPS request to the administrative GUI runs commands or code with no login (9.6). Affects FortiManager, FortiAnalyzer and their cloud editions 7.6.8 and 8.0.1 to 8.0.2, fixed in 7.6.9 and 8.0.3; 7.4 and 7.2 are not affected.",
+   "flagged": [
+    {
+     "k": "fortinet/fortianalyzer",
+     "s": "Fortinet",
+     "p": "FortiAnalyzer",
+     "x": "exploited"
+    },
+    {
+     "k": "fortinet/fortimanager",
+     "s": "Fortinet",
+     "p": "FortiManager",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 4,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 23.9,
+    "p": 2.8,
+    "s": 14.6,
+    "basis": "kev",
+    "dev": "2026-12-10",
+    "devk": "kev",
+    "v": "CVE-2026-147577",
+    "n": 4,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.10608,
+   "scores": [
+    {
+     "v": "CVE-2026-147577",
+     "s": 9.6,
+     "e": 0.10608,
+     "k": "2026-12-10",
+     "t": 76
+    }
+   ],
+   "cvss": 9.6
   },
   {
    "c": "barracuda-esg",
@@ -2837,29 +2762,101 @@
      "v": "CVE-2026-76964",
      "s": 10.0,
      "e": 0.00976,
-     "t": 25,
-     "l": 0.00949
+     "t": 24,
+     "l": 0.00982
     },
     {
      "v": "CVE-2026-89126",
      "s": 10.0,
      "e": 0.00811,
-     "t": 25,
-     "l": 0.00862
+     "t": 24,
+     "l": 0.00889
     },
     {
      "v": "CVE-2026-89103",
      "s": 10.0,
      "e": 0.00598,
-     "t": 25,
-     "l": 0.00642
+     "t": 24,
+     "l": 0.00662
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
+   "c": "trellix-hx",
+   "component": "Trellix HX",
+   "title": "HX console flaws (December 2026)",
+   "cves": [
+    "CVE-2026-13403",
+    "CVE-2026-107101",
+    "CVE-2026-107105"
+   ],
+   "note": "Three critical flaws, no login: running commands through a PDF endpoint (CVE-2026-13403, 10.0), and two authorization bypasses that expose protected information (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-10…",
+   "products": 1,
+   "unfixed": 0,
+   "level": "none",
+   "date": "2026-12-16",
+   "flagged": [],
+   "flagged_total": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "euvd",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 15.0,
+    "basis": "euvd",
+    "dev": "2026-12-16",
+    "devk": "euvd",
+    "v": "CVE-2026-13403",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    }
+   },
+   "epss": 0.00808,
+   "scores": [
+    {
+     "v": "CVE-2026-107101",
+     "s": 9.2,
+     "e": 0.00808,
+     "t": 73
+    },
+    {
+     "v": "CVE-2026-107105",
+     "s": 9.2,
+     "e": 0.00798,
+     "t": 73
+    },
+    {
+     "v": "CVE-2026-13403",
+     "s": 10.0,
+     "e": 0.00679,
+     "t": 76
     }
    ],
    "cvss": 10.0
   }
  ],
  "scoring": {
-  "version": "1.3",
+  "version": "1.4",
   "shadow": null,
   "weights": {
    "exploitation": 40,
@@ -3055,99 +3052,27 @@
  },
  "changes": [
   {
-   "date": "2026-12-25",
-   "cve": "CVE-2026-159194",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "Pull request base branch runs an attacker's workflow with secrets",
-   "c": "forgejo",
-   "head": [
-    "Forgejo",
-    "Pull request base branch runs an attacker's workflow with secrets"
-   ]
-  },
-  {
-   "date": "2026-12-25",
-   "cve": "CVE-2026-146670",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "WebAuthn/FIDO2 API account takeover (December 2026)",
-   "c": "evidian-wam",
-   "head": [
-    "Evidian Web Access Manager",
-    "WebAuthn/FIDO2 API account takeover"
-   ]
-  },
-  {
-   "date": "2026-12-25",
-   "cve": "CVE-2026-145717",
+   "date": "2026-12-26",
+   "cve": "CVE-2026-147577",
    "kind": "rank",
-   "text": "Left the top 15 (was rank 13; score 77 to 76)",
-   "i": "BIG-IP APM VDI code injection",
-   "c": "f5-tmm",
+   "text": "Left the top 15 (was rank 14; score 77 to 76)",
+   "i": "Administrative interface authentication bypass (December 2026)",
+   "c": "fortimanager",
    "head": [
-    "F5 BIG-IP TMM",
-    "BIG-IP APM VDI code injection"
+    "Fortinet FortiManager and FortiAnalyzer",
+    "Administrative interface authentication bypass"
    ]
   },
   {
-   "date": "2026-12-25",
-   "cve": "CVE-2026-123007",
+   "date": "2026-12-26",
+   "cve": "CVE-2025-46337",
    "kind": "rank",
-   "text": "Entered the top 15 at rank 13 (score 78)",
-   "i": "NGINX2Root",
-   "c": "nginx",
-   "head": [
-    "nginx",
-    "NGINX2Root"
-   ]
-  },
-  {
-   "date": "2026-12-25",
-   "cve": "CVE-2022-33980",
-   "kind": "score",
-   "text": "Threat score band: Medium → High (59)",
-   "i": "Variable interpolation RCE",
-   "c": "commons-configuration",
-   "head": [
-    "Apache Commons Configuration",
-    "Variable interpolation RCE"
-   ]
-  },
-  {
-   "date": "2026-12-25",
-   "cve": "CVE-2026-159194",
-   "kind": "score",
-   "text": "Threat score band: Medium → Critical (76)",
-   "i": "Pull request base branch runs an attacker's workflow with secrets",
-   "c": "forgejo",
-   "head": [
-    "Forgejo",
-    "Pull request base branch runs an attacker's workflow with secrets"
-   ]
-  },
-  {
-   "date": "2026-12-25",
-   "cve": "CVE-2026-146670",
-   "kind": "score",
-   "text": "Threat score band: Medium → High (73)",
-   "i": "WebAuthn/FIDO2 API account takeover (December 2026)",
-   "c": "evidian-wam",
-   "head": [
-    "Evidian Web Access Manager",
-    "WebAuthn/FIDO2 API account takeover"
-   ]
-  },
-  {
-   "date": "2026-12-25",
-   "cve": "CVE-2026-20320",
-   "kind": "score",
-   "text": "Threat score band: High → Medium (54)",
+   "text": "Entered the top 15 at rank 15 (score 77)",
    "i": "Exploited flaws (CISA KEV)",
-   "c": "cisco-broadworks",
+   "c": "adodb",
    "head": [
-    "Cisco BroadWorks",
-    "Improper Restriction of XML External Entity Reference"
+    "ADOdb",
+    "SQL Injection"
    ]
   }
  ],
@@ -3164,31 +3089,30 @@
   "cvss"
  ],
  "since": {
-  "day": "2026-12-24",
+  "day": "2026-12-25",
   "left": [
    {
-    "c": "f5-tmm",
-    "v": "CVE-2026-145717",
-    "title": "BIG-IP APM VDI code injection",
+    "c": "fortimanager",
+    "v": "CVE-2026-147577",
+    "title": "Administrative interface authentication bypass (December 2026)",
     "head": [
-     "F5 BIG-IP TMM",
-     "BIG-IP APM VDI code injection"
+     "Fortinet FortiManager and FortiAnalyzer",
+     "Administrative interface authentication bypass"
     ],
-    "rank": 13
+    "rank": 14
    }
   ]
  },
  "kpi": {
   "new": 1,
   "kev7": 6,
-  "kev7_before": 16,
-  "due7": 12,
+  "kev7_before": 6,
+  "due7": 10,
   "due_peak": [
    "2026-12-30",
    4
   ],
   "dues": {
-   "2026-12-23": 2,
    "2026-12-24": 1,
    "2026-12-25": 2,
    "2026-12-26": 4,
@@ -3199,38 +3123,38 @@
   "watched": 2018
  },
  "enrich": {
-  "fetched": "2026-12-25",
+  "fetched": "2026-12-26",
   "kev": {
    "version": "2026.12.23",
    "count": 1867
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    },
    "cve": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    },
    "cwe": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    },
    "edb": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    },
    "euvd": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    },
    "kev": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    },
    "msf": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    },
    "nuclei": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    },
    "vulnrichment": {
-    "ok": "2026-12-25"
+    "ok": "2026-12-26"
    }
   }
  },
@@ -3241,60 +3165,62 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38299,
-  "products_with_data": 11432,
+  "assertions": 38301,
+  "products_with_data": 11430,
   "inventories": 619,
   "inventory_components": 515474,
   "cpe_linked_clusters": 27,
   "cpe_linked_entries": 29,
-  "spine_products": 39186,
-  "product_cve_lists": 150344,
+  "spine_products": 39172,
+  "product_cve_lists": 150417,
   "every_cve": {
-   "cves": 434211,
-   "scored": 427302,
+   "cves": 434429,
+   "scored": 427508,
    "kev": 1867,
    "packages": 36230,
    "listed": 17271,
    "named": 285,
    "rules": 3133,
-   "stated": 137317,
-   "statements": 4578378,
-   "products": 150344,
+   "stated": 139005,
+   "statements": 5245001,
+   "products": 150417,
    "listing": 221,
-   "feeds": 18,
+   "feeds": 20,
    "by_status": {
-    "a": 695748,
-    "d": 146202,
-    "w": 34781,
-    "i": 86342,
-    "f": 1840405,
-    "l": 12926,
-    "p": 87952,
-    "n": 1662796,
-    "x": 11226
+    "a": 697322,
+    "d": 154085,
+    "w": 35501,
+    "i": 92903,
+    "f": 1873949,
+    "l": 12748,
+    "p": 155167,
+    "n": 2212089,
+    "x": 11237
    },
    "read": {
-    "Red Hat": "2026-12-25",
-    "SUSE": "2026-12-25",
-    "Ubuntu": "2026-12-24",
-    "Debian": "2026-12-25",
-    "Amazon Linux": "2026-12-25",
+    "Red Hat": "2026-12-26",
+    "SUSE": "2026-12-26",
+    "Ubuntu": "2026-12-26",
+    "Debian": "2026-12-26",
+    "Amazon Linux": "2026-12-26",
     "Microsoft": "2026-12-25",
     "Microsoft Azure Linux": "2026-12-25",
-    "Apple (via SOFA)": "2026-12-25",
-    "Kubernetes": "2026-12-25",
-    "Google Kubernetes Engine": "2026-12-25",
-    "Intel processors": "2026-12-25",
-    "GitHub Enterprise Server": "2026-12-25",
-    "Istio": "2026-12-25",
-    "Apache Solr": "2026-12-25",
-    "Docker Hardened Images": "2026-12-25",
-    "RTI Connext": "2026-12-25",
-    "Vendors' CSAF advisories": "2026-12-25",
-    "NCSC-NL": "2026-12-25"
+    "Apple (via SOFA)": "2026-12-26",
+    "Kubernetes": "2026-12-26",
+    "Google Kubernetes Engine": "2026-12-26",
+    "Intel processors": "2026-12-26",
+    "GitHub Enterprise Server": "2026-12-26",
+    "Istio": "2026-12-26",
+    "Apache Solr": "2026-12-26",
+    "Docker Hardened Images": "2026-12-26",
+    "RTI Connext": "2026-12-26",
+    "NetApp": "2026-12-26",
+    "IBM AIX and VIOS": "2026-12-26",
+    "Vendors' CSAF advisories": "2026-12-26",
+    "NCSC-NL": "2026-12-26"
    }
   },
-  "spine_only_shown": 10943,
+  "spine_only_shown": 10922,
   "components": 574,
   "scored_items": 1620,
   "scored_cves": 2018,
@@ -3483,8 +3409,8 @@
    ],
    "kev": 5,
    "assertions": 1419,
-   "products": 1178,
-   "stated": 1178,
+   "products": 1177,
+   "stated": 1177,
    "vex": true,
    "contains": 822,
    "in_range": 81,
@@ -8760,7 +8686,7 @@
     }
    ],
    "kev": 41,
-   "assertions": 126,
+   "assertions": 127,
    "products": 34,
    "stated": 34,
    "vex": true,
@@ -8768,6 +8694,7 @@
    "in_range": 0,
    "verdicts": {
     "fixed": 103,
+    "unknown": 1,
     "workaround": 23
    },
    "exploitation": {
@@ -14741,15 +14668,15 @@
     }
    ],
    "kev": 2,
-   "assertions": 2,
+   "assertions": 3,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 2,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
     "fixed": 1,
-    "affected": 1
+    "affected": 2
    },
    "exploitation": {
     "exploited": 1
@@ -14851,7 +14778,7 @@
       "CVE-2025-58034"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-58034": "2025-11-18"
      }
@@ -14924,7 +14851,7 @@
      "cves": [
       "CVE-2026-83549"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2026). CISA lists 1 more in the same product rated below 7.0, left out. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
+     "note": "Every CVE here is one CISA lists as exploited (2026). CISA lists 1 more in the same product, rated below 7.0, not on the watchlist. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
      "trackers": [],
      "kev": {
       "CVE-2026-83549": "2026-09-02"
@@ -15093,7 +15020,7 @@
      "cves": [
       "CVE-2026-155117"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2026). CISA lists 5 more in the same product rated below 7.0, left out. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
+     "note": "Every CVE here is one CISA lists as exploited (2026). CISA lists 5 more in the same product, rated below 7.0, not on the watchlist. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
      "trackers": [],
      "kev": {
       "CVE-2026-155117": "2026-12-18"
@@ -15110,7 +15037,7 @@
       "CVE-2026-146879"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-55550": "2025-01-07",
       "CVE-2026-133275": "2026-11-25",
@@ -15490,7 +15417,7 @@
       "CVE-2024-50302"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2013-6282": "2022-09-15",
       "CVE-2014-0196": "2023-05-12",
@@ -16175,7 +16102,7 @@
       "CVE-2025-43510",
       "CVE-2026-20700"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2014 to 2026). It lists only flaws whose CVE record or KEV entry names macOS. CISA lists 9 more in the same product rated below 7.0, left out. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
+     "note": "Every CVE here is one CISA lists as exploited (2014 to 2026). It lists only flaws whose CVE record or KEV entry names macOS. CISA lists 9 more in the same product, rated below 7.0, not on the watchlist. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
      "trackers": [],
      "kev": {
       "CVE-2014-4404": "2022-02-10",
@@ -16238,7 +16165,7 @@
       "CVE-2022-22674"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-30657": "2021-11-03",
       "CVE-2022-22674": "2022-04-04"
@@ -16408,7 +16335,7 @@
       "CVE-2023-22527",
       "CVE-2026-21589"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2019 to 2026). CISA links 7 of them to ransomware campaigns. Atlassian Cloud is not included. CISA lists 2 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2026). CISA links 7 of them to ransomware campaigns. Atlassian Cloud is not included. CISA lists 2 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2019-11580": "2021-11-03",
@@ -16441,7 +16368,7 @@
       "CVE-2021-26086"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-26086": "2024-11-12"
      }
@@ -16517,7 +16444,7 @@
       "CVE-2026-102764",
       "CVE-2026-1731"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2024 to 2026). CISA links CVE-2026-1731 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2024 to 2026). CISA links CVE-2026-1731 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2024-12356": "2024-12-19",
@@ -16535,7 +16462,7 @@
       "CVE-2024-12686"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-12686": "2025-01-13"
      }
@@ -16723,7 +16650,7 @@
       "CVE-2026-20079",
       "CVE-2026-20131"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2026). CISA links CVE-2026-20131 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2026). CISA links CVE-2026-20131 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2026-20079": "2026-09-09",
@@ -16740,7 +16667,7 @@
       "CVE-2026-20316"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-20316": "2026-07-29"
      },
@@ -16857,7 +16784,7 @@
       "CVE-2022-20703",
       "CVE-2022-20708"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2018 to 2022). CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2018 to 2022). CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2018-0125": "2022-03-25",
@@ -17242,7 +17169,7 @@
      "cves": [
       "CVE-2025-23209"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2025). CISA lists 1 more in the same product rated below 7.0, left out. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
+     "note": "Every CVE here is one CISA lists as exploited (2025). CISA lists 1 more in the same product, rated below 7.0, not on the watchlist. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
      "trackers": [],
      "kev": {
       "CVE-2025-23209": "2025-02-20"
@@ -17255,7 +17182,7 @@
       "CVE-2025-35939"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-35939": "2025-06-02"
      }
@@ -18422,7 +18349,7 @@
       "CVE-2026-1340",
       "CVE-2026-6973"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2020 to 2026). CISA links CVE-2023-35078, CVE-2023-35082 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2020 to 2026). CISA links CVE-2023-35078, CVE-2023-35082 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2020-15505": "2021-11-03",
@@ -18446,7 +18373,7 @@
       "CVE-2025-4427"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-4427": "2025-05-19"
      }
@@ -18539,7 +18466,7 @@
       "CVE-2024-8963",
       "CVE-2024-9380"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2021 to 2024). CISA links CVE-2021-44529 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2024). CISA links CVE-2021-44529 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2021-44529": "2024-03-25",
@@ -18558,7 +18485,7 @@
       "CVE-2024-9379"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-9379": "2024-10-09"
      }
@@ -18721,7 +18648,7 @@
       "CVE-2026-42018",
       "CVE-2026-82329"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2026). CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2026). CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2026-42016": "2026-09-11",
@@ -18736,7 +18663,7 @@
       "CVE-2026-66384"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-66384": "2026-08-27"
      }
@@ -18968,7 +18895,7 @@
      "cves": [
       "CVE-2020-7961"
      ],
-     "note": "CISA lists this flaw as exploited. CISA lists 3 more in the same product, rated below 7.0, left out.",
+     "note": "CISA lists this flaw as exploited. CISA lists 3 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2020-7961": "2021-11-03"
@@ -19241,7 +19168,7 @@
       "CVE-2026-58644",
       "CVE-2026-65660"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2019 to 2026). CISA links 7 of them to ransomware campaigns. CISA lists 3 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2026). CISA links 7 of them to ransomware campaigns. CISA lists 3 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2019-0604": "2021-11-03",
@@ -19276,7 +19203,7 @@
       "CVE-2026-56164"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-49706": "2025-07-22",
       "CVE-2026-32201": "2026-04-14",
@@ -19292,12 +19219,11 @@
    "products": 5,
    "stated": 5,
    "vex": true,
-   "contains": 53,
+   "contains": 52,
    "in_range": 0,
    "verdicts": {
     "fixed": 52,
-    "affected": 1,
-    "unknown": 1
+    "unknown": 2
    },
    "exploitation": {
     "exploited": 2
@@ -19580,7 +19506,7 @@
       "CVE-2026-81963",
       "CVE-2026-85880"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2002 to 2026). CISA links 59 of them to ransomware campaigns. CISA lists 20 more in the same products rated below 7.0, left out. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
+     "note": "Every CVE here is one CISA lists as exploited (2002 to 2026). CISA links 59 of them to ransomware campaigns. CISA lists 20 more in the same products, rated below 7.0, not on the watchlist. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
      "trackers": [],
      "kev": {
       "CVE-2002-0367": "2022-03-03",
@@ -19877,7 +19803,7 @@
       "CVE-2026-32202"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2015-1769": "2022-05-25",
       "CVE-2017-0022": "2022-05-24",
@@ -20230,7 +20156,7 @@
       "CVE-2026-67277",
       "CVE-2026-86060"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2018 to 2026). CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2018 to 2026). CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2018-14847": "2021-12-01",
@@ -20246,7 +20172,7 @@
       "CVE-2026-67279"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-67279": "2026-09-25"
      }
@@ -20282,7 +20208,7 @@
      "cves": [
       "CVE-2022-29499"
      ],
-     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns. CISA lists 2 more in the same product, rated below 7.0, left out.",
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns. CISA lists 2 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2022-29499": "2022-06-27"
@@ -20299,7 +20225,7 @@
       "CVE-2022-41223"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-40765": "2023-02-21",
       "CVE-2022-41223": "2023-02-21"
@@ -20787,7 +20713,7 @@
       "CVE-2022-21445",
       "CVE-2025-61757"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2012 to 2025). CISA links CVE-2012-1710 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2012 to 2025). CISA links CVE-2012-1710 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2012-1710": "2022-05-25",
@@ -21445,7 +21371,7 @@
      "cves": [
       "CVE-2018-19943"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2018). CISA links it to ransomware campaigns. CISA lists 1 more in the same products rated below 7.0, left out. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
+     "note": "Every CVE here is one CISA lists as exploited (2018). CISA links it to ransomware campaigns. CISA lists 1 more in the same products, rated below 7.0, not on the watchlist. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
      "trackers": [],
      "kev": {
       "CVE-2018-19943": "2022-05-24"
@@ -21461,7 +21387,7 @@
       "CVE-2018-19953"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-19953": "2022-05-24"
      },
@@ -21577,7 +21503,7 @@
      "cves": [
       "CVE-2017-12149"
      ],
-     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns. CISA lists 2 more in the same product, rated below 7.0, left out.",
+     "note": "CISA lists this flaw as exploited. CISA links it to ransomware campaigns. CISA lists 2 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2017-12149": "2021-12-10"
@@ -21727,7 +21653,7 @@
       "CVE-2020-11651",
       "CVE-2020-16846"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2020). CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2020). CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2020-11651": "2021-11-03",
@@ -21741,7 +21667,7 @@
       "CVE-2020-11652"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-11652": "2021-11-03"
      }
@@ -22212,7 +22138,7 @@
       "CVE-2024-28995",
       "CVE-2026-28318"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2021 to 2026). CISA links CVE-2021-35211 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2021 to 2026). CISA links CVE-2021-35211 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2021-35211": "2021-11-03",
@@ -22230,7 +22156,7 @@
       "CVE-2021-35247"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-35247": "2022-01-21"
      }
@@ -22439,7 +22365,7 @@
       "CVE-2021-20038",
       "CVE-2023-44221"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2019 to 2023). CISA links CVE-2019-7481, CVE-2021-20016, CVE-2021-20028, CVE-2021-20038 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2019 to 2023). CISA links CVE-2019-7481, CVE-2021-20016, CVE-2021-20028, CVE-2021-20038 to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2019-7481": "2021-11-03",
@@ -22463,7 +22389,7 @@
       "CVE-2021-20035"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-20035": "2025-04-16"
      }
@@ -22501,7 +22427,7 @@
       "CVE-2021-20021",
       "CVE-2021-20022"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2021). CISA links all of them to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2021). CISA links all of them to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2021-20021": "2021-11-03",
@@ -22519,7 +22445,7 @@
       "CVE-2021-20023"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-20023": "2021-11-03"
      },
@@ -22956,7 +22882,7 @@
       "CVE-2020-24557",
       "CVE-2021-36742"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2020 to 2021). CISA lists 1 more in the same products rated below 7.0, left out. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
+     "note": "Every CVE here is one CISA lists as exploited (2020 to 2021). CISA lists 1 more in the same products, rated below 7.0, not on the watchlist. These need a user to act, a login, local access or a nearby network, or are rated 7.0 to 8.9.",
      "trackers": [],
      "kev": {
       "CVE-2020-24557": "2021-11-03",
@@ -22970,7 +22896,7 @@
       "CVE-2026-34926"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-34926": "2026-05-21"
      }
@@ -23561,7 +23487,7 @@
      "cves": [
       "CVE-2025-47812"
      ],
-     "note": "CISA lists this flaw as exploited. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "CISA lists this flaw as exploited. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2025-47812": "2025-07-14"
@@ -23574,7 +23500,7 @@
       "CVE-2025-47813"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-47813": "2026-03-16"
      }
@@ -23718,7 +23644,7 @@
      "cves": [
       "CVE-2022-23131"
      ],
-     "note": "CISA lists this flaw as exploited. CISA lists 1 more in the same product, rated below 7.0, left out.",
+     "note": "CISA lists this flaw as exploited. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2022-23131": "2022-02-22"
@@ -23731,7 +23657,7 @@
       "CVE-2022-23134"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-23134": "2022-02-22"
      }
@@ -23808,7 +23734,7 @@
       "CVE-2026-21509",
       "CVE-2026-21514"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2006 to 2026). CISA links 5 of them to ransomware campaigns. Most run code when someone opens a malicious document. CISA lists 2 more in the same product rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2006 to 2026). CISA links 5 of them to ransomware campaigns. Most run code when someone opens a malicious document. CISA lists 2 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2006-2492": "2022-06-08",
@@ -23869,7 +23795,7 @@
       "CVE-2026-124194"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-36761": "2023-09-12",
       "CVE-2026-124194": "2026-11-10"
@@ -23910,7 +23836,7 @@
       "CVE-2026-33825",
       "CVE-2026-41091"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2017 to 2026). CISA links CVE-2026-33825 to ransomware campaigns. CISA lists 2 more in the same product rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2017 to 2026). CISA links CVE-2026-33825 to ransomware campaigns. CISA lists 2 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2017-8540": "2022-03-03",
@@ -23929,7 +23855,7 @@
       "CVE-2026-45498"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-45498": "2026-05-20"
      }
@@ -24202,7 +24128,7 @@
      "cves": [
       "CVE-2020-3433"
      ],
-     "note": "Every CVE here is one CISA lists as exploited (2020). CISA links it to ransomware campaigns. CISA lists 1 more in the same product rated below 7.0, left out.",
+     "note": "Every CVE here is one CISA lists as exploited (2020). CISA links it to ransomware campaigns. CISA lists 1 more in the same product, rated below 7.0, not on the watchlist.",
      "trackers": [],
      "kev": {
       "CVE-2020-3433": "2022-10-24"
@@ -24218,7 +24144,7 @@
       "CVE-2020-3153"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-3153": "2022-10-24"
      },
@@ -26707,7 +26633,6 @@
    "name": "Acclaim Systems USAHERDS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26719,7 +26644,7 @@
       "CVE-2021-44207"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-44207": "2024-12-23"
      }
@@ -26743,7 +26668,6 @@
    "name": "Adobe BlazeDS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26755,7 +26679,7 @@
       "CVE-2009-3960"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2009-3960": "2022-03-07"
      },
@@ -26782,7 +26706,6 @@
    "name": "Adobe Experience Manager",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26794,7 +26717,7 @@
       "CVE-2025-54249"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-54249": "2026-12-16"
      }
@@ -26818,7 +26741,6 @@
    "name": "Adobe Flash Player",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26862,7 +26784,7 @@
       "CVE-2018-15982"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2010-1297": "2022-06-08",
       "CVE-2011-0609": "2022-06-08",
@@ -26929,7 +26851,6 @@
    "name": "Adobe Flash Player and AIR",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26942,7 +26863,7 @@
       "CVE-2016-1010"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-0984": "2022-05-25",
       "CVE-2016-1010": "2022-05-25"
@@ -26969,7 +26890,6 @@
    "name": "Advantive VeraCore",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26982,7 +26902,7 @@
       "CVE-2025-25181"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-57968": "2025-03-10",
       "CVE-2025-25181": "2025-03-10"
@@ -27007,7 +26927,6 @@
    "name": "Amcrest Cameras and Network Video Recorder (NVR)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27019,7 +26938,7 @@
       "CVE-2020-5735"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-5735": "2021-11-03"
      }
@@ -27043,7 +26962,6 @@
    "name": "Android Framework",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27060,7 +26978,7 @@
       "CVE-2025-48633"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-20963": "2023-04-13",
       "CVE-2023-35674": "2023-09-13",
@@ -27089,7 +27007,6 @@
    "name": "Android Kernel",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27105,7 +27022,7 @@
       "CVE-2024-36971"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-2215": "2021-11-03",
       "CVE-2020-0041": "2021-11-03",
@@ -27138,7 +27055,6 @@
    "name": "Android OS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27150,7 +27066,7 @@
       "CVE-2011-1823"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2011-1823": "2022-09-08"
      }
@@ -27174,7 +27090,6 @@
    "name": "Android Pixel",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27189,7 +27104,7 @@
       "CVE-2024-32896"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-21237": "2024-03-05",
       "CVE-2024-29745": "2024-04-04",
@@ -27216,7 +27131,6 @@
    "name": "Android Runtime",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27228,7 +27142,7 @@
       "CVE-2025-48543"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-48543": "2025-09-04"
      }
@@ -27252,7 +27166,6 @@
    "name": "Apache HugeGraph-Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27264,7 +27177,7 @@
       "CVE-2024-27348"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-27348": "2024-09-18"
      }
@@ -27288,7 +27201,6 @@
    "name": "Apache Kylin",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27300,7 +27212,7 @@
       "CVE-2020-1956"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-1956": "2022-03-25"
      }
@@ -27324,7 +27236,6 @@
    "name": "Apache Roller",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27336,7 +27247,7 @@
       "CVE-2026-129448"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-129448": "2026-11-20"
      }
@@ -27360,7 +27271,6 @@
    "name": "Apple iOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27375,7 +27285,7 @@
       "CVE-2022-42856"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-4655": "2022-05-24",
       "CVE-2016-4656": "2022-05-24",
@@ -27405,7 +27315,6 @@
    "name": "Apple iOS and iPadOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27422,7 +27331,7 @@
       "CVE-2026-145459"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-30983": "2022-06-27",
       "CVE-2022-42827": "2022-10-25",
@@ -27451,7 +27360,6 @@
    "name": "Apple iOS, iPadOS, and macOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27463,7 +27371,7 @@
       "CVE-2020-9934"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-9934": "2022-09-08"
      }
@@ -27487,7 +27395,6 @@
    "name": "Apple iOS, iPadOS, and watchOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27501,7 +27408,7 @@
       "CVE-2023-41061"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-9818": "2021-11-03",
       "CVE-2020-9819": "2021-11-03",
@@ -27527,7 +27434,6 @@
    "name": "Apple (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27547,7 +27453,7 @@
       "CVE-2025-43520"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-8506": "2022-05-04",
       "CVE-2020-9907": "2022-06-27",
@@ -27580,7 +27486,6 @@
    "name": "Aquasecurity Trivy",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27592,7 +27497,7 @@
       "CVE-2026-33634"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-33634": "2026-03-26"
      }
@@ -27616,7 +27521,6 @@
    "name": "Arcadyan Buffalo Firmware",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27628,7 +27532,7 @@
       "CVE-2021-20090"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-20090": "2021-11-03"
      }
@@ -27652,7 +27556,6 @@
    "name": "Argo Project Argo CD",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27664,7 +27567,7 @@
       "CVE-2024-37152"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-37152": "2026-12-16"
      }
@@ -27691,7 +27594,6 @@
    "name": "Arista Extensible Operating System",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27703,7 +27605,7 @@
       "CVE-2026-7473"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-7473": "2026-06-09"
      }
@@ -27727,7 +27629,6 @@
    "name": "Arm Mali GPU Kernel Driver",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27740,7 +27641,7 @@
       "CVE-2024-4610"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-4211": "2023-10-03",
       "CVE-2024-4610": "2024-06-12"
@@ -27767,7 +27668,6 @@
    "name": "Arm Mali Graphics Processing Unit (GPU)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27784,7 +27684,7 @@
       "CVE-2023-26083"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-28663": "2021-11-03",
       "CVE-2021-28664": "2021-11-03",
@@ -27813,7 +27713,6 @@
    "name": "Arm Trusted Firmware",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27825,7 +27724,7 @@
       "CVE-2021-27562"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-27562": "2021-11-03"
      }
@@ -27849,7 +27748,6 @@
    "name": "ASUS Live Update",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27861,7 +27759,7 @@
       "CVE-2025-59374"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-59374": "2025-12-17"
      }
@@ -27885,7 +27783,6 @@
    "name": "ASUS Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27897,7 +27794,7 @@
       "CVE-2021-32030"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-32030": "2025-06-02"
      }
@@ -27921,7 +27818,6 @@
    "name": "ASUS RT-AX55 Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27933,7 +27829,7 @@
       "CVE-2023-39780"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-39780": "2025-06-02"
      }
@@ -27957,7 +27853,6 @@
    "name": "Atlassian Confluence Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27969,7 +27864,7 @@
       "CVE-2021-26085"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-26085": "2022-03-28"
      },
@@ -27996,7 +27891,6 @@
    "name": "Audinate Dante Discovery",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28008,7 +27902,7 @@
       "CVE-2022-23748"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-23748": "2025-02-06"
      }
@@ -28032,7 +27926,6 @@
    "name": "Balbooa Forms",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28044,7 +27937,7 @@
       "CVE-2026-56291"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-56291": "2026-07-10"
      }
@@ -28068,7 +27961,6 @@
    "name": "BQE BillQuick Web Suite",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28080,7 +27972,7 @@
       "CVE-2021-42258"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-42258": "2021-11-03"
      },
@@ -28107,7 +27999,6 @@
    "name": "ChakraCore scripting engine",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28119,7 +28010,7 @@
       "CVE-2018-8298"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-8298": "2022-03-03"
      }
@@ -28143,7 +28034,6 @@
    "name": "Checkbox Survey",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28155,7 +28045,7 @@
       "CVE-2021-27852"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-27852": "2022-04-11"
      }
@@ -28179,7 +28069,6 @@
    "name": "Cisco Catalyst 6800 Series Switches",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28191,7 +28080,7 @@
       "CVE-2017-12238"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2017-12238": "2022-03-03"
      }
@@ -28217,7 +28106,6 @@
    "name": "Cisco NX-OS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28229,7 +28117,7 @@
       "CVE-2024-20399"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-20399": "2024-07-02"
      }
@@ -28255,7 +28143,6 @@
    "name": "Cisco Small Business RV Series Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28267,7 +28154,7 @@
       "CVE-2023-20118"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-20118": "2025-03-03"
      }
@@ -28293,7 +28180,6 @@
    "name": "Citrix Session Recording",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28306,7 +28192,7 @@
       "CVE-2024-8069"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-8068": "2025-08-25",
       "CVE-2024-8069": "2025-08-25"
@@ -28331,7 +28217,6 @@
    "name": "Code Aurora ACDB Audio Driver",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28343,7 +28228,7 @@
       "CVE-2013-2597"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2013-2597": "2022-09-15"
      }
@@ -28367,7 +28252,6 @@
    "name": "D-Link and TRENDnet (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28379,7 +28263,7 @@
       "CVE-2015-1187"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2015-1187": "2022-03-25"
      }
@@ -28399,7 +28283,6 @@
    "name": "D-Link DCS-2530L and DCS-2670L Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28412,7 +28295,7 @@
       "CVE-2020-25079"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-25078": "2025-08-05",
       "CVE-2020-25079": "2025-08-05"
@@ -28437,7 +28320,6 @@
    "name": "D-Link DCS-930L Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28449,7 +28331,7 @@
       "CVE-2016-11021"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-11021": "2022-03-25"
      }
@@ -28474,7 +28356,6 @@
    "name": "D-Link DIR-300 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28486,7 +28367,7 @@
       "CVE-2011-4723"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2011-4723": "2022-09-08"
      }
@@ -28511,7 +28392,6 @@
    "name": "D-Link DIR-600 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28523,7 +28403,7 @@
       "CVE-2014-100005"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2014-100005": "2024-05-16"
      }
@@ -28548,7 +28428,6 @@
    "name": "D-Link DIR-605 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28560,7 +28439,7 @@
       "CVE-2021-40655"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-40655": "2024-05-16"
      }
@@ -28585,7 +28464,6 @@
    "name": "D-Link DIR-610 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28597,7 +28475,7 @@
       "CVE-2020-9377"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-9377": "2022-03-25"
      }
@@ -28622,7 +28500,6 @@
    "name": "D-Link DIR-645 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28634,7 +28511,7 @@
       "CVE-2015-2051"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2015-2051": "2022-02-10"
      }
@@ -28659,7 +28536,6 @@
    "name": "D-Link DIR-820 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28671,7 +28547,7 @@
       "CVE-2023-25280"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-25280": "2024-09-30"
      }
@@ -28696,7 +28572,6 @@
    "name": "D-Link DIR-820L",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28708,7 +28583,7 @@
       "CVE-2022-26258"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-26258": "2022-09-08"
      }
@@ -28733,7 +28608,6 @@
    "name": "D-Link DIR-823X",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28745,7 +28619,7 @@
       "CVE-2025-29635"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-29635": "2026-04-24"
      }
@@ -28769,7 +28643,6 @@
    "name": "D-Link DIR-825 R1 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28781,7 +28654,7 @@
       "CVE-2020-29557"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-29557": "2021-11-03"
      }
@@ -28805,7 +28678,6 @@
    "name": "D-Link DIR-859 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28818,7 +28690,7 @@
       "CVE-2024-0769"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-17621": "2023-06-29",
       "CVE-2024-0769": "2025-06-25"
@@ -28843,7 +28715,6 @@
    "name": "D-Link DNR-322L",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28855,7 +28726,7 @@
       "CVE-2022-40799"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-40799": "2025-08-05"
      }
@@ -28879,7 +28750,6 @@
    "name": "D-Link DNS-320 Device",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28891,7 +28761,7 @@
       "CVE-2020-25506"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-25506": "2021-11-03"
      }
@@ -28915,7 +28785,6 @@
    "name": "D-Link DNS-320 Storage Device",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28927,7 +28796,7 @@
       "CVE-2019-16057"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-16057": "2022-04-15"
      },
@@ -28955,7 +28824,6 @@
    "name": "D-Link DSL-2750B Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28967,7 +28835,7 @@
       "CVE-2016-20017"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-20017": "2024-01-08"
      }
@@ -28991,7 +28859,6 @@
    "name": "D-Link DSL-2760U",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29003,7 +28870,7 @@
       "CVE-2013-5223"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2013-5223": "2022-03-25"
      }
@@ -29027,7 +28894,6 @@
    "name": "D-Link DWL-2600AP Access Point",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29039,7 +28905,7 @@
       "CVE-2019-20500"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-20500": "2023-06-29"
      }
@@ -29063,7 +28929,6 @@
    "name": "D-Link Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29075,7 +28940,7 @@
       "CVE-2022-37055"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-37055": "2025-12-08"
      }
@@ -29099,7 +28964,6 @@
    "name": "D-Link (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29115,7 +28979,7 @@
       "CVE-2024-3273"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-6530": "2022-09-08",
       "CVE-2019-16920": "2022-03-25",
@@ -29142,7 +29006,6 @@
    "name": "Daemon Tools Lite",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29154,7 +29017,7 @@
       "CVE-2026-8398"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-8398": "2026-05-27"
      }
@@ -29178,7 +29041,6 @@
    "name": "Danfoss AK-SM 800A Series",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29192,7 +29054,7 @@
       "CVE-2025-41450"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-25914": "2026-11-25",
       "CVE-2023-25915": "2026-11-25",
@@ -29220,7 +29082,6 @@
    "name": "Dasan Gigabit Passive Optical Network (GPON) Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29233,7 +29094,7 @@
       "CVE-2018-10562"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-10561": "2022-03-31",
       "CVE-2018-10562": "2022-03-31"
@@ -29262,7 +29123,6 @@
    "name": "DD-WRT",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29274,7 +29134,7 @@
       "CVE-2021-27137"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-27137": "2026-07-21"
      }
@@ -29298,7 +29158,6 @@
    "name": "Delta Electronics DOPSoft 2",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29310,7 +29169,7 @@
       "CVE-2021-38406"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-38406": "2022-08-25"
      }
@@ -29335,7 +29194,6 @@
    "name": "Digiever DS-2105 Pro",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29347,7 +29205,7 @@
       "CVE-2023-52163"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-52163": "2025-12-22"
      }
@@ -29371,7 +29229,6 @@
    "name": "Edimax IC-7100 IP Camera",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29383,7 +29240,7 @@
       "CVE-2025-1316"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-1316": "2025-03-19"
      }
@@ -29409,7 +29266,6 @@
    "name": "EG Secure Solutions SiteGuard Server Edition",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29421,7 +29277,7 @@
       "CVE-2026-106931"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-106931": "2026-10-20"
      }
@@ -29445,7 +29301,6 @@
    "name": "EyesOfNetwork",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29458,7 +29313,7 @@
       "CVE-2020-8657"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-8655": "2021-11-03",
       "CVE-2020-8657": "2021-11-03"
@@ -29483,7 +29338,6 @@
    "name": "Fortra Cobalt Strike",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29496,7 +29350,7 @@
       "CVE-2022-42948"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-39197": "2023-03-30",
       "CVE-2022-42948": "2023-03-30"
@@ -29521,7 +29375,6 @@
    "name": "Fuel CMS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29533,7 +29386,7 @@
       "CVE-2020-17463"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-17463": "2021-12-10"
      }
@@ -29557,7 +29410,6 @@
    "name": "FXC AE1021, AE1021PE",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29569,7 +29421,7 @@
       "CVE-2023-49897"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-49897": "2023-12-21"
      }
@@ -29595,7 +29447,6 @@
    "name": "GeoVision (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29608,7 +29459,7 @@
       "CVE-2024-11120"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-6047": "2025-05-07",
       "CVE-2024-11120": "2025-05-07"
@@ -29629,7 +29480,6 @@
    "name": "GIGABYTE (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29644,7 +29494,7 @@
       "CVE-2018-19323"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-19320": "2022-10-24",
       "CVE-2018-19321": "2022-10-24",
@@ -29673,7 +29523,6 @@
    "name": "Google Pixel",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29686,7 +29535,7 @@
       "CVE-2026-58704"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-39793": "2022-04-11",
       "CVE-2026-58704": "2026-09-16"
@@ -29711,7 +29560,6 @@
    "name": "GPUStack",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29723,7 +29571,7 @@
       "CVE-2026-102895"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-102895": "2026-11-09"
      }
@@ -29747,7 +29595,6 @@
    "name": "Hewlett Packard (HP) OpenView Network Node Manager",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29759,7 +29606,7 @@
       "CVE-2005-2773"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2005-2773": "2022-03-25"
      }
@@ -29783,7 +29630,6 @@
    "name": "Hewlett Packard (HP) ProCurve Manager (PCM), PCM+, Identity Driven Manager (IDM), and Application Lifecycle Management",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29795,7 +29641,7 @@
       "CVE-2013-4810"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2013-4810": "2022-03-25"
      }
@@ -29819,7 +29665,6 @@
    "name": "IBM Data Risk Manager",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29833,7 +29678,7 @@
       "CVE-2020-4430"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-4427": "2021-11-03",
       "CVE-2020-4428": "2021-11-03",
@@ -29859,7 +29704,6 @@
    "name": "IBM InfoSphere BigInsights",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29871,7 +29715,7 @@
       "CVE-2013-3993"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2013-3993": "2022-05-25"
      },
@@ -29899,7 +29743,6 @@
    "name": "iCagenda",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29911,7 +29754,7 @@
       "CVE-2026-48939"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-48939": "2026-07-10"
      }
@@ -29935,7 +29778,6 @@
    "name": "IETF HTTP/2",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29947,7 +29789,7 @@
       "CVE-2023-44487"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-44487": "2023-10-10"
      }
@@ -29976,7 +29818,6 @@
    "name": "IETF Service Location Protocol (SLP)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29988,7 +29829,7 @@
       "CVE-2023-29552"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-29552": "2023-11-08"
      }
@@ -30015,7 +29856,6 @@
    "name": "IGEL OS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30027,7 +29867,7 @@
       "CVE-2025-47827"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-47827": "2025-10-14"
      }
@@ -30051,7 +29891,6 @@
    "name": "InduSoft Web Studio",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30063,7 +29902,7 @@
       "CVE-2014-0780"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2014-0780": "2022-04-15"
      }
@@ -30089,7 +29928,6 @@
    "name": "Joomla!",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30101,7 +29939,7 @@
       "CVE-2023-23752"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-23752": "2024-01-08"
      }
@@ -30125,7 +29963,6 @@
    "name": "Joomlack Page Builder",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30137,7 +29974,7 @@
       "CVE-2026-56290"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-56290": "2026-07-07"
      }
@@ -30161,7 +29998,6 @@
    "name": "Juniper ScreenOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30173,7 +30009,7 @@
       "CVE-2015-7755"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2015-7755": "2025-10-02"
      }
@@ -30197,7 +30033,6 @@
    "name": "Justice AV Solutions Viewer",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30209,7 +30044,7 @@
       "CVE-2024-4978"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-4978": "2024-05-29"
      }
@@ -30233,7 +30068,6 @@
    "name": "Kestra OSS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30245,7 +30079,7 @@
       "CVE-2026-49869"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-49869": "2026-09-02"
      }
@@ -30269,7 +30103,6 @@
    "name": "KNX Association KNX Protocol Connection Authorization Option 1",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30281,7 +30114,7 @@
       "CVE-2023-4346"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-4346": "2026-07-15"
      }
@@ -30307,7 +30140,6 @@
    "name": "LG N1A1 NAS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30319,7 +30151,7 @@
       "CVE-2018-14839"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-14839": "2022-03-25"
      }
@@ -30343,7 +30175,6 @@
    "name": "Libraesva Email Security Gateway",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30355,7 +30186,7 @@
       "CVE-2025-59689"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-59689": "2025-09-29"
      }
@@ -30379,7 +30210,6 @@
    "name": "Liferay Portal and DXP",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30393,7 +30223,7 @@
       "CVE-2025-4576"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-25608": "2026-12-16",
       "CVE-2025-4388": "2026-12-16",
@@ -30419,7 +30249,6 @@
    "name": "Looking Glass Multi-Router Looking Glass (MRLG)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30431,7 +30260,7 @@
       "CVE-2014-3931"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2014-3931": "2025-07-07"
      }
@@ -30455,7 +30284,6 @@
    "name": "Marimo",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30467,7 +30295,7 @@
       "CVE-2026-39987"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-39987": "2026-04-23"
      }
@@ -30491,7 +30319,6 @@
    "name": "McAfee Total Protection (MTP)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30503,7 +30330,7 @@
       "CVE-2021-23874"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-23874": "2021-11-03"
      }
@@ -30527,7 +30354,6 @@
    "name": "MDaemon Email Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30539,7 +30365,7 @@
       "CVE-2024-11182"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-11182": "2025-05-19"
      }
@@ -30563,7 +30389,6 @@
    "name": "MediaTek (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30575,7 +30400,7 @@
       "CVE-2020-0069"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-0069": "2021-11-03"
      }
@@ -30595,7 +30420,6 @@
    "name": "Meta Platforms WhatsApp",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30610,7 +30434,7 @@
       "CVE-2026-23871"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-3568": "2022-04-19",
       "CVE-2019-18426": "2022-05-23",
@@ -30637,7 +30461,6 @@
    "name": "Microsoft Azure API Management (APIM)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30649,7 +30472,7 @@
       "CVE-2026-139934"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-139934": "2026-12-04"
      }
@@ -30675,7 +30498,6 @@
    "name": "Microsoft Edge",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30688,7 +30510,7 @@
       "CVE-2016-7201"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-7200": "2022-03-28",
       "CVE-2016-7201": "2022-03-28"
@@ -30713,7 +30535,6 @@
    "name": "Microsoft Edge and Internet Explorer",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30726,7 +30547,7 @@
       "CVE-2020-0878"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2017-0037": "2022-03-28",
       "CVE-2020-0878": "2021-11-03"
@@ -30754,7 +30575,6 @@
    "name": "Microsoft Enhanced Cryptographic Provider",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30767,7 +30587,7 @@
       "CVE-2021-31201"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-31199": "2021-11-03",
       "CVE-2021-31201": "2021-11-03"
@@ -30792,7 +30612,6 @@
    "name": "Microsoft Forefront Threat Management Gateway (TMG)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30804,7 +30623,7 @@
       "CVE-2011-1889"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2011-1889": "2022-03-03"
      }
@@ -30828,7 +30647,6 @@
    "name": "Microsoft Internet Explorer",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30875,7 +30693,7 @@
       "CVE-2021-27085"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2010-0249": "2026-05-20",
       "CVE-2010-0806": "2026-05-20",
@@ -30944,7 +30762,6 @@
    "name": "Microsoft Internet Explorer and Edge",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30956,7 +30773,7 @@
       "CVE-2016-3351"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-3351": "2022-05-24"
      },
@@ -30983,7 +30800,6 @@
    "name": "Microsoft Internet Explorer Scripting Engine",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30995,7 +30811,7 @@
       "CVE-2018-8373"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-8373": "2022-03-25"
      }
@@ -31019,7 +30835,6 @@
    "name": "Microsoft Partner Center",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31031,7 +30846,7 @@
       "CVE-2024-49035"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-49035": "2025-02-25"
      }
@@ -31057,7 +30872,6 @@
    "name": "Microsoft Power Pages",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31069,7 +30883,7 @@
       "CVE-2025-24989"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-24989": "2025-02-21"
      }
@@ -31095,7 +30909,6 @@
    "name": "Microsoft Silverlight",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31109,7 +30922,7 @@
       "CVE-2016-0034"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2013-0074": "2022-05-25",
       "CVE-2013-3896": "2022-05-25",
@@ -31140,7 +30953,6 @@
    "name": "Microsoft Skype for Business",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31152,7 +30964,7 @@
       "CVE-2023-41763"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-41763": "2023-10-10"
      }
@@ -31178,7 +30990,6 @@
    "name": "Microsoft WinVerifyTrust function",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31190,7 +31001,7 @@
       "CVE-2013-3900"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2013-3900": "2022-01-10"
      }
@@ -31216,7 +31027,6 @@
    "name": "Microsoft WordPad",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31228,7 +31038,7 @@
       "CVE-2023-36563"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-36563": "2023-10-10"
      }
@@ -31254,7 +31064,6 @@
    "name": "Mirasvit Full Page Cache Warmer",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31266,7 +31075,7 @@
       "CVE-2026-45247"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-45247": "2026-06-03"
      }
@@ -31290,7 +31099,6 @@
    "name": "Mitel SIP Phones",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31302,7 +31110,7 @@
       "CVE-2024-41710"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-41710": "2025-02-12"
      }
@@ -31326,7 +31134,6 @@
    "name": "MongoDB mongo-express",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31338,7 +31145,7 @@
       "CVE-2019-10758"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-10758": "2021-12-10"
      }
@@ -31362,7 +31169,6 @@
    "name": "N-able MailAssure",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31374,7 +31180,7 @@
       "CVE-2026-134624"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-134624": "2026-11-23"
      }
@@ -31398,7 +31204,6 @@
    "name": "NETGEAR DGN2200 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31410,7 +31215,7 @@
       "CVE-2017-6334"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2017-6334": "2022-03-25"
      }
@@ -31435,7 +31240,6 @@
    "name": "NETGEAR JGS516PE Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31447,7 +31251,7 @@
       "CVE-2020-26919"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-26919": "2021-11-03"
      }
@@ -31471,7 +31275,6 @@
    "name": "NETGEAR (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31485,7 +31288,7 @@
       "CVE-2017-6862"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-6277": "2022-03-07",
       "CVE-2017-5521": "2022-09-08",
@@ -31507,7 +31310,6 @@
    "name": "NETGEAR Wireless Access Point (WAP) Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31519,7 +31321,7 @@
       "CVE-2016-1555"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-1555": "2022-03-25"
      }
@@ -31543,7 +31345,6 @@
    "name": "NETGEAR Wireless Router DGN2200",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31555,7 +31356,7 @@
       "CVE-2017-6077"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2017-6077": "2022-03-07"
      }
@@ -31579,7 +31380,6 @@
    "name": "NETGEAR WNR2000v5 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31591,7 +31391,7 @@
       "CVE-2016-10174"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-10174": "2022-03-25"
      }
@@ -31615,7 +31415,6 @@
    "name": "Netis WF2419 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31627,7 +31426,7 @@
       "CVE-2019-19356"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-19356": "2021-11-03"
      }
@@ -31651,7 +31450,6 @@
    "name": "North Grid Proself",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31663,7 +31461,7 @@
       "CVE-2023-45727"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-45727": "2024-12-03"
      }
@@ -31687,7 +31485,6 @@
    "name": "Nostromo nhttpd",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31699,7 +31496,7 @@
       "CVE-2019-16278"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-16278": "2024-11-07"
      }
@@ -31723,7 +31520,6 @@
    "name": "Novi Survey",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31735,7 +31531,7 @@
       "CVE-2023-29492"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-29492": "2023-04-13"
      }
@@ -31759,7 +31555,6 @@
    "name": "NUUO NVRmini Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31771,7 +31566,7 @@
       "CVE-2018-14933"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-14933": "2024-12-18"
      }
@@ -31796,7 +31591,6 @@
    "name": "NUUO NVRmini2 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31808,7 +31602,7 @@
       "CVE-2022-23227"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-23227": "2024-12-18"
      }
@@ -31833,7 +31627,6 @@
    "name": "Nx Console",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31845,7 +31638,7 @@
       "CVE-2026-48027"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-48027": "2026-05-27"
      },
@@ -31872,7 +31665,6 @@
    "name": "October CMS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31884,7 +31676,7 @@
       "CVE-2021-32648"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-32648": "2022-01-18"
      }
@@ -31908,7 +31700,6 @@
    "name": "OpenBSD OpenSMTPD",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31920,7 +31711,7 @@
       "CVE-2020-7247"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-7247": "2022-03-25"
      }
@@ -31946,7 +31737,6 @@
    "name": "OpenBSD OpenSSH",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31958,7 +31748,7 @@
       "CVE-2026-123158"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-123158": "2026-11-09"
      }
@@ -31985,7 +31775,6 @@
    "name": "OpenPLC ScadaBR",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31998,7 +31787,7 @@
       "CVE-2021-26829"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-26828": "2025-12-03",
       "CVE-2021-26829": "2025-11-28"
@@ -32023,7 +31812,6 @@
    "name": "Openwave Messaging Limited Webtop Media Transcoder",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32035,7 +31823,7 @@
       "CVE-2026-111793"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-111793": "2026-11-10"
      }
@@ -32059,7 +31847,6 @@
    "name": "Optimizely Web Experimentation",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32071,7 +31858,7 @@
       "CVE-2026-132224"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-132224": "2026-11-24"
      }
@@ -32095,7 +31882,6 @@
    "name": "Oracle Fusion Middleware",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32107,7 +31893,7 @@
       "CVE-2012-0518"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2012-0518": "2022-03-28"
      }
@@ -32131,7 +31917,6 @@
    "name": "Pi-hole AdminLTE",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32143,7 +31928,7 @@
       "CVE-2020-8816"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-8816": "2021-12-10"
      }
@@ -32167,7 +31952,6 @@
    "name": "PlaySMS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32179,7 +31963,7 @@
       "CVE-2020-8644"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-8644": "2021-11-03"
      }
@@ -32203,7 +31987,6 @@
    "name": "Plex Media Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32219,7 +32002,7 @@
       "CVE-2026-96656"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-5741": "2023-03-10",
       "CVE-2026-96652": "2026-10-20",
@@ -32249,7 +32032,6 @@
    "name": "Prettier eslint-config-prettier",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32261,7 +32043,7 @@
       "CVE-2025-54313"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-54313": "2026-01-22"
      }
@@ -32287,7 +32069,6 @@
    "name": "ProFTPD",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32299,7 +32080,7 @@
       "CVE-2015-3306"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2015-3306": "2026-10-08"
      }
@@ -32325,7 +32106,6 @@
    "name": "Project MONAI MONAI Label",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32337,7 +32117,7 @@
       "CVE-2026-133968"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-133968": "2026-11-23"
      }
@@ -32361,7 +32141,6 @@
    "name": "ProjectSend",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32373,7 +32152,7 @@
       "CVE-2024-11680"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-11680": "2024-12-03"
      }
@@ -32397,7 +32176,6 @@
    "name": "PTZOptics PT30X-SDI/NDI Cameras",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32410,7 +32188,7 @@
       "CVE-2024-8957"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-8956": "2024-11-04",
       "CVE-2024-8957": "2024-11-04"
@@ -32438,7 +32216,6 @@
    "name": "QNAP VioStor NVR",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32450,7 +32227,7 @@
       "CVE-2023-47565"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-47565": "2023-12-21"
      }
@@ -32476,7 +32253,6 @@
    "name": "Qualcomm (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32498,7 +32274,7 @@
       "CVE-2026-21385"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-1905": "2021-11-03",
       "CVE-2021-1906": "2021-11-03",
@@ -32528,7 +32304,6 @@
    "name": "Qualcomm Snapdragon Auto, Snapdragon Compute, Snapdragon Connectivity, Snapdragon Consumer IOT, Snapdragon Industrial IOT, Snapdragon Mobile, Snapdragon Voice & Music, Snapdragon Wearables",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32540,7 +32315,7 @@
       "CVE-2020-11261"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-11261": "2021-12-01"
      }
@@ -32564,7 +32339,6 @@
    "name": "rConfig",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32576,7 +32350,7 @@
       "CVE-2020-10221"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-10221": "2021-11-03"
      }
@@ -32600,7 +32374,6 @@
    "name": "Red Hat JBoss",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32613,7 +32386,7 @@
       "CVE-2010-1428"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2010-0738": "2022-05-25",
       "CVE-2010-1428": "2022-05-25"
@@ -32644,7 +32417,6 @@
    "name": "Rejetto HTTP File Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32656,7 +32428,7 @@
       "CVE-2024-23692"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-23692": "2024-07-09"
      },
@@ -32683,7 +32455,6 @@
    "name": "Rejetto HTTP File Server (HFS)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32696,7 +32467,7 @@
       "CVE-2026-61500"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2014-6287": "2022-03-25",
       "CVE-2026-61500": "2026-11-30"
@@ -32721,7 +32492,6 @@
    "name": "Reolink RLC-410W IP Camera",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32733,7 +32503,7 @@
       "CVE-2021-40407"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-40407": "2024-12-18"
      }
@@ -32757,7 +32527,6 @@
    "name": "Reolink (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32769,7 +32538,7 @@
       "CVE-2019-11001"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-11001": "2024-12-18"
      }
@@ -32789,7 +32558,6 @@
    "name": "reviewdog action-setup GitHub Action",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32801,7 +32569,7 @@
       "CVE-2025-30154"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-30154": "2025-03-24"
      }
@@ -32825,7 +32593,6 @@
    "name": "Samsung Mobile Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32849,7 +32616,7 @@
       "CVE-2025-21043"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-25337": "2022-11-08",
       "CVE-2021-25369": "2022-11-08",
@@ -32885,7 +32652,6 @@
    "name": "SAP Customer Relationship Management (CRM)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32897,7 +32663,7 @@
       "CVE-2018-2380"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-2380": "2021-11-03"
      },
@@ -32924,7 +32690,6 @@
    "name": "Schneider Electric U.motion Builder",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32936,7 +32701,7 @@
       "CVE-2018-7841"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-7841": "2022-04-15"
      }
@@ -32961,7 +32726,6 @@
    "name": "SIMalliance Toolbox Browser",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32973,7 +32737,7 @@
       "CVE-2019-16256"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-16256": "2021-11-03"
      }
@@ -32997,7 +32761,6 @@
    "name": "Smartbedded Meteobridge",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33009,7 +32772,7 @@
       "CVE-2025-4008"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-4008": "2025-10-02"
      }
@@ -33033,7 +32796,6 @@
    "name": "SolarView Compact",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33045,7 +32807,7 @@
       "CVE-2022-29303"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-29303": "2023-07-13"
      }
@@ -33069,7 +32831,6 @@
    "name": "SolarWinds Virtualization Manager",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33081,7 +32842,7 @@
       "CVE-2016-3643"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-3643": "2021-11-03"
      }
@@ -33105,7 +32866,6 @@
    "name": "Soliton Systems K.K FileZen",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33117,7 +32877,7 @@
       "CVE-2026-25108"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-25108": "2026-02-24"
      }
@@ -33141,7 +32901,6 @@
    "name": "SonicWall SMA1000 appliance",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33153,7 +32912,7 @@
       "CVE-2025-40602"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-40602": "2025-12-17"
      }
@@ -33177,7 +32936,6 @@
    "name": "Sophos CyberoamOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33189,7 +32947,7 @@
       "CVE-2020-29574"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-29574": "2025-02-06"
      },
@@ -33217,7 +32975,6 @@
    "name": "Srimax Output Messenger",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33229,7 +32986,7 @@
       "CVE-2025-27920"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-27920": "2025-05-19"
      }
@@ -33253,7 +33010,6 @@
    "name": "Sumavision Enhanced Multimedia Router (EMR)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33265,7 +33021,7 @@
       "CVE-2020-10181"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-10181": "2021-11-03"
      }
@@ -33289,7 +33045,6 @@
    "name": "Sunhillo SureLine",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33301,7 +33056,7 @@
       "CVE-2021-36380"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-36380": "2024-03-05"
      }
@@ -33325,7 +33080,6 @@
    "name": "TanStack",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33337,7 +33091,7 @@
       "CVE-2026-45321"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-45321": "2026-05-27"
      },
@@ -33364,7 +33118,6 @@
    "name": "TeamT5 ThreatSonar Anti-Ransomware",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33376,7 +33129,7 @@
       "CVE-2024-7694"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-7694": "2026-02-17"
      }
@@ -33400,7 +33153,6 @@
    "name": "TeleMessage TM SGNL",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33414,7 +33166,7 @@
       "CVE-2025-48928"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-47729": "2025-05-12",
       "CVE-2025-48927": "2025-07-01",
@@ -33440,7 +33192,6 @@
    "name": "Tenda AC11 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33452,7 +33203,7 @@
       "CVE-2021-31755"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2021-31755": "2021-11-03"
      }
@@ -33476,7 +33227,6 @@
    "name": "Tenda AC1900 Router AC15 Model",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33488,7 +33238,7 @@
       "CVE-2020-10987"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-10987": "2021-11-03"
      }
@@ -33512,7 +33262,6 @@
    "name": "Tenda AC7, AC9, and AC10 Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33524,7 +33273,7 @@
       "CVE-2018-14558"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2018-14558": "2021-11-03"
      }
@@ -33548,7 +33297,6 @@
    "name": "TerraMaster OS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33560,7 +33308,7 @@
       "CVE-2022-24990"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2022-24990": "2023-02-10"
      },
@@ -33587,7 +33335,6 @@
    "name": "tj-actions changed-files GitHub Action",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33599,7 +33346,7 @@
       "CVE-2025-30066"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2025-30066": "2025-03-18"
      }
@@ -33623,7 +33370,6 @@
    "name": "TP-Link Archer AX21",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33635,7 +33381,7 @@
       "CVE-2023-1389"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-1389": "2023-05-01"
      }
@@ -33659,7 +33405,6 @@
    "name": "TP-Link (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33673,7 +33418,7 @@
       "CVE-2025-9377"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2015-3035": "2022-03-25",
       "CVE-2023-33538": "2025-06-16",
@@ -33695,7 +33440,6 @@
    "name": "TP-Link TL-WA855RE",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33707,7 +33451,7 @@
       "CVE-2020-24363"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-24363": "2025-09-02"
      }
@@ -33731,7 +33475,6 @@
    "name": "TP-Link TL-WR841N",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33743,7 +33486,7 @@
       "CVE-2023-50224"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-50224": "2025-09-03"
      }
@@ -33767,7 +33510,6 @@
    "name": "Treck TCP/IP stack IPv6",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33779,7 +33521,7 @@
       "CVE-2020-11899"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-11899": "2022-03-03"
      }
@@ -33807,7 +33549,6 @@
    "name": "Trihedral VTScada (formerly VTS)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33819,7 +33560,7 @@
       "CVE-2016-4523"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2016-4523": "2022-04-15"
      }
@@ -33845,7 +33586,6 @@
    "name": "TVT NVMS-1000",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33857,7 +33597,7 @@
       "CVE-2019-20085"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-20085": "2021-11-03"
      }
@@ -33881,7 +33621,6 @@
    "name": "Twilio Authy",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33893,7 +33632,7 @@
       "CVE-2024-39891"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-39891": "2024-07-23"
      }
@@ -33917,7 +33656,6 @@
    "name": "Ubiquiti AirOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33929,7 +33667,7 @@
       "CVE-2010-5330"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2010-5330": "2022-04-15"
      }
@@ -33953,7 +33691,6 @@
    "name": "Unraid",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33966,7 +33703,7 @@
       "CVE-2020-5849"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-5847": "2021-11-03",
       "CVE-2020-5849": "2021-11-03"
@@ -33991,7 +33728,6 @@
    "name": "UnrealIRCd",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34003,7 +33739,7 @@
       "CVE-2026-114713"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2026-114713": "2026-11-13"
      }
@@ -34029,7 +33765,6 @@
    "name": "Versa Director",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34041,7 +33776,7 @@
       "CVE-2024-39717"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-39717": "2024-08-23"
      }
@@ -34065,7 +33800,6 @@
    "name": "VMware Tools",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34077,7 +33811,7 @@
       "CVE-2023-20867"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2023-20867": "2023-06-23"
      },
@@ -34107,7 +33841,6 @@
    "name": "WordPress Snap Creek Duplicator Plugin",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34119,7 +33852,7 @@
       "CVE-2020-11738"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-11738": "2021-11-03"
      }
@@ -34143,7 +33876,6 @@
    "name": "WordPress Social Warfare Plugin",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34155,7 +33887,7 @@
       "CVE-2019-9978"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2019-9978": "2021-11-03"
      }
@@ -34179,7 +33911,6 @@
    "name": "Zyxel DSL CPE Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34192,7 +33923,7 @@
       "CVE-2024-40891"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2024-40890": "2025-02-11",
       "CVE-2024-40891": "2025-02-11"
@@ -34217,7 +33948,6 @@
    "name": "Zyxel EMG2926 Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34229,7 +33959,7 @@
       "CVE-2017-6884"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2017-6884": "2023-09-18"
      },
@@ -34256,7 +33986,6 @@
    "name": "Zyxel P660HN-T1A Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34268,7 +33997,7 @@
       "CVE-2017-18368"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2017-18368": "2023-08-07"
      }
@@ -34292,7 +34021,6 @@
    "name": "Zyxel (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
-   "fill": true,
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34305,7 +34033,7 @@
       "CVE-2023-27992"
      ],
      "fill": true,
-     "note": "Every CVE here is one CISA lists as exploited. Added from CISA's list, without a review of its own.",
+     "note": "Every CVE here is one CISA lists as exploited.",
      "kev": {
       "CVE-2020-9054": "2022-03-25",
       "CVE-2023-27992": "2023-06-23"
@@ -34401,7 +34129,7 @@
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
    "assertions": 19130,
-   "latest": "2026-12-25",
+   "latest": "2026-12-26",
    "publishers": {
     "Red Hat Product Security": 11067,
     "Microsoft Security Response Center": 4069,
@@ -34469,7 +34197,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2756,
+   "assertions": 2758,
    "latest": "2026-12-24",
    "fv": "community",
    "dp": [
@@ -34486,7 +34214,7 @@
    "notes": "Vendor/product names from CNA-published CVE records, ranked by CVE and KEV counts. Records for package-ecosystem components are excluded.",
    "assertions": 0,
    "latest": "",
-   "products": 39186
+   "products": 39172
   }
  ],
  "comparables": [
