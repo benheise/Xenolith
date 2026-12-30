@@ -274,6 +274,33 @@ def test_nothing_moves_when_the_longer_list_arrives(site, browser):
             assert len(before) > 5 and page.evaluate(where)[:len(before)] == before
 
 
+@pytest.mark.parametrize("answer", ["continue_", "abort"])
+def test_a_page_that_loads_late_is_not_drawn_over_the_next_one(site, browser, answer):
+    """What the reader opened last stays, whether the file that the page before it waits for comes late or not at all."""
+    product = a_product(lambda rows: True).replace("/", "%2F")
+    waits_for = {f"#p={product}": "components/*", "#p=no%2Fsuch": "product_cves/*", "#c=log4j-core": "components/*", "#v=CVE-2021-44228": "cves", "#all": "cves", "#changes": "changes", "#w=list": "wanted",
+                 "#q=zip": "products_more", "#census": "products"}
+    drawn = "() => [document.title, document.querySelector('#status').textContent, document.querySelector('#app').innerHTML]"
+    for address, file in waits_for.items():
+        held = []
+        with page_at(browser, 1440) as page:
+            page.route(f"**/data/{file}.json", lambda r: held.append(r))
+            page.goto(site + "#score")
+            page.get_by_role("heading", level=1).wait_for()
+            page.evaluate("() => { const load = loadJSON; window.loads = [productsReady.catch(() => 0)]; loadJSON = path => { const job = load(path); loads.push(job.catch(() => 0)); return job; }; }")
+            page.evaluate("h => { location.hash = h; }", address)
+            while not held:
+                page.wait_for_timeout(10)
+            page.evaluate("location.hash = '#score'")
+            page.wait_for_function("() => document.title.startsWith('How the threat score works')")
+            before = page.evaluate(drawn)
+            for r in held:
+                getattr(r, answer)()
+            # Every file is there or given up, and whoever waited for one has gone on, perhaps to the next.
+            page.evaluate("async () => { for (let n = -1; n !== loads.length;) { n = loads.length; await Promise.all(loads); await new Promise(done => setTimeout(done)); } }")
+            assert page.evaluate(drawn) == before, address
+
+
 def test_a_search_says_that_it_is_searching(site, browser):
     held = []
     with acme(site, browser, lambda r: held.append(r)) as page:

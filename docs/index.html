@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IxcPeEd1Dt1IenfZO+0jJx2oxeT3D3aAv+a69PiEj7U='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y7nzkcJlxOjfRsGKOJInZK7041aPpdH+QTZ3O8WdFIM='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -689,6 +689,7 @@ window.addEventListener("hashchange", route);
 let lastView = null, lastTab = "threats", routeSeq = 0, firstRoute = true;
 let productsReady = null;   // products.json is large; the Threats tab and CVE cards draw without it
 const HOME_TITLE = document.title;
+// A view that waits for a file looks at routeSeq before it draws: the reader may have opened another page in the meantime.
 async function route() {
   if (!META) return;
   const seq = ++routeSeq;
@@ -704,7 +705,7 @@ async function route() {
   if (view !== "threats" && view !== "score" && view !== "all" && view !== "changes" && view !== "about" && view !== "lookup" && !v) {
     if (!PRODUCTS.length) statusEl.textContent = "Loading the census…";
     try { await productsReady; }
-    catch (e) { statusEl.textContent = "Could not load the product list. Check your connection and reload."; return; }
+    catch (e) { if (seq === routeSeq) statusEl.textContent = "Could not load the product list. Check your connection and reload."; return; }
     if (seq !== routeSeq) return;
   }
   if (!q) input.value = "";
@@ -984,11 +985,13 @@ function bindCards() {
 
 // ---------------------------------------------------------------- component view
 async function showComponent(id, filterKey, text) {
-  const c = META.components.find(x => x.id === id);
+  const seq = routeSeq, c = META.components.find(x => x.id === id);
   statusEl.textContent = `Loading ${c.name}…`;
   let rows;
   try { rows = await component(id); }
-  catch (e) { app.innerHTML = `<p class="muted">Could not load data for ${esc(c.name)} (${esc(e.message)}).</p>`; return; }
+  catch (e) { if (seq === routeSeq) app.innerHTML = `<p class="muted">Could not load data for ${esc(c.name)} (${esc(e.message)}).</p>`; return; }
+  const cv = await cves().then(d => d.cves).catch(() => ({}));
+  if (seq !== routeSeq) return;
   const filt = FILTERS.find(f => f[0] === filterKey) || FILTERS[0];
   const t = norm(text);
   const visible = rows.filter(r => filt[2](r) && (!t || norm(`${r.s} ${r.p} ${r.v} ${r.pub}`).includes(t)));
@@ -998,7 +1001,6 @@ async function showComponent(id, filterKey, text) {
   const counts = Object.fromEntries(FILTERS.map(f => [f[0], rows.filter(f[2]).length]));
   statusEl.textContent = `${fmt(visible.length)} of ${fmt(rows.length)} statements shown`;
 
-  const cv = await cves().then(d => d.cves).catch(() => ({}));
   // One block a flaw: its score with the parts bar, the evidence in a sentence, then the note.
   const incidents = (c.incidents || []).map(i => {
     const list = (i.cves || []).map(v => { const r = cv[v] || {}; return { v, s: r.cvss ? r.cvss.score : null, e: r.e, k: r.k || (i.kev || {})[v], t: r.sc ? r.sc.t : null }; });
@@ -1157,9 +1159,9 @@ function closestTo(key, products) {
     else if (name && its.startsWith(name)) longer.push(p);
   }
   own.sort((a, b) => b.near - a.near || a.gap - b.gap);
+  longer.sort((a, b) => a.k.length - b.k.length);
   others.sort((a, b) => b.near - a.near || (b.p.kev || 0) - (a.p.kev || 0) || (b.p.cv || 0) - (a.p.cv || 0));
   return { own: [...own.map(x => x.p), ...longer].slice(0, 5), others: others.slice(0, 3).map(x => x.p) };
-  longer.sort((a, b) => a.k.length - b.k.length);
 }
 // The heading, the reasons and the closest names in the product list at once. The longer list takes seconds on a slow line, and its names get a part of
 // their own at the end, so that nothing moves under a reader; the status line has to fit into one line on a phone for the same reason.
@@ -1213,12 +1215,16 @@ async function showProduct(address) {
   if (key !== address) history.replaceState(null, "", `#p=${encodeURIComponent(key)}`);
   statusEl.textContent = `Loading ${p.p}…`;
   const comps = Object.keys(p.c || {});
-  const sections = await Promise.all(comps.map(async cid => {
-    const meta = META.components.find(x => x.id === cid) || {};
-    // Newest statement first within a component.
-    const name = (meta.name || cid).replace(/\s*\([^()]*\)/g, "") || meta.name || cid;      // without its parenthetical note, as in the Threats table
-    return (await component(cid)).filter(r => r.k === key).map(r => ({ ...r, cid, cname: name, incidents: meta.incidents || [] }));
-  }));
+  let sections;
+  try {
+    sections = await Promise.all(comps.map(async cid => {
+      const meta = META.components.find(x => x.id === cid) || {};
+      // Newest statement first within a component.
+      const name = (meta.name || cid).replace(/\s*\([^()]*\)/g, "") || meta.name || cid;      // without its parenthetical note, as in the Threats table
+      return (await component(cid)).filter(r => r.k === key).map(r => ({ ...r, cid, cname: name, incidents: meta.incidents || [] }));
+    }));
+  } catch (e) { if (seq === routeSeq) app.innerHTML = `<p class="muted">Could not load data for ${esc(p.p)} (${esc(e.message)}).</p>`; return; }
+  if (seq !== routeSeq) return;
   // What needs a decision first: no fix, then still being looked into, then a vulnerable version in the
   // vendor's own notices, then the other statements on a flaw, then the plain "contains it" rows. Newest first within each.
   const all = sections.flat().sort((a, b) => attention(a) - attention(b) || (b.d || "").localeCompare(a.d || "") || a.cname.localeCompare(b.cname));
@@ -1839,8 +1845,10 @@ const ALL_FILTERS = [
 ];
 let allShown = 50;
 async function showAll(sel) {
+  const seq = routeSeq;
   let data;
-  try { data = await cves(); } catch (e) { app.innerHTML = `<p class="muted">Could not load CVE data (${esc(e.message)}).</p>`; return; }
+  try { data = await cves(); } catch (e) { if (seq === routeSeq) app.innerHTML = `<p class="muted">Could not load CVE data (${esc(e.message)}).</p>`; return; }
+  if (seq !== routeSeq) return;
   META.counts.scored_cves = Object.keys(data.cves).length;      // a tab left open over a publish has the older total: take the list's
   // Only known filter names: the value comes from the address bar and is written back into links.
   const on = new Set((sel || "").split(",").filter(k => ALL_FILTERS.some(f => f[0] === k)));
@@ -1963,9 +1971,11 @@ function epssSection(host, dates, row, wide) {
   new ResizeObserver(() => { if (box.isConnected && Math.abs(box.clientWidth - w) > 4) { w = box.clientWidth; draw(); } }).observe(box);
 }
 async function showCve(id) {
+  const seq = routeSeq;
   statusEl.textContent = `Loading ${id}…`;
   let data;
-  try { data = await cves(); } catch (e) { app.innerHTML = `<p class="muted">Could not load CVE data (${esc(e.message)}).</p>`; return; }
+  try { data = await cves(); } catch (e) { if (seq === routeSeq) app.innerHTML = `<p class="muted">Could not load CVE data (${esc(e.message)}).</p>`; return; }
+  if (seq !== routeSeq) return;
   const r = data.cves[id], back = `<button class="back" id="back">← Back</button>`, leave = () => $("#back").addEventListener("click", () => history.length > 1 ? history.back() : go({}));
   if (!r && !CVE_ID.test(id)) {
     statusEl.textContent = "Not in the census";
@@ -3466,9 +3476,11 @@ function markSeen(all) {
 }
 let changesFocus = "";
 async function showChanges(kind) {
+  const seq = routeSeq;
   statusEl.textContent = "Loading the change log…";
   let data;
-  try { data = await changesFeed(); } catch (e) { statusEl.textContent = ""; app.innerHTML = `<p class="muted">Could not load the change log (${esc(e.message)}).</p>`; return; }
+  try { data = await changesFeed(); } catch (e) { if (seq === routeSeq) { statusEl.textContent = ""; app.innerHTML = `<p class="muted">Could not load the change log (${esc(e.message)}).</p>`; } return; }
+  if (seq !== routeSeq) return;
   const all = data.changes || [];
   kind = Object.hasOwn(EVENT_KINDS, kind) ? kind : "";
   const rows = kind ? all.filter(e => e.kind === kind) : all;
@@ -3617,8 +3629,10 @@ async function signalTable(host) {
 // ---------------------------------------------------------------- wanted list
 let WANTED = null;
 async function showWanted(focus) {
+  const seq = routeSeq;
   statusEl.textContent = "Loading the wanted list…";
   if (!WANTED) WANTED = await loadJSON("data/wanted.json").catch(() => ({ entries: [], counts: {}, reasons: {} }));
+  if (seq !== routeSeq) return;
   const { entries, counts, reasons } = WANTED;
   statusEl.textContent = `${fmt(counts.wanted || 0)} products wanted · ${fmt(counts.fulfilled || 0)} now verified`;
   const confLabel = { named: "named by vendor", likely: "likely", possible: "possible" };
