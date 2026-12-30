@@ -665,6 +665,31 @@ def test_nothing_is_merged_kept_or_published_before_the_checks():
     assert at(publish, "xenolith build") < at(publish, "audit --site docs") < at(publish, "upload-pages-artifact") < at(publish, "deploy-pages") < at(publish, "page_url")
 
 
+def test_a_deploy_that_misses_its_upload_is_tried_once_more(tmp_path, monkeypatch):
+    publish = jobs("refresh.yml")["publish"]
+    steps = publish["steps"]
+    deploys = [n for n, s in enumerate(steps) if "deploy-pages" in str(s.get("uses"))]
+    first, second = (steps[n] for n in deploys)
+    assert deploys[1] == deploys[0] + 2 and (first["uses"], first["with"]) == (second["uses"], second["with"]) and first["continue-on-error"] is True
+    failed = f"steps.{first['id']}.outcome == 'failure'"                              # its "conclusion" would be a success
+    assert "if" not in first and "continue-on-error" not in second and [s["if"] for s in steps[deploys[0] + 1:deploys[1] + 1]] == [failed] * 2
+    url = f"steps.{first['id']}.outputs.page_url || steps.{second['id']}.outputs.page_url"
+    assert publish["environment"]["url"] == f"${{{{ {url} }}}}" and url in steps[deploys[1] + 1]["run"] and "if" not in steps[deploys[1] + 1]
+    wait, upload = steps[deploys[0] + 1], steps[deploys[0] - 1]
+    assert wait["env"] == {"GH_TOKEN": "${{ github.token }}", "UPLOAD": first["with"]["artifact_name"]} and upload["with"]["name"] == first["with"]["artifact_name"]
+    assert publish["permissions"]["actions"] == "read"
+    # What the wait does with GitHub's answers: an error, not listed yet, listed; and never listed.
+    for name, value in {"GITHUB_REPOSITORY": "acme/census", "GITHUB_RUN_ID": "7", "UPLOAD": "pages-2"}.items():
+        monkeypatch.setenv(name, value)
+    for ends, tries, slept, answers in (0, 3, 4, "1) exit 1;; 2) echo 0;; *) echo 1;;"), (1, 20, 20, "*) echo 0;;"):
+        runner = _Runner(tmp_path / str(ends), {"README": "x\n"})
+        asked, sleeps = runner.folder / "asked", runner.folder / "sleeps"
+        runner.write(runner.folder, {"bin/gh": f'#!/bin/bash\necho "$@" >> {asked}\ncase "$(wc -l < {asked})" in {answers} esac\n'}), (runner.folder / "bin" / "gh").chmod(0o755)
+        said = runner.run("refresh.yml", "publish", "actions/runs/$GITHUB_RUN_ID/artifacts", ends=ends, sleep=f"echo $1 >> {sleeps}")
+        assert asked.read_text() == "api repos/acme/census/actions/runs/7/artifacts?name=pages-2 --jq .total_count\n" * tries
+        assert sleeps.read_text() == "15\n" * slept and ("::error::" in said) == bool(ends)
+
+
 def test_a_refresh_that_kept_yesterdays_statements_ends_red_after_publishing(tmp_path):
     refresh = jobs("refresh.yml")
     last = refresh["somebody-has-to-look"]

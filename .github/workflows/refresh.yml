@@ -209,14 +209,15 @@ jobs:
     needs: [test, refresh]
     if: ${{ always() && needs.test.result == 'success' && needs.refresh.result != 'failure' && needs.refresh.result != 'cancelled' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
       contents: read
       pages: write
       id-token: write
+      actions: read      # to ask whether the upload is on GitHub's list
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.second.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
@@ -247,13 +248,37 @@ jobs:
           path: docs
           name: github-pages-${{ github.run_attempt }}
 
+      # deploy-pages looks for the upload half a second after it was made, and gives up when GitHub's list hasn't got it yet. Eight tries in
+      # seven runs ended that way in December 2026, and the site stayed as it was until somebody or the next run published again. So it gets
+      # a second try. The list that it reads may not be the one that gh does, hence another 15 seconds when gh has seen the upload.
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: If that failed, wait until GitHub lists the upload
+        if: steps.deploy.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPLOAD: github-pages-${{ github.run_attempt }}
+        run: |
+          for _ in $(seq 20); do
+            sleep 15
+            listed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$UPLOAD" --jq .total_count) || continue
+            if [ "$listed" = 1 ]; then sleep 15; exit 0; fi
+          done
+          echo "::error::GitHub hasn't listed the upload $UPLOAD in five minutes. The site stays as it was; re-run this job to publish"
+          exit 1
+
+      - id: second
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: The published site shows this build, and what it says is right
-        run: python -m xenolith audit --site "${{ steps.deploy.outputs.page_url }}"
+        run: python -m xenolith audit --site "${{ steps.deploy.outputs.page_url || steps.second.outputs.page_url }}"
 
   # A failed run is the one message that GitHub mails. The site is published by then, with the stored statements of whatever was held back.
   somebody-has-to-look:
