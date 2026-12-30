@@ -528,6 +528,16 @@ def _write_more(out_dir: Path, names: dict, sizes: dict[str, tuple[int, ...]], s
     (out_dir / "products_more.json").write_text(json.dumps(more, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def read_more(data: Path) -> list[dict]:
+    """The products of a built site's products_more.json, as products.json has them: key, supplier and product. tools/check_moved.py
+    reads a file with it that main's code wrote."""
+    found = []
+    for head, rows in json.loads((data / "products_more.json").read_text(encoding="utf-8")).items():
+        vendor, _, supplier = head.partition("|")
+        found += ({"k": f"{vendor}/{rest[0] if rest else slug(product)}", "s": supplier, "p": product} for product, _, _, *rest in rows)
+    return found
+
+
 def _write_feeds(data_dir: Path, out_dir: Path, configs: list[dict]) -> tuple[int, dict[str, str]]:
     """The feeds' file. Returns how many there are, and the day each was last read: also that of a vendor whose
     advisories stopped coming while the others in the same feed are read every day."""

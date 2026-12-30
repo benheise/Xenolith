@@ -38,9 +38,11 @@ jobs:
           fi
 
       - name: Site data builds, and old product links keep working
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: python tools/check_moved.py "$BASE"
+        # GitHub has merged the pull request into main for this check, and the merge names that main.
+        run: |
+          base=$(git cat-file -p HEAD | awk '$1 == "parent" { print $2; exit }')
+          git fetch --depth 1 origin "$base"
+          python tools/check_moved.py "$base"
 
       - name: The site's pages show the known answers
         run: python -m xenolith audit --site docs
