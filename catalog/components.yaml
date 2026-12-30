@@ -2698,6 +2698,18 @@ components:
           are reported yet. vCenter 8.0 U3m, released for VMSA-2026-0009, already fixes it; 9.1
           needs 9.1.2 and 9.0 needs 9.0.2.0300.
         trackers: []
+      - name: Sendmail workflow command injection (VMSA-2026-0012)
+        year: 2026
+        cves: [CVE-2026-149566]
+        # On the watchlist since CISA's assessment and the EU's list say it is exploited (30
+        # December 2026); it was a candidate before.
+        note: >-
+          High (7.2). Someone with administrator rights in vCenter can run commands on the
+          appliance itself, so it matters most after a break-in through one of vCenter's login
+          bypasses. CISA's assessment in the CVE record has said exploited since 30 December 2026,
+          and it is on the EU's list of exploited flaws. Broadcom's advisory (18 December) doesn't
+          mention attacks. Fixed in 8.0 U3n, 9.0.2.0400 and 9.1.2.0100. No workaround.
+        trackers: []
       - name: Earlier exploited flaws (CISA KEV)
         year: 2024
         cves: [CVE-2020-3952, CVE-2021-21972, CVE-2021-21973, CVE-2021-21985,
@@ -5164,10 +5176,10 @@ components:
         note: >-
           Critical (9.8), no login. Anyone who can reach the management interface (TCP 8443) of an
           SMA 1000 on 12.4.x can read and change its configuration, and may take over the
-          operating system where SSH is reachable. SonicWall reports suspected exploitation
-          attempts and no confirmed attack on a customer; it is not in CISA KEV as of 23 December
-          2026. Fixed in 12.4.3-04052; 12.5 is not affected. Keep the management interface off the
-          internet.
+          operating system where SSH is reachable. In CISA KEV since 28 December 2026. SonicWall's
+          own advisory (17 December) mentions suspected attempts and no confirmed attack on a
+          customer. Fixed in 12.4.3-04052; 12.5 is not affected. Keep the management interface off
+          the internet.
         trackers: []
       - name: "Earlier exploited flaws (CISA KEV)"
         year: 2026
@@ -5203,8 +5215,8 @@ components:
           10.0), and two authorization bypasses that expose protected information
           (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-107105, 9.2). The Canadian
           Centre for Cyber Security (AV26-1293, 22 December 2026) relays Trellix's statement that
-          one HX flaw is exploited, without saying which, so no level is set on any of them here.
-          None is in CISA KEV as of 23 December.
+          one HX flaw is exploited, without saying which. On 30 December CISA's assessment in the
+          CVE records changed to exploited for all three.
         trackers: []
 
   - id: evidian-wam
@@ -5349,12 +5361,36 @@ components:
         year: 2026
         cves: [CVE-2026-139968, CVE-2026-144980]
         note: >-
-          Neither needs a login. CVE-2026-139968 (9.8) runs Perl code; no exploitation of it is
-          reported. CVE-2026-144980 (7.5) leaks hidden information through the Data API; Six Apart
-          has observed attacks, and it has been in CISA KEV since 23 December 2026. Both are fixed
+          Neither needs a login. CVE-2026-139968 (9.8) runs Perl code and has been in CISA KEV
+          since 28 December 2026. CVE-2026-144980 (7.5) leaks hidden information through the Data
+          API and has been in KEV since 23 December. Six Apart has observed attacks on both, says
+          Japan's JVN. Both are fixed
           in 9.3.3, 9.0.13 and 8.8.9, and Premium 9.3.3, 9.0.13 and 2.21. Versions from 5.1 on
           that are out of support are affected and get no fix. Until the update, turn off the Data
           API and restrict access to mt.cgi and mt-data-api.cgi.
+        trackers: []
+
+  - id: halopsa
+    name: HaloPSA
+    upstream: https://usehalo.com/halopsa/
+    security_page: "https://status.haloservicesolutions.com/"
+    purl: pkg:generic/halopsa
+    cve_products:
+      - {vendor: Halo Service Solutions, product: HaloPSA}
+    aliases: [halo psa, halo service solutions]
+    notices_names: []
+    incidents:
+      - name: "Halo2Shell"
+        year: 2026
+        cves: [CVE-2026-160777]
+        note: >-
+          Critical (9.8), no login. HaloPSA is the service desk and billing system that many IT
+          service providers run. A request to /api/Tickets that poses as a Slack import runs SQL,
+          which gives administrator access and then commands on the Windows server. A researcher
+          published the exploit on 27 December 2026. Halo confirmed attacks on unpatched
+          self-hosted servers the next day, and Huntress stopped one. Halo has patched the
+          instances it hosts. Fixed in 2.250.115 and beta 2.264.9, which also fix
+          CVE-2026-160778. The update doesn't remove an attacker, so follow Halo's checks.
         trackers: []
 
   - id: quantum-catdv
@@ -5420,8 +5456,9 @@ components:
         note: >-
           Critical (9.8), no login. A race while the kernel accepts a TCP connection over IPv4
           leaves it using freed memory. On 27 October 2026 Anthropic said an exploit written by
-          one of its models ran commands as root on a server with a Multipath TCP listener. No
-          attacks are reported, no exploit code is known to be public, and it is not in CISA KEV
+          one of its models ran commands as root on a server with a Multipath TCP listener. On 18
+          December Google Project Zero reached the flaw without Multipath TCP, so turning that off
+          is not enough; it ran no code. No attacks are reported, no exploit code is known to be public, and it is not in CISA KEV
           as of 23 December 2026; it is here for its news coverage and vendor advisories. Fixed
           upstream in 5.10.272, 5.15.223, 6.1.190, 6.6.159, 6.12.113, 6.18.56 and 7.2.10.
           Distributions backport the fix under their own version numbers, so products are listed
@@ -7306,6 +7343,41 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Zero-day attack chain (bulletin of 29 December 2026)"
+        year: 2026
+        cves: [CVE-2026-160619, CVE-2026-160616]
+        note: >-
+          PaperCut reports a small number of attacks on internet-facing servers before the fix,
+          chaining up to four flaws to run code on the application server. It doesn't say which
+          flaws; CISA's assessment in the CVE records marks these two as exploited, with
+          CVE-2026-94182 and CVE-2026-160618 (5.9, below the watchlist's limit).
+          CVE-2026-160619 (9.2, no login) runs code through unsafe deserialization in PaperCut MF,
+          for someone who can also write a file to a sensitive folder. CVE-2026-160616 (7.1) lets
+          an ordinary user change restricted settings. Fixed in 26.0.8 and 25.0.15; 24.x and older
+          get no fix. Take the server off the internet and check for the signs of compromise in
+          the bulletin, even after the update.
+        trackers: []
+      - name: "Release Station token flaw (December 2026)"
+        year: 2026
+        cves: [CVE-2026-94182]
+        note: >-
+          Critical (9.3), no login. An attacker who reaches the application server gets a valid
+          token for its XML-RPC interface and can read user details, reset card PINs, create
+          internal users and control print jobs. PaperCut knew of no attacks when it published
+          this in December 2026; CISA's assessment in the CVE record has said exploited since 30
+          December. Fixed in 26.0.7 and 25.0.14, which also need the Release Station
+          settings from PaperCut's bulletin.
+        trackers: []
+      - name: "Administrator look-alike user names (CVE-2026-160620)"
+        year: 2026
+        cves: [CVE-2026-160620]
+        note: >-
+          Critical (9.2), no login. PaperCut works out a user's rights from a simplified form of
+          the name, so an attacker can register a user whose name turns into an administrator's.
+          Published with the fixes for the December 2026 attacks. No source confirms that this one
+          was used, so no level is set; it is here for its news coverage. Fixed in 26.0.8 and
+          25.0.15.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2026
         cves: [CVE-2023-27350, CVE-2023-27351, CVE-2026-81578, CVE-2026-82078]
@@ -7922,6 +7994,24 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Files folder exposure (CVE-2020-15175, CISA KEV)"
+        year: 2020
+        cves: [CVE-2020-15175]
+        note: >-
+          High (7.4), no login. A crafted request to pluginimage.send.php deletes the .htaccess
+          file that protects GLPI's files folder, so anyone can read what is in it, including
+          sessions that let an attacker sign in as an administrator. In CISA KEV since 29 December
+          2026. Affects GLPI 0.70 to 9.5.1, fixed in 9.5.2.
+        trackers: []
+      - name: "GenericObject plugin code injection (CISA KEV)"
+        year: 2026
+        cves: [CVE-2026-52728]
+        note: >-
+          High (8.9). In the GenericObject plugin, not in GLPI itself: a signed-in user who may
+          edit object types can put PHP code into a generated language file, which then runs on
+          the server. In CISA KEV since 29 December 2026. Affects plugin versions 2.12.0 to
+          2.14.14, for GLPI 10; fixed in 2.14.15.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2022
         cves: [CVE-2022-35914]

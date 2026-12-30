@@ -1225,25 +1225,25 @@ candidates:
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/136xxx/CVE-2026-136824.json
 
   - id: vcenter-vmsa-2026-0012
-    name: "VMware vCenter flaws in VMSA-2026-0012 (backup SMB and sendmail command injection, API Gateway SSRF)"
-    cves: [CVE-2026-149565, CVE-2026-149566, CVE-2026-149567]
+    name: "VMware vCenter flaws in VMSA-2026-0012 (backup SMB command injection, API Gateway SSRF)"
+    cves: [CVE-2026-149565, CVE-2026-149567]
     component: vcenter
     status: not-exploited
     why: >-
       Published 17 December 2026, all network (AV:N), none 9.0 or higher, so none goes on at
       publication. CVE-2026-149565 (8.8, no login, needs user action in CVSS): someone who can
       write to the file-based backup repository tampers with backup data to run commands on
-      vCenter. CVE-2026-149566 (7.2): an administrator runs commands through the sendmail
-      workflow. CVE-2026-149567 (7.2, no login): the API Gateway reaches certain internal services
-      without authentication. Fixed in vCenter 8.0 U3n and 9.1.2.0100; 9.0, Cloud Foundation 5.x
+      vCenter. The third flaw, CVE-2026-149566, is exploited and went on the watchlist on 30
+      December. CVE-2026-149567 (7.2, no login): the API Gateway reaches certain internal services
+      without authentication. Fixed in vCenter 8.0 U3n, 9.0.2.0400 and 9.1.2.0100; Cloud Foundation 5.x
       and Telco Cloud Platform get remediation per the advisory. Broadcom reports no exploitation
-      and CISA's assessment says none. The advisory check missed them because the records name
+      of these two and CISA's assessment says none. The advisory check missed them because the records name
       the product "VMware vCenter" (added to cve_products the same day).
     recheck: >-
       A KEV listing, a named exploitation report or public exploit code. Then add it under
       `vcenter` (first-party, no ranges; versions go in the statements).
     since: 2026-12-17
-    checked: 2026-12-17
+    checked: 2026-12-30
     sources:
       - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937
 
@@ -1319,8 +1319,10 @@ candidates:
       - https://corgea.com/research/ghsa-f3w6-w445-fwh9-v924-7rp8-4mxh-wm3x-v3qw-4jh3-rails-8-1-4-1-8-0-5-2-november-2026
 
   - id: vite-plus-cli-november-2026
-    name: "Vite+ command-line tool: registry version injection and unverified pnpm download (CVE-2026-137190, CVE-2026-137191)"
-    cves: [CVE-2026-137190, CVE-2026-137191]
+    name: "Vite+ command-line tool: code from a cloned repository runs on the developer's machine"
+    cves: [
+      CVE-2026-137190, CVE-2026-137191, CVE-2026-162118, CVE-2026-162119, CVE-2026-162142,
+      CVE-2026-162169, CVE-2026-162180]
     component: vite
     status: out-of-scope
     why: >-
@@ -1329,10 +1331,12 @@ candidates:
       leads to shell commands or a substituted pnpm running on the developer's machine. Both
       records rate the attack vector local and need the developer to act (CVE-2026-137190 7.0,
       CVE-2026-137191 7.8, AV:L/UI:R), so they fall outside the network rule. CISA's assessment
-      says proof of concept for both. Fixed in 1.5.1.
+      says proof of concept for both. Fixed in 1.5.1. Five more of the same kind followed on 29
+      December (7.0 to 7.8, all AV:L/UI:R), fixed in 1.11.1 and 1.12.0; CISA's assessment says proof
+      of concept for CVE-2026-162169.
     recheck: A record revised to a network attack vector, or exploitation reported, puts it back to Ben as needs-decision.
     since: 2026-12-18
-    checked: 2026-12-18
+    checked: 2026-12-30
     sources:
       - https://www.cve.org/CVERecord?id=CVE-2026-137190
       - https://www.cve.org/CVERecord?id=CVE-2026-137191
@@ -2199,3 +2203,155 @@ candidates:
     checked: 2026-12-24
     sources:
       - https://github.com/open-webui/open-webui/security/advisories/GHSA-p369-m483-pcw7
+
+  # Daily watch of 30 December 2026, which covers 25 to 30 December.
+  - id: activemq-6-4-1
+    name: "Apache ActiveMQ 6.4.1 and 5.19.13: code execution through WebSocket connectors (CVE-2026-149118) and nine more"
+    cves: [
+      CVE-2026-149118, CVE-2026-148953, CVE-2026-148989, CVE-2026-149112, CVE-2026-154290,
+      CVE-2026-158212, CVE-2026-142467, CVE-2026-147401, CVE-2026-151796, CVE-2026-154292]
+    component: activemq
+    status: not-exploited
+    why: >-
+      Published 27 December 2026, all network (AV:N), rated 7.5 to 9.8 by CISA. The one to watch
+      is CVE-2026-149118 (8.1): without a login, a crafted WebSocket upgrade request makes the
+      broker load the attacker's configuration and run code, where a WS or WSS connector is on.
+      Check Point released a detection for it on 29 December. The others need a client that
+      unpacks untrusted objects, a particular login or TLS setting, or only stop the broker.
+      CISA's assessment says no exploitation for each, and a search found no attack and no public
+      exploit code.
+    recheck: >-
+      A KEV listing, a named exploitation report, or public exploit code. Then add the CVE under
+      `activemq`.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://activemq.apache.org/components/classic/security
+      - https://lists.apache.org/thread.html/6lfpmrkq32xy9k93md6k12jyjo7fnltq
+
+  - id: keycloak-cve-2026-161472
+    name: "Keycloak user policy matches part of a name (CVE-2026-161472)"
+    cves: [CVE-2026-161472]
+    component: keycloak
+    status: not-exploited
+    why: >-
+      Rated 8.1, and the attacker needs a login that may manage clients: a user policy matches
+      part of a name or ID, so it grants another user's rights. No exploitation or exploit code is
+      reported.
+    recheck: >-
+      A KEV listing, a named exploitation report, or public exploit code. Then add the CVE under
+      `keycloak`.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://access.redhat.com/security/cve/CVE-2026-161472
+
+  - id: openssh-10-7
+    name: "OpenSSH 10.7: Kerberos ticket substitution in sshd (CVE-2026-161184)"
+    cves: [CVE-2026-161184]
+    component: openssh
+    status: not-exploited
+    why: >-
+      Rated 8.2 with high attack complexity and a login: only servers that check Kerberos
+      passwords are exposed, and the attacker must sit between the server and its Kerberos server.
+      Fixed in 10.7. No exploitation or exploit code is reported.
+    recheck: >-
+      A KEV listing, a named exploitation report, or public exploit code. Then add the CVE under
+      `openssh`.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://www.openssh.org/releasenotes.html#10.7
+
+  - id: xwiki-december-2026
+    name: "XWiki: four code execution and login flaws (28 and 29 December 2026)"
+    cves: [CVE-2026-160819, CVE-2026-161903, CVE-2026-161908, CVE-2026-160938]
+    component: xwiki
+    status: not-exploited
+    why: >-
+      All rated 9.3, no login. Three run code on a default XWiki through the wiki creation page, a
+      dashboard title and the notifications page; fixed in 16.10.18, 17.10.9 and 18.4.0.
+      CVE-2026-160938 is in the optional OpenID Connect login extension. XWiki is an open-source
+      server on the watchlist, where a flaw needs exploitation by a named source; none is
+      reported. XWiki was attacked within months after a similar flaw (CVE-2025-24893).
+    recheck: >-
+      A KEV listing or a named report of exploitation. Then add the CVE under `xwiki`.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://github.com/xwiki/xwiki-platform/security/advisories/GHSA-4q5f-cqm8-gc83
+      - https://github.com/xwiki/xwiki-platform/security/advisories/GHSA-rjhx-rfp9-55j5
+
+  - id: authentik-december-2026
+    name: "authentik login bypasses (CVE-2026-160086, CVE-2026-160087)"
+    cves: [CVE-2026-160086, CVE-2026-160087]
+    component: authentik
+    status: not-exploited
+    why: >-
+      Rated 9.3 and 9.4, no login: behind nginx, a crafted path skips the login check in front of
+      protected applications, and a token from a federated source can stand in for a user with the
+      same name. Fixed in 2026.5.9 and 2026.8.7. authentik is an open-source server organisations
+      self-host, so its flaws need exploitation; none is reported.
+    recheck: >-
+      A KEV listing or a named report of exploitation. Then add `authentik` as an open-source
+      server.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://github.com/goauthentik/authentik/security/advisories/GHSA-55mc-jpww-xm3p
+
+  - id: ui-tars-mcp-cve-2026-81735
+    name: "ByteDance UI-TARS MCP servers open to the network (CVE-2026-81735)"
+    cves: [CVE-2026-81735]
+    component: ui-tars-mcp
+    status: out-of-scope
+    why: >-
+      Rated 10.0, no login. The command and file servers of UI-TARS (npm packages under
+      @agent-infra) listen on every network interface without a login. News reports say VulnCheck
+      listed it as exploited on 26 December 2026 after attempts on its decoys. ByteDance archived
+      the project in November and never published the fix to npm, so it is a retired developer
+      tool rather than something an enterprise would run as a server.
+    recheck: >-
+      A stored inventory of a commercial product that lists one of the @agent-infra packages, or a
+      CISA KEV listing, puts it to Ben as needs-decision.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-81735
+
+  - id: glibc-cve-2026-136270
+    name: "glibc OUTPUT_CHARSET privilege escalation (CVE-2026-136270)"
+    cves: [CVE-2026-136270]
+    component: glibc
+    status: out-of-scope
+    why: >-
+      Rated 7.8, but local (AV:L): someone with an account on a Linux system becomes root through
+      a program that runs with raised rights. Affects glibc 2.2 to 2.44 and was widely covered in
+      the news. No exploitation is reported, and only a confirmed exploited flaw goes on without a
+      network attack vector.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, a vendor, a national CERT or an incident responder. Then
+      add it under `glibc`.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-136270
+
+  - id: linux-bunkerbuster-cve-2026-157642
+    name: "Bunkerbuster, a Linux firewall bypass with IPv6 fragments (CVE-2026-157642)"
+    cves: [CVE-2026-157642]
+    component: linux-kernel
+    status: needs-decision
+    why: >-
+      A named kernel flaw in the news since late December 2026: IPv6 fragments behind an extension
+      header confuse the kernel's packet filter and can pass a firewall. The record has no CVSS
+      score, so the rule for kernel flaws (exploited at 7.0 or higher, or 9.0 with no login) can't
+      be applied. No exploitation is reported. Fixed upstream in 6.6.166, 6.12.123, 6.18.69 and
+      7.3.10.
+    recheck: >-
+      A score in the record or an exploitation report. Claude suggests leaving it out unless it is
+      exploited.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-157642
