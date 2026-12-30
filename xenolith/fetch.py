@@ -270,6 +270,8 @@ def get_if_new(url: str, marks: dict, *, limit: int, data: bytes | None = None, 
                         packed, part = part, b""
                         while packed and len(part) <= limit:
                             if unpack.eof:
+                                if not packed.strip(b"\0"):          # padding
+                                    break
                                 unpack = zlib.decompressobj(31)
                             part += unpack.decompress(packed, limit + 1)
                             packed = unpack.unused_data

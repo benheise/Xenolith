@@ -70,12 +70,26 @@ def feed_items(text: str, since: date, host: str) -> list[dict]:
     return out
 
 
+def article_text(page: str) -> tuple[str, bool]:
+    """(the article's own text, True) where the page marks it up, else (the whole page, False). Found by searching for
+    words, not with a pattern, which a page made for it could keep busy for minutes."""
+    page = page[:2_000_000]
+    low = page.lower()
+    spans = []
+    if (body := low.find("articlebody")) >= 0:
+        end = low.find("<article", body)              # The Hacker News follows its text with cards for other articles
+        spans.append((body, end if end >= 0 else len(page)))
+    if (start := low.find("<article")) >= 0 and (end := low.find("</article>", start)) >= 0:
+        spans.append((start, end))
+    if not spans:
+        return page, False
+    texts = [page[a:b] for a, b in sorted(spans)]
+    return next((t for t in texts if CVE.search(t)), texts[0]), True
+
+
 def article_cves(page: str) -> list[str]:
     """CVE IDs in the article's own text where it is marked up, else in the whole page."""
-    m = re.search(r"<article[\s>].*?</article>", page, re.S)
-    if not m:
-        m = re.search(r"<div[^>]+(?:id|class|itemprop)=[\"'][^\"']*articlebody.*", page, re.S | re.I)
-    return sorted({c.upper() for c in CVE.findall(m.group(0) if m else page)})
+    return sorted({c.upper() for c in CVE.findall(article_text(page)[0])})
 
 
 def from_news(since: date, get=fetch.get_text) -> tuple[dict[str, list[str]], list[str], int]:

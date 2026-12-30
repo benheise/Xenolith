@@ -13,9 +13,9 @@ How it decides what to say:
 - **An item is new** when its key (the feed's own ID, or its address) hasn't been seen in that feed. A CVE added
   to an item later is new as well: write-ups are often published first and get their CVE IDs days after.
 - **A feed's first read is silent.** Everything in it is remembered and nothing is reported.
-- **A CVE is told once per kind of news**, and again only when stronger news comes: coverage or an advisory, then a
-  text that speaks of exploitation, then exploit code, then a list that reports attacks, then ENISA's list, then CISA KEV.
-  Ten articles about one flaw are one line.
+- **A CVE is told once per kind of news**, and again only when stronger news comes: coverage or an advisory, then exploit
+  code, then a text that speaks of exploitation, then a list that reports attacks, then ENISA's list, then CISA KEV.
+  Ten articles about one flaw are one line, and so is an advisory without a CVE that comes in twice.
 - **Flaws the watchlist already has** are told only when the news is about exploitation or exploit code.
 - **Advisories and coverage** count from 7.0 on, unless they speak of exploitation. A flaw without a public record or a
   score is told, because the advisory may be hours ahead of the record.
@@ -48,7 +48,7 @@ from . import advisories, cve_watch, fetch, notable
 
 # How strong a piece of news is. MINOR: a critical record from the CVE list alone, in nothing that is watched; most are small
 # projects. SPOKEN: an article or advisory that speaks of exploitation.
-MINOR, COVERAGE, SPOKEN, CODE, REPORTED, LISTED, KEV = 1, 2, 3, 4, 5, 6, 7
+MINOR, COVERAGE, CODE, SPOKEN, REPORTED, LISTED, KEV = 1, 2, 3, 4, 5, 6, 7
 KINDS = {"news": COVERAGE, "advisory": COVERAGE, "exploit": CODE, "reported": REPORTED, "exploited": LISTED, "kev": KEV}
 READERS = {"feed", "page", "json", "ndjson"}
 CVE = notable.CVE
@@ -59,8 +59,9 @@ FORGET_DAYS = 90         # a key that has been gone from its feed for this long
 STAMP_DAYS = 7           # how often a key's day is renewed: every hour would rewrite the whole memory
 SILENT_HOURS = 24        # how long a source may fail before the report says so
 LIMIT = 40 << 20         # bytes in one answer
-FIELD = 200_000          # characters of one field, and
-ARTICLE = 2_000_000      # of one article, that are looked at
+FIELD = 200_000          # characters of one field that are looked at
+WAITING = 60             # articles per feed that wait to be opened
+LOOKUPS = 400            # CVE records that one source may have looked up in one run
 OPENED = 8               # articles opened per feed and run, to look for their CVE IDs; the rest waits for the next
 TRIES = 12               # how often an article or a CVE record that can't be read is asked for again
 CVE_BATCH = 1200         # records read from the CVE list per run; the rest waits for the next
@@ -68,9 +69,16 @@ SHOWN = 8                # CVEs named in one line
 FLOOD, CVE_FLOOD = 25, 200    # lines one source, and the CVE list, may fill in one run: a vendor's quarterly update is no fault
 SECONDS = 15 * 60        # the run's own time, well inside the workflow's
 WORKERS = 10
-IN_THE_WILD = re.compile(r"\bin[- ]the[- ]wild\b|\bzero[- ]?day|\b0-?day|\bexploited\b|\bactive(?:ly)? exploit|\bmass[- ]exploit|\bunder (?:active )?attack", re.I)
-# "could be exploited", "we are not aware of exploitation in the wild": taken out before the search above
-NOT_SAID = re.compile(r"\b(?:no|not|never|without|could|can|may|might|would|if|unaware|cannot|\w+n['\u2019]t)\b[^.;:!?<>]{0,80}?\bexploit\w*(?:\s+in[- ]the[- ]wild)?", re.I)
+IN_THE_WILD = re.compile(
+    r"\bin[- ]the[- ]wild\b|\bzero[- ]?day|\b0-?day|\bexploited\b|\bactive(?:ly)? exploit|\bmass[- ]exploit|\bunder (?:active )?(?:attack|exploitation)"
+    r"|\b(?:hackers?|attackers?|actors?|criminals?|gangs?|groups?)\s+(?:(?:are|is|have|has|been|now|actively|began|begin|started?|also)\s+){0,3}exploit(?:s|ing)?\b", re.I)
+# "could be exploited", "not aware of exploitation in the wild": taken out before the search above. The denial has to be about
+# the exploiting itself: "a flaw that could allow code execution is being exploited" says that it is.
+_DENIED = r"\W+exploit\w*(?:\s+in[- ]the[- ]wild)?"
+NOT_SAID = re.compile("|".join((
+    r"\b(?:not\s+aware|unaware|no\s+(?:\w+\s+)?(?:evidence|indications?|reports?|signs?|proof|knowledge|known|confirmed|public|active|observed))\b[^.;:!?<>]{0,80}?" + _DENIED,
+    r"\b(?:not|never|cannot|\w{1,12}n['\u2019]t)(?:\s+(?:yet|been|be|being|currently|known|to|have|actively|widely|is|appear|seem)){0,5}" + _DENIED,
+    r"\b(?:could|can|may|might|would|if|to)(?:\s+(?:also|then|be|still|easily|potentially|remotely|actively|successfully|it|is|was|they|this|the|flaw|vulnerability)){0,5}" + _DENIED)), re.I)
 # CIRCL's names for whose list a row comes from, and what the list's word is worth: ENISA and CISA confirm, the others report.
 CIRCL_ORIGINS = {
     "405284c2-e461-4670-8979-7fd2c9755a60": ("CISA KEV", KEV),
@@ -94,7 +102,9 @@ class Item:
     source: str = ""
     component: str = ""
     severity: str = ""                  # the publisher's own word, for an advisory without a score
-    told: bool = False                  # it had its line, and its article is still to be opened
+    page: list[str] = field(default_factory=list)      # the CVEs that only the opened article names
+    wild: bool | None = None            # whether it speaks of exploitation, when that was read earlier
+    told: bool = False                  # it was judged by its feed entry, and its article is still to be opened
 
 
 @dataclass
@@ -113,18 +123,6 @@ def cves_in(text: str) -> list[str]:
 
 def speaks_of_exploitation(text: str) -> bool:
     return bool(IN_THE_WILD.search(NOT_SAID.sub(" ", text or "")))
-
-
-def article_cves(page: str) -> list[str]:
-    """The CVE IDs in an article's own text, where it is marked up. `notable` does the same with patterns that a page made
-    for it can keep busy for minutes."""
-    page = page[:ARTICLE]
-    low = page.lower()
-    start = low.find("<article")
-    end = low.find("</article>", start) if start >= 0 else -1
-    if end < 0:
-        start, end = max(low.find("articlebody"), 0), len(page)
-    return cves_in(page[start:end])
 
 
 # ---- the catalog of feeds ----
@@ -210,7 +208,11 @@ def read_feed(body: bytes, f: dict) -> list[Item]:
                 got[name] = text
         url = next((u for rel, u in links if rel == "alternate" and u), links[0][1] if links else "")
         about = next((v for k, v in el.attrib.items() if k.endswith("}about")), "")
-        url = urllib.parse.urljoin(f["url"], url or about) if url or about else f.get("link") or f["url"]
+        try:
+            url = urllib.parse.urljoin(f["url"], url or about) if url or about else f.get("link") or f["url"]
+            urllib.parse.urlsplit(url)
+        except ValueError:                           # an address that isn't one costs the link, not the feed
+            url = ""
         words = " ".join(v for k, v in got.items() if k in ("description", "summary", "content", "encoded", "category"))
         title = _plain(got.get("title", ""))
         key = got.get("guid") or got.get("id") or about or url or title
@@ -289,7 +291,7 @@ def load_state(path: Path | None) -> dict:
 
 
 def _token(text: str) -> str:
-    return hashlib.sha256(text.encode()).hexdigest()[:12]
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()[:12]
 
 
 def remember(mem: dict, items: list[Item], today: date) -> list[tuple[Item, list[str] | None]]:
@@ -324,30 +326,41 @@ def _due(f: dict, mem: dict, now: datetime) -> bool:
 SHAPE = ("url", "reader", "pattern", "list", "key", "origin")      # what decides an item's key
 
 
-def address(f: dict, mem: dict, now: datetime) -> str:
-    """The feed's address for this run. A window reaches back over the time since the last answer."""
-    gap = (now - datetime.fromisoformat(mem["ok"])).days + 2 if "ok" in mem else 0
-    back = min(max(f.get("days_back", 3), gap), 30)
-    return (f["url"].replace("{since}", (now.date() - timedelta(days=back)).isoformat()).replace("{days}", str(back))
-            .replace("{quarter}", f"{now.year}/q{(now.month + 2) // 3}"))
+def addresses(f: dict, mem: dict, now: datetime) -> list[str]:
+    """The feed's address for this run. A window reaches back over the time since the last answer. A list kept by the
+    quarter has two in a quarter's first days: seclists turns its page hours after midnight UTC."""
+    ok = datetime.fromisoformat(mem["ok"]) if "ok" in mem else now
+    back = min(max(f.get("days_back", 3), (now - ok).days + 2 if "ok" in mem else 0), 30)
+    url = f["url"].replace("{since}", (now.date() - timedelta(days=back)).isoformat()).replace("{days}", str(back))
+    if "{quarter}" not in url:
+        return [url]
+    return [url.replace("{quarter}", q) for q in sorted({f"{d.year}/q{(d.month + 2) // 3}" for d in (ok, now - timedelta(days=2), now)})]
 
 
 def _read_one(f: dict, mem: dict, now: datetime, get) -> tuple[list[Item] | None, dict, str]:
     """(items or None when nothing has changed, the answer's validators, what went wrong)."""
-    url = address(f, mem, now)
+    urls = addresses(f, mem, now)
     # The validators belong to the reading, too: a changed pattern has to see the page again.
-    how = _token(url + json.dumps(f, sort_keys=True))
+    how = _token(urls[-1] + json.dumps(f, sort_keys=True))
     marks = mem.get("marks") or {}
-    marks = marks if marks.get("how") == how else {}
+    marks = marks if marks.get("how") == how and len(urls) == 1 else {}
+    out, tags = [], {}
     try:
-        body, tags = get(url, marks, limit=LIMIT, data=json.dumps(f["body"]).encode() if f.get("body") else None)
-        if body is None:
-            return None, marks, ""
-        items = read(body, {**f, "url": url, "link": (f.get("link") or "").replace("{url}", url)})
-        if "{quarter}" in f["url"]:                # its numbers start again
-            for i in items:
-                i.key = f"{url} {i.key}"
-        return items, {**tags, "how": how}, ""
+        for n, url in enumerate(urls):
+            try:
+                body, tags = get(url, marks, limit=LIMIT, data=json.dumps(f["body"]).encode() if f.get("body") else None)
+            except fetch.FetchError as e:
+                if n and n == len(urls) - 1 and e.code == 404:      # the new quarter's page isn't there yet
+                    continue
+                raise
+            if body is None:
+                return None, marks, ""
+            items = read(body, {**f, "url": url, "link": (f.get("link") or "").replace("{url}", url)})
+            if "{quarter}" in f["url"]:            # its numbers start again
+                for i in items:
+                    i.key = f"{url} {i.key}"
+            out += items
+        return out, {**tags, "how": how} if len(urls) == 1 else {}, ""
     except Exception as e:  # noqa: BLE001 - one odd feed must cost only itself
         return None, marks, f"{type(e).__name__}: {e}"
 
@@ -408,7 +421,10 @@ class Watch:
         self.log: list[str] = []
         self._records: dict[str, dict | None] = {}
         self._unread: set[str] = set()          # CVEs whose record is there, or may be, and couldn't be read
-        self.lines: dict[str, int] = {}         # per source: how many leads it has given
+        self.lines: dict[str, int] = {}         # per source: how many leads it has given,
+        self.lookups: dict[str, int] = {}       # and how many records were looked up for it
+        self.over: dict[str, int] = {}          # entries of a source that is past its limits
+        self.twins: set[str] = set()            # names that two feeds share
 
     # -- bookkeeping
 
@@ -459,7 +475,9 @@ class Watch:
         r = self.record(cve)
         return bool(r) and (r.get("cveMetadata") or {}).get("state") == "REJECTED"
 
-    def look_up(self, cves: list[str]) -> None:
+    def look_up(self, source: str, cves: list[str]) -> None:
+        cves = [c for c in cves if c not in self._records]
+        self.lookups[source] = self.lookups.get(source, 0) + len(cves)
         with ThreadPoolExecutor(WORKERS) as pool:
             list(pool.map(self.record, cves))
 
@@ -470,37 +488,73 @@ class Watch:
     def most(source: str) -> int:
         return CVE_FLOOD if source.startswith("CVE list") else FLOOD
 
+    def full(self, source: str, title: str, cves: list[str], url: str) -> bool:
+        """Whether a source has had its lines, or its lookups. What comes then is only in the log, and doesn't count as
+        told, so that other sources can still bring it."""
+        if self.lines.get(source, 0) < self.most(source) and self.lookups.get(source, 0) < LOOKUPS:
+            return False
+        self.over[source] = self.over.get(source, 0) + 1
+        if self.over[source] <= 500:
+            self.log.append(f"beyond the limits of {source}: {title[:200]} {' '.join(cves[:20])} {url[:300]}")
+        return True
+
+    def told_before(self, f: dict, item: Item) -> bool:
+        """An advisory without a CVE has no number to be known by. GitHub's has one of GitHub's, which OSV uses as well, and
+        two feeds of one list have the same subjects. (Titles alone don't do: Apereo gives several disclosures one title.)"""
+        if m := re.search(r"GHSA(?:-[a-z0-9]{4}){3}", item.key, re.I):
+            what = m.group(0).upper()
+        elif f["name"] in self.twins:
+            what = f"{f['name']} {re.sub(r'^(?:re|fwd?): *', '', item.title.lower())}"
+        else:
+            return False
+        titles, t, now = self.state.setdefault("titles", {}), _token(what), self.today.toordinal()
+        for k in [k for k, d in titles.items() if now - d > FORGET_DAYS]:
+            del titles[k]
+        known = t in titles
+        titles.setdefault(t, now)
+        return known
+
     def tell(self, kind: int, cves: list[str], title: str, source: str, url: str, components=()) -> None:
         """A line in the report. The CVEs that it names, the highest first, count as told; those it only counts don't."""
-        self.lines[source] = self.lines.get(source, 0) + 1
-        if self.lines[source] > self.most(source):
-            # Nothing of this counts as told, so other sources can still bring it.
-            self.log.append(f"beyond the {self.most(source)} lines of {source}: {title} {' '.join(cves)} {url}")
+        if self.full(source, title, cves, url):
             return
+        self.lines[source] = self.lines.get(source, 0) + 1
         cves = sorted(cves, key=lambda c: (c not in self.tracked and c not in self.candidates, -(self.score(c) or FLOOR), c))
         shown = cves[:SHOWN]
         for c in shown:
             self.state["cves"][c] = max(kind, self.state["cves"].get(c, 0))
         self.leads.append(Lead(kind, shown, title, [(source, url)], list(components), len(cves) - len(shown)))
 
-    def judge(self, f: dict, item: Item, gained: list[str] | None) -> None:
+    def spoken(self, item: Item) -> bool:
+        if item.wild is None:
+            item.wild = speaks_of_exploitation(f"{item.title}. {item.text}")
+        return item.wild
+
+    def strength(self, f: dict, item: Item) -> int:
         kind = item.kind or KINDS[f["kind"]]
+        return SPOKEN if kind == COVERAGE and self.spoken(item) else kind
+
+    def judge(self, f: dict, item: Item, gained: list[str] | None) -> None:
+        kind = self.strength(f, item)
         source = item.source or f["name"]
-        cves = item.cves if gained is None else gained
         comps = [item.component] if item.component else f.get("components") or []
-        wild = speaks_of_exploitation(f"{item.title}. {item.text}")
-        if kind == COVERAGE and not item.told and gained is None and item.day and item.day < (self.today - timedelta(days=OLD_DAYS)).isoformat():
+        wild = kind == SPOKEN
+        cves = item.cves if gained is None else gained
+        if f["kind"] == "news" and len(cves) > notable.ROUNDUP:
+            cves = []
+        # What the page adds is less sure than what the feed says, and never costs the feed's own CVEs their line.
+        if len(more := [c for c in item.page if c not in cves]) <= notable.ROUNDUP:
+            cves = [*cves, *more]
+        if kind in (COVERAGE, SPOKEN) and not item.told and gained is None and item.day and item.day < (self.today - timedelta(days=OLD_DAYS)).isoformat():
             return self.mute()
         if (f.get("only") == "exploited" and not wild) or (f.get("only") == "cve" and not cves):
             return self.mute()
-        if kind == COVERAGE:
-            if wild:
-                kind = SPOKEN
-            if f["kind"] == "news" and len(cves) > notable.ROUNDUP:
-                return self.mute()
+        if self.lookups.get(source, 0) >= LOOKUPS and self.full(source, item.title, cves, item.url):
+            return
+        if kind in (COVERAGE, SPOKEN):
             if not cves:
                 if (gained is None and not item.told and item.severity not in ("LOW", "MODERATE", "MEDIUM")
-                        and (comps or speaks_of_exploitation(item.title))):
+                        and (comps or speaks_of_exploitation(item.title)) and not self.told_before(f, item)):
                     self.tell(kind, [], item.title, source, item.url, comps)
                 else:
                     self.mute()
@@ -509,7 +563,7 @@ class Watch:
             cves = self.stronger(fresh, kind)
             if not cves:
                 return self.also(fresh, source, item.url)
-            self.look_up(cves)
+            self.look_up(source, cves)
             cves = [c for c in cves if not self.rejected(c)]
             if not wild:
                 unscored = 0 if item.severity in ("LOW", "MODERATE", "MEDIUM") else FLOOR      # the publisher's word stands in for a score
@@ -539,7 +593,7 @@ class Watch:
 
     def judge_all(self, news) -> None:
         """The strongest first, so that a flaw's first line is the one that matters and the rest become links on it."""
-        for f, i, g in sorted(news, key=lambda n: -(n[1].kind or KINDS[n[0]["kind"]])):
+        for f, i, g in sorted(news, key=lambda n: -self.strength(n[0], n[1])):
             try:
                 self.judge(f, i, g)
             except Exception as e:  # noqa: BLE001 - an entry that trips the rules must not cost the others their line
@@ -560,6 +614,8 @@ class Watch:
     # -- the sources
 
     def feeds(self, feeds: list[dict]) -> None:
+        names = [f["name"] for f in feeds]
+        self.twins = {n for n in names if names.count(n) > 1}
         due = [f for f in feeds if self.days is not None or _due(f, self._mem(f["id"]), self.now)]
         by_host: dict[str, list[dict]] = {}
         for f in due:
@@ -581,74 +637,90 @@ class Watch:
             answers = {f["id"]: got for group in pool.map(host, by_host.values()) for f, got in group}
         news = []
         for f in due:                              # in the catalog's order, whichever answered first
-            items, marks, why = answers[f["id"]]
-            mem = self._mem(f["id"])
-            self.counts["sources"] += 1
-            if why:
-                self._fail(f["id"], f["name"], why)
-                self.log.append(f"{f['id']}: FAILED {why}")
-                continue
-            mem["marks"] = marks
-            if items is None:
-                self.counts["unchanged"] += 1
-                self._ok(mem)
-                self.log.append(f"{f['id']}: unchanged")
-                news += [(f, i, None) for i in self._waiting(mem)]
-                continue
-            shape = _token(json.dumps([f.get(k) for k in SHAPE]))
-            if mem.get("shape", shape) != shape:
-                mem.pop("ok", None)
-                mem.pop("seen", None)
-                self.look(f"{f['name']}: its entry in watch_feeds.yaml reads other keys now, so all {len(items)} items were taken as known")
-            mem["shape"] = shape
-            first = "ok" not in mem
-            new = self._news(mem, items)
-            twice = sum(g["name"] == f["name"] for g in feeds) > 1        # the other one holds what this one has lost
-            if mem.pop("overflow", False) and not f.get("empty") and not twice and self.days is None:
-                if f["reader"] == "feed":
-                    self.look(f"{f['name']}: nothing in it was there an hour ago, so something may have come and gone in between")
-                else:
-                    self.look(f"{f['name']}: every item has another key than before, which a changed page explains better than news; all {len(items)} were taken as known")
-                    new = []
-            self._ok(mem)
-            if first and self.days is None:        # what a list held before the watch began isn't news from any other list either
-                for i in items:
-                    if (kind := i.kind or KINDS[f["kind"]]) > COVERAGE:
-                        for c in i.cves:
-                            self.state["cves"][c] = max(kind, self.state["cves"].get(c, 0))
-            self.counts["items"] += len(items)
-            self.counts["new"] += len(new)
-            self.log.append(f"{f['id']}: {len(items)} items, {sum(bool(i.cves) for i in items)} with a CVE, {len(new)} new, newest {max((i.day for i in items), default='') or '?'}"
-                            + (", first read" if first else ""))
-            news += [(f, i, g) for i, g in new] + [(f, i, None) for i in self._waiting(mem)]
+            try:
+                self._take(f, *answers[f["id"]], feeds, answers, news)
+            except Exception as e:  # noqa: BLE001 - one odd feed must cost only itself
+                self._fail(f["id"], f["name"], f"{type(e).__name__}: {e}")
         self._open_articles(news)
         self.judge_all(news)
 
+    def _take(self, f: dict, items, marks: dict, why: str, feeds, answers, into: list) -> None:
+        """Compare one feed's answer with its memory; what is new goes `into` the list to be judged."""
+        mem = self._mem(f["id"])
+        self.counts["sources"] += 1
+        if why:
+            self._fail(f["id"], f["name"], why)
+            self.log.append(f"{f['id']}: FAILED {why}")
+            return
+        mem["marks"] = marks
+        if items is None:
+            self.counts["unchanged"] += 1
+            self._ok(mem)
+            self.log.append(f"{f['id']}: unchanged")
+            into += [(f, i, None) for i in self._waiting(mem)]
+            return
+        shape = _token(json.dumps([f.get(k) for k in SHAPE]))
+        if mem.get("shape", shape) != shape:
+            mem.pop("ok", None)
+            mem.pop("seen", None)
+            self.look(f"{f['name']}: its entry in watch_feeds.yaml reads other keys now, so all {len(items)} items were taken as known")
+        mem["shape"] = shape
+        first = "ok" not in mem
+        new = self._news(mem, items)
+        twin = next((g["id"] for g in feeds if g["name"] == f["name"] and g["id"] != f["id"]), None)      # it holds what this one has lost
+        if mem.pop("overflow", False) and not f.get("empty") and self.days is None and (twin not in answers or answers[twin][2]):
+            if f["reader"] == "feed":
+                self.look(f"{f['name']}: nothing in it was there an hour ago, so something may have come and gone in between")
+            else:
+                self.look(f"{f['name']}: every item has another key than before, which a changed page explains better than news; all {len(items)} were taken as known")
+                new = []
+        self._ok(mem)
+        if first and self.days is None:        # what a list held before the watch began isn't news from any other list either
+            for i in items:
+                if (kind := i.kind or KINDS[f["kind"]]) >= REPORTED:
+                    for c in i.cves:
+                        self.state["cves"][c] = max(kind, self.state["cves"].get(c, 0))
+        self.counts["items"] += len(items)
+        self.counts["new"] += len(new)
+        self.log.append(f"{f['id']}: {len(items)} items, {sum(bool(i.cves) for i in items)} with a CVE, {len(new)} new, newest {max((i.day for i in items), default='') or '?'}"
+                        + (", first read" if first else ""))
+        into += [(f, i, g) for i, g in new] + [(f, i, None) for i in self._waiting(mem)]
+
     def _waiting(self, mem: dict) -> list[Item]:
-        """The articles that earlier runs didn't get to, or that didn't answer."""
+        """The articles that earlier runs didn't get to, or that didn't answer, the oldest first."""
         return [Item(**i, told=True) for i in mem.get("articles", [])]
 
     def _open_articles(self, news) -> None:
         """A new article is opened, on the feed's own site, to look for its CVE IDs: few feeds name them all. One that can't
-        be opened now is judged by its title, and once more when it has been read."""
-        todo: dict[str, list[tuple[dict, Item, list | None]]] = {}
+        be opened now is judged by its feed entry, and what its page adds is judged when it has been read."""
+        todo: dict[str, list[tuple[dict, Item]]] = {}
         for f, i, g in news:
             parts = urllib.parse.urlsplit(i.url)
             if f.get("article") and g is None and parts.scheme == "https" and parts.hostname == f["article"]:
-                todo.setdefault(f["id"], []).append((f, i, g))
+                todo.setdefault(f["id"], []).append((f, i))
+        for group in todo.values():
+            group.sort(key=lambda x: not x[1].told)          # those that have waited come first
 
         def one(group):
-            for n, (_, item, _) in enumerate(group):
-                if n >= OPENED or time.monotonic() > self.until - SECONDS / 3:
+            refused = 0
+            for n, (f, item) in enumerate(group):
+                if n >= OPENED or refused == 3 or time.monotonic() > self.until - SECONDS / 3:
                     return
                 if n:
                     time.sleep(1)
                 try:
                     body, _ = self.get(item.url, {}, limit=LIMIT, data=None)
-                    item.cves = sorted({*item.cves, *article_cves((body or b"").decode("utf-8", errors="replace"))})
+                    text, marked = notable.article_text((body or b"").decode("utf-8", errors="replace"))
+                    found = cves_in(text)
+                    # A page that doesn't mark its text up has other articles' CVEs around it.
+                    item.page = found if marked or not item.cves else []
                     read.add(id(item))
-                except Exception as e:  # noqa: BLE001 - the title still stands
+                    refused = 0
+                    if not found:
+                        self.log.append(f"{f['id']}: no CVE in {item.url}")
+                except Exception as e:  # noqa: BLE001 - the feed entry still stands
                     failed[id(item)] = str(e)
+                    refused += 1
 
         read: set[int] = set()
         failed: dict[int, str] = {}
@@ -656,22 +728,30 @@ class Watch:
             list(pool.map(one, todo.values()))
         for feed, group in todo.items():
             mem = self._mem(feed)
-            tries = mem.get("tries", {})
-            wait, count = [], {}
-            for _, i, _ in group:
+            tries, wait, count, lost = mem.get("tries", {}), [], {}, 0
+            for _, i in group:
                 if id(i) in read:
                     continue
                 n = tries.get(i.url, 0) + (id(i) in failed)
-                if n >= TRIES:
-                    self.look(f"{group[0][0]['name']}: an article could not be opened: {i.title[:120]} {i.url[:200]}")
-                    continue
-                wait.append({"key": i.key[:300], "title": i.title[:300], "url": i.url, "day": i.day, "text": i.text[:1000]})
-                count[i.url] = n
                 if id(i) in failed:
                     self.log.append(f"article not read: {i.url}: {failed[id(i)]}")
-            mem["articles"], mem["tries"] = wait, count
+                if n >= TRIES:
+                    lost += 1
+                    self.log.append(f"given up: {i.title} {i.url}")
+                    continue
+                wait.append({"key": i.key[:300], "title": i.title[:300], "url": i.url, "day": i.day, "wild": self.spoken(i)})
+                count[i.url] = n
+            lost += max(0, len(wait) - WAITING)
+            wait = wait[-WAITING:]
+            mem["articles"], mem["tries"] = wait, {i["url"]: count[i["url"]] for i in wait}
             if not wait:
                 del mem["articles"], mem["tries"]
+            if lost:
+                mem["lost"] = mem.get("lost", 0) + lost
+            said = mem.get("lost_said")
+            if mem.get("lost") and (not said or self.now - datetime.fromisoformat(said) >= timedelta(days=7)):
+                self.look(f"{group[0][0]['name']}: {mem.pop('lost')} articles could not be opened, so CVEs that only their pages name are missing. The run's log has them")
+                mem["lost_said"] = self.now.isoformat(timespec="minutes")
 
     def github(self, token: bool) -> None:
         """The advisories of the components' own GitHub projects. GitHub's reviewed database, which OSV reads, gets some
@@ -771,6 +851,13 @@ class Watch:
             del mem["again"][c]
             self.look(f"CVE list: the record of {c} could not be read in {TRIES} runs")
         oldest = (self.today - timedelta(days=OLD_DAYS)).isoformat()
+        for c, r in got.items():
+            try:
+                if r:
+                    cve_watch.severity(r), notable.describe(c, r), notable.critical_no_login(r), cve_watch.identities(r)
+            except Exception as e:  # noqa: BLE001 - one malformed record must not keep the others from being told
+                got[c] = None
+                self.look(f"CVE list: the record of {c} is malformed ({type(e).__name__})")
         records = {c: r for c, r in got.items() if r and (r.get("cveMetadata") or {}).get("state") == "PUBLISHED" and cve_watch._published(r) >= oldest}
         self._records.update(records)
         found = cve_watch.gaps(cve_watch.covered(self.cat.components.values(), advisories.package_purl), records, self.tracked, self.candidates)
@@ -799,10 +886,10 @@ class Watch:
             return self._fail("osv", "OSV", f"{len(errors)} of {checked} packages could not be read: {errors[0]}")
         # One package that never answers is a source that isn't read.
         bad = {e.split("): ")[0] + ")": e for e in errors}
-        mem["packages"] = {p: mem.get("packages", {}).get(p, self.now.isoformat(timespec="minutes")) for p in bad}
-        for p, since in mem["packages"].items():
-            waited = self.now - datetime.fromisoformat(since)
-            if timedelta(hours=SILENT_HOURS) <= waited < timedelta(hours=SILENT_HOURS + 3):
+        mem["packages"] = {p: mem.get("packages", {}).get(p, [self.now.isoformat(timespec="minutes"), False]) for p in bad}
+        for p, (since, told) in mem["packages"].items():
+            if not told and self.now - datetime.fromisoformat(since) >= timedelta(hours=SILENT_HOURS):
+                mem["packages"][p] = [since, True]
                 self.look(f"OSV has not answered for {p} since {since[:16].replace('T', ' ')} UTC")
         items = [Item(g["id"], g["summary"], f"https://osv.dev/vulnerability/{g['id']}", g["published"], "", g["cves"], component=g["component"], severity=g["severity"])
                  for g in found]
@@ -851,12 +938,19 @@ def describe(w: Watch, lead: Lead) -> str:
     return ("- " + (", ".join(bits) + ": " if bits else "") + (f"`{title}` " if title else "") + "· " + ", ".join(link(*x) for x in lead.links[:6]) + tail)[:6000]
 
 
+def shown(w: Watch, lead: Lead) -> str:
+    try:
+        return describe(w, lead)
+    except Exception as e:  # noqa: BLE001 - one odd entry must not cost the report
+        return f"- {', '.join(f'**{c}**' for c in lead.cves)} (its line could not be written: {type(e).__name__})"
+
+
 SECTIONS = (
     ("New in CISA KEV", lambda x: x.kind == KEV),
     ("New on ENISA's exploited list", lambda x: x.kind == LISTED),
     ("Reported as exploited or attacked by others (a lead, not a confirmation)", lambda x: x.kind == REPORTED),
-    ("Exploit code published", lambda x: x.kind == CODE),
     ("Articles and advisories that speak of exploitation (their word; read them)", lambda x: x.kind == SPOKEN),
+    ("Exploit code published", lambda x: x.kind == CODE),
     ("Advisories and coverage for watched components", lambda x: x.kind == COVERAGE and x.components),
     ("Other high or unscored flaws", lambda x: x.kind == COVERAGE and not x.components),
 )
@@ -868,15 +962,15 @@ def report(w: Watch) -> list[str]:
     """The report in parts that each fit into a comment, or [] when there is nothing to tell. Empties `held`."""
     lines: list[str] = []
     for title, belongs in SECTIONS:
-        rows = [describe(w, x) for x in w.leads if belongs(x)]
+        rows = [shown(w, x) for x in w.leads if belongs(x)]
         if rows:
             lines += [f"### {title} ({len(rows)})", "", *rows, ""]
     # A day has about 25 of the last kind. They are no reason to write to anybody, so they go along with the next lead.
     held = w.state.setdefault("held", {"since": "", "lines": []})
-    held["lines"] += [describe(w, x) for x in w.leads if x.kind == MINOR]
+    held["lines"] += [shown(w, x) for x in w.leads if x.kind == MINOR]
     held["since"] = held["since"] or (w.now.isoformat(timespec="minutes") if held["lines"] else "")
     waited = bool(held["lines"]) and w.now - datetime.fromisoformat(held["since"]) >= timedelta(hours=HOLD_HOURS)
-    look = [*w.told_off, *(f"{who} gave {n} lines; {n - w.most(who)} are only in the run's log" for who, n in w.lines.items() if n > w.most(who))]
+    look = [*w.told_off, *(f"{who} had more than fits here; {n} entries are only in the run's log" for who, n in w.over.items())]
     if w.days is not None:                         # a trial has no yesterday to compare with, so it names every failure
         look += [f"{who}: {why}" for who, why in w.failed.items()]
     if look:
@@ -905,8 +999,11 @@ def broken(w: Watch) -> bool:
 def run(cat, candidates: dict, feeds: list[dict], state: dict, now: datetime, *, token: bool = False, **kw) -> Watch:
     w = Watch(cat, candidates, state, now, **kw)
     state["at"] = now.isoformat(timespec="seconds")          # which of two memories is the newer one
-    w.feeds(feeds)
-    w.github(token)
-    w.cve_list()
-    w.osv()
+    for source, name, ask in (("feeds", "Feeds", lambda: w.feeds(feeds)), ("github", "GitHub advisories", lambda: w.github(token)),
+                              ("cve-list", "CVE list", w.cve_list), ("osv", "OSV", w.osv)):
+        try:
+            ask()
+        except Exception as e:  # noqa: BLE001 - what the others brought is told all the same
+            w._fail(source, name, f"{type(e).__name__}: {e}")
+            w.look(f"{name}: the reading broke off ({type(e).__name__}: {e})")
     return w

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from xenolith import catalog, cve_watch, feedwatch, fetch
+from xenolith import catalog, cve_watch, feedwatch, fetch, notable
 
 ROOT = Path(__file__).resolve().parent.parent
 NOW = datetime(2026, 12, 30, 20, 17, tzinfo=timezone.utc)
@@ -33,14 +33,14 @@ class World:
     """The network: addresses and what they answer, and the CVE records there are."""
 
     def __init__(self):
-        self.pages, self.records, self.asked, self.log, self.refusal = {}, {}, [], [], 404
+        self.pages, self.records, self.asked, self.log, self.refusal, self.closed = {}, {}, [], [], 404, 403
 
     def get(self, url, marks, *, limit, data=None):
         self.asked.append(url)
         got = self.pages.get(url)
         if got is None:
-            error = fetch.FetchError(f"{url}: 403")
-            error.code = 403
+            error = fetch.FetchError(f"{url}: {self.closed}")
+            error.code = self.closed
             raise error
         if marks.get("etag") == str(hash(got)):
             return None, marks
@@ -130,7 +130,7 @@ def test_a_flaw_is_told_again_only_when_the_news_is_stronger(world):
     world.pages[code["url"]] = json.dumps([{"id": cve}]).encode()
     assert [x.kind for x in hour(world, state, feeds, 2).leads] == [feedwatch.CODE]
     world.pages[FEED["url"]] = rss(("d", f"{cve} now exploited in the wild", "", 30))
-    assert hour(world, state, feeds, 2.5).leads == []
+    assert [x.kind for x in hour(world, state, feeds, 2.5).leads] == [feedwatch.SPOKEN]
     world.pages[FEED["url"]] = rss(("c", f"Again {cve}", "", 30))
     assert hour(world, state, feeds, 3).leads == []
     world.pages[kev["url"]] = json.dumps([{"id": cve}]).encode()
@@ -234,7 +234,7 @@ def test_one_source_cannot_flood_the_report_and_what_it_loses_is_not_told(world)
     watch(world, state, [own])
     world.pages[FEED["url"]] = rss(("z", "Nothing", "", 29), *((c, c, "", 30) for c in cves))
     w = hour(world, state, [own], 1)
-    assert len(w.leads) == feedwatch.FLOOD and "Feed gave 100 lines" in "".join(feedwatch.report(w)) and len(state["cves"]) == feedwatch.FLOOD
+    assert len(w.leads) == feedwatch.FLOOD and "75 entries are only in the run's log" in "".join(feedwatch.report(w)) and len(state["cves"]) == feedwatch.FLOOD
 
 
 def test_keys_that_left_a_feed_are_forgotten_and_present_ones_are_not():
@@ -415,6 +415,12 @@ def test_a_service_that_is_down_is_left_alone_after_a_few_failures(world, monkey
 @pytest.mark.parametrize("text, said", [
     ("Now actively exploited in the wild", True), ("A zero-day in Widget", True), ("Attackers exploited the flaw", True), ("Active exploitation observed", True),
     ("We are not aware of this being exploited in the wild", False), ("The flaw could be exploited by anyone", False), ("There is no evidence that it was exploited", False),
+    ("A critical Ivanti flaw that could allow remote code execution is being actively exploited", True),
+    ("A bug that may let attackers run code has come under active exploitation in the wild", True),
+    ("Attackers can bypass authentication in a vulnerability exploited in the wild since Monday", True),
+    ("Unpatched Widget flaw without a fix is actively exploited", True), ("Hackers exploit critical RCE flaw in ByteDance AI agent", True),
+    ("Hackers Are Exploiting a Vulnerability", True), ("Attackers could exploit this", False), ("It is not known to be exploited", False),
+    ("The vendor has seen no reports of the flaw being exploited", False), ("To exploit the flaw, an attacker needs a login", False),
     ("It hasn't been exploited", False), ("It is not theoretical. The bug was exploited on Monday", True), ("Exploit code is public", False)])
 def test_what_speaks_of_exploitation(text, said):
     assert feedwatch.speaks_of_exploitation(text) is said
@@ -484,10 +490,26 @@ def test_articles_are_opened_until_they_have_been_read(world, monkeypatch):
     assert sorted(got) == sorted(world.records) and "articles" not in state["sources"]["f"]
 
 
-def test_a_window_grows_with_the_gap():
+def test_a_window_grows_with_the_gap_and_a_new_quarter_reads_the_old_one_too():
     f = {"url": "https://x.example/{quarter}?from={since}&d={days}"}
-    assert feedwatch.address(f, {}, NOW) == "https://x.example/2026/q4?from=2026-12-27&d=3"
-    assert feedwatch.address(f, {"ok": "2026-12-20T20:17+00:00"}, NOW).endswith("d=12")
+    assert feedwatch.addresses(f, {}, NOW) == ["https://x.example/2026/q4?from=2026-12-27&d=3"]
+    assert feedwatch.addresses(f, {"ok": "2026-12-20T20:17+00:00"}, NOW)[0].endswith("d=12")
+    for day, ok, quarters in ((1, 1, 2), (4, 4, 1), (4, 0, 2)):
+        now, last = datetime(2027, 1, day, 0, 17, tzinfo=timezone.utc), datetime(2026, 12, 31, 23, 17, tzinfo=timezone.utc) + timedelta(days=ok)
+        assert len(feedwatch.addresses({"url": "https://x.example/{quarter}/"}, {"ok": last.isoformat()}, now)) == quarters
+
+
+def test_a_message_of_a_quarters_last_hours_is_told(world):
+    f = {"id": "i", "name": "oss", "kind": "advisory", "reader": "page", "url": "https://s.example/{quarter}/", "pattern": "<(\\d+)>(?P<title>[^<]+)", "link": "{url}{key}", "empty": True}
+    state, eve = feedwatch.empty_state(), datetime(2026, 12, 31, 23, 17, tzinfo=timezone.utc)
+    world.closed = 404
+    world.pages["https://s.example/2026/q4/"] = b"<1>CVE-2026-1111"
+    watch(world, state, [f], now=eve)
+    world.pages["https://s.example/2026/q4/"] += b"<2>CVE-2026-2222"
+    w = watch(world, state, [f], now=eve + timedelta(hours=1))                      # the new quarter's page isn't there yet
+    assert [x.cves for x in w.leads] == [["CVE-2026-2222"]] and w.leads[0].links[0][1] == "https://s.example/2026/q4/2" and not w.failed
+    world.pages["https://s.example/2027/q1/"] = b"<1>CVE-2026-3333"
+    assert [x.cves for x in watch(world, state, [f], now=eve + timedelta(hours=9)).leads] == [["CVE-2026-3333"]]
 
 
 def test_an_answer_without_its_list_is_a_failure_even_where_nothing_may_be_in_it():
@@ -501,7 +523,8 @@ def test_hostile_text_takes_no_time():
     start = time.monotonic()
     feedwatch.read_feed(b"<rss>" + b"<item><title>&lt;" + b"&lt;" * 400_000 + b"</title></item></rss>", {"url": "https://x.example/"})
     feedwatch.read_feed(b"<rss>" + b"<item><title>x</title>" * 20_000 + b"</item>" * 20_000 + b"</rss>", {"url": "https://x.example/"})
-    feedwatch.article_cves("<article " * 400_000)
+    notable.article_cves("<article " * 400_000)
+    notable.article_cves("articlebody" * 400_000)
     feedwatch.speaks_of_exploitation("no " * 100_000)
     assert time.monotonic() - start < 5
 
@@ -513,3 +536,113 @@ def test_an_answer_in_several_gzip_members_is_read_whole(monkeypatch):
     assert fetch.get_if_new("https://x.example/", {}, limit=1000)[0] == b"a" * 100 + b"b" * 100
     with pytest.raises(fetch.FetchError):
         fetch.get_if_new("https://x.example/", {}, limit=150)
+
+
+# --- what the second review found
+
+
+def opened(world, state, feed, text, page, n=1):
+    world.records.setdefault("CVE-2026-2222", record("CVE-2026-2222"))
+    world.pages[FEED["url"]] = rss(("z", "Nothing", "", 29))
+    watch(world, state, [feed])
+    world.pages[FEED["url"]] = rss(("a", text, "", 30))
+    world.pages["https://feed.example/a"] = page
+    return hour(world, state, [feed], n)
+
+
+def test_what_a_page_adds_never_costs_the_feeds_own_cves_their_line(world):
+    feed, many = {**FEED, "article": "feed.example"}, " ".join(f"CVE-2020-{n}" for n in range(1000, 1014)).encode()
+    for page in (many, b"<article>" + many + b"</article>"):
+        assert [x.cves for x in opened(world, feedwatch.empty_state(), feed, "CVE-2026-2222 is exploited", page).leads] == [["CVE-2026-2222"]]
+    # a page that doesn't mark up its text adds nothing to a feed that names the flaw
+    (lead,) = opened(world, feedwatch.empty_state(), feed, "CVE-2026-2222 is exploited", b"<p>CVE-2026-2222 <aside>CVE-2026-7777").leads
+    assert lead.cves == ["CVE-2026-2222"]
+
+
+def test_an_articles_text_is_found_between_the_cards_of_others():
+    page = "<nav>CVE-2026-1111</nav><div class='articlebody'>CVE-2026-2222</div><article class='latest'>CVE-2026-3333</article>"
+    assert notable.article_cves(page) == ["CVE-2026-2222"]
+    assert notable.article_cves("<article>card</article><div id=articlebody>CVE-2026-2222</div>") == ["CVE-2026-2222"]
+
+
+def test_a_site_that_refuses_its_articles_is_named_now_and_then_and_not_remembered_without_end(world, monkeypatch):
+    monkeypatch.setattr(feedwatch.time, "sleep", lambda s: None)
+    feed, state, said = {**FEED, "article": "feed.example"}, feedwatch.empty_state(), []
+    for h in range(24 * 10):
+        world.pages[FEED["url"]] = rss(*((f"n{h - n}", f"Story {h - n}", "", 30) for n in range(20)))
+        said += hour(world, state, [feed], h).told_off
+    assert 1 <= len(said) <= 2 and "could not be opened" in said[0] and len(state["sources"]["f"]["articles"]) <= feedwatch.WAITING
+
+
+def test_exploitation_read_in_a_long_entry_survives_the_wait_for_its_article(world):
+    feed, state = {**FEED, "article": "feed.example"}, feedwatch.empty_state()
+    world.pages[FEED["url"]] = rss(("z", "Nothing", "", 29))
+    watch(world, state, [feed])
+    world.pages[FEED["url"]] = rss(("a", "A story", "x " * 2000 + "It is exploited in the wild", 30))
+    assert hour(world, state, [feed], 1).leads == []
+    state = json.loads(json.dumps(state))
+    world.pages["https://feed.example/a"] = b"<article>CVE-2026-0001</article>"                  # on the watchlist
+    assert [(x.kind, x.cves) for x in hour(world, state, [feed], 2).leads] == [(feedwatch.SPOKEN, ["CVE-2026-0001"])]
+
+
+def test_one_malformed_entry_record_link_or_reply_costs_only_itself(world):
+    state = feedwatch.empty_state()
+    odd = {"id": "o", "name": "Odd", "kind": "advisory", "reader": "json", "url": "https://o.example/", "key": "k", "title": "k", "empty": True, "components": ["widget"]}
+    world.pages = {odd["url"]: b"[]", FEED["url"]: rss(("z", "Nothing", "", 29))}
+    watch(world, state, [odd, FEED])
+    world.records["CVE-2026-2222"] = record("CVE-2026-2222")
+    world.pages = {odd["url"]: b'[{"k": "\\ud800 bad"}]',
+                   FEED["url"]: rss(("b", "CVE-2026-2222", "", 30)).replace(b"<channel>", b"<channel><item><guid>x</guid><title>t</title><link>https://[x</link></item>")}
+    w = hour(world, state, [odd, FEED], 1)
+    assert "CVE-2026-2222" in "".join(feedwatch.report(w)).encode().decode() and not w.failed
+    json.dumps(state).encode()
+    world.log = [delta("2026-12-30", 18)]
+    cve_list(world, state)
+    bad = record("CVE-2026-3001")
+    bad["containers"]["cna"]["affected"] = bad["containers"]["cna"]["metrics"] = [None]
+    world.log.append(delta("2026-12-30", 19, new=["CVE-2026-3001", "CVE-2026-3002"]))
+    world.records.update({"CVE-2026-3001": bad, "CVE-2026-3002": record("CVE-2026-3002")})
+    w = cve_list(world, state, 2)
+    assert [x.cves for x in w.leads] == [["CVE-2026-3002"]] and "malformed" in w.told_off[0]
+
+
+def test_a_source_that_breaks_off_leaves_the_others_their_say(monkeypatch, world):
+    monkeypatch.setattr(feedwatch.Watch, "osv", lambda self: 1 / 0)
+    world.log = [delta("2026-12-30", 18)]
+    w = feedwatch.run(CAT, {}, [], feedwatch.empty_state(), NOW, get=world.get, get_record=world.get_record)
+    assert "osv" in w.failed and "cve-list" in w.state["sources"] and "broke off" in w.told_off[0]
+
+
+def test_a_first_read_of_exploit_code_does_not_silence_other_news(world):
+    code = {"id": "m", "name": "M", "kind": "exploit", "reader": "json", "url": "https://m.example/", "key": "id", "cve": "id", "empty": True}
+    state = feedwatch.empty_state()
+    world.pages = {code["url"]: b'[{"id": "CVE-2026-2222"}]', FEED["url"]: rss(("z", "Nothing", "", 29))}
+    watch(world, state, [code, FEED])
+    world.pages[FEED["url"]] = rss(("a", "CVE-2026-2222 actively exploited", "", 30))
+    assert len(hour(world, state, [code, FEED], 1).leads) == 1
+
+
+def test_an_advisory_without_a_cve_is_told_once_whoever_brings_it(world):
+    first, second = {**FEED, "components": ["widget"], "kind": "advisory"}, {**FEED, "id": "g", "url": "https://feed.example/other", "components": ["widget"], "kind": "advisory"}
+    state = feedwatch.empty_state()
+    nothing = rss(("z", "Nothing", "", 29))
+    world.pages = {first["url"]: nothing, second["url"]: nothing}
+    watch(world, state, [first, second])
+    world.pages[first["url"]] = rss(("a", "Widget flaw", "", 30))
+    assert len(hour(world, state, [first, second], 1).leads) == 1
+    world.pages[second["url"]] = rss(("b", "Re: Widget flaw", "", 30))
+    assert hour(world, state, [first, second], 2).leads == []
+    w = feedwatch.Watch(CAT, {}, state, NOW, get=world.get, get_record=world.get_record)
+    said = [w.told_before({"name": n}, feedwatch.Item(k, "T")) for n, k in (("GitHub: a/b", "GHSA-aaaa-bbbb-cccc"), ("OSV", "GHSA-aaaa-bbbb-cccc"), ("Blog", "1"), ("Blog", "2"))]
+    assert said == [False, True, False, False]
+
+
+def test_a_huge_feed_stops_asking_for_records(world):
+    state = feedwatch.empty_state()
+    world.pages[FEED["url"]] = rss(("z", "Nothing", "", 29))
+    watch(world, state, [FEED])
+    cves = [f"CVE-2026-{n}" for n in range(10_000, 12_000)]
+    world.records = {c: record(c, 5.0) for c in cves}
+    world.pages[FEED["url"]] = rss(("z", "Nothing", "", 29), *((c, c, "", 30) for c in cves))
+    w = hour(world, state, [FEED], 1)
+    assert len(w._records) == feedwatch.LOOKUPS and "1600 entries" in "".join(feedwatch.report(w))
