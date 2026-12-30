@@ -17737,6 +17737,16 @@
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:P/RL:O/RC:C"
 }
 },
+"CVE-2026-149566": {
+"published": "2026-12-17",
+"description": "VMware vCenter contains an authenticated command-injection vulnerability in the sendmail workflow. A malicious actor with network access to vCenter and administrative privileges may be able to run arbitrary commands on vCenter. VMware vCenter 9.1.x.x: fixed in 9.1.2.0100 VMware vCenter 9.0.x.x: affected (see advisory for remediation) VMware vCenter 8.0: fixed in 8.0 U3n VMware Cloud Foundation (vCenter) 5.x: affected (see advisory for remediation) VMware Telco Cloud Platform (vCenter) 3.0: affected (see advisory for remediation) VMware Telco Cloud Platform (vCenter) 4.x: affected (see advisor…",
+"cvss": {
+"score": 7.2,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+}
+},
 "CVE-2026-151104": {
 "published": "2026-12-14",
 "description": "A security vulnerability has been detected in Fanvil i16S up to 2.12.19. This affects an unknown part of the file /customer/bin/I10V of the component Diagnostic Endpoint. Such manipulation leads to os command injection. It is possible to launch the attack remotely. The exploit has been disclosed publicly and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
@@ -17995,6 +18005,46 @@
 "severity": "High",
 "version": "3.1",
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N"
+}
+},
+"CVE-2026-160616": {
+"published": "2026-12-28",
+"description": "An external API in PaperCut MF/NG doesn’t enforce all permission checks. This can allow an authenticated, non-privileged attacker with network access to the API to modify restricted configuration and integration settings as well as remove security controls.",
+"cvss": {
+"score": 7.1,
+"severity": "High",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N"
+}
+},
+"CVE-2026-160619": {
+"published": "2026-12-28",
+"description": "Under some circumstances, a PaperCut MF device integration will deserialize untrusted data. This allows an unauthenticated attacker with network access and the ability to write a crafted file into a sensitive location to execute arbitrary code with the privileges of the application server.",
+"cvss": {
+"score": 9.2,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+}
+},
+"CVE-2026-160620": {
+"published": "2026-12-28",
+"description": "PaperCut MF/NG determines a user's access rights from a normalized form of their username rather than from the authenticated account. This allows an attacker to register a user, whose name normalizes to that of an administrator.",
+"cvss": {
+"score": 9.2,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+}
+},
+"CVE-2026-160777": {
+"published": "2026-12-28",
+"description": "HaloPSA prior to 2.250.115, and beta builds prior to 2.264.9, contains an authentication bypass vulnerability in the /api/Tickets endpoint, where setting the Slack import flags _isimport and _importtype to slack causes an anonymous request to be treated as a trusted import. Unauthenticated attackers can submit nested extra_actions, including asset records with caller-defined custom fields whose sqllookup value runs arbitrary SQL as the HaloPSA database login, to create an Administrator API application, reset administrator passwords, and delete tickets.",
+"cvss": {
+"score": 9.3,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
 }
 },
 "CVE-2026-161211": {
@@ -19975,6 +20025,16 @@
 "severity": "Critical",
 "version": "4.0",
 "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+}
+},
+"CVE-2026-94182": {
+"published": "2026-12-10",
+"description": "A weak authentication vulnerability exists in PaperCut NG/MF’s XML-RPC system. Under some circumstances an attacker can obtain a valid token which may then be used to abuse restricted functionality.",
+"cvss": {
+"score": 9.3,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:L/SC:L/SI:N/SA:N"
 }
 },
 "CVE-2026-94545": {

@@ -13,6 +13,24 @@ The first weekly review compared 57 statements with their sources; two were wron
 - **CloverDX Server Bundle:** 7.7.0 of 15 December has the fixed Java for Java4Shell.
 - **Links:** 21 rows on macOS led to Apple's page for iOS, watchOS or Safari. They lead to the one for macOS now.
 
+## 2026-12-30: Daily watch
+
+Covers 25 to 30 December: the runs of those days didn't take place.
+- **Exploited, new on the watchlist:** Halo2Shell in HaloPSA (CVE-2026-160777; Halo confirms attacks on self-hosted
+  servers), three PaperCut NG and MF flaws (CVE-2026-160619, CVE-2026-160616 and CVE-2026-94182), vCenter's sendmail command
+  injection (CVE-2026-149566, a candidate until now), and two GLPI flaws (CVE-2020-15175, and CVE-2026-52728 in the
+  GenericObject plugin).
+- **Raised to exploited:** SonicWall SMA 1000 CVE-2026-152654 and Movable Type CVE-2026-139968 (both in CISA KEV since 28
+  December), and the three Trellix HX flaws, by CISA's assessment of 30 December.
+- **Added for its news coverage:** PaperCut CVE-2026-160620 (9.2), published with the fixes for the attacks.
+- **Statements:** AWS Glue is fixed for Java4Shell, and PaperCut's 25.x branch has its Java fix (25.0.14).
+- **Linux kernel:** Google Project Zero reached CVE-2026-98432 without Multipath TCP.
+- **Candidates:** ten ActiveMQ flaws (the notable one is CVE-2026-149118, code execution through WebSocket connectors),
+  Keycloak, OpenSSH 10.7, XWiki, authentik, glibc CVE-2026-136270, ByteDance's UI-TARS, five more in Vite+, and Bunkerbuster in
+  the Linux kernel, which needs Ben's decision because its record has no score.
+- **CISA KEV entries that stay outside the watchlist's rules**, now reviewed: Rocket Terminal Emulator, CAREL boss and the
+  Nu Html Checker.
+
 ## 2026-12-25: All of KEV is ranked, NetApp and IBM AIX are in, and Microsoft gets its 30 seconds
 
 Ben decided the questions that the change of 24 December had left open.
