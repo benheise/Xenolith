@@ -10,6 +10,22 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
   2,300 feeds in public collections and aggregators, by what they had on three days' news that the watch lacked.
 - **"How is it exploited?"** in a write-up no longer counts as a report of exploitation.
 
+## 2026-12-30: Old product links keep working, and a publish tries again
+
+- **Old links:** a change that renames or drops a product has to record it now, whichever of the site's 158,000 product
+  addresses it had. The check only knew the 22,000 in `products.json`: the change of 25 December took 103 away and recorded
+  34. With six that the night's data had dropped before it, 75 led nowhere. 34 of those lead on now (NetApp's ONTAP 9, Active
+  IQ Unified Manager and its baseboard management controllers, for example); the other 41 have no successor, most of them
+  other makers' software that had been listed under NetApp.
+- **An address that no product has** says so at once and lists the closest names, the supplier's own before those of others.
+  A link that got capitals or a full stop on its way finds its product, and one that was cut off lists the addresses that
+  begin like it.
+- **Slow pages:** a page whose data came late could draw itself over the one opened after it. It no longer does.
+- **Publishing:** eight times in December GitHub's deploy step missed the files that it had just been given, and the site stayed
+  as it was. It waits now and tries once more.
+- **Names:** a card calls an entry from CISA's list by its name ("Red Hat JBoss", not "kev-red-hat-jboss"). GLPI's pages no
+  longer show the entry that the watchlist took over the same day.
+
 ## 2026-12-30: One count of the scored CVEs
 
 - **The Threats tab named two totals:** "top 15 of 1,630 scored flaws" above the table and "All 2,029 scored CVEs" under it. Both were

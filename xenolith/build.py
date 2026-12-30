@@ -759,10 +759,12 @@ def name_shard(name: str, shards: int = INDEX_SHARDS) -> int:
     return h % shards
 
 
-def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: int = 10, epss_file: Path | None = None) -> dict:
+def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: int = 10, epss_file: Path | None = None, before: list[dict] | None = None) -> dict:
     """Write the site's data. `epss_file` is FIRST's file of every EPSS score, for the products' CVE lists;
-    without it they go without that column."""
-    assertions = load_assertions(data_dir)
+    without it they go without that column. `before` lists the products whose addresses must not get lost, as
+    products.json does; without it they are those of the products.json that is about to be replaced."""
+    # The catalog leaves out an entry of kev_rest.yaml whose flaw the watchlist has taken over. CISA's row goes on naming it until `kev --fill` runs again.
+    assertions = [a for a in load_assertions(data_dir) if a["source"] != kev_fill.SOURCE or a["component"] in catalog.components]
     spine = load_spine(data_dir)
 
     # Link entries that share a CPE vendor:product (registry CPEs from CVE records,
@@ -993,7 +995,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     (out_dir / "wanted.json").write_text(json.dumps(wanted, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # Links to a product whose address changed keep working (see moved.py).
     products_path = out_dir / "products.json"
-    previous = json.loads(products_path.read_text(encoding="utf-8")) if products_path.exists() else []
+    previous = before if before is not None else json.loads(products_path.read_text(encoding="utf-8")) if products_path.exists() else []
     redirects, lost = moved.update(previous, {p["k"] for p in products} | set(cve_lists), remap, data_dir / "history" / "moved_products.json",
                                     moved.load_manual(CATALOG / "moved_products.yaml"))
     (out_dir / "moved.json").write_text(json.dumps(redirects, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
