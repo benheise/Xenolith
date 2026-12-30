@@ -99,6 +99,24 @@ jobs:
           name: watch
           path: /tmp/state
 
+      # An old run's second job, started again by hand, would tell old news and put an old memory in place of the new one.
+      - name: Stop if a later run has already written
+        run: |
+          test -s /tmp/state/state.json
+          gh auth setup-git
+          git init -q /tmp/keep
+          cd /tmp/keep
+          code=0
+          git ls-remote --exit-code "https://github.com/$GH_REPO.git" refs/heads/feed-state || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch -q --depth 1 "https://github.com/$GH_REPO.git" feed-state
+            kept=$(git show FETCH_HEAD:state.json | jq -r .at)
+            ours=$(jq -r .at /tmp/state/state.json)
+            if [[ ! "$ours" > "$kept" ]]; then echo "::error::the memory is already from $kept, later than this run's $ours"; exit 1; fi
+          elif [ "$code" != 2 ]; then
+            exit 1
+          fi
+
       - name: Write the report into the day's issue
         if: needs.read.outputs.parts != '0'
         run: |
@@ -125,10 +143,7 @@ jobs:
       # One commit without a parent, replaced each hour: the branch holds the latest memory and no history.
       - name: Keep the memory
         run: |
-          test -s /tmp/state/state.json
-          git init -q /tmp/keep
           cd /tmp/keep
-          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp /tmp/state/state.json .

@@ -44,7 +44,7 @@ QUIET_CNAS = {"wordfence", "patchstack", "wpscan", "vuldb"}
 ROUNDUP = 12
 RECENT_DAYS = 60         # how old a CVE from CIRCL's list may be
 WORKERS = 12
-CVE = re.compile(r"CVE-\d{4}-\d{4,}", re.I)
+CVE = re.compile(r"CVE-[0-9]{4}-[0-9]{4,10}(?![0-9])", re.I)      # not \d, which takes the digits of every script
 
 
 def _tag(name: str, text: str) -> str:

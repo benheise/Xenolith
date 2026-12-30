@@ -5,7 +5,7 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 
 ## 2026-12-30: The feeds are read every hour
 
-- **A new hourly watch on GitHub's runners** (`python -m xenolith feeds`, `feeds.yml`): 104 feeds, the CVE list, OSV and the
+- **A new hourly watch on GitHub's runners** (`python -m xenolith feeds`, `feeds.yml`): 105 feeds, the CVE list, OSV and the
   components' GitHub projects. It remembers what it has seen, and writes only news into a daily issue labelled
   `feed-watch`. It uses fixed rules, gives leads only, and changes nothing in the census.
 - **New places to look:** ENISA's list as a source of new flaws (it was only used to annotate known ones), the exploited lists
