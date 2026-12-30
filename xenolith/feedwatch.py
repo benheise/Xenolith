@@ -64,6 +64,7 @@ LIMIT = 40 << 20         # bytes in one answer
 FIELD = 200_000          # characters of one field that are looked at
 WAITING = 60             # articles per feed that wait to be opened
 LOOKUPS = 400            # CVE records that one source may have looked up in one run
+MANY = 40                # CVEs of one advisory that are looked at, the newest; a distribution's kernel update names 1,500
 OPENED = 8               # articles opened per feed and run, to look for their CVE IDs; the rest waits for the next
 TRIES = 12               # how often an article or a CVE record that can't be read is asked for again
 CVE_BATCH = 1200         # records read from the CVE list per run; the rest waits for the next
@@ -147,7 +148,7 @@ def load(path: Path) -> list[dict]:
     feeds = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("feeds") or []
     ids: set[str] = set()
     known = {"id", "name", "url", "kind", "reader", "components", "pattern", "link", "list", "key", "title", "day", "cve",
-             "origin", "every", "article", "only", "body", "days_back", "empty"}
+             "origin", "every", "article", "only", "body", "days_back", "empty", "home"}
     for f in feeds:
         who = f"watch_feeds.yaml: {f.get('id')}"
         if bad := set(f) - known:
@@ -246,12 +247,13 @@ def read_feed(body: bytes, f: dict) -> list[Item]:
 
 
 def read_page(body: bytes, f: dict) -> list[Item]:
-    """A list on a page: the pattern's first group is the key, a named group `title` the title."""
+    """A list on a page: the pattern's first group is the key, a named group `title` the title. A key that holds more than
+    the address needs, such as the day of the last change, has the address's part in a group `path`."""
     out: dict[str, Item] = {}
     for m in re.finditer(f["pattern"], body.decode("utf-8", errors="replace")):
         key = html.unescape(m.group(1))
         title = _plain(m.groupdict().get("title") or "") or key
-        url = f["link"].replace("{key}", key) if f.get("link") else f["url"]
+        url = f["link"].replace("{key}", key).replace("{path}", html.unescape(m.groupdict().get("path") or "")) if f.get("link") else f["url"]
         out.setdefault(key, Item(key, title, url, "", "", cves_in(f"{key} {title}")))
     return list(out.values())
 
@@ -260,6 +262,9 @@ def _dig(doc, path: str):
     for part in filter(None, str(path or "").split(".")):
         doc = doc.get(part) if isinstance(doc, dict) else doc[int(part)] if isinstance(doc, list) and part.isdigit() and int(part) < len(doc) else None
     return doc
+
+
+HASHTAG = re.compile(r"#CVE((?:19|20)\d{2})(\d{4,7})\b")          # a hashtag can't hold a hyphen
 
 
 def read_json(body: bytes, f: dict) -> list[Item]:
@@ -278,9 +283,9 @@ def read_json(body: bytes, f: dict) -> list[Item]:
             continue
         said = _dig(r, f["cve"]) if f.get("cve") else r
         parts = {m: str(_dig(r, m) or "") for m in re.findall(r"\{([\w.]+)\}", f.get("link") or "")}
-        link = re.sub(r"\{([\w.]+)\}", lambda m: urllib.parse.quote(parts[m.group(1)], safe=":/?=&%"), f.get("link") or f["url"]) if all(parts.values()) else ""
+        link = re.sub(r"\{([\w.]+)\}", lambda m: urllib.parse.quote(parts[m.group(1)], safe=":/?=&%"), f.get("link") or f["url"]) if all(parts.values()) else f.get("home", "")
         item = Item(key, _plain(str(_dig(r, f.get("title", "")) or "")) if f.get("title") else "", link, _day(_dig(r, f["day"])) if f.get("day") else "",
-                    "", cves_in(json.dumps(said)))
+                    "", cves_in(HASHTAG.sub(r"CVE-\1-\2", json.dumps(said))))
         if f.get("origin"):
             who = str(_dig(r, f["origin"]) or "")
             item.source, item.kind = CIRCL_ORIGINS.get(who, ("a list CIRCL added", REPORTED))
@@ -292,10 +297,14 @@ def read_json(body: bytes, f: dict) -> list[Item]:
 def read_csaf(item: Item, body: str) -> None:
     """What a CSAF advisory says about itself. Its CVEs are the entry's own: however many, and also in another advisory."""
     doc = json.loads(body)
-    item.cves = cves_in(json.dumps([v.get("cve") for v in doc.get("vulnerabilities") or [] if isinstance(v, dict)]))
-    if item.title in ("", item.key):
+    day = _day(_dig(doc, "document.tracking.initial_release_date"))
+    if not day:
+        raise ValueError("not a CSAF advisory")                       # so it is asked for again
+    item.cves = sorted({*item.cves, *cves_in(json.dumps([v.get("cve") for v in doc.get("vulnerabilities") or [] if isinstance(v, dict)]))})
+    if item.title in item.key:
         item.title = _plain(str(_dig(doc, "document.title") or "")) or item.title
-    item.day = item.day or _day(_dig(doc, "document.tracking.initial_release_date"))
+    # Its list gave nothing to judge it by, so it is judged now, by its age as well, however long it has waited.
+    item.day, item.told = item.day or day, False
 
 
 def read(body: bytes, f: dict) -> list[Item]:
@@ -591,8 +600,11 @@ class Watch:
             return self.mute()
         # What the page adds is less sure than what the feed says, and never costs the feed's own CVEs their line.
         more = [c for c in item.page if c not in cves]
-        if len(more) > notable.ROUNDUP:
+        if len(more) > notable.ROUNDUP and f["kind"] == "news":
             more = []
+        if len(more) > MANY:                                 # an advisory is about all of them, a kernel update about 1,500
+            self.log.append(f"{f['id']}: of {len(more)} CVEs only the newest {MANY} looked at: {item.url}")
+            more = sorted(more, key=lambda c: [-int(n) for n in c.split("-")[1:]])[:MANY]
         unsure = set(more) if wild and (cves or item.named or len(more) > 1) else set()
         cves = [*cves, *more]
         if kind in (COVERAGE, SPOKEN) and not item.told and gained is None and item.day and item.day < (self.today - timedelta(days=OLD_DAYS)).isoformat():
@@ -763,11 +775,13 @@ class Watch:
                     time.sleep(1)
                 try:
                     body, _ = self.get(item.url, {}, limit=LIMIT, data=None)
-                    page = (body or b"").decode("utf-8", errors="replace")
-                    if page.lstrip().startswith("{"):          # a CSAF file, which says in fields what a page says in prose
+                    page = (body or b"").decode("utf-8-sig", errors="replace")
+                    if item.url.endswith(".json"):          # a CSAF file, which says in fields what a page says in prose
                         read_csaf(item, page)
                         read.add(id(item))
                         refused = 0
+                        if not item.cves:
+                            self.log.append(f"{f['id']}: no CVE in {item.title}, {item.url}")
                         continue
                     text, marked = notable.article_text(page)
                     found = cves_in(text)

@@ -5,13 +5,13 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 
 ## 2026-12-30: Replacements for the sites that programs may not read
 
-- **Vendors by the CVE list:** about 40 sites refuse programs or close their pages in robots.txt. Twenty-one vendors, most of
+- **Vendors by the CVE list:** about 40 sites refuse programs or close their pages in robots.txt. Twenty-two vendors, most of
   them on that list (Adobe, Dell, HPE, SAP, Progress, ManageEngine and others), file their own CVE records, so the hourly
   watch now tells their new ones rated 7.0 or higher, in products outside the watchlist too, as a few lines per vendor.
 - **Six more feeds**, 120 in all: CISA's advisories from its own repository (control systems and others), CERT-FR's
   advisories, RubySec, and the Bluesky accounts of SecurityOnline and HackRead.
-- **Pages for the nightly watch:** glibc, the Linux kernel and SAP point to pages that may be read. Check Point's
-  pointed to a list of attack signatures instead of its own flaws, and is gone.
+- **Pages for the nightly watch:** glibc, the Linux kernel and SAP point to addresses that may be read, and so does
+  Check Point, whose address had been a list of attack signatures instead of its own flaws.
 
 ## 2026-12-30: Nine more feeds for the hourly watch
 

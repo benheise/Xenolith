@@ -3709,6 +3709,7 @@ components:
   - id: check-point-gaia
     name: "Check Point Gaia (Security Gateway and Management)"
     upstream: https://support.checkpoint.com/
+    security_page: "https://euvdservices.enisa.europa.eu/api/search?assigner=checkpoint&fromScore=7&size=50&page=0"   # the CVE records Check Point files; its own pages need a browser
     purl: pkg:generic/check-point-gaia
     cpe: cpe:2.3:o:checkpoint:gaia_os
     cve_products:
@@ -3958,7 +3959,7 @@ components:
     name: SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)
     short: SAP NetWeaver and SAP kernel
     upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
-    security_page: https://onapsis.com/feed/   # Patch Day reviews by a firm that reports flaws to SAP; robots.txt closes support.sap.com
+    security_page: "https://euvdservices.enisa.europa.eu/api/search?assigner=sap&fromScore=7&size=50&page=0"   # the CVE records SAP files; robots.txt closes support.sap.com
     purl: pkg:generic/sap-netweaver
     cpe: cpe:2.3:a:sap:netweaver
     cve_products:
@@ -7667,7 +7668,7 @@ components:
   - id: sap-commerce
     name: "SAP Commerce Cloud (on-premises Commerce)"
     upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
-    security_page: https://onapsis.com/feed/   # Patch Day reviews by a firm that reports flaws to SAP; robots.txt closes support.sap.com
+    security_page: "https://euvdservices.enisa.europa.eu/api/search?assigner=sap&fromScore=7&size=50&page=0"   # the CVE records SAP files; robots.txt closes support.sap.com
     purl: pkg:generic/sap-commerce
     cve_watch: false
     notices_names: []
@@ -7682,7 +7683,7 @@ components:
   - id: sap-solution-manager
     name: "SAP Solution Manager"
     upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
-    security_page: https://onapsis.com/feed/   # Patch Day reviews by a firm that reports flaws to SAP; robots.txt closes support.sap.com
+    security_page: "https://euvdservices.enisa.europa.eu/api/search?assigner=sap&fromScore=7&size=50&page=0"   # the CVE records SAP files; robots.txt closes support.sap.com
     purl: pkg:generic/sap-solution-manager
     cve_watch: false
     notices_names: []

@@ -604,7 +604,7 @@ def cmd_feeds(args) -> int:
     feeds = feedwatch.load(ROOT / "catalog" / "watch_feeds.yaml")
     vendors = feedwatch.load_vendors(ROOT / "catalog" / "watch_feeds.yaml")
     if args.check:
-        print(f"feeds: {len(feeds)} valid feeds, {len(vendors)} vendors by the CVE list")
+        print(f"feeds: {len(feeds)} valid feeds, {len(set(vendors.values()))} vendors by the CVE list")
         return 0
     if (args.days is None) == (args.state is None):
         print("feeds: give --state FILE for a run that remembers, or --days N for a trial that doesn't")
