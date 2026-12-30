@@ -4375,7 +4375,7 @@
 },
 "CVE-2018-8581": {
 "published": "2018-11-14",
-"description": "An elevation of privilege vulnerability exists in Microsoft Exchange Server, aka \"Microsoft Exchange Server Elevation of Privilege Vulnerability.\" This affects Microsoft Exchange Server.",
+"description": "An elevation of privilege vulnerability exists in Microsoft Exchange Server. An attacker who successfully exploited this vulnerability could attempt to impersonate any other user of the Exchange server. To exploit the vulnerability, an attacker would need to execute a man-in-the-middle attack to forward an authentication request to a Microsoft Exchange Server, thereby allowing impersonation of another Exchange user. To address this vulnerability, a registry value which enables NTLM authentication on the network loopback adapter needs to be removed. Future cumulative updates will ensure that t…",
 "cvss": {
 "score": 7.4,
 "severity": "High",
@@ -4385,12 +4385,12 @@
 },
 "CVE-2018-8589": {
 "published": "2018-11-14",
-"description": "An elevation of privilege vulnerability exists when Windows improperly handles calls to Win32k.sys, aka \"Windows Win32k Elevation of Privilege Vulnerability.\" This affects Windows Server 2008, Windows 7, Windows Server 2008 R2.",
+"description": "An elevation of privilege vulnerability exists when Windows improperly handles calls to Win32k.sys. An attacker who successfully exploited this vulnerability could run arbitrary code in the security context of the local system. An attacker could then install programs; view, change, or delete data; or create new accounts with full user rights. To exploit this vulnerability, an attacker would first have to log on to the system. An attacker could then run a specially crafted application that could exploit the vulnerability and take control over an affected system. The update addresses the vulner…",
 "cvss": {
 "score": 7.8,
 "severity": "High",
 "version": "3.1",
-"vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+"vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C"
 }
 },
 "CVE-2018-8611": {
@@ -6129,6 +6129,16 @@
 "severity": "Critical",
 "version": "3.1",
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+}
+},
+"CVE-2020-15175": {
+"published": "2020-10-07",
+"description": "In GLPI before version 9.5.2, the `​pluginimage.send.php​` endpoint allows a user to specify an image from a plugin. The parameters can be maliciously crafted to instead delete the .htaccess file for the files directory. Any user becomes able to read all the files and folders contained in “/files/”. Some of the sensitive information that is compromised are the user sessions, logs, and more. An attacker would be able to get the Administrators session token and use that to authenticate. The issue is patched in version 9.5.2.",
+"cvss": {
+"score": 7.4,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
 }
 },
 "CVE-2020-15415": {
@@ -14621,7 +14631,7 @@
 "published": "2025-01-18",
 "description": "Craft is a flexible, user-friendly CMS for creating custom digital experiences on the web and beyond. This is an remote code execution (RCE) vulnerability that affects Craft 4 and 5 installs where your security key has already been compromised. Anyone running an unpatched version of Craft with a compromised security key is affected. This vulnerability has been patched in Craft 5.5.8 and 4.13.8. Users who cannot update to a patched version, should rotate their security keys and ensure their privacy to help migitgate the issue.",
 "cvss": {
-"score": 8.1,
+"score": 8.0,
 "severity": "High",
 "version": "3.1",
 "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:C/C:H/I:H/A:H"
@@ -17889,7 +17899,7 @@
 },
 "CVE-2026-155261": {
 "published": "2026-12-18",
-"description": "Rocket Terminal Emulator Web Edition (RTE Web) allow a remote, unauthenticated attacker to make WebSocket TCP connections to any addresses accessible by a vulnerable RTE Web application. An attacker could enumerate and make TCP connections to otherwise unreachable networks and hosts. All 10.* versions of RTE Web are affected.",
+"description": "Rocket Terminal Emulator Web Edition (RTE Web) and Rocket Web Deployment Manager (WDM) allow a remote, unauthenticated attacker to proxy WebSocket TCP connections to any addresses and ports accessible by a vulnerable system. In 10.3.x, addresses and ports are restricted to pre-existing connection profiles, however, an attacker may be able to modify these profiles by exploiting other vulnerabilities. An attacker could enumerate and make TCP connections to otherwise unreachable networks and hosts. Fixed in 10.3.1.5.",
 "cvss": {
 "score": 6.9,
 "severity": "Medium",
@@ -17985,6 +17995,16 @@
 "severity": "High",
 "version": "3.1",
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N"
+}
+},
+"CVE-2026-161211": {
+"published": "2026-12-28",
+"description": "The Nu Html Checker (vnu) checks HTML, CSS, and SVG documents for conformance. Prior to 26.12.22, web-service deployments using nu.validator.servlet.Main, vnu.war, or the Docker image accepted untrusted schema locations through the schema and preset request parameters. The checker fetched and compiled the referenced schemas. When processing Schematron schemas with bundled Saxon 9.1, an unauthenticated remote attacker could execute commands with the checker service account’s privileges or disclose local files readable by that account. The nu.validator:validator Maven artifact with its declared…",
+"cvss": {
+"score": 9.8,
+"severity": "Critical",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
 }
 },
 "CVE-2026-16232": {
@@ -19105,6 +19125,16 @@
 "severity": "Critical",
 "version": "3.1",
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:L/A:N"
+}
+},
+"CVE-2026-52728": {
+"published": "2026-12-23",
+"description": "GenericObject is a plugin for GLPI that lets users define and manage custom asset types. In versions 2.12.0 through 2.14.14, the GLPI GenericObject plugin incorporates a custom object type's name into generated PHP locale code without safely handling it as data. An authenticated user with permission to update object types can inject PHP that executes on the server. The injection occurs during locale-file generation after a custom type is renamed. Version 2.14.15 fixes the issue.",
+"cvss": {
+"score": 8.9,
+"severity": "High",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
 }
 },
 "CVE-2026-5281": {

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-29T16:22:11Z",
+ "built": "2026-12-30T15:22:12Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -60,9 +60,9 @@
     "actk": "epss",
     "rw": true,
     "sev": "ssvc",
-    "t": 89,
+    "t": 88,
     "x": 40.0,
-    "r": 22.8,
+    "r": 22.3,
     "p": 11.0,
     "s": 14.8,
     "basis": "kev",
@@ -99,7 +99,7 @@
      "s": 9.8,
      "e": 0.9984,
      "k": "2026-12-09",
-     "t": 89
+     "t": 88
     }
    ],
    "cvss": 9.8,
@@ -121,6 +121,7 @@
      0.9999,
      0.998,
      0.9981,
+     0.9984,
      0.9984,
      0.9984,
      0.9984,
@@ -165,7 +166,7 @@
     "due": "2026-12-12",
     "rw": true
    },
-   "sight30": 59,
+   "sight30": 61,
    "hp": {
     "iis": [
      59,
@@ -187,145 +188,6 @@
    "prev": [
     1,
     89
-   ]
-  },
-  {
-   "c": "vite",
-   "component": "Vite (JavaScript build tool and development server)",
-   "title": "Dev server code injection through virtual module names (December 2026)",
-   "cves": [
-    "CVE-2026-140097"
-   ],
-   "level": "exploited",
-   "date": "2026-12-11",
-   "kev": "2026-12-11",
-   "kev_cves": 1,
-   "note": "A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November).",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 30,
-   "unfixed": 13,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 83,
-    "x": 35.0,
-    "r": 22.8,
-    "p": 10.5,
-    "s": 14.2,
-    "basis": "kev",
-    "dev": "2026-12-11",
-    "devk": "kev",
-    "v": "CVE-2026-140097",
-    "n": 30,
-    "u": 13
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-12"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.59478,
-   "scores": [
-    {
-     "v": "CVE-2026-140097",
-     "s": 9.1,
-     "e": 0.59478,
-     "k": "2026-12-11",
-     "t": 83
-    }
-   ],
-   "cvss": 9.1,
-   "head": [
-    "Vite",
-    "Dev server code injection through virtual module names"
-   ],
-   "ev": {
-    "e": 0.59478,
-    "pc": 0.99169,
-    "s": [
-     0.0183,
-     0.0183,
-     0.0183,
-     0.0183,
-     0.0183,
-     0.0183,
-     0.0183,
-     0.0183,
-     0.0183,
-     0.0233,
-     0.0233,
-     0.0462,
-     0.0426,
-     0.0426,
-     0.0478,
-     0.5638,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948,
-     0.5948
-    ],
-    "from": "2026-12-01",
-    "d": [
-     0.0,
-     0.0,
-     null
-    ]
-   },
-   "dues": [
-    "2026-12-14"
-   ],
-   "due": "2026-12-14",
-   "d": "Vite is a frontend tooling framework for JavaScript. From 4.0.0 until 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7 in Vite, and prior to 1.5.1 in vite-plus, a network-exposed development server embeds request-derived module identifiers from the __vite-browser-external:<suffix> and __vite-optional-peer-dep:<suffix> virtual modules into trusted generated JavaScript without escaping.",
-   "pub": "2026-11-30",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "cv": {
-    "score": 9.1,
-    "version": "4.0",
-    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
-   },
-   "k": "2026-12-11",
-   "own": {
-    "due": "2026-12-14"
-   },
-   "sight30": 28,
-   "st": {
-    "a": 13,
-    "f": 5,
-    "n": 11
-   },
-   "prev": [
-    2,
-    83
    ]
   },
   {
@@ -399,7 +261,7 @@
    ],
    "ev": {
     "e": 0.01047,
-    "pc": 0.6605,
+    "pc": 0.66092,
     "s": [
      0.0066,
      0.0066,
@@ -421,6 +283,7 @@
      0.0066,
      0.0066,
      0.0066,
+     0.0105,
      0.0105,
      0.0105,
      0.0105,
@@ -452,6 +315,146 @@
    },
    "prev": [
     3,
+    83
+   ]
+  },
+  {
+   "c": "vite",
+   "component": "Vite (JavaScript build tool and development server)",
+   "title": "Dev server code injection through virtual module names (December 2026)",
+   "cves": [
+    "CVE-2026-140097"
+   ],
+   "level": "exploited",
+   "date": "2026-12-11",
+   "kev": "2026-12-11",
+   "kev_cves": 1,
+   "note": "A development server reachable over the network puts request-supplied module names into generated JavaScript without escaping, so anyone can read local files and run code in the server process, with no login (GHSA-p4f5-76q4-ffq7, 30 November 2026, CVSS 4.0 9.1; the fixes shipped on 9 November).",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 30,
+   "unfixed": 13,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 82,
+    "x": 35.0,
+    "r": 22.3,
+    "p": 10.5,
+    "s": 14.2,
+    "basis": "kev",
+    "dev": "2026-12-11",
+    "devk": "kev",
+    "v": "CVE-2026-140097",
+    "n": 30,
+    "u": 13
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-12-12"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.59478,
+   "scores": [
+    {
+     "v": "CVE-2026-140097",
+     "s": 9.1,
+     "e": 0.59478,
+     "k": "2026-12-11",
+     "t": 82
+    }
+   ],
+   "cvss": 9.1,
+   "head": [
+    "Vite",
+    "Dev server code injection through virtual module names"
+   ],
+   "ev": {
+    "e": 0.59478,
+    "pc": 0.99171,
+    "s": [
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0183,
+     0.0233,
+     0.0233,
+     0.0462,
+     0.0426,
+     0.0426,
+     0.0478,
+     0.5638,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948,
+     0.5948
+    ],
+    "from": "2026-12-01",
+    "d": [
+     0.0,
+     0.0,
+     null
+    ]
+   },
+   "dues": [
+    "2026-12-14"
+   ],
+   "due": "2026-12-14",
+   "d": "Vite is a frontend tooling framework for JavaScript. From 4.0.0 until 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7 in Vite, and prior to 1.5.1 in vite-plus, a network-exposed development server embeds request-derived module identifiers from the __vite-browser-external:<suffix> and __vite-optional-peer-dep:<suffix> virtual modules into trusted generated JavaScript without escaping.",
+   "pub": "2026-11-30",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.1,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-12-11",
+   "own": {
+    "due": "2026-12-14"
+   },
+   "sight30": 29,
+   "st": {
+    "a": 13,
+    "f": 5,
+    "n": 11
+   },
+   "prev": [
+    2,
     83
    ]
   },
@@ -523,9 +526,8 @@
    ],
    "ev": {
     "e": 0.36562,
-    "pc": 0.9858,
+    "pc": 0.98584,
     "s": [
-     0.0683,
      0.0588,
      0.0588,
      0.0588,
@@ -554,9 +556,10 @@
      0.3546,
      0.3656,
      0.3656,
+     0.3656,
      0.3656
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      0.0875,
@@ -672,7 +675,6 @@
     "e": 0.99026,
     "pc": 0.99932,
     "s": [
-     0.7527,
      0.9922,
      0.9922,
      0.9922,
@@ -701,9 +703,10 @@
      0.9903,
      0.9903,
      0.9903,
+     0.9903,
      0.9903
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      -0.00679,
@@ -821,7 +824,7 @@
    ],
    "ev": {
     "e": 0.15465,
-    "pc": 0.96993,
+    "pc": 0.97002,
     "s": [
      0.0944,
      0.0985,
@@ -831,6 +834,7 @@
      0.0985,
      0.0985,
      0.0985,
+     0.1547,
      0.1547,
      0.1547,
      0.1547,
@@ -952,9 +956,8 @@
    ],
    "ev": {
     "e": 0.05016,
-    "pc": 0.92718,
+    "pc": 0.92733,
     "s": [
-     0.0241,
      0.0246,
      0.0246,
      0.0246,
@@ -983,9 +986,10 @@
      0.0502,
      0.0502,
      0.0502,
+     0.0502,
      0.0502
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      0.00567,
@@ -1020,7 +1024,7 @@
     "n": 5
    },
    "prev": [
-    8,
+    7,
     79
    ]
   },
@@ -1045,23 +1049,23 @@
     }
    ],
    "flagged_total": 1,
-   "products": 99,
-   "unfixed": 10,
+   "products": 100,
+   "unfixed": 11,
    "score": {
     "act": 1.0,
     "actk": "kev",
     "sev": "ssvc",
     "t": 79,
     "x": 35.0,
-    "r": 21.7,
-    "p": 12.2,
+    "r": 21.2,
+    "p": 12.3,
     "s": 10.0,
     "basis": "kev",
     "dev": "2026-12-09",
     "devk": "kev",
     "v": "CVE-2026-52910",
-    "n": 99,
-    "u": 10
+    "n": 100,
+    "u": 11
    },
    "cisa": {
     "ssvc": {
@@ -1099,9 +1103,8 @@
    ],
    "ev": {
     "e": 0.00668,
-    "pc": 0.53476,
+    "pc": 0.535,
     "s": [
-     0.0015,
      0.0014,
      0.0014,
      0.0014,
@@ -1130,9 +1133,10 @@
      0.0067,
      0.0067,
      0.0067,
+     0.0067,
      0.0067
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      0.0,
@@ -1161,13 +1165,13 @@
    },
    "sight30": 2,
    "st": {
-    "a": 10,
+    "a": 11,
     "f": 85,
     "n": 4
    },
    "prev": [
-    7,
-    80
+    8,
+    79
    ]
   },
   {
@@ -1223,8 +1227,8 @@
    "unfixed": 100,
    "score": {
     "like": 0.8615,
-    "lev": 0.29309,
-    "lev90": 0.29309,
+    "lev": 0.3169,
+    "lev90": 0.3169,
     "sev": "ssvc",
     "t": 79,
     "x": 24.1,
@@ -1263,7 +1267,7 @@
      "s": 8.1,
      "e": 0.86151,
      "t": 79,
-     "l": 0.29309
+     "l": 0.3169
     }
    ],
    "cvss": 8.1,
@@ -1285,7 +1289,6 @@
      0.7254,
      0.7254,
      0.7254,
-     0.7254,
      0.633,
      0.633,
      0.633,
@@ -1301,12 +1304,13 @@
      0.7274,
      0.7274,
      0.7274,
+     0.8615,
      0.8615,
      0.8615,
      0.8615,
      0.8615
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      0.13412,
@@ -1409,7 +1413,6 @@
     "e": 0.99844,
     "pc": 0.99961,
     "s": [
-     0.1207,
      0.9487,
      0.9487,
      0.9487,
@@ -1438,9 +1441,10 @@
      0.9984,
      0.9984,
      0.9984,
+     0.9984,
      0.9984
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      0.0,
@@ -1505,7 +1509,7 @@
     "sev": "ssvc",
     "t": 78,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 3.4,
     "s": 14.8,
     "basis": "kev",
@@ -1552,9 +1556,8 @@
    ],
    "ev": {
     "e": 0.83139,
-    "pc": 0.99685,
+    "pc": 0.99686,
     "s": [
-     0.0923,
      0.2071,
      0.2071,
      0.2071,
@@ -1583,9 +1586,10 @@
      0.8314,
      0.8314,
      0.8314,
+     0.8314,
      0.8314
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      -0.02907,
@@ -1729,6 +1733,7 @@
      0.8246,
      0.8246,
      0.8246,
+     0.8246,
      0.8246
     ],
     "from": "2026-12-01",
@@ -1800,8 +1805,8 @@
    "unfixed": 38,
    "score": {
     "like": 0.9065,
-    "lev": 0.23127,
-    "lev90": 0.23127,
+    "lev": 0.24652,
+    "lev90": 0.24652,
     "sev": "ssvc",
     "t": 78,
     "x": 25.4,
@@ -1840,35 +1845,35 @@
      "s": 9.2,
      "e": 0.9065,
      "t": 78,
-     "l": 0.23127
+     "l": 0.24652
     },
     {
      "v": "CVE-2026-123633",
      "s": 9.2,
      "e": 0.35162,
      "t": 62,
-     "l": 0.14846
+     "l": 0.15602
     },
     {
      "v": "CVE-2026-123634",
      "s": 9.2,
      "e": 0.25274,
-     "t": 45,
-     "l": 0.08206
+     "t": 44,
+     "l": 0.08808
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.24075,
-     "t": 45,
-     "l": 0.06949
+     "t": 44,
+     "l": 0.07437
     },
     {
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.22867,
-     "t": 44,
-     "l": 0.07996
+     "t": 43,
+     "l": 0.08563
     }
    ],
    "cvss": 9.2,
@@ -1878,12 +1883,11 @@
    ],
    "ev": {
     "e": 0.9065,
-    "pc": 0.99806,
+    "pc": 0.99807,
     "s": [
      0.4613,
      0.4613,
      0.4613,
-     0.4613,
      0.4598,
      0.4598,
      0.4598,
@@ -1901,6 +1905,7 @@
      0.4884,
      0.4884,
      0.4884,
+     0.9065,
      0.9065,
      0.9065,
      0.9065,
@@ -1911,7 +1916,7 @@
      0.9065,
      0.9065
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      0.0,
@@ -2017,12 +2022,13 @@
    ],
    "ev": {
     "e": 0.02874,
-    "pc": 0.87644,
+    "pc": 0.87665,
     "s": [
      0.0085,
      0.0239,
      0.0271,
      0.0271,
+     0.0287,
      0.0287,
      0.0287,
      0.0287,
@@ -2064,7 +2070,7 @@
     "a": 1
    },
    "prev": [
-    15,
+    14,
     77
    ]
   },
@@ -2143,9 +2149,8 @@
    ],
    "ev": {
     "e": 0.01602,
-    "pc": 0.77306,
+    "pc": 0.77345,
     "s": [
-     0.0099,
      0.0076,
      0.0076,
      0.0076,
@@ -2174,9 +2179,10 @@
      0.016,
      0.016,
      0.016,
+     0.016,
      0.016
     ],
-    "from": "2026-11-30",
+    "from": "2026-12-01",
     "d": [
      0.0,
      0.0,
@@ -2207,10 +2213,14 @@
    "st": {
     "f": 1,
     "n": 1
-   }
+   },
+   "prev": [
+    15,
+    77
+   ]
   }
  ],
- "epss_date": "2026-12-29",
+ "epss_date": "2026-12-30",
  "earlier": [
   {
    "c": "iis",
@@ -2302,7 +2312,7 @@
     "sev": "ssvc",
     "t": 76,
     "x": 35.0,
-    "r": 22.3,
+    "r": 21.7,
     "p": 8.8,
     "s": 10.3,
     "basis": "kev",
@@ -2442,7 +2452,7 @@
     "sev": "ssvc",
     "t": 76,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 1.2,
     "s": 14.8,
     "basis": "kev",
@@ -2541,12 +2551,12 @@
     },
     "ft": true
    },
-   "epss": 0.08812,
+   "epss": 0.09362,
    "scores": [
     {
      "v": "CVE-2026-139968",
      "s": 9.3,
-     "e": 0.08812,
+     "e": 0.09362,
      "k": "2026-12-28",
      "t": 76
     },
@@ -2628,6 +2638,76 @@
     }
    ],
    "cvss": 9.2
+  },
+  {
+   "c": "kev-validator-nu-validator",
+   "component": "Validator Nu.Validator",
+   "title": "Validator Nu.Validator Improper Control of Generation of Code",
+   "cves": [
+    "CVE-2026-161211"
+   ],
+   "level": "exploited",
+   "date": "2026-12-29",
+   "unreviewed": true,
+   "kev": "2026-12-29",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "validator/nu-validator",
+     "s": "Validator",
+     "p": "Nu.Validator",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-29",
+    "devk": "kev",
+    "v": "CVE-2026-161211",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.06258,
+   "scores": [
+    {
+     "v": "CVE-2026-161211",
+     "s": 9.8,
+     "e": 0.06258,
+     "k": "2026-12-29",
+     "t": 76
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "servicenow-ai-platform",
@@ -2755,12 +2835,12 @@
     },
     "ft": true
    },
-   "epss": 0.02665,
+   "epss": 0.02702,
    "scores": [
     {
      "v": "CVE-2026-152654",
      "s": 9.8,
-     "e": 0.02665,
+     "e": 0.02702,
      "k": "2026-12-28",
      "t": 76
     }
@@ -2840,94 +2920,22 @@
      "v": "CVE-2026-76964",
      "s": 10.0,
      "e": 0.01745,
-     "t": 23,
-     "l": 0.01079
+     "t": 22,
+     "l": 0.01111
     },
     {
      "v": "CVE-2026-89126",
      "s": 10.0,
      "e": 0.00811,
-     "t": 23,
-     "l": 0.00969
+     "t": 22,
+     "l": 0.00996
     },
     {
      "v": "CVE-2026-89103",
      "s": 10.0,
      "e": 0.00598,
      "t": 22,
-     "l": 0.00721
-    }
-   ],
-   "cvss": 10.0
-  },
-  {
-   "c": "trellix-hx",
-   "component": "Trellix HX",
-   "title": "HX console flaws (December 2026)",
-   "cves": [
-    "CVE-2026-13403",
-    "CVE-2026-107101",
-    "CVE-2026-107105"
-   ],
-   "note": "Three critical flaws, no login: running commands through a PDF endpoint (CVE-2026-13403, 10.0), and two authorization bypasses that expose protected information (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-10…",
-   "products": 1,
-   "unfixed": 0,
-   "level": "none",
-   "date": "2026-12-16",
-   "flagged": [],
-   "flagged_total": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "euvd",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 15.0,
-    "basis": "euvd",
-    "dev": "2026-12-16",
-    "devk": "euvd",
-    "v": "CVE-2026-13403",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      60,
-      false
-     ]
-    }
-   },
-   "epss": 0.00808,
-   "scores": [
-    {
-     "v": "CVE-2026-107101",
-     "s": 9.2,
-     "e": 0.00808,
-     "t": 73
-    },
-    {
-     "v": "CVE-2026-107105",
-     "s": 9.2,
-     "e": 0.00798,
-     "t": 73
-    },
-    {
-     "v": "CVE-2026-13403",
-     "s": 10.0,
-     "e": 0.00679,
-     "t": 76
+     "l": 0.00741
     }
    ],
    "cvss": 10.0
@@ -3130,99 +3138,51 @@
  },
  "changes": [
   {
-   "date": "2026-12-29",
-   "cve": "CVE-2026-152654",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-28)",
-   "i": "Management API login bypass (SNWLID-2026-0024)",
-   "c": "sonicwall-sma1000",
-   "head": [
-    "SonicWall SMA 1000",
-    "Management API login bypass"
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "cve": "CVE-2026-139968",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-28)",
-   "i": "Data API and listing framework flaws (JVN87281170)",
-   "c": "movable-type",
-   "head": [
-    "Six Apart Movable Type",
-    "Data API and listing framework flaws"
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "cve": "CVE-2026-105519",
-   "kind": "rank",
-   "text": "Left the top 15 (was rank 14; score 77 to 76)",
-   "i": "Path-equivalence access bypass (out-of-band fix, December 2026)",
-   "c": "iis",
-   "head": [
-    "Microsoft IIS and HTTP.sys",
-    "Path-equivalence access bypass"
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "cve": "CVE-2025-46337",
-   "kind": "rank",
-   "text": "Entered the top 15 at rank 15 (score 77)",
+   "date": "2026-12-30",
+   "cve": "CVE-2026-60004",
+   "kind": "exploit",
+   "text": "Metasploit module published",
    "i": "Exploited flaws (CISA KEV)",
-   "c": "adodb",
+   "c": "gitea",
    "head": [
-    "ADOdb",
-    "SQL Injection"
+    "Gitea",
+    "Code Injection"
    ]
   },
   {
-   "date": "2026-12-29",
-   "cve": "CVE-2026-152654",
-   "kind": "bod",
-   "text": "Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage",
-   "i": "Management API login bypass (SNWLID-2026-0024)",
-   "c": "sonicwall-sma1000",
-   "head": [
-    "SonicWall SMA 1000",
-    "Management API login bypass"
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "cve": "CVE-2026-139968",
-   "kind": "bod",
-   "text": "Federal deadline (BOD 26-04): internet-facing 3 days → 3 days and forensic triage; internal 60 days → 3 days and forensic triage",
-   "i": "Data API and listing framework flaws (JVN87281170)",
-   "c": "movable-type",
-   "head": [
-    "Six Apart Movable Type",
-    "Data API and listing framework flaws"
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "cve": "CVE-2026-159194",
+   "date": "2026-12-30",
+   "cve": "CVE-2026-155261",
    "kind": "ssvc",
-   "text": "CISA published its assessment: no known exploitation; automatable: no; total control",
-   "i": "Pull request base branch runs an attacker's workflow with secrets",
-   "c": "forgejo",
+   "text": "CISA exploitation assessment: no known exploitation → exploited in the wild",
+   "i": "Exploited flaws not reviewed yet (CISA KEV)",
+   "c": "kev-rocket-software-rocket-terminal-emulator",
    "head": [
-    "Forgejo",
-    "Pull request base branch runs an attacker's workflow with secrets"
+    "Rocket Software Rocket Terminal Emulator",
+    "Missing Authentication for Critical Function"
    ]
   },
   {
-   "date": "2026-12-29",
-   "cve": "CVE-2026-159120",
-   "kind": "ssvc",
-   "text": "CISA published its assessment: no known exploitation; automatable: yes; total control",
-   "i": "Reset token leaked to anyone who tries to log in",
-   "c": "mongodb-ops-manager",
+   "date": "2026-12-30",
+   "cve": "CVE-2026-147577",
+   "kind": "score",
+   "text": "Threat score band: Critical → High (74)",
+   "i": "Administrative interface authentication bypass (December 2026)",
+   "c": "fortimanager",
    "head": [
-    "MongoDB Ops Manager",
-    "Reset token leaked to anyone who tries to log in"
+    "Fortinet FortiManager and FortiAnalyzer",
+    "Administrative interface authentication bypass"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "cve": "CVE-2025-23209",
+   "kind": "cvss",
+   "text": "CVSS 8.1 → 8.0",
+   "i": "Exploited flaws that need more than network access (CISA KEV)",
+   "c": "craft-cms",
+   "head": [
+    "Craft CMS",
+    "Exploited flaws that need more than network access"
    ]
   }
  ],
@@ -3239,70 +3199,59 @@
   "cvss"
  ],
  "since": {
-  "day": "2026-12-28",
-  "left": [
-   {
-    "c": "iis",
-    "v": "CVE-2026-105519",
-    "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
-    "head": [
-     "Microsoft IIS and HTTP.sys",
-     "Path-equivalence access bypass"
-    ],
-    "rank": 14
-   }
-  ]
+  "day": "2026-12-29",
+  "left": []
  },
  "kpi": {
-  "new": 1,
+  "new": 0,
   "kev7": 7,
-  "kev7_before": 9,
-  "due7": 9,
+  "kev7_before": 11,
+  "due7": 13,
   "due_peak": [
-   "2026-12-30",
-   4
+   "2027-01-01",
+   6
   ],
   "dues": {
    "2026-12-30": 4,
    "2026-12-31": 3,
-   "2027-01-01": 2
+   "2027-01-01": 6
   },
   "rw": 1,
-  "watched": 2019
+  "watched": 2023
  },
  "enrich": {
-  "fetched": "2026-12-29",
+  "fetched": "2026-12-30",
   "kev": {
-   "version": "2026.12.28",
-   "count": 1870
+   "version": "2026.12.29",
+   "count": 1874
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    },
    "cve": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    },
    "cwe": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    },
    "edb": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    },
    "euvd": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    },
    "kev": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    },
    "msf": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    },
    "nuclei": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    },
    "vulnrichment": {
-    "ok": "2026-12-29"
+    "ok": "2026-12-30"
    }
   }
  },
@@ -3313,65 +3262,65 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38322,
-  "products_with_data": 11423,
-  "inventories": 625,
-  "inventory_components": 517786,
+  "assertions": 38312,
+  "products_with_data": 11426,
+  "inventories": 626,
+  "inventory_components": 519153,
   "cpe_linked_clusters": 27,
   "cpe_linked_entries": 29,
-  "spine_products": 39227,
-  "product_cve_lists": 150635,
+  "spine_products": 39269,
+  "product_cve_lists": 150722,
   "every_cve": {
-   "cves": 435577,
-   "scored": 428546,
-   "kev": 1870,
-   "packages": 36281,
-   "listed": 17282,
+   "cves": 436363,
+   "scored": 429212,
+   "kev": 1873,
+   "packages": 36371,
+   "listed": 17333,
    "named": 285,
-   "rules": 3133,
-   "stated": 139482,
-   "statements": 5259563,
-   "products": 150635,
+   "rules": 3139,
+   "stated": 139815,
+   "statements": 5273205,
+   "products": 150722,
    "listing": 221,
    "feeds": 20,
    "by_status": {
-    "a": 700550,
-    "d": 154455,
-    "w": 36046,
-    "i": 95270,
-    "f": 1876294,
-    "l": 12752,
-    "p": 155682,
-    "n": 2217239,
-    "x": 11275
+    "a": 703321,
+    "d": 154897,
+    "w": 35856,
+    "i": 101320,
+    "f": 1877382,
+    "l": 12753,
+    "p": 155416,
+    "n": 2220939,
+    "x": 11321
    },
    "read": {
-    "Red Hat": "2026-12-29",
-    "SUSE": "2026-12-29",
-    "Ubuntu": "2026-12-29",
-    "Debian": "2026-12-29",
-    "Amazon Linux": "2026-12-29",
-    "Microsoft": "2026-12-29",
-    "Microsoft Azure Linux": "2026-12-29",
-    "Apple (via SOFA)": "2026-12-29",
-    "Kubernetes": "2026-12-29",
-    "Google Kubernetes Engine": "2026-12-29",
-    "Intel processors": "2026-12-29",
-    "GitHub Enterprise Server": "2026-12-29",
-    "Istio": "2026-12-29",
-    "Apache Solr": "2026-12-29",
-    "Docker Hardened Images": "2026-12-29",
-    "RTI Connext": "2026-12-29",
-    "NetApp": "2026-12-29",
-    "IBM AIX and VIOS": "2026-12-29",
-    "Vendors' CSAF advisories": "2026-12-29",
-    "NCSC-NL": "2026-12-29"
+    "Red Hat": "2026-12-30",
+    "SUSE": "2026-12-30",
+    "Ubuntu": "2026-12-30",
+    "Debian": "2026-12-30",
+    "Amazon Linux": "2026-12-30",
+    "Microsoft": "2026-12-30",
+    "Microsoft Azure Linux": "2026-12-30",
+    "Apple (via SOFA)": "2026-12-30",
+    "Kubernetes": "2026-12-30",
+    "Google Kubernetes Engine": "2026-12-30",
+    "Intel processors": "2026-12-30",
+    "GitHub Enterprise Server": "2026-12-30",
+    "Istio": "2026-12-30",
+    "Apache Solr": "2026-12-30",
+    "Docker Hardened Images": "2026-12-30",
+    "RTI Connext": "2026-12-30",
+    "NetApp": "2026-12-30",
+    "IBM AIX and VIOS": "2026-12-30",
+    "Vendors' CSAF advisories": "2026-12-30",
+    "NCSC-NL": "2026-12-30"
    }
   },
-  "spine_only_shown": 10941,
-  "components": 575,
-  "scored_items": 1621,
-  "scored_cves": 2019,
+  "spine_only_shown": 10949,
+  "components": 579,
+  "scored_items": 1625,
+  "scored_cves": 2023,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -4143,19 +4092,19 @@
     }
    ],
    "kev": 2,
-   "assertions": 7630,
+   "assertions": 7613,
    "products": 6226,
    "stated": 6226,
    "vex": true,
-   "contains": 2704,
+   "contains": 2694,
    "in_range": 11,
    "verdicts": {
-    "not_affected": 4367,
+    "not_affected": 4360,
     "unknown": 400,
     "affected": 924,
-    "fixed": 1371,
+    "fixed": 1369,
     "under_investigation": 159,
-    "workaround": 291,
+    "workaround": 283,
     "present": 118
    },
    "exploitation": {
@@ -4342,15 +4291,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 105,
+   "assertions": 106,
    "products": 83,
    "stated": 83,
    "vex": true,
-   "contains": 104,
+   "contains": 105,
    "in_range": 6,
    "verdicts": {
     "fixed": 49,
-    "present": 40,
+    "present": 41,
     "not_affected": 1,
     "workaround": 3,
     "affected": 12
@@ -5270,12 +5219,12 @@
    "products": 306,
    "stated": 306,
    "vex": true,
-   "contains": 488,
+   "contains": 490,
    "in_range": 50,
    "verdicts": {
-    "fixed": 355,
+    "fixed": 357,
     "workaround": 21,
-    "not_affected": 111,
+    "not_affected": 109,
     "present": 82,
     "affected": 30,
     "under_investigation": 29,
@@ -6318,17 +6267,17 @@
     }
    ],
    "kev": 6,
-   "assertions": 396,
-   "products": 182,
-   "stated": 182,
+   "assertions": 393,
+   "products": 179,
+   "stated": 179,
    "vex": true,
-   "contains": 305,
+   "contains": 303,
    "in_range": 63,
    "verdicts": {
     "fixed": 220,
     "present": 71,
-    "not_affected": 89,
-    "affected": 10,
+    "not_affected": 88,
+    "affected": 8,
     "workaround": 4,
     "absent": 2
    },
@@ -6551,16 +6500,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 385,
+   "assertions": 386,
    "products": 157,
    "stated": 157,
    "vex": true,
-   "contains": 362,
+   "contains": 363,
    "in_range": 73,
    "verdicts": {
     "workaround": 29,
     "fixed": 195,
-    "present": 138,
+    "present": 139,
     "not_affected": 23
    },
    "exploitation": {}
@@ -6629,14 +6578,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 177,
+   "assertions": 178,
    "products": 126,
    "stated": 126,
    "vex": true,
-   "contains": 151,
+   "contains": 152,
    "in_range": 33,
    "verdicts": {
-    "present": 66,
+    "present": 67,
     "fixed": 79,
     "not_affected": 26,
     "workaround": 4,
@@ -15580,18 +15529,18 @@
     }
    ],
    "kev": 33,
-   "assertions": 2166,
+   "assertions": 2167,
    "products": 572,
    "stated": 572,
    "vex": true,
-   "contains": 1939,
+   "contains": 1940,
    "in_range": 0,
    "verdicts": {
     "fixed": 1800,
     "workaround": 98,
     "runtime_dependent": 3,
     "not_affected": 224,
-    "affected": 41
+    "affected": 42
    },
    "exploitation": {
     "exploited": 1
@@ -28147,6 +28096,43 @@
    }
   },
   {
+   "id": "kev-carel-boss-supervisors",
+   "name": "CAREL boss Supervisors",
+   "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "purl": "",
+   "unreviewed": true,
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws not reviewed yet (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-149358"
+     ],
+     "fill": true,
+     "unreviewed": true,
+     "note": "CISA lists every CVE here as exploited. Nobody has reviewed them yet.",
+     "kev": {
+      "CVE-2026-149358": "2026-12-29"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {
+    "unknown": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
    "id": "kev-chakracore-scripting-engine",
    "name": "ChakraCore scripting engine",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
@@ -29669,6 +29655,43 @@
    "in_range": 0,
    "verdicts": {},
    "exploitation": {}
+  },
+  {
+   "id": "kev-glpi-project-teclib-glpi",
+   "name": "GLPI Project / Teclib GLPI",
+   "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "purl": "",
+   "unreviewed": true,
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws not reviewed yet (CISA KEV)",
+     "year": 2020,
+     "cves": [
+      "CVE-2020-15175"
+     ],
+     "fill": true,
+     "unreviewed": true,
+     "note": "CISA lists every CVE here as exploited. Nobody has reviewed them yet.",
+     "kev": {
+      "CVE-2020-15175": "2026-12-29"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {
+    "unknown": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "kev-google-pixel",
@@ -32180,6 +32203,43 @@
    }
   },
   {
+   "id": "kev-pluginsglpi-genericobject",
+   "name": "pluginsGLPI GenericObject",
+   "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "purl": "",
+   "unreviewed": true,
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws not reviewed yet (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-52728"
+     ],
+     "fill": true,
+     "unreviewed": true,
+     "note": "CISA lists every CVE here as exploited. Nobody has reviewed them yet.",
+     "kev": {
+      "CVE-2026-52728": "2026-12-29"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {
+    "unknown": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
    "id": "kev-prettier-eslint-config-prettier",
    "name": "Prettier eslint-config-prettier",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
@@ -32765,13 +32825,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 1,
-   "products": 1,
-   "stated": 1,
-   "contains": 0,
+   "assertions": 3,
+   "products": 3,
+   "stated": 3,
+   "vex": true,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
-    "unknown": 1
+    "unknown": 1,
+    "fixed": 2
    },
    "exploitation": {
     "exploited": 1
@@ -33950,6 +34012,43 @@
    }
   },
   {
+   "id": "kev-validator-nu-validator",
+   "name": "Validator Nu.Validator",
+   "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "purl": "",
+   "unreviewed": true,
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Exploited flaws not reviewed yet (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-161211"
+     ],
+     "fill": true,
+     "unreviewed": true,
+     "note": "CISA lists every CVE here as exploited. Nobody has reviewed them yet.",
+     "kev": {
+      "CVE-2026-161211": "2026-12-29"
+     }
+    }
+   ],
+   "kev": 1,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "contains": 0,
+   "in_range": 0,
+   "verdicts": {
+    "unknown": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
    "id": "kev-versa-director",
    "name": "Versa Director",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
@@ -34289,8 +34388,8 @@
    "url": "https://github.com/cisagov/kev-data",
    "license": "CC0-1.0",
    "notes": "One row per product for the KEV entries the watchlist's rules leave out (catalog/kev_rest.yaml): CISA lists the flaw as exploited in that product. CISA gives no affected versions.",
-   "assertions": 217,
-   "latest": "2026-12-28",
+   "assertions": 221,
+   "latest": "2026-12-29",
    "fv": "auto-discovered",
    "dp": [
     "https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv"
@@ -34317,13 +34416,13 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 19123,
-   "latest": "2026-12-29",
+   "assertions": 19106,
+   "latest": "2026-12-30",
    "publishers": {
-    "Red Hat Product Security": 11060,
+    "Red Hat Product Security": 11041,
     "Microsoft Security Response Center": 4069,
     "Siemens ProductCERT": 1185,
-    "CISA": 999,
+    "CISA": 1001,
     "Phoenix Contact GmbH & Co. KG": 368,
     "Cisco": 321,
     "Amazon Linux": 271,
@@ -34372,8 +34471,8 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 4729,
-   "latest": "2026-12-29",
+   "assertions": 4732,
+   "latest": "2026-12-30",
    "fv": "auto-discovered",
    "dp": [
     "https://docs.paloaltonetworks.com/oss-listings"
@@ -34403,7 +34502,7 @@
    "notes": "Vendor/product names from CNA-published CVE records, ranked by CVE and KEV counts. Records for package-ecosystem components are excluded.",
    "assertions": 0,
    "latest": "",
-   "products": 39227
+   "products": 39269
   }
  ],
  "comparables": [

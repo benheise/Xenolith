@@ -1962,6 +1962,7 @@ io.kestra:kestra	GHSA-34pm-923j-7wf8	CVE-2026-55839	<1.3.24
 io.kestra:kestra	GHSA-52wv-cgfg-4j6x	CVE-2026-123350	<1.3.39
 io.kestra:kestra	GHSA-6wcq-4vx6-rx53	CVE-2026-123349	<1.3.39 || >=2.0.0 <2.0.1
 io.kestra:kestra	GHSA-hpj9-grjp-7vc7	CVE-2026-73245	<2.0.0
+io.kestra:kestra	GHSA-m65f-q5gj-hg46	CVE-2026-73246	>=2.1.0-rc1 <2.1.3 || >=2.0.0-rc1 <2.0.18 || <1.3.51
 io.kestra:kestra	GHSA-wq8c-j948-fxjx	CVE-2026-122262	<2.0.0
 io.kestra:kestra-core	GHSA-r56g-q4p6-m3p6	CVE-2026-73247	<2.0.0
 io.kroxylicious:kroxylicious-runtime	GHSA-h83p-72jv-g7vp	CVE-2024-8285	<0.8.0
@@ -2514,6 +2515,7 @@ org.alluxio:alluxio-parent	GHSA-298m-hvgh-x9cw	CVE-2020-21485	<=1.8.1
 org.alluxio:alluxio-parent	GHSA-xrrh-h86w-pwfj	CVE-2023-38889	<=2.9.3
 org.altcha:altcha	GHSA-6gvq-jcmp-8959	CVE-2025-68113	<1.3.0
 org.apache-extras.beanshell:bsh	GHSA-gxg6-rc6c-v673	CVE-2016-2510	<2.0b6
+org.apache.accumulo:accumulo-core	GHSA-jqcf-97x5-2qc4	CVE-2026-62764	>=2.1.4 <2.1.6
 org.apache.accumulo:accumulo-master	GHSA-grc3-8q8m-4j7c	CVE-2020-17533	>=1.5.0 <1.10.1 || >=2.0.0 <2.0.1
 org.apache.accumulo:accumulo-shell	GHSA-hp5w-w29m-vg63	CVE-2023-34340	>=2.1.0 <2.1.1
 org.apache.activemq:activemq-all	GHSA-2jp3-2923-9h52	CVE-2026-41043	<5.19.6 || >=6.0.0 <6.2.5
@@ -3289,6 +3291,7 @@ org.apache.isis.core:isis-core	GHSA-7pfc-cc9x-8p4m	CVE-2022-42466	<2.0.0-M9
 org.apache.isis.core:isis-core	GHSA-998r-j9rx-qm8m	CVE-2022-42467	<2.0.0-M8
 org.apache.ivy:ivy	GHSA-2jc4-r94c-rp7h	CVE-2022-46751	<2.5.2
 org.apache.ivy:ivy	GHSA-94rr-4jr5-9h2p	CVE-2022-37865	>=2.4.0 <2.5.1
+org.apache.ivy:ivy	GHSA-j482-hm6j-v5jj	CVE-2026-26032	>=2.0.0 <2.6.0
 org.apache.ivy:ivy	GHSA-wv7w-rj2x-556x	CVE-2022-37866	>=2.0.0 <2.5.1
 org.apache.jackrabbit:jackrabbit	GHSA-6fxv-38xc-h866	CVE-2009-0026	<1.5.2
 org.apache.jackrabbit:jackrabbit-core	GHSA-44c3-38h8-9fh9	CVE-2025-53689	>=2.23.0-beta <2.23.2-beta || >=2.20.0 <2.20.17 || >=2.22.0 <2.22.1
@@ -3425,7 +3428,9 @@ org.apache.kylin:kylin	GHSA-29m8-wh9p-5wc4	CVE-2025-30067	>=4.0.0 <5.0.2
 org.apache.kylin:kylin	GHSA-2hpg-vwqj-6h6w	CVE-2020-13937	<3.1.1 || >=4.0.0-alpha <4.0.0-beta
 org.apache.kylin:kylin	GHSA-5429-pjww-7675	CVE-2021-36774	<3.1.3
 org.apache.kylin:kylin	GHSA-752q-72qc-rc66	CVE-2024-23590	>=2.0.0 <5.0.0
+org.apache.kylin:kylin	GHSA-92vx-x7gx-68cf	CVE-2026-62390	>=4.0.0 <5.0.4
 org.apache.kylin:kylin	GHSA-9fj5-jg6f-qg5r	CVE-2021-45458	<3.1.3 || >=4.0.0 <4.0.1
+org.apache.kylin:kylin	GHSA-9rx7-cp4p-rwx4	CVE-2026-62393	>=4.0.0 <5.0.4
 org.apache.kylin:kylin	GHSA-f5q9-j9r2-34gq	CVE-2022-43396	>=2.0.0 <4.0.3
 org.apache.kylin:kylin	GHSA-f6m8-qm7j-fh65	CVE-2025-61735	>=4.0.0 <5.0.3
 org.apache.kylin:kylin	GHSA-hw3m-8h25-8frw	CVE-2021-45456	<4.0.1
@@ -3433,24 +3438,42 @@ org.apache.kylin:kylin	GHSA-mgpf-hhgf-cxg4	CVE-2021-45457	<3.1.3 || >=4.0.0 <4.0
 org.apache.kylin:kylin	GHSA-mr9j-4j48-xcm2	CVE-2025-61733	>=4.0.0 <5.0.3
 org.apache.kylin:kylin	GHSA-p86w-w5rh-m3hx	CVE-2025-61734	>=4.0.0 <5.0.3
 org.apache.kylin:kylin	GHSA-q656-g2x3-8cgh	CVE-2021-31522	<3.1.3 || >=4.0.0 <4.0.1
+org.apache.kylin:kylin	GHSA-vv75-pcv7-p758	CVE-2026-62392	>=4.0.0 <5.0.4
 org.apache.kylin:kylin	GHSA-wrx7-qgmj-mf2q	CVE-2021-27738	<3.1.3
 org.apache.kylin:kylin-common-server	GHSA-3v67-545x-ffc3	CVE-2024-48944	>=5.0.0 <5.0.2
+org.apache.kylin:kylin-common-server	GHSA-92vx-x7gx-68cf	CVE-2026-62390	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-common-server	GHSA-9rx7-cp4p-rwx4	CVE-2026-62393	>=4.0.0 <5.0.4
 org.apache.kylin:kylin-common-server	GHSA-f6m8-qm7j-fh65	CVE-2025-61735	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-common-server	GHSA-p86w-w5rh-m3hx	CVE-2025-61734	>=4.0.0 <5.0.3
+org.apache.kylin:kylin-common-server	GHSA-vv75-pcv7-p758	CVE-2026-62392	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-common-service	GHSA-92vx-x7gx-68cf	CVE-2026-62390	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-common-service	GHSA-9rx7-cp4p-rwx4	CVE-2026-62393	>=4.0.0 <5.0.4
 org.apache.kylin:kylin-common-service	GHSA-f6m8-qm7j-fh65	CVE-2025-61735	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-common-service	GHSA-p86w-w5rh-m3hx	CVE-2025-61734	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-core-common	GHSA-3vvc-v8c2-43r7	CVE-2023-29055	>=2.0.0 <4.0.4
+org.apache.kylin:kylin-core-common	GHSA-92vx-x7gx-68cf	CVE-2026-62390	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-core-common	GHSA-9rx7-cp4p-rwx4	CVE-2026-62393	>=4.0.0 <5.0.4
 org.apache.kylin:kylin-core-common	GHSA-f6m8-qm7j-fh65	CVE-2025-61735	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-core-common	GHSA-gprm-xqrc-c2j3	CVE-2020-1956	<2.6.6 || >=3.0.0 <3.0.2
 org.apache.kylin:kylin-core-common	GHSA-mr9j-4j48-xcm2	CVE-2025-61733	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-core-common	GHSA-p86w-w5rh-m3hx	CVE-2025-61734	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-core-common	GHSA-ppxx-m926-g569	CVE-2022-24697	<4.0.2
+org.apache.kylin:kylin-core-common	GHSA-vv75-pcv7-p758	CVE-2026-62392	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-core-metadata	GHSA-92vx-x7gx-68cf	CVE-2026-62390	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-core-metadata	GHSA-9rx7-cp4p-rwx4	CVE-2026-62393	>=4.0.0 <5.0.4
 org.apache.kylin:kylin-core-metadata	GHSA-f6m8-qm7j-fh65	CVE-2025-61735	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-core-metadata	GHSA-p86w-w5rh-m3hx	CVE-2025-61734	>=4.0.0 <5.0.3
+org.apache.kylin:kylin-core-metadata	GHSA-vv75-pcv7-p758	CVE-2026-62392	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-ops-server	GHSA-92vx-x7gx-68cf	CVE-2026-62390	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-ops-server	GHSA-9rx7-cp4p-rwx4	CVE-2026-62393	>=4.0.0 <5.0.4
 org.apache.kylin:kylin-ops-server	GHSA-f6m8-qm7j-fh65	CVE-2025-61735	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-ops-server	GHSA-p86w-w5rh-m3hx	CVE-2025-61734	>=4.0.0 <5.0.3
+org.apache.kylin:kylin-ops-server	GHSA-vv75-pcv7-p758	CVE-2026-62392	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-server	GHSA-92vx-x7gx-68cf	CVE-2026-62390	>=4.0.0 <5.0.4
+org.apache.kylin:kylin-server	GHSA-9rx7-cp4p-rwx4	CVE-2026-62393	>=4.0.0 <5.0.4
 org.apache.kylin:kylin-server	GHSA-f6m8-qm7j-fh65	CVE-2025-61735	>=4.0.0 <5.0.3
 org.apache.kylin:kylin-server	GHSA-p86w-w5rh-m3hx	CVE-2025-61734	>=4.0.0 <5.0.3
+org.apache.kylin:kylin-server	GHSA-vv75-pcv7-p758	CVE-2026-62392	>=4.0.0 <5.0.4
 org.apache.kylin:kylin-server-base	GHSA-7hmh-8gwv-mfvq	CVE-2020-1937	<2.6.5 || >=3.0.0 <3.0.1
 org.apache.kylin:kylin-server-base	GHSA-hx5g-8hq2-8x4w	CVE-2020-13926	<3.1.0
 org.apache.kylin:kylin-server-base	GHSA-ppxx-m926-g569	CVE-2022-24697	<4.0.2
@@ -3947,8 +3970,10 @@ org.apache.sshd:sshd-common	GHSA-mjmq-gwgm-5qhm	CVE-2023-35887	>=2.1.0 <2.9.3
 org.apache.sshd:sshd-core	GHSA-9279-7hph-r3xw	CVE-2021-30129	>=2.0.0 <2.7.0
 org.apache.sshd:sshd-core	GHSA-fhw8-8j55-vwgq	CVE-2022-45047	<2.9.2
 org.apache.sshd:sshd-core	GHSA-mjmq-gwgm-5qhm	CVE-2023-35887	>=1.0.0 <2.1.0
+org.apache.sshd:sshd-git	GHSA-7229-w5mh-32hm	CVE-2026-58624	<2.19.0 || >=3.0.0-M1 <3.0.0-M5
 org.apache.sshd:sshd-git	GHSA-mw4m-qhpg-j82m	CVE-2026-48827	<2.18.0 || >=3.0.0-M1 <3.0.0-M4
 org.apache.sshd:sshd-mina	GHSA-9279-7hph-r3xw	CVE-2021-30129	>=2.0.0 <2.7.0
+org.apache.sshd:sshd-scp	GHSA-2vf2-jm4x-2gj4	CVE-2026-56452	>=2.0.0 <2.19.0 || >=3.0.0-M1 <3.0.0-M5
 org.apache.sshd:sshd-sftp	GHSA-mjmq-gwgm-5qhm	CVE-2023-35887	>=1.0.0 <2.9.3
 org.apache.storm:storm	GHSA-6768-mcjc-8223	CVE-2021-38294	>=2.2.0 <2.2.1 || >=2.0.0 <2.1.1 || >=1.0.0 <1.2.4
 org.apache.storm:storm	GHSA-cg5h-q983-4rww	CVE-2015-3188	>=0.10.0-beta <0.10.0-beta1
@@ -4122,11 +4147,17 @@ org.apache.syncope:syncope	GHSA-p2rp-cmjq-r7wm	CVE-2020-11977	>=2.1.0 <2.1.7
 org.apache.syncope:syncope	GHSA-r2xf-w5pj-9pw8	CVE-2014-0111	>=1.0.0 <1.0.9 || >=1.1.0 <1.1.7
 org.apache.syncope:syncope-core	GHSA-4w4p-xwrr-9crh	CVE-2020-1961	>=2.0.0 <2.0.15 || >=2.1.0 <2.1.6
 org.apache.syncope:syncope-core	GHSA-9h9c-f287-c6vp	CVE-2018-17184	<2.0.11 || >=2.1.0 <2.1.2
+org.apache.syncope:syncope-core	GHSA-9mhg-5crv-x4qr	CVE-2026-62418	>=3.0.0-M0 <=3.0.16 || >=4.0.0-M0 <4.0.7 || >=4.1.0-M0 <4.1.2
+org.apache.syncope:syncope-core	GHSA-c7pj-2f8j-jc8m	CVE-2026-53421	>=3.0.0-M0 <=3.0.16 || >=4.0.0-M0 <4.0.7 || >=4.1.0-M0 <4.1.2
+org.apache.syncope:syncope-core	GHSA-fxgm-87fw-pcmm	CVE-2026-63071	>=3.0.0-M0 <=3.0.16 || >=4.0.0-M0 <4.0.7 || >=4.1.0-M0 <4.1.2
 org.apache.syncope:syncope-core	GHSA-jqg8-m35q-jh7j	CVE-2025-65998	>=4.0.0 <4.0.3 || <3.0.15
+org.apache.syncope:syncope-core	GHSA-p386-8623-243g	CVE-2026-62183	>=3.0.0-M0 <=3.0.16 || >=4.0.0-M0 <4.0.7 || >=4.1.0-M0 <4.1.2
 org.apache.syncope:syncope-core	GHSA-qfjv-998w-q48f	CVE-2018-17186	<2.0.11 || >=2.1.0 <2.1.2
 org.apache.syncope:syncope-core	GHSA-v3vf-2r98-xw8w	CVE-2018-1322	<1.2.11 || >=2.0.0 <2.0.8
 org.apache.syncope:syncope-core	GHSA-vjqw-r3ww-wj2w	CVE-2020-1959	<2.1.6
+org.apache.syncope:syncope-core	GHSA-vqgw-p6qv-w77q	CVE-2026-57308	>=3.0.0-M0 <=3.0.16 || >=4.0.0-M0 <4.0.7 || >=4.1.0-M0 <4.1.2
 org.apache.syncope:syncope-core	GHSA-xgc9-9w4v-h33h	CVE-2018-1321	<1.2.11 || >=2.0.0 <2.0.8
+org.apache.syncope:syncope-core-logic	GHSA-xvr8-rwv3-hv45	CVE-2026-53405	>=3.0.0-M0 <=3.0.16 || >=4.0.0-M0 <4.0.7 || >=4.1.0-M0 <4.1.2
 org.apache.systemds:systemds	GHSA-m43h-hfrq-x8wx	CVE-2022-26477	<2.2.2
 org.apache.taglibs:taglibs-standard	GHSA-6x4w-8w53-xrvv	CVE-2015-0254	<1.2.3
 org.apache.taglibs:taglibs-standard-impl	GHSA-6x4w-8w53-xrvv	CVE-2015-0254	<1.2.3
@@ -4341,6 +4372,7 @@ org.apache.tomcat:tomcat	GHSA-c5ph-rghf-fjfj	CVE-2026-55955	>=11.0.0-M1 <11.0.23
 org.apache.tomcat:tomcat	GHSA-c78g-qwpw-2jgv	CVE-2010-4172	>=7.0.0 <7.0.5 || >=6.0.12 <=6.0.29
 org.apache.tomcat:tomcat	GHSA-cvx5-7vc7-rg77	CVE-2003-0043	<3.3.1a
 org.apache.tomcat:tomcat	GHSA-cww4-vj5r-rx57	CVE-2007-5333	>=6.0.0 <6.0.15 || >=5.5.0 <5.5.26 || >=4.1.0 <4.1.37
+org.apache.tomcat:tomcat	GHSA-cwxf-7cw2-7r32	CVE-2026-59084	>=11.0.0-M1 <11.0.24 || >=10.1.0-M1 <10.1.57 || >=9.0.13 <9.0.120 || >=8.5.38 <=8.5.100 || >=7.0.100 <=7.0.109
 org.apache.tomcat:tomcat	GHSA-cxg2-49rq-8gcr	CVE-2010-2227	>=7.0.0 <7.0.2 || >=5.5.0 <5.5.30 || >=6.0.0 <6.0.28
 org.apache.tomcat:tomcat	GHSA-f2gq-p6qv-ccw4	CVE-2005-2090	>=5.0.0 <=5.0.19 || >=4.0.0 <=4.1.24
 org.apache.tomcat:tomcat	GHSA-f632-9449-3j4w	CVE-2024-52318	>=11.0.0 <11.0.1 || >=10.1.31 <10.1.32 || >=9.0.96 <9.0.97
@@ -4529,6 +4561,7 @@ org.apache.tomcat:tomcat-juli	GHSA-w65j-cmqc-37p2	CVE-2007-5342	>=5.5.9 <=5.5.25
 org.apache.tomcat:tomcat-servlet-api	GHSA-x445-mmpw-7r4f	CVE-2001-0590	<3.2.2
 org.apache.tomcat:tomcat-tribes	GHSA-69r9-qgr7-g2wj	CVE-2026-34486	>=11.0.20 <11.0.21 || >=10.1.53 <10.1.54 || >=9.0.116 <9.0.117
 org.apache.tomcat:tomcat-tribes	GHSA-c5ph-rghf-fjfj	CVE-2026-55955	>=11.0.0-M1 <11.0.23 || >=10.1.0-M1 <10.1.56 || >=9.0.13 <9.0.119 || >=8.5.38 <=8.5.100 || >=7.0.100 <=7.0.109
+org.apache.tomcat:tomcat-tribes	GHSA-cwxf-7cw2-7r32	CVE-2026-59084	>=11.0.0-M1 <11.0.24 || >=10.1.0-M1 <10.1.57 || >=9.0.13 <9.0.120 || >=8.5.38 <=8.5.100 || >=7.0.100 <=7.0.109
 org.apache.tomcat:tomcat-tribes	GHSA-h468-7pvh-8vr8	CVE-2026-29146	>=9.0.13 <9.0.116 || >=10.1.50 <10.1.53 || >=11.0.0-M1 <11.0.20 || >=8.5.38 <=8.5.100 || >=7.0.100 <=7.0.109
 org.apache.tomcat:tomcat-tribes	GHSA-x4m4-345f-5h5g	CVE-2026-34487	>=9.0.13 <9.0.117 || >=10.1.0-M1 <10.1.54 || >=11.0.0-M1 <11.0.21
 org.apache.tomcat:tomcat-util	GHSA-4x29-79gh-6v8q	CVE-2026-53434	>=11.0.0-M1 <11.0.23 || >=10.1.0-M7 <10.1.56 || >=9.0.83 <9.0.119
