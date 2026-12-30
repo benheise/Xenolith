@@ -595,6 +595,46 @@ def cmd_notable(args) -> int:
     return 0 if n["articles"] or n["sighted"] or n["records"] else 2
 
 
+def cmd_feeds(args) -> int:
+    """Read the feeds of catalog/watch_feeds.yaml, the CVE list, OSV and the components' GitHub projects, and
+    report what is new since the last run (feedwatch.py). Leads only; writes the memory and the report, nothing else."""
+    from datetime import datetime, timezone
+    from . import candidates as candidates_mod
+    from . import feedwatch
+    feeds = feedwatch.load(ROOT / "catalog" / "watch_feeds.yaml")
+    if args.check:
+        print(f"feeds: {len(feeds)} valid feeds")
+        return 0
+    if (args.days is None) == (args.state is None):
+        print("feeds: give --state FILE for a run that remembers, or --days N for a trial that doesn't")
+        return 2
+    cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
+    state = feedwatch.load_state(Path(args.state) if args.state else None)
+    w = feedwatch.run(catalog_mod.load(), cands, feeds, state, datetime.now(timezone.utc),
+                      days=args.days, token=bool(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")))
+    parts = feedwatch.report(w)
+    for line in w.log:
+        print(f"  {feedwatch.clean(line, 400)}")
+    n = w.counts
+    print(f"feeds: {n['sources']} sources asked, {n['unchanged']} unchanged, {len(w.failed)} not read; "
+          f"{n['new']} new items, {n['muted']} left out, {len(w.leads)} leads")
+    if args.out:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        for i, part in enumerate(parts, 1):
+            (out / f"report-{i:02}.md").write_text(part, encoding="utf-8")
+    else:
+        print("\n".join(parts) or "nothing new")
+    if feedwatch.broken(w):
+        print("feeds: most sources could not be read; the memory stays as it was")
+        return 1
+    if args.state:
+        path = Path(args.state)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(state, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
+    return 0
+
+
 def cmd_epss(args) -> int:
     """Fetch today's EPSS scores, and any missing CVE record details, for the watchlist CVEs."""
     from .sources import epss
@@ -885,6 +925,12 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--any-vector", action="store_true",
                    help="CVE list check: also list records with a local, adjacent or physical attack vector")
     a.set_defaults(fn=cmd_advisories)
+    fw = sub.add_parser("feeds", help="report what is new in the feeds of catalog/watch_feeds.yaml since the last run (the hourly watch)")
+    fw.add_argument("--state", metavar="FILE", help="the memory of the last run; made on the first one, which reports nothing")
+    fw.add_argument("--days", type=int, metavar="N", help="a trial: report what the last N days brought, and remember nothing")
+    fw.add_argument("--out", metavar="FOLDER", help="write the report there, in parts that fit into a GitHub comment")
+    fw.add_argument("--check", action="store_true", help="only check catalog/watch_feeds.yaml")
+    fw.set_defaults(fn=cmd_feeds)
     n = sub.add_parser("notable", help="list notable new CVEs from security news, CIRCL and the CVE list that are not on the watchlist or in candidates.yaml")
     n.add_argument("--days", type=int, default=2, choices=range(1, 31), metavar="DAYS",
                    help="look back DAYS days (1 to 30; default 2)")

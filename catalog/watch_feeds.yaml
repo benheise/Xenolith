@@ -1,0 +1,183 @@
+# The feeds that `python -m xenolith feeds` reads every hour (xenolith/feedwatch.py, .github/workflows/feeds.yml).
+#
+# Nothing here is a source for a statement: a feed gives a title, a link and CVE IDs, and somebody reads the page behind
+# the link. Each was read from this list on 30 December 2026, and its robots.txt allows it.
+#
+#   id, name    slug, and the name the report shows
+#   url         what is asked, once an hour; `{since}` becomes a day `days_back` (3) days ago
+#   kind        kev, exploited (a list that confirms), reported (one that relays), exploit (code), advisory or news
+#   reader      feed (RSS or Atom, the default), page, json or ndjson
+#   components  watchlist ids, when everything in the feed is about them: then an item without a CVE counts as well
+#   only        `cve`: leave out items without a CVE; `exploited`: only items that speak of exploitation
+#   article     news and research only: the host whose articles may be opened to look for CVE IDs the feed leaves out
+#   every       hours between two readings, for big files and slow lists
+#   empty       true: the answer may hold nothing (otherwise that is a fault)
+#   page        pattern (its first group is the key), link (`{key}`)
+#   json        list, key, title, day, cve, link: dotted paths in the document and its rows; body: sent as a POST
+#
+# Add one: read its robots.txt and terms first (CONTRIBUTING.md), then `python -m xenolith feeds --days 3` shows what it
+# brings. The pull request check reads every feed from a GitHub runner.
+
+feeds:
+  # --- exploited lists
+  - {id: cisa-kev, name: CISA KEV, kind: kev, reader: json, url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+     list: vulnerabilities, key: cveID, title: vulnerabilityName, day: dateAdded, cve: cveID, link: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={cveID}"}
+  # CISA's own copy on GitHub. It came hours after the file above on 30 December 2026, but it answers when www.cisa.gov doesn't.
+  - {id: cisa-kev-github, name: CISA KEV, kind: kev, reader: json, url: "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json",
+     list: vulnerabilities, key: cveID, title: vulnerabilityName, day: dateAdded, cve: cveID, link: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={cveID}"}
+  - {id: enisa-kev, name: ENISA's exploited list, kind: exploited, reader: json, url: "https://euvdservices.enisa.europa.eu/api/kev/dump",
+     key: cveId, day: dateAdded, cve: cveId, link: "https://euvd.enisa.europa.eu/vulnerability/{euvdId}"}
+  # Six lists in one. Whose list a row is from decides what it is worth (CIRCL_ORIGINS in feedwatch.py).
+  - {id: circl-kev, name: CIRCL's exploited lists, kind: reported, reader: json, url: "https://vulnerability.circl.lu/api/kev?per_page=100&date_from={since}",
+     list: data, key: vulnerability.vulnId, origin: gcve.origin_uuid, day: timestamps.recorded_at, cve: vulnerability, empty: true,
+     link: "https://vulnerability.circl.lu/vuln/{vulnerability.vulnId}"}
+
+  # --- exploit code: names and CVE IDs only, never a template's or module's content
+  - {id: metasploit, name: Metasploit, kind: exploit, reader: json, every: 3, url: "https://raw.githubusercontent.com/rapid7/metasploit-framework/master/db/modules_metadata_base.json",
+     key: _key, title: name, cve: references, day: disclosure_date, link: "https://github.com/rapid7/metasploit-framework/blob/master{path}"}
+  - {id: nuclei, name: Nuclei templates, kind: exploit, reader: ndjson, every: 3, url: "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/cves.json",
+     key: ID, title: Info.Name, cve: ID, link: "https://github.com/projectdiscovery/nuclei-templates/blob/main/{file_path}"}
+
+  # --- national CERTs
+  - {id: cccs, name: Canadian Centre for Cyber Security, kind: advisory, url: "https://www.cyber.gc.ca/api/cccs/atom/v1/get?feed=alerts_advisories&lang=en"}
+  - {id: certfr-alerte, name: CERT-FR alerts, kind: advisory, url: "https://cert.cyber.gouv.fr/alerte/feed/"}
+  - {id: ncsc-nl, name: NCSC-NL, kind: advisory, url: "https://advisories.ncsc.nl/rss/advisories"}
+  - {id: cert-eu, name: CERT-EU, kind: advisory, url: "https://cert.europa.eu/publications/security-advisories-rss"}
+  - {id: csa-singapore, name: CSA Singapore, kind: advisory, url: "https://www.csa.gov.sg/alerts-and-advisories/rss.xml"}
+  - {id: certcc, name: CERT/CC, kind: advisory, url: "https://www.kb.cert.org/vuls/atomfeed/"}
+  - {id: certvde, name: CERT@VDE, kind: advisory, url: "https://certvde.com/en/advisories/feeds/rss/"}
+  - {id: certbund-mastodon, name: CERT-Bund, kind: news, only: cve, url: "https://social.bund.de/@certbund.rss"}
+  - {id: shadowserver-mastodon, name: Shadowserver, kind: news, only: cve, url: "https://infosec.exchange/@shadowserver.rss"}
+
+  # --- vendors
+  - {id: cisco, name: Cisco, kind: advisory, url: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml", only: cve}
+  - {id: fortinet, name: Fortinet, kind: advisory, url: "https://filestore.fortinet.com/fortiguard/rss/ir.xml", components: [fortios, fortimanager, fortimail, fortiweb]}
+  - {id: palo-alto, name: Palo Alto Networks, kind: advisory, url: "https://security.paloaltonetworks.com/rss.xml", components: [pan-os]}
+  - {id: ivanti, name: Ivanti, kind: advisory, url: "https://www.ivanti.com/blog/topics/security-advisory/rss", components: [ivanti-connect-secure]}
+  - {id: juniper, name: Juniper, kind: advisory, url: "https://supportportal.juniper.net/knowledgerss?type=Security", components: [junos]}
+  # The item for December 2026 links to November's page, so the feed's own IDs are the key.
+  - {id: oracle, name: Oracle, kind: advisory, url: "https://www.oracle.com/ocom/groups/public/@otn/documents/webcontent/rss-otn-sec.xml", components: [oracle-database, openjdk]}
+  - {id: veeam, name: Veeam, kind: advisory, only: cve, url: "https://www.veeam.com/services/open/kb/rss-feed"}
+  - {id: mongodb, name: MongoDB, kind: advisory, only: cve, every: 3, url: "https://www.mongodb.com/resources/products/alerts/rss", components: [mongodb-server, mongodb-ops-manager]}
+  - {id: gitlab, name: GitLab, kind: advisory, url: "https://docs.gitlab.com/releases/patch-releases.xml", components: [gitlab]}
+  - {id: splunk, name: Splunk, kind: advisory, url: "https://advisory.splunk.com/feed.xml", components: [splunk-enterprise]}
+  - {id: sophos, name: Sophos, kind: advisory, url: "https://www.sophos.com/en-us/security-advisories/feed", components: [sophos-firewall]}
+  - {id: qnap, name: QNAP, kind: advisory, every: 6, url: "https://www.qnap.com/en/security-advisory/feed", components: [qnap-nas]}
+  - {id: synology, name: Synology, kind: advisory, every: 3, url: "https://www.synology.com/api/rssfeed/security/en-global", components: [synology-dsm]}
+  - {id: watchguard, name: WatchGuard, kind: advisory, url: "https://psirt.watchguard.com/feeds/rss.xml", components: [watchguard-firebox]}
+  - {id: acronis, name: Acronis, kind: advisory, url: "https://security-advisory.acronis.com/feed", components: [acronis-cyber-infrastructure]}
+  # These bulletins say which AWS and Google services are affected; the AWS rows in community/assertions.csv come from them.
+  - {id: aws, name: AWS, kind: advisory, only: cve, url: "https://aws.amazon.com/security/security-bulletins/rss/feed/"}
+  - {id: google-cloud, name: Google Cloud, kind: advisory, only: cve, url: "https://docs.cloud.google.com/feeds/google-cloud-security-bulletins.xml"}
+  # CISA scores nearly every browser bug 9.6, so only the ones that Google says are exploited count.
+  - {id: chrome, name: Chrome releases, kind: advisory, only: exploited, url: "https://chromereleases.googleblog.com/feeds/posts/default", components: [chromium]}
+  - {id: zdi, name: Zero Day Initiative, kind: advisory, only: cve, url: "https://www.zerodayinitiative.com/rss/published/"}
+  # The lists that SonicWall's and Broadcom's own pages load. Neither is documented, and both can change without notice.
+  - {id: sonicwall, name: SonicWall, kind: advisory, reader: json, every: 3, url: "https://psirtapi.global.sonicwall.com/api/v1/vulnsummary/", components: [sonicwall-sma1000],
+     key: advisory_id, title: title, day: published_when, cve: cve, link: "https://psirt.global.sonicwall.com/vuln-detail/{advisory_id}"}
+  - {id: broadcom, name: Broadcom (VMware), kind: advisory, reader: json, url: "https://support.broadcom.com/web/ecx/security-advisory/-/securityadvisory/getSecurityAdvisoryList",
+     components: [vcenter, vmware-esx, vmware-workspace-one], list: data.list, key: documentId, title: title, day: published, link: "{notificationUrl}",
+     body: {pageNumber: 0, pageSize: 20, searchVal: "", segment: VC, sortInfo: {column: "", order: ""}}}
+  # security-announcements is the category that `security-pages` names. The RSS path is closed in robots.txt, this one isn't.
+  - {id: elastic, name: Elastic, kind: advisory, reader: json, url: "https://discuss.elastic.co/c/announcements/security-announcements/31.json", components: [kibana],
+     list: topic_list.topics, key: id, title: title, day: created_at, cve: title, link: "https://discuss.elastic.co/t/{slug}/{id}"}
+  - {id: citrix, name: Citrix, kind: advisory, reader: page, url: "https://support.citrix.com/sitemap_1.xml", components: [netscaler],
+     pattern: '<loc>https://support\.citrix\.com/external/article/(CTX\d+/(?P<title>[^<]*security-bulletin[^<]*))</loc>', link: "https://support.citrix.com/external/article/{key}"}
+  - {id: codesys, name: CODESYS (CERT@VDE), kind: advisory, reader: page, url: "https://codesys.csaf-tp.certvde.com/.well-known/csaf/white/changes.csv", components: [codesys-control],
+     pattern: '(?m)^"?([^",\n]+\.json)', link: "https://codesys.csaf-tp.certvde.com/.well-known/csaf/white/{key}"}
+  - {id: zyxel, name: Zyxel, kind: advisory, reader: page, url: "https://www.zyxel.com/global/en/support/security-advisories", components: [zyxel-zld],
+     pattern: 'href="/global/en/support/security-advisories/(zyxel-security-advisory-[a-z0-9-]+)"', link: "https://www.zyxel.com/global/en/support/security-advisories/{key}"}
+  - {id: barracuda, name: Barracuda, kind: advisory, reader: page, url: "https://trust.barracuda.com/security", components: [barracuda-esg],
+     pattern: 'href="https://trust\.barracuda\.com/security/([A-Za-z0-9-]+)"', link: "https://trust.barracuda.com/security/{key}"}
+  - {id: mitel, name: Mitel, kind: advisory, reader: page, url: "https://www.mitel.com/support/security-advisories", components: [mitel-micollab],
+     pattern: 'mitel-product-security-advisory-(misa-\d{4}-\d{4})', link: "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-{key}"}
+  - {id: quantum, name: Quantum, kind: advisory, reader: page, url: "https://www.quantum.com/en/service-support/security-bulletins/", components: [quantum-catdv],
+     pattern: 'href="/en/service-support/security-bulletins/([a-z0-9-]+)', link: "https://www.quantum.com/en/service-support/security-bulletins/{key}/"}
+  - {id: solarwinds, name: SolarWinds, kind: advisory, reader: page, every: 3, url: "https://www.solarwinds.com/trust-center/security-advisories", components: [serv-u, solarwinds-whd],
+     pattern: '/trust-center/security-advisories/([a-z0-9-]+)', link: "https://www.solarwinds.com/trust-center/security-advisories/{key}"}
+  - {id: teamviewer, name: TeamViewer, kind: advisory, reader: page, every: 3, url: "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/", components: [teamviewer],
+     pattern: '(TV-\d{4}-\d{4})', link: "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/{key}/"}
+  - {id: fortra, name: Fortra, kind: advisory, reader: page, url: "https://www.fortra.com/security/advisories/product-security", components: [goanywhere-mft],
+     pattern: '/product-security/(fi-\d{4}-\d{3})', link: "https://www.fortra.com/security/advisories/product-security/{key}"}
+  - {id: ruckus, name: Ruckus, kind: advisory, reader: page, url: "https://support.ruckuswireless.com/security_bulletins", components: [ruckus-wireless],
+     pattern: '/security_bulletins/(\d+)', link: "https://support.ruckuswireless.com/security_bulletins/{key}"}
+
+  # --- open-source projects
+  - {id: oss-security, name: oss-security, kind: advisory, url: "https://seclists.org/rss/oss-sec.rss"}
+  - {id: apache, name: Apache announcements, kind: advisory, reader: json, url: "https://lists.apache.org/api/stats.lua?list=announce&domain=apache.org&d=lte=3d", empty: true,
+     list: emails, key: id, title: subject, day: epoch, cve: subject, link: "https://lists.apache.org/thread/{id}"}
+  - {id: apache-httpd, name: Apache httpd, kind: advisory, reader: page, url: "https://httpd.apache.org/security/json/", components: [apache-httpd],
+     pattern: 'href="(CVE-\d{4}-\d{4,})\.json"', link: "https://httpd.apache.org/security/json/{key}.json"}
+  - {id: kubernetes, name: Kubernetes, kind: advisory, url: "https://kubernetes.io/docs/reference/issues-security/official-cve-feed/feed.xml"}
+  - {id: python, name: Python, kind: advisory, url: "https://mail.python.org/archives/list/security-announce@python.org/feed/"}
+  - {id: nginx, name: nginx, kind: advisory, only: cve, url: "https://nginx.org/index.rss", components: [nginx]}
+  - {id: openssl, name: OpenSSL, kind: advisory, reader: page, url: "https://openssl-library.org/news/vulnerabilities/", components: [openssl],
+     pattern: '<h3 id="(CVE-\d{4}-\d{4,})">', link: "https://openssl-library.org/news/vulnerabilities/#{key}"}
+  - {id: postgresql, name: PostgreSQL, kind: advisory, reader: page, url: "https://www.postgresql.org/support/security/",
+     pattern: 'href="/support/security/(CVE-\d{4}-\d{4,})/"', link: "https://www.postgresql.org/support/security/{key}/"}
+  - {id: bind, name: BIND, kind: advisory, reader: page, url: "https://kb.isc.org/docs/aa-00913", components: [bind],
+     pattern: 'href="/docs/(cve-\d{4}-\d{4,})"', link: "https://kb.isc.org/docs/{key}"}
+  - {id: curl, name: curl, kind: advisory, reader: json, url: "https://curl.se/docs/vuln.json", components: [curl],
+     key: id, title: summary, day: published, cve: aliases, link: "{database_specific.www}"}
+  - {id: exim, name: Exim, kind: advisory, reader: page, url: "https://www.exim.org/static/doc/security/", components: [exim],
+     pattern: 'href="((?:CVE|EXIM-Security)-[^"/]+)/?"', link: "https://www.exim.org/static/doc/security/{key}"}
+  - {id: exiftool, name: ExifTool, kind: advisory, url: "https://exiftool.org/rss.xml", components: [exiftool]}
+  - {id: expat, name: Expat, kind: advisory, reader: page, url: "https://raw.githubusercontent.com/libexpat/libexpat/master/expat/Changes", components: [expat],
+     pattern: '(?m)^Release (\d\S+) ', link: "https://github.com/libexpat/libexpat/blob/master/expat/Changes"}
+  - {id: forgejo, name: Forgejo, kind: advisory, url: "https://forgejo.org/releases/rss.xml", components: [forgejo]}
+  - {id: ghostscript, name: Ghostscript, kind: advisory, reader: page, url: "https://ghostscript.readthedocs.io/en/latest/News.html", components: [ghostscript],
+     pattern: '>Version (\d+\.\d+\.\d+) \(\d{4}-\d\d-\d\d\)'}
+  - {id: libssh, name: libssh, kind: advisory, reader: page, url: "https://www.libssh.org/security/advisories/", components: [libssh],
+     pattern: 'href="(CVE-\d{4}-\d+[^"]*)"', link: "https://www.libssh.org/security/advisories/{key}"}
+  - {id: nodejs, name: Node.js, kind: advisory, url: "https://nodejs.org/en/feed/vulnerability.xml", components: [nodejs]}
+  - {id: openjdk, name: OpenJDK, kind: advisory, reader: page, url: "https://openjdk.org/groups/vulnerability/advisories/", components: [openjdk],
+     pattern: '<li><a href="(\d{4}-\d\d-\d\d)">', link: "https://openjdk.org/groups/vulnerability/advisories/{key}"}
+  - {id: openssh, name: OpenSSH, kind: advisory, reader: page, url: "https://www.openssh.com/security.html", components: [openssh],
+     pattern: '<li><p><b>([A-Z][a-z]+ \d{1,2}, \d{4})</b>'}
+  - {id: php, name: PHP, kind: advisory, reader: json, url: "https://www.php.net/releases/index.php?json&max=5&version=8", components: [php],
+     key: _key, title: _key, day: source.0.date, link: "https://www.php.net/ChangeLog-8.php#{_key}"}
+  - {id: ruby, name: Ruby, kind: advisory, only: cve, url: "https://www.ruby-lang.org/en/feeds/news.rss", components: [ruby]}
+  - {id: samba, name: Samba, kind: advisory, reader: page, url: "https://www.samba.org/samba/history/security.html", components: [samba],
+     pattern: 'cvename\.cgi\?name=(CVE-\d{4}-\d{4,})'}
+  - {id: spring, name: Spring, kind: advisory, url: "https://spring.io/security.atom", components: [spring-framework, spring-cloud-gateway]}
+  - {id: sudo, name: sudo, kind: advisory, url: "https://www.sudo.ws/security/advisories/index.xml", components: [sudo]}
+  - {id: winrar, name: WinRAR, kind: advisory, reader: page, url: "https://www.rarlab.com/rarnew.htm", components: [unrar], pattern: '(?m)^\s+Version (\d+\.\d+)'}
+  - {id: webkitgtk, name: WebKitGTK, kind: advisory, reader: page, url: "https://webkitgtk.org/security.html", components: [webkit],
+     pattern: 'href="/security/(WSA-\d{4}-\d{4})\.html"', link: "https://webkitgtk.org/security/{key}.html"}
+  - {id: wordpress, name: WordPress, kind: advisory, url: "https://wordpress.org/news/category/security/feed/", components: [wordpress]}
+  - {id: zimbra, name: Zimbra, kind: advisory, reader: page, url: "https://wiki.zimbra.com/wiki/Zimbra_Security_Advisories", components: [zimbra],
+     pattern: 'nvd\.nist\.gov/vuln/detail/(CVE-\d{4}-\d{4,})'}
+  - {id: zlib, name: zlib, kind: advisory, reader: page, every: 6, url: "https://zlib.net/ChangeLog.txt", components: [zlib], pattern: '(?m)^Changes in (\S+) \('}
+  - {id: jenkins, name: Jenkins, kind: advisory, url: "https://www.jenkins.io/security/advisories/rss.xml", components: [jenkins]}
+  - {id: drupal, name: Drupal, kind: advisory, url: "https://www.drupal.org/security/rss.xml", components: [drupal]}
+  - {id: drupal-psa, name: Drupal announcements, kind: advisory, url: "https://www.drupal.org/security/psa/rss.xml", components: [drupal]}
+  - {id: django, name: Django, kind: advisory, only: cve, url: "https://www.djangoproject.com/rss/weblog/", components: [django]}
+  - {id: roundcube, name: Roundcube, kind: advisory, url: "https://roundcube.net/feeds/atom.xml", components: [roundcube]}
+  - {id: geoserver, name: GeoServer, kind: advisory, only: cve, url: "https://geoserver.org/feed.xml", components: [geoserver]}
+  # Apereo publishes on its blog, without a CVE or a GitHub advisory.
+  - {id: apereo-cas, name: Apereo CAS, kind: advisory, url: "https://apereo.github.io/feed.xml", components: [apereo-cas]}
+
+  # --- research and responders
+  - {id: watchtowr, name: watchTowr Labs, kind: news, url: "https://labs.watchtowr.com/rss/", article: labs.watchtowr.com}
+  - {id: rapid7, name: Rapid7, kind: news, url: "https://www.rapid7.com/rss.xml", article: www.rapid7.com}
+  - {id: huntress, name: Huntress, kind: news, url: "https://www.huntress.com/blog/rss.xml", article: www.huntress.com}
+  - {id: google-ti, name: Google Threat Intelligence, kind: news, every: 3, url: "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/"}
+  - {id: unit42, name: Unit 42, kind: news, url: "https://unit42.paloaltonetworks.com/feed/", article: unit42.paloaltonetworks.com}
+  - {id: talos, name: Cisco Talos, kind: news, url: "https://blog.talosintelligence.com/rss/"}
+  - {id: microsoft-security, name: Microsoft Security, kind: news, url: "https://www.microsoft.com/en-us/security/blog/feed/"}
+  - {id: arctic-wolf, name: Arctic Wolf, kind: news, url: "https://arcticwolf.com/resources/category/blog/feed/", article: arcticwolf.com}
+  - {id: wiz, name: Wiz, kind: news, every: 3, url: "https://www.wiz.io/feed/rss.xml", article: www.wiz.io}
+  - {id: vulncheck, name: VulnCheck, kind: news, url: "https://www.vulncheck.com/feed/blog/atom.xml", article: www.vulncheck.com}
+  - {id: volexity, name: Volexity, kind: news, url: "https://www.volexity.com/feed/"}
+  - {id: tenable, name: Tenable, kind: news, url: "https://www.tenable.com/blog/feed"}
+  - {id: qualys, name: Qualys, kind: news, url: "https://blog.qualys.com/vulnerabilities-threat-research/feed"}
+  - {id: project-zero, name: Project Zero, kind: news, url: "https://projectzero.google/feed.xml"}
+  - {id: runzero, name: runZero, kind: news, url: "https://www.runzero.com/blog/index.xml"}
+  - {id: greynoise, name: GreyNoise, kind: news, url: "https://www.greynoise.io/blog/rss.xml", article: www.greynoise.io}
+  - {id: sans-isc, name: SANS ISC, kind: news, url: "https://isc.sans.edu/rssfeed_full.xml"}
+
+  # --- news (the four that `notable` reads)
+  - {id: hacker-news, name: The Hacker News, kind: news, url: "https://feeds.feedburner.com/TheHackersNews", article: thehackernews.com}
+  - {id: bleepingcomputer, name: BleepingComputer, kind: news, url: "https://www.bleepingcomputer.com/feed/", article: www.bleepingcomputer.com}
+  - {id: securityweek, name: SecurityWeek, kind: news, url: "https://www.securityweek.com/feed/", article: www.securityweek.com}
+  - {id: security-affairs, name: Security Affairs, kind: news, url: "https://securityaffairs.com/feed", article: securityaffairs.com}

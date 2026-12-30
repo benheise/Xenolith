@@ -248,6 +248,52 @@ def post_json(url: str, payload: dict, *, timeout: float = 45, retries: int = 2)
     raise FetchError(f"{url}: {last}")
 
 
+def get_if_new(url: str, marks: dict, *, limit: int, data: bytes | None = None, timeout: float = 30, retries: int = 1) -> tuple[bytes | None, dict]:
+    """(body, validators) of an address that is asked every hour, or (None, `marks`) when the server says that nothing has
+    changed since the answer `marks` came with. An answer of more than `limit` bytes, unpacked, is refused."""
+    last: Exception | None = None
+    for attempt in range(retries + 1):
+        req = urllib.request.Request(url, data=data, headers={
+            "User-Agent": USER_AGENT, "Accept": "*/*", "Accept-Encoding": "gzip", **_github_auth(url),
+            **({"Content-Type": "application/json"} if data else {}),
+            **({"If-None-Match": marks["etag"]} if marks.get("etag") else {}),
+            **({"If-Modified-Since": marks["modified"]} if marks.get("modified") else {})})
+        _wait_for_turn(url)
+        try:
+            with urlopen(req, timeout) as resp:
+                until, unpack = time.monotonic() + WHOLE_ANSWER * timeout, None
+                if resp.headers.get("Content-Encoding") == "gzip":
+                    unpack = zlib.decompressobj(31)
+                parts, size = [], 0
+                while part := resp.read1(1 << 16):
+                    part = unpack.decompress(part, limit + 1) if unpack else part
+                    parts.append(part)
+                    size += len(part)
+                    if size > limit:
+                        raise FetchError(f"{url}: more than {limit} bytes")
+                    if time.monotonic() > until:
+                        raise _Trickles("the answer took too long")
+                if resp.length or (unpack and not unpack.eof):
+                    raise http.client.IncompleteRead(b"", resp.length)
+                tags = {"etag": resp.headers.get("ETag"), "modified": resp.headers.get("Last-Modified")}
+                return b"".join(parts), {k: v for k, v in tags.items() if v}
+        except urllib.error.HTTPError as e:
+            if e.code == 304:
+                return None, marks
+            last = e
+            if e.code < 500:            # refused, gone or asked too often: the next hour is soon enough
+                break
+        except BROKEN as e:
+            last = e
+            if isinstance(e, _Trickles):
+                break
+        if attempt < retries:
+            time.sleep(3)
+    error = FetchError(f"{url}: {last}")
+    error.code = getattr(last, "code", None)
+    raise error
+
+
 def get_json(url: str, **kw) -> dict:
     body = get(url, accept="application/json", **kw)
     try:
