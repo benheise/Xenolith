@@ -433,7 +433,8 @@ def test_a_service_that_is_down_is_left_alone_after_a_few_failures(world, monkey
     ("The vendor is not currently aware of any exploitation in the wild", False), ("Not believed to have been exploited", False),
     ("No customers were exploited", False), ("Attackers exploiting this vulnerability could gain root", False),
     ("A file that, when exploited, runs code", False), ("An attacker who successfully exploited this vulnerability could take control", False),
-    ("Reported by Trend Zero Day Initiative", False), ("The flaw is likely to be exploited", False),
+    ("Reported by Trend Zero Day Initiative", False), ("How is it exploited? An attacker sends a request", False),
+    ("How was the flaw exploited? It is exploited in the wild", True), ("The flaw is likely to be exploited", False),
     ("It hasn't been exploited", False), ("It is not theoretical. The bug was exploited on Monday", True), ("Exploit code is public", False)])
 def test_what_speaks_of_exploitation(text, said):
     assert feedwatch.speaks_of_exploitation(text) is said

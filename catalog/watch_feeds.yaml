@@ -105,6 +105,8 @@ feeds:
   - {id: ruckus, name: Ruckus, kind: advisory, reader: page, url: "https://support.ruckuswireless.com/security_bulletins", components: [ruckus-wireless],
      pattern: '/security_bulletins/(\d+)', link: "https://support.ruckuswireless.com/security_bulletins/{key}"}
 
+  - {id: nhs-england, name: NHS England cyber alerts, kind: advisory, url: "https://digital.nhs.uk/feed/cyber-alerts-feed.xml", article: digital.nhs.uk}
+
   # --- open-source projects
   - {id: oss-security, name: oss-security, kind: advisory, url: "https://seclists.org/rss/oss-sec.rss"}
   # The feed above holds 15 messages, which a busy hour exceeds. The list's own index has all of the quarter's subjects.
@@ -182,8 +184,25 @@ feeds:
   - {id: greynoise, name: GreyNoise, kind: news, url: "https://www.greynoise.io/blog/rss.xml", article: www.greynoise.io}
   - {id: sans-isc, name: SANS ISC, kind: news, url: "https://isc.sans.edu/rssfeed_full.xml"}
 
-  # --- news (the four that `notable` reads)
+  # --- news (`notable` reads the first four)
   - {id: hacker-news, name: The Hacker News, kind: news, url: "https://feeds.feedburner.com/TheHackersNews", article: thehackernews.com}
   - {id: bleepingcomputer, name: BleepingComputer, kind: news, url: "https://www.bleepingcomputer.com/feed/", article: www.bleepingcomputer.com}
   - {id: securityweek, name: SecurityWeek, kind: news, url: "https://www.securityweek.com/feed/", article: www.securityweek.com}
   - {id: security-affairs, name: Security Affairs, kind: news, url: "https://securityaffairs.com/feed", article: securityaffairs.com}
+
+  # Added on 30 December 2026: about 2,300 feeds from public collections and aggregators were tried, and these had news that
+  # the list above lacked, or bring it first-hand. Left out: sites whose articles a machine writes, sites whose robots.txt
+  # closes the feed, and the aggregators themselves, which mostly repeat what is read here at its source.
+  - {id: cybersecuritynews, name: Cyber Security News, kind: news, url: "https://cybersecuritynews.com/feed/", article: cybersecuritynews.com}
+  - {id: securityonline, name: SecurityOnline, kind: news, url: "https://securityonline.info/feed/", article: securityonline.info}
+  - {id: gbhackers, name: GBHackers, kind: news, url: "https://gbhackers.com/feed/", article: gbhackers.com}
+  - {id: cyberscoop, name: CyberScoop, kind: news, url: "https://cyberscoop.com/feed/", article: cyberscoop.com}
+  - {id: stepsecurity, name: StepSecurity, kind: news, url: "https://www.stepsecurity.io/blog/rss.xml", article: www.stepsecurity.io}
+  - {id: truesec, name: Truesec, kind: news, url: "https://www.truesec.com/hub/blog/feed", article: www.truesec.com}
+  - {id: fortinet-outbreaks, name: FortiGuard outbreak alerts, kind: news, url: "https://www.fortiguard.com/rss/outbreakalert.xml", article: fortiguard.fortinet.com}
+  - {id: securelist, name: Securelist, kind: news, url: "https://securelist.com/feed/", article: securelist.com}
+  - {id: sansec, name: Sansec, kind: news, url: "https://sansec.io/atom.xml", article: sansec.io}
+  # Two that write about many flaws. Their pages link to dozens of other posts, so only the feed's own text counts. The feeds
+  # hold years of posts (3 and 2 MB).
+  - {id: ostorlab, name: Ostorlab, kind: news, every: 3, url: "https://blog.ostorlab.co/feeds/all.atom.xml"}
+  - {id: rescana, name: Rescana, kind: news, every: 3, url: "https://www.rescana.com/blog-feed.xml"}

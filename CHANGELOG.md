@@ -3,6 +3,13 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-30: Twelve more feeds for the hourly watch
+
+- **The hourly watch reads 117 feeds instead of 105.** New: Cyber Security News, SecurityOnline, GBHackers, CyberScoop, StepSecurity,
+  Truesec, FortiGuard's outbreak alerts, NHS England's cyber alerts, Securelist, Sansec, Ostorlab and Rescana. They were picked from about
+  2,300 feeds in public collections and aggregators, by what they had on three days' news that the watch lacked.
+- **"How is it exploited?"** in a write-up no longer counts as a report of exploitation.
+
 ## 2026-12-30: One count of the scored CVEs
 
 - **The Threats tab named two totals:** "top 15 of 1,630 scored flaws" above the table and "All 2,029 scored CVEs" under it. Both were
