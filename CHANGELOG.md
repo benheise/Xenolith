@@ -3,6 +3,13 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-30: One count of the scored CVEs
+
+- **The Threats tab named two totals:** "top 15 of 1,630 scored flaws" above the table and "All 2,029 scored CVEs" under it. Both were
+  right: 65 watchlist entries cover several CVEs each, so 2,029 CVEs make 1,630 entries. Nothing on the page said so.
+- **It counts CVEs everywhere now,** from one figure: `counts.scored_cves` in `docs/data/meta.json`, printed by `scoredCves()`
+  in `docs/index.html`. `counts.scored_items` and `kpi.watched` are gone from `meta.json`.
+
 ## 2026-12-30: The feeds are read every hour
 
 - **A new hourly watch on GitHub's runners** (`python -m xenolith feeds`, `feeds.yml`): 105 feeds, the CVE list, OSV and the

@@ -460,3 +460,19 @@ def test_component_and_product_pages_are_tables_with_a_detail():
 def test_a_long_notices_list_opens_short():
     inv = _fn("renderInventory")
     assert "const cap = whole || t ? 400 : 30;" in inv and "all.hidden = rows.length <= cap || cap === 400;" in inv
+
+
+def test_the_page_has_one_total_of_scored_cves():
+    """The Threats tab said "1,630 scored flaws" (watchlist entries) above the table and "2,029 scored CVEs" under it."""
+    script = re.sub(r"^\s*//.*$", "", PAGE, flags=re.M)
+    assert script.count("META.counts.scored_cves") == 2                                # read in scoredCves(), brought up to date where the list is loaded
+    assert not re.search(r"\d\s+(?:scored|watched)\s+(?:flaws|CVEs|entries)", script)   # never typed in by hand
+    assert re.findall(r"\$\{[^{}]*\}\s+(?:scored|watched)\s+(?:flaws|CVEs|entries)", script) == ["${fmt(META.counts.scored_cves)} scored CVEs"]
+    assert script.count("${scoredCves()}") == 4                                        # the lead, the deadlines tile, the link to the list, the list
+    assert "scored_items" not in script and "k.watched" not in script
+    data = ROOT / "docs" / "data"
+    total = json.loads((data / "meta.json").read_text(encoding="utf-8"))["counts"]["scored_cves"]
+    cards = json.loads((data / "cves.json").read_text(encoding="utf-8"))["cves"]
+    with (data / "cves.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert total == len(cards) == len(rows) and all("sc" in c for c in cards.values())  # the list, the export and the total agree, and each has a score
