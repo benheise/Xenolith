@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dvljK8HJwW7Q238PN7zaTMMlExd6WZzytCByM74pZtA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+UQqlUbqOVmuzb3XhLj2hoP7TEBPmVGyr1yAd6+LpUY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -1774,6 +1774,7 @@ let allShown = 50;
 async function showAll(sel) {
   let data;
   try { data = await cves(); } catch (e) { app.innerHTML = `<p class="muted">Could not load CVE data (${esc(e.message)}).</p>`; return; }
+  META.counts.scored_cves = Object.keys(data.cves).length;      // a tab left open over a publish has the older total: take the list's
   // Only known filter names: the value comes from the address bar and is written back into links.
   const on = new Set((sel || "").split(",").filter(k => ALL_FILTERS.some(f => f[0] === k)));
   const tests = ALL_FILTERS.filter(f => on.has(f[0]));

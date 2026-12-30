@@ -465,7 +465,8 @@ def test_a_long_notices_list_opens_short():
 def test_the_page_has_one_total_of_scored_cves():
     """The Threats tab said "1,630 scored flaws" (watchlist entries) above the table and "2,029 scored CVEs" under it."""
     script = re.sub(r"^\s*//.*$", "", PAGE, flags=re.M)
-    assert script.count("META.counts.scored_cves") == 1                                # read in scoredCves() and nowhere else
+    assert script.count("META.counts.scored_cves") == 2                                # read in scoredCves(), brought up to date where the list is loaded
+    assert not re.search(r"\d\s+(?:scored|watched)\s+(?:flaws|CVEs|entries)", script)   # never typed in by hand
     assert re.findall(r"\$\{[^{}]*\}\s+(?:scored|watched)\s+(?:flaws|CVEs|entries)", script) == ["${fmt(META.counts.scored_cves)} scored CVEs"]
     assert script.count("${scoredCves()}") == 4                                        # the lead, the deadlines tile, the link to the list, the list
     assert "scored_items" not in script and "k.watched" not in script
