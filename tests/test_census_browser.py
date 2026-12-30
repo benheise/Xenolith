@@ -9,6 +9,7 @@ import contextlib
 import functools
 import http.server
 import json
+import re
 import threading
 from datetime import date, timedelta
 from pathlib import Path
@@ -133,13 +134,168 @@ def test_a_hidden_button_is_not_drawn(site, browser):
 
 def test_old_product_address_opens_the_current_page(site, browser):
     key = a_product(lambda rows: True)
+    name = next(p["p"] for p in json.loads((DOCS / "data" / "products.json").read_text(encoding="utf-8")) if p["k"] == key)
     with page_at(browser, 1440) as page:
         page.route("**/data/moved.json", lambda r: r.fulfill(json={"old/name": key}))
         page.goto(site + "#p=old%2Fname")
-        page.wait_for_function("k => new URLSearchParams(location.hash.slice(1)).get('p') === k", arg=key)
-        page.wait_for_function("document.querySelector('#app h1, main h1')?.textContent !== 'Unknown product'")
+        page.get_by_role("heading", name=name, exact=True, level=1).wait_for()
+        assert page.evaluate("new URLSearchParams(location.hash.slice(1)).get('p')") == key
         page.evaluate("location.hash = '#p=no%2Fsuch'")
-        page.get_by_role("heading", name="Unknown product").wait_for()
+        page.get_by_role("heading", name="No product at this address").wait_for()
+
+
+LONGER = {"acme|Acme": [["Web Server 7.1", 3, 0]], "other|Other": [["Box", 1, 0]], "bx|<b>X</b>": [["<i>Mail</i>", 1, 0, "mail"]],
+          "x1|X1": [["Firmware", 1, 0]], "x2|X2": [["Firmware", 9, 0]], "x3|X3": [["Firmware", 2, 1]], "acme-ltd|Acme Ltd": [["Firmware", 0, 0]]}
+
+
+@contextlib.contextmanager
+def acme(site, browser, more=lambda r: r.fulfill(json=LONGER), width=1440):
+    """The census with a few of Acme's products. `more` answers the request for the longer list."""
+    names = ("Web", "Web Server", "Web Server 7", "Web Server 7.0 on Linux 9", "Mail Server", "Box 2", "OS 14", "OS 18", "OS 9", "<OS> 15", "OS 21", "OS 22", "OS Tools")
+    with page_at(browser, width) as page:
+        page.route("**/data/products.json", lambda r: r.fulfill(json=[{"k": "acme/" + "-".join(re.findall("[a-z0-9]+", n.lower())), "s": "Acme", "p": n, "c": {}, "n": 1} for n in names]))
+        page.route("**/data/products_more.json", more)
+        page.goto(site + "#census")
+        page.wait_for_selector("#app h1")
+        yield page
+
+
+def open_dead(page, key):
+    page.evaluate("k => { document.querySelector('#app').innerHTML = ''; location.hash = '#p=' + encodeURIComponent(k); }", key)
+    page.get_by_role("heading", name="No product at this address").wait_for()
+
+
+def offered(page):
+    """The names under each heading, in the page's order."""
+    return {h: names for h, *names in page.evaluate("[...document.querySelectorAll('#app h2')].map(h => [h.textContent, ...[...h.nextElementSibling.querySelectorAll('a')].map(a => a.textContent)])")}
+
+
+# Functions, not bare expressions: Playwright evaluates those again and again with eval, which the page's policy refuses.
+DONE = "() => /^No product here, /.test(document.querySelector('#status').textContent)"
+CLOSEST, ANOTHER, OTHERS, LATER = "Closest by name", "The same name at another supplier", "The same name at other suppliers", "Also in CVE records and vendors' feeds"
+CAUTION = "A close name isn't proof of the same product"
+
+
+def test_an_address_without_a_product_shows_the_closest_names(site, browser):
+    with acme(site, browser) as page:
+        def at(key):
+            open_dead(page, key)
+            page.wait_for_function(DONE)
+            found = offered(page)
+            n = sum(map(len, found.values()))
+            assert page.inner_text("#status") == f"No product here, {n or 'no'} close name{'' if n == 1 else 's'}"
+            assert page.get_by_text(CAUTION).count() == bool(n)
+            return found
+        assert at("acme/web-server-7-1-on-linux-10") == {CLOSEST: ["Web Server 7.0 on Linux 9", "Web Server 7", "Web Server"], LATER: ["Web Server 7.1"]}
+        assert at("acme/mail-server-9-lts") == {CLOSEST: ["Mail Server"]} and at("acme/mail-relay-server") == {CLOSEST: ["Mail Server"]}
+        assert at("acme/mail-relay") == {}                                                             # one word of two is too little
+        assert at("acme/web-proxy-tools") == {} and at("acme/fast-tools-web") == {CLOSEST: ["Web"]}       # a single word says little, unless it ends the name
+        assert at("acme/web-10-proxy-tools") == {CLOSEST: ["Web"]}                                       # or a release's number follows
+        assert at("acme/os-17") == {CLOSEST: ["OS 18", "<OS> 15", "OS 14", "OS 21", "OS 22"]}              # the nearest release first, and five at most
+        assert not page.locator("#app os").count() and page.get_by_role("link", name="Search for “os”").count()
+        assert at("acme/os-17-9") == {CLOSEST: ["OS 18", "<OS> 15", "OS 14", "OS 21", "OS 22"]}              # the 9 of "OS 9" is not this 9
+        assert at("acme/os-14-9")[CLOSEST][0] == "OS 14"
+        assert at("acme/mail-ser") == {CLOSEST: ["Mail Server"]} and at("acme/w") == {CLOSEST: ["Web", "Web Server", "Web Server 7", "Web Server 7.0 on Linux 9"], LATER: ["Web Server 7.1"]}    # cut off
+        assert at("acme/box") == {CLOSEST: ["Box 2"], LATER: ["Box, from Other"]}
+        assert at("acme/other-box") == {LATER: ["Box, from Other"]} and at("acme/an-other-box") == {} and at("acme/acme-box-3") == {CLOSEST: ["Box 2"]}
+        assert at("acme/firmware") == {LATER: ["Firmware, from Acme Ltd", "Firmware, from X3", "Firmware, from X2"]}  # its own namesake, then CISA's list, then the number of CVEs
+        assert at("nobody/web-server") == {ANOTHER: ["Web Server, from Acme"]} and at("nobody/none") == {}
+        assert at("nobody/mail") == {LATER: ["<i>Mail</i>, from <b>X</b>"]} and not page.locator("#app i, #app b").count()
+        def search(key):
+            at(key)
+            link = page.locator("#app a[href^='#q=']")
+            return link.inner_text() if link.count() else None
+        assert search("acme/tools-2") == "Search for “tools”" and search("nobody/none") is None           # what finds nothing isn't offered
+        assert search("acme/relay") == search("acme") == "Search for “acme”" and page.get_by_role("link", name="browse the census").count()
+        at("acme/box")
+        assert page.get_by_role("link", name="Search for “box”").get_attribute("href") == "#q=box"
+        page.click("text=Box 2")
+        page.get_by_role("heading", name="Box 2", exact=True).wait_for()
+
+
+def test_a_link_that_was_changed_on_its_way_finds_its_product(site, browser):
+    with acme(site, browser) as page:
+        for link in ("Acme/Mail_Server.", "acme/mail-server/", " acme/-mail--server-"):
+            page.evaluate("k => { location.hash = '#p=' + encodeURIComponent(k); }", link)
+            page.get_by_role("heading", name="Mail Server", exact=True).wait_for()
+            assert page.evaluate("location.hash") == "#p=acme%2Fmail-server"
+            page.evaluate("location.hash = '#census'")
+            page.get_by_role("heading", name="Mail Server", exact=True).wait_for(state="detached")
+        open_dead(page, "acme/\u202e<img src=x>Call 1-800" + "y" * 200)                     # and nobody can put a sentence of their own on the page
+        assert page.inner_text(".lost") == "acme/img-src-x-call-1-800" + "y" * 94 + "…" and page.evaluate("location.hash").startswith("#p=acme%2F%E2%80%AE")
+        for key in ("constructor", "\u202e"):
+            open_dead(page, key)
+            assert offered(page) == {} and page.locator(".lost").all_inner_texts() == ["constructor"][:key.isascii()] and not page.locator("a[href^='#q=']").count()
+
+
+def test_the_closest_names_do_not_wait_for_the_longer_list(site, browser):
+    held = []
+    with acme(site, browser, lambda r: held.append(r)) as page:
+        open_dead(page, "acme/web-server-7-1")
+        first = {CLOSEST: ["Web Server 7", "Web Server", "Web Server 7.0 on Linux 9"]}
+        assert offered(page) == first and page.get_by_text(CAUTION).count() == 1
+        page.wait_for_function("() => document.activeElement.tagName === 'H1' && document.title.startsWith('No product at this address')")
+        page.evaluate("window.links = [...document.querySelectorAll('#app a')]")
+        held.pop().fulfill(json={"acme|Acme": [["Web Server 7.1 LTS", 3, 0]]})
+        page.wait_for_function(DONE)
+        assert offered(page) == {**first, LATER: ["Web Server 7.1 LTS"]} and page.get_by_text(CAUTION).count() == 1
+        assert page.evaluate("links.length && links.every(a => a.isConnected)") and page.evaluate("document.activeElement.tagName") == "H1"
+    with acme(site, browser, lambda r: held.append(r)) as page:                                  # a reader who has gone on is left alone
+        for answer in (lambda r: r.fulfill(json={}), lambda r: r.abort()):
+            open_dead(page, "acme/mail")
+            page.evaluate("location.hash = '#p=acme%2Fbox-2'")
+            page.get_by_role("heading", name="Box 2", exact=True).wait_for()
+            said = page.inner_text("#status")
+            page.evaluate("void (window.asked = moreProducts().catch(() => 0))")
+            answer(held.pop())
+            page.evaluate("asked.then(() => new Promise(done => setTimeout(done)))")
+            assert page.inner_text("#app h1") == "Box 2" and page.inner_text("#status") == said
+            page.evaluate("moreList = null")
+    down = [True]
+    with acme(site, browser, lambda r: r.abort() if down else r.fulfill(json={"acme|Acme": [["Mail Relay", 3, 0]]})) as page:
+        open_dead(page, "acme/mail")
+        page.get_by_text("The longer product list did not load, so some products may be missing here.").wait_for()
+        assert offered(page) == {CLOSEST: ["Mail Server"]} and page.inner_text("#status") == "The longer product list did not load"
+        down.clear()                                                                             # the next page asks again
+        open_dead(page, "acme/mail-9")
+        page.wait_for_function(DONE)
+        assert offered(page) == {CLOSEST: ["Mail Server"], LATER: ["Mail Relay"]}
+
+
+def test_nothing_moves_when_the_longer_list_arrives(site, browser):
+    where = "() => [...document.querySelectorAll('#app h1, #app h2, #app a')].map(e => Math.round(e.getBoundingClientRect().top))"
+    for width in (320, 375, 1440):
+        held = []
+        with acme(site, browser, lambda r: held.append(r), width) as page:
+            open_dead(page, "acme/web-server-7-1")
+            before = page.evaluate(where)
+            held.pop().fulfill(json=LONGER)
+            page.wait_for_function(DONE)
+            assert len(before) > 5 and page.evaluate(where)[:len(before)] == before
+
+
+def test_a_search_says_that_it_is_searching(site, browser):
+    held = []
+    with acme(site, browser, lambda r: held.append(r)) as page:
+        page.evaluate("location.hash = '#q=box'")
+        page.wait_for_function("() => document.querySelector('#status').textContent === 'Searching…'")
+        while not held: page.wait_for_timeout(20)
+        held.pop().fulfill(json=LONGER)
+        page.get_by_role("heading", name="Also in CVE records").wait_for()
+        assert "2 products" in page.inner_text("#status")
+        for search in ("x3 firmware", "webserver71"):                                              # by the supplier's name too, and however it is spelled
+            page.evaluate("q => { location.hash = '#q=' + encodeURIComponent(q); }", search)
+            page.wait_for_function("() => /, 1 product, /.test(document.querySelector('#status').textContent)")
+
+
+def test_a_card_names_a_component_that_got_its_id_from_cisas_words(site, browser):
+    made_up = [{"id": "kev-acme-phone", "name": "Acme Phone"}, {"id": "kev-acme-long", "name": "Acme " + "Phone and " * 9}]
+    with page_at(browser, 1440) as page:
+        page.route("**/data/meta.json", lambda r: r.fulfill(json=(meta := r.fetch().json()) | {"components": meta["components"] + [{**meta["components"][0], **c} for c in made_up]}))
+        page.route("**/data/products.json", lambda r: r.fulfill(json=[{"k": "acme/suite", "s": "Acme", "p": "Suite", "n": 3, "c": {**dict.fromkeys((c["id"] for c in made_up), "affected"), "log4j-core": "fixed"}}]))
+        page.goto(site + "#q=Acme+Suite")
+        page.wait_for_selector(".cst")
+        assert page.locator(".cst").all_inner_texts() == ["Acme Phone: affected, no fix", "Acme Phone and Phone and Phone and Phon…: affected, no fix", "log4j-core: fix released"]
 
 
 def open_product(page, site, **entry):
@@ -349,5 +505,5 @@ def test_a_package_repository_is_not_called_the_vendors_notices(site, browser):
     with page_at(browser, 1440) as page:
         page.goto(site + "#p=" + key)
         page.wait_for_selector("#prows tr[data-i]")
-        page.wait_for_function("document.body.innerText.includes('What installing the product takes')")
+        page.wait_for_function("() => document.body.innerText.includes('What installing the product takes')")
         assert "Package repository" in page.inner_text("#prows")

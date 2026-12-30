@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+UQqlUbqOVmuzb3XhLj2hoP7TEBPmVGyr1yAd6+LpUY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IxcPeEd1Dt1IenfZO+0jJx2oxeT3D3aAv+a69PiEj7U='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -99,6 +99,7 @@
   a.act { display: inline-block; padding: 2px 0; }
   #app > p, #app > details, #app .meta, #app .notice, #app .card > p, footer p, footer li { max-width: 76ch; }
   .list { display: grid; gap: 8px; }
+  .near { list-style: none; margin: 0; padding: 0; } .near a { display: inline-block; padding: 5px 0; font-weight: 600; } .near a, .id.lost { white-space: normal; overflow-wrap: anywhere; }
   .filter { width: 100%; font: inherit; padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--edge);
     background: var(--panel); color: var(--ink); margin: 4px 0 10px; }
   .more { margin: 14px auto 0; display: block; font: inherit; font-size: 13px; }
@@ -795,25 +796,25 @@ function matchProducts(q, limit = 60) {
   return { total: out.length, items: out.slice(0, limit) };
 }
 
-// The rest of the products, known from CVE records or a vendor's feed alone. The list is read on the first
-// search: {"supplier key|Supplier": [[product, CVEs, in KEV, the product's half of its key unless its name gives it], ...]}.
+// The rest of the products, known from CVE records or a vendor's feed alone. The list is read on the first search, or at an
+// address that no product has: {"supplier key|Supplier": [[product, CVEs, in KEV, the product's half of its key unless its name gives it], ...]}.
 let moreList = null;
 function moreProducts() {
   return moreList || (moreList = loadJSON("data/products_more.json").then(groups => {
-    const items = [], terms = [], squashed = [];
+    const items = [];
     for (const [head, products] of Object.entries(groups)) {
       const at = head.indexOf("|"), sup = head.slice(0, at), s = head.slice(at + 1);
       for (const [p, cv, kev, rest] of products) {
         const k = `${sup}/${rest ?? p.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
         items.push({ k, s, p, cv, kev, n: 0, c: {} });
-        terms.push(norm(`${s} ${p} ${k}`)); squashed.push(squash(`${s} ${p} ${k}`));
       }
     }
-    return { items, terms, squashed };
+    return { items };
   }).catch(e => { moreList = null; throw e; }));
 }
 async function matchMore(q, limit = 60) {
-  const tokens = norm(q).split(/\s+/).filter(Boolean), { items, terms, squashed } = await moreProducts();
+  const tokens = norm(q).split(/\s+/).filter(Boolean), more = await moreProducts(), { items } = more;
+  const terms = more.terms ||= items.map(p => norm(`${p.s} ${p.p} ${p.k}`)), squashed = more.squashed ||= items.map(p => squash(`${p.s} ${p.p} ${p.k}`));
   const out = tokens.length ? items.filter((_, i) => tokens.every(t => terms[i].includes(t) || (squash(t) && squashed[i].includes(squash(t))))) : [];
   out.sort((a, b) => (b.kev || 0) - (a.kev || 0) || b.cv - a.cv);
   return { total: out.length, items: out.slice(0, limit) };
@@ -874,6 +875,7 @@ function noticesSection(idx, hits, rowsBy) {
 }
 
 async function showSearch(q) {
+  statusEl.textContent = "Searching…";
   const exact = exactComponent(q);
   const comps = matchComponents(q);
   const prods = matchProducts(q);
@@ -970,7 +972,11 @@ function hostLink(id, hp) {
   return `<a href="#c=${encodeURIComponent(id)}&f=hosted">${fmt(n)} product${n === 1 ? "" : "s"} that ${esc(h[1])}</a>
     <span class="small muted">listed from vendor docs and notices, not from statements on this CVE${stated ? `; ${fmt(stated)} of them also ${stated === 1 ? "has" : "have"} a vendor statement on it` : ""}. ${esc(h[2])}</span>`;
 }
-function compName(id) { const c = META.components.find(x => x.id === id); return c ? c.id : id; }
+// What a card calls a component: its id, which is the short name that people know ("log4j-core"), but for those that got one made up from CISA's words.
+function compName(id) {
+  const { name } = id.startsWith("kev-") && META.components.find(x => x.id === id) || { name: id };
+  return name.length > 40 ? `${name.slice(0, 39).trimEnd()}…` : name;
+}
 function bindCards() {
   app.querySelectorAll("[data-c]").forEach(el => el.addEventListener("click", () => go({ c: el.dataset.c })));
   app.querySelectorAll("[data-p]").forEach(el => el.addEventListener("click", () => go({ p: el.dataset.p })));
@@ -1125,12 +1131,73 @@ function rowProv(r) {
 }
 
 // ---------------------------------------------------------------- product view
-async function showProduct(key) {
+// What to offer at an address that no product has (any more): the supplier's own products that share more than two thirds of the lost name's words, or of
+// which it has every word, closest first. A single word says little ("Web"), so it has to end the lost name or stand before a release's number. Numbers name
+// the release: they count as far as they are the same from the start, and of two equally close the nearer release comes first. After them the shortest
+// addresses that begin with this one, for a link that was cut off in the middle of a word. And the same name at other suppliers, theirs in front of it or
+// not ("Apache Tomcat" under NetApp), the lost supplier's own namesakes first and then by their CVEs.
+function closestTo(key, products) {
+  const [supplier, name = ""] = key.split("/"), first = supplier.split("-")[0], number = w => /^\d/.test(w);
+  const read = name => { const words = name.split("-"); return { all: words.length, text: words.filter(w => !number(w)), numbers: words.filter(number) }; };
+  const lost = read(name.startsWith(`${supplier}-`) ? name.slice(supplier.length + 1) : name), own = [], others = [], longer = [];
+  for (const p of products) {
+    const [s, its] = p.k.split("/");
+    if (p.k === key) continue;
+    if (s !== supplier) {
+      if (name === its || name.endsWith(`-${its}`) && s.startsWith(name.slice(0, -its.length - 1))) others.push({ p, near: s.split("-")[0] === first });
+      continue;
+    }
+    const theirs = read(its), left = [...lost.text];
+    let text = 0, n = 0;
+    for (const w of theirs.text) if (left.includes(w)) { left.splice(left.indexOf(w), 1); text++; }
+    while (n < lost.numbers.length && lost.numbers[n] === theirs.numbers[n]) n++;
+    const same = text + n;
+    if (same && (text >= lost.text.length * .67 || same === theirs.all && (same > 1 || name.endsWith(`-${its}`) || number(name.split("-")[1]))))
+      own.push({ p, near: same / (lost.all + theirs.all), gap: n >= lost.numbers.length ? 0 : n >= theirs.numbers.length ? 1e9 : Math.abs(parseInt(lost.numbers[n], 10) - parseInt(theirs.numbers[n], 10)) });
+    else if (name && its.startsWith(name)) longer.push(p);
+  }
+  own.sort((a, b) => b.near - a.near || a.gap - b.gap);
+  others.sort((a, b) => b.near - a.near || (b.p.kev || 0) - (a.p.kev || 0) || (b.p.cv || 0) - (a.p.cv || 0));
+  return { own: [...own.map(x => x.p), ...longer].slice(0, 5), others: others.slice(0, 3).map(x => x.p) };
+  longer.sort((a, b) => a.k.length - b.k.length);
+}
+// The heading, the reasons and the closest names in the product list at once. The longer list takes seconds on a slow line, and its names get a part of
+// their own at the end, so that nothing moves under a reader; the status line has to fit into one line on a phone for the same reason.
+function showNoProduct(key) {
+  const seq = routeSeq, [supplier, name = ""] = key.split("/"), short = (text, n) => text.length > n ? `${text.slice(0, n - 1)}…` : text;
+  // A search that finds nothing is no help, so it is the supplier's when nobody has the name.
+  const words = [name.split("-").filter(w => !/^\d/.test(w)), name.split("-"), supplier.split("-")].map(w => w.join(" ")).find(q => matchProducts(q, 0).total);
+  const names = (heading, items) => !items.length ? "" : `<h2>${heading}</h2><ul class="near">${items.map(p =>
+    `<li><a href="#p=${encodeURIComponent(p.k)}">${esc(p.p)}${p.k.startsWith(`${supplier}/`) ? "" : `, from ${esc(p.s)}`}</a></li>`).join("")}</ul>`;
+  const caution = `<p>A close name isn't proof of the same product, so what its page says may not hold for the one this link was for.</p>`;
+  const { own, others } = closestTo(key, PRODUCTS);
+  let n = own.length + others.length;
+  app.className = "narrow";
+  app.innerHTML = `<h1>No product at this address</h1>
+    <p>${key ? `This link was for <span class="id lost">${esc(short(key, 120))}</span>. ` : ""}If it once worked, the product has been renamed since, its source has dropped it, or the census had it wrong. The link may also have been cut off on its way here.</p>
+    <p>${words ? `<a href="#q=${encodeURIComponent(words)}">Search for “${esc(short(words, 60))}”</a> or <a href="#census">browse the census</a>` : `<a href="#census">Browse the census</a>`}.</p>
+    ${n ? caution : ""}${names("Closest by name", own)}${names(`The same name at ${others.length === 1 ? "another supplier" : "other suppliers"}`, others)}
+    <div id="more-near"></div>`;
+  statusEl.textContent = "Looking for more close names…";
+  moreProducts().then(({ items }) => {
+    if (seq !== routeSeq) return;
+    const more = closestTo(key, items), found = [...more.own, ...more.others];
+    $("#more-near").innerHTML = (found.length && !n ? caution : "") + names("Also in CVE records and vendors' feeds", found);
+    n += found.length;
+    statusEl.textContent = `No product here, ${n || "no"} close name${n === 1 ? "" : "s"}`;
+  }, () => {
+    if (seq !== routeSeq) return;
+    $("#more-near").innerHTML = `<p class="muted">The longer product list did not load, so some products may be missing here.</p>`;
+    statusEl.textContent = "The longer product list did not load";
+  });
+}
+async function showProduct(address) {
+  // Every product's address is made of small letters, digits and single hyphens; a link that got capitals or a full stop on its way still finds its product.
+  const seq = routeSeq, key = address.split("/").map(half => half.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")).filter(Boolean).join("/");
   let p = PBYKEY.get(key);
   if (!p) {
     // Not in the product list. It may be known from CVE records or a vendor's feed alone; or it was renamed
     // or joined with another, and its old address leads to the current one.
-    const seq = routeSeq;
     let own, to;
     try { [own, to] = await Promise.all([productCves(key), loadJSON("data/moved.json").then(m => Object.hasOwn(m, key) ? m[key] : "")]); }
     catch { if (seq === routeSeq) { statusEl.textContent = "Could not look this product up. Check your connection and reload."; app.innerHTML = ""; } return; }
@@ -1142,8 +1209,8 @@ async function showProduct(key) {
     }
     else if (to) { history.replaceState(null, "", `#p=${encodeURIComponent(to)}`); return showProduct(to); }
   }
-  if (!p) {
-    statusEl.textContent = ""; app.innerHTML = `<h1>Unknown product</h1><p class="muted">The census has no product with this address. <a href="#census">Browse the census</a> or use the search box.</p>`; return; }
+  if (!p) return showNoProduct(key);
+  if (key !== address) history.replaceState(null, "", `#p=${encodeURIComponent(key)}`);
   statusEl.textContent = `Loading ${p.p}…`;
   const comps = Object.keys(p.c || {});
   const sections = await Promise.all(comps.map(async cid => {
@@ -1286,7 +1353,7 @@ async function productCves(key) {
     if (!cveShards.has(path)) cveShards.set(path, loadJSON(path).catch(e => { cveShards.delete(path); if (/HTTP 404$/.test(e.message)) return {}; throw e; }));
     return cveShards.get(path);
   };
-  const entry = (await read(`data/product_cves/${id}.json`))[key];
+  const file = await read(`data/product_cves/${id}.json`), entry = Object.hasOwn(file, key) && file[key];
   return entry && entry.big ? { ...await read(`data/product_cves/big/${encodeURIComponent(entry.big)}.json`), r: entry.r, all: entry.all } : entry || null;
 }
 let TRACKED = null;
