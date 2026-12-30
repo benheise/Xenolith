@@ -1,0 +1,142 @@
+name: Hourly feed watch
+
+# Reads the feeds of catalog/watch_feeds.yaml, the CVE list, OSV and the components' GitHub projects, and writes what is
+# new since the last run into the day's issue (label feed-watch). Leads only: it changes nothing in the census.
+# What it does and how it decides: xenolith/feedwatch.py. How to work with it: CONTRIBUTING.md, "The hourly feed watch".
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # GitHub may start it late or skip an hour; the next run then reads what was missed
+  workflow_dispatch:
+  # A changed feed list or reader is tried from a GitHub runner before it is merged: some sites treat those differently.
+  pull_request:
+    paths: [catalog/watch_feeds.yaml, xenolith/feedwatch.py, xenolith/fetch.py, .github/workflows/feeds.yml]
+
+permissions:
+  contents: read
+
+# A group of its own: in the census group a waiting hourly run would push a waiting refresh out.
+concurrency:
+  group: feeds-${{ github.event_name == 'pull_request' && github.ref || 'watch' }}
+  cancel-in-progress: false
+
+jobs:
+  # Reads other people's text, so it may write nowhere.
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      parts: ${{ steps.read.outputs.parts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Try the feeds (pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -m xenolith feeds --check
+          python -m xenolith feeds --days 1 --out /tmp/report
+          cat /tmp/report/*.md >> "$GITHUB_STEP_SUMMARY" || echo "nothing in the last day"
+
+      # The memory is one file on a branch of its own, so that an hourly commit neither fills main's history nor
+      # starts a refresh. "No such branch" is the first run; any other trouble has to stop the run, or it would start
+      # over and never tell what came in between.
+      - name: Fetch the memory
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p /tmp/state
+          code=0
+          git ls-remote --exit-code origin refs/heads/feed-state || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth 1 origin feed-state
+            git show FETCH_HEAD:state.json > /tmp/state/state.json
+          elif [ "$code" != 2 ]; then
+            exit 1
+          fi
+
+      - name: Read the feeds
+        id: read
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # for GitHub's API only (xenolith/fetch.py)
+        run: |
+          python -m xenolith feeds --state /tmp/state/state.json --out /tmp/state/report
+          echo "parts=$(find /tmp/state/report -name '*.md' | wc -l)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f   # v6.0.0
+        if: github.event_name != 'pull_request'
+        with:
+          name: watch
+          path: /tmp/state
+          retention-days: 7
+
+  # Writes, and reads nobody's feed. First the report, then the memory: if the first fails, the next run tells it again.
+  tell:
+    needs: read
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131   # v7.0.0
+        with:
+          name: watch
+          path: /tmp/state
+
+      - name: Write the report into the day's issue
+        if: needs.read.outputs.parts != '0'
+        run: |
+          title="Feed watch $(date -u +%Y-%m-%d)"
+          gh label create feed-watch --color 5319e7 --description "What the hourly feed watch found" --force
+          open=$(gh issue list --label feed-watch --state open --limit 100 --json number,title,author)
+          mine() { jq -r --arg t "$title" ".[] | select((.author.login | endswith(\"github-actions\")) and .author.is_bot and .title $1 \$t) | .number" <<< "$open"; }
+          issue=$(mine "==" | head -1)
+          if [ -z "$issue" ]; then
+            {
+              echo "New flaws and advisories that the feeds brought today, one comment per hour that had any."
+              echo
+              echo "Every line is a lead to check against [the watchlist's rules](https://github.com/$GH_REPO/blob/main/CONTRIBUTING.md), not a finding of this project. Being on an exploited list is that list's word."
+            } > /tmp/body.md
+            issue=$(gh issue create --title "$title" --label feed-watch --body-file /tmp/body.md | grep -oE '[0-9]+$')
+          fi
+          for part in /tmp/state/report/*.md; do
+            gh issue comment "$issue" --body-file "$part"
+          done
+          for old in $(mine "<"); do
+            gh issue close "$old" --reason completed || true
+          done
+
+      # One commit without a parent, replaced each hour: the branch holds the latest memory and no history.
+      - name: Keep the memory
+        run: |
+          test -s /tmp/state/state.json
+          git init -q /tmp/keep
+          cd /tmp/keep
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp /tmp/state/state.json .
+          printf '%s\n' "The memory of the hourly feed watch (.github/workflows/feeds.yml on main). Written by the workflow; delete the branch to start over." > README.md
+          git add state.json README.md
+          git commit -qm "Feed watch $(date -u +%Y-%m-%dT%H:%MZ)"
+          for wait in 5 15 45 0; do
+            if git push -qf "https://github.com/$GH_REPO.git" HEAD:refs/heads/feed-state; then exit 0; fi
+            sleep "$wait"
+          done
+          exit 1
