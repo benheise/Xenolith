@@ -284,6 +284,16 @@ def test_the_refresh_keeps_a_reviewed_flaw_in_its_place(rest_of_kev, tmp_path, m
     assert {c for r in read_ndjson(tmp_path / "data" / "assertions" / "trackers" / "cisa-kev.ndjson") for c in r["cves"]} == set(rest_of_kev.filled)
 
 
+def test_a_flaw_that_the_watchlist_takes_over_leaves_no_row_behind(rest_of_kev, tmp_path):
+    """The product's page would show the ID of an entry that is gone, with a link that leads nowhere."""
+    listed = [_kev("CVE-2026-4444", "Acme", "Router"), _kev("CVE-2026-5555", "Acme", "Camera")]
+    write_ndjson(tmp_path / "data" / "assertions" / "rows.ndjson", kev_fill.assertions(listed, rest_of_kev.filled))
+    del rest_of_kev.components["kev-acme-router"]
+    build.build(rest_of_kev, tmp_path / "data", tmp_path / "out")
+    assert {p["k"]: list(p["c"]) for p in json.loads((tmp_path / "out" / "products.json").read_text())} == {"acme/camera": ["kev-acme-camera"]}
+    assert {f.stem for f in (tmp_path / "out" / "components").iterdir()} == {"plex", "kev-acme-camera"}
+
+
 def _row(cve: str, status: str, product="Media Server", **more) -> dict:
     return make_assertion(**{"component": "plex", "supplier": "Plex", "product": product, "version": "", "cves": {cve: status}, "evidence": "vendor-advisory", "source": "community",
                              "publisher": "Plex", "source_url": "https://plex.example/1", "updated": "2020-05-02", "notes": "", **more})

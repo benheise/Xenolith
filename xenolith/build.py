@@ -763,7 +763,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     """Write the site's data. `epss_file` is FIRST's file of every EPSS score, for the products' CVE lists;
     without it they go without that column. `before` lists the products whose addresses must not get lost, as
     products.json does; without it they are those of the products.json that is about to be replaced."""
-    assertions = load_assertions(data_dir)
+    # The catalog leaves out an entry of kev_rest.yaml whose flaw the watchlist has taken over. CISA's row goes on naming it until `kev --fill` runs again.
+    assertions = [a for a in load_assertions(data_dir) if a["source"] != kev_fill.SOURCE or a["component"] in catalog.components]
     spine = load_spine(data_dir)
 
     # Link entries that share a CPE vendor:product (registry CPEs from CVE records,
