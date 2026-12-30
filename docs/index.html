@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+grbn5IZ5PC5to6qVhqGbxaeHL5ufjFcWjEPEROx9f8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dvljK8HJwW7Q238PN7zaTMMlExd6WZzytCByM74pZtA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -609,6 +609,8 @@ function link(u, text) {
 }
 function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } }
 function fmt(n) { return Number(n || 0).toLocaleString("en-US"); }
+// How many CVEs the watchlist scores, with its noun. Every place that prints this total calls this, so no two can differ.
+function scoredCves() { return `${fmt(META.counts.scored_cves)} scored CVEs`; }
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function fmtDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
@@ -1777,7 +1779,7 @@ async function showAll(sel) {
   const tests = ALL_FILTERS.filter(f => on.has(f[0]));
   const rows = Object.entries(data.cves).map(([id, r]) => ({ id, ...r })).filter(r => tests.every(f => f[2](r)))
     .sort((a, b) => ((b.sc || {}).t ?? -1) - ((a.sc || {}).t ?? -1) || a.id.localeCompare(b.id));
-  statusEl.textContent = `${fmt(rows.length)} of ${fmt(Object.keys(data.cves).length)} scored CVEs`;
+  statusEl.textContent = `${fmt(rows.length)} of ${scoredCves()}`;
   const chip = f => { const next = new Set(on); next.has(f[0]) ? next.delete(f[0]) : next.add(f[0]);
     return `<a class="flag${on.has(f[0]) ? " hot" : ""}" role="button" aria-pressed="${on.has(f[0])}" href="#all=${esc([...next].join(","))}" style="padding:5px 12px;margin:0 6px 8px 0;text-decoration:none">${on.has(f[0]) ? "✓ " : ""}${f[1]}</a>`; };
   const body = rows.slice(0, allShown).map(r => `<tr><td>${cveLink(r.id)}<div class="small muted">${esc(r.i)}</div>
@@ -3285,7 +3287,7 @@ function showThreats(tf, sel, ts) {
     since ? tile(entered.length, `new in the top ${all.length}`, entered.length ? esc(listWords([...new Set(entered.map(t => (t.head || [t.component])[0]))])) : `same list as ${when === "yesterday" ? "yesterday" : `on ${esc(when)}`}`)
       : tile("–", `new in the top ${all.length}`, "no earlier list to compare with yet"),
     tile(fmt(k.kev7 || 0), "watched CVEs added to CISA KEV in 7 days", `${fmt(k.kev7_before || 0)} a day earlier`),
-    tile(fmt(due7), "federal deadlines in the next 7 days", `${peak ? `${fmt(peak[1])} of them ${peak[2].rel === "today" || peak[2].rel === "tomorrow" ? peak[2].rel : `on ${esc(shortDate(peak[0]))}`} · ` : ""}across ${fmt(k.watched || 0)} watched CVEs`),
+    tile(fmt(due7), "federal deadlines in the next 7 days", `${peak ? `${fmt(peak[1])} of them ${peak[2].rel === "today" || peak[2].rel === "tomorrow" ? peak[2].rel : `on ${esc(shortDate(peak[0]))}`} · ` : ""}across ${scoredCves()}`),
     tile(fmt(k.rw || 0), `of the top ${all.length} with known ransomware use`, `unknown for the other ${all.length - (k.rw || 0)}`),
   ].join("");
   const changes = META.changes || [], newest = changes.length ? changes[0].date : "";
@@ -3304,7 +3306,7 @@ function showThreats(tf, sel, ts) {
       <h1>The ${all.length} flaws that matter most right now</h1>
       <p class="sum">${esc(threatSummary(all))}</p>
       <p class="asof">Data as of ${dateEl(META.built)}, ${esc(String(META.built).slice(11, 16))} UTC · feeds read ${shortEl((META.enrich || {}).fetched || META.built)} · EPSS scores of ${shortEl(META.epss_date || META.built)} ·
-        top ${all.length} of ${fmt(META.counts.scored_items || all.length)} scored flaws · <a href="#score">How the score works</a></p>
+        top ${all.length} from ${scoredCves()} · <a href="#score">How the score works</a></p>
       ${staleNote()}
     </div>
     <div class="kpis">${tiles}</div>
@@ -3335,7 +3337,7 @@ function showThreats(tf, sel, ts) {
           Unfixed counts products whose vendor says affected with no fix, or a workaround only. Federal due is the date in CISA's KEV entry.</p>
         <div class="take"><span>This list as a file:</span><a href="data/top15.json">top15.json</a><a href="data/top15.csv" download>top15.csv</a>
           <span>Its changes as a feed:</span><a href="data/feed.xml">Atom</a><a href="data/feed.json">JSON Feed</a>
-          <a href="#all">All ${fmt(META.counts.scored_cves || 0)} scored CVEs</a></div>
+          <a href="#all">All ${scoredCves()}</a></div>
         ${earlierRows ? `<details class="next"><summary>${earlier.length} next in line, scored ${lo === hi ? lo : `${lo} to ${hi}`}</summary>
           <p class="small muted">The highest scores outside the list: flaws passed by newer ones, flaws whose last development is more than ${m.list_days} days old,
             and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlierRows}</ol></details>` : ""}

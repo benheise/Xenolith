@@ -572,7 +572,6 @@ def kpis(threats: list[dict], cve_cards: dict[str, dict], today: str) -> dict:
         # Due dates by day, so the page counts "the next 7 days" from the reader's date, not the build's.
         "dues": dict(sorted(near.items())),
         "rw": sum(1 for t in threats if t.get("ransomware")),
-        "watched": len(cve_cards),
     }
 
 
@@ -1145,7 +1144,6 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             {"dates": daily["dates"], "wide": epss_source.wide_days(daily), "s": {c: r for c, r in daily["s"].items() if c in cve_cards}}), encoding="utf-8")
     # The ranking comes before the log, so that a flaw entering or leaving the top 15 is logged
     # with everything else that changed today.
-    scored_items = len(threats) + len(watching)
     pool: list[dict] = []
     threats, earlier = rank_threats(threats, watching, cve_cards, everything=pool)
     prev_day, prev_ranks = changelog.ranks_update(data_dir / "history" / "ranks.json", today, threats)
@@ -1231,8 +1229,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             "every_cve": every_cve,
             "spine_only_shown": spine_only,
             "components": len(catalog.components),
-            "scored_items": scored_items,
-            "scored_cves": len(cve_cards),
+            "scored_cves": len(cve_cards),      # the one size of the watchlist that the page prints: scoredCves() in docs/index.html
             "wanted": wanted["counts"]["wanted"],
             "wanted_fulfilled": wanted["counts"]["fulfilled"],
         },
