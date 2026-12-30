@@ -3,6 +3,16 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-30: ingress-nginx: an upgrade that only allows the mitigation is no fix
+
+The first weekly review compared 57 statements with their sources; two were wrong, both from the Kubernetes feed.
+- **ingress-nginx:** CVE-2023-5043, CVE-2023-5044 and CVE-2022-4886 read "Fix released". Kubernetes lists v1.9.0 and v1.8.0
+  under "Versions allowing mitigation": somebody still has to turn the validation on. They read "Workaround only" now, and
+  so does CVE-2021-25742, which "cannot be fixed solely by upgrading".
+- **Kubernetes:** CVE-2020-8561, CVE-2020-8562 and CVE-2024-7598 have no fix but a mitigation, and say so now.
+- **CloverDX Server Bundle:** 7.7.0 of 15 December has the fixed Java for Java4Shell.
+- **Links:** 21 rows on macOS led to Apple's page for iOS, watchOS or Safari. They lead to the one for macOS now.
+
 ## 2026-12-30: Daily watch
 
 Covers 25 to 30 December: the runs of those days didn't take place.
