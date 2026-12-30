@@ -587,6 +587,10 @@ def test_kubernetes_feed_names_the_product_and_whether_there_is_a_fix(tmp_path):
         {"id": "CVE-2019-11248", "url": "https://example.com/1", "content_text": "It is exposed. Versions prior to 1.15.0, 1.14.4, and 1.12.10 are affected.\n\nUpgrade."},
         {"id": "CVE-2019-11247", "url": "https://example.com/2", "content_text": "**Vulnerable versions:**\nKubernetes 1.14.0-1.14.4\n\n**Fixed versions:**\nFixed in v1.14.5 by #80851\n"},
         {"id": "CVE-2020-8554", "url": "https://example.com/3", "content_text": "All Kubernetes versions are affected. There is no patch for this issue, and it can currently only be mitigated by restricting access."},
+        {"id": "CVE-2023-5043", "url": "https://example.com/4", "summary": "Ingress nginx annotation injection", "content_text":
+            "#### Affected Versions\n\n- <v1.9.0\n\n#### Versions allowing mitigation\n\n- v1.9.0\n\n### Mitigation\nSet the --enable-annotation-validation flag."},
+        {"id": "CVE-2024-7598", "url": "https://example.com/5", "content_text":
+            "#### Affected Versions\n\nkube-apiserver >= v1.3\n\n### How do I mitigate this vulnerability?\n\nDelete pods first.\n\n#### Fixed Versions\n\n- None. A fix is proposed."},
         {"id": "CVE-2025-1975", "url": "https://example.com", "content_text": "Affected versions are described in prose."}]}))
     got = {cve: (*next(iter(rows)), next(iter(rows.values()))) for _, _, _, by_cve in tables.kubernetes({"base": ""}, path) for cve, rows in by_cve.items()}
     assert got == {
@@ -596,6 +600,8 @@ def test_kubernetes_feed_names_the_product_and_whether_there_is_a_fix(tmp_path):
         "CVE-2024-1001": ("l", "affected v1.29.0 - v1.29.3", {("Kubernetes", "Kubernetes")}),                       # and silence is not "no fix"
         "CVE-2019-11248": ("f", "affected < 1.15.0, 1.14.4, and 1.12.10; later versions are not", {("Kubernetes", "Kubernetes")}),       # older entries say it in prose
         "CVE-2019-11247": ("f", "fixed in v1.14.5; affected 1.14.0-1.14.4", {("Kubernetes", "Kubernetes")}),
+        "CVE-2023-5043": ("w", "affected <v1.9.0; v1.9.0 and later only allow the mitigation", {("Kubernetes", "ingress-nginx")}),      # a flag to set, no fix
+        "CVE-2024-7598": ("w", "affected >= v1.3", {("Kubernetes", "Kubernetes")}),
         "CVE-2020-8554": ("w", "affected all Kubernetes versions", {("Kubernetes", "Kubernetes")})}
 
 

@@ -108,10 +108,15 @@ def kubernetes(feed: dict, local: Path | None) -> Iterator[Document]:
         ranges = [re.sub(r"\s*[(,]?\s*\b(?:fixed|resolved) in\b.*$", "", named.sub("", line)) for line in affected if len(line) < 120]
         ranges = [re.sub(r"^All (.*?)(?: are affected\.?)?$", r"all \1", r) for r in ranges]
         what = "affected " + ", ".join(ranges or ["versions in the advisory"])
-        if fixes:
+        # "Versions allowing mitigation: v1.9.0" is no fix: that release brings the setting that somebody still has to turn on.
+        allowing = [v for line in _section(text, r"Versions allowing mitigation") for v in K8S_VERSION.findall(line)]
+        mitigated = "w" if _section(text, r"Mitigations?|How do I mitigate this vulnerability") else "a"
+        if allowing and not fixed:
+            row = ("w", f"{what}; {', '.join(dict.fromkeys(allowing))} and later only allow the mitigation")
+        elif fixes:
             row = ("f", f"fixed in {', '.join(dict.fromkeys(fixes))}; {what}")
         elif re.search(r"\bno fix\b|^none\b", " ".join(fixed), re.I):
-            row = ("a", what)
+            row = (mitigated, what)
         elif re.search(r"\bthere is no (?:patch|fix)\b", text, re.I):
             row = ("w" if re.search(r"\bmitigat", text, re.I) else "a", what)
         elif all(re.match(r"<\s*v?\d", r) for r in ranges):
