@@ -3,9 +3,9 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
-## 2026-12-30: Ten more feeds for the hourly watch
+## 2026-12-30: Nine more feeds for the hourly watch
 
-- **The hourly watch reads 115 feeds instead of 105.** New: Cyber Security News, SecurityOnline, GBHackers, CyberScoop, StepSecurity,
+- **The hourly watch reads 114 feeds instead of 105.** New: Cyber Security News, GBHackers, CyberScoop, StepSecurity,
   Truesec, FortiGuard's outbreak alerts, NHS England's cyber alerts, Sansec and Rescana. They were picked from about
   2,300 feeds in public collections and aggregators, by what they had on three days' news that the watch lacked.
 - **"How is it exploited?"** in a write-up no longer counts as a report of exploitation.
