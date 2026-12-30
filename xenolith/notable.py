@@ -70,21 +70,40 @@ def feed_items(text: str, since: date, host: str) -> list[dict]:
     return out
 
 
+def _without(page: str, low: str, tags: tuple[str, ...]) -> str:
+    """The page without these elements. Found by searching for words, not with a pattern, which a page made for it could
+    keep busy for minutes."""
+    cuts = []
+    for tag in tags:
+        at = 0
+        while (a := low.find("<" + tag, at)) >= 0:
+            if low[a + len(tag) + 1:a + len(tag) + 2] not in (">", " ", "\n", "\t", "\r", "/"):      # <navigation>
+                at = a + 1
+                continue
+            if (b := low.find(f"</{tag}", a)) < 0:
+                break
+            cuts.append((a, b))
+            at = b
+    out, at = [], 0
+    for a, b in sorted(cuts):
+        if a >= at:
+            out.append(page[at:a])
+        at = max(at, b)
+    return "".join([*out, page[at:]])
+
+
 def article_text(page: str) -> tuple[str, bool]:
-    """(the article's own text, True) where the page marks it up, else (the whole page, False). Found by searching for
-    words, not with a pattern, which a page made for it could keep busy for minutes."""
+    """(the article's own text, True) where the page marks it up, else (what is left of the page without its menus, False)."""
     page = page[:2_000_000]
+    page = page[max(0, page.lower().find("<body")):]
+    page = _without(page, page.lower(), ("script", "style", "nav", "aside", "footer"))
     low = page.lower()
-    spans = []
-    if (body := low.find("articlebody")) >= 0:
+    start, body = low.find("<article"), low.find("articlebody")
+    end = low.find("</article", start) if start >= 0 else -1
+    if body >= 0 and not 0 <= start < body < end:
         end = low.find("<article", body)              # The Hacker News follows its text with cards for other articles
-        spans.append((body, end if end >= 0 else len(page)))
-    if (start := low.find("<article")) >= 0 and (end := low.find("</article>", start)) >= 0:
-        spans.append((start, end))
-    if not spans:
-        return page, False
-    texts = [page[a:b] for a, b in sorted(spans)]
-    return next((t for t in texts if CVE.search(t)), texts[0]), True
+        return page[body:end if end >= 0 else len(page)], True
+    return (page[start:end], True) if end >= 0 else (page, False)
 
 
 def article_cves(page: str) -> list[str]:
