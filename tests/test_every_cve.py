@@ -467,6 +467,12 @@ def test_product_files(site):
     assert more == {"acme|Acme": [["Console", 3, 1], ["Console 4", 1, 0], ["Linux 9", 2, 0], ["Widget", 1, 0]], "other|Other": [["Box", 1, 1]], "tiny|Tiny": [["Tool", 1, 0]]}
 
 
+def test_the_longer_product_list_reads_back_as_it_was_written(tmp_path):
+    names = {"acme/box": ("Acme", "Box"), "acme/crate": ("Acme", "Acme Crate"), "b-corp/a-b": ("B|Corp", "A & B"), "b-corp/shown": ("B|Corp", "Shown")}
+    cvesite._write_more(tmp_path, names, dict.fromkeys(names, (2, 1)), {"b-corp/shown"})
+    assert {e["k"]: (e["s"], e["p"]) for e in cvesite.read_more(tmp_path)} == {k: v for k, v in names.items() if k != "b-corp/shown"}
+
+
 @pytest.mark.parametrize("big", [2500, 3])
 def test_a_product_answered_for_release_by_release(tmp_path, monkeypatch, big):
     """IBM answers for AIX 7.2 and 7.3 where they differ, and a CVE's record names AIX: the product's list gives the worst of their

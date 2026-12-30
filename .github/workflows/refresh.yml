@@ -180,11 +180,13 @@ jobs:
               exit 1
             fi
             # The files of a store point at each other by line number, and a merge of two versions points at the wrong products. Where somebody
-            # changed one in the meantime, theirs stays as it is and the next refresh reads the news again.
+            # changed one in the meantime, theirs stays as it is and the next refresh reads the news again. The same goes for the ledger of moved
+            # addresses, where a merge can lose lines: the build below finds this refresh's own again.
             {
               for feed in data/statements/*/; do echo "$feed data/state/statements/$(basename "$feed").json"; done
               for state in data/state/csaf/*.json; do echo "data/assertions/csaf/$(basename "$state" .json).ndjson $state"; done
               echo catalog/known_answers.jsonl
+              echo data/history/moved_products.json
             } > /tmp/stores
             while read -r store; do
               if ! git diff --quiet "$before" origin/main -- $store; then

@@ -1,5 +1,6 @@
 """The checks that keep the statements right: known answers, two readings, the second reader's doubts, and a hold on sources that change too much at once."""
 
+import functools
 import json
 import os
 import re
@@ -754,7 +755,24 @@ class _Runner:
         return {name: text for name in files if (text := (self.theirs / name).read_text()) != first(name)}
 
 
-STATE = "data/state/statements"
+STATE, LEDGER = "data/state/statements", "data/history/moved_products.json"
+
+
+def test_a_pull_request_is_compared_with_the_main_that_it_was_merged_into(tmp_path):
+    """GitHub checks out its own merge of the two, without the history. What the event says of main can be older."""
+    runner = _Runner(tmp_path, {"README": "x\n"})
+    theirs, ours = (functools.partial(runner.git, folder) for folder in (runner.theirs, runner.ours))
+    runner.push({"README": "y\n"})
+    main = theirs("rev-parse", "HEAD")
+    theirs("checkout", "-q", "-b", "change", "HEAD~1"), runner.commit(runner.theirs, {"change": "1\n"})
+    theirs("checkout", "-q", "--detach", "main"), theirs("merge", "-q", "--no-ff", "-m", "parent of nothing", "change")
+    theirs("push", "-q", "origin", "HEAD:refs/pull/1/merge"), theirs("checkout", "-q", "main")
+    shutil.rmtree(runner.ours), runner.ours.mkdir()
+    ours("init", "-q"), ours("fetch", "-q", "--depth", "1", f"file://{tmp_path}/main.git", "refs/pull/1/merge"), ours("checkout", "-q", "FETCH_HEAD")
+    ours("remote", "add", "origin", f"file://{tmp_path}/main.git")
+    runner.run("validate.yml", "validate", "check_moved.py", **{'""': 'git cat-file -e "$2:README"'})            # its files are there
+    assert (tmp_path / "called").read_text() == f"tools/check_moved.py {main}"
+    runner.run("validate.yml", "validate", "check_moved.py", ends=1, **{'""': "exit 1"})
 
 
 def test_a_refresh_that_main_has_overtaken_keeps_every_store_whole(tmp_path):
@@ -765,17 +783,19 @@ def test_a_refresh_that_main_has_overtaken_keeps_every_store_whole(tmp_path):
         **{f"{store}/{name}": text for store in (vendors, microsoft, debian) for name, text in {"products.tsv": "Acme\n", "2025.ndjson": "0\n"}.items()},
         **{f"{STATE}/{feed}.json": "{}\n" for feed in ("vendors", "microsoft", "debian")},
         **{f"{crawl}/{p}.ndjson": "old\n" for p in ("acme", "microsoft")}, **{f"data/state/csaf/{p}.json": "{}\n" for p in ("acme", "microsoft")},
-        "catalog/known_answers.jsonl": "1\n", "catalog/kev_rest.yaml": "a\n", "docs/data/products.json": "[]\n", "docs/data/a.json": "1\n", "docs/data/b.json": "1\n"})
+        "catalog/known_answers.jsonl": "1\n", "catalog/kev_rest.yaml": "a\n", "docs/data/products.json": "[]\n", "docs/data/a.json": "1\n", "docs/data/b.json": "1\n", LEDGER: "a\nz\n"})
     theirs = {f"{vendors}/products.tsv": "Beta\nAcme\n", f"{vendors}/2026.ndjson": "1\n", f"{microsoft}/2026.ndjson": "1\n", f"{STATE}/microsoft.json": "{1}\n",
-              f"{crawl}/microsoft.ndjson": "new\n", "data/state/csaf/microsoft.json": "{1}\n", "catalog/known_answers.jsonl": "2\n", "README": "x\n"}
+              f"{crawl}/microsoft.ndjson": "new\n", "data/state/csaf/microsoft.json": "{1}\n", "catalog/known_answers.jsonl": "2\n", "README": "x\n",
+              LEDGER: "a\nmain's own\nz\n", "docs/data/products.json": "[1]\n"}      # a merge that prefers the refresh's lines would lose main's own
     runner.push({**theirs, f"{vendors}/2025.ndjson": None, "docs/data/a.json": None, "docs/data/b.json": "2\n"})
     ours = {"docs/data/a.json": "3\n", f"{debian}/products.tsv": "Acme\nGamma\n", f"{debian}/2024.ndjson": "1\n", f"{STATE}/debian.json": "{2}\n", f"{crawl}/acme.ndjson": "new\n", "data/state/csaf/acme.json": "{2}\n"}
     runner.write(runner.ours, {**ours, f"{vendors}/products.tsv": "Acme\nGamma\n", f"{vendors}/2024.ndjson": "1\n", f"{STATE}/vendors.json": "{2}\n", "catalog/known_answers.jsonl": "3\n",
-                               "docs/data/b.json": None})                             # what one side deletes and the other changes, git leaves to a person
-    said = runner.run("refresh.yml", "refresh", "git rebase")
+                               LEDGER: "a\nthe refresh's\nz\n", "docs/data/products.json": "[2]\n", "docs/data/b.json": None})                             # what one side deletes and the other changes, git leaves to a person
+    said = runner.run("refresh.yml", "refresh", "git rebase", build=f"cp docs/data/products.json {tmp_path}/replaced")
+    assert (tmp_path / "replaced").read_text() == "[1]\n"                             # the build finds the addresses that main's list has and its own doesn't
     assert runner.main() == {**theirs, **ours}                                        # theirs as it was, and of ours what nobody else has touched
     assert runner.git(runner.theirs, "ls-files", vendors, "docs").split() == [f"{vendors}/2026.ndjson", f"{vendors}/products.tsv", "docs/data/a.json", "docs/data/products.json"]
-    assert said.count("keeping that one") == 4                                        # both of Microsoft's, vendors and the known answers
+    assert said.count("keeping that one") == 5                                        # both of Microsoft's, vendors, the known answers and the moved addresses
     assert (tmp_path / "called").read_text().split("\n") == ["-m xenolith audit", "-m xenolith community", "-m xenolith build", ""]
 
 

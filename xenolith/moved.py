@@ -5,10 +5,16 @@ catalog/identity.yaml, a name rule or a shared CPE joins, splits or renames prod
 compares the product list it is about to replace with the new one. A key that is gone goes in the
 ledger, data/history/moved_products.json, with the names its page showed. Those names are put
 through today's rules on every build, so a forward follows later renames and a corrected mistake.
+That list has one product in seven. The others are known from CVE records or vendors' feeds alone,
+and for them it takes tools/check_moved.py, which compares every address before and after a change.
+What the nightly data renames among them isn't recorded: such an address opens a page that shows the
+closest names.
 
-Ledger entries are never removed: {old key: [current key or null, supplier, product]}. Null means
-the rules find no live product: it was removed, or its source renamed it. For a rename the rules
-can't connect, add the pair to catalog/moved_products.yaml, which wins over the ledger.
+The ledger is {old key: [current key or null, supplier, product]}. Null means the rules find no live
+product: it was removed, or its source renamed it or dropped it. Such an address, too, opens the page
+with the closest names. An entry stays for good, unless a product has its address again and today's
+rules no longer lead the old names elsewhere. For a rename the rules can't connect, add the pair to
+catalog/moved_products.yaml, which wins over the ledger.
 
 Not noticed: two products trading names, since both addresses stay in use.
 """
@@ -75,10 +81,13 @@ def update(previous: Iterable[dict], live: set[str], remap: dict[str, str], ledg
     gone = {e["k"]: e for e in previous if e["k"] not in live}
     for key, e in gone.items():
         if (e.get("n") or e.get("inv")) or key in ledger or find(key, e["s"], e["p"], live, remap):
-            ledger[key] = [(ledger.get(key) or [None])[0], e["s"], e["p"]]
-    for old, (to, supplier, product) in ledger.items():
-        if old not in live:
-            ledger[old] = [find(old, supplier, product, live, remap) or to, supplier, product]
+            ledger[key] = [None, e["s"], e["p"]]           # an entry from before is about the product that had the address then
+    for old, (to, supplier, product) in list(ledger.items()):
+        to = find(old, supplier, product, live, remap) or (to if old not in live else None)
+        if to or old not in live:
+            ledger[old] = [to, supplier, product]
+        else:
+            del ledger[old]
     if ledger != before:
         save(ledger_path, ledger)
     redirects = resolve({**{k: v[0] for k, v in ledger.items() if v[0]}, **manual}, live)

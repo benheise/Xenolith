@@ -807,7 +807,8 @@ def cmd_spine(args) -> int:
 
 def cmd_build(args) -> int:
     cat = catalog_mod.load()
-    counts = build_mod.build(cat, DATA, DOCS_DATA, spine_min_cves=args.spine_min_cves, epss_file=Path(args.epss) if args.epss else None)
+    counts = build_mod.build(cat, DATA, DOCS_DATA, spine_min_cves=args.spine_min_cves, epss_file=Path(args.epss) if args.epss else None,
+                             before=json.loads(Path(args.before).read_text(encoding="utf-8")) if args.before else None)
     print(f"built docs/data: {json.dumps(counts)}")
     return 0
 
@@ -962,6 +963,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--spine-min-cves", type=int, default=10,
                    help="list products with no composition data yet only if they have KEV entries or this many CVEs")
     b.add_argument("--epss", metavar="FILE", help="FIRST's daily file of every EPSS score (.csv or .csv.gz), for the products' CVE lists")
+    b.add_argument("--before", metavar="FILE", help="the products whose addresses must not get lost, instead of those in docs/data/products.json (tools/check_moved.py writes the file)")
     b.set_defaults(fn=cmd_build)
 
     args = p.parse_args(argv)
