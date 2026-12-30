@@ -13,6 +13,11 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 - **Candidates:** new are DirtyWrap in the Linux kernel (CVE-2026-145930, needs a decision: only the EU's list calls it
   exploited), QEMU CVE-2026-137688 (local) and SOGo CVE-2026-160955 (needs a login, no attacks known).
 
+## 2026-12-30: GitHub tests the pages in a browser
+
+- **26 tests that open the site's pages in a browser** were skipped on GitHub, because nothing had set one up for them. The check of a
+  pull request runs them now, in Chrome, on the site that it has just built. A browser that is missing or doesn't start fails the check.
+
 ## 2026-12-30: Replacements for the sites that programs may not read
 
 - **Vendors by the CVE list:** about 40 sites refuse programs or close their pages in robots.txt. Twenty-two vendors, most of

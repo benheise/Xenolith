@@ -348,8 +348,8 @@ def test_source_lists_keep_their_rule():
 #
 # The review of the census pages changed five behaviours (hues swapped, order reversed, a mark on
 # every row, selection off, a filter that hides nothing) and every test still passed: they only
-# looked for strings. The tests below run the page's own functions under Node, and the two that
-# need a browser run where Playwright is installed.
+# looked for strings. The tests below run the page's own functions under Node. Those that open the
+# pages in a browser are in test_census_browser.py.
 
 import shutil
 import subprocess
