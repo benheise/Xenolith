@@ -19,6 +19,8 @@ How it decides what to say:
 - **Flaws the watchlist already has** are told only when the news is about exploitation or exploit code.
 - **Advisories and coverage** count from 7.0 on, unless they speak of exploitation. A flaw without a public record or a
   score is told, because the advisory may be hours ahead of the record.
+- **Vendors whose own pages can't be read** (`vendors_by_cve_list` in the list of feeds) are followed by the CVE records they
+  file: new ones from 7.0 on are told as a few lines per vendor, whether or not a product is watched.
 - **Only what a line shows counts as told.** The CVEs behind "and 9 more" can still be told by their own advisory.
 - **Silence is a fault.** A feed that can't be read, or in which nothing is found, keeps its memory, and is named in the
   report when that has lasted a day.
@@ -166,6 +168,14 @@ def load(path: Path) -> list[dict]:
     return feeds
 
 
+def load_vendors(path: Path) -> dict[str, str]:
+    """{CNA: name} of the vendors whose own pages can't be read, so that the CVE list has to bring their news."""
+    found = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("vendors_by_cve_list") or {}
+    if not isinstance(found, dict) or not all(isinstance(k, str) and isinstance(v, str) and v for k, v in found.items()):
+        raise ValueError(f"{path}: vendors_by_cve_list needs `short name of the CNA: name of the vendor`")
+    return {k.lower(): v for k, v in found.items()}
+
+
 # ---- readers: an answer's body -> its items ----
 
 def _plain(text: str) -> str:
@@ -277,6 +287,15 @@ def read_json(body: bytes, f: dict) -> list[Item]:
             item.key = f"{key} {who}"
         out.append(item)
     return out
+
+
+def read_csaf(item: Item, body: str) -> None:
+    """What a CSAF advisory says about itself. Its CVEs are the entry's own: however many, and also in another advisory."""
+    doc = json.loads(body)
+    item.cves = cves_in(json.dumps([v.get("cve") for v in doc.get("vulnerabilities") or [] if isinstance(v, dict)]))
+    if item.title in ("", item.key):
+        item.title = _plain(str(_dig(doc, "document.title") or "")) or item.title
+    item.day = item.day or _day(_dig(doc, "document.tracking.initial_release_date"))
 
 
 def read(body: bytes, f: dict) -> list[Item]:
@@ -436,6 +455,7 @@ class Watch:
         self.get_record = Patience(get_record, self.until, 10, timeout=30, retries=1)
         self.post = Patience(post, min(self.until, time.monotonic() + 12 * 60), 5, timeout=20, retries=1)
         self.tracked = set(cat.reviewed)
+        self.vendors: dict[str, str] = {}       # CNA -> vendor, for those that only the CVE list can be asked about
         self.leads: list[Lead] = []
         self.failed: dict[str, str] = {}
         self.told_off: list[str] = []
@@ -743,7 +763,13 @@ class Watch:
                     time.sleep(1)
                 try:
                     body, _ = self.get(item.url, {}, limit=LIMIT, data=None)
-                    text, marked = notable.article_text((body or b"").decode("utf-8", errors="replace"))
+                    page = (body or b"").decode("utf-8", errors="replace")
+                    if page.lstrip().startswith("{"):          # a CSAF file, which says in fields what a page says in prose
+                        read_csaf(item, page)
+                        read.add(id(item))
+                        refused = 0
+                        continue
+                    text, marked = notable.article_text(page)
                     found = cves_in(text)
                     # A page that doesn't mark its text up has other articles' CVEs around it.
                     if marked:
@@ -913,6 +939,18 @@ class Watch:
         for g in found:
             if self.stronger([g["id"]], COVERAGE):
                 self.tell(COVERAGE, [g["id"]], g["summary"], "CVE list", page + g["id"], [g["component"]])
+        by_vendor: dict[str, list[str]] = {}
+        for c, r in sorted(records.items()):
+            cna = str((r.get("cveMetadata") or {}).get("assignerShortName") or "").lower()
+            if (cna in self.vendors and c not in self.tracked and c not in self.candidates and (cve_watch.severity(r)["score"] or 0) >= FLOOR
+                    and self.stronger([c], COVERAGE)):
+                by_vendor.setdefault(self.vendors[cna], []).append(c)
+        for vendor, cves in sorted(by_vendor.items()):     # a patch day is a few lines, and each names what it counts
+            cves.sort(key=lambda c: (-self.score(c), c))
+            for n in range(0, len(cves), SHOWN):
+                some = cves[n:n + SHOWN]
+                self.tell(COVERAGE, some, f"{vendor}: {notable.describe(some[0], records[some[0]])['summary']}" + (f" (and {len(some) - 1} more)" if some[1:] else ""),
+                          "CVE list", page + some[0])
         for c, r in sorted(records.items()):
             if c not in self.tracked and c not in self.candidates and notable.critical_no_login(r) and self.stronger([c], MINOR):
                 self.tell(MINOR, [c], notable.describe(c, r)["summary"], "CVE list (small projects)", page + c)
@@ -1044,8 +1082,9 @@ def broken(w: Watch) -> bool:
     return len(w.failed) * 2 > w.counts["sources"]
 
 
-def run(cat, candidates: dict, feeds: list[dict], state: dict, now: datetime, *, token: bool = False, **kw) -> Watch:
+def run(cat, candidates: dict, feeds: list[dict], state: dict, now: datetime, *, token: bool = False, vendors: dict[str, str] | None = None, **kw) -> Watch:
     w = Watch(cat, candidates, state, now, **kw)
+    w.vendors = vendors or {}
     state["at"] = now.isoformat(timespec="seconds")          # which of two memories is the newer one
     for source, name, ask in (("feeds", "Feeds", lambda: w.feeds(feeds)), ("github", "GitHub advisories", lambda: w.github(token)),
                               ("cve-list", "CVE list", w.cve_list), ("osv", "OSV", w.osv)):

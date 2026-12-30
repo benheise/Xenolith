@@ -525,7 +525,7 @@ components:
   - id: glibc
     name: GNU C Library (glibc)
     upstream: https://www.gnu.org/software/libc/
-    security_page: "https://sourceware.org/git/?p=glibc.git;a=tree;f=advisories;hb=HEAD"
+    security_page: https://sourceware.org/pipermail/libc-announce/   # every advisory is announced here; robots.txt closes /git/
     purl: pkg:github/bminor/glibc
     cpe: cpe:2.3:a:gnu:glibc
     cve_products:
@@ -3709,7 +3709,6 @@ components:
   - id: check-point-gaia
     name: "Check Point Gaia (Security Gateway and Management)"
     upstream: https://support.checkpoint.com/
-    security_page: "https://advisories.checkpoint.com/advisories/"
     purl: pkg:generic/check-point-gaia
     cpe: cpe:2.3:o:checkpoint:gaia_os
     cve_products:
@@ -3959,6 +3958,7 @@ components:
     name: SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)
     short: SAP NetWeaver and SAP kernel
     upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
+    security_page: https://onapsis.com/feed/   # Patch Day reviews by a firm that reports flaws to SAP; robots.txt closes support.sap.com
     purl: pkg:generic/sap-netweaver
     cpe: cpe:2.3:a:sap:netweaver
     cve_products:
@@ -5441,7 +5441,7 @@ components:
   - id: linux-kernel
     name: Linux kernel (notable critical flaws only)
     upstream: https://www.kernel.org/
-    security_page: "https://lore.kernel.org/linux-cve-announce/"
+    security_page: https://www.openwall.com/lists/oss-security/   # lore.kernel.org turns programs away
     purl: pkg:generic/linux-kernel
     cve_products:
       - {vendor: Linux, product: Linux}
@@ -7667,6 +7667,7 @@ components:
   - id: sap-commerce
     name: "SAP Commerce Cloud (on-premises Commerce)"
     upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
+    security_page: https://onapsis.com/feed/   # Patch Day reviews by a firm that reports flaws to SAP; robots.txt closes support.sap.com
     purl: pkg:generic/sap-commerce
     cve_watch: false
     notices_names: []
@@ -7681,6 +7682,7 @@ components:
   - id: sap-solution-manager
     name: "SAP Solution Manager"
     upstream: https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html
+    security_page: https://onapsis.com/feed/   # Patch Day reviews by a firm that reports flaws to SAP; robots.txt closes support.sap.com
     purl: pkg:generic/sap-solution-manager
     cve_watch: false
     notices_names: []

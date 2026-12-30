@@ -602,15 +602,16 @@ def cmd_feeds(args) -> int:
     from . import candidates as candidates_mod
     from . import feedwatch
     feeds = feedwatch.load(ROOT / "catalog" / "watch_feeds.yaml")
+    vendors = feedwatch.load_vendors(ROOT / "catalog" / "watch_feeds.yaml")
     if args.check:
-        print(f"feeds: {len(feeds)} valid feeds")
+        print(f"feeds: {len(feeds)} valid feeds, {len(vendors)} vendors by the CVE list")
         return 0
     if (args.days is None) == (args.state is None):
         print("feeds: give --state FILE for a run that remembers, or --days N for a trial that doesn't")
         return 2
     cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
     state = feedwatch.load_state(Path(args.state) if args.state else None)
-    w = feedwatch.run(catalog_mod.load(), cands, feeds, state, datetime.now(timezone.utc),
+    w = feedwatch.run(catalog_mod.load(), cands, feeds, state, datetime.now(timezone.utc), vendors=vendors,
                       days=args.days, token=bool(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")))
     parts = feedwatch.report(w)
     for line in w.log:

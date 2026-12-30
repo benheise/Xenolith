@@ -204,3 +204,47 @@ feeds:
   - {id: sansec, name: Sansec, kind: news, url: "https://sansec.io/atom.xml", article: sansec.io}
   # Its pages link to dozens of other posts, so only the feed's own text counts. The feed holds six years of posts (2 MB).
   - {id: rescana, name: Rescana, kind: news, every: 3, url: "https://www.rescana.com/blog-feed.xml"}
+
+  # --- in place of sites that programs may not read, or that don't answer them (30 December 2026)
+  # CISA's web pages refuse programs. Its advisories, Rockwell's and other makers of control systems' included, are in its own repository.
+  - {id: cisa-ics, name: CISA ICS advisories, kind: advisory, reader: page, url: "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/changes.csv",
+     pattern: '(?m)^"?(\d{4}/[\w.-]+\.json)', link: "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/{key}", article: raw.githubusercontent.com}
+  - {id: cisa-va, name: CISA vulnerability advisories, kind: advisory, reader: page, url: "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/IT/white/changes.csv",
+     pattern: '(?m)^"?(\d{4}/[\w.-]+\.json)', link: "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/IT/white/{key}", article: raw.githubusercontent.com}
+  # Every vendor's news in one list, SAP, Adobe, Dell, IBM and HPE among them. The CVE IDs are on the pages.
+  - {id: certfr-avis, name: CERT-FR advisories, kind: advisory, url: "https://www.cert.cyber.gouv.fr/avis/feed/", article: www.cert.cyber.gouv.fr}
+  # For Rails, whose own announcements robots.txt closes.
+  - {id: rubysec, name: RubySec, kind: advisory, url: "https://rubysec.com/atom.xml"}
+  # Both sites' own accounts, by the interface that Bluesky opens to programs. HackRead's robots.txt closes its feed, and
+  # SecurityOnline doesn't answer GitHub's runners.
+  - {id: securityonline, name: SecurityOnline, kind: news, reader: json, url: "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=securityonline.bsky.social&limit=50&filter=posts_no_replies",
+     list: feed, key: post.uri, title: post.record.text, day: post.record.createdAt, cve: post.record.text, link: "{post.embed.external.uri}"}
+  - {id: hackread, name: HackRead, kind: news, reader: json, url: "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=hackread.bsky.social&limit=50&filter=posts_no_replies",
+     list: feed, key: post.uri, title: post.record.text, day: post.record.createdAt, cve: post.record.text, link: "{post.embed.external.uri}"}
+
+# Vendors whose advisory pages refuse programs, are closed by robots.txt, need a sign-in, or are empty without a browser. Each
+# files its own CVE records, so the CVE list has the same flaws, often within the hour. Their new records rated 7.0 or higher are
+# told whether or not a component is on the watchlist. The key is the vendor's short name as a CNA (`assignerShortName`).
+# Not here: IBM, whose 160 a month would bury the rest, and Cleo, Cohesity (Veritas) and Kaseya, which file none in their own name.
+vendors_by_cve_list:
+  adobe: Adobe
+  arista: Arista
+  bt: BeyondTrust
+  checkpoint: Check Point
+  commvault: Commvault
+  connectwise: ConnectWise
+  delinea: Delinea
+  dell: Dell
+  esri: Esri
+  f5: F5
+  hpe: HPE
+  intel: Intel
+  lenovo: Lenovo
+  progresssoftware: Progress
+  rockwell: Rockwell Automation
+  sap: SAP
+  sn: ServiceNow
+  tibco: TIBCO
+  trellix: Trellix
+  wso2: WSO2
+  zohocorp: ManageEngine
