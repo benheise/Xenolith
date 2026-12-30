@@ -44,7 +44,7 @@ QUIET_CNAS = {"wordfence", "patchstack", "wpscan", "vuldb"}
 ROUNDUP = 12
 RECENT_DAYS = 60         # how old a CVE from CIRCL's list may be
 WORKERS = 12
-CVE = re.compile(r"CVE-\d{4}-\d{4,}", re.I)
+CVE = re.compile(r"CVE-[0-9]{4}-[0-9]{4,10}(?![0-9])", re.I)      # not \d, which takes the digits of every script
 
 
 def _tag(name: str, text: str) -> str:
@@ -70,12 +70,45 @@ def feed_items(text: str, since: date, host: str) -> list[dict]:
     return out
 
 
+def _without(page: str, low: str, tags: tuple[str, ...]) -> str:
+    """The page without these elements. Found by searching for words, not with a pattern, which a page made for it could
+    keep busy for minutes."""
+    cuts = []
+    for tag in tags:
+        at = 0
+        while (a := low.find("<" + tag, at)) >= 0:
+            if low[a + len(tag) + 1:a + len(tag) + 2] not in (">", " ", "\n", "\t", "\r", "/"):      # <navigation>
+                at = a + 1
+                continue
+            if (b := low.find(f"</{tag}", a)) < 0:
+                break
+            cuts.append((a, b))
+            at = b
+    out, at = [], 0
+    for a, b in sorted(cuts):
+        if a >= at:
+            out.append(page[at:a])
+        at = max(at, b)
+    return "".join([*out, page[at:]])
+
+
+def article_text(page: str) -> tuple[str, bool]:
+    """(the article's own text, True) where the page marks it up, else (what is left of the page without its menus, False)."""
+    page = page[:2_000_000]
+    page = page[max(0, page.lower().find("<body")):]
+    page = _without(page, page.lower(), ("script", "style", "nav", "aside", "footer"))
+    low = page.lower()
+    start, body = low.find("<article"), low.find("articlebody")
+    end = low.find("</article", start) if start >= 0 else -1
+    if body >= 0 and not 0 <= start < body < end:
+        end = low.find("<article", body)              # The Hacker News follows its text with cards for other articles
+        return page[body:end if end >= 0 else len(page)], True
+    return (page[start:end], True) if end >= 0 else (page, False)
+
+
 def article_cves(page: str) -> list[str]:
     """CVE IDs in the article's own text where it is marked up, else in the whole page."""
-    m = re.search(r"<article[\s>].*?</article>", page, re.S)
-    if not m:
-        m = re.search(r"<div[^>]+(?:id|class|itemprop)=[\"'][^\"']*articlebody.*", page, re.S | re.I)
-    return sorted({c.upper() for c in CVE.findall(m.group(0) if m else page)})
+    return sorted({c.upper() for c in CVE.findall(article_text(page)[0])})
 
 
 def from_news(since: date, get=fetch.get_text) -> tuple[dict[str, list[str]], list[str], int]:

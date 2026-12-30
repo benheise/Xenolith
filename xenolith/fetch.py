@@ -266,7 +266,15 @@ def get_if_new(url: str, marks: dict, *, limit: int, data: bytes | None = None, 
                     unpack = zlib.decompressobj(31)
                 parts, size = [], 0
                 while part := resp.read1(1 << 16):
-                    part = unpack.decompress(part, limit + 1) if unpack else part
+                    if unpack:                     # an answer may be several gzip members, one after the other
+                        packed, part = part, b""
+                        while packed and len(part) <= limit:
+                            if unpack.eof:
+                                if not packed.strip(b"\0"):          # padding
+                                    break
+                                unpack = zlib.decompressobj(31)
+                            part += unpack.decompress(packed, limit + 1)
+                            packed = unpack.unused_data
                     parts.append(part)
                     size += len(part)
                     if size > limit:

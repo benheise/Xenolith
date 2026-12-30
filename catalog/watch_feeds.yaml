@@ -4,7 +4,8 @@
 # the link. Each was read from this list on 30 December 2026, and its robots.txt allows it.
 #
 #   id, name    slug, and the name the report shows
-#   url         what is asked, once an hour; `{since}` becomes a day `days_back` (3) days ago
+#   url         what is asked, once an hour; `{since}` is a day `days_back` (3) days ago, or longer after a gap, `{days}` that
+#               number of days, `{quarter}` such as 2026/q4
 #   kind        kev, exploited (a list that confirms), reported (one that relays), exploit (code), advisory or news
 #   reader      feed (RSS or Atom, the default), page, json or ndjson
 #   components  watchlist ids, when everything in the feed is about them: then an item without a CVE counts as well
@@ -16,7 +17,7 @@
 #   json        list, key, title, day, cve, link: dotted paths in the document and its rows; body: sent as a POST
 #
 # Add one: read its robots.txt and terms first (CONTRIBUTING.md), then `python -m xenolith feeds --days 3` shows what it
-# brings. The pull request check reads every feed from a GitHub runner.
+# brings (a list without dates shows nothing in a trial). The pull request check reads every feed from a GitHub runner.
 
 feeds:
   # --- exploited lists
@@ -28,13 +29,13 @@ feeds:
   - {id: enisa-kev, name: ENISA's exploited list, kind: exploited, reader: json, url: "https://euvdservices.enisa.europa.eu/api/kev/dump",
      key: cveId, day: dateAdded, cve: cveId, link: "https://euvd.enisa.europa.eu/vulnerability/{euvdId}"}
   # Six lists in one. Whose list a row is from decides what it is worth (CIRCL_ORIGINS in feedwatch.py).
-  - {id: circl-kev, name: CIRCL's exploited lists, kind: reported, reader: json, url: "https://vulnerability.circl.lu/api/kev?per_page=100&date_from={since}",
+  - {id: circl-kev, name: CIRCL's exploited lists, kind: reported, reader: json, url: "https://vulnerability.circl.lu/api/kev?per_page=1000&date_from={since}",
      list: data, key: vulnerability.vulnId, origin: gcve.origin_uuid, day: timestamps.recorded_at, cve: vulnerability, empty: true,
      link: "https://vulnerability.circl.lu/vuln/{vulnerability.vulnId}"}
 
   # --- exploit code: names and CVE IDs only, never a template's or module's content
   - {id: metasploit, name: Metasploit, kind: exploit, reader: json, every: 3, url: "https://raw.githubusercontent.com/rapid7/metasploit-framework/master/db/modules_metadata_base.json",
-     key: _key, title: name, cve: references, day: disclosure_date, link: "https://github.com/rapid7/metasploit-framework/blob/master{path}"}
+     key: _key, title: name, cve: references, link: "https://github.com/rapid7/metasploit-framework/blob/master{path}"}
   - {id: nuclei, name: Nuclei templates, kind: exploit, reader: ndjson, every: 3, url: "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/cves.json",
      key: ID, title: Info.Name, cve: ID, link: "https://github.com/projectdiscovery/nuclei-templates/blob/main/{file_path}"}
 
@@ -81,8 +82,10 @@ feeds:
   # security-announcements is the category that `security-pages` names. The RSS path is closed in robots.txt, this one isn't.
   - {id: elastic, name: Elastic, kind: advisory, reader: json, url: "https://discuss.elastic.co/c/announcements/security-announcements/31.json", components: [kibana],
      list: topic_list.topics, key: id, title: title, day: created_at, cve: title, link: "https://discuss.elastic.co/t/{slug}/{id}"}
-  - {id: citrix, name: Citrix, kind: advisory, reader: page, url: "https://support.citrix.com/sitemap_1.xml", components: [netscaler],
-     pattern: '<loc>https://support\.citrix\.com/external/article/(CTX\d+/(?P<title>[^<]*security-bulletin[^<]*))</loc>', link: "https://support.citrix.com/external/article/{key}"}
+  # The newest articles are in the second part. Citrix cuts the addresses short ("netscaler-adc-and-netscaler-gateway-secu.html").
+  - {id: citrix, name: Citrix, kind: advisory, reader: page, url: "https://support.citrix.com/sitemap_2.xml", components: [netscaler],
+     pattern: '<loc>https://support\.citrix\.com/external/article/(CTX\d+/(?P<title>(?!microsoft-)[^<]*(?:security-(?:bu|ad|up)|-secu?r?i?t?y?\.html|-cve-?\d)[^<]*))</loc>',
+     link: "https://support.citrix.com/external/article/{key}"}
   - {id: codesys, name: CODESYS (CERT@VDE), kind: advisory, reader: page, url: "https://codesys.csaf-tp.certvde.com/.well-known/csaf/white/changes.csv", components: [codesys-control],
      pattern: '(?m)^"?([^",\n]+\.json)', link: "https://codesys.csaf-tp.certvde.com/.well-known/csaf/white/{key}"}
   - {id: zyxel, name: Zyxel, kind: advisory, reader: page, url: "https://www.zyxel.com/global/en/support/security-advisories", components: [zyxel-zld],
@@ -104,7 +107,10 @@ feeds:
 
   # --- open-source projects
   - {id: oss-security, name: oss-security, kind: advisory, url: "https://seclists.org/rss/oss-sec.rss"}
-  - {id: apache, name: Apache announcements, kind: advisory, reader: json, url: "https://lists.apache.org/api/stats.lua?list=announce&domain=apache.org&d=lte=3d", empty: true,
+  # The feed above holds 15 messages, which a busy hour exceeds. The list's own index has all of the quarter's subjects.
+  - {id: oss-security-index, name: oss-security, kind: advisory, reader: page, url: "https://seclists.org/oss-sec/{quarter}/",
+     pattern: '<a name="(\d+)" href="\d+">(?P<title>[^<]+)', link: "{url}{key}", empty: true}
+  - {id: apache, name: Apache announcements, kind: advisory, reader: json, url: "https://lists.apache.org/api/stats.lua?list=announce&domain=apache.org&d=lte={days}d", empty: true,
      list: emails, key: id, title: subject, day: epoch, cve: subject, link: "https://lists.apache.org/thread/{id}"}
   - {id: apache-httpd, name: Apache httpd, kind: advisory, reader: page, url: "https://httpd.apache.org/security/json/", components: [apache-httpd],
      pattern: 'href="(CVE-\d{4}-\d{4,})\.json"', link: "https://httpd.apache.org/security/json/{key}.json"}
@@ -121,7 +127,7 @@ feeds:
      key: id, title: summary, day: published, cve: aliases, link: "{database_specific.www}"}
   - {id: exim, name: Exim, kind: advisory, reader: page, url: "https://www.exim.org/static/doc/security/", components: [exim],
      pattern: 'href="((?:CVE|EXIM-Security)-[^"/]+)/?"', link: "https://www.exim.org/static/doc/security/{key}"}
-  - {id: exiftool, name: ExifTool, kind: advisory, url: "https://exiftool.org/rss.xml", components: [exiftool]}
+  - {id: exiftool, name: ExifTool, kind: advisory, url: "https://exiftool.org/rss.xml", link: "https://exiftool.org/history.html", components: [exiftool]}
   - {id: expat, name: Expat, kind: advisory, reader: page, url: "https://raw.githubusercontent.com/libexpat/libexpat/master/expat/Changes", components: [expat],
      pattern: '(?m)^Release (\d\S+) ', link: "https://github.com/libexpat/libexpat/blob/master/expat/Changes"}
   - {id: forgejo, name: Forgejo, kind: advisory, url: "https://forgejo.org/releases/rss.xml", components: [forgejo]}

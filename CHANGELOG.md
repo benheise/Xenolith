@@ -5,12 +5,14 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 
 ## 2026-12-30: The feeds are read every hour
 
-- **A new hourly watch on GitHub's runners** (`python -m xenolith feeds`, `feeds.yml`): 104 feeds, the CVE list, OSV and the
+- **A new hourly watch on GitHub's runners** (`python -m xenolith feeds`, `feeds.yml`): 105 feeds, the CVE list, OSV and the
   components' GitHub projects. It remembers what it has seen, and writes only news into a daily issue labelled
   `feed-watch`. It uses fixed rules, gives leads only, and changes nothing in the census.
 - **New places to look:** ENISA's list as a source of new flaws (it was only used to annotate known ones), the exploited lists
   that CIRCL collects, Metasploit, Nuclei, seven national CERTs, 28 vendors' feeds and pages, and the feeds of the projects whose
   security pages the nightly watch opens one by one.
+- **Fixed in `notable`:** it found no CVE in The Hacker News' articles, because their pages have other articles' cards marked
+  as `<article>` and the text itself not.
 
 ## 2026-12-30: ingress-nginx: an upgrade that only allows the mitigation is no fix
 
