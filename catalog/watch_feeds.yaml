@@ -105,7 +105,8 @@ feeds:
   - {id: ruckus, name: Ruckus, kind: advisory, reader: page, url: "https://support.ruckuswireless.com/security_bulletins", components: [ruckus-wireless],
      pattern: '/security_bulletins/(\d+)', link: "https://support.ruckuswireless.com/security_bulletins/{key}"}
 
-  - {id: nhs-england, name: NHS England cyber alerts, kind: advisory, url: "https://digital.nhs.uk/feed/cyber-alerts-feed.xml", article: digital.nhs.uk}
+  # The site turns programs away from its robots.txt and its pages, so only the feed that it publishes is read.
+  - {id: nhs-england, name: NHS England cyber alerts, kind: advisory, url: "https://digital.nhs.uk/feed/cyber-alerts-feed.xml"}
 
   # --- open-source projects
   - {id: oss-security, name: oss-security, kind: advisory, url: "https://seclists.org/rss/oss-sec.rss"}
@@ -198,11 +199,9 @@ feeds:
   - {id: gbhackers, name: GBHackers, kind: news, url: "https://gbhackers.com/feed/", article: gbhackers.com}
   - {id: cyberscoop, name: CyberScoop, kind: news, url: "https://cyberscoop.com/feed/", article: cyberscoop.com}
   - {id: stepsecurity, name: StepSecurity, kind: news, url: "https://www.stepsecurity.io/blog/rss.xml", article: www.stepsecurity.io}
-  - {id: truesec, name: Truesec, kind: news, url: "https://www.truesec.com/hub/blog/feed", article: www.truesec.com}
+  # On Truesec's pages only the cards of other posts are marked up, so they aren't opened.
+  - {id: truesec, name: Truesec, kind: news, url: "https://www.truesec.com/hub/blog/feed"}
   - {id: fortinet-outbreaks, name: FortiGuard outbreak alerts, kind: news, url: "https://www.fortiguard.com/rss/outbreakalert.xml", article: fortiguard.fortinet.com}
-  - {id: securelist, name: Securelist, kind: news, url: "https://securelist.com/feed/", article: securelist.com}
   - {id: sansec, name: Sansec, kind: news, url: "https://sansec.io/atom.xml", article: sansec.io}
-  # Two that write about many flaws. Their pages link to dozens of other posts, so only the feed's own text counts. The feeds
-  # hold years of posts (3 and 2 MB).
-  - {id: ostorlab, name: Ostorlab, kind: news, every: 3, url: "https://blog.ostorlab.co/feeds/all.atom.xml"}
+  # Its pages link to dozens of other posts, so only the feed's own text counts. The feed holds six years of posts (2 MB).
   - {id: rescana, name: Rescana, kind: news, every: 3, url: "https://www.rescana.com/blog-feed.xml"}

@@ -87,7 +87,7 @@ NOT_SAID = re.compile("|".join((
     r"|observed?|seen?|detected|confirmed|received|believed?|think|aware|of|any|active|reports?|evidence|signs?|this|that|it|the|flaw|bug|issue|vulnerability)){0,8}" + _DENIED,
     r"\b(?:could|can|may|might|would|if|likely\s+to|expected\s+to|easy\s+to|possible\s+to)(?:\s+(?:also|then|be|still|easily|potentially|remotely|actively|successfully"
     r"|it|is|was|they|this|the|flaw|vulnerability)){0,5}" + _DENIED,
-    r"\bhow\s+(?:is|are|was|can|could|might)\s+(?:it|this|they|the\s+\w+)\s+(?:be\s+)?exploited\b",
+    r"\bhow\s+(?:is|are|can|could|might)\s+(?:it|they|(?:this|the|these)(?:\s+\w+)?|CVE-[\d-]+)\s+(?:be(?:ing)?\s+)?exploited\b(?=\s*\?)",
     r"\b(?:when|once)\s+(?:successfully\s+)?exploited\b",
     r"\ban?\s+(?:[\w-]+\s+){0,3}(?:attacker|actor|adversary)\s+(?:who|that)\s+(?:has\s+|had\s+)?(?:successfully\s+)?exploit\w*",
     r"\b(?:attackers?|hackers?|actors?)\s+(?:successfully\s+)?exploiting\s+(?:this|the|these|such)\s+(?:\w+\s+){0,3}(?:could|can|may|might)\b")), re.I)
