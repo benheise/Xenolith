@@ -141,6 +141,7 @@ Incident trackers are ingested from local clones: `git clone --depth 1 https://g
 | `data/statements/` | What vendors say about every CVE, one folder per feed |
 | `data/libraries/` | Affected versions of open source packages, from OSV.dev and NVD |
 | `data/signals/` | Who uses a CVE and which detection rules name it, as an index with links |
+| `data/triage/` | What the watchlist's rules say of every CVE, by program: flaws to look at, older ones, and components the watchlist lacks. Proposals, not findings |
 | `data/state/` | Crawl state so documents are only re-fetched when they change |
 | `docs/` | The GitHub Pages site (`index.html` + generated `data/`) and `presentations/`, the conference deck (PowerPoint and PDF) |
 | `schema/assertion.schema.json` | JSON Schema for one statement |

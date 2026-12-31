@@ -3,6 +3,14 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-31: The watchlist's rules as a program
+
+- **`python -m xenolith triage`** goes through the watchlist's rules for every published CVE in about two minutes, at Ben's request, instead of a
+  reader taking them one by one. The nightly refresh runs it and keeps what needs a look in `data/triage/`. It proposes and adds nothing.
+- **`catalog/scope.yaml`** says once for each product what kind it is, so the rules don't need a judgement per flaw.
+- **Components the watchlist lacks**, ranked by how many vendors' lists hold them (`data/triage/components.tsv`): 235 with a flaw that meets the bar.
+- Checked blind by independent readers on two samples of 60 flaws: 51 and 52 agreed. CONTRIBUTING.md says what it can't see.
+
 ## 2026-12-31: Older flaws swept, steps before and after the patch, a second list, and a backtest
 
 Five improvements after CyberScoop's article on patch priorities, at Ben's request, and a test of the score.
