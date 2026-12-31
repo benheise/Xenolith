@@ -3,6 +3,23 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-30: Replacements for the sites that programs may not read
+
+- **Vendors by the CVE list:** about 40 sites refuse programs or close their pages in robots.txt. Twenty-two vendors, most of
+  them on that list (Adobe, Dell, HPE, SAP, Progress, ManageEngine and others), file their own CVE records, so the hourly
+  watch now tells their new ones rated 7.0 or higher, in products outside the watchlist too, as a few lines per vendor.
+- **Six more feeds**, 120 in all: CISA's advisories from its own repository (control systems and others), CERT-FR's
+  advisories, RubySec, and the Bluesky accounts of SecurityOnline and HackRead.
+- **Pages for the nightly watch:** glibc, the Linux kernel and SAP point to addresses that may be read, and so does
+  Check Point, whose address had been a list of attack signatures instead of its own flaws.
+
+## 2026-12-30: Nine more feeds for the hourly watch
+
+- **The hourly watch reads 114 feeds instead of 105.** New: Cyber Security News, GBHackers, CyberScoop, StepSecurity,
+  Truesec, FortiGuard's outbreak alerts, NHS England's cyber alerts, Sansec and Rescana. They were picked from about
+  2,300 feeds in public collections and aggregators, by what they had on three days' news that the watch lacked.
+- **"How is it exploited?"** in a write-up no longer counts as a report of exploitation.
+
 ## 2026-12-30: Old product links keep working, and a publish tries again
 
 - **Old links:** a change that renames or drops a product has to record it now, whichever of the site's 158,000 product

@@ -320,6 +320,91 @@ def test_the_cve_list_tells_a_record_once_it_has_its_score(world):
     assert cve_list(world, state, 3).leads == []
 
 
+def test_a_vendor_that_only_the_cve_list_can_be_asked_about_gets_a_few_lines(world):
+    state, new = feedwatch.empty_state(), [f"CVE-2026-{n}" for n in range(5000, 5013)]
+    world.log = [delta("2026-12-30", 18)]
+    def read(n):
+        w = feedwatch.Watch(CAT, {"CVE-2026-5011": "noted"}, state, NOW + timedelta(hours=n), get=world.get, get_record=world.get_record)
+        w.vendors = {"dell": "Dell"}
+        w.cve_list()
+        return [x for x in w.leads if x.kind == feedwatch.COVERAGE]
+    assert read(0) == []
+    login = "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+    world.records = {c: record(c, 7.5, login, cna="Dell", product="PowerThing") for c in new}
+    world.records[new[3]] = record(new[3], 8.8, login, cna="dell", product="PowerThing")
+    world.records[new[10]] = record(new[10], 6.9, login, cna="dell", product="PowerThing")      # below the floor; 5011 is a candidate
+    world.records[new[12]] = record(new[12], 8.8, login, cna="other", product="PowerThing")     # not a vendor on the list
+    world.log.append(delta("2026-12-30", 19, new=new))
+    first, second = read(1)
+    assert first.title.startswith("Dell: ") and first.title.endswith("(and 7 more)") and first.cves[0] == new[3]
+    assert sorted(first.cves + second.cves) == sorted(set(new) - {new[10], new[11], new[12]})
+    world.log.append(delta("2026-12-30", 20, updated=new))
+    assert read(2) == []
+
+
+def test_the_vendor_list_is_read_without_case_and_checked(tmp_path):
+    path = tmp_path / "feeds.yaml"
+    path.write_text("vendors_by_cve_list: {ProgressSoftware: Progress}")
+    assert feedwatch.load_vendors(path) == {"progresssoftware": "Progress"}
+    path.write_text("vendors_by_cve_list: [adobe]")
+    with pytest.raises(ValueError):
+        feedwatch.load_vendors(path)
+
+
+def test_a_csaf_file_says_its_title_day_and_flaws_in_fields(world):
+    feed = {"id": "c", "name": "CISA", "kind": "advisory", "reader": "page", "url": "https://feed.example/changes.csv",
+            "pattern": r'(?m)^"?((?P<path>\d{4}/[\w.-]+\.json)"?,"?[\w:.+-]+)', "link": "https://feed.example/{path}", "article": "feed.example"}
+    state, many = feedwatch.empty_state(), [f"CVE-2026-{n}" for n in range(7000, 7014)]
+
+    def csaf(title, cves, day="2026-12-29T10:00:00Z"):
+        return json.dumps({"document": {"title": title, "notes": [{"text": "like CVE-2026-9999"}], "tracking": {"initial_release_date": day}},
+                           "vulnerabilities": [{"cve": c} for c in cves]}).encode()
+
+    def run(n, **files):
+        world.pages[feed["url"]] = "".join(f'"2026/{x}.json","2026-12-{30 if x == "old" else n}"\n' for x in [*files, "old"]).encode()
+        world.pages |= {f"https://feed.example/2026/{x}.json": body for x, body in files.items()}
+        return [(x.title, len(x.cves) + x.more, x.cves[0]) for x in hour(world, state, [feed], n).leads]
+
+    assert run(0) == []
+    assert run(1, a=csaf("Acme PLC", many), b=csaf("Acme HMI", ["CVE-2026-7100", many[0]])) == [("Acme PLC", 14, many[0]), ("Acme HMI", 1, "CVE-2026-7100")]
+    assert run(2, c=csaf("Moved here", ["CVE-2026-7200"], "2025-01-22T10:00:00Z")) == []
+    for n, broken in ((3, csaf("Cut off", ["CVE-2026-7300"])[:-3]), (4, b'{"message": "try later"}')):       # asked for again
+        assert run(n, d=broken) == [] and state["sources"]["c"]["articles"]
+        assert run(n + 2, d=b"\xef\xbb\xbf" + csaf(f"Whole {n}", [f"CVE-2026-730{n}"])) == [(f"Whole {n}", 1, f"CVE-2026-730{n}")]
+    assert run(7, b=csaf("Acme HMI", ["CVE-2026-7100", "CVE-2026-7101"])) == [("Acme HMI", 1, "CVE-2026-7101")]          # a revision
+    ten = {f"x{i}": csaf(f"Old {i}", [f"CVE-2024-80{i:02}"], "2024-01-02T00:00:00Z") for i in range(10)}
+    assert run(8, **ten) == [] and run(9, **ten) == []                                  # also those that waited for a second run
+
+
+def test_only_a_csaf_address_is_read_as_csaf(world, monkeypatch):
+    feed, state = {**FEED, "article": "feed.example"}, feedwatch.empty_state()
+    monkeypatch.setattr(feedwatch.time, "sleep", lambda s: None)
+    world.pages[feed["url"]] = rss(("old", "Old", "https://feed.example/old", ""))
+    hour(world, state, [feed], 0)
+    world.pages[feed["url"]] = rss(("a", "New flaw CVE-2026-2222", "https://feed.example/a", ""), ("old", "Old", "https://feed.example/old", ""))
+    world.pages["https://feed.example/a"] = b'{"error": "soft block"}'
+    assert [x.cves for x in hour(world, state, [feed], 1).leads] == [["CVE-2026-2222"]]
+
+
+def test_a_long_advisory_is_told_and_a_long_article_is_not(world):
+    many = [f"CVE-2026-{n}" for n in range(3000, 3060)]
+    for kind, told in (("advisory", 40), ("news", 0)):
+        feed, state = {**FEED, "kind": kind, "article": "feed.example"}, feedwatch.empty_state()
+        world.pages[feed["url"]] = rss(("old", "Old", "https://feed.example/old", ""))
+        hour(world, state, [feed], 0)
+        world.pages[feed["url"]] = rss(("a", "Kernel update", "https://feed.example/a", ""), ("old", "Old", "https://feed.example/old", ""))
+        world.pages["https://feed.example/a"] = f"<article>{' '.join(many)}</article>".encode()
+        w = hour(world, state, [feed], 1)
+        assert sum(len(x.cves) + x.more for x in w.leads) == told
+        assert any("only the newest 40" in line for line in w.log) is bool(told)
+
+
+def test_a_posts_hashtag_names_a_cve_and_a_post_without_a_link_keeps_an_address():
+    f = {"reader": "json", "url": "https://x.example/", "list": "feed", "key": "id", "title": "t", "cve": "t", "link": "{to}", "home": "https://x.example/me"}
+    (a, b) = feedwatch.read(json.dumps({"feed": [{"id": 1, "t": "Fix it #CVE202652728 #KEV2026", "to": "https://y.example/"}, {"id": 2, "t": "Hi"}]}).encode(), f)
+    assert (a.cves, a.url, b.url) == (["CVE-2026-52728"], "https://y.example/", "https://x.example/me")
+
+
 def test_records_that_could_not_be_read_are_read_again(world):
     new = [f"CVE-2026-{n}" for n in range(4000, 4040)]
     for lost, whole_run in ((40, True), (4, False)):
@@ -433,7 +518,8 @@ def test_a_service_that_is_down_is_left_alone_after_a_few_failures(world, monkey
     ("The vendor is not currently aware of any exploitation in the wild", False), ("Not believed to have been exploited", False),
     ("No customers were exploited", False), ("Attackers exploiting this vulnerability could gain root", False),
     ("A file that, when exploited, runs code", False), ("An attacker who successfully exploited this vulnerability could take control", False),
-    ("Reported by Trend Zero Day Initiative", False), ("The flaw is likely to be exploited", False),
+    ("Reported by Trend Zero Day Initiative", False), ("How is it exploited? An attacker sends a request", False),
+    ("How is CVE-2026-1111 being exploited?", False), ("How was the flaw exploited by attackers since May", True), ("The flaw is likely to be exploited", False),
     ("It hasn't been exploited", False), ("It is not theoretical. The bug was exploited on Monday", True), ("Exploit code is public", False)])
 def test_what_speaks_of_exploitation(text, said):
     assert feedwatch.speaks_of_exploitation(text) is said
