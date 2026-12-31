@@ -22,10 +22,12 @@ import re
 from datetime import date, timedelta
 
 VERSION = "1.4"            # the method the site ranks by
-SHADOW = None              # a candidate method to compute beside it for comparison ("1.3"), or None
 
 # Points available to each part. They sum to 100.
 WEIGHTS = {"exploitation": 40, "recency": 25, "reach": 20, "severity": 15}
+# Another division of the same points, compared with it in the background (xenolith/shadow.py). It decides nothing on the site.
+# Change it only together with SCORING.md, "The second weights": what was measured with other weights stops counting.
+SHADOW = {"exploitation": 20, "recency": 25, "reach": 20, "severity": 35}
 
 # Exploitation.
 KEV_POINTS = 35            # listed in CISA KEV: exploitation is confirmed
@@ -348,7 +350,7 @@ def band(total: float) -> str:
 def method() -> dict:
     """The numbers the site's method page prints, so the page always matches this file."""
     return {
-        "version": VERSION, "shadow": SHADOW, "weights": WEIGHTS, "severity_split": [SEVERITY_CVSS, SEVERITY_AUTOMATABLE, SEVERITY_TOTAL], "kev": KEV_POINTS, "ransomware": RANSOMWARE_POINTS,
+        "version": VERSION, "weights": WEIGHTS, "severity_split": [SEVERITY_CVSS, SEVERITY_AUTOMATABLE, SEVERITY_TOTAL], "kev": KEV_POINTS, "ransomware": RANSOMWARE_POINTS,
         "not_kev_max": NOT_KEV_MAX, "floors": {k: v for k, v in EVIDENCE_FLOOR.items() if _ver(VERSION) < (1, 3) or k != "exploited"}, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS, "list_days": LIST_DAYS,
         "epss_jump": EPSS_JUMP, "reach_products": [REACH_PRODUCT_POINTS, REACH_PRODUCT_FULL],
         "reach_open": [REACH_OPEN_POINTS, REACH_OPEN_FULL], "no_cvss_share": NO_CVSS_SHARE,

@@ -193,3 +193,51 @@ steps:
     sources:
       - https://github.com/craftcms/cms/security/advisories/GHSA-qcvp-ggx3-97r6
     checked: 2026-12-31
+  CVE-2026-26980:
+    before: >-
+      Have the proxy in front block Content API requests whose filter contains slug:[ or slug%3A%5B.
+      The advisory warns that this can break real requests.
+    after: >-
+      Replace the Admin API keys, look for scripts that were added to articles, and keep the Admin
+      API log for at least 30 days.
+    sources:
+      - https://github.com/TryGhost/Ghost/security/advisories/GHSA-w52v-v783-gw97
+      - https://www.thaicert.or.th/?p=14359
+    checked: 2026-12-31
+  CVE-2026-53787:
+    before: >-
+      Stop the web server from running PHP in pub/media.
+    after: >-
+      Look in pub/media/amasty_checkout for scripts. The new version changes the upload interface,
+      so test the checkout.
+    sources:
+      - https://sansec.io/research/amasty-order-attributes-file-upload
+    checked: 2026-12-31
+  CVE-2023-54391:
+    before: >-
+      Keep the web interface (port 8006) off the internet. Proxmox gives a one-line stopgap for
+      version 7, which is no longer supported.
+    patch: >-
+      Move to a supported release: Proxmox VE 7 gets no fix.
+    sources:
+      - https://forum.proxmox.com/threads/proxmox-virtual-environment-security-advisories.149331/page-4
+    checked: 2026-12-31
+  CVE-2026-58115:
+    before: >-
+      Secure Node-RED as its own guide says, or uninstall it.
+    sources:
+      - https://cert-portal.siemens.com/productcert/html/ssa-834709.html
+    checked: 2026-12-31
+  CVE-2026-49980:
+    before: >-
+      Start remote control with a login (--rc-user and --rc-pass, or --rc-htpasswd), or keep it on
+      the machine's own address.
+    sources:
+      - https://github.com/rclone/rclone/security/advisories/GHSA-qw24-gh76-8rvv
+    checked: 2026-12-31
+  CVE-2026-0826:
+    before: >-
+      Switch ICE off where it is on. It is off by default.
+    sources:
+      - https://www.rapid7.com/blog/post/ve-cve-2026-0826-critical-unauthenticated-stack-buffer-overflow-hp-poly-vvx-trio-voip-phones-fixed
+    checked: 2026-12-31

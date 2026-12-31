@@ -630,6 +630,7 @@ def cmd_sweep(args) -> int:
     from datetime import date, timedelta
     from . import candidates as candidates_mod
     from . import sweep
+    from .build import load_assertions
     path = DATA / "spine" / "lookup.json"
     lookup = json.loads(path.read_text(encoding="utf-8"))["cves"] if path.exists() else {}
     if not lookup:
@@ -650,7 +651,25 @@ def cmd_sweep(args) -> int:
         for x in rows:
             where = f"{x['component']}: " if x["component"] else ""
             print(f"  {x['id']} {x['published']} [{x['score']:.1f}, {'+'.join(x['armed'])}] {where}{x['product']}: {x['summary']}")
+    # VulnCheck's word counts as exploitation by itself (CONTRIBUTING.md), so these are leads whatever tools are public.
+    called = sweep.called(catalog_mod.load(), cands, DATA, {c for r in load_assertions(DATA) if r.get("exploitation") == "exploited" for c in r["cves"]})
+    show = called if args.all else [x for x in called if x["component"] or x["published"] >= (date.today() - timedelta(days=14)).isoformat()]
+    print(f"called exploited in VulnCheck's own CVE records, rated 7.0 or higher, not in CISA KEV: {len(called)}"
+          + (f"; {len(show)} in a listed product or published in the last 14 days (--all lists them)" if len(show) < len(called) else ""))
+    for x in show:
+        where = f"{x['component']}: " if x["component"] else ""
+        print(f"  {x['cve']} {x['published']} [{x['score']}{', seen ' + x['seen'] if x['seen'] else ''}] {where}{x['vendor']} {x['product']}")
     return 2 if unread and not n else 0
+
+
+def cmd_shadow(args) -> int:
+    """Compare the score with a second set of weights in the background (shadow.py): settle and record what is due, then print where it stands."""
+    from datetime import date
+    from . import shadow
+    ok = True if args.show else shadow.run(DATA, date.today().isoformat())
+    cards = json.loads((DOCS_DATA / "cves.json").read_text(encoding="utf-8"))["cves"]
+    print("\n".join(shadow.report(shadow.load(DATA / "history" / shadow.FILE), cards, date.today().isoformat())))
+    return 0 if ok else 1
 
 
 def cmd_feeds(args) -> int:
@@ -770,6 +789,9 @@ def cmd_enrich(args) -> int:
     out = enrich.run(cves, previous, today, records, watch=watch, full=full)
     path.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     # The same downloads, for every CVE rather than the watchlist's: what the site's CVE lookup reads.
+    from . import cvebase
+    if said := cvebase.read_vulncheck(DATA):
+        full["vc"] = {r["cve"]: {"added": r["seen"] or r["published"], **({"seen": r["seen"]} if r["seen"] else {})} for r in said}
     lpath = spine / "lookup.json"
     index = enrich.lookup_index(json.loads(lpath.read_text(encoding="utf-8")) if lpath.exists() else {}, full, out["kev"].get("version", ""))
     lpath.write_text(enrich.dump_lookup(index), encoding="utf-8")
@@ -845,9 +867,9 @@ def cmd_spine(args) -> int:
         if read:
             n = libraries.write_nvd(DATA, ranges, projects, whole=args.nvd != "modified" and len(read) == len(names))
             print(f"libraries: affected versions of {len(projects)} projects from NVD, {n} rows")
-    base, few, rejected = [], [], []
+    base, few, rejected, vulncheck = [], [], [], []
     out, stats = cvelist.build(Path(args.cves) if args.cves else None, kev, min_cves=args.min_cves, nvd=nvd,
-                               before=cvebase.read(DATA), base=base, few=few, rejected=rejected)
+                               before=cvebase.read(DATA), base=base, few=few, rejected=rejected, vulncheck=vulncheck)
     if base:
         held = sum(1 for y in cvebase.years(DATA) for _ in cvebase.read_year(DATA, y))
         if len(base) < 0.98 * held:
@@ -856,6 +878,7 @@ def cmd_spine(args) -> int:
         cvebase.write(DATA, base)
         cvebase.write_rejected(DATA, rejected)
         cvelist.write_few(DATA, few)
+        cvebase.write_vulncheck(DATA, vulncheck)
         print(f"cves: {len(base)} published CVEs, {sum(1 for r in base if r['score'])} with a score, "
               f"{sum(1 for r in base if r['basis'].endswith('n'))} of those from NVD; {len(rejected)} withdrawn; "
               f"{len(few)} products that fewer than {args.min_cves} CVEs name")
@@ -1001,6 +1024,9 @@ def main(argv: list[str] | None = None) -> int:
     sw.add_argument("--since", help="publication date to go back to (default: a year ago)")
     sw.add_argument("--all", action="store_true", help="also list those in products that are not on the watchlist")
     sw.set_defaults(fn=cmd_sweep)
+    sh = sub.add_parser("shadow", help="compare the score with a second set of weights in the background; changes nothing on the site")
+    sh.add_argument("--show", action="store_true", help="only print where the comparison stands")
+    sh.set_defaults(fn=cmd_shadow)
     sp = sub.add_parser("security-pages", help="list the advisory pages to read for watchlist components OSV does not cover")
     sp.set_defaults(fn=cmd_security_pages)
     cd = sub.add_parser("candidates", help="list the candidates the daily watch searches today, and the dormant ones")

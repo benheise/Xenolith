@@ -811,7 +811,7 @@ candidates:
       accepts connections without an Origin header; fixed in 6.4.2, 7.3.2 and 8.0.5. CISA's
       assessment marks it "poc", but no public exploit code was found (a CVE Reports write-up only
       labels it). CVE-2026-39365 (6.3) and CVE-2025-30208 (5.3) are rated medium, below the bar;
-      VulnCheck's KEV lists CVE-2026-39365 and F5 Labs saw CVE-2025-30208 among the requests of the
+      VulnCheck's KEV lists CVE-2026-39365 (which counts since 31 December 2026, but the bar is 7.0) and F5 Labs saw CVE-2025-30208 among the requests of the
       August 2026 campaign, but neither is in CISA KEV. Added 18 December: CVE-2026-53571 (June
       2026, 8.2 in CVSS 4.0, network, no login), on Windows the dev server returns files that
       server.fs.deny should block, such as .env, through NTFS alternate paths; fixed in 6.4.3,
@@ -2426,24 +2426,6 @@ candidates:
       - https://www.vulncheck.com/blog/pwning-the-ai-stack
       - https://www.ibm.com/support/pages/node/7294467
 
-  - id: langflow-vulncheck-reported
-    name: "Langflow flaws that VulnCheck's table calls exploited"
-    cves: [CVE-2024-37014, CVE-2026-21445, CVE-2026-33497, CVE-2026-55450]
-    component: langflow
-    status: needs-decision
-    why: >-
-      VulnCheck's post of 2026 lists them as reported exploited in the wild, but says nothing about who saw it or on
-      what; only three other flaws in the table are tied to its own decoys. CrowdSec says its sensors saw CVE-2026-21445 used
-      from 9 April 2026 and attempts on CVE-2026-33497 from 19 August. None is in CISA KEV.
-    recheck: >-
-      Ben: does an entry in VulnCheck's list count without a description of the attack? If so, add them to `langflow`.
-    since: 2026-12-31
-    checked: 2026-12-31
-    sources:
-      - https://www.vulncheck.com/blog/pwning-the-ai-stack
-      - https://www.crowdsec.net/vulntracking-report/cve-2026-21445-langflow-authentication-bypass-exploitation
-      - https://www.crowdsec.net/vulntracking-report/cve-2026-33497-langflow-path-traversal
-
   - id: servers-2026-public-exploits
     name: "Cacti, LiteLLM and OpenEMR flaws of 2026 with a public exploit and no reported attack"
     cves: [CVE-2026-39938, CVE-2026-49468, CVE-2026-24898]
@@ -2462,3 +2444,252 @@ candidates:
       - https://github.com/Cacti/cacti/security/advisories/GHSA-rm7p-qcqm-x5m6
       - https://github.com/BerriAI/litellm/security/advisories/GHSA-4xpc-pv4p-pm3w
       - https://github.com/openemr/openemr/security/advisories/GHSA-qwff-3mw7-7rc7
+
+  # The rest of the sweep of 31 December 2026: products that aren't on the watchlist.
+  - id: sweep-servers-identity-2026
+    name: "Open-source identity servers from the sweep: Zitadel and OpenAM"
+    cves: [CVE-2026-110796, CVE-2026-33439]
+    status: not-exploited
+    why: >-
+      Zitadel (account takeover through passkey enrolment) and OpenAM (code execution through a saved session). All
+      are critical and open without a login, with a public exploit. An open-source server needs exploitation. None
+      is in CISA KEV or called exploited in VulnCheck's own CVE records, and no confirmation by a vendor, a CERT or
+      an incident responder was found. VulnCheck's full list wasn't read. Counts from Shadowserver's and
+      Previdian's sensors set no level.
+    recheck: >-
+      CISA KEV, VulnCheck's list, or a vendor, national CERT or incident responder that names one of them as
+      attacked.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-110796
+      - https://www.cve.org/CVERecord?id=CVE-2026-33439
+
+  - id: sweep-servers-business-2026
+    name: "Open-source business servers from the sweep"
+    cves: [CVE-2026-156125, CVE-2026-157914, CVE-2026-48611, CVE-2026-30849, CVE-2026-32248, CVE-2026-30965,
+           CVE-2026-53595, CVE-2026-28289, CVE-2026-45140, CVE-2026-46364, CVE-2026-114516, CVE-2026-100382,
+           CVE-2026-100397, CVE-2026-50160, CVE-2025-71243]
+    status: not-exploited
+    why: >-
+      Snipe-IT, Lucee, phpBB, MantisBT, Parse Server, FreeScout, Chamilo, phpMyFAQ, Etherpad, MediaWiki's
+      ExternalData extension, Rucio, Hoppscotch and SPIP's Saisies plugin. All are critical and open without a
+      login, with a public exploit. An open-source server needs exploitation. None is in CISA KEV or called
+      exploited in VulnCheck's own CVE records, and no confirmation by a vendor, a CERT or an incident responder
+      was found. VulnCheck's full list wasn't read. Counts from Shadowserver's and Previdian's sensors set no
+      level.
+    recheck: >-
+      CISA KEV, VulnCheck's list, or a vendor, national CERT or incident responder that names one of them as
+      attacked.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-156125
+      - https://www.cve.org/CVERecord?id=CVE-2026-157914
+      - https://www.cve.org/CVERecord?id=CVE-2026-48611
+      - https://www.cve.org/CVERecord?id=CVE-2026-30849
+      - https://www.cve.org/CVERecord?id=CVE-2026-32248
+      - https://www.cve.org/CVERecord?id=CVE-2026-53595
+
+  - id: sweep-servers-data-ai-2026
+    name: "Open-source data and AI servers from the sweep"
+    cves: [CVE-2026-26190, CVE-2026-44551, CVE-2026-27960, CVE-2026-41042, CVE-2026-41492, CVE-2026-34976,
+           CVE-2026-24207, CVE-2026-123270, CVE-2025-71334, CVE-2026-37004, CVE-2026-30623, CVE-2026-26216,
+           CVE-2026-53753, CVE-2026-56265, CVE-2026-22778, CVE-2026-53998, CVE-2026-90898, CVE-2026-61808,
+           CVE-2026-61740]
+    status: not-exploited
+    why: >-
+      Milvus, Open WebUI, OpenCTI, Apache Gravitino, Dgraph, Flowise, LiteLLM, Crawl4AI, vLLM, Arize Phoenix,
+      Bifrost, LightRAG, NVIDIA Triton Inference Server and Redpanda Connect (streams mode). All are critical and
+      open without a login, with a public exploit. An open-source server needs exploitation. None is in CISA KEV or
+      called exploited in VulnCheck's own CVE records, and no confirmation by a vendor, a CERT or an incident
+      responder was found. VulnCheck's full list wasn't read. Counts from Shadowserver's and Previdian's sensors
+      set no level.
+    recheck: >-
+      CISA KEV, VulnCheck's list, or a vendor, national CERT or incident responder that names one of them as
+      attacked. LiteLLM's go under `litellm`.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-26190
+      - https://www.cve.org/CVERecord?id=CVE-2026-44551
+      - https://www.cve.org/CVERecord?id=CVE-2026-27960
+      - https://www.cve.org/CVERecord?id=CVE-2026-41042
+      - https://www.cve.org/CVERecord?id=CVE-2026-41492
+      - https://www.cve.org/CVERecord?id=CVE-2026-22778
+      - https://www.cve.org/CVERecord?id=CVE-2026-24207
+      - https://www.cve.org/CVERecord?id=CVE-2026-123270
+
+  - id: sweep-servers-operations-2026
+    name: "Open-source operations servers from the sweep"
+    cves: [CVE-2026-62252, CVE-2026-62253, CVE-2026-45695, CVE-2026-39339, CVE-2026-27604, CVE-2026-147791,
+           CVE-2026-64854]
+    status: not-exploited
+    why: >-
+      Homer (SIP capture), Kopia (backup), ChurchCRM, FOSSBilling, OpenL Studio and Versity Gateway. All are
+      critical and open without a login, with a public exploit. An open-source server needs exploitation. None is
+      in CISA KEV or called exploited in VulnCheck's own CVE records, and no confirmation by a vendor, a CERT or an
+      incident responder was found. VulnCheck's full list wasn't read. Counts from Shadowserver's and Previdian's
+      sensors set no level.
+    recheck: >-
+      CISA KEV, VulnCheck's list, or a vendor, national CERT or incident responder that names one of them as
+      attacked.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-62252
+      - https://www.cve.org/CVERecord?id=CVE-2026-45695
+      - https://www.cve.org/CVERecord?id=CVE-2026-147791
+
+  - id: paperclip-eu-list
+    name: "Paperclip: only the EU list calls it exploited"
+    cves: [CVE-2026-41679]
+    status: not-exploited
+    why: >-
+      Critical (code execution without a login). The EU's list calls it exploited, and Ben decided on 30 December
+      2026 that this list alone sets no level. Not in CISA KEV; VulnCheck's own records don't cover it.
+    recheck: >-
+      A second source: CISA KEV, VulnCheck's list, the vendor, a CERT or an incident responder.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-41679
+
+  - id: camel-coap-2026
+    name: "Apache Camel: headers through CoAP"
+    cves: [CVE-2026-33453]
+    status: not-exploited
+    why: >-
+      Critical, with a public exploit, but only in an application that uses the camel-coap component, and no stored
+      inventory lists it.
+    recheck: >-
+      An inventory that lists camel-coap, or a report of attacks.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-33453
+
+  - id: sweep-small-exploited-2026
+    name: "Exploited, but in products too small or too regional for the watchlist"
+    cves: [CVE-2026-28515, CVE-2026-28516, CVE-2026-28517, CVE-2026-29014, CVE-2026-22679, CVE-2023-7334,
+           CVE-2025-71284, CVE-2023-54419, CVE-2026-34234, CVE-2026-126752, CVE-2026-119757, CVE-2026-124002,
+           CVE-2026-23744, CVE-2026-25939, CVE-2025-69985, CVE-2025-69971]
+    status: out-of-scope
+    why: >-
+      openDCIM (VulnCheck's decoys were attacked; it counted fewer than 50 systems online), MetInfo (about 2,000
+      sites, mostly in China), Weaver E-cology, Changjetong T+, Synway SMG and nginxWebUI (sold or used mainly in
+      China), CtrlPanel (game hosting), Dagu, BTCPay Server (private use) Copeland XWEB EVO (retired; decoy
+      sightings only), MCPJam Inspector (a developer tool that VulnCheck's decoys see attacked) and FUXA (a
+      control-room interface with a few hundred systems online; VulnCheck's decoys saw CVE-2026-25939 used, nothing
+      is known of the other two). They are attacked or reported as attacked, but Ben's scope of 23 December 2026 is
+      software that might broadly affect an enterprise. The six that VulnCheck's own CVE records call exploited say
+      so on their CVE pages.
+    recheck: >-
+      Ben, if one of them runs at a customer; or a KEV listing, which puts it into the census by itself.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-28515
+      - https://www.cve.org/CVERecord?id=CVE-2026-29014
+      - https://www.cve.org/CVERecord?id=CVE-2026-22679
+      - https://www.cve.org/CVERecord?id=CVE-2023-7334
+      - https://www.cve.org/CVERecord?id=CVE-2026-124002
+      - https://docs.vulncheck.com/initial-access/2026-06-19
+      - https://www.vulncheck.com/blog/routinely-targeted-vulnerabilities-may-2026
+
+  - id: sweep-extensions-2026
+    name: "Extensions of Joomla, Drupal and WordPress from the sweep"
+    cves: [CVE-2026-102782, CVE-2026-65761, CVE-2026-57827, CVE-2026-10768, CVE-2026-23693]
+    status: out-of-scope
+    why: >-
+      Add-ons with few enterprise installations: OrdaSoft Simple Membership, Easy Store and RSFiles for Joomla,
+      LocalGov Workflows for Drupal and ElementsKit for WordPress (an open Mailchimp relay). Public exploit, no
+      confirmed attack.
+    recheck: >-
+      Exploitation in CISA KEV, or by a named incident responder at scale.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-57827
+      - https://www.cve.org/CVERecord?id=CVE-2026-23693
+
+  - id: sweep-dev-ai-tools-2026
+    name: "Developer and AI side tools from the sweep"
+    cves: [CVE-2026-140348, CVE-2026-57148, CVE-2026-137189, CVE-2026-63189, CVE-2026-75128, CVE-2026-111057,
+           CVE-2026-77244, CVE-2026-61560, CVE-2026-85688, CVE-2026-82456, CVE-2026-73034, CVE-2026-53976,
+           CVE-2026-46339, CVE-2026-49352, CVE-2026-59801, CVE-2026-58123, CVE-2026-59726, CVE-2026-33057,
+           CVE-2026-33340, CVE-2026-4810, CVE-2026-103956, CVE-2026-45087, CVE-2026-44262, CVE-2026-38360,
+           CVE-2026-42796, CVE-2026-25660, CVE-2026-67208, CVE-2026-47668, CVE-2026-56782, CVE-2026-69157]
+    status: out-of-scope
+    why: >-
+      Tools that a developer runs, sample projects and young AI front ends: PraisonAI, Jupyter MCP Server,
+      Dialoqbase, Langchain-Chatchat, Mercury, MCP servers for Atlassian, GitLab and Argo CD, TEN Framework,
+      DB-GPT, OpenChamber, 9Router, Hermes WebUI, Ruflo, Mesop, LoLLMs, Google's Agent Development Kit, AWS Loom,
+      Dalfox, Scramble, dash-uploader, Arelle, CodeChecker, Juggle, DbGate, Gorse and Atomic Server. Public
+      exploit, no confirmed attack, and no stored inventory lists them.
+    recheck: >-
+      Exploitation confirmed by CISA, VulnCheck, a vendor, a CERT or an incident responder, or an inventory that
+      lists one.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-77244
+      - https://www.cve.org/CVERecord?id=CVE-2026-4810
+      - https://www.cve.org/CVERecord?id=CVE-2026-82456
+
+  - id: sweep-tattile-2026
+    name: "Tattile number-plate cameras"
+    cves: [CVE-2026-26341]
+    status: out-of-scope
+    why: >-
+      Smart+, Vega and Basic cameras ship with a known password. Critical, with a public exploit, but road and
+      car-park equipment rather than something that might broadly affect an enterprise.
+    recheck: >-
+      Ben, if they run at a customer; or a KEV listing.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-26341
+
+  - id: sweep-small-projects-2026
+    name: "Small, home and hobby projects from the sweep"
+    cves: [CVE-2026-102738, CVE-2026-73969, CVE-2026-129171, CVE-2026-123807, CVE-2026-120442, CVE-2026-120201,
+           CVE-2026-116214, CVE-2026-116485, CVE-2026-108107, CVE-2026-97359, CVE-2026-54237, CVE-2026-54617,
+           CVE-2026-46670, CVE-2026-19264, CVE-2026-15733, CVE-2026-41452, CVE-2026-69083, CVE-2026-69084,
+           CVE-2026-69085, CVE-2026-58455, CVE-2026-54419, CVE-2026-49952, CVE-2026-53519, CVE-2026-44343,
+           CVE-2026-33670, CVE-2026-33478, CVE-2026-32767, CVE-2026-32985, CVE-2026-32760, CVE-2026-29058,
+           CVE-2026-28409, CVE-2026-28411, CVE-2026-23491, CVE-2026-27174, CVE-2026-27175, CVE-2026-27180,
+           CVE-2026-25505, CVE-2026-24479, CVE-2023-54335, CVE-2026-21891, CVE-2026-0650, CVE-2026-21875]
+    status: out-of-scope
+    why: >-
+      Public exploit, no confirmed attack by CISA, VulnCheck, a vendor, a CERT or an incident responder, and not
+      software that might broadly affect an enterprise: NPMplus, ansibleforms, NginxPulse, signalk-server,
+      ape-volo-admin, Jpom, maccms10, danmu_api, phpnuxbill, hfs2, wavelog, Launcher, yeswiki, postiz-app,
+      WGDashboard, laravel-crm, siyuan, dockwatch, PIAF-HMS, Discuz! X5.0, nezha, AVideo, Xerte Online Toolkits,
+      filebrowser, AVideo-Encoder, WeGIA, InvoicePlane, MajorDoMo, bambuddy, hustoj, eXtplorer, ZimaOS, Flagr,
+      clipbucket-v5.
+    recheck: >-
+      Exploitation confirmed by one of those, or Ben, if one of them runs at a customer.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-102738
+      - https://www.cve.org/CVERecord?id=CVE-2026-21875
+
+  - id: vulncheck-notes-2026
+    name: "Called exploited in VulnCheck's weekly notes of 2026: FortiSIEM, Flowise, Gradio, MLflow, Camunda, Docmost"
+    cves: [CVE-2025-64155, CVE-2025-8943, CVE-2025-26319, CVE-2026-28414, CVE-2026-116690, CVE-2026-109432, CVE-2025-57231]
+    status: follow-up
+    why: >-
+      Found while checking the sweep. VulnCheck's public notes say that they are on its list or used on its decoys, which counts
+      since Ben's decision of 31 December 2026. They still need their records, scores, fixed versions and scope read: FortiSIEM
+      (9.4, no login) and Flowise (9.8, no login) qualify by score.
+    recheck: >-
+      The next daily watch reads their advisories and adds those rated 7.0 or higher in a product within the scope.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://docs.vulncheck.com/initial-access/2026-01-16
+      - https://docs.vulncheck.com/initial-access/2026-03-06
+      - https://docs.vulncheck.com/initial-access/2026-06-05
+      - https://docs.vulncheck.com/initial-access/2026-10-30

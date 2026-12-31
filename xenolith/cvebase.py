@@ -53,6 +53,40 @@ def _ssvc(containers: dict) -> str:
     return ""
 
 
+VULNCHECK_TAG = "x_known-exploited-vulnerability"
+VULNCHECK_FILE = "vulncheck.tsv"          # in data/spine
+SEEN = re.compile(r"[Ee]xploitation evidence was[^.]*?\b(\d{4}-\d{2}-\d{2})")
+
+
+def vulncheck_row(record: dict) -> dict | None:
+    """What VulnCheck says in a CVE record of its own when it counts the flaw as exploited, or None.
+
+    VulnCheck marks such records with a tag and often adds who saw the attack and when. Its full list needs an account, so this knows only the CVEs that
+    VulnCheck assigned itself. The same tag in another CNA's record is that CNA's word and doesn't count here."""
+    cna = (record.get("containers") or {}).get("cna") or {}
+    if (cna.get("providerMetadata") or {}).get("shortName") != "VulnCheck" or VULNCHECK_TAG not in (cna.get("tags") or []):
+        return None
+    meta = record.get("cveMetadata") or {}
+    aff = next((a for a in cna.get("affected") or [] if named(a)), {})
+    said = " ".join(str(d.get("value") or "") for d in cna.get("descriptions") or [])
+    return {"cve": str(meta.get("cveId") or "").upper(), "published": str(meta.get("datePublished") or "")[:10], "score": _cvss(record.get("containers") or {})[0],
+            "seen": m[1] if (m := SEEN.search(said)) else "", "vendor": " ".join(str(aff.get("vendor") or "").split()), "product": " ".join(str(aff.get("product") or "").split())}
+
+
+def write_vulncheck(data_dir: Path, rows: list[dict]) -> None:
+    """One line per CVE: number, published, score, first seen, vendor, product."""
+    order = sorted(rows, key=lambda r: tuple(int(x) for x in r["cve"].split("-")[1:]))
+    (data_dir / "spine" / VULNCHECK_FILE).write_text("".join("\t".join(r[k] for k in VULNCHECK_FIELDS) + "\n" for r in order), encoding="utf-8")
+
+
+VULNCHECK_FIELDS = ("cve", "published", "score", "seen", "vendor", "product")
+
+
+def read_vulncheck(data_dir: Path) -> list[dict]:
+    path = data_dir / "spine" / VULNCHECK_FILE
+    return [dict(zip(VULNCHECK_FIELDS, line.split("\t"))) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
 def named(affected: dict) -> bool:
     """Whether an `affected` entry names a product, not a placeholder."""
     vendor, product = (str(affected.get(k) or "").strip().lower() for k in ("vendor", "product"))

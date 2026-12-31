@@ -265,10 +265,10 @@ def read_few(data_dir: Path) -> list[tuple[str, str, list[str]]]:
 
 def build(cve_dir: Path | None, kev_rows: list[dict], *, min_cves: int = 3, nvd: dict[str, tuple] | None = None,
           before: dict[str, dict] | None = None, base: list[dict] | None = None, few: list[tuple] | None = None,
-          rejected: list[str] | None = None) -> tuple[list[dict], dict]:
-    """(registry entries, counts). `nvd` and `before` are passed to cvebase.row. Three lists receive more: `base` the
-    row of every published CVE, `few` (supplier, product, CVEs) of each product with less than `min_cves`, and
-    `rejected` the IDs that the CVE Program has withdrawn."""
+          rejected: list[str] | None = None, vulncheck: list[dict] | None = None) -> tuple[list[dict], dict]:
+    """(registry entries, counts). `nvd` and `before` are passed to cvebase.row. Four lists receive more: `base` the
+    row of every published CVE, `few` (supplier, product, CVEs) of each product with less than `min_cves`,
+    `rejected` the IDs that the CVE Program has withdrawn, and `vulncheck` what VulnCheck's own records call exploited."""
     kev_ids = {r["cveID"].upper() for r in kev_rows}
     kev_added = {r["cveID"].upper(): r.get("dateAdded", "") for r in kev_rows}
     agg: dict[str, dict] = {}
@@ -306,6 +306,8 @@ def build(cve_dir: Path | None, kev_rows: list[dict], *, min_cves: int = 3, nvd:
             row = cvebase.row(rec, nvd, before)
             if base is not None:
                 base.append(row)
+            if vulncheck is not None and (said := cvebase.vulncheck_row(rec)):
+                vulncheck.append(said)
             short = row["cna"]
             stats["records"] += 1
             if short in cvebase.REPOSITORY_CNAS:

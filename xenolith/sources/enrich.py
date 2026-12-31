@@ -54,7 +54,7 @@ RECHECK_DAYS = 7                   # how often the Vulnrichment repository copy 
 REF_TAGS = {"exploit": "exploit", "patch": "patch", "vendor-advisory": "advisory"}
 REF_LIMIT = 3
 INDEX_MIN_ENTRIES = 1000            # Metasploit, Nuclei and the EU list each hold thousands; fewer means a broken answer, not news
-LOOKUP_KEYS = ("k", "m", "u", "eu")      # what lookup_index keeps per CVE
+LOOKUP_KEYS = ("k", "m", "u", "eu", "vc")      # what lookup_index keeps per CVE
 
 
 def is_cve(text: str) -> bool:
@@ -203,7 +203,7 @@ def lookup_index(previous: dict, full: dict[str, dict], kev_version: str = "") -
     """What the site's CVE lookup needs about every CVE, not just the watchlist: {"kev": edition, "cves": {cve: entry}}.
 
     An entry holds "k" (CISA KEV), "m" (Metasploit modules), "u" (Nuclei template) and "eu" (on the
-    EU exploited list through an EU source, not as a copy of KEV). `full` has the sources read in
+    EU exploited list through an EU source, not as a copy of KEV), "vc" (VulnCheck's own CVE record calls it exploited). `full` has the sources read in
     this run; one that could not be read keeps what `previous` held. Exploit-DB is left out: its
     index is GPL-2.0, and copying all of it is a different thing from naming a watchlist CVE's entries.
     """

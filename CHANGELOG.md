@@ -18,6 +18,23 @@ Five improvements after CyberScoop's article on patch priorities, at Ben's reque
 - **A backtest** over 2025 and 2026 (`tools/backtest.py`). As a forecast of CISA's next listings the score beats EPSS and CVSS alone, and
   doesn't beat the simple rule "new flaws, by EPSS". The weights stay. Results and limits: SCORING.md, "The backtest".
 
+## 2026-12-31: VulnCheck's word counts, the swept flaws sorted, and a second set of weights in the background
+
+Three decisions of Ben's after the sweep and the backtest.
+
+- **VulnCheck's list makes a flaw "exploited" by itself.** Langflow CVE-2026-55450, CVE-2026-21445, CVE-2026-33497 and CVE-2024-37014,
+  SugarCRM CVE-2025-25034 and WinRAR CVE-2014-125119 are marked so. The CVE pages of the 226 flaws that VulnCheck's own CVE records call
+  exploited say it too, and `sweep` lists those that nobody has sorted.
+- **From VulnCheck's public weekly notes**, five more in listed products: ActiveMQ CVE-2026-40466, Gogs CVE-2026-52806, Jenkins
+  CVE-2026-53435, N-central CVE-2025-11700 and a second Gotenberg flaw. FortiSIEM, Flowise and five others wait in `candidates.yaml`.
+- **The sweep's 161 flaws in products that weren't listed are sorted.** Twenty-two go on. Attacked: Ghost, Nginx UI, SPIP, Proxmox VE, Issabel,
+  Conductor, Gotenberg and Amasty Order Attributes for Magento; attempts seen: Budibase (a second flaw of its was used). Kestra's has the
+  same cause as one in CISA KEV. With a public exploit and no confirmed attack: Chef Automate, SIMATIC IoT2050, HP Poly and Grandstream
+  phones, UniFi Network Application, Advantech IoTSuite, rclone (three) and Rails. The other 139 are in `candidates.yaml`, each group with
+  its reason.
+- **A second set of weights** (20/25/20/35) is compared with the score on CISA's coming listings, every 30 days. It changes nothing on
+  the site. SCORING.md, "The second weights", says beforehand what a result would mean.
+
 ## 2026-12-30: Daily watch, evening
 
 - **New on the watchlist, exploited:** SOGo CVE-2026-160795 (a file read with no login, also in mailcow; Alinto and mailcow

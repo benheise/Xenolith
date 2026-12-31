@@ -1168,8 +1168,6 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     epss_high=(epss.get("highs") or {}).get(cve), sight=en.get("sight"), xp=en.get("x"), sold=sold,
                     cvss_vector=(det.get("cvss") or {}).get("vector"))
                 card["sc"] = scoring.score(**common)
-                if scoring.SHADOW:
-                    card["sc2"] = scoring.score(**common, method=scoring.SHADOW)["t"]
     # Daily EPSS scores for the trend chart on each card, and each card's change over 1, 7 and 30 days.
     from .sources import epss as epss_source
     if daily.get("dates"):
