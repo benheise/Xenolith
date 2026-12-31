@@ -366,7 +366,7 @@ To add a feed, read its robots.txt and terms, add an entry, and run `python -m x
 
 **Report a wrong statement.** Open an issue with the product, the statement, and a link to the vendor's current advisory.
 
-**Code.** The pipeline is Python with two dependencies (PyYAML and pypdf; standard library otherwise). The tests need pytest (`pip install -r requirements-dev.txt`, then `python -m pytest -q`). Add a test for any parser or rule you change.
+**Code.** The pipeline is Python with two dependencies (PyYAML and pypdf; standard library otherwise). The tests need pytest (`pip install -r requirements-dev.txt`, then `python -m pytest -q`). Those of the site's pages, in `tests/test_census_browser.py`, also need a built site, Playwright and a browser: `python -m xenolith build`, `pip install "playwright>=1.60,<2"`, then `XENOLITH_CHROMIUM=/path/to/chrome python -m pytest -q tests/test_census_browser.py`. Without Playwright they are skipped; the pull request check runs them. Add a test for any parser, rule or page you change.
 
 ## Before you open the pull request
 

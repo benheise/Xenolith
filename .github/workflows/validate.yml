@@ -46,3 +46,14 @@ jobs:
 
       - name: The site's pages show the known answers
         run: python -m xenolith audit --site docs
+
+      # In the runner's own Chrome, on the site built above. The step "Tests" skips these for want of Playwright, and so does the job "test"
+      # in refresh.yml: a publish doesn't wait for a browser. Here a browser that is missing or doesn't start is an error.
+      - name: The site's pages work in a browser
+        timeout-minutes: 5
+        env:
+          XENOLITH_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          pip install "playwright>=1.60,<2"
+          "$XENOLITH_CHROMIUM" --version
+          python -m pytest -v -rs tests/test_census_browser.py

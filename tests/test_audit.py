@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -664,6 +665,24 @@ def test_nothing_is_merged_kept_or_published_before_the_checks():
     refresh, publish = steps("refresh.yml", "refresh"), steps("refresh.yml", "publish")
     assert at(refresh, "xenolith statements") < at(refresh, "audit --follow") < at(refresh, "xenolith build") < at(refresh, "git commit")
     assert at(publish, "xenolith build") < at(publish, "audit --site docs") < at(publish, "upload-pages-artifact") < at(publish, "deploy-pages") < at(publish, "page_url")
+
+
+def test_the_pages_are_tested_in_a_browser_and_a_missing_one_is_an_error(tmp_path):
+    steps = jobs("validate.yml")["validate"]["steps"]
+    built, tested = (next(n for n, s in enumerate(steps) if text in str(s.get("run"))) for text in ("tools/check_moved.py", "tests/test_census_browser.py"))
+    assert built < tested and steps[tested]["env"]["XENOLITH_CHROMIUM"] and not {"if", "continue-on-error"} & (steps[tested].keys() | jobs("validate.yml")["validate"].keys())
+    assert steps[tested]["run"].splitlines()[-1] == "python -m pytest -v -rs tests/test_census_browser.py"      # all of them, and what they say is what the step says
+    fake = tmp_path / "playwright"                                                    # it finds no browser, and this test needs neither Playwright nor one
+    fake.mkdir(), (fake / "__init__.py").touch()
+    (fake / "sync_api.py").write_text("""import contextlib, types
+def launch(executable_path=None, **_): raise Exception(f"no browser at {executable_path}")
+@contextlib.contextmanager
+def sync_playwright(): yield types.SimpleNamespace(chromium=types.SimpleNamespace(launch=launch))
+""")
+    for named, ends, said, never in ("/no/browser", 1, "no browser at /no/browser", "skipped"), ("", 0, "1 skipped", "error"):      # 1: a test failed
+        run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_census_browser.py", "-k", "hidden_button"], cwd=ROOT,
+                             env={**os.environ, "PYTHONPATH": str(tmp_path), "XENOLITH_CHROMIUM": named}, capture_output=True, text=True)
+        assert run.returncode == ends and said in run.stdout and never not in run.stdout, run.stdout
 
 
 def test_a_deploy_that_misses_its_upload_is_tried_once_more(tmp_path, monkeypatch):

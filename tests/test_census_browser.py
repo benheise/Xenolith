@@ -1,22 +1,27 @@
 """The census pages in a real browser: selecting a statement, filtering, paging.
 
-Runs where Playwright and its Chromium are installed (a developer's machine; `pip install playwright
-&& playwright install chromium`) and is skipped elsewhere, CI included. Everything is served from
-the working tree on the loopback interface; nothing outside it is contacted.
+Runs on a built site (`python -m xenolith build`), in the browser that XENOLITH_CHROMIUM names or in Playwright's own
+(`python -m playwright install chromium`). Without either it is skipped. The check of pull requests names one, and then a
+browser that is missing or doesn't start is an error. Everything is served from the working tree on the loopback interface. The
+browser knows no other host, so nothing outside is contacted, and a page that tries to reach one fails its test.
 """
 
 import contextlib
 import functools
 import http.server
+import importlib
 import json
+import os
 import re
 import threading
 from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
-sync_api = pytest.importorskip("playwright.sync_api")
+CHROMIUM = os.environ.get("XENOLITH_CHROMIUM")
+sync_api = importlib.import_module("playwright.sync_api") if CHROMIUM else pytest.importorskip("playwright.sync_api")
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 
 
@@ -34,8 +39,11 @@ def site():
 def browser():
     with sync_api.sync_playwright() as p:
         try:
-            b = p.chromium.launch()
+            # Chrome asks accounts.google.com for something whenever it starts. Here it finds no host but this one.
+            b = p.chromium.launch(executable_path=CHROMIUM or None, args=["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"])
         except Exception as e:                                                   # the package without its browser
+            if CHROMIUM:
+                raise
             pytest.skip(f"Chromium is not installed for Playwright: {e}")
         yield b
         b.close()
@@ -45,11 +53,26 @@ def browser():
 def page_at(browser, width, height=1000):
     ctx = browser.new_context(viewport={"width": width, "height": height})
     page = ctx.new_page()
-    errors = []
+    errors, outside = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    ctx.on("request", lambda r: outside.append(r.url) if urlsplit(r.url).hostname not in (None, "127.0.0.1") else None)
+    ctx.on("console", lambda m: outside.append(m.text) if "Content Security Policy" in m.text else None)      # what the page's own policy refuses never becomes a request
     yield page
     ctx.close()
-    assert not errors, errors
+    assert not errors and not outside, (errors, outside)
+
+
+def wait_for(page, held):
+    """Until the page has asked for the file that a test holds back, for 30 seconds at most."""
+    for _ in range(3000):
+        if held:
+            return
+        page.wait_for_timeout(10)
+    raise AssertionError("the page never asked for the file")
+
+
+def products():
+    return json.loads((DOCS / "data" / "products.json").read_text(encoding="utf-8"))
 
 
 def a_product(pred):
@@ -65,6 +88,17 @@ def a_product(pred):
             if pred(mine):
                 return key
     return best
+
+
+def test_a_request_to_another_host_fails_the_test(site, browser):
+    """Both kinds: a host that the page's policy allows (the lookup asks it about a CVE off the watchlist), and one that it refuses."""
+    with pytest.raises(AssertionError, match="raw.githubusercontent.com"), page_at(browser, 1440) as page:
+        with page.expect_request("https://raw.githubusercontent.com/**"):
+            page.goto(site + "#v=CVE-2018-1000001")
+    with pytest.raises(AssertionError, match="other.example"), page_at(browser, 1440) as page:
+        page.goto(site + "#score")
+        with page.expect_console_message(lambda m: "Content Security Policy" in m.text):
+            page.evaluate("fetch('https://other.example/x').catch(() => 0)")
 
 
 def test_selecting_a_statement_shows_it_beside_the_table_or_under_its_row(site, browser):
@@ -122,19 +156,19 @@ def test_product_filters_hide_rows_and_a_reopened_row_opens_at_once(site, browse
 
 
 def test_a_hidden_button_is_not_drawn(site, browser):
-    key = a_product(lambda rows: False) or "palo-alto-networks/panorama"
+    key = max(products(), key=lambda p: p["n"])["k"]                              # more than 50 statements, or there is no button
     with page_at(browser, 1440) as page:
         page.goto(site + "#p=" + key)
         page.wait_for_selector("#prows tr[data-i]")
-        if page.locator("#pst-all").count():
-            page.click("#pst-all")
-            assert not page.is_visible("#pst-all")
-            assert page.locator("#prows tr[data-i][hidden]").count() == 0
+        assert page.locator("#prows tr[data-i][hidden]").count()
+        page.click("#pst-all")
+        assert not page.is_visible("#pst-all")
+        assert page.locator("#prows tr[data-i][hidden]").count() == 0
 
 
 def test_old_product_address_opens_the_current_page(site, browser):
     key = a_product(lambda rows: True)
-    name = next(p["p"] for p in json.loads((DOCS / "data" / "products.json").read_text(encoding="utf-8")) if p["k"] == key)
+    name = next(p["p"] for p in products() if p["k"] == key)
     with page_at(browser, 1440) as page:
         page.route("**/data/moved.json", lambda r: r.fulfill(json={"old/name": key}))
         page.goto(site + "#p=old%2Fname")
@@ -289,8 +323,7 @@ def test_a_page_that_loads_late_is_not_drawn_over_the_next_one(site, browser, an
             page.get_by_role("heading", level=1).wait_for()
             page.evaluate("() => { const load = loadJSON; window.loads = [productsReady.catch(() => 0)]; loadJSON = path => { const job = load(path); loads.push(job.catch(() => 0)); return job; }; }")
             page.evaluate("h => { location.hash = h; }", address)
-            while not held:
-                page.wait_for_timeout(10)
+            wait_for(page, held)
             page.evaluate("location.hash = '#score'")
             page.wait_for_function("() => document.title.startsWith('How the threat score works')")
             before = page.evaluate(drawn)
@@ -306,7 +339,7 @@ def test_a_search_says_that_it_is_searching(site, browser):
     with acme(site, browser, lambda r: held.append(r)) as page:
         page.evaluate("location.hash = '#q=box'")
         page.wait_for_function("() => document.querySelector('#status').textContent === 'Searching…'")
-        while not held: page.wait_for_timeout(20)
+        wait_for(page, held)
         held.pop().fulfill(json=LONGER)
         page.get_by_role("heading", name="Also in CVE records").wait_for()
         assert "2 products" in page.inner_text("#status")
@@ -375,8 +408,7 @@ def test_a_product_known_by_its_releases_leads_to_them(site, browser):
 
 
 def test_the_watchlists_own_count_stands_where_no_feed_speaks(site, browser):
-    products = json.loads((DOCS / "data" / "products.json").read_text(encoding="utf-8"))
-    key = next(p["k"] for p in products if p["c"] and not p.get("vs"))
+    key = next(p["k"] for p in products() if p["c"] and not p.get("vs"))
     with page_at(browser, 1440) as page:
         page.goto(site + "#p=" + key.replace("/", "%2F"))
         page.wait_for_selector(".kpis")
@@ -526,10 +558,11 @@ def test_enter_right_after_typing_opens_the_result(site, browser):
 
 
 def test_a_package_repository_is_not_called_the_vendors_notices(site, browser):
-    key = a_product(lambda rows: any(r["e"] == "package-index" for r in rows))
-    if not key:
-        pytest.skip("no product in the built data has only a package repository")
+    """Only two products have such statements today, so another one's are made into them."""
+    key = next(p["k"] for p in products() if p.get("inv") and p["c"])
     with page_at(browser, 1440) as page:
+        for folder in ("components", "inventory"):
+            page.route(f"**/data/{folder}/*.json", lambda r: r.fulfill(json=[{**row, "e": "package-index"} for row in r.fetch().json()]))
         page.goto(site + "#p=" + key)
         page.wait_for_selector("#prows tr[data-i]")
         page.wait_for_function("() => document.body.innerText.includes('What installing the product takes')")
