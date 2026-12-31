@@ -167,6 +167,28 @@ jobs:
         if: ${{ !inputs.quick }}
         run: python -m xenolith signals || echo "::warning::No threat or detection source could be read; keeping data/signals"
 
+      # A proposal for whoever keeps the watchlist: it changes no page and nothing in catalog/, so its failure stops nothing.
+      - name: Go through the watchlist's rules for every CVE
+        if: ${{ !inputs.quick }}
+        timeout-minutes: 20
+        continue-on-error: true
+        run: |
+          zip=$(find /tmp/cvelist -name '*.zip*' | head -1)
+          if [ -n "$zip" ]; then
+            python -m xenolith triage --notes --scores --cves "$zip" --out /tmp/triage/all.tsv
+          else
+            echo "::warning::No CVE archive, so data/triage is yesterday's"
+          fi
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f   # v6.0.0
+        if: ${{ !inputs.quick }}
+        continue-on-error: true
+        with:
+          name: triage
+          path: /tmp/triage/all.tsv.gz
+          if-no-files-found: ignore
+          retention-days: 7
+
       # Every 30 days, otherwise nothing. It changes no score and no page, so its failure stops nothing.
       - name: Compare the score with a second set of weights in the background
         if: ${{ !inputs.quick }}
