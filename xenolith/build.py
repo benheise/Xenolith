@@ -633,28 +633,28 @@ def write_top15(out_dir: Path, threats: list[dict], today: str) -> None:
     (out_dir / "top15.csv").write_text(buf.getvalue(), encoding="utf-8")
 
 
-UNPATCHED_COLUMNS = ["rank", "cveID", "component", "product", "vulnerabilityName", "pointsWithoutRecency", "threatScore", "confirmedExploited", "confirmedBy",
-                     "knownRansomwareCampaignUse", "productsNoFixStated", "productsInReach", "role", "url"]
+NEXT_COLUMNS = ["position", "cveID", "component", "product", "vulnerabilityName", "threatScore", "exploitation", "confirmedExploited",
+                "knownRansomwareCampaignUse", "productsNoFixStated", "productsInReach", "role", "url"]
 
 
-def write_unpatched(out_dir: Path, rows: list[dict], today: str) -> None:
-    """unpatched.json and unpatched.csv: the second list of the Threats page (views.unpatched)."""
+def write_next(out_dir: Path, rows: list[dict]) -> None:
+    """next.json and next.csv: the list under the top 15 (views.next_in_line). A position is a place in this list, not a rank among all flaws."""
     import csv
     import io
-    flat = [{"rank": i, "cveID": r["v"], "component": r["c"], "product": r["head"][0], "vulnerabilityName": r["head"][-1], "pointsWithoutRecency": r["points"],
-             "threatScore": r["t"], "confirmedExploited": r["since"], "confirmedBy": "CISA KEV" if r["kev"] else "first report in the census",
-             "knownRansomwareCampaignUse": "Known" if r.get("rw") else "Unknown", "productsNoFixStated": r["u"], "productsInReach": r["n"],
-             "role": " ".join(r.get("role") or []), "url": f"{SITE_URL}#v={r['v']}"} for i, r in enumerate(rows, 1)]
-    (out_dir / "unpatched.json").write_text(json.dumps({
-        "title": "Xenolith: confirmed as exploited 15 to 90 days ago, outside the top 15", "dateReleased": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(flat), "home": SITE_URL,
-        "notes": f"Flaws confirmed as exploited {views.UNPATCHED_FROM} to {views.UNPATCHED_TO} days before {today} that are not in the top 15, by the threat score "
-                 "without its recency points (75 at most). Their news is old, which doesn't mean that they are patched; nobody has measured that for any of them.",
+    words = {"kev": "CISA KEV", "exploited": "reported exploited", "attempted": "attempts reported", "none": "none reported"}
+    flat = [{"position": i, "cveID": r["v"], "component": r["c"], "product": r["head"][0], "vulnerabilityName": r["head"][-1], "threatScore": r["t"],
+             "exploitation": words[r["state"]], "confirmedExploited": r.get("since", ""), "knownRansomwareCampaignUse": "Known" if r.get("rw") else "Unknown",
+             "productsNoFixStated": r["u"], "productsInReach": r["n"], "role": " ".join(r.get("role") or []), "url": f"{SITE_URL}#v={r['v']}"} for i, r in enumerate(rows, 1)]
+    (out_dir / "next.json").write_text(json.dumps({
+        "title": "Xenolith: next in line after the top 15", "dateReleased": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(flat), "home": SITE_URL,
+        "notes": f"The {EARLIER_LIMIT} highest threat scores outside the top 15, and up to {views.UNPATCHED_LIMIT} flaws confirmed as exploited {views.UNPATCHED_FROM} to {views.UNPATCHED_TO} days ago "
+                 "that are not in it either, picked by the score without its recency points. Each flaw once, by the threat score; other flaws can score between these. Old news doesn't mean patched; nobody has measured that for any of them.",
         "vulnerabilities": flat}, ensure_ascii=False, indent=1), encoding="utf-8")
     buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=UNPATCHED_COLUMNS, lineterminator="\n")
+    w = csv.DictWriter(buf, fieldnames=NEXT_COLUMNS, lineterminator="\n")
     w.writeheader()
     w.writerows({k: _csv_text(v) for k, v in r.items()} for r in flat)
-    (out_dir / "unpatched.csv").write_text(buf.getvalue(), encoding="utf-8")
+    (out_dir / "next.csv").write_text(buf.getvalue(), encoding="utf-8")
 
 
 SITE_URL = "https://benheise.github.io/Xenolith/"
@@ -1233,8 +1233,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     build_feeds(threats, out_dir, in_feed if len(in_feed) >= FEED_MIN else recent_changes[:FEED_MIN], cve_cards,
                 built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     write_top15(out_dir, threats, today)
-    still = views.unpatched(pool, threats, cve_cards, today)
-    write_unpatched(out_dir, still, today)
+    following = views.next_in_line(earlier, views.unpatched(pool, threats, cve_cards, today), threats, cve_cards)
+    write_next(out_dir, following)
     cut = (datetime.now(timezone.utc) - timedelta(days=CHANGES_DAYS)).strftime("%Y-%m-%d")
     page_changes = [{k: v for k, v in e.items() if k != "id_text"} for e in recent_changes if e["date"] >= cut][:CHANGES_MAX]
     (out_dir / "changes.json").write_text(json.dumps({"from": cut, "changes": page_changes}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1244,7 +1244,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         "threats": threats,
         "epss_date": epss.get("date", ""),
         "earlier": earlier,
-        "unpatched": {"from": views.UNPATCHED_FROM, "to": views.UNPATCHED_TO, "rows": still},
+        "next": {"from": views.UNPATCHED_FROM, "to": views.UNPATCHED_TO, "scores": EARLIER_LIMIT, "rows": following},
         "scoring": scoring.method(),
         "bod": bod.table(),
         "ssvc_tree": {"version": ssvc_tree.VERSION, "tree": ssvc_tree.table()},

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bAIB81pq96La+CVnXLfIRp2t81Qw65tjTqNPBqqC2/Q='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0oFIBd5RNl1HE+GbJn5VLvt2axZVTgZ9itfdmtWdV9o='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -1717,9 +1717,8 @@ function showScore() {
     </ul>
     <p>This is how a flaw ages off the top ${META.threats.length}: it loses recency points until newer flaws pass it. In a quiet fortnight, flaws from
       earlier in the quarter fill the remaining places.</p>
-    <p><b>Old news is not a patched system.</b> The points fall because the news does, not because everybody has patched. So the Threats page has a second list,
-      “more to check”: flaws confirmed as exploited ${(META.unpatched || {}).from} to ${(META.unpatched || {}).to} days ago that are not in the top ${META.threats.length},
-      by the score without its recency points. The score itself is unchanged.</p>
+    <p><b>Old news is not a patched system.</b> The points fall because the news does, not because everybody has patched. So "Next in line", under the
+      top ${META.threats.length}, also holds flaws confirmed as exploited ${(META.next || {}).from} to ${(META.next || {}).to} days ago, picked by the score without its recency points. The score itself is unchanged.</p>
     <p><b>The ${m.list_days}-day limit.</b> A flaw whose newest development is more than ${m.list_days} days old leaves the Threats list whatever its score, so the
       list stays current. It keeps its score, moves to "Next in line", and returns if something new happens, such as a KEV listing or a fresh exploitation report.
       If fewer than 15 flaws qualify, the list is shorter.</p>
@@ -3393,16 +3392,18 @@ function clearThreat() {
   if (pane) pane.innerHTML = `<h2 id="pane-h">No flaw selected</h2><p class="sub">No flaw in the list matches every filter.</p>`;
 }
 WIDE.addEventListener("change", () => { if ($("#detail") && app.querySelector(".thr tr.sel")) selectThreat(threatState.sel, false); });
-// Flaws that the news has left behind and patching probably hasn't (views.unpatched in the build).
-function unpatchedList() {
-  const u = META.unpatched || {}, rows = u.rows || [];
+// The one list under the table (views.next_in_line in the build): each flaw once, by the threat score.
+const NEXT_WORDS = { kev: "in CISA KEV", exploited: "reported exploited", attempted: "attempts reported", none: "no exploitation report" };
+function nextList() {
+  const u = META.next || {}, rows = u.rows || [];
   if (!rows.length) return "";
-  return `<details class="next" id="unpatched"><summary>${rows.length} more to check, confirmed as exploited ${u.from} to ${u.to} days ago</summary>
-    <p class="small muted">Exploited flaws outside the top ${(META.threats || []).length}, ranked by the same score without its recency points
-      (${100 - META.scoring.weights.recency} at most). Their news is old, but that doesn't mean they are patched: Verizon's 2026 breach report puts the median time to patch a flaw in CISA's list at 43 days, so half took longer. Nobody has measured these products. As a file:
-      <a href="data/unpatched.json">unpatched.json</a>, <a href="data/unpatched.csv" download>unpatched.csv</a>.</p>
-    <ol class="elist">${rows.map(r => `<li><span class="sc"><b>${Number(r.points).toFixed(1)}</b></span><div><a href="#v=${encodeURIComponent(r.v)}"><b>${esc(r.head[0])}: ${esc(r.head[1] || "")}</b></a> ${roleTags(r.role)}
-      <div class="small muted">${cveLink(r.v)}${r.more ? ` +${r.more} more` : ""} · ${r.kev ? "in CISA KEV" : "reported exploited"} since ${dateEl(r.since)}${r.rw ? " · ransomware known" : ""}${r.u ? ` · ${fmt(r.u)} product${r.u === 1 ? "" : "s"} with no fix stated` : ""} · threat score ${Number(r.t)}</div></div></li>`).join("")}</ol></details>`;
+  const hi = rows[0].t, lo = rows[rows.length - 1].t;
+  return `<details class="next" id="next"><summary>${rows.length} next in line, scored ${lo === hi ? lo : `${lo} to ${hi}`}</summary>
+    <p class="small muted">The ${u.scores} highest scores outside the top ${(META.threats || []).length}, and flaws confirmed as exploited ${u.from} to ${u.to} days ago that aren't in it either.
+      Those are easily forgotten: half the flaws in CISA's list take longer than 43 days to patch (Verizon, 2026). Each flaw is here once, by the same threat score; others can score between these. As a file:
+      <a href="data/next.json">next.json</a>, <a href="data/next.csv" download>next.csv</a>.</p>
+    <ol class="elist">${rows.map(r => `<li>${scoreChip(r.t, true)}<div><a href="#v=${encodeURIComponent(r.v)}"><b>${esc(r.head[0])}: ${esc(r.head[1] || "")}</b></a> ${roleTags(r.role)}
+      <div class="small muted">${cveLink(r.v)}${r.more ? ` +${r.more} more` : ""} · ${NEXT_WORDS[r.state]}${r.since ? ` since ${dateEl(r.since)}` : ""}${r.rw ? " · ransomware known" : ""}${r.u ? ` · ${fmt(r.u)} product${r.u === 1 ? "" : "s"} with no fix stated` : ""}</div></div></li>`).join("")}</ol></details>`;
 }
 function showThreats(tf, sel, ts) {
   const all = (META.threats || []).map((t, i) => ({ ...t, rank: i + 1 }));
@@ -3430,14 +3431,6 @@ function showThreats(tf, sel, ts) {
   const changes = META.changes || [], newest = changes.length ? changes[0].date : "";
   const fresh = changes.filter(e => e.date === newest).slice(0, 5);      // the build sends the day's events most telling kind first
   const freshHead = !newest ? "" : since && newest > since.day ? `What changed since ${when}` : `Latest changes, ${shortDate(newest)}`;
-  const earlier = (META.earlier || []);
-  const lo = Math.min(...earlier.map(t => (t.score || {}).t || 0)), hi = Math.max(...earlier.map(t => (t.score || {}).t || 0));
-  const earlierRows = earlier.map(t => {
-    const sc = t.score || {};
-    const why = t.level === "none" ? "No exploitation report" : sc.dev ? `Last development ${dateEl(sc.dev)}` : "";
-    return `<li>${scoreChip(sc.t, true)}<div><a href="#c=${encodeURIComponent(t.c)}"><b>${esc(t.title)}</b></a> <span class="small muted">${esc(t.component)}</span>
-      <div class="small muted">${why}${t.cves.length ? ` · ${t.cves.slice(0, 2).map(cveLink).join(" ")}${t.cves.length > 2 ? ` +${t.cves.length - 2}` : ""}` : ""}${t.products ? ` · ${fmt(t.products)} product${t.products === 1 ? "" : "s"} with statements` : ""}</div></div></li>`;
-  }).join("");
   app.innerHTML = `
     <div class="lead">
       <h1>The ${all.length} flaws that matter most right now</h1>
@@ -3475,10 +3468,7 @@ function showThreats(tf, sel, ts) {
         <div class="take"><span>This list as a file:</span><a href="data/top15.json">top15.json</a><a href="data/top15.csv" download>top15.csv</a>
           <span>Its changes as a feed:</span><a href="data/feed.xml">Atom</a><a href="data/feed.json">JSON Feed</a>
           <a href="#all">All ${scoredCves()}</a></div>
-        ${earlierRows ? `<details class="next"><summary>${earlier.length} next in line, scored ${lo === hi ? lo : `${lo} to ${hi}`}</summary>
-          <p class="small muted">The highest scores outside the list: flaws passed by newer ones, flaws whose last development is more than ${m.list_days} days old,
-            and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlierRows}</ol></details>` : ""}
-        ${unpatchedList()}
+        ${nextList()}
       </section>
       <aside class="pane fl" id="detail" aria-labelledby="pane-h" tabindex="-1"></aside>
     </div>`;
