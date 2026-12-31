@@ -36,8 +36,9 @@ Each part is rounded to one decimal place, and the total to a whole number with 
 **Confirmed exploitation.** Any one of these confirms that attackers are using the flaw:
 
 - a listing in CISA KEV;
-- a named vendor, CERT or incident responder reporting attacks, recorded in the census as an
-  `exploited` statement with its source;
+- a named vendor, CERT or incident responder reporting attacks, or VulnCheck's list of exploited flaws (Ben's decision, 31 December
+  2026), recorded in the census as an `exploited` statement with its source. A CVE record of VulnCheck's own that carries its mark for
+  exploited flaws counts in the CVE lookup without a statement;
 - CISA's own assessment of the CVE (SSVC Exploitation) saying `active`;
 - an EU source putting it on ENISA's exploited-vulnerabilities list.
 
@@ -248,8 +249,8 @@ even been published on the day, and 9 had no EPSS score yet, so 250 listings of 
   already. Of the 571 flaws CISA listed, 463 stood in it on a Monday after their listing and 8 on a Monday before it.
 - **The weights are not proven.** With 40/25/15 for exploitation, recency and severity as they are, 9 of 38 other divisions find more over
   1,000 places in both years; 20/25/35 and 20/30/30 find 56 instead of 38, but 3 instead of 4 in the top 15. That is the best of 38 tries
-  on 250 listings, and it is only about unconfirmed flaws, so it is a reason to run a second method beside this one (`SHADOW` in
-  `scoring.py`), not to change it. Whether to do so is Ben's decision.
+  on 250 listings, and it is only about unconfirmed flaws, so it changes nothing by itself. 20/25/35 now runs beside the score: see "The
+  second weights" below.
 - **The present top 15 doesn't hang on the exact weights.** Moving any one of the four by a quarter keeps 11 to 15 of it; reach matters most.
 - **What "More to check" is for:** in an average week 59 flaws had been listed 15 to 90 days before, and 56 of them were not in the top 15.
 
@@ -282,6 +283,26 @@ daily files, one for each Monday (`YYYY-MM-DD.csv.gz`). `--cves` is a table with
 score, whose it is (`c` the CNA, `a` CISA), vector, CISA's three answers and their date. `--msf` and `--nuclei` are
 `git log --first-parent -m --no-renames --format=@%cI --name-only --diff-filter=A` over the two projects. `--ssvc` is JSON: for each flaw in KEV, the versions
 in CISA's vulnrichment repository from before the listing, as `[commit day, exploitation, automatable, technical impact, timestamp]`.
+
+## The second weights
+
+Since 31 December 2026 a second division of the points runs in the background (Ben's request): 20 for exploitation, 25 for recency, 20 for
+reach and 35 for severity, against the score's 40, 25, 20 and 15. The backtest above picked it out of 38, so it needs a test on flaws
+that nobody knew about when it was picked. It changes no score, no list and no page.
+
+Every 30 days `python -m xenolith shadow` ranks every published CVE that CISA KEV doesn't list, in four orders: the score, the second
+weights, EPSS, and EPSS among the flaws of the last 90 days. The first 1,000 of each go into `data/history/second_weights.json`. Thirty
+days later it notes where CISA's new listings stood in each. The order is on file first, so nothing can leak back into it.
+
+**What would count, written down before the first result.** One look, at the snapshot that brings the listings to 200, which takes about 15
+months at 13 a month. The second weights are worth putting to Ben if they then have more of the listings in their top 1,000, by a margin
+whose 95% interval (paired, resampled by listing) leaves out zero, and no fewer in the top 100 and the top 15. Anything else leaves the
+score as it is and ends the comparison. Looking every month until it works would find a winner by chance about one time in ten. If
+the weights, the method or the rules of `shadow.py` change on the way, the count starts again.
+
+**What it can't show.** Reach is left out on both sides, as in the backtest. "No login needed" is read from CISA's "automatable", and EPSS
+once a week, not daily. And like the backtest it is about flaws that nobody has confirmed: it says nothing on how to order those that are
+already attacked, which is most of the top 15. On the first day the two top 1,000s shared 362 flaws.
 
 ## What the score does not know
 

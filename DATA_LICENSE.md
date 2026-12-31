@@ -20,7 +20,7 @@ What is stored are facts and links: which product, which component, which versio
 
 ## Every CVE (`data/cves/`)
 
-One line per published CVE, and the IDs that the CVE Program withdrew (`rejected.txt`). Dates, CNAs, scores and CISA's assessments are from the CVE Program's records ([CVE Terms of Use](https://www.cve.org/Legal/TermsOfUse)); so are the products named by only one or two CVEs (`data/spine/products_few.tsv`). Scores marked `n` and the CPE names are from NVD. This product uses data from the NVD API but is not endorsed or certified by the NVD.
+One line per published CVE, and the IDs that the CVE Program withdrew (`rejected.txt`). Dates, CNAs, scores and CISA's assessments are from the CVE Program's records ([CVE Terms of Use](https://www.cve.org/Legal/TermsOfUse)); so are the products named by only one or two CVEs (`data/spine/products_few.tsv`), and what VulnCheck's own CVE records call exploited (`data/spine/vulncheck.tsv`: the mark and the date in the public record, not a copy of the VulnCheck KEV list, which has terms of its own). Scores marked `n` and the CPE names are from NVD. This product uses data from the NVD API but is not endorsed or certified by the NVD.
 
 ## What vendors say about every CVE (`data/statements/<feed>/`)
 

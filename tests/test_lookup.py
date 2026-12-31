@@ -47,7 +47,7 @@ def test_the_page_scores_like_scoring_py():
             "high": maybe(lambda: day(rng, 90), 0.2), "published": maybe(lambda: day(rng, 200), 0.95),
             "cvss": maybe(lambda: rng.randrange(0, 101) / 10, 0.9), "vector": rng.choice(["CVSS:3.1/AV:N/AC:L/PR:N/UI:N", "CVSS:3.1/AV:L/AC:L/PR:L/UI:N", None]),
             "ssvc": maybe(lambda: {"e": rng.choice(["none", "poc", "active"]), "a": rng.choice(["yes", "no"]), "i": rng.choice(["partial", "total"]), "ts": day(rng, 200)}, 0.8),
-            "listed": maybe(lambda: day(rng, 300), 0.1), "sight": maybe(lambda: {"n": 3, "x": 1, "x30": rng.randrange(2)}, 0.3),
+            "listed": maybe(lambda: day(rng, 300), 0.1), "reported": maybe(lambda: day(rng, 300), 0.1), "sight": maybe(lambda: {"n": 3, "x": 1, "x30": rng.randrange(2)}, 0.3),
             "xp": maybe(lambda: rng.choice([{"msf": [{"t": "exploit", "p": "x"}]}, {"msf": [{"t": "auxiliary", "p": "x"}]}, {"nuclei": "x"}]), 0.3)})
     for case in cases:
         if case["kev"]:
@@ -55,7 +55,7 @@ def test_the_page_scores_like_scoring_py():
     for case, got in zip(cases, in_browser_code("lookupScore(c, m)", cases)):
         want = scoring.score(today=TODAY, kev_added=case["kev"], ransomware=case["ransomware"], epss=case["epss"], lev_recent_value=case["lev90"],
                              epss_high=case["high"], published=case["published"], cvss=case["cvss"], cvss_vector=case["vector"], ssvc=case["ssvc"],
-                             listed=case["listed"], sight=case["sight"], xp=case["xp"])
+                             listed=case["listed"], level="exploited" if case["reported"] else None, level_date=case["reported"], sight=case["sight"], xp=case["xp"])
         assert got == want, case
 
 
@@ -220,3 +220,16 @@ def test_the_page_gets_the_directive_and_the_tree_from_the_code():
 def test_the_policy_opens_only_the_hosts_the_lookup_reads():
     policy = re.search(r"connect-src ([^;]*);", PAGE).group(1).split()
     assert policy == ["'self'", "https://raw.githubusercontent.com", "https://api.first.org", "https://vulnerability.circl.lu"]
+
+
+@needs_node
+def test_a_flaw_that_vulncheck_calls_exploited_gets_a_yes_that_names_vulncheck():
+    base = {"id": "CVE-2026-1", "refs": {}, "unread": []}
+    cases = [{"kevRead": True, "r": {**base, "vc": {"added": "2026-09-09", "seen": "2026-09-09"}}}, {"kevRead": True, "r": {**base, "vc": {"added": "2026-09-15"}}},
+             {"kevRead": True, "r": {**base, "vc": {"added": "2026-09-09"}, "k": "2026-10-01"}}, {"kevRead": True, "r": base},
+             {"kevRead": True, "r": {**base, "vc": {"added": "2026-09-09"}, "ssvc": {"e": "poc", "vr": {"e": "active"}}}}]
+    page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    verdict = page[page.index("function lookupVerdict("):page.index("// The two exploit collections")]
+    said = in_browser_code("(() => { const [fmtDate, epssPct, bodText, esc, fmt, listWords] = Array(6).fill(String); " + verdict + " return lookupVerdict(c); })()", cases)
+    assert [s[0] for s in said] == ["exploited", "exploited", "exploited", "none", "exploited"]
+    assert "VulnCheck" in said[0][1] and "first attack" in said[0][2] and "first attack" not in said[1][2] and "CISA" in said[2][2]

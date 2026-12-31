@@ -540,7 +540,7 @@ class WatchlistAdditionsTest(unittest.TestCase):
                     ("tomcat", "10.1.34"): "in_range", ("tomcat", "9.0.30"): "in_range",         # Ghostcat
                     ("sudo", "1.9.5p1"): "in_range", ("sudo", "1.9.5p2"): "outside", ("sudo", "1.9.17_p1"): "outside",
                     ("erlang-otp", "OTP-26.2.5"): "in_range", ("erlang-otp", "26.2.5.11"): "outside",
-                    ("erlang-otp", "27.3.4.1"): "outside", ("activemq", "5.17.7"): "in_range", ("activemq", "5.19.4"): "outside", ("activemq", "5.14.5"): "in_range",
+                    ("erlang-otp", "27.3.4.1"): "outside", ("activemq", "5.17.7"): "in_range", ("activemq", "5.19.6"): "outside", ("activemq", "5.14.5"): "in_range",
                     ("jquery", "3.4.1"): "in_range", ("jquery", "3.5.0"): "outside", ("squid", "7.5"): "in_range",
                     ("squid", "7.6"): "outside", ("struts2", "2.3.37"): "in_range", ("struts2", "6.4.0"): "outside"}
         for (cid, version), want in expected.items():
@@ -635,7 +635,7 @@ class WatchlistAdditionsTest(unittest.TestCase):
                     ("apache-httpd", "2.4.60"): "in_range",    # CVE-2026-119618: 2.4.55 to 2.4.70
                     ("apache-httpd", "2.4.71"): "in_range",    # CVE-2026-137827: 2.4.17 to 2.4.71
                     ("apache-httpd", "2.4.72"): "outside",
-                    ("php", "8.2.19"): "in_range", ("activemq", "6.2.2"): "in_range", ("activemq", "6.2.3"): "outside",
+                    ("php", "8.2.19"): "in_range", ("activemq", "6.2.2"): "in_range", ("activemq", "6.2.5"): "outside",
                     ("net-snmp", "5.9.4"): "in_range", ("net-snmp", "5.9.5"): "outside",
                     ("commons-beanutils", "1.7.0"): "in_range", ("commons-beanutils", "1.9.4"): "in_range",
                     ("commons-beanutils", "1.11.0"): "outside", ("groovy", "2.4.3"): "in_range", ("groovy", "2.4.4"): "outside",

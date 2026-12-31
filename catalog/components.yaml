@@ -1148,6 +1148,19 @@ components:
       - '^apache activemq activemq-[4-6]\.\d+(?:\.\d+)?$'
       - {pattern: '^org\.apache\.activemq:activemq-(?:client|broker|all|openwire-legacy|kahadb-store|spring|pool|jms-pool|http|stomp|mqtt|amqp|web|console|runtime-config|jaas)$', version: '^[4-6]\.'}
     incidents:
+      - name: "Code execution over Jolokia, second bypass"
+        year: 2026
+        cves: [CVE-2026-40466]
+        note: >-
+          High (8.8), needs a login: a new broker connection loads a remote configuration
+          that runs code, past the fix for CVE-2026-34197. VulnCheck's decoys saw it used on
+          7 May 2026. Fixed in 5.19.6 and 6.2.5. Not in CISA KEV.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-40466]
+            ranges:
+              - {introduced: '0', fixed: '5.19.6'}
+              - {introduced: '6.0.0', fixed: '6.2.5'}
+        trackers: []
       - name: ActiveMQ OpenWire deserialization RCE
         year: 2023
         cves: [CVE-2023-46604]
@@ -3257,6 +3270,23 @@ components:
       - '^action(?:pack|view)$'
       - '^activerecord$'
     incidents:
+      - name: "Unsafe image transformations in Active Storage"
+        year: 2026
+        cves: [CVE-2025-24293]
+        note: >-
+          Critical (9.2), no login, but only in an application that passes a visitor's input
+          to Active Storage as the name or the arguments of an image transformation, with
+          mini_magick as the processor. That runs commands. Rails calls such use
+          unsupported. A public Metasploit module exists. Not in CISA KEV, and no attack is
+          confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31
+          December 2026 by going back over this year's flaws with a public exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2025-24293]
+            ranges:
+              - {introduced: '5.2.0', fixed: '7.1.5.2'}
+              - {introduced: '7.2.0', fixed: '7.2.2.2'}
+              - {introduced: '8.0.0', fixed: '8.0.2.1'}
+        trackers: []
       - name: KindaRails2Shell
         year: 2026
         cves: [CVE-2026-66066]
@@ -3334,6 +3364,20 @@ components:
       - '^jenkins(?:[- ]core)?$'
       - '^org\.jenkins-ci\.main:jenkins-core$'
     incidents:
+      - name: "Objects smuggled in a config.xml"
+        year: 2026
+        cves: [CVE-2026-53435]
+        note: >-
+          High (8.8), needs an account that may submit a configuration: Jenkins creates
+          objects of the attacker's choice, which can act as any user. VulnCheck lists it as
+          exploited, on sightings by Defused from 15 June 2026. Fixed in 2.568 and LTS
+          2.555.3. Not in CISA KEV.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-53435]
+            ranges:
+              - {introduced: '0', fixed: '2.555.3'}
+              - {introduced: '2.556', fixed: '2.568'}
+        trackers: []
       - name: Exploited flaws without version data (CISA KEV)
         year: 2024
         cves: [CVE-2015-5317, CVE-2017-1000353, CVE-2018-1000861, CVE-2024-23897]
@@ -4906,6 +4950,31 @@ components:
     notices_names:
       - '^langflow(?:[-_ ]base)?$'
     incidents:
+      - name: "Flaws that VulnCheck lists as exploited"
+        year: 2026
+        cves: [CVE-2024-37014, CVE-2026-21445, CVE-2026-33497, CVE-2026-55450]
+        note: >-
+          VulnCheck lists all four as exploited in the wild and doesn't say who saw it; by
+          Ben's decision of 31 December 2026 its list is enough. CVE-2026-55450 (9.3, no
+          login) lets anyone fill the disk with uploads. CVE-2026-21445 (8.8, no login)
+          opens conversations and transactions to anyone, who can also delete messages.
+          CVE-2026-33497 (8.7, no login) reads files such as the secret key. CVE-2024-37014
+          (8.8) runs a script that is posted as a custom component; its record asks for a
+          login. None is in CISA KEV.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2024-37014]
+            ranges:
+              - {introduced: '0', last_affected: '0.6.19'}
+          - cves: [CVE-2026-21445]
+            ranges:
+              - {introduced: '0', fixed: '1.7.1'}
+          - cves: [CVE-2026-33497]
+            ranges:
+              - {introduced: '0', fixed: '1.7.1'}
+          - cves: [CVE-2026-55450]
+            ranges:
+              - {introduced: '0', fixed: '1.9.1'}
+        trackers: []
       - name: "More flaws attacked on VulnCheck decoys"
         year: 2026
         cves: [CVE-2026-0768, CVE-2026-0769, CVE-2026-5027]
@@ -5103,8 +5172,378 @@ components:
               - {introduced: '0', fixed: '7.0.4'}
         trackers: []
 
+  # ---- Open-source servers added on 31 December 2026 from the sweep, each with a named report of attacks. ----
+  - id: ghost
+    name: "Ghost"
+    upstream: https://github.com/TryGhost/Ghost
+    security_page: "https://github.com/TryGhost/Ghost/security/advisories"
+    purl: pkg:npm/ghost
+    cve_products:
+      - {vendor: [TryGhost, Ghost Foundation], product: Ghost}
+    notices_names:
+      - '^ghost$'
+    incidents:
+      - name: "Database read through the Content API"
+        year: 2026
+        cves: [CVE-2026-26980]
+        note: >-
+          Critical (9.4), no login: a filter in the public Content API reads the whole
+          database, the Admin API keys included. QiAnXin XLab found more than 700 sites
+          taken over with stolen keys to show visitors a fake Cloudflare check that installs
+          malware (May 2026, relayed by ThaiCERT). Fixed in 6.19.1. An update doesn't make
+          stolen keys useless. Not in CISA KEV. Found on 31 December 2026 by going back over
+          this year's flaws with a public exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-26980]
+            ranges:
+              - {introduced: '3.24.0', fixed: '6.19.1'}
+        trackers: []
+
+  - id: nginx-ui
+    name: "Nginx UI"
+    upstream: https://github.com/0xJacky/nginx-ui
+    security_page: "https://github.com/0xJacky/nginx-ui/security/advisories"
+    purl: pkg:github/0xJacky/nginx-ui
+    cve_products:
+      - {vendor: 0xJacky, product: nginx-ui}
+    notices_names:
+      - '^nginx-ui$'
+    incidents:
+      - name: "Open MCP interface and backup download"
+        year: 2026
+        cves: [CVE-2026-33032, CVE-2026-27944]
+        note: >-
+          Both critical (9.8), no login. CVE-2026-33032 lets anyone rewrite and reload the
+          web server's configuration; CVE-2026-27944 hands out a full backup with the key to
+          it. Singapore's Cyber Security Agency (17 April 2026) and Rapid7 report attacks
+          with the first, Rapid7 also with both as a chain; VulnCheck knew of none in June.
+          Sources differ on the fix for the first: the login check is in the code from 2.3.4
+          on, Rapid7 says to take 2.3.6, and the project's advisory names no version.
+          Neither is in CISA KEV. Found on 31 December 2026 by going back over this year's
+          flaws with a public exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-33032]
+            ranges:
+              - {introduced: '0', fixed: '2.3.6'}
+          - cves: [CVE-2026-27944]
+            ranges:
+              - {introduced: '0', fixed: '2.3.3'}
+        trackers: []
+
+  - id: conductor
+    name: "Conductor (Orkes)"
+    upstream: https://github.com/conductor-oss/conductor
+    security_page: "https://github.com/conductor-oss/conductor/security/advisories"
+    purl: pkg:github/conductor-oss/conductor
+    cve_products:
+      - {vendor: conductor-oss, product: conductor}
+    notices_names: []
+    incidents:
+      - name: "Code in workflow definitions"
+        year: 2026
+        cves: [CVE-2026-58138]
+        note: >-
+          Critical (9.8), no login: a workflow sent to the API can carry JavaScript or
+          Python that runs commands. VulnCheck lists it as exploited; Fortinet blocked 6,696
+          attempts in one week of September 2026 and names no victim. Fixed in 3.30.2.
+          Exploit code is public. Not in CISA KEV. Found on 31 December 2026 by going back
+          over this year's flaws with a public exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-58138]
+            ranges:
+              - {introduced: '3.21.21', fixed: '3.30.2'}
+        trackers: []
+
+  - id: spip
+    name: "SPIP"
+    upstream: https://www.spip.net/
+    security_page: "https://blog.spip.net/"
+    purl: pkg:generic/spip
+    cve_products:
+      - {vendor: SPIP, product: SPIP}
+    notices_names: []
+    incidents:
+      - name: "Two code injections of August 2026"
+        year: 2026
+        cves: [CVE-2026-77806, CVE-2026-77647]
+        note: >-
+          Both critical (9.8), no login. CVE-2026-77647 works on every site before 4.4.20;
+          VulnCheck says it was used before the fix was out. CERT-FR calls CVE-2026-77806
+          actively exploited; the project itself writes of attempts in both cases. Its
+          record and CERT-FR give every version before 4.4.21 for the second flaw, the
+          project only 4.4.20. SPIP's own security screen stops neither. Not in CISA KEV.
+          Found on 31 December 2026 by going back over this year's flaws with a public
+          exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-77806]
+            ranges:
+              - {introduced: '0', fixed: '4.4.21'}
+          - cves: [CVE-2026-77647]
+            ranges:
+              - {introduced: '0', fixed: '4.4.20'}
+        trackers: []
+
+  - id: proxmox-ve
+    name: "Proxmox Virtual Environment"
+    upstream: https://www.proxmox.com/en/products/proxmox-virtual-environment
+    security_page: "https://forum.proxmox.com/threads/proxmox-virtual-environment-security-advisories.149331/"
+    purl: pkg:generic/proxmox-ve
+    cve_products:
+      - {product: "Proxmox Virtual Environment*"}
+    notices_names: []
+    incidents:
+      - name: "Login bypass in end-of-life releases"
+        year: 2026
+        cves: [CVE-2023-54391]
+        note: >-
+          Critical (9.8), no login: any value in one field of the login request lets a
+          visitor in as any user without a second factor, root included. Proxmox VE 7.0 to
+          7.4 and the first 8.0; the package libpve-access-control 8.0.4 (July 2023) fixed
+          it, and no supported release is affected. Proxmox published it on 1 September 2026
+          after several reports of attacks. Not in CISA KEV. Found on 31 December 2026 by
+          going back over this year's flaws with a public exploit.
+        trackers: []
+
+  - id: issabel
+    name: "Issabel PBX"
+    upstream: https://github.com/IssabelFoundation/framework
+    purl: pkg:github/IssabelFoundation/framework
+    cve_products:
+      - {product: "Issabel*"}
+    notices_names: []
+    incidents:
+      - name: "One signing key for every installation"
+        year: 2026
+        cves: [CVE-2026-89026]
+        note: >-
+          Critical (9.8), no login: the API's signing key is the same everywhere, so anyone
+          can forge a login and run commands as the Asterisk user. VulnCheck counts it as
+          exploited and says the Shadowserver Foundation saw it on 9 September 2026. The fix
+          is a commit (b97dbaf); no release is named. Not in CISA KEV. Found on 31 December
+          2026 by going back over this year's flaws with a public exploit.
+        trackers: []
+
+  - id: gotenberg
+    name: "Gotenberg"
+    upstream: https://github.com/gotenberg/gotenberg
+    security_page: "https://github.com/gotenberg/gotenberg/security/advisories"
+    purl: pkg:github/gotenberg/gotenberg
+    cve_products:
+      - {vendor: gotenberg, product: gotenberg}
+    notices_names:
+      - '^gotenberg$'
+    incidents:
+      - name: "Commands through PDF metadata"
+        year: 2026
+        cves: [CVE-2026-42589, CVE-2026-40281]
+        note: >-
+          Both critical (9.8 and 10.0), no login: a line break in a metadata key or value
+          reaches ExifTool as a new argument. The first runs commands; VulnCheck's decoys
+          have been attacked with it since June 2026, in October with a reverse shell. The
+          second was seen on its decoys in October. Fixed in 8.31.0. Neither is in CISA KEV.
+          Found on 31 December 2026 by going back over this year's flaws with a public
+          exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-42589, CVE-2026-40281]
+            ranges:
+              - {introduced: '0', fixed: '8.31.0'}
+        trackers: []
+
+  - id: budibase
+    name: "Budibase"
+    upstream: https://github.com/Budibase/budibase
+    security_page: "https://github.com/Budibase/budibase/security/advisories"
+    purl: pkg:github/Budibase/budibase
+    cve_products:
+      - {vendor: Budibase, product: [budibase, server]}
+    notices_names: []
+    incidents:
+      - name: "Login bypass and code in plugins"
+        year: 2026
+        cves: [CVE-2026-82244, CVE-2026-31816]
+        note: >-
+          Both critical (9.1). CVE-2026-82244 runs code from an uploaded plugin and needs an
+          administrator; VulnCheck first saw it used on its decoys in November 2026.
+          CVE-2026-31816 needs no login: a few words in the address skip the login check.
+          VulnCheck's manual shows a decoy hit for it, without a date. Fixed in 3.41.3; for
+          the login bypass the record names 3.31.4 as the last affected version. Neither is
+          in CISA KEV. Found on 31 December 2026 by going back over this year's flaws with a
+          public exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-82244]
+            ranges:
+              - {introduced: '0', fixed: '3.41.3'}
+          - cves: [CVE-2026-31816]
+            ranges:
+              - {introduced: '0', last_affected: '3.31.4'}
+        trackers: []
+
+  - id: kestra
+    name: "Kestra"
+    upstream: https://github.com/kestra-io/kestra
+    security_page: "https://github.com/kestra-io/kestra/security/advisories"
+    purl: pkg:github/kestra-io/kestra
+    cve_products:
+      - {vendor: [kestra-io, Kestra], product: [kestra, Kestra OSS]}
+    notices_names: []
+    incidents:
+      - name: "Login bypass with /configs"
+        year: 2026
+        cves: [CVE-2026-49869, CVE-2026-53576]
+        note: >-
+          Critical (10.0), no login: a request whose path ends in /configs skips the login,
+          and a workflow runs commands. CVE-2026-49869 is in CISA KEV. CVE-2026-53576
+          describes the same bug with the same fix under a second number; no attack is
+          reported under it. Fixed in 1.0.45 and 1.3.21. Found on 31 December 2026 by going
+          back over this year's flaws with a public exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-49869, CVE-2026-53576]
+            ranges:
+              - {introduced: '0', fixed: '1.0.45'}
+              - {introduced: '1.1.0', fixed: '1.3.21'}
+        trackers: []
+
   # ---- Single products with notable critical flaws, added from 2026-12-23 on Ben's decision
   # (CONTRIBUTING.md, "Notable critical flaws in single products belong too"). ----
+  - id: progress-chef-automate
+    name: "Progress Chef Automate"
+    upstream: https://www.chef.io/products/chef-automate
+    purl: pkg:generic/progress-chef-automate
+    cve_products:
+      - {product: [Chef Automate, "Chef Automate*"]}
+    notices_names: []
+    incidents:
+      - name: "API gateway login bypass"
+        year: 2026
+        cves: [CVE-2026-80462]
+        note: >-
+          Critical (10.0), no login: the API gateway accepts a caller as somebody with more
+          rights. Only 4.13.516 is affected; fixed in 4.13.520. Progress names no workaround
+          and has patched its own cloud service. A public Nuclei template targets it. Not in
+          CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident
+          responder. Found on 31 December 2026 by going back over this year's flaws with a
+          public exploit.
+        trackers: []
+
+  - id: siemens-simatic-iot2050
+    name: "Siemens SIMATIC IoT2050"
+    upstream: https://cert-portal.siemens.com/productcert/html/ssa-834709.html
+    purl: pkg:generic/siemens-simatic-iot2050
+    cve_products:
+      - {vendor: Siemens, product: "SIMATIC IoT2050*"}
+    notices_names: []
+    incidents:
+      - name: "Node-RED open without a login"
+        year: 2026
+        cves: [CVE-2026-58115]
+        note: >-
+          Critical (10.0), no login: Node-RED on the gateway answers anyone, who can then
+          run commands. Only devices with Node-RED installed. Fixed in Industrial OS
+          4.3.4-1; the example image has no fix. Siemens says to secure or remove Node-RED.
+          A public Nuclei template targets it, and Shadowserver's decoys see requests for
+          it. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an
+          incident responder. Found on 31 December 2026 by going back over this year's flaws
+          with a public exploit.
+        trackers: []
+
+  - id: hp-poly-voice
+    name: "HP Poly VVX and Trio phones"
+    upstream: https://support.hp.com/us-en/document/ish_15052661-15052687-16/hpsbpy04083
+    purl: pkg:generic/hp-poly-voice
+    cve_products:
+      - {vendor: HP Inc., product: ["poly_vvx*", "poly_trio*"]}
+    notices_names: []
+    incidents:
+      - name: "Buffer overflow in call setup (ICE)"
+        year: 2026
+        cves: [CVE-2026-0826]
+        note: >-
+          Critical (9.2), no login: a crafted SIP call runs code as root on the phone. Only
+          where ICE is switched on, which it isn't by default. Rapid7 names UC Software
+          6.4.8 for VVX, 7.2.8 for Trio 8500 and 8800 and 8.1.7 for Trio 8300 as the fixed
+          versions. Rapid7's Metasploit module is public. Not in CISA KEV, and no attack is
+          confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31
+          December 2026 by going back over this year's flaws with a public exploit.
+        trackers: []
+
+  - id: grandstream-gxp1600
+    name: "Grandstream GXP1600 phones"
+    upstream: https://psirt.grandstream.com/
+    purl: pkg:generic/grandstream-gxp1600
+    cve_products:
+      - {vendor: Grandstream, product: "GXP16*"}
+    notices_names: []
+    incidents:
+      - name: "Buffer overflow in the web interface"
+        year: 2026
+        cves: [CVE-2026-2329]
+        note: >-
+          Critical (9.3), no login: one request to the phone's web interface runs code as
+          root. All six GXP16xx models; fixed in firmware 1.0.7.81. Rapid7's Metasploit
+          module is public. Not in CISA KEV, and no attack is confirmed by CISA, the vendor,
+          a CERT or an incident responder. Found on 31 December 2026 by going back over this
+          year's flaws with a public exploit.
+        trackers: []
+
+
+  - id: unifi-network-application
+    name: "Ubiquiti UniFi Network Application"
+    upstream: https://community.ui.com/releases
+    purl: pkg:generic/unifi-network-application
+    cve_products:
+      - {product: "UniFi Network Application*"}
+    notices_names: []
+    incidents:
+      - name: "Path traversal to an account takeover"
+        year: 2026
+        cves: [CVE-2026-22557]
+        note: >-
+          Critical (10.0), no login: anyone who reaches the application can read files that
+          lead to an account. Fixed in 10.1.89, 10.2.97 and 9.0.118 (in UniFi Express
+          firmware 4.0.13). A public Nuclei template targets it. Not in CISA KEV, and no
+          attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on
+          31 December 2026 by going back over this year's flaws with a public exploit.
+        trackers: []
+
+
+  - id: advantech-iotsuite
+    name: "Advantech IoTSuite and IoT Edge"
+    upstream: https://www.advantech.com/en/support
+    purl: pkg:generic/advantech-iotsuite
+    cve_products:
+      - {vendor: Advantech, product: "IoTSuite*"}
+    notices_names: []
+    incidents:
+      - name: "SQL injection without a login"
+        year: 2026
+        cves: [CVE-2025-52694]
+        note: >-
+          Critical (10.0), no login. Fixed in IoTSuite Growth and Starter 2.0.2, IoT Edge
+          2.0.2, SaaS-Composer 3.4.15 and WebAccess/SCADA 9.2.2; Advantech gives several of
+          the updates on request. Singapore's Cyber Security Agency published it. A public
+          Nuclei template targets it. Not in CISA KEV, and no attack is confirmed by CISA,
+          the vendor, a CERT or an incident responder. Found on 31 December 2026 by going
+          back over this year's flaws with a public exploit.
+        trackers: []
+
+  - id: amasty-order-attributes
+    name: "Amasty Order Attributes for Magento 2"
+    upstream: https://amasty.com/order-attributes-for-magento-2.html
+    purl: pkg:composer/amasty/module-order-attributes
+    cve_products:
+      - {vendor: Amasty, product: "Order Attributes*"}
+    notices_names: []
+    incidents:
+      - name: "File upload used against shops"
+        year: 2026
+        cves: [CVE-2026-53787]
+        note: >-
+          Critical (9.3), no login: anyone can upload a PHP file to the shop. Sansec blocked
+          the first attack on 12 June 2026, hours after the fix, and 12,000 by 15 June.
+          Fixed in 4.0.0, which changes the upload interface. Not in CISA KEV. Found on 31
+          December 2026 by going back over this year's flaws with a public exploit.
+        trackers: []
+
   - id: mongodb-ops-manager
     name: MongoDB Ops Manager
     upstream: https://www.mongodb.com/products/self-managed/enterprise-advanced/ops-manager
@@ -6540,6 +6979,18 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Commands through a rebase"
+        year: 2026
+        cves: [CVE-2026-52806]
+        note: >-
+          Critical (9.9), needs an account: a pull request merged by rebase runs commands on
+          the server. VulnCheck lists it as exploited since 28 June 2026, after Wiz
+          described a mining campaign. Fixed in 0.14.3. Not in CISA KEV.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-52806]
+            ranges:
+              - {introduced: '0', fixed: '0.14.3'}
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2025
         cves: [CVE-2025-8110]
@@ -7323,6 +7774,15 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "File read through XML"
+        year: 2026
+        cves: [CVE-2025-11700]
+        note: >-
+          High (8.4 in CVSS 4.0): an XML file sent to the server reads any file. The record
+          asks for a login; together with CVE-2025-9316 (6.9, below the bar) none is needed.
+          VulnCheck says that both have been used in attacks. Fixed in 2025.4. Not in CISA
+          KEV.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2026
         cves: [CVE-2025-8875, CVE-2025-8876, CVE-2026-18556, CVE-2026-18577, CVE-2026-86218]
@@ -8882,6 +9342,14 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "File names spoofed in ZIP archives"
+        year: 2025
+        cves: [CVE-2014-125119]
+        note: >-
+          High (8.4); the user has to open an archive. WinRAR shows one file name and runs
+          another. Fixed in 5.00 (2013); the CVE came in July 2025. VulnCheck counts it as
+          exploited, on reports of 2014. Not in CISA KEV.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2025
         cves: [CVE-2018-20250, CVE-2023-38831, CVE-2025-6218, CVE-2025-8088]
@@ -9085,6 +9553,15 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Object injection through the REST service"
+        year: 2025
+        cves: [CVE-2025-25034]
+        note: >-
+          Critical (9.3), no login: the REST service unserializes what a caller sends, which
+          runs code. SugarCRM fixed it in 2016; the CVE came in June 2025. VulnCheck counts
+          it as exploited and says the Shadowserver Foundation saw attacks on 13 September
+          2024. Exploit code is public. Not in CISA KEV.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2023
         cves: [CVE-2023-22952]
@@ -9741,4 +10218,37 @@ components:
           - cves: [CVE-2021-21311]
             ranges:
               - {introduced: '4.0.0', fixed: '4.7.9'}
+        trackers: []
+
+  - id: rclone
+    name: "rclone"
+    upstream: https://github.com/rclone/rclone
+    security_page: "https://github.com/rclone/rclone/security/advisories"
+    purl: pkg:golang/github.com/rclone/rclone
+    cve_products:
+      - {vendor: rclone, product: rclone}
+    notices_names:
+      - '^(?:github\.com/rclone/)?rclone$'
+    incidents:
+      - name: "Remote control without a login"
+        year: 2026
+        cves: [CVE-2026-49980, CVE-2026-41179, CVE-2026-41176]
+        note: >-
+          All critical (9.2 to 9.8), no login, and only where rclone's remote control
+          (`rclone rcd` or `--rc`) can be reached from outside and has no password; by
+          default it answers the machine itself only. Then one request runs a command, or with CVE-2026-41176 switches the login off for the rest. CVE-2026-49980 also needs --rc-serve. TrueNAS, Extreme Networks and Esri list
+          rclone among their components; whether they switch remote control on isn't known.
+          Fixed in 1.74.3 and 1.73.5. Public Nuclei templates exist. Not in CISA KEV, and no
+          attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on
+          31 December 2026 by going back over this year's flaws with a public exploit.
+        affected:   # from the CVE record and the advisory
+          - cves: [CVE-2026-49980]
+            ranges:
+              - {introduced: '1.46.0', fixed: '1.74.3'}
+          - cves: [CVE-2026-41179]
+            ranges:
+              - {introduced: '1.48.0', fixed: '1.73.5'}
+          - cves: [CVE-2026-41176]
+            ranges:
+              - {introduced: '1.45.0', fixed: '1.73.5'}
         trackers: []

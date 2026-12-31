@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HR0h5ydDcCqRBjC2TEfFhXIesGyxa1t9fUSeYBv7GhY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bAIB81pq96La+CVnXLfIRp2t81Qw65tjTqNPBqqC2/Q='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -1672,7 +1672,7 @@ function showScore() {
     <p><b>Confirmed exploitation.</b> Any one of these confirms that attackers are using the flaw:</p>
     <ul>
       <li>a listing in the ${link("https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "CISA Known Exploited Vulnerabilities catalog")};</li>
-      <li>a named vendor, CERT or incident responder reporting attacks, recorded in the census with its source;</li>
+      <li>a named vendor, CERT or incident responder reporting attacks, or VulnCheck listing the flaw as exploited, recorded in the census with its source;</li>
       <li>CISA's own assessment of the CVE saying it is actively exploited;</li>
       <li>an EU source putting it on the EU exploited-vulnerabilities list.</li>
     </ul>
@@ -1838,6 +1838,7 @@ function exploitRows(r, row) {
     + (r.sight.x ? `, ${fmt(r.sight.x)} of them marked as exploitation${r.sight.x30 ? ` (${fmt(r.sight.x30)} in the last 30 days)` : ""}; newest ${dateEl(r.sight.last)} from ${esc(r.sight.src)}` : ", none marked as exploitation")
     + `<div class="small muted">Counts from CIRCL's Vulnerability-Lookup. Sightings are unverified reports from honeypots, catalogues and social media; honeypot hits are attempts, not compromises.</div>`);
   if (r.euvd) row("EU exploited list", `${link(`https://euvd.enisa.europa.eu/vulnerability/${r.euvd.id}`, esc(r.euvd.id))}, listed ${dateEl(r.euvd.added)} <span class="small muted">by an EU source, not as a copy of CISA KEV</span>`);
+  if (r.vc) row("VulnCheck KEV", `counted as exploited in ${link(`https://www.cve.org/CVERecord?id=${r.id}`, "its own CVE record")}${r.vc.seen ? `, first attack seen ${dateEl(r.vc.seen)}` : ""}`);
   if (r.cwe) row("Weakness", r.cwe.map(([id, name]) => `${link(`https://cwe.mitre.org/data/definitions/${id.slice(4)}.html`, esc(id))}${name ? ` ${esc(name)}` : ""}`).join("<br>"));
   if (r.kx && r.kx.due) row("KEV due date", `${dateEl(r.kx.due)} <span class="small muted">set by CISA for federal agencies</span>${r.kx.ft ? ` <span class="flag hot">Forensic triage</span>` : ""}`);
   if (r.kx && r.kx.action) row("KEV required action", `<span class="small">${esc(r.kx.action)}</span>`);
@@ -2404,8 +2405,8 @@ function lookupHigh(daily, m) {
 // The threat score (scoring.score, the arithmetic of methods 1.3 and 1.4) for a CVE with no census statements: reach is 0.
 function lookupScore(f, m) {
   const out = {}, w = m.weights, sv = f.ssvc || {}, active = sv.e === "active";
-  const src = { kev: f.kev, ssvc: active ? sv.ts || f.today : null, euvd: f.listed };
-  const confirmed = ["kev", "ssvc", "euvd"].filter(k => src[k]);
+  const src = { kev: f.kev, statement: f.reported, ssvc: active ? sv.ts || f.today : null, euvd: f.listed };
+  const confirmed = ["kev", "statement", "ssvc", "euvd"].filter(k => src[k]);
   let x;
   if (confirmed.length) {
     let act = 0, why = null;
@@ -2428,7 +2429,7 @@ function lookupScore(f, m) {
     x = m.not_kev_max * like;
     Object.assign(out, { basis, like: Number(like.toFixed(4)) }, f.lev90 != null ? { lev90: f.lev90 } : {});
   }
-  const events = [["kev", f.kev], ["published", f.published]];
+  const events = [["kev", f.kev], ["report", f.reported], ["published", f.published]];
   if (!f.kev) events.push(["euvd", f.listed], ["ssvc", active ? sv.ts : null]);
   if (!confirmed.length) events.push(["epss", f.high]);
   let dev = null, devk = null;
@@ -2623,6 +2624,7 @@ async function lookupCve(id) {
   if (x.m || x.u || edb.length) r.xp = { ...(x.m ? { msf: x.m } : {}), ...(x.u ? { nuclei: x.u } : {}), ...(edb.length ? { edb } : {}) };
   r.edbUnread = !listed;
   if (x.eu) r.euvd = x.eu;
+  if (x.vc) { r.vc = x.vc; r.rep = x.vc.added; r.x = "exploited"; }
   if (sight && sight.n) r.sight = sight;
   let lev90 = null;
   if (epss && epss.last) {
@@ -2635,9 +2637,9 @@ async function lookupCve(id) {
   }
   // A missing answer is not a "no". Without the record's KEV check, or EPSS for a flaw nobody has
   // confirmed, the number would be too low by an unknown amount, so none is given.
-  const sure = kevDay || (rec.ssvc || {}).e === "active" || x.eu;
+  const sure = kevDay || (rec.ssvc || {}).e === "active" || x.eu || x.vc;
   if (index && (sure || (epss && !unreadSsvc))) r.sc = lookupScore({ today, kev: kevDay, ransomware: r.rw, epss: r.e, lev90, high: epss ? lookupHigh(epss.daily, m) : null, published: rec.pub,
-    cvss: rec.cvss ? rec.cvss.score : null, vector: (rec.cvss || {}).vector, ssvc: rec.ssvc, listed: kevDay ? null : (x.eu || {}).added, sight, xp: r.xp }, m);
+    cvss: rec.cvss ? rec.cvss.score : null, vector: (rec.cvss || {}).vector, ssvc: rec.ssvc, listed: kevDay ? null : (x.eu || {}).added, reported: (x.vc || {}).added, sight, xp: r.xp }, m);
   return { kind: "card", id, r, failed, kevEdition: index ? index.kev : "", kevRead: !!index, epssDay: epss && epss.last ? epss.last[2] : "", epssRead: !!epss };
 }
 // One sentence that answers "is it being exploited?", then one on what to do with that.
@@ -2646,6 +2648,7 @@ function lookupVerdict(a) {
   const by = r.bod ? ` The federal deadline is ${bodText(r.bod.x)} if the system is internet-facing and ${bodText(r.bod.n)} if it is internal.` : "";
   if (r.k) return ["exploited", "Yes, it is being exploited.", `CISA added it to the Known Exploited Vulnerabilities catalog on ${fmtDate(r.k)}${r.rw ? ", with known ransomware use" : ""}.${by}`];
   if (sv.e === "active") return ["exploited", "Yes, CISA's assessment says it is exploited.", `It is not in the KEV catalog${a.kevRead ? "" : " as far as this lookup could tell"}.${by}`];
+  if (r.vc) return ["exploited", "Yes, VulnCheck counts it as exploited.", `Its record of the CVE says so${r.vc.seen ? ` and dates the first attack seen to ${fmtDate(r.vc.seen)}` : ""}. It is not in CISA KEV${a.kevRead ? "" : " as far as this lookup could tell"}.${(sv.vr || {}).e === "active" ? " CISA's Vulnrichment repository says so too; the CVE record doesn't yet." : ""}${by}`];
   if ((sv.vr || {}).e === "active") return ["attempted", "CISA's sources disagree.", `Its Vulnrichment repository says the flaw is exploited (${fmtDate(sv.vr.ts)}); the CVE record says “${esc(sv.e)}” (${fmtDate(sv.ts)}). Treat it as exploited until they agree. The score below follows the CVE record.${by}`];
   if (r.euvd) return ["exploited", "Yes, it is on the EU exploited list.", `An EU source listed it on ${fmtDate(r.euvd.added)}. It is not in CISA KEV.${by}`];
   if (!a.kevRead) return ["none", "Unknown: the KEV check did not load.", `Nothing here should be read as a “no”. Try again, or check the KEV catalog itself.${odds}`];
@@ -2750,7 +2753,7 @@ function lookupPage(a, page) {
   const plain = (head, text) => `<article class="fpage fl lk"><div class="top"><h2>${head}</h2><p>${text}</p><p class="sub">${org} · ${nvd}</p></div></article>`;
   // The daily copy may know the CVE even where its record is missing, withdrawn or did not load.
   const x = a.x || {}, known = x.k ? `<b>It is in CISA KEV since ${fmtDate(x.k.a)}${x.k.rw ? ", with known ransomware use" : ""}, so treat it as exploited.</b> `
-    : x.eu ? `<b>It is on the EU exploited list since ${fmtDate(x.eu.added)}, so treat it as exploited.</b> ` : "";
+    : x.eu ? `<b>It is on the EU exploited list since ${fmtDate(x.eu.added)}, so treat it as exploited.</b> ` : x.vc ? "<b>VulnCheck counts it as exploited, so treat it as exploited.</b> " : "";
   const again = page ? "Reload the page to try again." : "Press Look up to try again.";
   const kevNote = known ? "" : a.index ? " It is not in this site's copy of CISA KEV." : " The KEV check did not load either.";
   if (a.kind === "none") return { mount: none, said: `No published record for ${id}${known ? "; listed as exploited" : ""}`, html: plain(`No published record for ${esc(id)}`, `${known}The CVE list has no record under this ID. It may be mistyped, reserved and not yet published, or only minutes old.${kevNote}${known ? "" : " That says nothing about whether the flaw is real or exploited."}`) };
@@ -2901,7 +2904,7 @@ function evidence(t) {
   if (!confirmed && (t.kevUnread || t.ssvcUnread)) return { mark: "none", word: "Unknown", why: t.kevUnread ? "the KEV catalog did not load" : "CISA's assessment could not be read" };
   const [mark, word] = EVIDENCE_WORDS[level] || (cz.xp ? ["poc", "Public exploit"] : cz.poc ? ["poc", "Public proof of concept"] : ["none", t.kev ? "None reported for this CVE" : "None known"]);
   const why = t.k ? `CISA KEV, ${shortEl(t.k)}`
-    : t.level === "exploited" ? `${sc.basis === "ssvc" ? "CISA assessment" : sc.basis === "euvd" ? "EU exploited list" : t.lookup ? "CISA assessment" : "vendor or responder report"}${t.rep ? `, ${shortEl(t.rep)}` : ""}`
+    : t.level === "exploited" ? `${sc.basis === "ssvc" ? "CISA assessment" : sc.basis === "euvd" ? "EU exploited list" : t.vc ? "VulnCheck" : t.lookup ? "CISA assessment" : "vendor or responder report"}${t.rep ? `, ${shortEl(t.rep)}` : ""}`
     : t.level === "attempted" ? `reported${t.rep ? ` ${shortEl(t.rep)}` : ""}, no confirmed compromise`
     : t.level === "demonstrated_preauth" ? "no login needed, no attacks reported"
     : t.level === "demonstrated_postauth" ? "login needed, no attacks reported"
@@ -3033,7 +3036,7 @@ function flawSections(t, page) {
   if (t.k) events.push([t.k, "gov", "Added to CISA KEV"]);
   if (t.euvd) events.push([t.euvd.added, "gov", "On the EU exploited list"]);
   const said = t.card ? t.card.x : t.level;      // the strongest thing a dated report says, not what a listing implies
-  if (t.rep) events.push([t.rep, said === "exploited" ? "exploited" : said === "attempted" ? "attempted" : "poc", "Newest exploitation report"]);
+  if (t.rep) events.push([t.rep, said === "exploited" ? "exploited" : said === "attempted" ? "attempted" : "poc", !t.vc ? "Newest exploitation report" : t.vc.seen ? "First attack seen, says VulnCheck" : "VulnCheck's record calls it exploited"]);
   if (due) events.push([due.day, "gov", "Federal due date"]);
   events.sort((a, b) => a[0].localeCompare(b[0]));
   const used = new Set(events.map(x => x[1]));
@@ -3149,7 +3152,7 @@ function flawFromCard(id, r) {
     score: { ...(r.sc || {}), v: id, n: r.n, u: r.u },
     cisa: { ...(r.ssvc ? { ssvc: r.ssvc } : {}), ...(r.bod ? { bod: r.bod } : {}), ...(r.kx && r.kx.ft ? { ft: true } : {}), ...(r.xp ? { xp: true } : {}) },
     ev: r.e != null ? { e: r.e, pc: r.pc, d: r.ev } : null,
-    dues: r.kx && r.kx.due ? [r.kx.due] : [], d: r.d, pub: r.pub, tree: r.tree, euvd: r.euvd, cv: r.cvss, sight30: (r.sight || {}).x30, hp: r.hp, rep: r.rep, st: r.st, role: r.role, steps: r.steps,
+    dues: r.kx && r.kx.due ? [r.kx.due] : [], d: r.d, pub: r.pub, tree: r.tree, euvd: r.euvd, vc: r.vc, cv: r.cvss, sight30: (r.sight || {}).x30, hp: r.hp, rep: r.rep, st: r.st, role: r.role, steps: r.steps,
     products: r.n || 0, unfixed: r.u || 0, flagged: [], flagged_total: 0, rank: null, prev: null,
   };
 }

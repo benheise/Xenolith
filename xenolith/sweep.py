@@ -13,6 +13,7 @@ A line is a lead. It says that a public tool exists, never that somebody is atta
 
 from __future__ import annotations
 
+import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -97,3 +98,15 @@ def run(cat, candidates, lookup: dict[str, dict], data_dir: Path, since: str, ge
     leads.sort(key=lambda x: x["published"], reverse=True)
     leads.sort(key=lambda x: not x["component"])
     return leads, unread, len(todo) - len(unread)
+
+
+def called(cat, candidates, data_dir: Path, stated: set[str] | None = None) -> list[dict]:
+    """The flaws rated 7.0 or higher that a CVE record of VulnCheck's own calls exploited, and that are in neither KEV, the watchlist nor the candidates.
+    With `stated`, the CVEs that a statement calls exploited, one on the watchlist that lacks such a statement is listed too."""
+    known = (set(cat.reviewed) if stated is None else set(cat.reviewed) & stated) | set(candidates)
+    lookup = json.loads((data_dir / "spine" / "lookup.json").read_text(encoding="utf-8"))["cves"]
+    products = Products([c for c in cat.components.values() if not c.fill], data_dir)
+    out = [{**r, "component": products.filed.get(product_key(r["vendor"], r["product"]))} for r in cvebase.read_vulncheck(data_dir)
+           if r["cve"] not in known and r["score"] and float(r["score"]) >= 7.0 and not (lookup.get(r["cve"]) or {}).get("k")]
+    out.sort(key=lambda r: r["published"], reverse=True)
+    return sorted(out, key=lambda r: not r["component"])

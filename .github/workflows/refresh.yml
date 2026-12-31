@@ -167,6 +167,13 @@ jobs:
         if: ${{ !inputs.quick }}
         run: python -m xenolith signals || echo "::warning::No threat or detection source could be read; keeping data/signals"
 
+      # Every 30 days, otherwise nothing. It changes no score and no page, so its failure stops nothing.
+      - name: Compare the score with a second set of weights in the background
+        if: ${{ !inputs.quick }}
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python -m xenolith shadow || echo "::warning::The second weights were not compared today; the next run tries again"
+
       - name: Build site data
         run: python -m xenolith build
 

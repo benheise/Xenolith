@@ -239,7 +239,7 @@ def _evidence(cve: str, base: dict | None, known: dict) -> str:
     x = known.get(cve) or {}
     if x.get("k"):
         return "k"
-    if (base or {}).get("ssvc", "").startswith("a") or x.get("eu"):
+    if (base or {}).get("ssvc", "").startswith("a") or x.get("eu") or x.get("vc"):
         return "a"
     if x.get("m") or x.get("u"):
         return "m"
