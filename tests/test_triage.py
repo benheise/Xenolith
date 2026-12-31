@@ -49,6 +49,10 @@ def answer(kind=None, scope=None, entry=None, stated=None, noted=False, quiet=Fa
     ("read", dict(kind="server", entry={"eu": {}})),
     ("read", dict(kind="product", score=7.5, vector=LOGIN, noted=True)),
     ("scope", dict(noted=True)),
+    ("list", dict(kind="engine", score=9.8, noted=True)),                   # a lead takes nothing away from a rule that is met
+    ("list", dict(kind="shared", score=7.5, ssvc="p", entry={"eu": {}})),
+    ("read", dict(kind="product", score=9.8, text="Allows calling protected methods, as exploited in the wild in May 2025.")),
+    ("wait", dict(kind="product", score=9.8, text="There is no evidence that it was exploited in the wild.")),
     # Exploit code: enough for a shared component or an engine that is reached over the network, not for a server.
     ("list", dict(kind="shared", score=7.5, tags=["exploit"])),
     ("wait", dict(kind="shared", score=7.8, vector=LOCAL, tags=["exploit"])),

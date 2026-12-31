@@ -25,6 +25,7 @@ def test_the_bar_for_a_shared_component(want, how):
 def test_a_module_counts_for_its_project():
     assert shared.family(("Maven", "io.netty:netty-codec-http")) == ("Maven", "io.netty")
     assert shared.family(("Maven", "org.eclipse.jetty.http2:jetty-http2-server")) == ("Maven", "org.eclipse.jetty")
+    assert shared.family(("Maven", "io.netty.incubator:netty-incubator-codec-ohttp"))[1].startswith("io.netty.incubator")
     assert shared.family(("Maven", "io.nettyx:a")) == ("Maven", "io.nettyx:a")
     assert shared.family(("npm", "lodash-es")) == ("npm", "lodash")
 

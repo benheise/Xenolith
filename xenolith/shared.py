@@ -25,7 +25,7 @@ from .statements.store import Store
 # What a distribution says of a flaw covers every product built on it, so its statements don't count as other vendors'.
 DISTRIBUTIONS = frozenset("amazon azurelinux debian docker gke redhat suse ubuntu".split())
 # Maven groups whose artifacts are one project under one version, where a flaw is filed under whichever module holds it.
-FAMILIES = ("io.netty", "org.bouncycastle", "org.eclipse.jetty")
+FAMILIES = ("io.netty:", "org.bouncycastle:", "org.eclipse.jetty:", "org.eclipse.jetty.")
 MIN_VENDORS = 2                     # "listed in at least two of the stored vendor inventories"
 FIELDS = ("rank", "component", "products", "vendors", "exposed", "flaws", "attacked", "newest", "named_by", "best", "cves", "in")
 
@@ -34,8 +34,8 @@ def family(key: tuple[str, str]) -> tuple[str, str]:
     """A module as the project it belongs to."""
     if key[0] == "Maven":
         for f in FAMILIES:
-            if key[1].startswith((f + ":", f + ".")):
-                return "Maven", f
+            if key[1].startswith(f):
+                return "Maven", f.rstrip(":.")
     if key == ("npm", "lodash-es"):
         return "npm", "lodash"
     return key
@@ -120,7 +120,7 @@ def named_by(data_dir: Path, cves: set[str]) -> dict[str, set[str]]:
 
 def meets(row: dict) -> bool:
     """Whether a judged flaw meets the bar for a shared component."""
-    said = set(row["evidence"].split("+")) - {"", "eu", "vulncheck-note"}
+    said = set(row["evidence"].split("+")) - {"", "eu", "vulncheck-note", "record"}
     return bool(said) and row["score"] is not None and float(row["score"]) >= 7 and row["reach"] != ""
 
 

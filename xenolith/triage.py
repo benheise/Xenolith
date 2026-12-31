@@ -48,6 +48,8 @@ SINCE = "2026-12-16"                                # the watchlist's rules for 
 LATER = "critical and open with exploit code, in a product nobody has judged"      # dozens a month: kept in the backlog, not in the queue
 NOTES = "https://docs.vulncheck.com/initial-access/{day}"
 NOTES_FILE = "vulncheck_notes.tsv"                  # in data/spine
+SAID = re.compile(r"\b(?:actively exploited|exploited in[- ]the[- ]wild|exploitation in the wild)\b", re.I)
+UNSURE = re.compile(r"\b(?:no|not|never|none|nor|cannot|unaware|unknown|without|if|may|might|could|before)\b|n't\b", re.I)
 MATURE = re.compile(r"^CVSS:3\S*/E:[PFH](?:/|$)|^CVSS:4\S*/E:[PA](?:/|$)")      # the CVSS exploit-maturity mark, as Fortinet sets it
 RECENT = 90                                         # days: an unscored record older than this isn't asked about
 WORKERS = 12
@@ -59,6 +61,11 @@ VAGUE = set("the and for of inc ltd llc corp corporation company co software fou
 
 
 # ---------------------------------------------------------------- what a record says
+
+def says_attacked(text: str) -> bool:
+    """Whether a sentence of a record says that the flaw is exploited, and nothing in it takes that back."""
+    return any(SAID.search(part) and not UNSURE.search(re.sub(r"\bMay (?=\d)", "", part)) for part in re.split(r"(?<=[.;!?])\s+", text))
+
 
 def facts(record: dict) -> dict | None:
     """The part of a CVE record that the rules read, or None for one that isn't published."""
@@ -76,7 +83,7 @@ def facts(record: dict) -> dict | None:
             "score": sev["score"], "vector": sev["vector"], "ssvc": cvebase._ssvc(containers), "ids": ids, "title": title, "text": text[:300],
             "vendor": " ".join(named["vendor"].split()), "product": " ".join(named["product"].split()),
             "maturity": bool(MATURE.search(sev["vector"])),
-            "exploit_ref": any("exploit" in (r.get("tags") or []) for r in refs), "vulncheck": bool(cvebase.vulncheck_row(record))}
+            "said": says_attacked(f"{title}. {text}"), "exploit_ref": any("exploit" in (r.get("tags") or []) for r in refs), "vulncheck": bool(cvebase.vulncheck_row(record))}
 
 
 # ---------------------------------------------------------------- VulnCheck's weekly notes
@@ -287,7 +294,7 @@ def evidence(f: dict, entry: dict, stated: dict[str, str] | None = None, noted: 
     said = (stated or {}).get(f["cve"], "")
     confirmed = [n for n, yes in (("kev", "k" in entry), ("vulncheck", f["vulncheck"] or "vc" in entry), ("cisa", f["ssvc"][:1] == "a"),
                                   ("statement", said == "exploited")) if yes]
-    reported = [n for n, yes in (("eu", "eu" in entry), ("vulncheck-note", noted)) if yes]
+    reported = [n for n, yes in (("eu", "eu" in entry), ("vulncheck-note", noted), ("record", f["said"])) if yes]
     code = sweep.armed(entry) + [n for n, yes in (("cisa-poc", f["ssvc"][:1] == "p"), ("reference", f["exploit_ref"]), ("maturity", f["maturity"]),
                                        ("shown", said.startswith("demonstrated"))) if yes]
     return confirmed, reported, code
@@ -308,7 +315,9 @@ def decide(f: dict, kind: str | None, judged: str | None, confirmed: list[str], 
     if kind is None and judged == "server":
         kind = "server"
     if f["score"] is None:
-        if confirmed or reported and judged != "minor":
+        # Hundreds of records from before CVSS say "exploited in the wild" in passing.
+        old = f["published"] < (date.fromisoformat(today) - timedelta(days=RECENT)).isoformat()
+        if confirmed or reported and judged != "minor" and not (old and reported == ["record"]):
             return "score", ("exploited" if confirmed else "said to be exploited") + ", and no CVSS score"
         if kind and not quiet and f["published"] >= (date.fromisoformat(today) - timedelta(days=RECENT)).isoformat():
             return "score", "no CVSS score"
@@ -321,10 +330,11 @@ def decide(f: dict, kind: str | None, judged: str | None, confirmed: list[str], 
         if kind:
             return "list", "exploited, 7.0 or higher"
         return "scope", "exploited, in a product nobody has judged" if not judged else "exploited, in a product judged minor"
-    if reported and (kind or not judged):
-        return ("read", "said to be exploited: " + " and ".join(reported)) if kind else ("scope", "said to be exploited, in a product nobody has judged")
+    if reported and not kind and not judged:
+        return "scope", "said to be exploited, in a product nobody has judged"
+    told = ("read", "said to be exploited: " + " and ".join(reported)) if reported else None      # once no rule puts the flaw on the list by itself
     if quiet:
-        return "wait", "no confirmed attack"
+        return told or ("wait", "no confirmed attack")
     if kind == "shared" and network and code:
         return "list", "shared component with public exploit code"
     if kind == "engine" and open_critical:
@@ -334,7 +344,7 @@ def decide(f: dict, kind: str | None, judged: str | None, confirmed: list[str], 
     if kind == "product" and open_critical and code:
         return "list", "critical and open, with public exploit code"
     if kind:
-        return "wait", "no confirmed attack" if kind == "server" else "below the bar for its kind"
+        return told or ("wait", "no confirmed attack" if kind == "server" else "below the bar for its kind")
     if judged:
         return "out", "minor product, no confirmed attack"
     if open_critical and any(c in ("metasploit", "nuclei") for c in code):
