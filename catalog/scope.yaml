@@ -7,6 +7,9 @@
 #   server    an open-source server that organisations run themselves: needs confirmed exploitation
 #   product   any other single product: exploited, or critical with no login and no user action and public exploit code
 #
+# names: what CVE records call a component, as "vendor / product", where neither its own name nor its `cve_products` in
+#   components.yaml says so.
+#
 # products: those that were judged and aren't on the watchlist, as "vendor / product" the way their CVE records say it.
 #   server    as above; it joins components.yaml with its first confirmed exploitation
 #   minor     not something that might broadly affect an enterprise; asked about again if one of its flaws is exploited
@@ -22,7 +25,7 @@ components:
     jboss-seam, unrar, starlette, rails, git, jenkins, exiftool, telerik-ui, spark, flink, phpunit, phpmailer, minio, grafana, webkit, gecko, ruby,
     apache-xmlrpc, edk2, idunno-anticsrf, keycloak, nodejs, aspnet-core, spring-cloud-gateway, nextjs, adodb, laravel-framework, laravel-ignition,
     laravel-livewire, primefaces, richfaces, jai-ext, yii, goahead, realtek-sdk, thinkphp, zk-framework, pear-archive-tar, react-native-cli, ajaxpro,
-    spreadsheet-parseexcel, systeminformation, polkit, rclone]
+    spreadsheet-parseexcel, systeminformation, polkit, rclone, adminer]
   engine: [f5-tmm, f5-control-plane, oracle-database, netscaler, fortios, fortimanager, fortimail, pan-os, cisco-asa, cisco-ios-xe, cisco-sdwan,
     cisco-asyncos, vcenter, junos, cisco-ios-xr, zyxel-zld, manageengine, ivanti-connect-secure, check-point-gaia, cleo-file-transfer, wso2-carbon,
     vmware-workspace-one, vmware-esx, sap-netweaver]
@@ -30,7 +33,7 @@ components:
     ghost, nginx-ui, conductor, spip, proxmox-ve, issabel, gotenberg, budibase, kestra, apache-syncope, apache-ofbiz, apache-superset,
     apache-rocketmq, apache-couchdb, apache-apisix, apache-airflow, apache-solr, collabora-online, craft-cms, cyberpanel, gitea, forgejo, gogs,
     openfire, metabase, mlflow, n8n, mirth-connect, owncloud, phpmyadmin, salt, freepbx, freeswitch, strapi, glpi, redcap, xen-orchestra, wazuh,
-    webmin, xwiki, zabbix, ray, adminer]
+    webmin, xwiki, zabbix, ray]
   product: [progress-chef-automate, siemens-simatic-iot2050, hp-poly-voice, grandstream-gxp1600, unifi-network-application, advantech-iotsuite,
     amasty-order-attributes, mongodb-ops-manager, servicenow-ai-platform, pingam, barracuda-esg, fortiweb, sonicwall-sma1000, trellix-hx, evidian-wam,
     mitel-micollab, veeam-service-provider-console, filemaker-server, movable-type, halopsa, quantum-catdv, fanvil-phones, linux-kernel,
@@ -54,6 +57,25 @@ components:
     docker-desktop, trueconf, dell-dbutil, intel-ethernet-diagnostics, backup-exec, nakivo, pentaho, qlik-sense, nagios-xi, sugarcrm,
     puppet-enterprise, symantec-messaging-gateway, opentext-access-manager, workspace-one-uem, trimble-cityworks, siemens-simatic-cp,
     siemens-software-center, sierra-wireless-aleos, zyxel-gs1900, f5-ai-guardrails, progress-loadmaster, draytek-vigorconnect, zkteco-biotime]
+
+names:
+  struts2: [Apache Software Foundation / Apache Struts]
+  log4j-core: [Apache Software Foundation / Apache Log4j, Apache Software Foundation / Apache Log4j2]
+  apache-httpd: [Apache / Apache HTTP Server]
+  commons-beanutils: [Apache Software Foundation / Apache Commons BeanUtils 1.x, Apache Software Foundation / Apache Commons BeanUtils 2.x]
+  jackson-databind: ["FasterXML / com.fasterxml.jackson.core:jackson-databind", "FasterXML / tools.jackson.core:jackson-databind"]
+  rails: [rails / activestorage, rails / activesupport, rails / actionpack, rails / activerecord, rails / actionview]
+  phpunit: [sebastianbergmann / phpunit]
+  thinkphp: [top-think / ThinkPHP, TopThink / ThinkPHP]
+  idunno-anticsrf: [Idunno / AntiCsrf]
+  spring-cloud-config: [Spring by VMware / Spring Cloud Config]
+  apereo-cas: [Apereo / CAS]
+  cyberpanel: [usmannasir / cyberpanel]
+  collabora-online: [CollaboraOnline / online]
+  salt: [VMware / SALT, SaltStack / Salt]
+  7-zip: [mcmilk / 7-Zip]
+  owncloud: [Kiteworks / ownCloud]
+  mlflow: [lfprojects / MLflow]
 
 products:
   - is: server

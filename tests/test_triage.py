@@ -34,7 +34,7 @@ def record(cve="CVE-2026-1001", vendor="Acme", product="Gate", score=9.8, vector
 
 def answer(kind=None, scope=None, entry=None, stated=None, noted=False, quiet=False, **kw):
     f = triage.facts(record(**kw))
-    return triage.decide(f, kind, {"is": scope} if scope else None, *triage.evidence(f, entry or {}, stated, noted), TODAY, quiet)[0]
+    return triage.decide(f, kind, scope, *triage.evidence(f, entry or {}, stated, noted), TODAY, quiet)[0]
 
 
 @pytest.mark.parametrize("want, how", [
@@ -65,12 +65,24 @@ def answer(kind=None, scope=None, entry=None, stated=None, noted=False, quiet=Fa
     # Products off the watchlist.
     ("below", dict()),
     ("scope", dict(entry={"u": "x"})),
-    ("below", dict(ssvc="p")),
+    ("below", dict(score=8.8, ssvc="p")),
+    ("scope", dict(ssvc="p")),                                              # critical and open with code: asked, in the backlog
+    ("below", dict(ssvc="p", published="2026-10-01")),
+    ("scope", dict(scope="minor", entry={"vc": {}})),
+    ("out", dict(scope="minor", entry={"eu": {}})),
     ("wait", dict(scope="server", entry={"u": "x"})),
     ("list", dict(scope="server", entry={"vc": {}})),
     ("out", dict(scope="minor", entry={"u": "x"})),
     ("scope", dict(scope="minor", entry={"k": {}})),
     ("out", dict(scope="out", entry={"k": {}})),
+    # An attack is never lost for want of a score.
+    ("score", dict(score=None, entry={"k": {}})),
+    ("score", dict(score=None, noted=True)),
+    ("score", dict(kind="shared", score=None, quiet=True, entry={"k": {}}, published="2020-01-01")),
+    # The vendor's own exploit-maturity mark is exploit code.
+    ("list", dict(kind="engine", score=7.5, vector=LOGIN + "/E:P/RL:O/RC:C")),
+    ("wait", dict(kind="engine", score=7.5, vector=LOGIN + "/E:U/RL:O/RC:C")),
+    ("wait", dict(kind="engine", score=7.5, vector=LOGIN + "/E:X")),
     # No score, and the components whose flaws come by the dozen.
     ("score", dict(kind="shared", score=None)),
     ("below", dict(kind="shared", score=None, published="2025-01-01")),
@@ -90,16 +102,17 @@ def test_every_component_has_a_kind_and_every_judged_product_a_reason():
 
 
 def test_a_bad_scope_file_is_told_apart():
-    cfg = {"components": {"shared": ["a", "gone"], "server": ["a"], "odd": []},
+    cfg = {"names": {"gone2": ["A / B"], "a": ["AB"]}, "components": {"shared": ["a", "gone"], "server": ["a"], "odd": []},
            "products": [{"is": "maybe", "names": ["Acme Gate"]}, {"is": "out", "why": "x", "decided": "2026-12-31", "names": ["n/a / n/a", "Acme / Gate", "ACME / gate"]}]}
     said = " ".join(triage.validate(cfg, {"a", "b"}))
-    for part in ("unknown kind odd", "a is under shared and server", "gone is not in", "b has no kind", "must be server, minor or out", "needs `why`", "must read", "names no product", "is there twice"):
+    for part in ("unknown kind odd", "a is under shared and server", "gone is not in", "b has no kind", "must be server, minor or out", "needs `why`", "must read", "names: gone2 has no kind", "names: 'AB' must read", "names no product", "is there twice"):
         assert part in said
 
 
 @pytest.fixture(scope="module")
 def finder():
-    return triage.Finder([c for c in catalog.load().components.values() if not c.fill], ROOT / "data")
+    return triage.Finder([c for c in catalog.load().components.values() if not c.fill], ROOT / "data",
+                         triage.Scope.load(ROOT / "catalog" / "scope.yaml").names)
 
 
 @pytest.mark.parametrize("want, kw", [
@@ -107,6 +120,14 @@ def finder():
     ("nginx-ui", dict(vendor="0xJacky", product="nginx-ui")),
     ("f5-tmm", dict(vendor="F5", product="BIG-IP")),
     (None, dict(vendor="Unknown", product="A2Reviews", title="A2Reviews < 1.3.0 - Unauthenticated Access")),            # not Fanvil's "A2*"
+    ("struts2", dict(vendor="Apache Software Foundation", product="Apache Struts")),
+    ("tomcat", dict(vendor="Apache Software Foundation", product="Apache Tomcat")),
+    ("vite", dict(vendor="vitejs", product="vite")),
+    ("jackson-databind", dict(vendor="FasterXML", product="jackson-databind")),
+    ("freepbx", dict(vendor="FreePBX", product="framework", title="FreePBX Endpoint Manager Allows Unauthenticated Logins to Administrator Control Panel")),
+    (None, dict(vendor="Algo Solutions", product="Algo 8028", title="Algo 8028 Control Panel - Remote Code Execution (RCE) (Authenticated)")),
+    (None, dict(vendor="smub", product="Easy WP SMTP – WordPress SMTP and Email Logs: Gmail, Office 365, Outlook, Custom SMTP, and more")),
+    (None, dict(vendor="Arista Networks", product="EOS")),                                                             # not gnu-bash, by way of Shellshock
     (None, dict(vendor="pheditor", product="pheditor", text="Pheditor is a single-file editor and file manager written in PHP.")),
 ])
 def test_which_component(finder, want, kw):
@@ -167,8 +188,10 @@ def test_every_record_of_an_archive_is_judged(tmp_path):
         z.writestr("cves.zip", inner.getvalue())
     (tmp_path / "data" / "spine").mkdir(parents=True)
     (tmp_path / "data" / "spine" / "products.ndjson").write_text("")
-    judge = triage.Judge(NoCatalog, triage.Scope({}), {"CVE-2026-7": {"k": {}}}, tmp_path / "data", TODAY)
-    rows = triage.every(outer, judge, workers=2)
+    judge = triage.Judge(NoCatalog, triage.Scope({}), {"CVE-2026-7": {"k": {}}, "CVE-2026-99": {"k": {}}}, tmp_path / "data", TODAY)
+    rows, bad = triage.every(outer, judge, workers=2)
+    assert bad == ["CVE-2026-51 (JSONDecodeError)"]
+    assert [r["cve"] for r in triage.absent(judge, rows)] == ["CVE-2026-99"]
     assert [r["cve"] for r in rows] == [f"CVE-2026-{n}" for n in range(1, 40)]
     assert [r["cve"] for r in rows if r["answer"] == "scope"] == ["CVE-2026-7"]
 
@@ -197,3 +220,31 @@ def test_a_draft_says_what_has_to_be_checked():
     row = next(csv.reader([table]))
     assert len(row) == len((ROOT / "community" / "assertions.csv").read_text(encoding="utf-8").splitlines()[0].split(","))
     assert row[0] == "gate" and row[-1] == "exploited"
+
+
+def test_a_product_out_of_scope_does_not_hide_the_others():
+    scope = triage.Scope({"products": [{"is": "out", "names": ["Acme / Phone"]}, {"is": "minor", "names": ["Acme / Toy"]}]})
+    ids = lambda *names: {"ids": [{"vendor": "Acme", "product": n} for n in names]}
+    assert [scope.of(ids(*n)) for n in (["Phone"], ["Phone", "Toy"], ["Phone", "Gate"], ["Gate"], [])] == ["out", "minor", None, None, None]
+    # A component on the watchlist goes before a judged product that the same record names.
+    assert answer(kind="shared", scope="out", entry={"k": {}}) == "list"
+
+
+def test_an_unreviewed_kev_entry_and_an_attacked_candidate_are_queued():
+    row = lambda cve, answer, rule: {"cve": cve, "answer": answer, "rule": rule, "published": "2020-01-01"}
+    unjudged = "exploited, in a product nobody has judged"
+    rows = [row("CVE-2020-1", "scope", unjudged), row("CVE-2020-2", "score", "exploited, and no CVSS score"), row("CVE-2020-3", "read", "said to be exploited: eu"),
+            row("CVE-2020-4", "scope", "exploited, in a product judged minor"), row("CVE-2020-5", "scope", unjudged)]
+    cands = {f"CVE-2020-{n}": ("x", "out-of-scope" if n in (4, 5) else "not-exploited") for n in range(1, 6)}
+    now, _ = triage.queue(rows, set(), cands)
+    assert {r["cve"] for r in now} == {"CVE-2020-1", "CVE-2020-2", "CVE-2020-4"}           # 3 is only said to be; 5 was decided as attacked
+
+
+def test_a_source_that_shrank_is_noticed():
+    assert triage.shrunk({"kev": 10, "notes": 99}, {"kev": 1500, "notes": 100}) == ["kev: 10, was 1500"]
+    assert triage.shrunk({}, {}) == []
+
+
+def test_what_a_record_says_reaches_the_table_as_one_plain_line():
+    assert triage.clean("a\x1b[31m\tb\n\u202ec\u200b") == "a [31m b c"
+    assert triage.clean(None) == "" and triage.clean(7) == "7"

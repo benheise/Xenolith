@@ -694,20 +694,28 @@ def cmd_triage(args) -> int:
         return 2
     if args.notes:
         known, pages = triage.fetch_notes(DATA, today)
+        if not pages or not known:
+            print("::warning::triage: VulnCheck's weekly notes couldn't be read; going on with the stored ones")
         print(f"triage: {pages} of VulnCheck's weekly notes read; {len(known)} CVEs known from them")
     cat = catalog_mod.load()
     cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
     # The hand-made statements count as evidence, except where the program is measured against the people who made them.
     stated = {} if args.check else triage.levels(load_assertions(DATA))
     judge = triage.Judge(cat, triage.Scope.load(ROOT / "catalog" / "scope.yaml"), lookup, DATA, today, stated)
-    show = lambda r: print(f"  {r['cve']} {r['published']} [{r['score'] if r['score'] is not None else 'no score'}{', threat ' + str(r['threat']) if r.get('threat') is not None else ''}] "
-                           f"{r['answer']}: {r['rule']}{' (' + r['evidence'] + ')' if r['evidence'] else ''} | {r['component'] or '-'} | {r['vendor']} / {r['product']}: {r['title']}")
+    show = lambda r: print(triage.clean(f"{r['cve']} {r['published']} [{r['score'] if r['score'] is not None else 'no score'}{', threat ' + str(r['threat']) if r.get('threat') is not None else ''}] "
+                           f"{r['answer']}: {r['rule']}{' (' + r['evidence'] + ')' if r['evidence'] else ''} | {r['component'] or '-'} | {r['vendor']} / {r['product']}: {r['title']}"))
     missing: list[str] = []
     if args.cves:                                          # every CVE, from the CVE Program's archive
-        rows = triage.every(Path(args.cves), judge)
-        if len(rows) < 300_000 and not args.small:
-            print(f"triage: only {len(rows)} records in {args.cves}; that isn't the whole list, so nothing is written")
+        rows, bad = triage.every(Path(args.cves), judge)
+        size = {"cves": len(rows), **triage.inputs(judge)}
+        before = json.loads((folder / "summary.json").read_text(encoding="utf-8")).get("inputs", {}) if (folder / "summary.json").exists() else {}
+        less = triage.shrunk(size, before)
+        if bad:
+            print(f"::warning::triage: {len(bad)} records couldn't be read: {', '.join(bad[:20])}")
+        if (less or len(bad) > 100) and not args.shrunk:
+            print(f"::error::triage: a source is smaller than last time ({'; '.join(less) or 'unreadable records'}); nothing is written. --shrunk accepts it")
             return 2
+        rows += triage.absent(judge, rows)
     elif args.days:
         got, errors = cve_watch.load_records(now.date() - timedelta(days=args.days), now.date())
         for e in errors:
@@ -754,7 +762,7 @@ def cmd_triage(args) -> int:
         for r in rows:
             show(r)
         return 1 if missing else 0
-    todo, older = triage.queue(rows, cat.watchlist, cands)
+    todo, older = triage.queue(rows, set(cat.reviewed), cands)
     count = Counter(r["answer"] for r in rows)
     print(f"triage: {len(rows)} CVEs judged: " + ", ".join(f"{count[a]} {a}" for a in triage.ANSWERS if count[a]))
     print(f"to look at: {len(todo)}; older flaws that nobody is known to attack: {len(older)}")
@@ -766,7 +774,7 @@ def cmd_triage(args) -> int:
         fields = (*triage.QUEUE[:6], "threat", *triage.QUEUE[6:])
         triage.write(folder / "queue.tsv", todo, fields)
         triage.write(folder / "backlog.tsv", older, fields)
-        summary = {"day": today, "cves": len(rows), "answers": {a: count[a] for a in triage.ANSWERS}, "queue": len(todo), "backlog": len(older),
+        summary = {"day": today, "cves": len(rows), "answers": {a: count[a] for a in triage.ANSWERS}, "queue": len(todo), "backlog": len(older), "inputs": size, "unreadable": bad[:100],
                    "checked": {k: sum(1 for c in checks if c["found"] == k) for k in ("right", "wrong")}}
         (folder / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
         if args.out:
@@ -774,6 +782,9 @@ def cmd_triage(args) -> int:
             with open(args.out, "rb") as f, gzip.open(args.out + ".gz", "wb") as z:
                 z.write(f.read())
             Path(args.out).unlink()
+    if args.days and errors:
+        print("triage: some of the new records weren't read, so this isn't the whole picture")
+        return 2
     return 0
 
 
@@ -1146,7 +1157,7 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument("cve", nargs="*", help="CVE IDs")
     tr.add_argument("--days", type=int, choices=range(1, 31), metavar="DAYS", help="the records published in the last DAYS days (1 to 30)")
     tr.add_argument("--cves", metavar="ZIP", help="every CVE: the CVE Program's end-of-day archive; writes data/triage/")
-    tr.add_argument("--small", action="store_true", help="with --cves: accept an archive that doesn't hold the whole list (tests)")
+    tr.add_argument("--shrunk", action="store_true", help="with --cves: go on although a source is smaller than last time")
     tr.add_argument("--out", metavar="FILE", help="with --cves: also write the answer and score of every CVE there, as <FILE>.gz")
     tr.add_argument("--scores", action="store_true", help="add the threat score (reads fourteen of FIRST's daily EPSS files)")
     tr.add_argument("--notes", action="store_true", help="read VulnCheck's new weekly notes first")

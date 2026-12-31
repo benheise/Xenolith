@@ -25,6 +25,8 @@ import io
 import json
 import random
 import re
+import tempfile
+import unicodedata
 import zipfile
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -36,17 +38,24 @@ import yaml
 
 from . import cve_watch, cvebase, fetch, notable, sweep
 from .identity import product_key
-from .model import EXPLOITATION
+from .model import EXPLOITATION, read_ndjson
+from .sources import cvelist
 
 ANSWERS = ("list", "read", "scope", "score", "wait", "out", "below")
 ASK = ("list", "read", "scope", "score")            # what somebody has to look at
 KINDS = ("shared", "engine", "server", "product")
 SINCE = "2026-12-16"                                # the watchlist's rules for flaws nobody attacks yet look forward from here; older ones are a backlog
+LATER = "critical and open with exploit code, in a product nobody has judged"      # dozens a month: kept in the backlog, not in the queue
 NOTES = "https://docs.vulncheck.com/initial-access/{day}"
 NOTES_FILE = "vulncheck_notes.tsv"                  # in data/spine
+MATURE = re.compile(r"^CVSS:3\S*/E:[PFH](?:/|$)|^CVSS:4\S*/E:[PA](?:/|$)")      # the CVSS exploit-maturity mark, as Fortinet sets it
 RECENT = 90                                         # days: an unscored record older than this isn't asked about
 WORKERS = 12
 QUEUE = ("cve", "published", "answer", "rule", "component", "score", "evidence", "vendor", "product", "title")
+
+
+VAGUE = set("the and for of inc ltd llc corp corporation company co software foundation project projects systems technologies technology team group open source com org net "
+            "io github npm maven pypi gem golang composer nuget generic pkg server web www".split())
 
 
 # ---------------------------------------------------------------- what a record says
@@ -66,6 +75,7 @@ def facts(record: dict) -> dict | None:
     return {"cve": str(meta.get("cveId") or "").upper(), "published": str(meta.get("datePublished") or "")[:10],
             "score": sev["score"], "vector": sev["vector"], "ssvc": cvebase._ssvc(containers), "ids": ids, "title": title, "text": text[:300],
             "vendor": " ".join(named["vendor"].split()), "product": " ".join(named["product"].split()),
+            "maturity": bool(MATURE.search(sev["vector"])),
             "exploit_ref": any("exploit" in (r.get("tags") or []) for r in refs), "vulncheck": bool(cvebase.vulncheck_row(record))}
 
 
@@ -111,6 +121,7 @@ class Scope:
 
     def __init__(self, cfg: dict):
         self.kind = {cid: kind for kind in KINDS for cid in (cfg.get("components") or {}).get(kind) or []}
+        self.names = {product_key(*n.split(" / ", 1)): cid for cid, names in (cfg.get("names") or {}).items() for n in names}
         self.products: dict[str, dict] = {}
         for e in cfg.get("products") or []:
             for name in e["names"]:
@@ -121,8 +132,14 @@ class Scope:
     def load(cls, path: Path) -> "Scope":
         return cls(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
 
-    def of(self, f: dict) -> dict | None:
-        return next((e for i in f["ids"] if i["product"] and (e := self.products.get(product_key(i["vendor"], i["product"])))), None)
+    def of(self, f: dict) -> str | None:
+        """server, minor or out, or None. A record that also names a product nobody has judged isn't judged by the others, unless
+        that is a part of a judged one by its name (PraisonAI, praisonaiagents)."""
+        keys = [product_key(i["vendor"], i["product"]) for i in f["ids"] if i["product"]]
+        held = [k for k in keys if k in self.products]
+        if not held or any(k not in held and not k.startswith(tuple(held)) for k in keys):
+            return None
+        return min((self.products[k]["is"] for k in held), key=("server", "minor", "out").index)
 
 
 def validate(cfg: dict, components: set[str]) -> list[str]:
@@ -138,6 +155,14 @@ def validate(cfg: dict, components: set[str]) -> list[str]:
             seen[cid] = kind
     errors += [f"scope.yaml: {cid} has no kind" for cid in sorted(components - set(seen))]
     names: set[str] = set()
+    for cid, called in (cfg.get("names") or {}).items():
+        if cid not in seen:
+            errors.append(f"scope.yaml, names: {cid} has no kind")
+        for n in called or []:
+            if " / " not in str(n) or (key := product_key(*str(n).split(" / ", 1))) in names:
+                errors.append(f"scope.yaml, names: {n!r} must read 'vendor / product', and be there once")
+            else:
+                names.add(key)
     for i, e in enumerate(cfg.get("products") or [], 1):
         where = f"scope.yaml, product entry {i}"
         if e.get("is") not in ("server", "minor", "out"):
@@ -159,8 +184,9 @@ def validate(cfg: dict, components: set[str]) -> list[str]:
 class Finder(sweep.Products):
     """sweep.Products, which finds the component a record is about, made fast enough for half a million records."""
 
-    def __init__(self, components, data_dir: Path):
+    def __init__(self, components, data_dir: Path, names: dict[str, str] | None = None):
         super().__init__(components, data_dir)
+        self._own_vendors(components, data_dir, names)
         self.exact: dict[tuple[str, str], list] = {}
         self.slow = []                                   # patterns that end in * or look at the title
         for m in self.matchers:
@@ -172,11 +198,43 @@ class Finder(sweep.Products):
                 else:
                     for n in names:
                         self.exact.setdefault((key, n.lower() if key == "cpe" else cve_watch.norm(n)), []).append((m, want))
+        # A component without `cve_products` is known by its own name, its CPE and its package, where the vendor fits as well.
+        self.called: dict[str, list[str]] = {}
+        for c in components:
+            if not c.cve_products:
+                cpe = c.cpe.split(":")
+                parts = [re.sub(r"\([^)]*\)", "", c.name), cpe[4] if len(cpe) > 4 else "", c.purl.split("@")[0].rsplit("/", 1)[-1], *c.aliases]
+                for name in {cve_watch.norm(x) for x in parts} - {""}:
+                    self.called.setdefault(name, []).append(c.id)
         common = Counter(w for _, telling in self.names.values() for w in telling)
         self.by_word: dict[str, list[str]] = {}
         for cid, (_, telling) in self.names.items():
             self.by_word.setdefault(min(sorted(telling), key=lambda w: common[w]), []).append(cid)
         self.said = {cid: f" {' '.join(sweep._words(self.full[cid]))} " for cid in self.names}
+
+    def _own_vendors(self, components, data_dir: Path, names: dict[str, str] | None) -> None:
+        """The words that a component's vendor goes by, and `filed` without the products that only a flaw shared by many vendors (Shellshock) ties to it."""
+        homes = {cve: c.id for c in components for cve in c.cves}
+        keys: dict[str, set[str]] = {}
+        listed = [(p["supplier"], p["product"], p.get("cves") or []) for p in read_ndjson(data_dir / "spine" / "products.ndjson")]
+        for supplier, product, cves in listed + cvelist.read_few(data_dir):
+            for cve in cves:
+                if cve in homes:
+                    keys.setdefault(cve, set()).add(product_key(supplier, product))
+        alone = {k for held in keys.values() if len({k.split("/")[0] for k in held}) <= 2 for k in held}
+        self.filed = {k: cid for k, cid in self.filed.items() if k in alone}
+        self.filed |= names or {}
+        self.vendors: dict[str, set[str]] = {}
+        for c in components:
+            cpe = c.cpe.split(":")
+            self.vendors[c.id] = (set(sweep._words(c.name)) | set(sweep._words(" ".join([*cpe[3:5], *re.split(r"[/:.@]", c.purl)[1:]]).replace("_", " ")))) - VAGUE
+        for cve, held in keys.items():
+            if len({k.split("/")[0] for k in held}) <= 2:
+                self.vendors[homes[cve]] |= {w for k in held for w in k.split("/")[0].split("-")} - VAGUE
+
+    def _vendor_fits(self, cid: str, ids: list[dict]) -> bool:
+        names = [i["vendor"] for i in ids if cve_watch.norm(i["vendor"]) not in cve_watch.PLACEHOLDER_NAMES]
+        return not names or any(set(cve_watch.norm(n).split()) & self.vendors[cid] for n in names)
 
     def find(self, f: dict) -> str | None:
         ids, title = f["ids"], f["title"]
@@ -190,13 +248,20 @@ class Finder(sweep.Products):
         for i in ids:
             if i["product"] and (cid := self.filed.get(product_key(i["vendor"], i["product"]))):
                 return cid
-        # The same rule as in sweep.Products.of, asked only of the components whose rarest telling word is there.
+        for i in ids:
+            for name in {cve_watch.norm(i["product"]), cve_watch.norm(i["package"])} - {""}:
+                for cid in self.called.get(name, ()):
+                    if self._vendor_fits(cid, [i]):
+                        return cid
+        # The same rule as in sweep.Products.of, but the vendor has to fit too, and asked only of the components whose rarest telling word is there.
         named = set(sweep._words(" ".join([title, *(f"{i['vendor']} {i['product']}" for i in ids)])))
         text = sweep._words(f["text"])
         said, found = f" {' '.join(text)} ", []
         for word in named | set(text):
             for cid in self.by_word.get(word, ()):
                 whole, telling = self.names[cid]
+                if not self._vendor_fits(cid, ids):
+                    continue
                 if (len(telling) > 1 and self.said[cid] in said) or \
                         (telling <= named and (len(telling) > 1 or whole == telling and any(whole in (set(sweep._words(i["product"])), set(sweep._words(i["vendor"]))) for i in ids))):
                     found.append((len(whole), cid))
@@ -223,36 +288,38 @@ def evidence(f: dict, entry: dict, stated: dict[str, str] | None = None, noted: 
     confirmed = [n for n, yes in (("kev", "k" in entry), ("vulncheck", f["vulncheck"] or "vc" in entry), ("cisa", f["ssvc"][:1] == "a"),
                                   ("statement", said == "exploited")) if yes]
     reported = [n for n, yes in (("eu", "eu" in entry), ("vulncheck-note", noted)) if yes]
-    code = sweep.armed(entry) + [n for n, yes in (("cisa-poc", f["ssvc"][:1] == "p"), ("reference", f["exploit_ref"]),
+    code = sweep.armed(entry) + [n for n, yes in (("cisa-poc", f["ssvc"][:1] == "p"), ("reference", f["exploit_ref"]), ("maturity", f["maturity"]),
                                        ("shown", said.startswith("demonstrated"))) if yes]
     return confirmed, reported, code
 
 
-def decide(f: dict, kind: str | None, scope: dict | None, confirmed: list[str], reported: list[str], code: list[str], today: str, quiet: bool = False) -> tuple[str, str]:
-    """(answer, the rule that gave it). CONTRIBUTING.md, "What belongs on the watchlist", in its order.
+def decide(f: dict, kind: str | None, judged: str | None, confirmed: list[str], reported: list[str], code: list[str], today: str, quiet: bool = False) -> tuple[str, str]:
+    """(answer, the rule that gave it). CONTRIBUTING.md, "What belongs on the watchlist", in its order. An attack is looked at before
+    anything else, so that no gap in a record hides it.
+    `judged`: what catalog/scope.yaml says of a product that isn't on the watchlist; a component on the list goes before it.
     `quiet`: a component with `cve_watch: false` in components.yaml whose flaws come by the dozen (browsers, the Linux kernel): only attacks count."""
-    judged = (scope or {}).get("is")
-    if judged == "out":
+    if kind is None and judged == "out":
         return "out", "product out of scope"
     if kind is None and judged == "server":
         kind = "server"
     if f["score"] is None:
-        if kind and not quiet and (confirmed or f["published"] >= (date.fromisoformat(today) - timedelta(days=RECENT)).isoformat()):
+        if confirmed or reported and judged != "minor":
+            return "score", ("exploited" if confirmed else "said to be exploited") + ", and no CVSS score"
+        if kind and not quiet and f["published"] >= (date.fromisoformat(today) - timedelta(days=RECENT)).isoformat():
             return "score", "no CVSS score"
         return "below", "no CVSS score"
     if f["score"] < 7:
         return "below", "below 7.0"
     network = "AV:N" in f["vector"].split("/")
     open_critical = f["score"] >= 9 and notable.no_login(f["vector"])
-    tools = [c for c in code if c in ("metasploit", "nuclei")]
     if confirmed:
         if kind:
             return "list", "exploited, 7.0 or higher"
         return "scope", "exploited, in a product nobody has judged" if not judged else "exploited, in a product judged minor"
-    if reported and judged not in ("minor", "out"):
+    if reported and (kind or not judged):
         return ("read", "said to be exploited: " + " and ".join(reported)) if kind else ("scope", "said to be exploited, in a product nobody has judged")
     if quiet:
-        return "wait", "not exploited"
+        return "wait", "no confirmed attack"
     if kind == "shared" and network and code:
         return "list", "shared component with public exploit code"
     if kind == "engine" and open_critical:
@@ -262,11 +329,13 @@ def decide(f: dict, kind: str | None, scope: dict | None, confirmed: list[str], 
     if kind == "product" and open_critical and code:
         return "list", "critical and open, with public exploit code"
     if kind:
-        return "wait", "not exploited" if kind == "server" else "no exploitation or exploit code known"
+        return "wait", "no confirmed attack" if kind == "server" else "below the bar for its kind"
     if judged:
-        return "out", "minor product, not exploited"
-    if open_critical and tools:
+        return "out", "minor product, no confirmed attack"
+    if open_critical and any(c in ("metasploit", "nuclei") for c in code):
         return "scope", "critical and open with a public tool, in a product nobody has judged"
+    if open_critical and code and f["published"] >= SINCE:
+        return "scope", LATER
     return "below", "product not listed, no confirmed attack"
 
 
@@ -277,12 +346,16 @@ class Judge:
         self.scope, self.lookup, self.today, self.stated = scope, lookup, today, stated
         self.noted = read_notes(data_dir)
         self.quiet = {c.id for c in cat.components.values() if not c.cve_watch and (scope.kind.get(c.id) == "shared" or c.id == "linux-kernel")}
+        # NVD's score, for an attacked flaw whose record has none (it comes without a vector).
+        self.nvd = {r["cve"]: float(r["score"]) for y in cvebase.years(data_dir) for r in cvebase.read_year(data_dir, y) if r["basis"].endswith("n") and r["score"]}
         self.home = {cve: c.id for c in cat.components.values() if not c.fill for cve in c.cves}
-        self.finder = finder or Finder([c for c in cat.components.values() if not c.fill], data_dir)
+        self.finder = finder or Finder([c for c in cat.components.values() if not c.fill], data_dir, scope.names)
 
     def __call__(self, f: dict) -> dict:
         cid = self.home.get(f["cve"]) or (self.finder.find(f) if f["score"] is None or f["score"] >= 7 else None)
         confirmed, reported, code = evidence(f, self.lookup.get(f["cve"]) or {}, self.stated, f["cve"] in self.noted)
+        if confirmed and f["score"] is None and f["cve"] in self.nvd:
+            f = {**f, "score": self.nvd[f["cve"]]}
         answer, rule = decide(f, self.scope.kind.get(cid) if cid else None, self.scope.of(f), confirmed, reported, code, self.today, cid in self.quiet)
         return {"cve": f["cve"], "published": f["published"], "answer": answer, "rule": rule, "component": cid or "", "score": f["score"],
                 "evidence": "+".join(confirmed + reported + code), "vendor": f["vendor"], "product": f["product"], "title": " ".join((f["title"] or f["text"]).split())[:110]}
@@ -298,30 +371,47 @@ def _start(judge: Judge) -> None:
     _judge = judge
 
 
-def _part(archive: Path, i: int, n: int) -> list[dict]:
+def _part(archive: Path, i: int, n: int) -> tuple[list[dict], list[str]]:
     with zipfile.ZipFile(archive) as z:
         names = sorted(x for x in z.namelist() if x.endswith(".json") and x.rsplit("/", 1)[-1].startswith("CVE-"))
-        out = []
+        out, bad = [], []
         for name in names[i::n]:
-            try:
-                f = facts(json.loads(z.read(name)))
-            except (ValueError, zipfile.BadZipFile):
-                f = None
-            if f:
-                out.append(_judge(f))
-        return out
+            try:                                    # whatever is wrong with one record, the others are judged and this one is named
+                if f := facts(json.loads(z.read(name))):
+                    out.append(_judge(f))
+            except Exception as e:
+                bad.append(f"{name.rsplit('/', 1)[-1][:-5]} ({type(e).__name__})")
+        return out, bad
 
 
-def every(archive: Path, judge: Judge, workers: int = 4) -> list[dict]:
-    """Every published CVE of the CVE Program's daily archive, judged. The outer zip holds a zip, which is unpacked beside it."""
-    with zipfile.ZipFile(archive) as outer:
-        inner = next((n for n in outer.namelist() if n.endswith(".zip")), None)
-        if inner:
-            archive = Path(outer.extract(inner, archive.parent / "triage-cves"))
-    parts = workers * 4
-    with ProcessPoolExecutor(workers, initializer=_start, initargs=(judge,)) as pool:
-        rows = [r for part in pool.map(partial(_part, archive), range(parts), [parts] * parts) for r in part]
-    return sorted(rows, key=lambda r: _order(r["cve"]))
+def every(archive: Path, judge: Judge, workers: int = 4) -> tuple[list[dict], list[str]]:
+    """(every published CVE of the CVE Program's daily archive, judged; the records that couldn't be read)."""
+    with tempfile.TemporaryDirectory(dir=archive.parent) as folder:
+        with zipfile.ZipFile(archive) as outer:
+            inner = next((n for n in outer.namelist() if n.endswith(".zip")), None)
+            if inner:
+                archive = Path(outer.extract(inner, folder))
+        parts = workers * 4
+        with ProcessPoolExecutor(workers, initializer=_start, initargs=(judge,)) as pool:
+            got = list(pool.map(partial(_part, archive), range(parts), [parts] * parts))
+    return sorted((r for rows, _ in got for r in rows), key=lambda r: _order(r["cve"])), sorted(b for _, bad in got for b in bad)
+
+
+def absent(judge: Judge, rows: list[dict]) -> list[dict]:
+    """The flaws in CISA KEV that have no published record, as rows for the queue."""
+    there = {r["cve"] for r in rows}
+    return [{"cve": c, "published": e["k"].get("a", "") if isinstance(e["k"], dict) else "", "answer": "score", "rule": "exploited, and no published record", "component": judge.home.get(c, ""),
+             "score": None, "evidence": "kev", "vendor": "", "product": "", "title": ""} for c, e in judge.lookup.items() if "k" in e and c not in there]
+
+
+def inputs(judge: Judge) -> dict[str, int]:
+    """How much of each source is there. A source that has shrunk makes a quiet day out of a broken one."""
+    return {"kev": sum("k" in e for e in judge.lookup.values()), "vulncheck": sum("vc" in e for e in judge.lookup.values()), "eu": sum("eu" in e for e in judge.lookup.values()),
+            "tools": sum(bool(sweep.armed(e)) for e in judge.lookup.values()), "products": len(judge.finder.filed), "notes": len(judge.noted), "nvd": len(judge.nvd)}
+
+
+def shrunk(now: dict[str, int], before: dict[str, int]) -> list[str]:
+    return [f"{k}: {now.get(k, 0)}, was {n}" for k, n in before.items() if now.get(k, 0) < 0.95 * n]
 
 
 def _order(cve: str) -> tuple[int, int]:
@@ -343,32 +433,39 @@ def records(cves: list[str], get=fetch.get) -> tuple[dict[str, dict], list[str]]
 
 
 def attacked(row: dict) -> bool:
-    return "exploited" in row["rule"] and row["answer"] in ASK
+    return row["answer"] in ASK and "exploited" in row["rule"]
+
+
+def confirmed_now(row: dict) -> bool:
+    return row["answer"] in ASK and row["rule"].startswith("exploited")
 
 
 def queue(rows: list[dict], listed: set[str], candidates: dict[str, tuple[str, str]]) -> tuple[list[dict], list[dict]]:
     """(what somebody has to look at, the backlog), newest first. The queue holds the flaws without a decision that are attacked or said to be, and
-    those published since the rules began to look forward; the backlog, the older ones that nobody is known to attack. A candidate that was
-    judged comes back only when an attack is confirmed."""
+    those published since the rules began to look forward; the backlog, the others. A candidate that was judged comes back when an attack is
+    confirmed, and one that was judged out of scope only when that was because its product is minor (others are Ben's decisions on a flaw that was
+    known to be attacked). `listed` leaves out what CISA KEV brought in by itself and nobody has reviewed (`Catalog.reviewed`)."""
     now, older = [], []
     for r in rows:
         if r["answer"] not in ASK or r["cve"] in listed:
             continue
         if held := candidates.get(r["cve"]):
-            if held[1] in ("out-of-scope", "needs-decision") or not (r["answer"] == "list" and attacked(r)):
+            if not confirmed_now(r) or held[1] == "out-of-scope" and "judged minor" not in r["rule"]:
                 continue
-        (now if attacked(r) or r["published"] >= SINCE else older).append(r)
+        (now if attacked(r) or r["published"] >= SINCE and r["rule"] != LATER else older).append(r)
     newest = lambda r: (r["published"], _order(r["cve"]))
     return sorted(now, key=newest, reverse=True), sorted(older, key=newest, reverse=True)
 
 
-def _cell(value) -> str:
-    return " ".join(str("" if value is None else value).split())
+def clean(value) -> str:
+    """One line without control and direction characters: records are written by others, and this goes to a terminal and a table."""
+    text = "" if value is None else str(value)
+    return " ".join("".join(" " if unicodedata.category(c) in ("Cc", "Zl", "Zp") else c for c in text if unicodedata.category(c) not in ("Cf", "Cs")).split())
 
 
 def write(path: Path, rows: list[dict], fields=QUEUE) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\t".join(fields) + "\n" + "".join("\t".join(_cell(r.get(k)) for k in fields) + "\n" for r in rows), encoding="utf-8")
+    path.write_text("\t".join(fields) + "\n" + "".join("\t".join(clean(r.get(k)) for k in fields) + "\n" for r in rows), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- does it agree with what was decided by hand?
