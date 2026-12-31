@@ -10,8 +10,10 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 - **For its news coverage:** UniFi OS CVE-2026-162357 (9.0, no login), under Ubiquiti UniFi OS. No attacks are reported.
 - **Now in CISA KEV:** the vCenter, Trellix HX and PaperCut flaws that were marked exploited this afternoon on CISA's
   assessment. Their notes and statements cite KEV now.
-- **Candidates:** new are DirtyWrap in the Linux kernel (CVE-2026-145930, needs a decision: only the EU's list calls it
-  exploited), QEMU CVE-2026-137688 (local) and SOGo CVE-2026-160955 (needs a login, no attacks known).
+- **Candidates:** new are DirtyWrap in the Linux kernel (CVE-2026-145930, which only the EU's list calls
+  exploited), QEMU CVE-2026-137688 (local) and two SOGo flaws with no attacks known (CVE-2026-160955,
+  CVE-2026-162589).
+- **Rule (Ben's decision):** the EU's exploited list alone doesn't make a flaw count as exploited.
 
 ## 2026-12-30: GitHub tests the pages in a browser
 

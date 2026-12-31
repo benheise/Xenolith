@@ -2360,15 +2360,15 @@ candidates:
     name: "DirtyWrap, a Linux kernel TLS flaw (CVE-2026-145930)"
     cves: [CVE-2026-145930]
     component: linux-kernel
-    status: needs-decision
+    status: not-exploited
     why: >-
       High (7.8), and it needs a local account. ENISA put it on the EU's list of exploited flaws on
       30 December 2026. CISA's assessment says only that exploit code exists, it is not in CISA KEV,
-      and no vendor, CERT or incident responder was found that reports an attack. Whether the EU's
-      list is enough by itself is the same open question as for ESXi CVE-2026-123910.
+      and no vendor, CERT or incident responder was found that reports an attack. By Ben's
+      decision of 30 December 2026 the EU's list isn't enough by itself.
     recheck: >-
       CISA KEV, or a vendor, national CERT or incident responder that reports attacks: then add it
-      under `linux-kernel`. Or Ben decides that the EU's list counts.
+      under `linux-kernel`.
     since: 2026-12-30
     checked: 2026-12-30
     sources:
@@ -2390,16 +2390,18 @@ candidates:
       - https://access.redhat.com/security/cve/CVE-2026-137688
 
   - id: sogo-cve-2026-160955
-    name: "SOGo path traversal through mail draft names (CVE-2026-160955)"
-    cves: [CVE-2026-160955]
+    name: "Other SOGo flaws of late 2026 (draft names, replied or forwarded mail)"
+    cves: [CVE-2026-160955, CVE-2026-162589]
     component: sogo
     status: not-exploited
     why: >-
-      High (8.7), with a login. A mail user can read, write and delete files of the SOGo service.
-      Fixed in 5.12.13. The attacks reported in December 2026 use another flaw, CVE-2026-160795.
+      CVE-2026-160955 (8.7) needs a login: a mail user can read, write and delete files of the SOGo
+      service. Fixed in 5.12.13. CVE-2026-162589 (8.6) runs a script when someone replies to or
+      forwards a crafted mail. Fixed in 5.12.15. The attacks reported in December 2026 use another flaw, CVE-2026-160795.
     recheck: >-
       Exploitation confirmed by CISA KEV, a vendor, a national CERT or an incident responder.
     since: 2026-12-30
     checked: 2026-12-30
     sources:
       - https://www.cve.org/CVERecord?id=CVE-2026-160955
+      - https://www.cve.org/CVERecord?id=CVE-2026-162589
