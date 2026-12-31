@@ -3,6 +3,16 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-30: Daily watch, evening
+
+- **New on the watchlist, exploited:** SOGo CVE-2026-160795 (a file read with no login, also in mailcow; Alinto and mailcow
+  report attacks) and Apache Syncope CVE-2026-149407 (used against the Apache Software Foundation's own demo server).
+- **For its news coverage:** UniFi OS CVE-2026-162357 (9.0, no login), under Ubiquiti UniFi OS. No attacks are reported.
+- **Now in CISA KEV:** the vCenter, Trellix HX and PaperCut flaws that were marked exploited this afternoon on CISA's
+  assessment. Their notes and statements cite KEV now.
+- **Candidates:** new are DirtyWrap in the Linux kernel (CVE-2026-145930, needs a decision: only the EU's list calls it
+  exploited), QEMU CVE-2026-137688 (local) and SOGo CVE-2026-160955 (needs a login, no attacks known).
+
 ## 2026-12-30: Replacements for the sites that programs may not read
 
 - **Vendors by the CVE list:** about 40 sites refuse programs or close their pages in robots.txt. Twenty-two vendors, most of

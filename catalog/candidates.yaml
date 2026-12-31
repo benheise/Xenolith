@@ -2355,3 +2355,51 @@ candidates:
     checked: 2026-12-30
     sources:
       - https://www.cve.org/CVERecord?id=CVE-2026-157642
+
+  - id: linux-dirtywrap-cve-2026-145930
+    name: "DirtyWrap, a Linux kernel TLS flaw (CVE-2026-145930)"
+    cves: [CVE-2026-145930]
+    component: linux-kernel
+    status: needs-decision
+    why: >-
+      High (7.8), and it needs a local account. ENISA put it on the EU's list of exploited flaws on
+      30 December 2026. CISA's assessment says only that exploit code exists, it is not in CISA KEV,
+      and no vendor, CERT or incident responder was found that reports an attack. Whether the EU's
+      list is enough by itself is the same open question as for ESXi CVE-2026-123910.
+    recheck: >-
+      CISA KEV, or a vendor, national CERT or incident responder that reports attacks: then add it
+      under `linux-kernel`. Or Ben decides that the EU's list counts.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-145930
+
+  - id: qemu-cve-2026-137688
+    name: "QEMU guest escape through vhost-net (CVE-2026-137688)"
+    cves: [CVE-2026-137688]
+    status: out-of-scope
+    why: >-
+      High (8.2), but the record's attack vector is local: it takes administrator rights inside a
+      virtual machine, and gives code on the host. Red Hat says code execution was demonstrated; the
+      finder keeps the exploit private, and no attacks are reported.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, a vendor, a national CERT or an incident responder.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://access.redhat.com/security/cve/CVE-2026-137688
+
+  - id: sogo-cve-2026-160955
+    name: "SOGo path traversal through mail draft names (CVE-2026-160955)"
+    cves: [CVE-2026-160955]
+    component: sogo
+    status: not-exploited
+    why: >-
+      High (8.7), with a login. A mail user can read, write and delete files of the SOGo service.
+      Fixed in 5.12.13. The attacks reported in December 2026 use another flaw, CVE-2026-160795.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, a vendor, a national CERT or an incident responder.
+    since: 2026-12-30
+    checked: 2026-12-30
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-160955

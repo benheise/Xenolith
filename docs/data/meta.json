@@ -1,5 +1,5 @@
 {
- "built": "2026-12-30T19:16:23Z",
+ "built": "2026-12-31T00:34:38Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -62,7 +62,7 @@
     "sev": "ssvc",
     "t": 88,
     "x": 40.0,
-    "r": 22.3,
+    "r": 21.7,
     "p": 11.0,
     "s": 14.8,
     "basis": "kev",
@@ -187,7 +187,7 @@
    },
    "prev": [
     1,
-    89
+    88
    ]
   },
   {
@@ -314,7 +314,7 @@
     "f": 3
    },
    "prev": [
-    3,
+    2,
     83
    ]
   },
@@ -338,9 +338,9 @@
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
-    "t": 82,
+    "t": 81,
     "x": 35.0,
-    "r": 22.3,
+    "r": 21.7,
     "p": 10.5,
     "s": 14.2,
     "basis": "kev",
@@ -377,7 +377,7 @@
      "s": 9.1,
      "e": 0.59478,
      "k": "2026-12-11",
-     "t": 82
+     "t": 81
     }
    ],
    "cvss": 9.1,
@@ -454,147 +454,8 @@
     "n": 11
    },
    "prev": [
-    2,
-    83
-   ]
-  },
-  {
-   "c": "tomcat",
-   "component": "Apache Tomcat",
-   "title": "Trailer header request smuggling",
-   "cves": [
-    "CVE-2023-45648"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 61,
-   "unfixed": 23,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 81,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 12.7,
-    "s": 7.8,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2023-45648",
-    "n": 61,
-    "u": 23
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "partial",
-     "ts": "2026-12-17"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.36562,
-   "scores": [
-    {
-     "v": "CVE-2023-45648",
-     "s": 5.3,
-     "e": 0.36562,
-     "k": "2026-12-16",
-     "t": 81
-    }
-   ],
-   "cvss": 5.3,
-   "head": [
-    "Apache Tomcat",
-    "Trailer header request smuggling"
-   ],
-   "ev": {
-    "e": 0.36562,
-    "pc": 0.98584,
-    "s": [
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0506,
-     0.0506,
-     0.0506,
-     0.0506,
-     0.0588,
-     0.0588,
-     0.2519,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.3546,
-     0.3656,
-     0.3656,
-     0.3656,
-     0.3656
-    ],
-    "from": "2026-12-01",
-    "d": [
-     0.0,
-     0.0875,
-     0.29733
-    ]
-   },
-   "dues": [
-    "2026-12-19"
-   ],
-   "due": "2026-12-19",
-   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
-   "pub": "2023-10-10",
-   "tree": [
-    "Attend",
-    "Attend",
-    "Act"
-   ],
-   "cv": {
-    "score": 5.3,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
-   },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
-   },
-   "sight30": 3,
-   "st": {
-    "a": 23,
-    "f": 20,
-    "n": 17
-   },
-   "prev": [
-    4,
-    81
+    3,
+    82
    ]
   },
   {
@@ -626,7 +487,7 @@
     "sev": "ssvc",
     "t": 80,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 5.9,
     "s": 14.2,
     "basis": "kev",
@@ -744,6 +605,145 @@
    ]
   },
   {
+   "c": "tomcat",
+   "component": "Apache Tomcat",
+   "title": "Trailer header request smuggling",
+   "cves": [
+    "CVE-2023-45648"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 61,
+   "unfixed": 23,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 80,
+    "x": 35.0,
+    "r": 24.5,
+    "p": 12.7,
+    "s": 7.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2023-45648",
+    "n": 61,
+    "u": 23
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial",
+     "ts": "2026-12-17"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.36562,
+   "scores": [
+    {
+     "v": "CVE-2023-45648",
+     "s": 5.3,
+     "e": 0.36562,
+     "k": "2026-12-16",
+     "t": 80
+    }
+   ],
+   "cvss": 5.3,
+   "head": [
+    "Apache Tomcat",
+    "Trailer header request smuggling"
+   ],
+   "ev": {
+    "e": 0.36562,
+    "pc": 0.98584,
+    "s": [
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0588,
+     0.0588,
+     0.2519,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.3546,
+     0.3656,
+     0.3656,
+     0.3656,
+     0.3656
+    ],
+    "from": "2026-12-01",
+    "d": [
+     0.0,
+     0.0875,
+     0.29733
+    ]
+   },
+   "dues": [
+    "2026-12-19"
+   ],
+   "due": "2026-12-19",
+   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
+   "pub": "2023-10-10",
+   "tree": [
+    "Attend",
+    "Attend",
+    "Act"
+   ],
+   "cv": {
+    "score": 5.3,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+   },
+   "k": "2026-12-16",
+   "own": {
+    "due": "2026-12-19"
+   },
+   "sight30": 3,
+   "st": {
+    "a": 23,
+    "f": 20,
+    "n": 17
+   },
+   "prev": [
+    4,
+    81
+   ]
+  },
+  {
    "c": "cisco-asa",
    "component": "Cisco Secure Firewall ASA (also inside FTD)",
    "title": "VPN web server remote code execution (December 2026)",
@@ -776,9 +776,9 @@
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
-    "t": 80,
+    "t": 79,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 4.9,
     "s": 15.0,
     "basis": "kev",
@@ -814,7 +814,7 @@
      "s": 10.0,
      "e": 0.15465,
      "k": "2026-12-16",
-     "t": 80
+     "t": 79
     }
    ],
    "cvss": 10.0,
@@ -880,6 +880,174 @@
    ]
   },
   {
+   "c": "openjdk",
+   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
+   "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow)",
+   "cves": [
+    "CVE-2026-114938"
+   ],
+   "level": "demonstrated_preauth",
+   "date": "2026-11-17",
+   "note": "Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3.",
+   "flagged": [
+    {
+     "k": "atlassian/confluence-data-center",
+     "s": "Atlassian",
+     "p": "Confluence Data Center",
+     "x": "demonstrated_preauth"
+    },
+    {
+     "k": "atlassian/jira-data-center",
+     "s": "Atlassian",
+     "p": "Jira Data Center",
+     "x": "demonstrated_preauth"
+    },
+    {
+     "k": "jfrog/artifactory",
+     "s": "JFrog",
+     "p": "Artifactory",
+     "x": "demonstrated_preauth"
+    },
+    {
+     "k": "jenkins/jenkins",
+     "s": "Jenkins Project",
+     "p": "Jenkins",
+     "x": "demonstrated_preauth"
+    },
+    {
+     "k": "keycloak/keycloak",
+     "s": "Keycloak",
+     "p": "Keycloak",
+     "x": "demonstrated_preauth"
+    },
+    {
+     "k": "ping-identity/pingfederate",
+     "s": "Ping Identity",
+     "p": "PingFederate",
+     "x": "demonstrated_preauth"
+    }
+   ],
+   "flagged_total": 11,
+   "products": 636,
+   "unfixed": 98,
+   "score": {
+    "like": 0.8615,
+    "lev": 0.34071,
+    "lev90": 0.34071,
+    "sev": "ssvc",
+    "t": 79,
+    "x": 24.1,
+    "r": 25.0,
+    "p": 19.2,
+    "s": 10.3,
+    "basis": "epss",
+    "dev": "2026-12-26",
+    "devk": "epss",
+    "v": "CVE-2026-114938",
+    "n": 636,
+    "u": 98
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "no",
+     "i": "total",
+     "ts": "2026-11-17"
+    },
+    "bod": {
+     "x": [
+      14,
+      false
+     ],
+     "n": [
+      0,
+      false
+     ]
+    }
+   },
+   "epss": 0.86151,
+   "scores": [
+    {
+     "v": "CVE-2026-114938",
+     "s": 8.1,
+     "e": 0.86151,
+     "t": 79,
+     "l": 0.34071
+    }
+   ],
+   "cvss": 8.1,
+   "head": [
+    "OpenJDK / HotSpot Java runtime",
+    "Java4Shell"
+   ],
+   "ev": {
+    "e": 0.86151,
+    "pc": 0.99738,
+    "s": [
+     0.7254,
+     0.7254,
+     0.7254,
+     0.7254,
+     0.7254,
+     0.7254,
+     0.7254,
+     0.7254,
+     0.7254,
+     0.7254,
+     0.633,
+     0.633,
+     0.633,
+     0.633,
+     0.7254,
+     0.7197,
+     0.7197,
+     0.7197,
+     0.7274,
+     0.7274,
+     0.7274,
+     0.7274,
+     0.7274,
+     0.7274,
+     0.7274,
+     0.8615,
+     0.8615,
+     0.8615,
+     0.8615,
+     0.8615
+    ],
+    "from": "2026-12-01",
+    "d": [
+     0.0,
+     0.13412,
+     0.13612
+    ]
+   },
+   "d": "Vulnerability in the Oracle Java SE, Oracle GraalVM for JDK, Oracle GraalVM Enterprise Edition product of Oracle Java SE (component: Compiler). Supported versions that are affected are Oracle Java SE: 8u511b33-perf, 17.0.21.0.3, 21.0.13.0.3, 25.0.5.0.3, 27.0.1.0.3; Oracle GraalVM for JDK: 17.0.21.0.3 and 21.0.13.0.3; Oracle GraalVM Enterprise Edition: 21.3.20.0.3.",
+   "pub": "2026-11-17",
+   "tree": [
+    "Track",
+    "Track",
+    "Track*"
+   ],
+   "cv": {
+    "score": 8.1,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "rep": "2026-11-17",
+   "st": {
+    "a": 98,
+    "i": 25,
+    "r": 27,
+    "f": 202,
+    "n": 284
+   },
+   "prev": [
+    9,
+    79
+   ]
+  },
+  {
    "c": "apache-httpd",
    "component": "Apache HTTP Server",
    "title": "mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)",
@@ -900,9 +1068,9 @@
     "act": 1.0,
     "actk": "kev",
     "sev": "ssvc",
-    "t": 79,
+    "t": 78,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 8.6,
     "s": 10.3,
     "basis": "kev",
@@ -939,7 +1107,7 @@
      "s": 8.1,
      "e": 0.05016,
      "k": "2026-12-16",
-     "t": 79
+     "t": 78
     },
     {
      "v": "CVE-2024-38475",
@@ -1026,605 +1194,6 @@
    "prev": [
     7,
     79
-   ]
-  },
-  {
-   "c": "linux-kernel",
-   "component": "Linux kernel (notable critical flaws only)",
-   "title": "BPF reuseport race condition (CISA KEV)",
-   "cves": [
-    "CVE-2026-52910"
-   ],
-   "level": "exploited",
-   "date": "2026-12-09",
-   "kev": "2026-12-09",
-   "kev_cves": 1,
-   "note": "A local user can become root through a race in BPF reuseport programs. Products are listed only from their vendors' statements, never matched by version. Rated 7.8. In CISA KEV since 2026-12-09.",
-   "flagged": [
-    {
-     "k": "linux/kernel",
-     "s": "Linux",
-     "p": "Linux kernel",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 100,
-   "unfixed": 11,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 79,
-    "x": 35.0,
-    "r": 21.2,
-    "p": 12.3,
-    "s": 10.0,
-    "basis": "kev",
-    "dev": "2026-12-09",
-    "devk": "kev",
-    "v": "CVE-2026-52910",
-    "n": 100,
-    "u": 11
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total",
-     "ts": "2026-12-10"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.00668,
-   "scores": [
-    {
-     "v": "CVE-2026-52910",
-     "s": 7.8,
-     "e": 0.00668,
-     "k": "2026-12-09",
-     "t": 79
-    }
-   ],
-   "cvss": 7.8,
-   "head": [
-    "Linux kernel",
-    "BPF reuseport race condition"
-   ],
-   "ev": {
-    "e": 0.00668,
-    "pc": 0.535,
-    "s": [
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0016,
-     0.0041,
-     0.0036,
-     0.0066,
-     0.0066,
-     0.0066,
-     0.0066,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067
-    ],
-    "from": "2026-12-01",
-    "d": [
-     0.0,
-     0.0,
-     0.00519
-    ]
-   },
-   "dues": [
-    "2026-12-12"
-   ],
-   "due": "2026-12-12",
-   "d": "In the Linux kernel, the following vulnerability has been resolved: bpf: Free reuseport cBPF prog after RCU grace period. Eulgyu Kim reported the splat below with a repro. [0] The repro sets up a UDP reuseport group with a cBPF prog and replaces it with a new one while another thread is sending a UDP packet to the group. The reuseport prog is freed by sk_reuseport_prog_free().",
-   "pub": "2026-06-19",
-   "tree": [
-    "Track",
-    "Attend",
-    "Act"
-   ],
-   "cv": {
-    "score": 7.8,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
-   },
-   "k": "2026-12-09",
-   "own": {
-    "due": "2026-12-12"
-   },
-   "sight30": 2,
-   "st": {
-    "a": 11,
-    "f": 85,
-    "n": 4
-   },
-   "prev": [
-    8,
-    79
-   ]
-  },
-  {
-   "c": "openjdk",
-   "component": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
-   "title": "Java4Shell (HotSpot AVX-512 Base64 decoder heap overflow)",
-   "cves": [
-    "CVE-2026-114938"
-   ],
-   "level": "demonstrated_preauth",
-   "date": "2026-11-17",
-   "note": "Only on x86-64 CPUs with AVX-512 VBMI (Intel Ice Lake and later Xeons and some Core chips, AMD Zen 4 and later); ARM64 is not affected. Also affected: Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf (fixed in 8u513-perf) and GraalVM Enterprise Edition 21.3.20.0.3.",
-   "flagged": [
-    {
-     "k": "atlassian/confluence-data-center",
-     "s": "Atlassian",
-     "p": "Confluence Data Center",
-     "x": "demonstrated_preauth"
-    },
-    {
-     "k": "atlassian/jira-data-center",
-     "s": "Atlassian",
-     "p": "Jira Data Center",
-     "x": "demonstrated_preauth"
-    },
-    {
-     "k": "jfrog/artifactory",
-     "s": "JFrog",
-     "p": "Artifactory",
-     "x": "demonstrated_preauth"
-    },
-    {
-     "k": "jenkins/jenkins",
-     "s": "Jenkins Project",
-     "p": "Jenkins",
-     "x": "demonstrated_preauth"
-    },
-    {
-     "k": "keycloak/keycloak",
-     "s": "Keycloak",
-     "p": "Keycloak",
-     "x": "demonstrated_preauth"
-    },
-    {
-     "k": "ping-identity/pingfederate",
-     "s": "Ping Identity",
-     "p": "PingFederate",
-     "x": "demonstrated_preauth"
-    }
-   ],
-   "flagged_total": 11,
-   "products": 636,
-   "unfixed": 99,
-   "score": {
-    "like": 0.8615,
-    "lev": 0.3169,
-    "lev90": 0.3169,
-    "sev": "ssvc",
-    "t": 79,
-    "x": 24.1,
-    "r": 25.0,
-    "p": 19.2,
-    "s": 10.3,
-    "basis": "epss",
-    "dev": "2026-12-26",
-    "devk": "epss",
-    "v": "CVE-2026-114938",
-    "n": 636,
-    "u": 99
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "none",
-     "a": "no",
-     "i": "total",
-     "ts": "2026-11-17"
-    },
-    "bod": {
-     "x": [
-      14,
-      false
-     ],
-     "n": [
-      0,
-      false
-     ]
-    }
-   },
-   "epss": 0.86151,
-   "scores": [
-    {
-     "v": "CVE-2026-114938",
-     "s": 8.1,
-     "e": 0.86151,
-     "t": 79,
-     "l": 0.3169
-    }
-   ],
-   "cvss": 8.1,
-   "head": [
-    "OpenJDK / HotSpot Java runtime",
-    "Java4Shell"
-   ],
-   "ev": {
-    "e": 0.86151,
-    "pc": 0.99738,
-    "s": [
-     0.7254,
-     0.7254,
-     0.7254,
-     0.7254,
-     0.7254,
-     0.7254,
-     0.7254,
-     0.7254,
-     0.7254,
-     0.7254,
-     0.633,
-     0.633,
-     0.633,
-     0.633,
-     0.7254,
-     0.7197,
-     0.7197,
-     0.7197,
-     0.7274,
-     0.7274,
-     0.7274,
-     0.7274,
-     0.7274,
-     0.7274,
-     0.7274,
-     0.8615,
-     0.8615,
-     0.8615,
-     0.8615,
-     0.8615
-    ],
-    "from": "2026-12-01",
-    "d": [
-     0.0,
-     0.13412,
-     0.13612
-    ]
-   },
-   "d": "Vulnerability in the Oracle Java SE, Oracle GraalVM for JDK, Oracle GraalVM Enterprise Edition product of Oracle Java SE (component: Compiler). Supported versions that are affected are Oracle Java SE: 8u511b33-perf, 17.0.21.0.3, 21.0.13.0.3, 25.0.5.0.3, 27.0.1.0.3; Oracle GraalVM for JDK: 17.0.21.0.3 and 21.0.13.0.3; Oracle GraalVM Enterprise Edition: 21.3.20.0.3.",
-   "pub": "2026-11-17",
-   "tree": [
-    "Track",
-    "Track",
-    "Track*"
-   ],
-   "cv": {
-    "score": 8.1,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
-   },
-   "rep": "2026-11-17",
-   "st": {
-    "a": 99,
-    "i": 25,
-    "r": 27,
-    "f": 201,
-    "n": 284
-   },
-   "prev": [
-    9,
-    79
-   ]
-  },
-  {
-   "c": "zyxel-zld",
-   "component": "Zyxel ZLD firewall firmware",
-   "title": "Zyxel Multiple Firewalls Improper Authentication",
-   "cves": [
-    "CVE-2022-0342"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 5,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 78,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 3.1,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2022-0342",
-    "n": 5,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-16"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.99844,
-   "scores": [
-    {
-     "v": "CVE-2022-0342",
-     "s": 9.8,
-     "e": 0.99844,
-     "k": "2026-12-16",
-     "t": 78
-    }
-   ],
-   "cvss": 9.8,
-   "head": [
-    "Zyxel ZLD firewalls",
-    "Multiple Firewalls Improper Authentication"
-   ],
-   "ev": {
-    "e": 0.99844,
-    "pc": 0.99961,
-    "s": [
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9993,
-     0.9983,
-     0.9978,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984
-    ],
-    "from": "2026-12-01",
-    "d": [
-     0.0,
-     0.0,
-     0.87774
-    ]
-   },
-   "dues": [
-    "2026-12-19"
-   ],
-   "due": "2026-12-19",
-   "d": "An authentication bypass vulnerability in the CGI program of Zyxel USG/ZyWALL series firmware versions 4.20 through 4.70, USG FLEX series firmware versions 4.50 through 5.20, ATP series firmware versions 4.32 through 5.20, VPN series firmware versions 4.30 through 5.20, and NSG series firmware versions V1.20 through V1.33 Patch 4, which could allow an attacker to bypass the web authentication and obtain administrati…",
-   "pub": "2022-03-28",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "cv": {
-    "score": 9.8,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-   },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
-   },
-   "sight30": 3,
-   "st": {
-    "f": 5
-   },
-   "prev": [
-    10,
-    78
-   ]
-  },
-  {
-   "c": "vcenter",
-   "component": "VMware vCenter",
-   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
-   "cves": [
-    "CVE-2026-123903"
-   ],
-   "level": "exploited",
-   "date": "2026-12-15",
-   "kev": "2026-12-15",
-   "kev_cves": 1,
-   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
-   "flagged": [
-    {
-     "k": "vmware/vcenter-server",
-     "s": "VMware",
-     "p": "vCenter Server",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 6,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 78,
-    "x": 35.0,
-    "r": 24.5,
-    "p": 3.4,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-12-15",
-    "devk": "kev",
-    "v": "CVE-2026-123903",
-    "n": 6,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-11-24"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.83139,
-   "scores": [
-    {
-     "v": "CVE-2026-123903",
-     "s": 9.8,
-     "e": 0.83139,
-     "k": "2026-12-15",
-     "t": 78
-    }
-   ],
-   "cvss": 9.8,
-   "head": [
-    "VMware vCenter",
-    "vmdir LDAP authentication bypass"
-   ],
-   "ev": {
-    "e": 0.83139,
-    "pc": 0.99686,
-    "s": [
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.8524,
-     0.8556,
-     0.8556,
-     0.8556,
-     0.8556,
-     0.8605,
-     0.8605,
-     0.8605,
-     0.8359,
-     0.8359,
-     0.8314,
-     0.8314,
-     0.8314,
-     0.8314,
-     0.8314
-    ],
-    "from": "2026-12-01",
-    "d": [
-     0.0,
-     -0.02907,
-     0.73911
-    ]
-   },
-   "dues": [
-    "2026-12-18"
-   ],
-   "due": "2026-12-18",
-   "d": "VMware vCenter contains an authentication bypass vulnerability in the VMware Directory Service. Broadcom has evaluated the severity of this issue to be in the Critical severity range with a maximum CVSSv3 base score of 9.8.",
-   "pub": "2026-11-26",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "cv": {
-    "score": 9.8,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-   },
-   "k": "2026-12-15",
-   "own": {
-    "due": "2026-12-18"
-   },
-   "sight30": 2,
-   "rep": "2026-11-25",
-   "st": {
-    "f": 5,
-    "n": 1
-   },
-   "prev": [
-    11,
-    78
    ]
   },
   {
@@ -1773,6 +1342,152 @@
    ]
   },
   {
+   "c": "linux-kernel",
+   "component": "Linux kernel (notable critical flaws only)",
+   "title": "BPF reuseport race condition (CISA KEV)",
+   "cves": [
+    "CVE-2026-52910"
+   ],
+   "level": "exploited",
+   "date": "2026-12-09",
+   "kev": "2026-12-09",
+   "kev_cves": 1,
+   "note": "A local user can become root through a race in BPF reuseport programs. Products are listed only from their vendors' statements, never matched by version. Rated 7.8. In CISA KEV since 2026-12-09.",
+   "flagged": [
+    {
+     "k": "linux/kernel",
+     "s": "Linux",
+     "p": "Linux kernel",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 100,
+   "unfixed": 11,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 78,
+    "x": 35.0,
+    "r": 20.7,
+    "p": 12.3,
+    "s": 10.0,
+    "basis": "kev",
+    "dev": "2026-12-09",
+    "devk": "kev",
+    "v": "CVE-2026-52910",
+    "n": 100,
+    "u": 11
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "no",
+     "i": "total",
+     "ts": "2026-12-10"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.00668,
+   "scores": [
+    {
+     "v": "CVE-2026-52910",
+     "s": 7.8,
+     "e": 0.00668,
+     "k": "2026-12-09",
+     "t": 78
+    }
+   ],
+   "cvss": 7.8,
+   "head": [
+    "Linux kernel",
+    "BPF reuseport race condition"
+   ],
+   "ev": {
+    "e": 0.00668,
+    "pc": 0.535,
+    "s": [
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0016,
+     0.0041,
+     0.0036,
+     0.0066,
+     0.0066,
+     0.0066,
+     0.0066,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067
+    ],
+    "from": "2026-12-01",
+    "d": [
+     0.0,
+     0.0,
+     0.00519
+    ]
+   },
+   "dues": [
+    "2026-12-12"
+   ],
+   "due": "2026-12-12",
+   "d": "In the Linux kernel, the following vulnerability has been resolved: bpf: Free reuseport cBPF prog after RCU grace period. Eulgyu Kim reported the splat below with a repro. [0] The repro sets up a UDP reuseport group with a cBPF prog and replaces it with a new one while another thread is sending a UDP packet to the group. The reuseport prog is freed by sk_reuseport_prog_free().",
+   "pub": "2026-06-19",
+   "tree": [
+    "Track",
+    "Attend",
+    "Act"
+   ],
+   "cv": {
+    "score": 7.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "k": "2026-12-09",
+   "own": {
+    "due": "2026-12-12"
+   },
+   "sight30": 2,
+   "st": {
+    "a": 11,
+    "f": 85,
+    "n": 4
+   },
+   "prev": [
+    8,
+    79
+   ]
+  },
+  {
    "c": "nginx",
    "component": "nginx",
    "title": "NGINX2Root",
@@ -1805,8 +1520,8 @@
    "unfixed": 38,
    "score": {
     "like": 0.9065,
-    "lev": 0.24652,
-    "lev90": 0.24652,
+    "lev": 0.26176,
+    "lev90": 0.26176,
     "sev": "ssvc",
     "t": 78,
     "x": 25.4,
@@ -1845,35 +1560,35 @@
      "s": 9.2,
      "e": 0.9065,
      "t": 78,
-     "l": 0.24652
+     "l": 0.26176
     },
     {
      "v": "CVE-2026-123633",
      "s": 9.2,
      "e": 0.35162,
      "t": 62,
-     "l": 0.15602
+     "l": 0.16358
     },
     {
      "v": "CVE-2026-123634",
      "s": 9.2,
      "e": 0.25274,
      "t": 44,
-     "l": 0.08808
+     "l": 0.09409
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.24075,
-     "t": 44,
-     "l": 0.07437
+     "t": 43,
+     "l": 0.07925
     },
     {
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.22867,
      "t": 43,
-     "l": 0.08563
+     "l": 0.09131
     }
    ],
    "cvss": 9.2,
@@ -1944,6 +1659,291 @@
    },
    "prev": [
     13,
+    78
+   ]
+  },
+  {
+   "c": "zyxel-zld",
+   "component": "Zyxel ZLD firewall firmware",
+   "title": "Zyxel Multiple Firewalls Improper Authentication",
+   "cves": [
+    "CVE-2022-0342"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 5,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 24.5,
+    "p": 3.1,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2022-0342",
+    "n": 5,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-12-16"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.99844,
+   "scores": [
+    {
+     "v": "CVE-2022-0342",
+     "s": 9.8,
+     "e": 0.99844,
+     "k": "2026-12-16",
+     "t": 77
+    }
+   ],
+   "cvss": 9.8,
+   "head": [
+    "Zyxel ZLD firewalls",
+    "Multiple Firewalls Improper Authentication"
+   ],
+   "ev": {
+    "e": 0.99844,
+    "pc": 0.99961,
+    "s": [
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9993,
+     0.9983,
+     0.9978,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984
+    ],
+    "from": "2026-12-01",
+    "d": [
+     0.0,
+     0.0,
+     0.87774
+    ]
+   },
+   "dues": [
+    "2026-12-19"
+   ],
+   "due": "2026-12-19",
+   "d": "An authentication bypass vulnerability in the CGI program of Zyxel USG/ZyWALL series firmware versions 4.20 through 4.70, USG FLEX series firmware versions 4.50 through 5.20, ATP series firmware versions 4.32 through 5.20, VPN series firmware versions 4.30 through 5.20, and NSG series firmware versions V1.20 through V1.33 Patch 4, which could allow an attacker to bypass the web authentication and obtain administrati…",
+   "pub": "2022-03-28",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "k": "2026-12-16",
+   "own": {
+    "due": "2026-12-19"
+   },
+   "sight30": 3,
+   "st": {
+    "f": 5
+   },
+   "prev": [
+    10,
+    78
+   ]
+  },
+  {
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "cves": [
+    "CVE-2026-123903"
+   ],
+   "level": "exploited",
+   "date": "2026-12-15",
+   "kev": "2026-12-15",
+   "kev_cves": 1,
+   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
+   "flagged": [
+    {
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 6,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 23.9,
+    "p": 3.4,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-15",
+    "devk": "kev",
+    "v": "CVE-2026-123903",
+    "n": 6,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-11-24"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.83139,
+   "scores": [
+    {
+     "v": "CVE-2026-123903",
+     "s": 9.8,
+     "e": 0.83139,
+     "k": "2026-12-15",
+     "t": 77
+    }
+   ],
+   "cvss": 9.8,
+   "head": [
+    "VMware vCenter",
+    "vmdir LDAP authentication bypass"
+   ],
+   "ev": {
+    "e": 0.83139,
+    "pc": 0.99686,
+    "s": [
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.2071,
+     0.8524,
+     0.8556,
+     0.8556,
+     0.8556,
+     0.8556,
+     0.8605,
+     0.8605,
+     0.8605,
+     0.8359,
+     0.8359,
+     0.8314,
+     0.8314,
+     0.8314,
+     0.8314,
+     0.8314
+    ],
+    "from": "2026-12-01",
+    "d": [
+     0.0,
+     -0.02907,
+     0.73911
+    ]
+   },
+   "dues": [
+    "2026-12-18"
+   ],
+   "due": "2026-12-18",
+   "d": "VMware vCenter contains an authentication bypass vulnerability in the VMware Directory Service. Broadcom has evaluated the severity of this issue to be in the Critical severity range with a maximum CVSSv3 base score of 9.8.",
+   "pub": "2026-11-26",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "k": "2026-12-15",
+   "own": {
+    "due": "2026-12-18"
+   },
+   "sight30": 2,
+   "rep": "2026-11-25",
+   "st": {
+    "f": 5,
+    "n": 1
+   },
+   "prev": [
+    11,
     78
    ]
   },
@@ -2079,154 +2079,6 @@
    ]
   },
   {
-   "c": "adodb",
-   "component": "ADOdb (PHP database library)",
-   "title": "ADOdb SQL Injection",
-   "cves": [
-    "CVE-2025-46337"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "adodb/adodb",
-     "s": "ADOdb",
-     "p": "ADOdb",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 2,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 77,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.9,
-    "s": 15.0,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2025-46337",
-    "n": 2,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-17"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.01602,
-   "scores": [
-    {
-     "v": "CVE-2025-46337",
-     "s": 10.0,
-     "e": 0.01602,
-     "k": "2026-12-16",
-     "t": 77
-    }
-   ],
-   "cvss": 10.0,
-   "head": [
-    "ADOdb",
-    "SQL Injection"
-   ],
-   "ev": {
-    "e": 0.01602,
-    "pc": 0.77345,
-    "s": [
-     0.0076,
-     0.0076,
-     0.0076,
-     0.0076,
-     0.0076,
-     0.0076,
-     0.0077,
-     0.0077,
-     0.0077,
-     0.0077,
-     0.0077,
-     0.0077,
-     0.0077,
-     0.0077,
-     0.0077,
-     0.0077,
-     0.0137,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016,
-     0.016
-    ],
-    "from": "2026-12-01",
-    "d": [
-     0.0,
-     0.0,
-     0.00616
-    ]
-   },
-   "dues": [
-    "2026-12-19"
-   ],
-   "due": "2026-12-19",
-   "d": "ADOdb is a PHP database class library that provides abstractions for performing queries and managing databases. Prior to version 5.22.9, improper escaping of a query parameter may allow an attacker to execute arbitrary SQL statements when the code using ADOdb connects to a PostgreSQL database and calls pg_insert_id() with user-supplied data. This issue has been patched in version 5.22.9.",
-   "pub": "2025-05-01",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "cv": {
-    "score": 10.0,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:L"
-   },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
-   },
-   "sight30": 3,
-   "st": {
-    "f": 1,
-    "n": 1
-   },
-   "prev": [
-    15,
-    77
-   ]
-  }
- ],
- "epss_date": "2026-12-30",
- "earlier": [
-  {
    "c": "papercut",
    "component": "PaperCut NG and MF",
    "title": "Zero-day attack chain (bulletin of 29 December 2026)",
@@ -2236,7 +2088,9 @@
    ],
    "level": "exploited",
    "date": "2026-12-30",
-   "note": "PaperCut reports a small number of attacks on internet-facing servers before the fix, chaining up to four flaws to run code on the application server. It doesn't say which flaws; CISA's assessment in the CVE records marks these two as exploited, with CVE-2026-94182 and CVE-2026-160618 (5.9, below t…",
+   "kev": "2026-12-30",
+   "kev_cves": 2,
+   "note": "PaperCut reports a small number of attacks on internet-facing servers before the fix, chaining up to four flaws to run code on the application server. It doesn't say which flaws; CISA added these two to KEV on 30 December 2026, with CVE-2026-94182 and CVE-2026-160618 (5.9, below the watchlist's lim…",
    "flagged": [
     {
      "k": "papercut/ng-and-mf",
@@ -2250,16 +2104,16 @@
    "unfixed": 0,
    "score": {
     "act": 1.0,
-    "actk": "statement",
+    "actk": "kev",
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
     "r": 25.0,
     "p": 2.4,
     "s": 14.3,
-    "basis": "statement",
+    "basis": "kev",
     "dev": "2026-12-30",
-    "devk": "report",
+    "devk": "kev",
     "v": "CVE-2026-160619",
     "n": 3,
     "u": 0
@@ -2268,16 +2122,17 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-30"
     },
     "bod": {
      "x": [
       3,
-      false
+      true
      ],
      "n": [
-      60,
-      false
+      3,
+      true
      ]
     },
     "ft": true
@@ -2288,17 +2143,65 @@
      "v": "CVE-2026-160619",
      "s": 9.2,
      "e": 0.01479,
+     "k": "2026-12-30",
      "t": 77
     },
     {
      "v": "CVE-2026-160616",
      "s": 7.1,
      "e": 0.0054,
+     "k": "2026-12-30",
      "t": 69
     }
    ],
-   "cvss": 9.2
-  },
+   "cvss": 9.2,
+   "head": [
+    "PaperCut NG and MF",
+    "Zero-day attack chain"
+   ],
+   "ev": {
+    "e": 0.01479,
+    "pc": 0.75516,
+    "s": [
+     0.0125,
+     0.0148
+    ],
+    "from": "2026-12-29",
+    "d": [
+     0.00232,
+     null,
+     null
+    ]
+   },
+   "dues": [
+    "2027-01-02",
+    "2027-01-13"
+   ],
+   "due": "2027-01-02",
+   "d": "Under some circumstances, a PaperCut MF device integration will deserialize untrusted data. This allows an unauthenticated attacker with network access and the ability to write a crafted file into a sensitive location to execute arbitrary code with the privileges of the application server.",
+   "pub": "2026-12-28",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.2,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-12-30",
+   "own": {
+    "due": "2027-01-02"
+   },
+   "st": {
+    "f": 1,
+    "n": 2
+   }
+  }
+ ],
+ "epss_date": "2026-12-30",
+ "earlier": [
   {
    "c": "papercut",
    "component": "PaperCut NG and MF",
@@ -2308,6 +2211,8 @@
    ],
    "level": "exploited",
    "date": "2026-12-30",
+   "kev": "2026-12-30",
+   "kev_cves": 1,
    "note": "Critical (9.3), no login. An attacker who reaches the application server gets a valid token for its XML-RPC interface and can read user details, reset card PINs, create internal users and control print jobs.",
    "flagged": [
     {
@@ -2322,16 +2227,16 @@
    "unfixed": 0,
    "score": {
     "act": 1.0,
-    "actk": "statement",
+    "actk": "kev",
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
     "r": 25.0,
     "p": 2.4,
     "s": 14.4,
-    "basis": "statement",
+    "basis": "kev",
     "dev": "2026-12-30",
-    "devk": "report",
+    "devk": "kev",
     "v": "CVE-2026-94182",
     "n": 3,
     "u": 0
@@ -2345,11 +2250,11 @@
     "bod": {
      "x": [
       3,
-      false
+      true
      ],
      "n": [
-      60,
-      false
+      3,
+      true
      ]
     },
     "ft": true
@@ -2360,6 +2265,7 @@
      "v": "CVE-2026-94182",
      "s": 9.3,
      "e": 0.0076,
+     "k": "2026-12-30",
      "t": 77
     }
    ],
@@ -2387,7 +2293,7 @@
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 7.4,
     "s": 9.8,
     "basis": "kev",
@@ -2425,76 +2331,6 @@
     }
    ],
    "cvss": 7.5
-  },
-  {
-   "c": "iis",
-   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
-   "title": "Path-equivalence access bypass (out-of-band fix, December 2026)",
-   "cves": [
-    "CVE-2026-105519"
-   ],
-   "level": "exploited",
-   "date": "2026-12-10",
-   "kev": "2026-12-10",
-   "kev_cves": 1,
-   "note": "A crafted request with no login that IIS resolves to an equivalent path gets past an application's configuration-based access rules. Microsoft's FAQ, updated 12 December, says an application is exposed if it uses ASP.NET Forms authentication or URL-based authorization (it first named Forms authenti…",
-   "flagged": [
-    {
-     "k": "microsoft/internet-information-services",
-     "s": "Microsoft",
-     "p": "Internet Information Services (IIS)",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 79,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 21.7,
-    "p": 8.8,
-    "s": 10.3,
-    "basis": "kev",
-    "dev": "2026-12-10",
-    "devk": "kev",
-    "v": "CVE-2026-105519",
-    "n": 79,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.98558,
-   "scores": [
-    {
-     "v": "CVE-2026-105519",
-     "s": 8.1,
-     "e": 0.98558,
-     "k": "2026-12-10",
-     "t": 76
-    }
-   ],
-   "cvss": 8.1
   },
   {
    "c": "fortiweb",
@@ -2561,76 +2397,6 @@
      "s": 9.8,
      "e": 0.78185,
      "k": "2026-12-16",
-     "t": 76
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
-   "c": "onlyoffice",
-   "component": "ONLYOFFICE Workspace and Docs",
-   "title": "ONLYOFFICE Workspace Insufficient Verification of Data Authenticity",
-   "cves": [
-    "CVE-2026-142119"
-   ],
-   "level": "exploited",
-   "date": "2026-12-15",
-   "kev": "2026-12-15",
-   "kev_cves": 1,
-   "note": "",
-   "flagged": [
-    {
-     "k": "onlyoffice/workspace",
-     "s": "ONLYOFFICE",
-     "p": "Workspace",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 24.5,
-    "p": 1.2,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-12-15",
-    "devk": "kev",
-    "v": "CVE-2026-142119",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.34091,
-   "scores": [
-    {
-     "v": "CVE-2026-142119",
-     "s": 9.8,
-     "e": 0.34091,
-     "k": "2026-12-15",
      "t": 76
     }
    ],
@@ -2919,6 +2685,237 @@
     }
    ],
    "cvss": 9.3
+  },
+  {
+   "c": "sonicwall-sma1000",
+   "component": "SonicWall SMA 1000",
+   "title": "Management API login bypass (SNWLID-2026-0024)",
+   "cves": [
+    "CVE-2026-152654"
+   ],
+   "level": "exploited",
+   "date": "2026-12-28",
+   "kev": "2026-12-28",
+   "kev_cves": 1,
+   "note": "Critical (9.8), no login. Anyone who can reach the management interface (TCP 8443) of an SMA 1000 on 12.4.x can read and change its configuration, and may take over the operating system where SSH is reachable. In CISA KEV since 28 December 2026.",
+   "flagged": [
+    {
+     "k": "sonicwall/sma1000",
+     "s": "SonicWall",
+     "p": "SMA1000",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-28",
+    "devk": "kev",
+    "v": "CVE-2026-152654",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.02702,
+   "scores": [
+    {
+     "v": "CVE-2026-152654",
+     "s": 9.8,
+     "e": 0.02702,
+     "k": "2026-12-28",
+     "t": 76
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
+   "c": "sap-netweaver",
+   "component": "SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)",
+   "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
+   "cves": [
+    "CVE-2026-76964",
+    "CVE-2026-89126",
+    "CVE-2026-89103",
+    "CVE-2026-120017"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "Four flaws rated 10.0 that need no login, fixed on 10 November 2026. ICM2SHELL is memory corruption in how the Internet Communication Manager reassembles WebSocket traffic, giving code execution as the SAP system's OS user, in two halves: AS ABAP's ICM (CVE-2026-76964, note 3778530) and SAP Web Dis…",
+   "flagged": [
+    {
+     "k": "sap/netweaver-as-abap-and-abap-platform-saml2-service-provider",
+     "s": "SAP",
+     "p": "NetWeaver AS ABAP and ABAP Platform (SAML2 Service Provider)",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 4,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 24.5,
+    "p": 1.2,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2026-120017",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.01745,
+   "scores": [
+    {
+     "v": "CVE-2026-120017",
+     "s": 10.0,
+     "e": 0.01286,
+     "k": "2026-12-16",
+     "t": 76
+    },
+    {
+     "v": "CVE-2026-76964",
+     "s": 10.0,
+     "e": 0.01745,
+     "t": 22,
+     "l": 0.01144
+    },
+    {
+     "v": "CVE-2026-89126",
+     "s": 10.0,
+     "e": 0.00811,
+     "t": 21,
+     "l": 0.01023
+    },
+    {
+     "v": "CVE-2026-89103",
+     "s": 10.0,
+     "e": 0.00598,
+     "t": 21,
+     "l": 0.00761
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
+   "c": "adodb",
+   "component": "ADOdb (PHP database library)",
+   "title": "ADOdb SQL Injection",
+   "cves": [
+    "CVE-2025-46337"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "adodb/adodb",
+     "s": "ADOdb",
+     "p": "ADOdb",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 2,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 24.5,
+    "p": 1.9,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2025-46337",
+    "n": 2,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.01602,
+   "scores": [
+    {
+     "v": "CVE-2025-46337",
+     "s": 10.0,
+     "e": 0.01602,
+     "k": "2026-12-16",
+     "t": 76
+    }
+   ],
+   "cvss": 10.0
   }
  ],
  "scoring": {
@@ -3118,34 +3115,58 @@
  },
  "changes": [
   {
-   "date": "2026-12-30",
-   "cve": "CVE-2026-152654",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "Management API login bypass (SNWLID-2026-0024)",
-   "c": "sonicwall-sma1000",
+   "date": "2026-12-31",
+   "cve": "CVE-2026-94182",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-30)",
+   "i": "Release Station token flaw (December 2026)",
+   "c": "papercut",
    "head": [
-    "SonicWall SMA 1000",
-    "Management API login bypass"
+    "PaperCut NG and MF",
+    "Release Station token flaw"
    ]
   },
   {
-   "date": "2026-12-30",
-   "cve": "CVE-2026-139968",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
-   "i": "Data API and listing framework flaws (JVN87281170)",
-   "c": "movable-type",
+   "date": "2026-12-31",
+   "cve": "CVE-2026-160619",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-30)",
+   "i": "Zero-day attack chain (bulletin of 29 December 2026)",
+   "c": "papercut",
    "head": [
-    "Six Apart Movable Type",
-    "Data API and listing framework flaws"
+    "PaperCut NG and MF",
+    "Zero-day attack chain"
    ]
   },
   {
-   "date": "2026-12-30",
+   "date": "2026-12-31",
+   "cve": "CVE-2026-160616",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-30)",
+   "i": "Zero-day attack chain (bulletin of 29 December 2026)",
+   "c": "papercut",
+   "head": [
+    "PaperCut NG and MF",
+    "Zero-day attack chain"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "cve": "CVE-2026-149566",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-30)",
+   "i": "Sendmail workflow command injection (VMSA-2026-0012)",
+   "c": "vcenter",
+   "head": [
+    "VMware vCenter",
+    "Sendmail workflow command injection"
+   ]
+  },
+  {
+   "date": "2026-12-31",
    "cve": "CVE-2026-13403",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-30)",
    "i": "HX console flaws (December 2026)",
    "c": "trellix-hx",
    "head": [
@@ -3154,10 +3175,10 @@
    ]
   },
   {
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "cve": "CVE-2026-107105",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-30)",
    "i": "HX console flaws (December 2026)",
    "c": "trellix-hx",
    "head": [
@@ -3166,10 +3187,10 @@
    ]
   },
   {
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "cve": "CVE-2026-107101",
-   "kind": "report",
-   "text": "A vendor or responder reports attacks",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-30)",
    "i": "HX console flaws (December 2026)",
    "c": "trellix-hx",
    "head": [
@@ -3178,39 +3199,15 @@
    ]
   },
   {
-   "date": "2026-12-30",
-   "cve": "CVE-2026-60004",
-   "kind": "exploit",
-   "text": "Metasploit module published",
+   "date": "2026-12-31",
+   "cve": "CVE-2025-46337",
+   "kind": "rank",
+   "text": "Left the top 15 (was rank 15; score 77 to 76)",
    "i": "Exploited flaws (CISA KEV)",
-   "c": "gitea",
+   "c": "adodb",
    "head": [
-    "Gitea",
-    "Code Injection"
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "cve": "CVE-2026-133146",
-   "kind": "euvd",
-   "text": "Listed on the EU exploited-vulnerabilities list (EUVD-2026-160005)",
-   "i": "Self-service registration takeover (SECADV202609)",
-   "c": "pingam",
-   "head": [
-    "Ping Identity PingAM",
-    "Self-service registration takeover"
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "cve": "CVE-2026-13403",
-   "kind": "ssvc",
-   "text": "CISA exploitation assessment: no known exploitation → exploited in the wild",
-   "i": "HX console flaws (December 2026)",
-   "c": "trellix-hx",
-   "head": [
-    "Trellix HX",
-    "HX console flaws"
+    "ADOdb",
+    "SQL Injection"
    ]
   }
  ],
@@ -3227,14 +3224,25 @@
   "cvss"
  ],
  "since": {
-  "day": "2026-12-29",
-  "left": []
+  "day": "2026-12-30",
+  "left": [
+   {
+    "c": "adodb",
+    "v": "CVE-2025-46337",
+    "title": "ADOdb SQL Injection",
+    "head": [
+     "ADOdb",
+     "SQL Injection"
+    ],
+    "rank": 15
+   }
+  ]
  },
  "kpi": {
-  "new": 0,
-  "kev7": 7,
-  "kev7_before": 11,
-  "due7": 19,
+  "new": 1,
+  "kev7": 14,
+  "kev7_before": 14,
+  "due7": 15,
   "due_peak": [
    "2027-01-02",
    6
@@ -3246,11 +3254,10 @@
    "2027-01-02": 6,
    "2027-01-13": 1
   },
-  "rw": 1,
-  "watched": 2029
+  "rw": 1
  },
  "enrich": {
-  "fetched": "2026-12-30",
+  "fetched": "2026-12-31",
   "kev": {
    "version": "2026.12.30",
    "count": 1882
@@ -3260,28 +3267,28 @@
     "ok": "2026-12-30"
    },
    "cve": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    },
    "cwe": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    },
    "edb": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    },
    "euvd": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    },
    "kev": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    },
    "msf": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    },
    "nuclei": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    },
    "vulnrichment": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    }
   }
  },
@@ -3292,8 +3299,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38331,
-  "products_with_data": 11428,
+  "assertions": 38333,
+  "products_with_data": 11429,
   "inventories": 626,
   "inventory_components": 519153,
   "cpe_linked_clusters": 27,
@@ -3314,12 +3321,12 @@
    "listing": 221,
    "feeds": 20,
    "by_status": {
-    "a": 703321,
+    "a": 703318,
     "d": 154897,
-    "w": 35856,
+    "w": 35863,
     "i": 101320,
-    "f": 1877382,
-    "l": 12753,
+    "f": 1877379,
+    "l": 12752,
     "p": 155416,
     "n": 2220939,
     "x": 11321
@@ -3347,10 +3354,9 @@
     "NCSC-NL": "2026-12-30"
    }
   },
-  "spine_only_shown": 10949,
-  "components": 578,
-  "scored_items": 1630,
-  "scored_cves": 2029,
+  "spine_only_shown": 10948,
+  "components": 580,
+  "scored_cves": 2032,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -5105,11 +5111,11 @@
    "contains": 916,
    "in_range": 84,
    "verdicts": {
-    "fixed": 591,
+    "fixed": 592,
     "not_affected": 256,
     "runtime_dependent": 29,
     "affected": 90,
-    "workaround": 52,
+    "workaround": 51,
     "under_investigation": 25,
     "present": 183,
     "absent": 32
@@ -9012,8 +9018,11 @@
      "cves": [
       "CVE-2026-149566"
      ],
-     "note": "High (7.2). Someone with administrator rights in vCenter can run commands on the appliance itself, so it matters most after a break-in through one of vCenter's login bypasses. CISA's assessment in the CVE record has said exploited since 30 December 2026, and it is on the EU's list of exploited flaws. Broadcom's advisory (18 December) doesn't mention attacks. Fixed in 8.0 U3n, 9.0.2.0400 and 9.1.2.0100. No workaround.",
-     "trackers": []
+     "note": "High (7.2). Someone with administrator rights in vCenter can run commands on the appliance itself, so it matters most after a break-in through one of vCenter's login bypasses. In CISA KEV since 30 December 2026. Broadcom's advisory (18 December) doesn't mention attacks. Fixed in 8.0 U3n, 9.0.2.0400 and 9.1.2.0100. No workaround.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-149566": "2026-12-30"
+     }
     },
     {
      "name": "Earlier exploited flaws (CISA KEV)",
@@ -9051,7 +9060,7 @@
      ]
     }
    ],
-   "kev": 14,
+   "kev": 15,
    "assertions": 39,
    "products": 6,
    "stated": 6,
@@ -13192,6 +13201,43 @@
    }
   },
   {
+   "id": "sogo",
+   "name": "SOGo (groupware and webmail)",
+   "upstream": "https://www.sogo.nu/news.html",
+   "purl": "pkg:generic/sogo",
+   "cpe": "",
+   "aliases": [
+    "alinto sogo",
+    "sope"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Unauthenticated file read in SOGo",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-160795"
+     ],
+     "note": "Critical in Alinto's advisory (9.0), high in the CVE record (8.7). Anyone can read files on the server with no login, including sogo.conf and its passwords. In mailcow, which turns SOGo on by default, those passwords open every mailbox. Alinto says it is actively exploited, and mailcow has reports of attacks. The flaw is in SOPE, the framework under SOGo. Fixed in SOGo 5.12.15 and mailcow 2026-12b. Change the passwords after the update, and search the logs as the advisory describes.",
+     "unranged": true,
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
    "id": "roundcube",
    "name": "Roundcube Webmail",
    "upstream": "https://roundcube.net/news",
@@ -15031,11 +15077,16 @@
       "CVE-2026-107101",
       "CVE-2026-107105"
      ],
-     "note": "Three critical flaws, no login: running commands through a PDF endpoint (CVE-2026-13403, 10.0), and two authorization bypasses that expose protected information (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-107105, 9.2). The Canadian Centre for Cyber Security (AV26-1293, 22 December 2026) relays Trellix's statement that one HX flaw is exploited, without saying which. On 30 December CISA's assessment in the CVE records changed to exploited for all three.",
-     "trackers": []
+     "note": "Three critical flaws, no login: running commands through a PDF endpoint (CVE-2026-13403, 10.0), and two authorization bypasses that expose protected information (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-107105, 9.2). The Canadian Centre for Cyber Security (AV26-1293, 22 December 2026) relays Trellix's statement that one HX flaw is exploited, without saying which. All three have been in CISA KEV since 30 December 2026.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-13403": "2026-12-30",
+      "CVE-2026-107101": "2026-12-30",
+      "CVE-2026-107105": "2026-12-30"
+     }
     }
    ],
-   "kev": 0,
+   "kev": 3,
    "assertions": 2,
    "products": 1,
    "stated": 1,
@@ -15044,6 +15095,41 @@
    "in_range": 0,
    "verdicts": {
     "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-syncope",
+   "name": "Apache Syncope",
+   "upstream": "https://syncope.apache.org/",
+   "purl": "pkg:generic/apache-syncope",
+   "cpe": "",
+   "aliases": [
+    "syncope"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Command execution through the ConnId CMD connector",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-149407"
+     ],
+     "note": "High (7.2 by CISA's score). Syncope manages identities and accounts. A connector it includes by default lets an administrator run commands on the server. The Apache Software Foundation says an intruder used this on its own public demo server, which handed out administrator logins, and reached internal systems, backups and stored credentials; it found the break-in on 8 December 2026. Fixed in 4.1.5 and 4.2.0, with no fix for 3.0 and 4.0. Also delete the connector's file from the bundles folder, even after the update.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
    },
    "exploitation": {
     "exploited": 1
@@ -21188,8 +21274,12 @@
       "CVE-2026-160619",
       "CVE-2026-160616"
      ],
-     "note": "PaperCut reports a small number of attacks on internet-facing servers before the fix, chaining up to four flaws to run code on the application server. It doesn't say which flaws; CISA's assessment in the CVE records marks these two as exploited, with CVE-2026-94182 and CVE-2026-160618 (5.9, below the watchlist's limit). CVE-2026-160619 (9.2, no login) runs code through unsafe deserialization in PaperCut MF, for someone who can also write a file to a sensitive folder. CVE-2026-160616 (7.1) lets an ordinary user change restricted settings. Fixed in 26.0.8 and 25.0.15; 24.x and older get no fix. Take the server off the internet and check for the signs of compromise in the bulletin, even after the update.",
-     "trackers": []
+     "note": "PaperCut reports a small number of attacks on internet-facing servers before the fix, chaining up to four flaws to run code on the application server. It doesn't say which flaws; CISA added these two to KEV on 30 December 2026, with CVE-2026-94182 and CVE-2026-160618 (5.9, below the watchlist's limit). CVE-2026-160619 (9.2, no login) runs code through unsafe deserialization in PaperCut MF, for someone who can also write a file to a sensitive folder. CVE-2026-160616 (7.1) lets an ordinary user change restricted settings. Fixed in 26.0.8 and 25.0.15; 24.x and older get no fix. Take the server off the internet and check for the signs of compromise in the bulletin, even after the update.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-160619": "2026-12-30",
+      "CVE-2026-160616": "2026-12-30"
+     }
     },
     {
      "name": "Release Station token flaw (December 2026)",
@@ -21197,8 +21287,11 @@
      "cves": [
       "CVE-2026-94182"
      ],
-     "note": "Critical (9.3), no login. An attacker who reaches the application server gets a valid token for its XML-RPC interface and can read user details, reset card PINs, create internal users and control print jobs. PaperCut knew of no attacks when it published this in December 2026; CISA's assessment in the CVE record has said exploited since 30 December. Fixed in 26.0.7 and 25.0.14, which also need the Release Station settings from PaperCut's bulletin.",
-     "trackers": []
+     "note": "Critical (9.3), no login. An attacker who reaches the application server gets a valid token for its XML-RPC interface and can read user details, reset card PINs, create internal users and control print jobs. PaperCut knew of no attacks when it published this in December 2026; it has been in CISA KEV since 30 December. Fixed in 26.0.7 and 25.0.14, which also need the Release Station settings from PaperCut's bulletin.",
+     "trackers": [],
+     "kev": {
+      "CVE-2026-94182": "2026-12-30"
+     }
     },
     {
      "name": "Administrator look-alike user names (CVE-2026-160620)",
@@ -21244,7 +21337,7 @@
      }
     }
    ],
-   "kev": 5,
+   "kev": 8,
    "assertions": 13,
    "products": 4,
    "stated": 4,
@@ -23232,6 +23325,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Session isolation login bypass (Bulletin 075)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-162357"
+     ],
+     "note": "Critical (9.0), no login. Someone who can reach the device over the network can, under certain conditions, get past its login and into the host. No attacks are reported; it is here for its news coverage. Fixed in UniFi OS 6.1.13 on most devices, 5.2.18 on Express 7 and 6.0.27 for UniFi OS Server. The same bulletin fixes nine other flaws, two of them rated 9.6 that need a login.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -23249,14 +23351,14 @@
     }
    ],
    "kev": 3,
-   "assertions": 4,
+   "assertions": 5,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 4,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 4
+    "fixed": 5
    },
    "exploitation": {
     "exploited": 1
@@ -34438,7 +34540,7 @@
    "url": "https://github.com/cisagov/kev-data",
    "license": "CC0-1.0",
    "notes": "One row per product for the KEV entries the watchlist's rules leave out (catalog/kev_rest.yaml): CISA lists the flaw as exploited in that product. CISA gives no affected versions.",
-   "assertions": 221,
+   "assertions": 219,
    "latest": "2026-12-29",
    "fv": "auto-discovered",
    "dp": [
@@ -34535,7 +34637,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2777,
+   "assertions": 2781,
    "latest": "2026-12-30",
    "fv": "community",
    "dp": [

@@ -2701,13 +2701,10 @@ components:
       - name: Sendmail workflow command injection (VMSA-2026-0012)
         year: 2026
         cves: [CVE-2026-149566]
-        # On the watchlist since CISA's assessment and the EU's list say it is exploited (30
-        # December 2026); it was a candidate before.
         note: >-
           High (7.2). Someone with administrator rights in vCenter can run commands on the
           appliance itself, so it matters most after a break-in through one of vCenter's login
-          bypasses. CISA's assessment in the CVE record has said exploited since 30 December 2026,
-          and it is on the EU's list of exploited flaws. Broadcom's advisory (18 December) doesn't
+          bypasses. In CISA KEV since 30 December 2026. Broadcom's advisory (18 December) doesn't
           mention attacks. Fixed in 8.0 U3n, 9.0.2.0400 and 9.1.2.0100. No workaround.
         trackers: []
       - name: Earlier exploited flaws (CISA KEV)
@@ -4388,6 +4385,29 @@ components:
               - {introduced: '9.0.0', fixed: '9.0.8'}
         trackers: []
 
+  - id: sogo
+    name: SOGo (groupware and webmail)
+    upstream: https://www.sogo.nu/news.html
+    security_page: https://github.com/Alinto/sogo/security/advisories
+    purl: pkg:generic/sogo
+    cve_products:
+      - {vendor: Alinto, product: [SOGo, SOPE]}
+    aliases: [alinto sogo, sope]
+    notices_names: []
+    incidents:
+      - name: Unauthenticated file read in SOGo
+        year: 2026
+        cves: [CVE-2026-160795]
+        note: >-
+          Critical in Alinto's advisory (9.0), high in the CVE record (8.7). Anyone can read files
+          on the server with no login, including sogo.conf and its passwords. In mailcow, which
+          turns SOGo on by default, those passwords open every mailbox. Alinto says it is actively
+          exploited, and mailcow has reports of attacks. The flaw is in SOPE, the framework under
+          SOGo. Fixed in SOGo 5.12.15 and mailcow 2026-12b. Change the passwords after the update,
+          and search the logs as the advisory describes.
+        unranged: true   # distributions and mailcow patch older versions
+        trackers: []
+
   - id: roundcube
     name: Roundcube Webmail
     upstream: https://roundcube.net/news
@@ -5216,8 +5236,30 @@ components:
           10.0), and two authorization bypasses that expose protected information
           (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-107105, 9.2). The Canadian
           Centre for Cyber Security (AV26-1293, 22 December 2026) relays Trellix's statement that
-          one HX flaw is exploited, without saying which. On 30 December CISA's assessment in the
-          CVE records changed to exploited for all three.
+          one HX flaw is exploited, without saying which. All three have been in CISA KEV since 30
+          December 2026.
+        trackers: []
+
+  - id: apache-syncope
+    name: Apache Syncope
+    upstream: https://syncope.apache.org/
+    security_page: "https://syncope.apache.org/security"
+    purl: pkg:generic/apache-syncope
+    cve_products:
+      - {vendor: Apache Software Foundation, product: Apache Syncope}
+    aliases: [syncope]
+    notices_names: []
+    incidents:
+      - name: "Command execution through the ConnId CMD connector"
+        year: 2026
+        cves: [CVE-2026-149407]
+        note: >-
+          High (7.2 by CISA's score). Syncope manages identities and accounts. A connector it
+          includes by default lets an administrator run commands on the server. The Apache Software
+          Foundation says an intruder used this on its own public demo server, which handed out
+          administrator logins, and reached internal systems, backups and stored credentials; it
+          found the break-in on 8 December 2026. Fixed in 4.1.5 and 4.2.0, with no fix for 3.0 and
+          4.0. Also delete the connector's file from the bundles folder, even after the update.
         trackers: []
 
   - id: evidian-wam
@@ -7350,8 +7392,8 @@ components:
         note: >-
           PaperCut reports a small number of attacks on internet-facing servers before the fix,
           chaining up to four flaws to run code on the application server. It doesn't say which
-          flaws; CISA's assessment in the CVE records marks these two as exploited, with
-          CVE-2026-94182 and CVE-2026-160618 (5.9, below the watchlist's limit).
+          flaws; CISA added these two to KEV on 30 December 2026, with CVE-2026-94182 and
+          CVE-2026-160618 (5.9, below the watchlist's limit).
           CVE-2026-160619 (9.2, no login) runs code through unsafe deserialization in PaperCut MF,
           for someone who can also write a file to a sensitive folder. CVE-2026-160616 (7.1) lets
           an ordinary user change restricted settings. Fixed in 26.0.8 and 25.0.15; 24.x and older
@@ -7365,8 +7407,7 @@ components:
           Critical (9.3), no login. An attacker who reaches the application server gets a valid
           token for its XML-RPC interface and can read user details, reset card PINs, create
           internal users and control print jobs. PaperCut knew of no attacks when it published
-          this in December 2026; CISA's assessment in the CVE record has said exploited since 30
-          December. Fixed in 26.0.7 and 25.0.14, which also need the Release Station
+          this in December 2026; it has been in CISA KEV since 30 December. Fixed in 26.0.7 and 25.0.14, which also need the Release Station
           settings from PaperCut's bulletin.
         trackers: []
       - name: "Administrator look-alike user names (CVE-2026-160620)"
@@ -8109,6 +8150,16 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Session isolation login bypass (Bulletin 075)"
+        year: 2026
+        cves: [CVE-2026-162357]
+        note: >-
+          Critical (9.0), no login. Someone who can reach the device over the network can, under
+          certain conditions, get past its login and into the host. No attacks are reported; it is
+          here for its news coverage. Fixed in UniFi OS 6.1.13 on most devices, 5.2.18 on Express 7
+          and 6.0.27 for UniFi OS Server. The same bulletin fixes nine other flaws, two of them
+          rated 9.6 that need a login.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2026
         cves: [CVE-2026-34908, CVE-2026-34909, CVE-2026-34910]
