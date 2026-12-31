@@ -18,6 +18,11 @@ Five improvements after CyberScoop's article on patch priorities, at Ben's reque
 - **A backtest** over 2025 and 2026 (`tools/backtest.py`). As a forecast of CISA's next listings the score beats EPSS and CVSS alone, and
   doesn't beat the simple rule "new flaws, by EPSS". The weights stay. Results and limits: SCORING.md, "The backtest".
 
+## 2026-12-31: One list under the top 15
+
+- **"Next in line" and "More to check" are one list**, at Ben's request: each flaw is there once, by the threat score. Its files are
+  `data/next.json` and `data/next.csv`; `data/unpatched.json` and `.csv`, a few hours old, are gone.
+
 ## 2026-12-31: VulnCheck's word counts, the swept flaws sorted, and a second set of weights in the background
 
 Three decisions of Ben's after the sweep and the backtest.

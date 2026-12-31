@@ -210,14 +210,15 @@ before rounding, then the newer development.
 ## What the list shows
 
 - **Top 15:** the 15 highest scores among flaws with a development in the last 90 days.
-- **Next in line:** the 10 highest scores outside that list: flaws passed by newer ones, flaws past
-  the 90-day limit, and flaws with no exploitation report yet.
+- **Next in line:** one list under the top 15, by the same score, each flaw once (Ben's decision, 31 December 2026). It holds two kinds:
+  - the 10 highest scores outside the top 15: flaws passed by newer ones, flaws past the 90-day limit, and flaws with no exploitation
+    report yet;
+  - up to 15 flaws outside the top 15 that were confirmed as exploited 15 to 90 days ago (CISA KEV's date, or outside KEV the first
+    report that says so), picked by the score without its recency points. Recency falls because the news gets old, not because systems
+    are patched: Verizon's 2026 report puts the median time to patch a KEV flaw at 43 days, so half take longer. The list says nothing
+    about any one product's customers.
 
-- **More to check:** up to 15 flaws outside the top 15 that were confirmed as exploited 15 to 90 days ago (CISA KEV's
-  date, or outside KEV the first report that says so), in the order of the score without its recency points. Recency falls
-  because the news gets old, not because systems are patched: Verizon's 2026 report puts the median time to patch a KEV flaw at
-  43 days, so half take longer. The list says nothing about any one product's customers, and it changes no score (Ben's decision, 31 December
-  2026). It is `docs/data/unpatched.json` and `.csv`; the limits are at the top of `xenolith/views.py`.
+  It is `docs/data/next.json` and `.csv`; the limits are at the top of `xenolith/views.py` and in `EARLIER_LIMIT` in `xenolith/build.py`.
 
 Every flaw in CISA KEV competes, also one that the watchlist's rules leave out (`catalog/kev_rest.yaml`): home and phone
 products, retired software, flaws rated below 7.0. The card says so when nobody has reviewed its entry yet.
@@ -252,7 +253,7 @@ even been published on the day, and 9 had no EPSS score yet, so 250 listings of 
   on 250 listings, and it is only about unconfirmed flaws, so it changes nothing by itself. 20/25/35 now runs beside the score: see "The
   second weights" below.
 - **The present top 15 doesn't hang on the exact weights.** Moving any one of the four by a quarter keeps 11 to 15 of it; reach matters most.
-- **What "More to check" is for:** in an average week 59 flaws had been listed 15 to 90 days before, and 56 of them were not in the top 15.
+- **What the older flaws in "Next in line" are for:** in an average week 59 flaws had been listed 15 to 90 days before, and 56 of them were not in the top 15.
 
 **What it can't show**
 
@@ -386,10 +387,11 @@ hand.
 | `docs/data/cves.csv` | one row per CVE with every score and flag, including what set the exploitation points, LEV over 90 days, activity and sold exploits. `products_in_reach` is the number that the score counts: the products with a vendor's statement, and the one that CISA names |
 | `docs/data/vex/<component>.cdx.json` | the component's vendor statements as CycloneDX 1.6 VEX |
 | `docs/data/cves.json` | each CVE's score under `sc`: total `t`, parts `x` `r` `p` `s`, `basis`, `lev` and `lev90`, activity `act` and what showed it `actk`, ransomware `rw`, newest development `dev`; sold exploits under `xs` |
-| `docs/data/meta.json` | `threats` (top 15, each with what its table row and detail pane print), `earlier` (next 10), `scoring` (the weights the site prints), `kpi` (the four figures above the table), `since` (the earlier day the list is compared with, and what left it), `counts.scored_cves` (how many CVEs are scored; the page prints this total from here alone) |
+| `docs/data/meta.json` | `threats` (top 15, each with what its table row and detail pane print), `earlier` (the 10 highest scores after them), `next` (the list under the top 15), `scoring` (the weights the site prints), `kpi` (the four figures above the table), `since` (the earlier day the list is compared with, and what left it), `counts.scored_cves` (how many CVEs are scored; the page prints this total from here alone) |
 | `docs/data/changes.json` | the last 30 days of the change log, as the site's What changed page shows it |
 | `docs/data/feed.xml`, `docs/data/feed.json` | the last seven days of log entries, and never fewer than the newest 60, as Atom and JSON Feed 1.1, one entry per event; each JSON entry carries the flaw's score, parts, evidence, KEV and due dates, EPSS and product counts under `_xenolith` |
 | `docs/data/top15.json`, `docs/data/top15.csv` | the ranked list as flat records, with CISA KEV's field names (`cveID`, `dateAdded`, `dueDate`, `knownRansomwareCampaignUse`) where the meaning is the same |
+| `docs/data/next.json`, `next.csv` | The list under the top 15: a position in the list, CVE, score, how and since when it is known to be exploited |
 
 ## Why 1.4, and what it changed
 
