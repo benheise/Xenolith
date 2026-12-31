@@ -967,7 +967,7 @@ class Watch:
                           "CVE list", page + some[0])
         for c, r in sorted(records.items()):
             if c not in self.tracked and c not in self.candidates and notable.critical_no_login(r) and self.stronger([c], MINOR):
-                self.tell(MINOR, [c], notable.describe(c, r)["summary"], "CVE list (small projects)", page + c)
+                self.tell(MINOR, [c], notable.describe(c, r)["summary"], "CVE list", page + c)
         mem["cursor"] = cursor
         self._ok(mem)
         self.log.append(f"cve-list: {len(links)} changed records, {len(records)} published in the last {OLD_DAYS} days, {len(missing)} not read"
