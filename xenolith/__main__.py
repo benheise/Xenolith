@@ -777,6 +777,11 @@ def cmd_triage(args) -> int:
         summary = {"day": today, "cves": len(rows), "answers": {a: count[a] for a in triage.ANSWERS}, "queue": len(todo), "backlog": len(older), "inputs": size, "unreadable": bad[:100],
                    "checked": {k: sum(1 for c in checks if c["found"] == k) for k in ("right", "wrong")}}
         (folder / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+        from . import shared
+        lists = shared.Lists(cat, DATA, ROOT / "catalog" / "library_names.yaml")
+        found = shared.rank(lists, rows, set(cat.entered) | set(cands), DATA)
+        triage.write(folder / "components.tsv", found, shared.FIELDS)
+        print(f"components off the watchlist that two vendors or more ship, with a flaw that meets the bar: {len(found)}, from {lists.lists} lists of {lists.count} products")
         if args.out:
             triage.write(Path(args.out), rows, fields)
             with open(args.out, "rb") as f, gzip.open(args.out + ".gz", "wb") as z:

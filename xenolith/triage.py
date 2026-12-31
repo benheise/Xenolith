@@ -293,6 +293,11 @@ def evidence(f: dict, entry: dict, stated: dict[str, str] | None = None, noted: 
     return confirmed, reported, code
 
 
+def reach(vector: str) -> str:
+    """"open" for the network, no login and no user action; "network" for the network; or nothing."""
+    return "open" if notable.no_login(vector) else "network" if "AV:N" in vector.split("/") else ""
+
+
 def decide(f: dict, kind: str | None, judged: str | None, confirmed: list[str], reported: list[str], code: list[str], today: str, quiet: bool = False) -> tuple[str, str]:
     """(answer, the rule that gave it). CONTRIBUTING.md, "What belongs on the watchlist", in its order. An attack is looked at before
     anything else, so that no gap in a record hides it.
@@ -358,7 +363,7 @@ class Judge:
             f = {**f, "score": self.nvd[f["cve"]]}
         answer, rule = decide(f, self.scope.kind.get(cid) if cid else None, self.scope.of(f), confirmed, reported, code, self.today, cid in self.quiet)
         return {"cve": f["cve"], "published": f["published"], "answer": answer, "rule": rule, "component": cid or "", "score": f["score"],
-                "evidence": "+".join(confirmed + reported + code), "vendor": f["vendor"], "product": f["product"], "title": " ".join((f["title"] or f["text"]).split())[:110]}
+                "evidence": "+".join(confirmed + reported + code), "reach": reach(f["vector"]), "vendor": f["vendor"], "product": f["product"], "title": " ".join((f["title"] or f["text"]).split())[:110]}
 
 
 # ---------------------------------------------------------------- every CVE
