@@ -3,6 +3,21 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-31: Older flaws swept, steps before and after the patch, a second list, and a backtest
+
+Five improvements after CyberScoop's article on patch priorities, at Ben's request, and a test of the score.
+
+- **24 flaws of 2025 and 2026 added** that a public exploit or scanner template exists for and that no daily check had brought up,
+  because their products came with the KEV backfill (Ivanti Virtual Traffic Manager, Splunk, Oracle E-Business Suite, Webmin and
+  others). `python -m xenolith sweep` finds such flaws from now on. Thirteen more are in `candidates.yaml`.
+- **"More to check"**, a second list under the top 15: flaws confirmed as exploited 15 to 90 days ago, by the score without
+  its recency points. The score is unchanged.
+- **What to do**, on each flaw's page: the vendor's workaround before the patch, and what is left to do after it.
+- **Labels** for edge, server, endpoint, library and device products, with filters. They give no points.
+- **A new CISA KEV entry is published within hours**: the hourly watch starts a short refresh when it sees one.
+- **A backtest** over 2025 and 2026 (`tools/backtest.py`). As a forecast of CISA's next listings the score beats EPSS and CVSS alone, and
+  doesn't beat the simple rule "new flaws, by EPSS". The weights stay. Results and limits: SCORING.md, "The backtest".
+
 ## 2026-12-30: Daily watch, evening
 
 - **New on the watchlist, exploited:** SOGo CVE-2026-160795 (a file read with no login, also in mailcow; Alinto and mailcow

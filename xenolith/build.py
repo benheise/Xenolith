@@ -38,6 +38,7 @@ from . import exploits as exploits_mod
 from . import history as changelog
 from . import scoring
 from . import ssvc_tree
+from . import views
 from . import wanted as wanted_mod
 from .catalog import CATALOG
 
@@ -286,7 +287,7 @@ EXPORT_COLUMNS = ["cve", "component", "incident", "threat_score", "band", "cvss"
                   "kev_due", "ransomware", "forensic_triage", "ssvc_exploitation", "ssvc_automatable", "ssvc_technical_impact",
                   "ssvc_assessed", "bod2604_exposed_days", "bod2604_exposed_forensic_triage", "bod2604_internal_days",
                   "metasploit", "nuclei", "exploit_db", "cwe", "products_with_statement", "products_no_fix_stated", "newest_development",
-                  "exploitation_basis", "lev_90d", "activity", "exploit_sold", "products_in_reach"]
+                  "exploitation_basis", "lev_90d", "activity", "exploit_sold", "products_in_reach", "role"]
 
 
 def export_rows(cve_cards: dict[str, dict]) -> list[dict]:
@@ -309,6 +310,7 @@ def export_rows(cve_cards: dict[str, dict]) -> list[dict]:
             "newest_development": sc.get("dev", ""),
             "exploitation_basis": sc.get("basis", ""), "lev_90d": sc.get("lev90", ""), "activity": sc.get("act", ""),
             "exploit_sold": " ".join(f"{e['by']}:{e['d']}" for e in r.get("xs") or []), "products_in_reach": r.get("n", 0),
+            "role": " ".join(r.get("role") or []),
         })
     rows.sort(key=lambda x: (-(x["threat_score"] or 0), x["cve"]))
     return rows
@@ -540,8 +542,9 @@ def row_details(t: dict, cve_cards: dict[str, dict], daily: dict, by_cve_status:
         t.setdefault("cisa", {}).setdefault("ssvc", {})["ts"] = card["ssvc"]["ts"]
     if card.get("sight", {}).get("x30"):
         t["sight30"] = card["sight"]["x30"]
-    if card.get("hp"):
-        t["hp"] = card["hp"]
+    for k in ("hp", "role", "steps"):
+        if card.get(k):
+            t[k] = card[k]
     if (reports or {}).get((t["c"], cve)):
         t["rep"] = reports[(t["c"], cve)]      # newest dated exploitation report for the scored CVE
     held: dict[str, str] = {}
@@ -583,7 +586,7 @@ def _csv_text(value):
 TOP15_COLUMNS = ["rank", "previousRank", "cveID", "otherCveIDs", "component", "product", "vulnerabilityName", "threatScore", "band",
                  "exploitationPoints", "recencyPoints", "reachPoints", "severityPoints", "evidence", "dateAdded", "dueDate",
                  "knownRansomwareCampaignUse", "epss", "epssPercentile", "cvss", "cvssVersion", "productsWithStatement",
-                 "productsNoFixStated", "newestDevelopment", "url", "productsInReach"]
+                 "productsNoFixStated", "newestDevelopment", "url", "productsInReach", "role"]
 
 
 def top15_rows(threats: list[dict]) -> list[dict]:
@@ -605,7 +608,7 @@ def top15_rows(threats: list[dict]) -> list[dict]:
             "epss": (t.get("ev") or {}).get("e"), "epssPercentile": (t.get("ev") or {}).get("pc"),
             "cvss": (t.get("cv") or {}).get("score"), "cvssVersion": (t.get("cv") or {}).get("version"),
             "productsWithStatement": sum(t.get("st", {}).values()), "productsNoFixStated": t.get("unfixed", 0), "productsInReach": t.get("products", 0),
-            "newestDevelopment": sc.get("dev"), "url": f"{SITE_URL}#v={cve}",
+            "newestDevelopment": sc.get("dev"), "url": f"{SITE_URL}#v={cve}", "role": " ".join(t.get("role") or []),
         })
     return rows
 
@@ -628,6 +631,30 @@ def write_top15(out_dir: Path, threats: list[dict], today: str) -> None:
     for r in rows:
         w.writerow({k: _csv_text(v) for k, v in {**r, "otherCveIDs": " ".join(r["otherCveIDs"]), **{k: "" for k, v in r.items() if v is None}}.items()})
     (out_dir / "top15.csv").write_text(buf.getvalue(), encoding="utf-8")
+
+
+UNPATCHED_COLUMNS = ["rank", "cveID", "component", "product", "vulnerabilityName", "pointsWithoutRecency", "threatScore", "confirmedExploited", "confirmedBy",
+                     "knownRansomwareCampaignUse", "productsNoFixStated", "productsInReach", "role", "url"]
+
+
+def write_unpatched(out_dir: Path, rows: list[dict], today: str) -> None:
+    """unpatched.json and unpatched.csv: the second list of the Threats page (views.unpatched)."""
+    import csv
+    import io
+    flat = [{"rank": i, "cveID": r["v"], "component": r["c"], "product": r["head"][0], "vulnerabilityName": r["head"][-1], "pointsWithoutRecency": r["points"],
+             "threatScore": r["t"], "confirmedExploited": r["since"], "confirmedBy": "CISA KEV" if r["kev"] else "first report in the census",
+             "knownRansomwareCampaignUse": "Known" if r.get("rw") else "Unknown", "productsNoFixStated": r["u"], "productsInReach": r["n"],
+             "role": " ".join(r.get("role") or []), "url": f"{SITE_URL}#v={r['v']}"} for i, r in enumerate(rows, 1)]
+    (out_dir / "unpatched.json").write_text(json.dumps({
+        "title": "Xenolith: confirmed as exploited 15 to 90 days ago, outside the top 15", "dateReleased": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(flat), "home": SITE_URL,
+        "notes": f"Flaws confirmed as exploited {views.UNPATCHED_FROM} to {views.UNPATCHED_TO} days before {today} that are not in the top 15, by the threat score "
+                 "without its recency points (75 at most). Their news is old, which doesn't mean that they are patched; nobody has measured that for any of them.",
+        "vulnerabilities": flat}, ensure_ascii=False, indent=1), encoding="utf-8")
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=UNPATCHED_COLUMNS, lineterminator="\n")
+    w.writeheader()
+    w.writerows({k: _csv_text(v) for k, v in r.items()} for r in flat)
+    (out_dir / "unpatched.csv").write_text(buf.getvalue(), encoding="utf-8")
 
 
 SITE_URL = "https://benheise.github.io/Xenolith/"
@@ -882,6 +909,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                         **({"kev_ransomware": ransom} if ransom else {}), **({"hp": hp} if hp else {})})
         return out
 
+    roles, steps = views.load_roles(CATALOG / "roles.yaml"), views.load_steps(CATALOG / "steps.yaml")
     components_meta = []
     vulnerable_versions: dict[tuple[str, str], bool] = {}
     for comp in catalog.components.values():
@@ -915,6 +943,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         components_meta.append({
             "id": comp.id, "name": comp.name, "upstream": comp.upstream, "purl": comp.purl,
             **({"unreviewed": True} if comp.fill and all(inc.get("unreviewed") for inc in comp.incidents) else {}),
+            **({"role": roles[comp.id]} if comp.id in roles else {}),
             "cpe": comp.cpe, "aliases": comp.aliases, "keywords": comp.keywords, "incidents": with_kev(comp.incidents, comp.id),
             "kev": sum(1 for c in comp.cves if c in kev_cves),
             "assertions": len(rows), "products": len({a["product_key"] for a in rows}),
@@ -1035,6 +1064,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     by_cve_products, by_cve_open = in_reach(counted)
     by_cve_level: dict[tuple[str, str], str] = {}
     by_cve_report: dict[tuple[str, str], str] = {}     # newest dated exploitation report
+    by_cve_since: dict[tuple[str, str], str] = {}      # first dated report that calls it exploited
     by_cve_status: dict[tuple[str, str], dict[str, str]] = defaultdict(dict)   # each product's worst status for the CVE, CISA's listing apart
     history = _load("epss_history.json")
     daily = _load("epss_daily.json")
@@ -1049,6 +1079,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
             level = a.get("exploitation")
             if level and "cisagov/kev-data" not in a["source_url"] and a["updated"][:10] <= today:
                 by_cve_report[key] = max(by_cve_report.get(key, ""), a["updated"][:10])
+                if level == "exploited":
+                    by_cve_since[key] = min(by_cve_since.get(key, "9999"), a["updated"][:10])
             if level and (key not in by_cve_level or exploit_rank[level] < exploit_rank[by_cve_level[key]]):
                 by_cve_level[key] = level
     sold_by_cve = exploits_mod.by_cve(exploits_mod.load(CATALOG / "exploits.yaml"))
@@ -1075,6 +1107,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     **({"hp": hosts_of(inc, comp.id)} if inc.get("hosts") else {}),
                     **({"adv": adv["url"]} if adv else {}),
                     **({"unreviewed": True} if inc.get("unreviewed") else {}),
+                    **({"role": roles[comp.id]} if comp.id in roles else {}),
+                    **({"steps": how} if (how := {**{k: det[k] for k in ("wa", "sol") if det.get(k)}, **steps.get(cve, {})}) else {}),
                 }
                 # A CVE filed under a catch-all incident is named by its KEV entry.
                 bulk = inc.get("name") in BULK_INCIDENTS
@@ -1086,6 +1120,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
                     cve_cards[cve]["st"] = {k: counts[k] for k in "airfno" if counts[k]}
                 if by_cve_report.get(key):
                     cve_cards[cve]["rep"] = by_cve_report[key]
+                if by_cve_since.get(key):
+                    cve_cards[cve]["since"] = by_cve_since[key]
                 # The threat score. LEV is worked out only for flaws outside KEV: a KEV listing
                 # already says the flaw was exploited.
                 hist = history.get(cve) if not kev else None
@@ -1199,6 +1235,8 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     build_feeds(threats, out_dir, in_feed if len(in_feed) >= FEED_MIN else recent_changes[:FEED_MIN], cve_cards,
                 built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     write_top15(out_dir, threats, today)
+    still = views.unpatched(pool, threats, cve_cards, today)
+    write_unpatched(out_dir, still, today)
     cut = (datetime.now(timezone.utc) - timedelta(days=CHANGES_DAYS)).strftime("%Y-%m-%d")
     page_changes = [{k: v for k, v in e.items() if k != "id_text"} for e in recent_changes if e["date"] >= cut][:CHANGES_MAX]
     (out_dir / "changes.json").write_text(json.dumps({"from": cut, "changes": page_changes}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1208,6 +1246,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
         "threats": threats,
         "epss_date": epss.get("date", ""),
         "earlier": earlier,
+        "unpatched": {"from": views.UNPATCHED_FROM, "to": views.UNPATCHED_TO, "rows": still},
         "scoring": scoring.method(),
         "bod": bod.table(),
         "ssvc_tree": {"version": ssvc_tree.VERSION, "tree": ssvc_tree.table()},

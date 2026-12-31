@@ -155,3 +155,56 @@ jobs:
             sleep "$wait"
           done
           exit 1
+
+  # A new entry in CISA's list changes the score at once, and the nightly refresh may be a day away. Reads only: the job after it acts.
+  kev:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      new: ${{ steps.kev.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Compare CISA KEV with what the site has
+        id: kev
+        run: python -m xenolith kev --new
+
+  # Starts the quick refresh, and holds no code of anybody's. A refresh that is waiting or running brings the entry by itself, and a second one in its
+  # group would push a waiting one out. If this start is lost, the entry is still new an hour later. Each entry gets three starts in all (the run's
+  # title names them): one that still isn't on the site then is kept from it by something that another start won't cure, and is left to the nightly run.
+  publish:
+    needs: kev
+    if: needs.kev.outputs.new != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NEW: ${{ needs.kev.outputs.new }}
+    steps:
+      - name: Start the quick refresh
+        run: |
+          at="repos/$GH_REPO/actions/workflows/refresh.yml"
+          busy=$(gh api "$at/runs?per_page=50" | jq '[.workflow_runs[] | select(.status != "completed" and .event != "push")] | length')
+          if [ "$busy" != 0 ]; then echo "::notice::a refresh is waiting or running; it brings the new KEV entries"; exit 0; fi
+          titles=$(gh api "$at/runs?event=workflow_dispatch&per_page=100" | jq -r '.workflow_runs[].display_title')
+          todo=()
+          for cve in $NEW; do
+            [[ "$cve" =~ ^CVE-[0-9]{4}-[0-9]{4,}$ ]] || continue
+            if [ "$(grep -cw -- "$cve" <<< "$titles")" -lt 3 ]; then todo+=("$cve"); else echo "::warning::$cve is still not on the site after three quick refreshes; leaving it to the nightly one"; fi
+          done
+          if [ "${#todo[@]}" = 0 ]; then exit 0; fi
+          gh api -X POST "$at/dispatches" -f ref=main -f 'inputs[quick]=true' -f "inputs[for]=${todo[*]:0:8}"

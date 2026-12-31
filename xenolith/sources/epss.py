@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .. import fetch
+from ..views import vendor_text
 
 EPSS_API = "https://api.first.org/data/v1/epss"
 CVE_RAW = "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/{year}/{bucket}/{cve}.json"
@@ -67,6 +68,7 @@ def details(record: dict) -> dict:
         "published": (record.get("cveMetadata", {}).get("datePublished") or "")[:10],
         "description": desc if len(desc) <= 600 else desc[:599].rstrip() + "…",
         **({"cvss": c} if (c := _cvss(record)) else {}),
+        **vendor_text(record),
     }
 
 

@@ -189,6 +189,14 @@ helps nor hurts. A record with no CVSS score counts as CVSS 5.0.
   already counts public exploit code, so scoring it again would count the same evidence twice. It
   breaks ties.
 
+**Labels.** Each product is labelled edge, server, endpoint, library or device (`catalog/roles.yaml`), and the pages can filter by
+it. A label is a judgement about where the product usually sits. It gives no points: whether *your* copy faces the internet is
+something the census can't know.
+
+**What to do.** A flaw's page has the steps before the patch (the vendor's workaround), the patch, and what is left to do after it
+(look for a break-in, change credentials). They come from the CVE record's own words or from an advisory somebody has read
+(`catalog/steps.yaml`).
+
 ## Groups of CVEs
 
 Some entries cover several CVEs from one incident. Each CVE is scored on its own and the entry
@@ -204,8 +212,76 @@ before rounding, then the newer development.
 - **Next in line:** the 10 highest scores outside that list: flaws passed by newer ones, flaws past
   the 90-day limit, and flaws with no exploitation report yet.
 
+- **More to check:** up to 15 flaws outside the top 15 that were confirmed as exploited 15 to 90 days ago (CISA KEV's
+  date, or outside KEV the first report that says so), in the order of the score without its recency points. Recency falls
+  because the news gets old, not because systems are patched: Verizon's 2026 report puts the median time to patch a KEV flaw at
+  43 days, so half take longer. The list says nothing about any one product's customers, and it changes no score (Ben's decision, 31 December
+  2026). It is `docs/data/unpatched.json` and `.csv`; the limits are at the top of `xenolith/views.py`.
+
 Every flaw in CISA KEV competes, also one that the watchlist's rules leave out (`catalog/kev_rest.yaml`): home and phone
 products, retired software, flaws rated below 7.0. The card says so when nobody has reviewed its entry yet.
+
+## The backtest
+
+`tools/backtest.py` replays the score over past dates (Ben's request, 31 December 2026). On the first Monday of each month from April 2025
+to November 2026 it ranks every published CVE that was not in CISA KEV that day, about 318,000, with what was known that day, and counts
+how many of those that CISA listed in the next 30 days stood near the top. CISA listed 510 in those windows. Half of them (251) had not
+even been published on the day, and 9 had no EPSS score yet, so 250 listings of 234 flaws are in the test.
+
+| Order | in the top 15 | top 100 | top 1,000 |
+|---|---|---|---|
+| **The score** | 4 | 14 | 38 |
+| EPSS | 1 | 5 | 17 |
+| CVSS, then EPSS | 0 | 6 | 16 |
+| Public exploit first, then EPSS | 1 | 6 | 18 |
+| Published in the last 90 days, by EPSS | 6 | 19 | 47 |
+| Published in the last 90 days, by CVSS | 3 | 13 | 37 |
+
+**What it shows**
+
+- **As a forecast for flaws nobody has confirmed, the score is better than EPSS or CVSS alone.** Over 1,000 places it finds 15% of the coming
+  listings against 7% and 6%; the lead over EPSS is 3 to 14 points (95% interval).
+- **It is no better than a simple rule, and probably a little worse.** Taking the flaws of the last 90 days in the order of EPSS finds more at
+  every depth. Over 1,000 places the score is 0 to 7 points behind; in the top 100 the difference could be chance.
+- **Nobody foresees most of KEV.** All the orders tried here together had 48 of the 250 in their top 100s.
+- **The top 15 is a list of what is known to be attacked, not a forecast.** Rebuilt for each week, 85% of its places went to flaws that were in KEV
+  already. Of the 571 flaws CISA listed, 463 stood in it on a Monday after their listing and 8 on a Monday before it.
+- **The weights are not proven.** With 40/25/15 for exploitation, recency and severity as they are, 9 of 38 other divisions find more over
+  1,000 places in both years; 20/25/35 and 20/30/30 find 56 instead of 38, but 3 instead of 4 in the top 15. That is the best of 38 tries
+  on 250 listings, and it is only about unconfirmed flaws, so it is a reason to run a second method beside this one (`SHADOW` in
+  `scoring.py`), not to change it. Whether to do so is Ben's decision.
+- **The present top 15 doesn't hang on the exact weights.** Moving any one of the four by a quarter keeps 11 to 15 of it; reach matters most.
+- **What "More to check" is for:** in an average week 59 flaws had been listed 15 to 90 days before, and 56 of them were not in the top 15.
+
+**What it can't show**
+
+- **How well the score orders flaws already confirmed**, which is most of the top 15 and what the score is mainly for. No public source says
+  which of them were attacked most afterwards.
+- **Whether reach helps.** Which products the census covers was decided later, often because of an attack, so reach is 0 in the replay. The
+  watchlist's statements, sightings, sold exploits, the EU's list and the ransomware mark are left out too.
+- **The site's own ranking.** The site ranks the watchlist and KEV, about 2,050 flaws that somebody picked; the replay ranks everything.
+- **Attacks that CISA didn't list.** KEV stands for "exploited" here. EPSS forecasts attacks of any kind, so the test is unfair to it. Over 90
+  days EPSS even found more than the score in 2025 (14 against 6 in the top 100).
+- **Fine differences.** 2025 has 9 days and 85 listings, 2026 has 11 days and 165, and EPSS changed its model twice.
+- **The vendors' CVSS scores and the publication dates of the day.** They are today's. The rest is dated: EPSS (Mondays, so a "jump" is a week's rise and not a
+  day's), KEV, Metasploit modules and Nuclei templates (the day they reached the main branch). Old flaws with an EPSS under 3% and no exploit get a
+  short form of the score that is up to three points too high or low.
+
+**Two traps for the next one who tests this.** Both make the score look several times better than it is:
+
+- *CISA's assessments (SSVC) can't be dated by their own timestamp.* When a flaw enters KEV, "none" or "poc" becomes "active", often under a
+  date before the listing: 105 of the flaws listed in 2025 and 2026.
+- *CISA's CVSS scores arrive with the assessment*, for old flaws often on the day of the KEV listing.
+
+Believing today's records in both, the score finds 14 in the top 15 and 68 in the top 1,000. The replay takes the assessments from the history of CISA's
+repository and holds back CISA's CVSS until there is one. The same goes for any claim that "automatable with total impact" foretells
+exploitation.
+
+**Running it.** It needs numpy and about five minutes on four cores; the full result is `data/history/backtest_2026-12.json`. `--epss` is a folder of FIRST's
+daily files, one for each Monday (`YYYY-MM-DD.csv.gz`). `--cves` is a table without a header made from the CVE list: ID, publication date, CNA, CVSS
+score, whose it is (`c` the CNA, `a` CISA), vector, CISA's three answers and their date. `--msf` and `--nuclei` are
+`git log --first-parent -m --no-renames --format=@%cI --name-only --diff-filter=A` over the two projects. `--ssvc` is JSON: for each flaw in KEV, the versions
+in CISA's vulnrichment repository from before the listing, as `[commit day, exploitation, automatable, technical impact, timestamp]`.
 
 ## What the score does not know
 

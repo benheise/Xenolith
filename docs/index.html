@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y7nzkcJlxOjfRsGKOJInZK7041aPpdH+QTZ3O8WdFIM='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HR0h5ydDcCqRBjC2TEfFhXIesGyxa1t9fUSeYBv7GhY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -407,6 +407,9 @@
   .sig { list-style: none; margin: 0; padding: 0; } .sig li { padding: 3px 0; line-height: 1.45; overflow-wrap: anywhere; } .sigk { display: block; font-size: 13px; color: var(--ink-3); font-weight: 600; margin-top: 4px; }
   .said section > * + * { margin-top: 8px; } .said section > .btn { align-self: flex-start; } .said section h3 { font-size: 15px; } .thr.stt.pkg thead th:nth-child(1) { width: 38%; } .thr.stt.pkg thead th:nth-child(2) { width: auto; } .thr.stt.pkg thead th:nth-child(3) { width: 22%; }
   .thr.stt.lst thead th:nth-child(1) { width: 36%; } .thr.stt.lst thead th:nth-child(2) { width: auto; } .thr.stt.lst thead th:nth-child(3) { width: 22%; } .lst .c-name a { color: var(--ink); } .pkg .c-name, .lst .c-name { overflow-wrap: anywhere; line-height: 1.5; } .lst .c-ver { overflow-wrap: anywhere; line-height: 1.5; }
+  .c-name .roles { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+  .steps { margin: 0; padding: 0; list-style: none; } .steps li { padding: 7px 0; border-top: 1px solid var(--rule); } .steps li:first-child { border-top: 0; }
+  .steps b { display: block; } .steps p { margin: 2px 0; overflow-wrap: anywhere; }
   .tag13 { font-size: 13px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
   #cves > * + * { margin-top: 10px; } .filter.pcvq { max-width: 320px; margin: 0; }
   .rels { list-style: none; margin: 8px 0 0; padding: 0; columns: 340px; column-gap: 24px; } .rels li { padding: 3px 0; break-inside: avoid; }
@@ -1714,6 +1717,9 @@ function showScore() {
     </ul>
     <p>This is how a flaw ages off the top ${META.threats.length}: it loses recency points until newer flaws pass it. In a quiet fortnight, flaws from
       earlier in the quarter fill the remaining places.</p>
+    <p><b>Old news is not a patched system.</b> The points fall because the news does, not because everybody has patched. So the Threats page has a second list,
+      “more to check”: flaws confirmed as exploited ${(META.unpatched || {}).from} to ${(META.unpatched || {}).to} days ago that are not in the top ${META.threats.length},
+      by the score without its recency points. The score itself is unchanged.</p>
     <p><b>The ${m.list_days}-day limit.</b> A flaw whose newest development is more than ${m.list_days} days old leaves the Threats list whatever its score, so the
       list stays current. It keeps its score, moves to "Next in line", and returns if something new happens, such as a KEV listing or a fresh exploitation report.
       If fewer than 15 flaws qualify, the list is shorter.</p>
@@ -1725,6 +1731,11 @@ function showScore() {
       <li><b>Products with no fix stated</b> (affected, or workaround only): up to ${m.reach_open[0]} points, all of them at ${fmt(m.reach_open[1])} products.</li>
     </ul>
     <p>Both use a logarithmic scale, so going from 1 product to 10 counts as much as going from 10 to 100. Points = maximum × log(1 + products) ÷ log(1 + the full-marks number).</p>
+
+    <h2>Labels: edge, server, endpoint, library, device</h2>
+    <p>Each product has a label for where it usually sits. <b>Edge</b> is made to face the internet or the network boundary (VPNs, firewalls, gateways, mail gateways, file transfer,
+      remote access); <b>server</b> runs as a service; <b>endpoint</b> runs on somebody's computer or phone; <b>library</b> is code inside other products; <b>device</b> is other
+      equipment. Some have two. The labels are a judgement about the product, not a scan of yours, and they give no points.</p>
 
     <h2>Severity: up to ${w.severity} points</h2>
     <p>Severity combines the CVSS base score with two answers CISA publishes for each CVE it assesses. They are the same two answers that set federal
@@ -1836,8 +1847,15 @@ function exploitRows(r, row) {
     if (refs[k]) row(label, refs[k].map(u => link(u, esc(host(u)))).join(" · ") + ` <span class="small muted">from the CVE record</span>`);
 }
 
+// ---------------------------------------------------------------- where a product usually sits (catalog/roles.yaml)
+const ROLES = { edge: "Edge", server: "Server", endpoint: "Endpoint", library: "Library", device: "Device" };
+function roleTags(role) { return (role || []).filter(k => ROLES[k]).map(k => `<span class="tag13">${ROLES[k]}</span>`).join(" "); }
+const hasRole = k => r => (r.role || []).includes(k);
+
 // ---------------------------------------------------------------- every scored CVE, with filters
 const ALL_FILTERS = [
+  ["edge", "Edge products", hasRole("edge")], ["server", "Servers", hasRole("server")], ["endpoint", "Endpoints", hasRole("endpoint")],
+  ["library", "Libraries", hasRole("library")], ["device", "Devices", hasRole("device")],
   ["kev", "In CISA KEV", r => !!r.k], ["nokev", "Not in KEV", r => !r.k], ["ft", "Forensic triage", r => r.kx && r.kx.ft],
   ["d3", "3-day deadline if exposed", r => r.bod && r.bod.x[0] === 3], ["auto", "Automatable", r => r.ssvc && r.ssvc.a === "yes"],
   ["total", "Total control", r => r.ssvc && r.ssvc.i === "total"], ["xp", "Exploit code public or sold", r => !!r.xp || !!r.xs],
@@ -1859,12 +1877,13 @@ async function showAll(sel) {
   const chip = f => { const next = new Set(on); next.has(f[0]) ? next.delete(f[0]) : next.add(f[0]);
     return `<a class="flag${on.has(f[0]) ? " hot" : ""}" role="button" aria-pressed="${on.has(f[0])}" href="#all=${esc([...next].join(","))}" style="padding:5px 12px;margin:0 6px 8px 0;text-decoration:none">${on.has(f[0]) ? "✓ " : ""}${f[1]}</a>`; };
   const body = rows.slice(0, allShown).map(r => `<tr><td>${cveLink(r.id)}<div class="small muted">${esc(r.i)}</div>
-      <div class="small">${r.k ? `<span class="flag hot">KEV</span> ` : ""}${r.kx && r.kx.ft ? `<span class="flag hot">Forensic triage</span> ` : ""}${r.xp ? `<span class="flag">Public exploit</span> ` : ""}</div></td>
+      <div class="small">${r.k ? `<span class="flag hot">KEV</span> ` : ""}${r.kx && r.kx.ft ? `<span class="flag hot">Forensic triage</span> ` : ""}${r.xp ? `<span class="flag">Public exploit</span> ` : ""}${roleTags(r.role)}</div></td>
     <td class="n"><b>${r.sc ? r.sc.t : "n/a"}</b></td>
     <td class="small">${r.bod ? `${bodText(r.bod.x)}<div class="muted">internal: ${bodText(r.bod.n)}</div>` : `<span class="muted">not assessed</span>`}</td></tr>`).join("");
   app.innerHTML = `<button class="back" id="back">← Back</button>
     <h1>All scored CVEs</h1>
-    <p class="small muted">Every CVE on the watchlist, highest <a href="#score">threat score</a> first. Pick filters to narrow the list; they combine.</p>
+    <p class="small muted">Every CVE on the watchlist, highest <a href="#score">threat score</a> first. Pick filters to narrow the list; they combine.
+      Edge, server and the other labels say <a href="#score">where a product usually sits</a>; the score doesn't use them.</p>
     <div>${ALL_FILTERS.map(chip).join("")}</div>
     <p class="small"><a href="data/cves.csv" download>Download all as CSV</a> · <a href="data/cves.json">JSON</a></p>
     ${rows.length ? `<table class="atab"><caption class="sr-only">Scored CVEs</caption>
@@ -2012,7 +2031,7 @@ function cvePage(id, r, lookup) {
   exploitRows(r, row);
   const html = `<article class="fpage fl">
       ${s.head}
-      <div class="cols"><div>${s.score}${s.evid}${s.timeline}</div><div>${s.odds}${s.cisa}${s.statements}</div></div>
+      <div class="cols"><div>${s.score}${s.evid}${s.steps}${s.timeline}</div><div>${s.odds}${s.cisa}${s.statements}</div></div>
       ${r.e != null ? `<section><div class="epss" id="epsstrend"></div></section>` : ""}
       ${rows.length ? `<section><h2>From the ${r.adv ? "advisory" : "CVE record"} and the exploit indexes</h2><div class="kv">${rows.join("")}</div></section>` : ""}
       ${r.h ? `<section><h2>What changed</h2><ul class="hist">${r.h.map(([d, x]) => `<li>${dateEl(d)}<span>${eventText({ text: x })}</span></li>`).join("")}</ul>
@@ -2759,7 +2778,7 @@ function lookupPage(a, page) {
       ${a.failed.length ? `<div class="notice" role="status"><p><b>Not read:</b> ${esc(listWords(a.failed))}. Treat what they would have said as unknown. ${again}</p></div>` : ""}
       ${old.length ? `<div class="notice"><p><b>Out of date:</b> ${esc(old.join(", "))}. A newer listing or exploit would not show here.</p></div>` : ""}
       ${s.head}
-      <div class="cols"><div>${s.score}${s.evid}${s.timeline}</div><div>${s.odds}${s.cisa}
+      <div class="cols"><div>${s.score}${s.evid}${s.steps}${s.timeline}</div><div>${s.odds}${s.cisa}
         <section><h2>Affected products <span>${r.affectedBy ? "from CISA's part of the CVE record" : "from the CVE record"}</span></h2>${lookupAffected(r)}
           <p class="sub">Vendors' own statements, release by release, are below.</p></section></div></div>
       ${r.e != null ? `<section><div class="epss" id="lktrend"></div></section>` : ""}
@@ -2904,7 +2923,7 @@ function threatRow(t) {
   return `<tr role="row" data-i="${t.rank - 1}">
     <td role="cell" class="c-rank"><div class="stack"><b>${t.rank}</b>${moveCell(t)}</div></td>
     <th role="rowheader" scope="row" class="c-name"><div class="stack"><a class="name" href="${threatLink(t)}" data-row="${t.rank - 1}">${esc(product)}</a>
-      <span class="flaw">${esc(flaw)}</span><span class="id">${esc(cve)}${t.cves.length > 1 ? ` +${t.cves.length - 1} more` : ""}</span></div></th>
+      <span class="flaw">${esc(flaw)}</span><span class="id">${esc(cve)}${t.cves.length > 1 ? ` +${t.cves.length - 1} more` : ""}</span>${t.role ? `<span class="roles">${roleTags(t.role)}</span>` : ""}</div></th>
     <td role="cell" class="c-score"><div class="stack"><span class="sc"><b>${sc.t}</b>${bandWord(sc.t)}</span>${anatomy(sc)}</div></td>
     <td role="cell" class="c-ev"><div class="stack"><span class="ev">${ico(e.mark)} ${e.word}</span><span class="sub why">${e.why}</span>${t.ransomware ? `<span class="sub rw">ransomware known</span>` : ""}</div></td>
     <td role="cell" class="c-epss" data-l="EPSS">${ev ? `<span class="fig">${epssPct(ev.e)}</span>${ev.pc != null ? ` <span class="sub">${percentile(ev.pc)}</span>` : ""}
@@ -2945,6 +2964,8 @@ const THREAT_FILTERS = [
   ["new", "New in the list", t => !!META.since && !t.prev],
   ["open", "Unfixed products", t => t.unfixed > 0],
   ["xp", "Public exploit code", t => !!(t.cisa || {}).xp],
+  ["edge", "Edge products", hasRole("edge")],
+  ["server", "Servers", hasRole("server")],
 ];
 // What the list is about today, in one or two sentences a reader can repeat.
 function threatSummary(all) {
@@ -3080,11 +3101,35 @@ function flawSections(t, page) {
         <div class="stkey">${ST.map(([k, n]) => `<span><i class="st-${k}"></i><b>${fmt(st[k])}</b> ${n}</span>`).join("")}</div>` : `<p class="sub">The watchlist's own rows hold no vendor statement on it.${t.products ? ` The product that CISA names counts in the score.` : ""}</p>`}
       <p class="sub">${(t.card || t).unreviewed ? "This CVE is here because CISA lists it as exploited. Nobody has reviewed the entry yet: its statements were found automatically. " : ""}${page && !t.adv ? `${(t.card || t).unreviewed || !total ? "" : "The watchlist's reviewed statements, counted once a product. "}Vendors' own feeds, release by release, are below. ` : ""}<a href="#c=${encodeURIComponent(t.c)}">Every statement, with its source</a>${hosts.length ? `. Also check your own servers: ${hosts.join(" and ")}, listed from vendor documents and notices. Patch the server they run on.` : ""}</p>
     </section>`;
-  return { head, score, evid, timeline, odds, cisa, statements };
+  return { head, score, evid, timeline, steps: stepsSection(t, cz, cve, H), odds, cisa, statements };
+}
+// Before the patch, the patch, and after it. The vendor's words come from the CVE record; what somebody read in the
+// advisory comes from catalog/steps.yaml. Advice that fits every edge product is marked as general, not as the vendor's.
+function stepsSection(t, cz, cve, H) {
+  if (t.card && t.card.off) return "";
+  const how = t.steps || {}, card = t.card || {}, ghsa = !/^CVE-/i.test(cve);
+  const rec = ghsa ? "" : link(`https://www.cve.org/CVERecord?id=${cve}`, "CVE record");
+  const read = how.src ? ` <span class="sub">Read ${shortEl(how.on)}: ${how.src.map((u, i) => link(u, how.src.length > 1 ? `source ${i + 1}` : "source")).join(", ")}.</span>` : "";
+  const roles = t.role || [], attacked = !!t.k || (t.card ? t.card.x : t.level) === "exploited";
+  const network = /\/AV:N/.test(((card.cvss || t.cv || {}).vector) || "") && roles.some(r => r === "edge" || r === "server" || r === "device");
+  const long = x => / …$/.test(x) ? " The rest is there." : "";
+  const said = [how.before ? `<p>${esc(how.before)}${read}</p>` : "", how.wa ? `<p>${esc(how.wa)} <span class="sub">From the ${rec}, under workarounds.${long(how.wa)}</span></p>` : ""].join("");
+  const before = said || `<p class="sub">${ghsa ? "The census has no workaround on file" : `The census found no workaround in the ${rec}`}. Check the vendor's advisory.${network ? " Until the fix is in, let as few networks reach it as you can." : ""}</p>`;
+  const fixed = (((t.st || card.st) || {}).f || 0) > 0;
+  const patch = how.patch ? `<p>${esc(how.patch)}${read}</p>` : how.sol ? `<p>${esc(how.sol)} <span class="sub">From the ${rec}.${long(how.sol)}</span></p>` : "";
+  const where = `<a href="#c=${encodeURIComponent(t.c)}">the vendor statements</a>`;
+  const fix = patch || (fixed ? `<p class="sub">Fixed versions are in ${where}.</p>` : `<p class="sub">The census holds no statement that names a fixed version. Check the vendor's advisory.</p>`);
+  const after = [how.after ? `<p>${esc(how.after)}${read}</p>` : "",
+    cz.ft ? `<p>CISA asks federal agencies for forensic triage of this one: look for signs of compromise, not only for the missing patch.</p>` : "",
+    attacked && !how.after ? `<p>It has been attacked, so a system that was exposed before may already be compromised. Fixing or replacing it doesn't remove an intruder.${roles.includes("edge") ? " On an edge device, look for new accounts and changed settings, and change the credentials and end the sessions it held." : ""} <span class="sub">General advice, not from the vendor.</span></p>` : ""].join("");
+  return `<section><${H}>What to do</${H}><ol class="steps">
+      <li><b>Before the patch</b>${before}</li>
+      <li><b>The patch</b>${fix}</li>
+      ${after ? `<li><b>Afterwards</b>${after}</li>` : ""}</ol></section>`;
 }
 function paneHtml(t) {
   const s = flawSections(t, false);
-  return s.head + s.score + s.evid + s.timeline + s.odds + s.cisa + s.statements;
+  return s.head + s.score + s.evid + s.steps + s.timeline + s.odds + s.cisa + s.statements;
 }
 // A CVE's card in the shape the renderer takes. A CVE that leads a row of the Threats table also
 // carries that row's rank and the products named in its reports.
@@ -3104,7 +3149,7 @@ function flawFromCard(id, r) {
     score: { ...(r.sc || {}), v: id, n: r.n, u: r.u },
     cisa: { ...(r.ssvc ? { ssvc: r.ssvc } : {}), ...(r.bod ? { bod: r.bod } : {}), ...(r.kx && r.kx.ft ? { ft: true } : {}), ...(r.xp ? { xp: true } : {}) },
     ev: r.e != null ? { e: r.e, pc: r.pc, d: r.ev } : null,
-    dues: r.kx && r.kx.due ? [r.kx.due] : [], d: r.d, pub: r.pub, tree: r.tree, euvd: r.euvd, cv: r.cvss, sight30: (r.sight || {}).x30, hp: r.hp, rep: r.rep, st: r.st,
+    dues: r.kx && r.kx.due ? [r.kx.due] : [], d: r.d, pub: r.pub, tree: r.tree, euvd: r.euvd, cv: r.cvss, sight30: (r.sight || {}).x30, hp: r.hp, rep: r.rep, st: r.st, role: r.role, steps: r.steps,
     products: r.n || 0, unfixed: r.u || 0, flagged: [], flagged_total: 0, rank: null, prev: null,
   };
 }
@@ -3345,6 +3390,17 @@ function clearThreat() {
   if (pane) pane.innerHTML = `<h2 id="pane-h">No flaw selected</h2><p class="sub">No flaw in the list matches every filter.</p>`;
 }
 WIDE.addEventListener("change", () => { if ($("#detail") && app.querySelector(".thr tr.sel")) selectThreat(threatState.sel, false); });
+// Flaws that the news has left behind and patching probably hasn't (views.unpatched in the build).
+function unpatchedList() {
+  const u = META.unpatched || {}, rows = u.rows || [];
+  if (!rows.length) return "";
+  return `<details class="next" id="unpatched"><summary>${rows.length} more to check, confirmed as exploited ${u.from} to ${u.to} days ago</summary>
+    <p class="small muted">Exploited flaws outside the top ${(META.threats || []).length}, ranked by the same score without its recency points
+      (${100 - META.scoring.weights.recency} at most). Their news is old, but that doesn't mean they are patched: Verizon's 2026 breach report puts the median time to patch a flaw in CISA's list at 43 days, so half took longer. Nobody has measured these products. As a file:
+      <a href="data/unpatched.json">unpatched.json</a>, <a href="data/unpatched.csv" download>unpatched.csv</a>.</p>
+    <ol class="elist">${rows.map(r => `<li><span class="sc"><b>${Number(r.points).toFixed(1)}</b></span><div><a href="#v=${encodeURIComponent(r.v)}"><b>${esc(r.head[0])}: ${esc(r.head[1] || "")}</b></a> ${roleTags(r.role)}
+      <div class="small muted">${cveLink(r.v)}${r.more ? ` +${r.more} more` : ""} · ${r.kev ? "in CISA KEV" : "reported exploited"} since ${dateEl(r.since)}${r.rw ? " · ransomware known" : ""}${r.u ? ` · ${fmt(r.u)} product${r.u === 1 ? "" : "s"} with no fix stated` : ""} · threat score ${Number(r.t)}</div></div></li>`).join("")}</ol></details>`;
+}
 function showThreats(tf, sel, ts) {
   const all = (META.threats || []).map((t, i) => ({ ...t, rank: i + 1 }));
   META.threats = all;
@@ -3419,6 +3475,7 @@ function showThreats(tf, sel, ts) {
         ${earlierRows ? `<details class="next"><summary>${earlier.length} next in line, scored ${lo === hi ? lo : `${lo} to ${hi}`}</summary>
           <p class="small muted">The highest scores outside the list: flaws passed by newer ones, flaws whose last development is more than ${m.list_days} days old,
             and flaws with no exploitation report yet. Same score, same method.</p><ol class="elist">${earlierRows}</ol></details>` : ""}
+        ${unpatchedList()}
       </section>
       <aside class="pane fl" id="detail" aria-labelledby="pane-h" tabindex="-1"></aside>
     </div>`;

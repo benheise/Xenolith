@@ -13,6 +13,7 @@ import yaml
 
 from . import build as build_mod
 from . import catalog as catalog_mod
+from . import fetch
 from . import fingerprint as fingerprint_mod
 from . import prepare as prepare_mod
 from . import wanted as wanted_mod
@@ -445,8 +446,37 @@ def kev_coverage(kev: list[dict], *, tracked: set[str] | None = None, products: 
     }
 
 
+def _kev_new(args) -> int:
+    """List the KEV entries that the published site lacks. It asks the site and not the checkout: a refresh whose publish failed has
+    committed the entry, and nobody can read it yet."""
+    from .build import SITE_URL
+    try:
+        kev = cvelist.load_kev(Path(args.kev) if args.kev else None)
+    except (OSError, RuntimeError) as e:
+        print(f"::warning::CISA KEV could not be read: {e}")
+        kev = []
+    try:
+        cards = json.loads(Path(args.site).read_text(encoding="utf-8") if args.site else fetch.get_text(SITE_URL + "data/cves.json", timeout=120))["cves"]
+        held = {cve for cve, card in cards.items() if card.get("k")}
+        if len(held) < 1000:
+            raise ValueError(f"only {len(held)} KEV entries in it")
+    except Exception as e:      # the site is down or half there: the stored data is the next best answer
+        print(f"::warning::the published site could not be read ({e}); comparing with the stored data")
+        held = set(json.loads((DATA / "spine" / "kev_watchlist.json").read_text(encoding="utf-8"))["cves"])
+    new = sorted((r for r in kev if r["cveID"] not in held), key=lambda r: r["dateAdded"], reverse=True) if len(kev) >= 1000 else []      # a truncated download proves nothing
+    print(f"kev: {len(new)} of CISA KEV's {len(kev)} entries are not on the site yet")
+    for r in new:
+        print(f"  {r['cveID']} ({r['dateAdded']}) {r['vendorProject']} {r['product']}: {r['vulnerabilityName']}")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"new={' '.join(r['cveID'] for r in new)}\n")
+    return 0
+
+
 def cmd_kev(args) -> int:
     """Check every watchlist CVE against CISA KEV (a small daily fetch, unlike the full spine)."""
+    if args.new:
+        return _kev_new(args)
     kev = cvelist.load_kev(Path(args.kev) if args.kev else None)
     if args.coverage:
         from . import candidates as candidates_mod
@@ -593,6 +623,34 @@ def cmd_notable(args) -> int:
             for source in x["news"]:
                 print(f"      {source}")
     return 0 if n["articles"] or n["sighted"] or n["records"] else 2
+
+
+def cmd_sweep(args) -> int:
+    """List older flaws with a public exploit that are neither on the watchlist nor candidates (sweep.py). Leads only."""
+    from datetime import date, timedelta
+    from . import candidates as candidates_mod
+    from . import sweep
+    path = DATA / "spine" / "lookup.json"
+    lookup = json.loads(path.read_text(encoding="utf-8"))["cves"] if path.exists() else {}
+    if not lookup:
+        print("sweep: data/spine/lookup.json is empty; run enrich first")
+        return 2
+    cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
+    since = args.since or (date.today() - timedelta(days=365)).isoformat()
+    leads, unread, n = sweep.run(catalog_mod.load(), cands, lookup, DATA, since)
+    print(f"sweep: {n} CVE records read, published since {since} with a public exploit, automatable with total impact; leads only")
+    if unread:
+        print(f"  could not read {len(unread)}: {' '.join(unread[:20])}")
+    for title, rows in (("in a product on the watchlist", [x for x in leads if x["component"]]),
+                        ("in other products", [x for x in leads if not x["component"]])):
+        print(f"{title}: {len(rows)}")
+        if not args.all and rows and not rows[0]["component"]:
+            print("  (--all lists them)")
+            continue
+        for x in rows:
+            where = f"{x['component']}: " if x["component"] else ""
+            print(f"  {x['id']} {x['published']} [{x['score']:.1f}, {'+'.join(x['armed'])}] {where}{x['product']}: {x['summary']}")
+    return 2 if unread and not n else 0
 
 
 def cmd_feeds(args) -> int:
@@ -912,6 +970,8 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("--kev", help="path to a downloaded KEV file, CSV or JSON (default: fetch it)")
     k.add_argument("--fill", action="store_true",
                    help="also write catalog/kev_rest.yaml: an entry for every KEV flaw the watchlist's rules leave out")
+    k.add_argument("--new", action="store_true", help="only list the KEV entries that the published site doesn't have yet; writes nothing")
+    k.add_argument("--site", help="with --new: a local data/cves.json to compare with instead of the published one")
     k.add_argument("--coverage", action="store_true", help="report how much of KEV the census covers; writes nothing")
     k.add_argument("--recent", type=int, default=180, metavar="DAYS",
                    help="with --coverage: list untracked KEV products with entries added in the last DAYS days (default 180)")
@@ -937,6 +997,10 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--days", type=int, default=2, choices=range(1, 31), metavar="DAYS",
                    help="look back DAYS days (1 to 30; default 2)")
     n.set_defaults(fn=cmd_notable)
+    sw = sub.add_parser("sweep", help="list older flaws with a public exploit that are neither on the watchlist nor in candidates.yaml")
+    sw.add_argument("--since", help="publication date to go back to (default: a year ago)")
+    sw.add_argument("--all", action="store_true", help="also list those in products that are not on the watchlist")
+    sw.set_defaults(fn=cmd_sweep)
     sp = sub.add_parser("security-pages", help="list the advisory pages to read for watchlist components OSV does not cover")
     sp.set_defaults(fn=cmd_security_pages)
     cd = sub.add_parser("candidates", help="list the candidates the daily watch searches today, and the dormant ones")

@@ -1,0 +1,105 @@
+# Where each product or component usually sits, so that the Threats and Scored CVEs lists can show edge and server
+# flaws apart. It is a label and a filter: the threat score doesn't read it (Ben, 31 December 2026).
+#
+#   edge      made to face the internet or sit at the network boundary: VPN, firewall, gateway, router, load balancer,
+#             mail gateway, managed file transfer, remote access. General routers and SD-WAN control planes count.
+#   server    software or an operating system that runs as a service: web, mail, database, identity, management, build
+#             and content servers. One may well be reachable from the internet; that depends on the installation.
+#   endpoint  runs on somebody's desktop, laptop or phone: browsers, office programs, desktop tools, mobile systems.
+#   library   code that other products ship, so its place is the place of the product that carries it.
+#   device    other equipment: phones, cameras, storage boxes, controllers, access control, firmware, home routers.
+#
+# A component may be under two (Windows is a server and an endpoint). Every id in components.yaml must be here
+# (tests/test_views.py); an entry of kev_rest.yaml that isn't has no label. Judged from what the vendor
+# says the product is for, not from scans or exposure counts.
+
+edge:
+  [f5-tmm, f5-control-plane, netscaler, fortios, fortimail, fortiweb, pan-os, cisco-asa, cisco-ios-xe, cisco-sdwan, cisco-asyncos, junos, cisco-ios-xr,
+   zyxel-zld, ivanti-connect-secure, check-point-gaia, cleo-file-transfer, barracuda-esg, sonicwall-sma1000, accellion-fta, velocloud, array-ag,
+   aviatrix-controller, beyondtrust-remote, cisco-expressway, cisco-rv, citrix-sharefile, citrix-sd-wan, screenconnect, crushftp, draytek-vigor, fatpipe,
+   goanywhere-mft, gladinet-centrestack, hpe-session-smart-router, ibm-aspera-faspex, ivanti-csa, ivanti-sentry, ivanti-vtm, routeros, loadmaster,
+   progress-loadmaster, ws-ftp, moveit-transfer, serv-u, sonicos, sonicwall-sma100, sonicwall-email-security, sophos-firewall, sophos-utm,
+   sophos-web-appliance, unifi-os, versa-concerto, watchguard-firebox, wing-ftp, citrix-storefront, symantec-messaging-gateway, sierra-wireless-aleos,
+   simplehelp, squid, nginx, apache-apisix, spring-cloud-gateway, ivanti-epmm, opentext-access-manager, evidian-wam, pingam,
+   kev-arista-extensible-operating-system, kev-cisco-catalyst-6800-series-switches, kev-cisco-nx-os, kev-cisco-small-business-rv-series-routers,
+   kev-juniper-screenos, kev-libraesva-email-security-gateway, kev-microsoft-forefront-threat-management-gateway-tmg, kev-n-able-mailassure,
+   kev-north-grid-proself, kev-soliton-systems-k-k-filezen, kev-sonicwall-sma1000-appliance, kev-sophos-cyberoamos, kev-versa-director,
+   kev-microsoft-azure-api-management-apim]
+
+server:
+  [dotnet-framework, aspnet-framework, aspnet-core, nextjs, php, inetutils, rsync, net-snmp, sudo, polkit,
+   iis, nginx, tomcat, activemq, apache-httpd, squid, samba, dnsmasq, openssh, exim, h2, oracle-database, fortimanager, vcenter, spring-cloud-config,
+   elasticsearch, kibana, bind, jenkins, spark, flink, minio, grafana, manageengine, wso2-carbon, vmware-workspace-one, vmware-esx, sap-netweaver, keycloak,
+   wordpress, cacti, drupal, sogo, roundcube, geoserver, typo3, gitlab, zimbra, magento, apereo-cas, langflow, litellm, zammad, openemr,
+   mongodb-ops-manager, servicenow-ai-platform, pingam, trellix-hx, apache-syncope, evidian-wam, mitel-micollab, veeam-service-provider-console,
+   filemaker-server, movable-type, halopsa, quantum-catdv, linux-kernel, acronis-cyber-infrastructure, coldfusion, aem-forms, ahsaycbs,
+   omnipcx-enterprise, apache-ofbiz, apache-superset, apache-rocketmq, apache-couchdb, apache-airflow, apache-solr, arcserve-udp, atlassian-data-center,
+   vmware-aria-operations, vmware-aria-networks, cisco-ise, cisco-fmc, cisco-smart-licensing, cisco-acs, cisco-hyperflex, collabora-online, commvault,
+   craft-cms, control-web-panel, cyberpanel, delmia-apriso, dell-recoverpoint-vm, dotcms, dotnetnuke, fortisandbox, forticlient-ems, gitea, forgejo, gogs,
+   grandstream-ucm, hpe-oneview, ibm-websphere, ibm-planning-analytics, openfire, ivanti-epmm, ivanti-epm, teamcity, jfrog-artifactory,
+   sp-page-builder, joomla-jce, kaseya-vsa, kentico-xperience, liferay-portal, litespeed-cpanel, metabase, micro-focus-obr, exchange-server,
+   sharepoint-server, windows, netlogon, sql-server, configuration-manager, omi, mivoice-connect, mlflow, mongodb-server, lanscope, n-central, n8n,
+   netwrix-auditor, mirth-connect, onlyoffice, oracle-weblogic, oracle-fusion-middleware, oracle-ebs, oracle-peoplesoft, oracle-solaris, owncloud, prtg,
+   expedition, papercut, phpmyadmin, whatsup-gold, telerik-report-server, ptc-windchill, active-mail, quest-kace-sma, jboss-as, redis-debian, salt,
+   magicinfo, switchvox, freepbx, sap-commerce, sap-solution-manager, sciencelogic-sl1, freeswitch, sitecore, skysea, smartermail, solarwinds-whd,
+   solarwinds-orion, nexus-repository, splunk-enterprise, strapi, sysaid, glpi, jasperreports, apex-one, apex-central, trueconf-server, redcap,
+   xen-orchestra, vbulletin, veeam-backup, wazuh, webmin, cpanel, wp-file-manager, xwiki, yealink-dm, zabbix, vmware-tools, cisco-cucm, cisco-broadworks,
+   cisco-dcnm, acronis-backup, oracle-agile-plm, oracle-bi, rhel-local-tools, backup-exec, nakivo, pentaho, qlik-sense, nagios-xi, sugarcrm,
+   puppet-enterprise, workspace-one-uem, opentext-access-manager, trimble-cityworks, f5-ai-guardrails, draytek-vigorconnect, zkteco-biotime, ray, adminer,
+   kev-acclaim-systems-usaherds, kev-adobe-experience-manager, kev-advantive-veracore, kev-apache-hugegraph-server, kev-apache-kylin, kev-apache-roller,
+   kev-argo-project-argo-cd, kev-atlassian-confluence-server, kev-balbooa-forms, kev-bqe-billquick-web-suite, kev-checkbox-survey,
+   kev-citrix-session-recording, kev-eg-secure-solutions-siteguard-server-edition, kev-eyesofnetwork, kev-fortra-cobalt-strike, kev-fuel-cms, kev-gpustack,
+   kev-hewlett-packard-hp-openview-network-node-manager, kev-hewlett-packard-hp-procurve-manager-pcm-pcm-identity-driven, kev-ibm-data-risk-manager,
+   kev-ibm-infosphere-biginsights, kev-icagenda, kev-joomla, kev-joomlack-page-builder, kev-kestra-oss, kev-liferay-portal-and-dxp,
+   kev-looking-glass-multi-router-looking-glass-mrlg, kev-marimo, kev-mdaemon-email-server, kev-mirasvit-full-page-cache-warmer,
+   kev-mongodb-mongo-express, kev-nostromo-nhttpd, kev-novi-survey, kev-october-cms, kev-openbsd-opensmtpd, kev-openbsd-openssh, kev-openplc-scadabr,
+   kev-openwave-messaging-limited-webtop-media-transcoder, kev-optimizely-web-experimentation, kev-oracle-fusion-middleware, kev-pi-hole-adminlte,
+   kev-playsms, kev-plex-media-server, kev-proftpd, kev-project-monai-monai-label, kev-projectsend, kev-rconfig, kev-red-hat-jboss,
+   kev-rejetto-http-file-server, kev-rejetto-http-file-server-hfs, kev-sap-customer-relationship-management-crm, kev-solarwinds-virtualization-manager,
+   kev-srimax-output-messenger, kev-teamt5-threatsonar-anti-ransomware, kev-unrealircd, kev-validator-nu-validator, kev-vmware-tools,
+   kev-wordpress-snap-creek-duplicator-plugin, kev-wordpress-social-warfare-plugin, kev-microsoft-partner-center, kev-microsoft-power-pages,
+   kev-microsoft-skype-for-business, kev-trihedral-vtscada-formerly-vts, kev-indusoft-web-studio]
+
+endpoint:
+  [sudo, polkit, git, kev-aquasecurity-trivy, chromium, webkit, gecko, macos, windows, outlook, microsoft-office, microsoft-defender, adobe-acrobat, citrix-workspace-app, cisco-anyconnect, virtualbox,
+   winrar, 7-zip, notepad-plus-plus, teamviewer, wps-office, docker-desktop, trueconf, dell-dbutil, intel-ethernet-diagnostics, siemens-software-center,
+   linux-kernel, apex-one, skysea, kev-adobe-flash-player, kev-adobe-flash-player-and-air, kev-android-framework, kev-android-kernel, kev-android-os,
+   kev-android-pixel, kev-android-runtime, kev-apple-ios, kev-apple-ios-and-ipados, kev-apple-ios-ipados-and-macos, kev-apple-ios-ipados-and-watchos,
+   kev-apple-several-products, kev-asus-live-update, kev-chakracore-scripting-engine, kev-daemon-tools-lite, kev-delta-electronics-dopsoft-2,
+   kev-gigabyte-several-products, kev-google-pixel, kev-igel-os, kev-justice-av-solutions-viewer, kev-mcafee-total-protection-mtp,
+   kev-meta-platforms-whatsapp, kev-microsoft-edge, kev-microsoft-edge-and-internet-explorer, kev-microsoft-enhanced-cryptographic-provider,
+   kev-microsoft-internet-explorer, kev-microsoft-internet-explorer-and-edge, kev-microsoft-internet-explorer-scripting-engine, kev-microsoft-silverlight,
+   kev-microsoft-winverifytrust-function, kev-microsoft-wordpad, kev-nx-console, kev-rocket-software-rocket-terminal-emulator, kev-samsung-mobile-devices,
+   kev-schneider-electric-u-motion-builder, kev-telemessage-tm-sgnl, kev-twilio-authy]
+
+library:
+  [php, brotli, react-server-components, vite, log4j-core, log4j-1, xz, libwebp, curl, openssl, spring-framework, commons-text, glibc, dotnet-framework,
+   aspnet-framework, codesys-control, django, openjdk, jquery, erlang-otp, struts2, axis1, zlib, expat, freetype, libssh, rsync, libvpx, snakeyaml,
+   jackson-databind, commons-collections, xstream, h2, commons-configuration, pgjdbc, tika, commons-fileupload, net-snmp, commons-beanutils, groovy,
+   spring-security, ghostscript, imagemagick, struts1, spring-cloud-function, spring-data-commons, inetutils, shiro, jboss-seam, unrar, starlette, rails,
+   exiftool, telerik-ui, phpunit, phpmailer, ruby, apache-xmlrpc, edk2, idunno-anticsrf, nodejs, gnu-bash, aspnet-core, nextjs, adodb,
+   laravel-framework, laravel-ignition, laravel-livewire, primefaces, richfaces, jai-ext, yii, goahead, realtek-sdk, thinkphp, zk-framework,
+   pear-archive-tar, react-native-cli, ajaxpro, spreadsheet-parseexcel, systeminformation, jasperreports, kev-adobe-blazeds,
+   kev-arm-mali-gpu-kernel-driver, kev-arm-mali-graphics-processing-unit-gpu, kev-arm-trusted-firmware,
+   kev-audinate-dante-discovery, kev-code-aurora-acdb-audio-driver, kev-ietf-http-2, kev-ietf-service-location-protocol-slp,
+   kev-knx-association-knx-protocol-connection-authorization-option, kev-mediatek-several-products, kev-prettier-eslint-config-prettier,
+   kev-qualcomm-several-products, kev-qualcomm-snapdragon-auto-snapdragon-compute-snapdragon-conne, kev-reviewdog-action-setup-github-action,
+   kev-simalliance-toolbox-browser, kev-tanstack, kev-tj-actions-changed-files-github-action, kev-treck-tcp-ip-stack-ipv6]
+
+device:
+  [fanvil-phones, ami-megarac, cisco-ip-phones, crestron-airmedia, dahua-cameras, hikvision-cameras, intel-amt, lantronix-eds5000, linear-emerge, qnap-nas,
+   rockwell-logix, ruckus-wireless, synology-dsm, unitronics-vision, brocade-fabric-os, siemens-simatic-cp, zyxel-gs1900, codesys-control,
+   kev-amcrest-cameras-and-network-video-recorder-nvr, kev-arcadyan-buffalo-firmware, kev-asus-routers, kev-asus-rt-ax55-routers, kev-carel-boss-supervisors,
+   kev-d-link-and-trendnet-several-products, kev-d-link-dcs-2530l-and-dcs-2670l-devices, kev-d-link-dcs-930l-devices, kev-d-link-dir-300-router,
+   kev-d-link-dir-600-router, kev-d-link-dir-605-router, kev-d-link-dir-610-devices, kev-d-link-dir-645-router, kev-d-link-dir-820-router,
+   kev-d-link-dir-820l, kev-d-link-dir-823x, kev-d-link-dir-825-r1-devices, kev-d-link-dir-859-router, kev-d-link-dnr-322l, kev-d-link-dns-320-device,
+   kev-d-link-dns-320-storage-device, kev-d-link-dsl-2750b-devices, kev-d-link-dsl-2760u, kev-d-link-dwl-2600ap-access-point, kev-d-link-routers,
+   kev-d-link-several-products, kev-danfoss-ak-sm-800a-series, kev-dasan-gigabit-passive-optical-network-gpon-routers, kev-dd-wrt,
+   kev-digiever-ds-2105-pro, kev-edimax-ic-7100-ip-camera, kev-fxc-ae1021-ae1021pe, kev-geovision-several-products, kev-lg-n1a1-nas, kev-mitel-sip-phones,
+   kev-netgear-dgn2200-devices, kev-netgear-jgs516pe-devices, kev-netgear-several-products, kev-netgear-wireless-access-point-wap-devices,
+   kev-netgear-wireless-router-dgn2200, kev-netgear-wnr2000v5-router, kev-netis-wf2419-devices, kev-nuuo-nvrmini-devices, kev-nuuo-nvrmini2-devices,
+   kev-ptzoptics-pt30x-sdi-ndi-cameras, kev-qnap-viostor-nvr, kev-reolink-rlc-410w-ip-camera, kev-reolink-several-products, kev-smartbedded-meteobridge,
+   kev-solarview-compact, kev-sumavision-enhanced-multimedia-router-emr, kev-sunhillo-sureline, kev-tenda-ac11-router,
+   kev-tenda-ac1900-router-ac15-model, kev-tenda-ac7-ac9-and-ac10-routers, kev-terramaster-os, kev-tp-link-archer-ax21, kev-tp-link-several-products,
+   kev-tp-link-tl-wa855re, kev-tp-link-tl-wr841n, kev-tvt-nvms-1000, kev-ubiquiti-airos, kev-unraid, kev-zyxel-dsl-cpe-devices,
+   kev-zyxel-emg2926-routers, kev-zyxel-p660hn-t1a-routers, kev-zyxel-several-products]

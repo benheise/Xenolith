@@ -1,4 +1,6 @@
 name: Refresh census and publish site
+# The hourly watch counts its starts for a KEV entry by the title.
+run-name: ${{ inputs.for && format('Quick refresh for {0}', inputs.for) || 'Refresh census and publish site' }}
 
 on:
   push:
@@ -8,8 +10,16 @@ on:
     - cron: "41 6 * * *"   # daily, 06:41 UTC
   workflow_dispatch:
     inputs:
+      for:
+        description: "Leave empty. The hourly feed watch names the KEV entries here that it starts a quick run for"
+        type: string
+        default: ""
       full_spine:
         description: "Read all of NVD again for the CVE list (runs automatically on Sundays; other days read its recent changes)"
+        type: boolean
+        default: false
+      quick:
+        description: "Only KEV, EPSS, the CVE records and the score, then publish: minutes instead of two hours. The hourly feed watch starts it when CISA adds an entry"
         type: boolean
         default: false
 
@@ -63,6 +73,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Clone incident trackers
+        if: ${{ !inputs.quick }}
         run: |
           mkdir -p src
           # The stored rows of one that can't be cloned today are kept.
@@ -71,22 +82,26 @@ jobs:
           done
 
       - name: Ingest incident trackers
+        if: ${{ !inputs.quick }}
         run: python -m xenolith trackers --src src
 
       # Minutes on most days, like the step after it. Microsoft's files are read by a run of their own (microsoft.yml).
       # The limits leave time for the rest when vendors' sites are slow. Both keep the stored statements
       # of a source that turns very many of them around at once or takes them back, and say so in `held` (see statements/drift.py).
       - name: Read what vendors say about every CVE (incremental)
+        if: ${{ !inputs.quick }}
         id: statements
         run: python -m xenolith statements --minutes 45 || echo "::warning::No statement feed could be read; keeping the stored statements"
 
       # Second, because the watchlist's few advisories are too few to notice when a vendor's news is odd: what the step before doesn't believe, this one leaves alone.
       - name: Crawl vendor CSAF feeds (incremental)
+        if: ${{ !inputs.quick }}
         id: csaf
         run: python -m xenolith csaf --minutes 25 || echo "::warning::No CSAF provider could be reached; keeping the stored statements"
 
       # A vendor can correct a file between the two steps' turns and leave its date as it was: neither would ask for it again.
       - name: Read files again that the two steps have read differently
+        if: ${{ !inputs.quick }}
         id: again
         run: |
           python -m xenolith audit --again /tmp/again || true      # the audit below says what is wrong
@@ -99,6 +114,7 @@ jobs:
       # The run goes on with yesterday's statements, and ends red (the last job), which is how somebody hears of it. A source that was held back in the
       # steps above keeps its place: its statements are yesterday's anyway, and without the mark in it the next night would forget why.
       - name: Compare what was read with the known answers
+        if: ${{ !inputs.quick }}
         id: known
         run: |
           python -m xenolith audit --follow || {
@@ -111,6 +127,7 @@ jobs:
           }
 
       - name: Parse vendor third-party notices (incremental)
+        if: ${{ !inputs.quick }}
         env:
           GITHUB_TOKEN: ${{ github.token }}   # GitHub's file-tree API for github_tree discovery rules
         run: python -m xenolith notices || echo "::warning::The third-party notices were not read; keeping the stored inventories"
@@ -121,6 +138,7 @@ jobs:
       # Every published CVE, from the CVE Program's daily archive. NVD fills in the score or product a record
       # leaves out: its changes of the last eight days each day, and all of it on Sundays.
       - name: Rebuild the CVE list and the product registry
+        if: ${{ !inputs.quick }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -130,6 +148,7 @@ jobs:
             && python -m xenolith spine --cves "$(find /tmp/cvelist -name '*.zip*' | head -1)" --nvd "$NVD" \
             || echo "::warning::The CVE list was not rebuilt; keeping data/cves and data/spine/products.ndjson"
 
+      # From here on a quick run does the same as a full one.
       # Before EPSS and the enrichment, which look up every CVE this step puts in the census.
       - name: Give every CISA KEV entry a place in the census
         run: python -m xenolith kev --fill || echo "::warning::KEV fetch failed; keeping catalog/kev_rest.yaml and data/spine/kev_watchlist.json"
@@ -141,9 +160,11 @@ jobs:
         run: python -m xenolith enrich || echo "::warning::Enrichment failed; keeping data/spine/enrich.json"
 
       - name: Read the open source advisories that the products' component lists are compared with
+        if: ${{ !inputs.quick }}
         run: python -m xenolith libraries || echo "::warning::OSV.dev's advisories were not read; keeping data/libraries"
 
       - name: Index who uses each CVE and which detection rules name it
+        if: ${{ !inputs.quick }}
         run: python -m xenolith signals || echo "::warning::No threat or detection source could be read; keeping data/signals"
 
       - name: Build site data

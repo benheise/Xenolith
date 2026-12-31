@@ -109,7 +109,9 @@ def load_kev(path: Path | None = None, *, sources: tuple[str, ...] = KEV_CSV_SOU
     """CISA KEV as CSV rows: a local file (CISA's CSV or its JSON), or the largest catalog among `sources`
     (CISA's feed, then the GitHub mirror). Raises only when no source gives a plausible catalog."""
     def corrected(rows: list[dict]) -> list[dict]:
-        return [{**r, "product": KEV_PRODUCT[r["cveID"]]} if r.get("cveID") in KEV_PRODUCT else r for r in rows]
+        # One row with a stray space or a placeholder for an ID must neither stop the others nor count as missing from the site for ever.
+        rows = [{**r, "cveID": cve} for r in rows if re.fullmatch(r"CVE-\d{4}-\d+", cve := (r.get("cveID") or "").strip().upper())]
+        return [{**r, "product": KEV_PRODUCT[r["cveID"]]} if r["cveID"] in KEV_PRODUCT else r for r in rows]
 
     if path:
         text = path.read_text(encoding="utf-8-sig")
