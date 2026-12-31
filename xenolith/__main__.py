@@ -662,6 +662,121 @@ def cmd_sweep(args) -> int:
     return 2 if unread and not n else 0
 
 
+def cmd_triage(args) -> int:
+    """Go through the watchlist's rules for named CVEs, the newest records, or every CVE (triage.py). Answers are proposals: nothing in catalog/ changes."""
+    import gzip
+    from collections import Counter
+    from datetime import date, datetime, timedelta, timezone
+    from . import candidates as candidates_mod
+    from . import cve_watch, notable, triage
+    from .build import load_assertions
+    now = datetime.now(timezone.utc)
+    today = now.date().isoformat()
+    folder, log = DATA / "triage", DATA / "history" / "triage_checks.jsonl"
+    checks = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+    if args.record:
+        cve, found, why = args.record
+        if not catalog_mod.is_cve(cve) or found not in ("right", "wrong") or not why.strip():
+            print('triage: --record needs a CVE, "right" or "wrong", and the reason')
+            return 2
+        said = args.answer or ""
+        if said not in triage.ANSWERS:
+            print(f"triage: --record needs --answer, what the program had said: {', '.join(triage.ANSWERS)}")
+            return 2
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with open(log, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"day": today, "cve": cve.upper(), "answer": said, "found": found, "why": " ".join(why.split())}, ensure_ascii=False) + "\n")
+        return 0
+    lookup_file = DATA / "spine" / "lookup.json"
+    lookup = json.loads(lookup_file.read_text(encoding="utf-8"))["cves"] if lookup_file.exists() else {}
+    if not lookup:
+        print("triage: data/spine/lookup.json is empty; run enrich first")
+        return 2
+    if args.notes:
+        known, pages = triage.fetch_notes(DATA, today)
+        print(f"triage: {pages} of VulnCheck's weekly notes read; {len(known)} CVEs known from them")
+    cat = catalog_mod.load()
+    cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
+    # The hand-made statements count as evidence, except where the program is measured against the people who made them.
+    stated = {} if args.check else triage.levels(load_assertions(DATA))
+    judge = triage.Judge(cat, triage.Scope.load(ROOT / "catalog" / "scope.yaml"), lookup, DATA, today, stated)
+    show = lambda r: print(f"  {r['cve']} {r['published']} [{r['score'] if r['score'] is not None else 'no score'}{', threat ' + str(r['threat']) if r.get('threat') is not None else ''}] "
+                           f"{r['answer']}: {r['rule']}{' (' + r['evidence'] + ')' if r['evidence'] else ''} | {r['component'] or '-'} | {r['vendor']} / {r['product']}: {r['title']}")
+    missing: list[str] = []
+    if args.cves:                                          # every CVE, from the CVE Program's archive
+        rows = triage.every(Path(args.cves), judge)
+        if len(rows) < 300_000 and not args.small:
+            print(f"triage: only {len(rows)} records in {args.cves}; that isn't the whole list, so nothing is written")
+            return 2
+    elif args.days:
+        got, errors = cve_watch.load_records(now.date() - timedelta(days=args.days), now.date())
+        for e in errors:
+            print(f"  ! {e}")
+        rows = [judge(f) for r in got.values() if (f := triage.facts(r))]
+        if not rows:
+            print("triage: no record could be read")
+            return 2
+    elif args.check:
+        got, missing = triage.records(sorted(triage.expected(cat.entered, cands)))
+        rows = [judge(f) for f in got.values()]
+    elif args.cve:
+        got, missing = triage.records([c.upper() for c in args.cve])
+        rows = [judge(f) for f in got.values()]
+    else:
+        print("triage: name CVEs, or use --days, --cves or --check")
+        return 2
+    if missing:
+        print(f"triage: no published record read for {len(missing)}: {' '.join(missing[:20])}")
+    if args.draft:
+        for r in rows:
+            print(triage.draft(notable._record(r["cve"], fetch.get), r))
+        return 0
+    if args.scores:
+        cards = json.loads((DOCS_DATA / "cves.json").read_text(encoding="utf-8"))["cves"]
+        try:
+            threat = triage.scores(DATA, lookup, cards, today)
+        except fetch.FetchError as e:
+            print(f"::warning::triage: {e}; the threat scores are left out")
+            threat = {}
+        rows = [{**r, "threat": threat.get(r["cve"])} for r in rows]
+    if args.sample:
+        for r in triage.sample(rows, args.sample, args.seed or f"{now:%Y-%m-%d %H}", {c["cve"] for c in checks}):
+            show(r)
+        return 0
+    if args.check:
+        got = triage.compare(rows, triage.expected(cat.entered, cands))
+        for (want, said), n in sorted(got["count"].items()):
+            print(f"  decided {'on the watchlist' if want == 'list' else 'left off'}, the program says {said}: {n}")
+        for r in got["wrong"] if args.all else [r for r in got["wrong"] if r["decided"] == "off"]:
+            show(r)
+        return 0
+    if args.cve:
+        for r in rows:
+            show(r)
+        return 1 if missing else 0
+    todo, older = triage.queue(rows, cat.watchlist, cands)
+    count = Counter(r["answer"] for r in rows)
+    print(f"triage: {len(rows)} CVEs judged: " + ", ".join(f"{count[a]} {a}" for a in triage.ANSWERS if count[a]))
+    print(f"to look at: {len(todo)}; older flaws that nobody is known to attack: {len(older)}")
+    for r in todo if args.all else todo[:40]:
+        show(r)
+    if len(todo) > 40 and not args.all:
+        print("  (--all lists the rest)")
+    if args.cves:
+        fields = (*triage.QUEUE[:6], "threat", *triage.QUEUE[6:])
+        triage.write(folder / "queue.tsv", todo, fields)
+        triage.write(folder / "backlog.tsv", older, fields)
+        summary = {"day": today, "cves": len(rows), "answers": {a: count[a] for a in triage.ANSWERS}, "queue": len(todo), "backlog": len(older),
+                   "checked": {k: sum(1 for c in checks if c["found"] == k) for k in ("right", "wrong")}}
+        (folder / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+        if args.out:
+            triage.write(Path(args.out), rows, fields)
+            with open(args.out, "rb") as f, gzip.open(args.out + ".gz", "wb") as z:
+                z.write(f.read())
+            Path(args.out).unlink()
+    return 0
+
+
 def cmd_shadow(args) -> int:
     """Compare the score with a second set of weights in the background (shadow.py): settle and record what is due, then print where it stands."""
     from datetime import date
@@ -1027,6 +1142,22 @@ def main(argv: list[str] | None = None) -> int:
     sh = sub.add_parser("shadow", help="compare the score with a second set of weights in the background; changes nothing on the site")
     sh.add_argument("--show", action="store_true", help="only print where the comparison stands")
     sh.set_defaults(fn=cmd_shadow)
+    tr = sub.add_parser("triage", help="go through the watchlist's rules for named CVEs, new records or every CVE; a proposal, it changes nothing in catalog/")
+    tr.add_argument("cve", nargs="*", help="CVE IDs")
+    tr.add_argument("--days", type=int, choices=range(1, 31), metavar="DAYS", help="the records published in the last DAYS days (1 to 30)")
+    tr.add_argument("--cves", metavar="ZIP", help="every CVE: the CVE Program's end-of-day archive; writes data/triage/")
+    tr.add_argument("--small", action="store_true", help="with --cves: accept an archive that doesn't hold the whole list (tests)")
+    tr.add_argument("--out", metavar="FILE", help="with --cves: also write the answer and score of every CVE there, as <FILE>.gz")
+    tr.add_argument("--scores", action="store_true", help="add the threat score (reads fourteen of FIRST's daily EPSS files)")
+    tr.add_argument("--notes", action="store_true", help="read VulnCheck's new weekly notes first")
+    tr.add_argument("--check", action="store_true", help="compare the answers with what was decided by hand for the watchlist and the candidates")
+    tr.add_argument("--sample", type=int, metavar="N", help="print N answers for somebody to check")
+    tr.add_argument("--seed", help="with --sample: the same seed gives the same sample (default: this hour)")
+    tr.add_argument("--record", nargs=3, metavar=("CVE", "FOUND", "WHY"), help='store what a check found: right or wrong, and why (with --answer)')
+    tr.add_argument("--answer", help="with --record: what the program had said")
+    tr.add_argument("--draft", action="store_true", help="print a first draft of the watchlist entry for the named CVEs")
+    tr.add_argument("--all", action="store_true", help="list everything")
+    tr.set_defaults(fn=cmd_triage)
     sp = sub.add_parser("security-pages", help="list the advisory pages to read for watchlist components OSV does not cover")
     sp.set_defaults(fn=cmd_security_pages)
     cd = sub.add_parser("candidates", help="list the candidates the daily watch searches today, and the dormant ones")

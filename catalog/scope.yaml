@@ -1,0 +1,207 @@
+# What kind of thing each product is, for the watchlist's rules (xenolith/triage.py). The rules differ by kind, and no
+# published fact says which kind a product is, so it is decided once here and then holds for all its flaws.
+#
+# components: the entries of components.yaml. Every id must be here once (tests/test_triage.py).
+#   shared    third-party software that other vendors' products bundle: goes on with public exploit code or exploitation
+#   engine    a vendor's own engine across its product lines: also when critical (9.0+) with no login and no user action
+#   server    an open-source server that organisations run themselves: needs confirmed exploitation
+#   product   any other single product: exploited, or critical with no login and no user action and public exploit code
+#
+# products: those that were judged and aren't on the watchlist, as "vendor / product" the way their CVE records say it.
+#   server    as above; it joins components.yaml with its first confirmed exploitation
+#   minor     not something that might broadly affect an enterprise; asked about again if one of its flaws is exploited
+#   out       the same, and known to be attacked already: not asked about again
+# `why` and `decided` are required. To take a decision back, delete the name.
+
+components:
+  shared: [php, brotli, react-server-components, vite, log4j-core, log4j-1, xz, openssh, libwebp, curl, openssl, spring-framework, commons-text,
+    glibc, dotnet-framework, iis, aspnet-framework, codesys-control, django, openjdk, nginx, tomcat, sudo, jquery, erlang-otp, activemq, struts2,
+    apache-httpd, squid, axis1, zlib, expat, freetype, libssh, rsync, samba, dnsmasq, libvpx, snakeyaml, jackson-databind, commons-collections,
+    xstream, h2, commons-configuration, pgjdbc, tika, commons-fileupload, net-snmp, commons-beanutils, groovy, spring-security, ghostscript,
+    imagemagick, struts1, spring-cloud-function, spring-cloud-config, spring-data-commons, chromium, elasticsearch, kibana, bind, inetutils, shiro,
+    jboss-seam, unrar, starlette, rails, git, jenkins, exiftool, telerik-ui, spark, flink, phpunit, phpmailer, minio, grafana, webkit, gecko, ruby,
+    apache-xmlrpc, edk2, idunno-anticsrf, keycloak, nodejs, aspnet-core, spring-cloud-gateway, nextjs, adodb, laravel-framework, laravel-ignition,
+    laravel-livewire, primefaces, richfaces, jai-ext, yii, goahead, realtek-sdk, thinkphp, zk-framework, pear-archive-tar, react-native-cli, ajaxpro,
+    spreadsheet-parseexcel, systeminformation, polkit, rclone]
+  engine: [f5-tmm, f5-control-plane, oracle-database, netscaler, fortios, fortimanager, fortimail, pan-os, cisco-asa, cisco-ios-xe, cisco-sdwan,
+    cisco-asyncos, vcenter, junos, cisco-ios-xr, zyxel-zld, manageengine, ivanti-connect-secure, check-point-gaia, cleo-file-transfer, wso2-carbon,
+    vmware-workspace-one, vmware-esx, sap-netweaver]
+  server: [wordpress, cacti, drupal, sogo, roundcube, geoserver, exim, typo3, gitlab, zimbra, magento, apereo-cas, langflow, litellm, zammad, openemr,
+    ghost, nginx-ui, conductor, spip, proxmox-ve, issabel, gotenberg, budibase, kestra, apache-syncope, apache-ofbiz, apache-superset,
+    apache-rocketmq, apache-couchdb, apache-apisix, apache-airflow, apache-solr, collabora-online, craft-cms, cyberpanel, gitea, forgejo, gogs,
+    openfire, metabase, mlflow, n8n, mirth-connect, owncloud, phpmyadmin, salt, freepbx, freeswitch, strapi, glpi, redcap, xen-orchestra, wazuh,
+    webmin, xwiki, zabbix, ray, adminer]
+  product: [progress-chef-automate, siemens-simatic-iot2050, hp-poly-voice, grandstream-gxp1600, unifi-network-application, advantech-iotsuite,
+    amasty-order-attributes, mongodb-ops-manager, servicenow-ai-platform, pingam, barracuda-esg, fortiweb, sonicwall-sma1000, trellix-hx, evidian-wam,
+    mitel-micollab, veeam-service-provider-console, filemaker-server, movable-type, halopsa, quantum-catdv, fanvil-phones, linux-kernel,
+    accellion-fta, acronis-cyber-infrastructure, coldfusion, aem-forms, ahsaycbs, omnipcx-enterprise, ami-megarac, macos, arcserve-udp, velocloud,
+    array-ag, atlassian-data-center, aviatrix-controller, beyondtrust-remote, vmware-aria-operations, vmware-aria-networks, cisco-expressway,
+    cisco-ise, cisco-fmc, cisco-smart-licensing, cisco-acs, cisco-rv, cisco-hyperflex, cisco-ip-phones, citrix-sharefile, citrix-sd-wan,
+    citrix-workspace-app, commvault, screenconnect, crestron-airmedia, crushftp, control-web-panel, dahua-cameras, delmia-apriso,
+    dell-recoverpoint-vm, dotcms, dotnetnuke, draytek-vigor, fatpipe, fortisandbox, forticlient-ems, goanywhere-mft, gladinet-centrestack, gnu-bash,
+    grandstream-ucm, hpe-session-smart-router, hpe-oneview, hikvision-cameras, ibm-aspera-faspex, ibm-websphere, ibm-planning-analytics, intel-amt,
+    ivanti-epmm, ivanti-epm, ivanti-csa, ivanti-sentry, ivanti-vtm, teamcity, jfrog-artifactory, sp-page-builder, joomla-jce, kaseya-vsa,
+    kentico-xperience, lantronix-eds5000, liferay-portal, litespeed-cpanel, micro-focus-obr, exchange-server, sharepoint-server, windows, netlogon,
+    sql-server, configuration-manager, outlook, omi, routeros, mivoice-connect, mongodb-server, lanscope, n-central, netwrix-auditor, linear-emerge,
+    onlyoffice, oracle-weblogic, oracle-fusion-middleware, oracle-ebs, oracle-peoplesoft, oracle-solaris, prtg, expedition, papercut, whatsup-gold,
+    loadmaster, telerik-report-server, ws-ftp, moveit-transfer, ptc-windchill, qnap-nas, active-mail, quest-kace-sma, jboss-as, redis-debian,
+    rockwell-logix, ruckus-wireless, magicinfo, switchvox, sap-commerce, sap-solution-manager, sciencelogic-sl1, simplehelp, sitecore, skysea,
+    smartermail, serv-u, solarwinds-whd, solarwinds-orion, nexus-repository, sonicos, sonicwall-sma100, sonicwall-email-security, sophos-firewall,
+    sophos-utm, sophos-web-appliance, splunk-enterprise, synology-dsm, sysaid, jasperreports, apex-one, apex-central, trueconf-server, unifi-os,
+    unitronics-vision, vbulletin, veeam-backup, versa-concerto, watchguard-firebox, cpanel, wing-ftp, wp-file-manager, yealink-dm, microsoft-office,
+    microsoft-defender, adobe-acrobat, vmware-tools, brocade-fabric-os, cisco-cucm, cisco-broadworks, cisco-anyconnect, cisco-dcnm, citrix-storefront,
+    acronis-backup, oracle-agile-plm, oracle-bi, virtualbox, rhel-local-tools, winrar, 7-zip, notepad-plus-plus, teamviewer, wps-office,
+    docker-desktop, trueconf, dell-dbutil, intel-ethernet-diagnostics, backup-exec, nakivo, pentaho, qlik-sense, nagios-xi, sugarcrm,
+    puppet-enterprise, symantec-messaging-gateway, opentext-access-manager, workspace-one-uem, trimble-cityworks, siemens-simatic-cp,
+    siemens-software-center, sierra-wireless-aleos, zyxel-gs1900, f5-ai-guardrails, progress-loadmaster, draytek-vigorconnect, zkteco-biotime]
+
+products:
+  - is: server
+    why: "Open-source identity servers: they need exploitation."
+    decided: 2026-12-31
+    names:
+      - "zitadel / zitadel"
+      - "OpenIdentityPlatform / OpenAM"
+  - is: server
+    why: "Open-source business servers: they need exploitation."
+    decided: 2026-12-31
+    names:
+      - "grokability / snipe-it"
+      - "lucee / Lucee"
+      - "phpBB / phpBB"
+      - "mantisbt / mantisbt"
+      - "parse-community / parse-server"
+      - "freescout-help-desk / freescout"
+      - "chamilo / chamilo-lms"
+      - "thorsten / phpmyfaq"
+      - "ether / etherpad"
+      - "Wikimedia Foundation / Mediawiki - ExternalData Extension"
+      - "rucio / rucio"
+      - "hoppscotch / hoppscotch"
+      - "SPIP / Saisies pour formulaire"
+  - is: server
+    why: "Open-source data and AI servers: they need exploitation."
+    decided: 2026-12-31
+    names:
+      - "milvus-io / milvus"
+      - "open-webui / open-webui"
+      - "OpenCTI-Platform / opencti"
+      - "Apache Software Foundation / Apache Gravitino"
+      - "dgraph-io / dgraph"
+      - "NVIDIA / Triton Inference Server"
+      - "Redpanda Data / Connect"
+      - "Flowise / Flowise"
+      - "unclecode / Crawl4AI"
+      - "Crawl4AI / Crawl4AI"
+      - "vllm-project / vllm"
+      - "Arize-ai / phoenix"
+      - "maximhq / Bifrost"
+      - "HKUDS / LightRAG"
+  - is: server
+    why: "Open-source operations servers: they need exploitation."
+    decided: 2026-12-31
+    names:
+      - "sipcapture / homer"
+      - "kopia / kopia"
+      - "ChurchCRM / CRM"
+      - "FOSSBilling / FOSSBilling"
+      - "OpenL Tablets / OpenL Studio"
+      - "versity / versitygw"
+  - is: out
+    why: "Attacked, but too small or too regional to affect an enterprise broadly."
+    decided: 2026-12-31
+    names:
+      - "openDCIM / openDCIM"
+      - "MetInfo CMS / MetInfo CMS"
+      - "Weaver Network Co., Ltd. / E-cology"
+      - "Changjetong Information Technology Co., Ltd. / T+"
+      - "Synway Information Engineering Co., Ltd. / Synway SMG Gateway Management Software"
+      - "cym1102 / nginxWebUI"
+      - "Ctrlpanel-gg / panel"
+      - "dagu-org / Dagu"
+      - "BTCPay Server / BTCPay Server"
+      - "Copeland / XWEB EVO"
+      - "MCPJam / inspector"
+      - "frangoteam / FUXA"
+  - is: minor
+    why: "Extensions of Joomla, Drupal and WordPress with few enterprise installations."
+    decided: 2026-12-31
+    names:
+      - "ordasoft.com / OrdaSoft Simple Membership extension for Joomla"
+      - "joomshaper.com / Easy Store extension for Joomla"
+      - "rsjoomla.com / rsjoomla.com RSFiles extension for Joomla"
+      - "Drupal / LocalGov Workflows"
+      - "Roxnor / ElementsKit Elementor Addons – Advanced Widgets & Templates Addons for Elementor"
+  - is: minor
+    why: "Developer and AI side tools."
+    decided: 2026-12-31
+    names:
+      - "MervinPraison / PraisonAI"
+      - "datalayer / jupyter-mcp-server"
+      - "n4ze3m / dialoqbase"
+      - "chatchat-space / Langchain-Chatchat"
+      - "mljar / mercury"
+      - "sooperset / mcp-atlassian"
+      - "zereight / gitlab-mcp"
+      - "TEN-framework / ten-framework"
+      - "argoproj-labs / argocd-mcp"
+      - "eosphoros-ai / DB-GPT"
+      - "Bohdan Triapitsyn / OpenChamber"
+      - "decolua / 9router"
+      - "nesquena / hermes-webui"
+      - "ruvnet / ruflo"
+      - "mesop-dev / mesop"
+      - "ParisNeo / lollms-webui"
+      - "Google Cloud / Agent Development Kit (ADK)"
+      - "AWS / loom"
+      - "hahwul / dalfox"
+      - "dedoc / scramble"
+      - "Arelle / Arelle"
+      - "Ericsson / CodeChecker"
+      - "somta / Juggle"
+      - "dbgate / dbgate"
+      - "gorse-io / gorse"
+      - "ontola / atomic-server"
+  - is: minor
+    why: "Number-plate cameras: road and car-park equipment."
+    decided: 2026-12-31
+    names:
+      - "Tattile s.r.l. / Smart+"
+  - is: minor
+    why: "Small, home and hobby projects."
+    decided: 2026-12-31
+    names:
+      - "ZoeyVid / NPMplus"
+      - "ansibleguy76 / ansibleforms"
+      - "likaia / NginxPulse"
+      - "SignalK / signalk-server"
+      - "xianhc / ape-volo-admin"
+      - "dromara / Jpom"
+      - "maccmspro / maccms10"
+      - "huangxd- / danmu_api"
+      - "hotspotbilling / phpnuxbill"
+      - "rejetto / hfs2"
+      - "wavelog / wavelog"
+      - "GravitLauncher / Launcher"
+      - "YesWiki / yeswiki"
+      - "gitroomhq / postiz-app"
+      - "WGDashboard / WGDashboard"
+      - "krayin / laravel-crm"
+      - "siyuan-note / siyuan"
+      - "Notifiarr / dockwatch"
+      - "claudiopizzillo / PIAF-HMS"
+      - "Discuz! / Discuz! X5.0"
+      - "nezhahq / nezha"
+      - "WWBN / AVideo"
+      - "Xerte / Xerte Online Toolkits"
+      - "filebrowser / filebrowser"
+      - "WWBN / AVideo-Encoder"
+      - "LabRedesCefetRJ / WeGIA"
+      - "InvoicePlane / InvoicePlane"
+      - "sergejey / MajorDoMo"
+      - "maziggy / bambuddy"
+      - "zhblue / hustoj"
+      - "Extplorer / eXtplorer"
+      - "IceWhaleTech / ZimaOS"
+      - "OpenFlagr / Flagr"
+      - "MacWarrior / clipbucket-v5"
