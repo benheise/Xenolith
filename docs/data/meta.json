@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31T01:10:53Z",
+ "built": "2026-12-31T15:21:10Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -132,6 +132,7 @@
      0.9984,
      0.9984,
      0.9984,
+     0.9984,
      0.9984
     ],
     "from": "2026-12-09",
@@ -166,7 +167,7 @@
     "due": "2026-12-12",
     "rw": true
    },
-   "sight30": 61,
+   "sight30": 63,
    "hp": {
     "iis": [
      59,
@@ -261,7 +262,7 @@
    ],
    "ev": {
     "e": 0.01047,
-    "pc": 0.66092,
+    "pc": 0.66104,
     "s": [
      0.0066,
      0.0066,
@@ -283,6 +284,7 @@
      0.0066,
      0.0066,
      0.0066,
+     0.0105,
      0.0105,
      0.0105,
      0.0105,
@@ -387,9 +389,8 @@
    ],
    "ev": {
     "e": 0.59478,
-    "pc": 0.99171,
+    "pc": 0.99172,
     "s": [
-     0.0183,
      0.0183,
      0.0183,
      0.0183,
@@ -418,13 +419,14 @@
      0.5948,
      0.5948,
      0.5948,
+     0.5948,
      0.5948
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
      0.0,
-     null
+     0.57644
     ]
    },
    "dues": [
@@ -447,7 +449,7 @@
    "own": {
     "due": "2026-12-14"
    },
-   "sight30": 29,
+   "sight30": 30,
    "st": {
     "a": 13,
     "f": 5,
@@ -545,7 +547,6 @@
      0.9922,
      0.9922,
      0.9922,
-     0.9922,
      0.9524,
      0.9524,
      0.9524,
@@ -565,13 +566,14 @@
      0.9903,
      0.9903,
      0.9903,
+     0.9903,
      0.9903
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
      -0.00679,
-     0.2376
+     -0.00199
     ]
    },
    "dues": [
@@ -602,145 +604,6 @@
    "prev": [
     5,
     80
-   ]
-  },
-  {
-   "c": "tomcat",
-   "component": "Apache Tomcat",
-   "title": "Trailer header request smuggling",
-   "cves": [
-    "CVE-2023-45648"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 61,
-   "unfixed": 23,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 80,
-    "x": 35.0,
-    "r": 24.5,
-    "p": 12.7,
-    "s": 7.8,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2023-45648",
-    "n": 61,
-    "u": 23
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "partial",
-     "ts": "2026-12-17"
-    },
-    "bod": {
-     "x": [
-      3,
-      false
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "xp": true
-   },
-   "epss": 0.36562,
-   "scores": [
-    {
-     "v": "CVE-2023-45648",
-     "s": 5.3,
-     "e": 0.36562,
-     "k": "2026-12-16",
-     "t": 80
-    }
-   ],
-   "cvss": 5.3,
-   "head": [
-    "Apache Tomcat",
-    "Trailer header request smuggling"
-   ],
-   "ev": {
-    "e": 0.36562,
-    "pc": 0.98584,
-    "s": [
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0506,
-     0.0506,
-     0.0506,
-     0.0506,
-     0.0588,
-     0.0588,
-     0.2519,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.3546,
-     0.3656,
-     0.3656,
-     0.3656,
-     0.3656
-    ],
-    "from": "2026-12-01",
-    "d": [
-     0.0,
-     0.0875,
-     0.29733
-    ]
-   },
-   "dues": [
-    "2026-12-19"
-   ],
-   "due": "2026-12-19",
-   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
-   "pub": "2023-10-10",
-   "tree": [
-    "Attend",
-    "Attend",
-    "Act"
-   ],
-   "cv": {
-    "score": 5.3,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
-   },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
-   },
-   "sight30": 3,
-   "st": {
-    "a": 23,
-    "f": 20,
-    "n": 17
-   },
-   "prev": [
-    4,
-    81
    ]
   },
   {
@@ -824,7 +687,7 @@
    ],
    "ev": {
     "e": 0.15465,
-    "pc": 0.97002,
+    "pc": 0.97005,
     "s": [
      0.0944,
      0.0985,
@@ -834,6 +697,7 @@
      0.0985,
      0.0985,
      0.0985,
+     0.1547,
      0.1547,
      0.1547,
      0.1547,
@@ -982,7 +846,7 @@
    ],
    "ev": {
     "e": 0.86151,
-    "pc": 0.99738,
+    "pc": 0.99739,
     "s": [
      0.7254,
      0.7254,
@@ -993,7 +857,6 @@
      0.7254,
      0.7254,
      0.7254,
-     0.7254,
      0.633,
      0.633,
      0.633,
@@ -1009,13 +872,14 @@
      0.7274,
      0.7274,
      0.7274,
+     0.8615,
      0.8615,
      0.8615,
      0.8615,
      0.8615,
      0.8615
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
      0.13412,
@@ -1062,7 +926,7 @@
    "note": "Two of the July 2024 mod_rewrite \"confusion\" flaws, both in CISA KEV (CVE-2024-38474 since 16 December 2026). CVE-2024-38475 needs rules whose substitution starts with a backreference or variable; CVE-2024-38474 needs rules that capture and substitute unsafely, so an encoded question mark reaches s…",
    "flagged": [],
    "flagged_total": 0,
-   "products": 47,
+   "products": 45,
    "unfixed": 2,
    "score": {
     "act": 1.0,
@@ -1077,7 +941,7 @@
     "dev": "2026-12-16",
     "devk": "kev",
     "v": "CVE-2024-38474",
-    "n": 47,
+    "n": 45,
     "u": 2
    },
    "cisa": {
@@ -1124,9 +988,8 @@
    ],
    "ev": {
     "e": 0.05016,
-    "pc": 0.92733,
+    "pc": 0.92739,
     "s": [
-     0.0246,
      0.0246,
      0.0246,
      0.0246,
@@ -1155,13 +1018,14 @@
      0.0502,
      0.0502,
      0.0502,
+     0.0502,
      0.0502
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
      0.00567,
-     0.02603
+     0.0256
     ]
    },
    "dues": [
@@ -1188,7 +1052,7 @@
    "sight30": 3,
    "st": {
     "a": 2,
-    "f": 39,
+    "f": 37,
     "n": 5
    },
    "prev": [
@@ -1272,9 +1136,8 @@
    ],
    "ev": {
     "e": 0.8246,
-    "pc": 0.99675,
+    "pc": 0.99676,
     "s": [
-     0.0213,
      0.0451,
      0.0451,
      0.0512,
@@ -1303,13 +1166,14 @@
      0.8246,
      0.8246,
      0.8246,
+     0.8246,
      0.8246
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
-     0.56047,
-     null
+     0.07826,
+     0.8033
     ]
    },
    "dues": [
@@ -1416,9 +1280,8 @@
    ],
    "ev": {
     "e": 0.00668,
-    "pc": 0.535,
+    "pc": 0.53495,
     "s": [
-     0.0014,
      0.0014,
      0.0014,
      0.0014,
@@ -1447,13 +1310,14 @@
      0.0067,
      0.0067,
      0.0067,
+     0.0067,
      0.0067
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
      0.0,
-     0.00519
+     0.00525
     ]
    },
    "dues": [
@@ -1485,6 +1349,145 @@
    "prev": [
     8,
     79
+   ]
+  },
+  {
+   "c": "tomcat",
+   "component": "Apache Tomcat",
+   "title": "Trailer header request smuggling",
+   "cves": [
+    "CVE-2023-45648"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 42,
+   "unfixed": 12,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 78,
+    "x": 35.0,
+    "r": 24.5,
+    "p": 11.0,
+    "s": 7.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2023-45648",
+    "n": 42,
+    "u": 12
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial",
+     "ts": "2026-12-17"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.36562,
+   "scores": [
+    {
+     "v": "CVE-2023-45648",
+     "s": 5.3,
+     "e": 0.36562,
+     "k": "2026-12-16",
+     "t": 78
+    }
+   ],
+   "cvss": 5.3,
+   "head": [
+    "Apache Tomcat",
+    "Trailer header request smuggling"
+   ],
+   "ev": {
+    "e": 0.36562,
+    "pc": 0.98586,
+    "s": [
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0588,
+     0.0588,
+     0.2519,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.3546,
+     0.3656,
+     0.3656,
+     0.3656,
+     0.3656,
+     0.3656
+    ],
+    "from": "2026-12-02",
+    "d": [
+     0.0,
+     0.0875,
+     0.30679
+    ]
+   },
+   "dues": [
+    "2026-12-19"
+   ],
+   "due": "2026-12-19",
+   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
+   "pub": "2023-10-10",
+   "tree": [
+    "Attend",
+    "Attend",
+    "Act"
+   ],
+   "cv": {
+    "score": 5.3,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+   },
+   "k": "2026-12-16",
+   "own": {
+    "due": "2026-12-19"
+   },
+   "sight30": 3,
+   "st": {
+    "a": 12,
+    "f": 20,
+    "n": 9
+   },
+   "prev": [
+    4,
+    81
    ]
   },
   {
@@ -1532,7 +1535,7 @@
     "dev": "2026-12-26",
     "devk": "epss",
     "v": "CVE-2026-123007",
-    "n": 249,
+    "n": 250,
     "u": 37
    },
    "cisa": {
@@ -1602,7 +1605,6 @@
     "s": [
      0.4613,
      0.4613,
-     0.4613,
      0.4598,
      0.4598,
      0.4598,
@@ -1620,6 +1622,7 @@
      0.4884,
      0.4884,
      0.4884,
+     0.9065,
      0.9065,
      0.9065,
      0.9065,
@@ -1631,7 +1634,7 @@
      0.9065,
      0.9065
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
      0.0,
@@ -1748,7 +1751,6 @@
      0.9487,
      0.9487,
      0.9487,
-     0.9487,
      0.9993,
      0.9983,
      0.9978,
@@ -1762,13 +1764,14 @@
      0.9984,
      0.9984,
      0.9984,
+     0.9984,
      0.9984
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
      0.0,
-     0.87774
+     0.0497
     ]
    },
    "dues": [
@@ -1876,9 +1879,8 @@
    ],
    "ev": {
     "e": 0.83139,
-    "pc": 0.99686,
+    "pc": 0.99687,
     "s": [
-     0.2071,
      0.2071,
      0.2071,
      0.2071,
@@ -1907,13 +1909,14 @@
      0.8314,
      0.8314,
      0.8314,
+     0.8314,
      0.8314
     ],
-    "from": "2026-12-01",
+    "from": "2026-12-02",
     "d": [
      0.0,
-     -0.02907,
-     0.73911
+     -0.00447,
+     0.6243
     ]
    },
    "dues": [
@@ -1946,6 +1949,129 @@
     11,
     78
    ]
+  },
+  {
+   "c": "papercut",
+   "component": "PaperCut NG and MF",
+   "title": "Zero-day attack chain (bulletin of 29 December 2026)",
+   "cves": [
+    "CVE-2026-160619",
+    "CVE-2026-160616"
+   ],
+   "level": "exploited",
+   "date": "2026-12-30",
+   "kev": "2026-12-30",
+   "kev_cves": 2,
+   "note": "PaperCut reports a small number of attacks on internet-facing servers before the fix, chaining up to four flaws to run code on the application server. It doesn't say which flaws; CISA added these two to KEV on 30 December 2026, with CVE-2026-94182 and CVE-2026-160618 (5.9, below the watchlist's lim…",
+   "flagged": [
+    {
+     "k": "papercut/ng-and-mf",
+     "s": "PaperCut",
+     "p": "PaperCut NG and MF",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 3,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 2.4,
+    "s": 14.3,
+    "basis": "kev",
+    "dev": "2026-12-30",
+    "devk": "kev",
+    "v": "CVE-2026-160619",
+    "n": 3,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-12-28"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.03891,
+   "scores": [
+    {
+     "v": "CVE-2026-160619",
+     "s": 9.2,
+     "e": 0.03891,
+     "k": "2026-12-30",
+     "t": 77
+    },
+    {
+     "v": "CVE-2026-160616",
+     "s": 7.1,
+     "e": 0.00983,
+     "k": "2026-12-30",
+     "t": 69
+    }
+   ],
+   "cvss": 9.2,
+   "head": [
+    "PaperCut NG and MF",
+    "Zero-day attack chain"
+   ],
+   "ev": {
+    "e": 0.03891,
+    "pc": 0.90877,
+    "s": [
+     0.0125,
+     0.0148,
+     0.0389
+    ],
+    "from": "2026-12-29",
+    "d": [
+     0.02412,
+     null,
+     null
+    ]
+   },
+   "dues": [
+    "2027-01-02",
+    "2027-01-13"
+   ],
+   "due": "2027-01-02",
+   "d": "Under some circumstances, a PaperCut MF device integration will deserialize untrusted data. This allows an unauthenticated attacker with network access and the ability to write a crafted file into a sensitive location to execute arbitrary code with the privileges of the application server.",
+   "pub": "2026-12-28",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.2,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+   },
+   "k": "2026-12-30",
+   "own": {
+    "due": "2027-01-02"
+   },
+   "sight30": 2,
+   "st": {
+    "f": 1,
+    "n": 2
+   }
   },
   {
    "c": "pingam",
@@ -2022,12 +2148,13 @@
    ],
    "ev": {
     "e": 0.02874,
-    "pc": 0.87665,
+    "pc": 0.87673,
     "s": [
      0.0085,
      0.0239,
      0.0271,
      0.0271,
+     0.0287,
      0.0287,
      0.0287,
      0.0287,
@@ -2077,130 +2204,9 @@
     14,
     77
    ]
-  },
-  {
-   "c": "papercut",
-   "component": "PaperCut NG and MF",
-   "title": "Zero-day attack chain (bulletin of 29 December 2026)",
-   "cves": [
-    "CVE-2026-160619",
-    "CVE-2026-160616"
-   ],
-   "level": "exploited",
-   "date": "2026-12-30",
-   "kev": "2026-12-30",
-   "kev_cves": 2,
-   "note": "PaperCut reports a small number of attacks on internet-facing servers before the fix, chaining up to four flaws to run code on the application server. It doesn't say which flaws; CISA added these two to KEV on 30 December 2026, with CVE-2026-94182 and CVE-2026-160618 (5.9, below the watchlist's lim…",
-   "flagged": [
-    {
-     "k": "papercut/ng-and-mf",
-     "s": "PaperCut",
-     "p": "PaperCut NG and MF",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 3,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 77,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 2.4,
-    "s": 14.3,
-    "basis": "kev",
-    "dev": "2026-12-30",
-    "devk": "kev",
-    "v": "CVE-2026-160619",
-    "n": 3,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-30"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.01479,
-   "scores": [
-    {
-     "v": "CVE-2026-160619",
-     "s": 9.2,
-     "e": 0.01479,
-     "k": "2026-12-30",
-     "t": 77
-    },
-    {
-     "v": "CVE-2026-160616",
-     "s": 7.1,
-     "e": 0.0054,
-     "k": "2026-12-30",
-     "t": 69
-    }
-   ],
-   "cvss": 9.2,
-   "head": [
-    "PaperCut NG and MF",
-    "Zero-day attack chain"
-   ],
-   "ev": {
-    "e": 0.01479,
-    "pc": 0.75516,
-    "s": [
-     0.0125,
-     0.0148
-    ],
-    "from": "2026-12-29",
-    "d": [
-     0.00232,
-     null,
-     null
-    ]
-   },
-   "dues": [
-    "2027-01-02",
-    "2027-01-13"
-   ],
-   "due": "2027-01-02",
-   "d": "Under some circumstances, a PaperCut MF device integration will deserialize untrusted data. This allows an unauthenticated attacker with network access and the ability to write a crafted file into a sensitive location to execute arbitrary code with the privileges of the application server.",
-   "pub": "2026-12-28",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "cv": {
-    "score": 9.2,
-    "version": "4.0",
-    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
-   },
-   "k": "2026-12-30",
-   "own": {
-    "due": "2027-01-02"
-   },
-   "st": {
-    "f": 1,
-    "n": 2
-   }
   }
  ],
- "epss_date": "2026-12-30",
+ "epss_date": "2026-12-31",
  "earlier": [
   {
    "c": "papercut",
@@ -2259,12 +2265,12 @@
     },
     "ft": true
    },
-   "epss": 0.0076,
+   "epss": 0.01693,
    "scores": [
     {
      "v": "CVE-2026-94182",
      "s": 9.3,
-     "e": 0.0076,
+     "e": 0.01693,
      "k": "2026-12-30",
      "t": 77
     }
@@ -2480,6 +2486,75 @@
    "cvss": 9.3
   },
   {
+   "c": "sonicwall-sma1000",
+   "component": "SonicWall SMA 1000",
+   "title": "Management API login bypass (SNWLID-2026-0024)",
+   "cves": [
+    "CVE-2026-152654"
+   ],
+   "level": "exploited",
+   "date": "2026-12-28",
+   "kev": "2026-12-28",
+   "kev_cves": 1,
+   "note": "Critical (9.8), no login. Anyone who can reach the management interface (TCP 8443) of an SMA 1000 on 12.4.x can read and change its configuration, and may take over the operating system where SSH is reachable. In CISA KEV since 28 December 2026.",
+   "flagged": [
+    {
+     "k": "sonicwall/sma1000",
+     "s": "SonicWall",
+     "p": "SMA1000",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-28",
+    "devk": "kev",
+    "v": "CVE-2026-152654",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.0739,
+   "scores": [
+    {
+     "v": "CVE-2026-152654",
+     "s": 9.8,
+     "e": 0.0739,
+     "k": "2026-12-28",
+     "t": 76
+    }
+   ],
+   "cvss": 9.8
+  },
+  {
    "c": "barracuda-esg",
    "component": "Barracuda Email Security Gateway",
    "title": "Command execution through mail logs",
@@ -2687,75 +2762,6 @@
    "cvss": 9.3
   },
   {
-   "c": "sonicwall-sma1000",
-   "component": "SonicWall SMA 1000",
-   "title": "Management API login bypass (SNWLID-2026-0024)",
-   "cves": [
-    "CVE-2026-152654"
-   ],
-   "level": "exploited",
-   "date": "2026-12-28",
-   "kev": "2026-12-28",
-   "kev_cves": 1,
-   "note": "Critical (9.8), no login. Anyone who can reach the management interface (TCP 8443) of an SMA 1000 on 12.4.x can read and change its configuration, and may take over the operating system where SSH is reachable. In CISA KEV since 28 December 2026.",
-   "flagged": [
-    {
-     "k": "sonicwall/sma1000",
-     "s": "SonicWall",
-     "p": "SMA1000",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-12-28",
-    "devk": "kev",
-    "v": "CVE-2026-152654",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.02702,
-   "scores": [
-    {
-     "v": "CVE-2026-152654",
-     "s": 9.8,
-     "e": 0.02702,
-     "k": "2026-12-28",
-     "t": 76
-    }
-   ],
-   "cvss": 9.8
-  },
-  {
    "c": "sap-netweaver",
    "component": "SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)",
    "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
@@ -2849,27 +2855,29 @@
    "cvss": 10.0
   },
   {
-   "c": "adodb",
-   "component": "ADOdb (PHP database library)",
-   "title": "ADOdb SQL Injection",
+   "c": "trellix-hx",
+   "component": "Trellix HX",
+   "title": "HX console flaws (December 2026)",
    "cves": [
-    "CVE-2025-46337"
+    "CVE-2026-13403",
+    "CVE-2026-107101",
+    "CVE-2026-107105"
    ],
    "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "",
+   "date": "2026-12-30",
+   "kev": "2026-12-30",
+   "kev_cves": 3,
+   "note": "Three critical flaws, no login: running commands through a PDF endpoint (CVE-2026-13403, 10.0), and two authorization bypasses that expose protected information (CVE-2026-107101, 9.2) and allow file uploads (CVE-2026-107105, 9.2).",
    "flagged": [
     {
-     "k": "adodb/adodb",
-     "s": "ADOdb",
-     "p": "ADOdb",
+     "k": "trellix/hx",
+     "s": "Trellix",
+     "p": "Trellix HX",
      "x": "exploited"
     }
    ],
    "flagged_total": 1,
-   "products": 2,
+   "products": 1,
    "unfixed": 0,
    "score": {
     "act": 1.0,
@@ -2877,14 +2885,14 @@
     "sev": "ssvc",
     "t": 76,
     "x": 35.0,
-    "r": 24.5,
-    "p": 1.9,
+    "r": 25.0,
+    "p": 1.2,
     "s": 15.0,
     "basis": "kev",
-    "dev": "2026-12-16",
+    "dev": "2026-12-30",
     "devk": "kev",
-    "v": "CVE-2025-46337",
-    "n": 2,
+    "v": "CVE-2026-13403",
+    "n": 1,
     "u": 0
    },
    "cisa": {
@@ -2905,14 +2913,28 @@
     },
     "ft": true
    },
-   "epss": 0.01602,
+   "epss": 0.0167,
    "scores": [
     {
-     "v": "CVE-2025-46337",
+     "v": "CVE-2026-13403",
      "s": 10.0,
-     "e": 0.01602,
-     "k": "2026-12-16",
+     "e": 0.0167,
+     "k": "2026-12-30",
      "t": 76
+    },
+    {
+     "v": "CVE-2026-107105",
+     "s": 9.2,
+     "e": 0.01399,
+     "k": "2026-12-30",
+     "t": 73
+    },
+    {
+     "v": "CVE-2026-107101",
+     "s": 9.2,
+     "e": 0.01346,
+     "k": "2026-12-30",
+     "t": 73
     }
    ],
    "cvss": 10.0
@@ -3240,8 +3262,8 @@
  },
  "kpi": {
   "new": 1,
-  "kev7": 14,
-  "kev7_before": 14,
+  "kev7": 15,
+  "kev7_before": 15,
   "due7": 15,
   "due_peak": [
    "2027-01-02",
@@ -3252,19 +3274,19 @@
    "2026-12-31": 3,
    "2027-01-01": 6,
    "2027-01-02": 6,
-   "2027-01-13": 1
+   "2027-01-13": 2
   },
   "rw": 1
  },
  "enrich": {
   "fetched": "2026-12-31",
   "kev": {
-   "version": "2026.12.30",
+   "version": "2026.12.31",
    "count": 1882
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-30"
+    "ok": "2026-12-31"
    },
    "cve": {
     "ok": "2026-12-31"
@@ -3299,64 +3321,64 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38333,
-  "products_with_data": 11429,
-  "inventories": 626,
-  "inventory_components": 519153,
-  "cpe_linked_clusters": 27,
-  "cpe_linked_entries": 29,
-  "spine_products": 39269,
-  "product_cve_lists": 150722,
+  "assertions": 38258,
+  "products_with_data": 11394,
+  "inventories": 627,
+  "inventory_components": 520520,
+  "cpe_linked_clusters": 28,
+  "cpe_linked_entries": 30,
+  "spine_products": 39294,
+  "product_cve_lists": 150803,
   "every_cve": {
-   "cves": 436363,
-   "scored": 429212,
-   "kev": 1881,
-   "packages": 36371,
-   "listed": 17333,
+   "cves": 436858,
+   "scored": 429733,
+   "kev": 1882,
+   "packages": 36444,
+   "listed": 17357,
    "named": 285,
    "rules": 3139,
-   "stated": 139815,
-   "statements": 5273205,
-   "products": 150722,
+   "stated": 139909,
+   "statements": 5277511,
+   "products": 150803,
    "listing": 221,
    "feeds": 20,
    "by_status": {
-    "a": 703318,
-    "d": 154897,
-    "w": 35863,
-    "i": 101320,
-    "f": 1877379,
-    "l": 12752,
-    "p": 155416,
-    "n": 2220939,
-    "x": 11321
+    "a": 703735,
+    "d": 154935,
+    "w": 36129,
+    "i": 101579,
+    "f": 1879072,
+    "l": 12772,
+    "p": 155694,
+    "n": 2222251,
+    "x": 11344
    },
    "read": {
-    "Red Hat": "2026-12-30",
-    "SUSE": "2026-12-30",
-    "Ubuntu": "2026-12-30",
-    "Debian": "2026-12-30",
-    "Amazon Linux": "2026-12-30",
-    "Microsoft": "2026-12-30",
-    "Microsoft Azure Linux": "2026-12-30",
-    "Apple (via SOFA)": "2026-12-30",
-    "Kubernetes": "2026-12-30",
-    "Google Kubernetes Engine": "2026-12-30",
-    "Intel processors": "2026-12-30",
-    "GitHub Enterprise Server": "2026-12-30",
-    "Istio": "2026-12-30",
-    "Apache Solr": "2026-12-30",
-    "Docker Hardened Images": "2026-12-30",
-    "RTI Connext": "2026-12-30",
+    "Red Hat": "2026-12-31",
+    "SUSE": "2026-12-31",
+    "Ubuntu": "2026-12-31",
+    "Debian": "2026-12-31",
+    "Amazon Linux": "2026-12-31",
+    "Microsoft": "2026-12-31",
+    "Microsoft Azure Linux": "2026-12-31",
+    "Apple (via SOFA)": "2026-12-31",
+    "Kubernetes": "2026-12-31",
+    "Google Kubernetes Engine": "2026-12-31",
+    "Intel processors": "2026-12-31",
+    "GitHub Enterprise Server": "2026-12-31",
+    "Istio": "2026-12-31",
+    "Apache Solr": "2026-12-31",
+    "Docker Hardened Images": "2026-12-31",
+    "RTI Connext": "2026-12-31",
     "NetApp": "2026-12-30",
-    "IBM AIX and VIOS": "2026-12-30",
-    "Vendors' CSAF advisories": "2026-12-30",
-    "NCSC-NL": "2026-12-30"
+    "IBM AIX and VIOS": "2026-12-31",
+    "Vendors' CSAF advisories": "2026-12-31",
+    "NCSC-NL": "2026-12-31"
    }
   },
-  "spine_only_shown": 10948,
+  "spine_only_shown": 10957,
   "components": 580,
-  "scored_cves": 2032,
+  "scored_cves": 2033,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -3541,16 +3563,16 @@
     }
    ],
    "kev": 5,
-   "assertions": 1419,
+   "assertions": 1433,
    "products": 1177,
    "stated": 1177,
    "vex": true,
-   "contains": 822,
+   "contains": 836,
    "in_range": 81,
    "verdicts": {
-    "fixed": 456,
-    "workaround": 58,
-    "affected": 220,
+    "fixed": 474,
+    "workaround": 56,
+    "affected": 218,
     "under_investigation": 76,
     "not_affected": 257,
     "present": 88,
@@ -4327,15 +4349,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 106,
+   "assertions": 107,
    "products": 83,
    "stated": 83,
    "vex": true,
-   "contains": 105,
+   "contains": 106,
    "in_range": 6,
    "verdicts": {
     "fixed": 49,
-    "present": 41,
+    "present": 42,
     "not_affected": 1,
     "workaround": 3,
     "affected": 12
@@ -5104,17 +5126,17 @@
     }
    ],
    "kev": 13,
-   "assertions": 1258,
-   "products": 781,
-   "stated": 781,
+   "assertions": 1255,
+   "products": 779,
+   "stated": 779,
    "vex": true,
-   "contains": 916,
+   "contains": 912,
    "in_range": 84,
    "verdicts": {
-    "fixed": 592,
-    "not_affected": 256,
+    "fixed": 591,
+    "not_affected": 257,
     "runtime_dependent": 29,
-    "affected": 90,
+    "affected": 87,
     "workaround": 51,
     "under_investigation": 25,
     "present": 183,
@@ -5251,14 +5273,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 639,
+   "assertions": 642,
    "products": 306,
    "stated": 306,
    "vex": true,
-   "contains": 490,
+   "contains": 493,
    "in_range": 50,
    "verdicts": {
-    "fixed": 357,
+    "fixed": 360,
     "workaround": 21,
     "not_affected": 109,
     "present": 82,
@@ -5570,19 +5592,19 @@
     }
    ],
    "kev": 7,
-   "assertions": 563,
-   "products": 239,
-   "stated": 239,
+   "assertions": 549,
+   "products": 229,
+   "stated": 229,
    "vex": true,
-   "contains": 453,
+   "contains": 449,
    "in_range": 39,
    "verdicts": {
-    "fixed": 284,
-    "not_affected": 91,
+    "fixed": 290,
+    "not_affected": 81,
     "present": 78,
-    "affected": 62,
+    "affected": 51,
     "absent": 19,
-    "workaround": 29
+    "workaround": 30
    },
    "exploitation": {}
   },
@@ -6303,16 +6325,16 @@
     }
    ],
    "kev": 6,
-   "assertions": 393,
-   "products": 179,
-   "stated": 179,
+   "assertions": 389,
+   "products": 174,
+   "stated": 174,
    "vex": true,
-   "contains": 303,
+   "contains": 302,
    "in_range": 63,
    "verdicts": {
-    "fixed": 220,
+    "fixed": 219,
     "present": 71,
-    "not_affected": 88,
+    "not_affected": 85,
     "affected": 8,
     "workaround": 4,
     "absent": 2
@@ -6536,16 +6558,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 386,
+   "assertions": 387,
    "products": 157,
    "stated": 157,
    "vex": true,
-   "contains": 363,
+   "contains": 364,
    "in_range": 73,
    "verdicts": {
     "workaround": 29,
     "fixed": 195,
-    "present": 139,
+    "present": 140,
     "not_affected": 23
    },
    "exploitation": {}
@@ -6614,16 +6636,16 @@
     }
    ],
    "kev": 2,
-   "assertions": 178,
+   "assertions": 179,
    "products": 126,
    "stated": 126,
    "vex": true,
-   "contains": 152,
+   "contains": 154,
    "in_range": 33,
    "verdicts": {
-    "present": 67,
-    "fixed": 79,
-    "not_affected": 26,
+    "present": 68,
+    "fixed": 80,
+    "not_affected": 25,
     "workaround": 4,
     "affected": 2
    },
@@ -7096,18 +7118,18 @@
     }
    ],
    "kev": 0,
-   "assertions": 342,
-   "products": 200,
-   "stated": 200,
+   "assertions": 312,
+   "products": 172,
+   "stated": 172,
    "vex": true,
-   "contains": 331,
+   "contains": 307,
    "in_range": 56,
    "verdicts": {
     "present": 212,
-    "workaround": 34,
-    "fixed": 57,
-    "affected": 28,
-    "not_affected": 11
+    "workaround": 23,
+    "fixed": 55,
+    "affected": 17,
+    "not_affected": 5
    },
    "exploitation": {}
   },
@@ -7148,16 +7170,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 243,
-   "products": 146,
-   "stated": 146,
+   "assertions": 248,
+   "products": 151,
+   "stated": 151,
    "vex": true,
-   "contains": 237,
+   "contains": 242,
    "in_range": 44,
    "verdicts": {
     "present": 157,
     "not_affected": 6,
-    "fixed": 70,
+    "fixed": 75,
     "affected": 10
    },
    "exploitation": {}
@@ -7198,16 +7220,16 @@
     }
    ],
    "kev": 1,
-   "assertions": 163,
-   "products": 99,
-   "stated": 99,
+   "assertions": 159,
+   "products": 95,
+   "stated": 95,
    "vex": true,
    "contains": 120,
    "in_range": 13,
    "verdicts": {
     "fixed": 14,
     "present": 97,
-    "not_affected": 43,
+    "not_affected": 39,
     "affected": 9
    },
    "exploitation": {
@@ -7294,17 +7316,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 82,
-   "products": 58,
-   "stated": 58,
+   "assertions": 69,
+   "products": 45,
+   "stated": 45,
    "vex": true,
-   "contains": 69,
+   "contains": 62,
    "in_range": 0,
    "verdicts": {
     "present": 49,
-    "not_affected": 13,
+    "not_affected": 7,
     "fixed": 4,
-    "affected": 16
+    "affected": 9
    },
    "exploitation": {}
   },
@@ -7387,18 +7409,18 @@
     }
    ],
    "kev": 0,
-   "assertions": 262,
-   "products": 142,
-   "stated": 142,
+   "assertions": 249,
+   "products": 129,
+   "stated": 129,
    "vex": true,
-   "contains": 189,
+   "contains": 178,
    "in_range": 89,
    "verdicts": {
     "present": 97,
-    "not_affected": 22,
+    "not_affected": 20,
     "affected": 23,
-    "fixed": 44,
-    "workaround": 25,
+    "fixed": 42,
+    "workaround": 16,
     "under_investigation": 48,
     "absent": 3
    },
@@ -7611,18 +7633,18 @@
     }
    ],
    "kev": 0,
-   "assertions": 310,
-   "products": 231,
-   "stated": 231,
+   "assertions": 283,
+   "products": 204,
+   "stated": 204,
    "vex": true,
-   "contains": 287,
+   "contains": 265,
    "in_range": 46,
    "verdicts": {
-    "fixed": 110,
+    "fixed": 104,
     "present": 111,
-    "affected": 66,
-    "not_affected": 16,
-    "absent": 7
+    "affected": 50,
+    "absent": 4,
+    "not_affected": 14
    },
    "exploitation": {}
   },
@@ -7659,17 +7681,17 @@
     }
    ],
    "kev": 0,
-   "assertions": 108,
-   "products": 60,
-   "stated": 60,
+   "assertions": 109,
+   "products": 61,
+   "stated": 61,
    "vex": true,
-   "contains": 105,
+   "contains": 106,
    "in_range": 3,
    "verdicts": {
     "present": 75,
     "workaround": 9,
     "not_affected": 3,
-    "fixed": 21
+    "fixed": 22
    },
    "exploitation": {}
   },
@@ -10502,14 +10524,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 4,
-   "products": 4,
-   "stated": 4,
+   "assertions": 3,
+   "products": 3,
+   "stated": 3,
    "vex": true,
-   "contains": 4,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 4
+    "fixed": 3
    },
    "exploitation": {}
   },
@@ -10755,14 +10777,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 105,
-   "products": 70,
-   "stated": 70,
+   "assertions": 107,
+   "products": 72,
+   "stated": 72,
    "vex": true,
-   "contains": 101,
+   "contains": 103,
    "in_range": 0,
    "verdicts": {
-    "fixed": 57,
+    "fixed": 59,
     "present": 39,
     "workaround": 5,
     "absent": 4
@@ -15692,14 +15714,14 @@
     }
    ],
    "kev": 33,
-   "assertions": 2167,
-   "products": 572,
-   "stated": 572,
+   "assertions": 2170,
+   "products": 573,
+   "stated": 573,
    "vex": true,
-   "contains": 1940,
+   "contains": 1943,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1800,
+    "fixed": 1803,
     "workaround": 98,
     "runtime_dependent": 3,
     "not_affected": 224,
@@ -21335,10 +21357,22 @@
      "kev": {
       "CVE-2023-2533": "2025-07-28"
      }
+    },
+    {
+     "name": "Other exploited flaws (CISA KEV)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-160618"
+     ],
+     "fill": true,
+     "note": "Every CVE here is one CISA lists as exploited.",
+     "kev": {
+      "CVE-2026-160618": "2026-12-30"
+     }
     }
    ],
-   "kev": 8,
-   "assertions": 13,
+   "kev": 9,
+   "assertions": 14,
    "products": 4,
    "stated": 4,
    "vex": true,
@@ -21346,6 +21380,7 @@
    "in_range": 0,
    "verdicts": {
     "fixed": 11,
+    "unknown": 1,
     "not_affected": 2
    },
    "exploitation": {
@@ -21814,16 +21849,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 10,
-   "products": 10,
-   "stated": 10,
+   "assertions": 6,
+   "products": 6,
+   "stated": 6,
    "vex": true,
-   "contains": 6,
+   "contains": 4,
    "in_range": 0,
    "verdicts": {
-    "workaround": 1,
-    "not_affected": 4,
-    "fixed": 5
+    "fixed": 4,
+    "not_affected": 2
    },
    "exploitation": {}
   },
@@ -23087,13 +23121,14 @@
     }
    ],
    "kev": 3,
-   "assertions": 6,
-   "products": 2,
-   "stated": 2,
+   "assertions": 7,
+   "products": 3,
+   "stated": 3,
    "vex": true,
    "contains": 6,
    "in_range": 0,
    "verdicts": {
+    "not_affected": 1,
     "fixed": 6
    },
    "exploitation": {
@@ -26639,14 +26674,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 44,
+   "assertions": 50,
    "products": 30,
    "stated": 30,
    "vex": true,
-   "contains": 36,
+   "contains": 42,
    "in_range": 0,
    "verdicts": {
-    "fixed": 27,
+    "fixed": 33,
     "present": 1,
     "affected": 8,
     "not_affected": 8
@@ -27366,18 +27401,18 @@
     }
    ],
    "kev": 5,
-   "assertions": 192,
-   "products": 147,
-   "stated": 147,
+   "assertions": 193,
+   "products": 148,
+   "stated": 148,
    "vex": true,
-   "contains": 145,
+   "contains": 146,
    "in_range": 0,
    "verdicts": {
-    "fixed": 124,
+    "fixed": 127,
     "unknown": 1,
     "not_affected": 46,
     "workaround": 6,
-    "affected": 15
+    "affected": 13
    },
    "exploitation": {
     "exploited": 1
@@ -32766,15 +32801,15 @@
     }
    ],
    "kev": 2,
-   "assertions": 15,
-   "products": 8,
-   "stated": 8,
+   "assertions": 13,
+   "products": 7,
+   "stated": 7,
    "vex": true,
-   "contains": 14,
+   "contains": 12,
    "in_range": 0,
    "verdicts": {
-    "fixed": 14,
-    "unknown": 1
+    "unknown": 1,
+    "fixed": 12
    },
    "exploitation": {
     "exploited": 1
@@ -34540,8 +34575,8 @@
    "url": "https://github.com/cisagov/kev-data",
    "license": "CC0-1.0",
    "notes": "One row per product for the KEV entries the watchlist's rules leave out (catalog/kev_rest.yaml): CISA lists the flaw as exploited in that product. CISA gives no affected versions.",
-   "assertions": 219,
-   "latest": "2026-12-29",
+   "assertions": 220,
+   "latest": "2026-12-30",
    "fv": "auto-discovered",
    "dp": [
     "https://github.com/cisagov/kev-data/blob/main/known_exploited_vulnerabilities.csv"
@@ -34568,13 +34603,13 @@
    "url": "https://www.csaf.io/",
    "license": "Per vendor (public TLP:CLEAR advisories)",
    "notes": "Only facts are extracted (product, version, status, link). Advisory documents are not redistributed. See catalog/csaf_providers.yaml for the provider list.",
-   "assertions": 19106,
+   "assertions": 19027,
    "latest": "2026-12-30",
    "publishers": {
-    "Red Hat Product Security": 11041,
+    "Red Hat Product Security": 10963,
     "Microsoft Security Response Center": 4069,
     "Siemens ProductCERT": 1185,
-    "CISA": 1001,
+    "CISA": 1000,
     "Phoenix Contact GmbH & Co. KG": 368,
     "Cisco": 321,
     "Amazon Linux": 271,
@@ -34623,8 +34658,8 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 4732,
-   "latest": "2026-12-30",
+   "assertions": 4735,
+   "latest": "2026-12-31",
    "fv": "auto-discovered",
    "dp": [
     "https://docs.paloaltonetworks.com/oss-listings"
@@ -34654,7 +34689,7 @@
    "notes": "Vendor/product names from CNA-published CVE records, ranked by CVE and KEV counts. Records for package-ecosystem components are excluded.",
    "assertions": 0,
    "latest": "",
-   "products": 39269
+   "products": 39294
   }
  ],
  "comparables": [
