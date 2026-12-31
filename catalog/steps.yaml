@@ -1,0 +1,195 @@
+# What to do about a flaw before its fix is in and after it, where the vendor's advisory says more than its CVE record.
+#
+# The site shows the record's own "workarounds" and "solutions" by itself. An entry here replaces nothing: it adds what
+# somebody read in the advisory, in a sentence or two of our own words. `before` is what lowers the risk until the fix is
+# installed; `after` is what installing the fix leaves undone (look for signs of compromise, change credentials, end
+# sessions); `patch` is what to install, only where the CVE record's own words don't say it or say it wrongly. `also` names other
+# CVEs of the same advisory that the entry holds for. Write only what the named pages say. Leave a field out when they say nothing, and never guess.
+# Every entry needs `sources` (https links that were opened) and `checked` (YYYY-MM-DD).
+
+steps:
+  CVE-2026-142748:
+    before: >-
+      Isolate affected servers, or have the firewall in front close the service or admit only your
+      own addresses. Microsoft also publishes Azure WAF rules for this flaw.
+    after: >-
+      Keep watching the server after it is back: the NCSC advises continuous threat hunting, and
+      replacing an affected system with a new one where possible.
+    sources:
+      - https://www.ncsc.gov.uk/news/active-exploitation-of-vulnerability-affecting-microsoft-net-framework-aspnet
+    checked: 2026-12-31
+  CVE-2026-145672:
+    before: >-
+      Have the proxy in front reject POST bodies with the JSON keys
+      standard_callback_dynamic_params, gcs_path_service_account, callbacks, success_callback or
+      failure_callback, let LiteLLM connect out only to your model providers, and keep it off the
+      public internet. Only proxies with an Enterprise licence are affected.
+    after: >-
+      The flaw can hand over the master key and the provider API keys held in the environment. To
+      change the master key, back up the database and follow LiteLLM's rotation guide. Never add or
+      change LITELLM_SALT_KEY by itself: that makes the stored credentials unreadable.
+    sources:
+      - https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8
+      - https://docs.litellm.ai/docs/proxy/master_key_rotations
+    checked: 2026-12-31
+  CVE-2026-140097:
+    before: >-
+      Only development servers opened to the network (--host or server.host) are affected. The
+      advisory names no workaround.
+    sources:
+      - https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7
+    checked: 2026-12-31
+  CVE-2025-29927:
+    before: >-
+      Have the proxy in front drop outside requests that carry the x-middleware-subrequest header.
+    sources:
+      - https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw
+    checked: 2026-12-31
+  CVE-2026-131524:
+    before: >-
+      Cisco says there is no workaround: install the fixed release.
+    sources:
+      - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
+    checked: 2026-12-31
+  CVE-2026-114938:
+    before: >-
+      Keycloak's example, on Red Hat's advice: start the Java process with -XX:-UseBASE64Intrinsics,
+      restart it, and check with jcmd that the running process reports the flag as false.
+    sources:
+      - https://www.keycloak.org/2026/11/java4shell-vulnerability-cve-2026-114938
+    checked: 2026-12-31
+  CVE-2026-125615:
+    before: >-
+      Delete mt-wizard.cgi from the server. It is needed only for the first installation.
+    sources:
+      - https://movabletype.org/news/2026/12/mt-932-released.html
+      - https://jvn.jp/en/jp/JVN47533099/
+    checked: 2026-12-31
+  CVE-2026-123903:
+    before: >-
+      Broadcom lists no workaround: install the fixed version.
+    sources:
+      - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626
+    checked: 2026-12-31
+  CVE-2026-160619:
+    also: [CVE-2026-160616]
+    before: >-
+      Block all access from the internet, including through reverse proxies, and let only trusted
+      users and devices reach the server. PaperCut has no fix for 24.x and older.
+    after: >-
+      Check every installation, also one that is already updated: unknown accounts, names that
+      imitate an administrator's, changed administrator rights, a new "Scan to Archive" action, a
+      server called pcsite, unknown devices, plug-ins in server/lib-ext, a missing or shortened
+      server.log. If you find signs, PaperCut says to secure the backups, wipe and rebuild the
+      application server, and restore a backup from before them.
+    sources:
+      - https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/
+    checked: 2026-12-31
+  CVE-2026-109619:
+    also: [CVE-2026-109618]
+    before: >-
+      Only the update is reliable, PHP's advisory says, and turning off error display or logging
+      does not protect. It names partial measures: session.upload_progress.enabled=0, and on PHP 8.5
+      fatal_error_backtraces=0. Restart every worker afterwards.
+    sources:
+      - https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp
+    checked: 2026-12-31
+  CVE-2026-90436:
+    before: >-
+      In Confluence, turn off "Remote API (XML-RPC & SOAP)"; integrations that use it may stop
+      working. In N-able N-central, make sure "Legacy API" is off.
+    patch: >-
+      Apache plans no fixed Axis 1.x release: move to another SOAP engine, or build Axis with
+      Apache's patch. Confluence is fixed in 9.2.28 and not affected from 10 on. N-able N-central is
+      fixed in 2026.4 HF3.
+    after: >-
+      Look for signs of compromise on every server that was exposed. In the break-in that Rapid7
+      describes, the attackers used credentials stored in Confluence to get into the database and
+      other services within hours.
+    sources:
+      - https://rapid7.com/blog/post/etr-rapid7-detected-exploitation-of-cve-2026-90436-against-atlassian-confluence-data-center-n-able-n-central-also-exploited
+      - https://jira.atlassian.com/browse/CONFSERVER-104610
+    checked: 2026-12-31
+  CVE-2026-123890:
+    before: >-
+      Broadcom lists no workaround. Mandiant says that letting only trusted addresses reach TCP port
+      2012 keeps this exploit out; test such a rule before you put it in production.
+    after: >-
+      Look back to early September 2026, when Mandiant first saw it used. The attackers copied the
+      directory database (data.mdb), took the signing keys and added an administrator to
+      vsphere.local. Mandiant's page lists the file names and accounts to look for.
+    sources:
+      - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39495
+      - https://cloud.google.com/blog/topics/threat-intelligence/armory-castle-exploits-vsphere
+    checked: 2026-12-31
+  CVE-2026-147577:
+    before: >-
+      On FortiManager, admit only administrators' addresses with a local-in policy, or set trusted
+      hosts on every administrator account (one account without them leaves the device open), or
+      switch off the HTTP and HTTPS interfaces.
+    after: >-
+      Look for an administrator called "a" and, with "diagnose system filesystem list tmp", for
+      /tmp/a_auth_keys.bak or the same file under another administrator's name. If the device was
+      compromised, Fortinet says to install it afresh and to change the credentials of FortiManager
+      and of every device it manages.
+    sources:
+      - https://fortiguard.fortinet.com/psirt/FG-IR-26-290
+    checked: 2026-12-31
+  CVE-2026-145717:
+    after: >-
+      Compare the files under /etc/bigstart/scripts with a trusted copy of the same build, wocplugin
+      above all, and look for unexpected SSH and DNS traffic from the device. F5 says that when
+      there is any doubt, treat the device as compromised.
+    sources:
+      - https://my.f5.com/manage/s/article/K000163963
+    checked: 2026-12-31
+  CVE-2026-141275:
+    before: >-
+      Allow the admin panel only through a dedicated internal interface and only from trusted
+      addresses.
+    sources:
+      - https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Virtual-Traffic-Manager-CVE-2026-141275-CVE-2026-142393
+    checked: 2026-12-31
+  CVE-2026-73665:
+    before: >-
+      Close the UCP ports (8001 and 8003 by default) to outside networks, for example with FreePBX's
+      Responsive Firewall.
+    sources:
+      - https://github.com/FreePBX/security-reporting/security/advisories/GHSA-37j8-fhxx-9vhp
+    checked: 2026-12-31
+  CVE-2026-21858:
+    before: >-
+      There is no official workaround. Until the update, restrict or switch off public webhook and
+      form addresses.
+    sources:
+      - https://github.com/n8n-io/n8n/security/advisories/GHSA-v4pr-fm98-w9pg
+    checked: 2026-12-31
+  CVE-2026-128050:
+    before: >-
+      Change the default administrator password and keep the API port off open networks. In Mirth
+      Connect, the Role Based Access Control extension also limits what the API allows.
+    sources:
+      - https://www.cisa.gov/news-events/ics-medical-advisories/icsma-26-335-01
+    checked: 2026-12-31
+  CVE-2026-97229:
+    patch: >-
+      GitLab: 19.2.8, 19.3.5 or 19.4.2, or later. Ruby itself and other products that carry it have
+      fixes of their own; see the statements.
+    sources:
+      - https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-4-2-released/
+    checked: 2026-12-31
+  CVE-2026-20896:
+    before: >-
+      Set REVERSE_PROXY_TRUSTED_PROXIES to the addresses of your own proxy instead of the default that
+      trusts everybody.
+    after: >-
+      Look through the access logs for logins that nobody made.
+    sources:
+      - https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-083/
+    checked: 2026-12-31
+  CVE-2026-123488:
+    before: >-
+      Block public requests that have [attribute] or %5Battribute%5D anywhere in the query string.
+    sources:
+      - https://github.com/craftcms/cms/security/advisories/GHSA-qcvp-ggx3-97r6
+    checked: 2026-12-31

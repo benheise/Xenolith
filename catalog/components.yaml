@@ -2628,6 +2628,18 @@ components:
     aliases: [asyncos, ironport, secure email gateway]
     notices_names: []
     incidents:
+      - name: "Hardening release of September 2026 (improper neutralization)"
+        year: 2026
+        cves: [CVE-2026-76443]
+        note: >-
+          Critical (9.8). One CVE for a group of injection flaws that Cisco found in its
+          own review of Secure Email Gateway and Secure Email and Web Manager. Cisco
+          says that two flaws covered by the same advisory are exploited; those have
+          CVEs and entries of their own, one of them the SQL injection CVE-2026-76461.
+          Fixed in AsyncOS 15.5.5 and 16.5; no workaround. A Metasploit module names
+          this CVE. Not in CISA KEV. Found on 31 December 2026 by going back over this
+          year's flaws with a public exploit.
+        trackers: []
       - name: Anti-Spam engine email-header code injection
         year: 2026
         cves: [CVE-2026-131530]
@@ -2671,6 +2683,18 @@ components:
     aliases: [vcenter server, vcsa]
     notices_names: []
     incidents:
+      - name: "vmdir authentication bypass of July 2026 (VMSA-2026-0006)"
+        year: 2026
+        cves: [CVE-2026-59309]
+        note: >-
+          Critical (9.8). The first of the year's login bypasses in the VMware Directory
+          Service, published on 29 July 2026 together with CVE-2026-59310, which CISA
+          lists as exploited. Anyone with network access to vCenter can use it. Fixed in
+          8.0 U3k and U2f, 9.0.2.0100 and 9.1.0.0300. No workaround. A public Nuclei
+          template targets it; it is not in CISA KEV, and no attack is confirmed by
+          CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026
+          by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: vCenter 2026 exploited flaws
         year: 2026
         cves: [CVE-2026-123890, CVE-2026-59310, CVE-2024-37079]
@@ -4053,6 +4077,23 @@ components:
       - {pattern: '^(?:org\.keycloak:)?keycloak[-_ ](?:services|quarkus[-_ ]server)$', version: '^\d+\.\d+\.\d+(?:[.-]final)?$'}
       - {pattern: '^(?:quay\.io/keycloak/|docker\.io/keycloak/|jboss/)?keycloak$', version: '^\d+\.\d+\.\d+(?:[.-]final)?$'}
     incidents:
+      - name: "Password reset without the email link"
+        year: 2026
+        cves: [CVE-2026-18963]
+        note: >-
+          Critical (9.1). Where a realm offers "Forgot password", anyone can set a new
+          password for any account without the emailed link, administrators included.
+          Fixed in Keycloak 26.7.2, Red Hat build of Keycloak 26.4.15 and 26.6.6, and
+          Red Hat Single Sign-On 7.6 (18.0.21). Red Hat's stopgap is to switch "Forgot
+          password" off in every realm. A public Nuclei template targets it. Not in CISA
+          KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident
+          responder. Found on 31 December 2026 by going back over this year's flaws with
+          a public exploit.
+        affected:
+          - cves: [CVE-2026-18963]
+            ranges:
+              - {introduced: '0', fixed: '26.7.2'}
+        trackers: []
       - name: Post-broker-login account takeover
         year: 2026
         cves: [CVE-2026-127227]
@@ -4865,6 +4906,31 @@ components:
     notices_names:
       - '^langflow(?:[-_ ]base)?$'
     incidents:
+      - name: "More flaws attacked on VulnCheck decoys"
+        year: 2026
+        cves: [CVE-2026-0768, CVE-2026-0769, CVE-2026-5027]
+        note: >-
+          All three run code. CVE-2026-0768 and CVE-2026-0769 (9.8 each) need no login:
+          the validate endpoint and custom components evaluate what a caller sends.
+          CVE-2026-5027 (8.8) writes an uploaded file anywhere on the server. VulnCheck
+          counted more than 15,000 successful attacks on its Langflow decoys through
+          CVE-2026-0769, CVE-2026-5027 and an older flaw, and saw CVE-2026-0768 used
+          from 30 August 2026, mostly to read API keys. No real victim is named; decoy
+          attacks count as exploitation by Ben's decision of 23 December 2026. ZDI
+          published the first two without a fix and names only the version it tested, so
+          the range below has no upper end. None is in CISA KEV. Found on 31 December
+          2026 by going back over this year's flaws with a public exploit.
+        affected:
+          - cves: [CVE-2026-0768]
+            ranges:
+              - {introduced: '0'}
+          - cves: [CVE-2026-0769]
+            ranges:
+              - {introduced: '0'}
+          - cves: [CVE-2026-5027]
+            ranges:
+              - {introduced: '0', fixed: '1.9.0'}
+        trackers: []
       - name: Exploited flaws (CISA KEV)
         year: 2026
         cves: [CVE-2026-9198, CVE-2026-0770, CVE-2026-55255, CVE-2025-34291, CVE-2026-33017, CVE-2025-3248]
@@ -6046,9 +6112,25 @@ components:
     name: "Citrix ShareFile storage zones controller (Content Collaboration)"
     upstream: https://support.citrix.com/
     purl: pkg:generic/citrix-sharefile
+    cve_products:   # Progress has sold ShareFile since 2024 and files its records
+      - {product: "ShareFile Storage Zones Controller"}
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Configuration pages open without a login"
+        year: 2026
+        cves: [CVE-2026-2699]
+        note: >-
+          Critical (9.8). Progress sells ShareFile now. A visitor can reach the
+          configuration pages of a customer-managed controller and change its settings;
+          researchers chained it with CVE-2026-2701 to run code. The record lists 5.12.3
+          and earlier. Exploit code is public. Not in CISA KEV, and Progress has
+          confirmed no attack through it. On 10 July 2026 Progress told customers to
+          switch these servers off over a credible threat, and Shadowserver's decoys saw
+          attempts at this flaw the same day; four days later Progress named another
+          flaw, a path traversal fixed in 5.12.5 and 6.0.2, as the reason. Found on 31
+          December 2026 by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2023
         cves: [CVE-2021-22941, CVE-2023-24489]
@@ -6144,6 +6226,19 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "SQL injection through craft.search"
+        year: 2026
+        cves: [CVE-2026-123488]
+        note: >-
+          Critical (9.3). A visitor can read and write the database through the search
+          of any site that uses craft.search on MySQL or MariaDB, and so make themselves
+          administrator. Fixed in 4.18.9 and 5.11.2. A public Nuclei template targets
+          it. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or
+          an incident responder. A second record for the same flaw, CVE-2026-115934,
+          filed by Hackrate, says "we're seeing exploit activity around it" without
+          saying where or by whom. Found on 31 December 2026 by going back over this
+          year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2025
         cves: [CVE-2024-56145, CVE-2025-32432]
@@ -6267,6 +6362,16 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "SQL injection in the Publish Audit API (SI-75)"
+        year: 2026
+        cves: [CVE-2026-8054]
+        note: >-
+          Critical (10.0). A request with no login can read and change the whole
+          database. Fixed in 26.04.28-03; the LTS releases are not affected. A public
+          Nuclei template targets it. Not in CISA KEV, and no attack is confirmed by
+          CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026
+          by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2022
         cves: [CVE-2022-26352]
@@ -6325,6 +6430,16 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "JRPC login bypass (FG-IR-26-112)"
+        year: 2026
+        cves: [CVE-2026-39813]
+        note: >-
+          Critical (9.1 in the CVE record, 9.8 in Fortinet's advisory). Crafted requests to the
+          JRPC API get past the login. Defused reported attacks on it, together with the two
+          FortiSandbox flaws in CISA KEV, on 15 June 2026. Fortinet's advisory still says it isn't
+          known to be exploited, and it is not in CISA KEV, so it is recorded as attempted. Found
+          on 31 December 2026 by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2026
         cves: [CVE-2026-25089, CVE-2026-39808]
@@ -6369,6 +6484,20 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Docker image trusts login headers; file disclosure through Org-mode"
+        year: 2026
+        cves: [CVE-2026-20896, CVE-2026-59774]
+        note: >-
+          Two critical flaws (9.8 each). CVE-2026-20896: the official Docker image
+          trusts login headers from any address, so where reverse-proxy login is on, one
+          header is enough to become any user. Singapore's CSA warned on 8 July 2026
+          that attackers are exploiting it, on the strength of Sysdig's report, in which
+          an address only probed for it; no break-in is described. Fixed in 1.26.3.
+          CVE-2026-59774: the Org-mode viewer lets a visitor read the server's files,
+          and with the internal token among them run commands. Fixed in 1.27.1. Public
+          Nuclei templates target both. Neither is in CISA KEV. Found on 31 December
+          2026 by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2026
         cves: [CVE-2026-60004]
@@ -6669,6 +6798,16 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Admin login bypass in the management interface"
+        year: 2026
+        cves: [CVE-2026-141275]
+        note: >-
+          Critical (9.8). Anyone who can reach the management interface becomes administrator
+          without a login. Fixed in 22.9R7 (8 December 2026). Ivanti says it knew of no exploited
+          customers at disclosure; exploit code has been public since the middle of December. Not
+          in CISA KEV. Found on 31 December 2026 by going back over this year's flaws with a
+          public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2024
         cves: [CVE-2024-7593]
@@ -7119,6 +7258,17 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Code execution through a third-party scorer"
+        year: 2026
+        cves: [CVE-2026-116692]
+        note: >-
+          Critical (9.8). On a tracking server without authentication, which is how the
+          stock image runs, a caller can upload a Python module and have the server load
+          it as a scorer. Fixed in 3.17.0. Exploit code is public. Not in CISA KEV, and
+          no attack is confirmed by CISA, the vendor, a CERT or an incident responder.
+          Found on 31 December 2026 by going back over this year's flaws with a public
+          exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2026
         cves: [CVE-2026-64849]
@@ -7187,6 +7337,16 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Ni8mare: file access through form workflows"
+        year: 2026
+        cves: [CVE-2026-21858]
+        note: >-
+          Critical (10.0). Where a workflow has a public form, a visitor can read files
+          on the server; Cyera showed how that leads to code execution. Fixed in
+          1.121.0. Exploit code is public. Not in CISA KEV, and no attack is confirmed
+          by CISA, the vendor, a CERT or an incident responder. Found on 31 December
+          2026 by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2025
         cves: [CVE-2025-68613]
@@ -7216,6 +7376,18 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Default administrator password (ICSMA-26-335-01)"
+        year: 2026
+        cves: [CVE-2026-128050]
+        note: >-
+          Critical (9.3). An installation whose default admin password was never
+          changed, with its API port reachable, lets anybody log in (Mirth Connect only
+          where the Role Based Access Control extension isn't set up) and create
+          channels that run scripts on the server. Open Integration Engine and
+          BridgeLink, which share the code, have it too. Not in CISA KEV, and no attack
+          is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31
+          December 2026 by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2023
         cves: [CVE-2023-43208]
@@ -7293,6 +7465,16 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Application Object Library takeover (October 2026 CPU)"
+        year: 2026
+        cves: [CVE-2026-101767]
+        note: >-
+          Critical (9.8). A request with no login takes over the Application Object Library, a
+          core part of E-Business Suite. Fixed in Oracle's October 2026 Critical Patch Update.
+          Technical details are public, and Defused saw exploit attempts on its E-Business Suite
+          decoys on 27 October 2026. Not in CISA KEV, and no break-in is reported. Found on 31
+          December 2026 by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2026
         cves: [CVE-2022-21587, CVE-2025-61882, CVE-2025-61884, CVE-2026-46817]
@@ -7699,6 +7881,17 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Commands through the User Control Panel server"
+        year: 2026
+        cves: [CVE-2026-73665]
+        note: >-
+          Critical (9.3). The User Control Panel's Node server on ports 8001 and 8003
+          checks the login only on one of its channels, so a visitor can run commands as
+          the asterisk user. Fixed in the ucp module 17.0.9. A public Nuclei template
+          targets it. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a
+          CERT or an incident responder. Found on 31 December 2026 by going back over
+          this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2025
         cves: [CVE-2019-19006, CVE-2025-57819, CVE-2025-64328]
@@ -7846,6 +8039,17 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Login bypasses and unsafe deserialization fixed in 2026.1"
+        year: 2026
+        cves: [CVE-2025-40552, CVE-2025-40553, CVE-2025-40554]
+        note: >-
+          Three critical flaws (9.8 each), published on 28 January 2026 with CVE-2025-40551, which
+          CISA lists as exploited. CVE-2025-40552 and CVE-2025-40554 bypass the login;
+          CVE-2025-40553 runs commands without one. Fixed in 2026.1. Public Nuclei templates
+          target all three. Microsoft and Huntress described attacks on Web Help Desk in early
+          2026 without tying them to these three, and none is in CISA KEV. Found on 31 December
+          2026 by going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2025
         cves: [CVE-2024-28986, CVE-2024-28987, CVE-2025-26399, CVE-2025-40536, CVE-2025-40551]
@@ -7980,6 +8184,17 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Commands through the Patroni interface"
+        year: 2026
+        cves: [CVE-2026-76268]
+        note: >-
+          Critical (9.8). On a search head cluster member the PostgreSQL sidecar's
+          Patroni interface asks for no login, and whoever can reach it can run
+          operating-system commands. Versions 10.0 and 9.4 are not affected. Exploit
+          code is public. Not in CISA KEV, and no attack is confirmed by CISA, the
+          vendor, a CERT or an incident responder. Found on 31 December 2026 by going
+          back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2026
         cves: [CVE-2026-20253]
@@ -8216,6 +8431,17 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "Code execution through the template runtime"
+        year: 2026
+        cves: [CVE-2026-61511]
+        note: >-
+          Critical (9.3). A visitor can run PHP code through the public ajax/render
+          route. Fixed in 6.2.2. The record lists 5.x through 5.7.5 as affected and no
+          fix for it. Exploit code has been public since 27 July 2026. Not in CISA KEV,
+          and no attack is confirmed by CISA, the vendor, a CERT or an incident
+          responder. Found on 31 December 2026 by going back over this year's flaws with
+          a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2020
         cves: [CVE-2019-16759, CVE-2020-17496]
@@ -8310,6 +8536,18 @@ components:
     cve_watch: false
     notices_names: []
     incidents:
+      - name: "PAM conversation login bypass"
+        year: 2026
+        cves: [CVE-2026-156569]
+        note: >-
+          Critical (9.3). Spaces in the host header or user name make a failed login
+          read as a successful one, which gives a root session. Only servers with both
+          PAM conversation logins (pam_conv=1) and PAM-only users (pamany) switched on
+          are exposed; neither is on by default. Fixed in 2.690 (25 December 2026).
+          Exploit code is public. Not in CISA KEV, and no attack is confirmed by CISA,
+          the vendor, a CERT or an incident responder. Found on 31 December 2026 by
+          going back over this year's flaws with a public exploit.
+        trackers: []
       - name: "Exploited flaws (CISA KEV)"
         year: 2019
         cves: [CVE-2019-15107]

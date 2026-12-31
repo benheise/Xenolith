@@ -2405,3 +2405,60 @@ candidates:
     sources:
       - https://www.cve.org/CVERecord?id=CVE-2026-160955
       - https://www.cve.org/CVERecord?id=CVE-2026-162589
+
+  # Found on 31 December 2026 by `python -m xenolith sweep`: a public exploit exists, but these are open-source servers,
+  # which need exploitation (CONTRIBUTING.md).
+  - id: langflow-2026-public-exploits
+    name: "Langflow flaws of 2026 with a public exploit and no reported attack"
+    cves: [CVE-2026-93680, CVE-2026-93674, CVE-2026-10134, CVE-2026-9103, CVE-2026-8505, CVE-2026-27966]
+    component: langflow
+    status: not-exploited
+    why: >-
+      Critical (9.8 to 10.0) and open without a login according to their records, with a Nuclei template or a Metasploit
+      module. Langflow counts as an open-source server, which needs exploitation. None is in CISA KEV or in VulnCheck's
+      list of attacked Langflow flaws (its post "Pwning the AI stack"), and a search on 31 December 2026 found no report.
+      1.13.0 or later fixes all six.
+    recheck: >-
+      CISA KEV, or a vendor, national CERT, incident responder or decoy operator that names one of them as attacked.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.vulncheck.com/blog/pwning-the-ai-stack
+      - https://www.ibm.com/support/pages/node/7294467
+
+  - id: langflow-vulncheck-reported
+    name: "Langflow flaws that VulnCheck's table calls exploited"
+    cves: [CVE-2024-37014, CVE-2026-21445, CVE-2026-33497, CVE-2026-55450]
+    component: langflow
+    status: needs-decision
+    why: >-
+      VulnCheck's post of 2026 lists them as reported exploited in the wild, but says nothing about who saw it or on
+      what; only three other flaws in the table are tied to its own decoys. CrowdSec says its sensors saw CVE-2026-21445 used
+      from 9 April 2026 and attempts on CVE-2026-33497 from 19 August. None is in CISA KEV.
+    recheck: >-
+      Ben: does an entry in VulnCheck's list count without a description of the attack? If so, add them to `langflow`.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.vulncheck.com/blog/pwning-the-ai-stack
+      - https://www.crowdsec.net/vulntracking-report/cve-2026-21445-langflow-authentication-bypass-exploitation
+      - https://www.crowdsec.net/vulntracking-report/cve-2026-33497-langflow-path-traversal
+
+  - id: servers-2026-public-exploits
+    name: "Cacti, LiteLLM and OpenEMR flaws of 2026 with a public exploit and no reported attack"
+    cves: [CVE-2026-39938, CVE-2026-49468, CVE-2026-24898]
+    status: not-exploited
+    why: >-
+      Critical and open without a login, each with a public Nuclei template: Cacti CVE-2026-39938 (fixed in 1.2.31),
+      LiteLLM CVE-2026-49468 (fixed in 1.84.0) and OpenEMR CVE-2026-24898 (fixed in 8.0.0). They are open-source
+      servers, which need exploitation. None is in CISA KEV, and no attack is confirmed by a vendor, a CERT or an incident
+      responder. (Previdian's sensors are said to have seen the Cacti flaw; sensor counts set no level.) OpenEMR's needs the
+      MedEx service switched on.
+    recheck: >-
+      CISA KEV, or a vendor, national CERT, incident responder or decoy operator that names one of them as attacked.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://github.com/Cacti/cacti/security/advisories/GHSA-rm7p-qcqm-x5m6
+      - https://github.com/BerriAI/litellm/security/advisories/GHSA-4xpc-pv4p-pm3w
+      - https://github.com/openemr/openemr/security/advisories/GHSA-qwff-3mw7-7rc7

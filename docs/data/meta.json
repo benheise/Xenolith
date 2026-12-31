@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31T15:21:10Z",
+ "built": "2026-12-31T17:14:59Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -178,6 +178,18 @@
      8
     ]
    },
+   "role": [
+    "server",
+    "library"
+   ],
+   "steps": {
+    "before": "Isolate affected servers, or have the firewall in front close the service or admit only your own addresses. Microsoft also publishes Azure WAF rules for this flaw.",
+    "after": "Keep watching the server after it is back: the NCSC advises continuous threat hunting, and replacing an affected system with a new one where possible.",
+    "src": [
+     "https://www.ncsc.gov.uk/news/active-exploitation-of-vulnerability-affecting-microsoft-net-framework-aspnet"
+    ],
+    "on": "2026-12-31"
+   },
    "rep": "2026-12-11",
    "st": {
     "a": 3,
@@ -309,6 +321,18 @@
     "score": 10.0,
     "version": "4.0",
     "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+   },
+   "role": [
+    "server"
+   ],
+   "steps": {
+    "before": "Have the proxy in front reject POST bodies with the JSON keys standard_callback_dynamic_params, gcs_path_service_account, callbacks, success_callback or failure_callback, let LiteLLM connect out only to your model providers, and keep it off the public internet. Only proxies with an Enterprise licence are affected.",
+    "after": "The flaw can hand over the master key and the provider API keys held in the environment. To change the master key, back up the database and follow LiteLLM's rotation guide. Never add or change LITELLM_SALT_KEY by itself: that makes the stored credentials unreadable.",
+    "src": [
+     "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+     "https://docs.litellm.ai/docs/proxy/master_key_rotations"
+    ],
+    "on": "2026-12-31"
    },
    "rep": "2026-12-22",
    "st": {
@@ -450,6 +474,16 @@
     "due": "2026-12-14"
    },
    "sight30": 30,
+   "role": [
+    "library"
+   ],
+   "steps": {
+    "before": "Only development servers opened to the network (--host or server.host) are affected. The advisory names no workaround.",
+    "src": [
+     "https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7"
+    ],
+    "on": "2026-12-31"
+   },
    "st": {
     "a": 13,
     "f": 5,
@@ -597,6 +631,17 @@
     "due": "2026-12-19"
    },
    "sight30": 3,
+   "role": [
+    "server",
+    "library"
+   ],
+   "steps": {
+    "before": "Have the proxy in front drop outside requests that carry the x-middleware-subrequest header.",
+    "src": [
+     "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw"
+    ],
+    "on": "2026-12-31"
+   },
    "st": {
     "f": 1,
     "n": 28
@@ -733,6 +778,16 @@
     "due": "2026-12-19"
    },
    "sight30": 2,
+   "role": [
+    "edge"
+   ],
+   "steps": {
+    "before": "Cisco says there is no workaround: install the fixed release.",
+    "src": [
+     "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV"
+    ],
+    "on": "2026-12-31"
+   },
    "rep": "2026-12-16",
    "st": {
     "f": 15,
@@ -898,6 +953,16 @@
     "version": "3.1",
     "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
    },
+   "role": [
+    "library"
+   ],
+   "steps": {
+    "before": "Keycloak's example, on Red Hat's advice: start the Java process with -XX:-UseBASE64Intrinsics, restart it, and check with jcmd that the running process reports the flag as false.",
+    "src": [
+     "https://www.keycloak.org/2026/11/java4shell-vulnerability-cve-2026-114938"
+    ],
+    "on": "2026-12-31"
+   },
    "rep": "2026-11-17",
    "st": {
     "a": 98,
@@ -1050,6 +1115,9 @@
     "due": "2026-12-19"
    },
    "sight30": 3,
+   "role": [
+    "server"
+   ],
    "st": {
     "a": 2,
     "f": 37,
@@ -1197,6 +1265,17 @@
     "due": "2026-12-26"
    },
    "sight30": 3,
+   "role": [
+    "server"
+   ],
+   "steps": {
+    "before": "Delete mt-wizard.cgi from the server. It is needed only for the first installation.",
+    "src": [
+     "https://movabletype.org/news/2026/12/mt-932-released.html",
+     "https://jvn.jp/en/jp/JVN47533099/"
+    ],
+    "on": "2026-12-31"
+   },
    "st": {
     "a": 1
    },
@@ -1341,6 +1420,10 @@
     "due": "2026-12-12"
    },
    "sight30": 2,
+   "role": [
+    "server",
+    "endpoint"
+   ],
    "st": {
     "a": 11,
     "f": 85,
@@ -1480,6 +1563,9 @@
     "due": "2026-12-19"
    },
    "sight30": 3,
+   "role": [
+    "server"
+   ],
    "st": {
     "a": 12,
     "f": 20,
@@ -1653,6 +1739,10 @@
     "version": "4.0",
     "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
    },
+   "role": [
+    "edge",
+    "server"
+   ],
    "rep": "2026-11-26",
    "st": {
     "a": 38,
@@ -1795,6 +1885,9 @@
     "due": "2026-12-19"
    },
    "sight30": 3,
+   "role": [
+    "edge"
+   ],
    "st": {
     "f": 5
    },
@@ -1940,6 +2033,16 @@
     "due": "2026-12-18"
    },
    "sight30": 2,
+   "role": [
+    "server"
+   ],
+   "steps": {
+    "before": "Broadcom lists no workaround: install the fixed version.",
+    "src": [
+     "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626"
+    ],
+    "on": "2026-12-31"
+   },
    "rep": "2026-11-25",
    "st": {
     "f": 5,
@@ -2068,6 +2171,17 @@
     "due": "2027-01-02"
    },
    "sight30": 2,
+   "role": [
+    "server"
+   ],
+   "steps": {
+    "before": "Block all access from the internet, including through reverse proxies, and let only trusted users and devices reach the server. PaperCut has no fix for 24.x and older.",
+    "after": "Check every installation, also one that is already updated: unknown accounts, names that imitate an administrator's, changed administrator rights, a new \"Scan to Archive\" action, a server called pcsite, unknown devices, plug-ins in server/lib-ext, a missing or shortened server.log. If you find signs, PaperCut says to secure the backups, wipe and rebuild the application server, and restore a backup from before them.",
+    "src": [
+     "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/"
+    ],
+    "on": "2026-12-31"
+   },
    "st": {
     "f": 1,
     "n": 2
@@ -2197,6 +2311,10 @@
     "due": "2026-12-20"
    },
    "sight30": 2,
+   "role": [
+    "edge",
+    "server"
+   ],
    "st": {
     "a": 1
    },
@@ -2940,6 +3058,286 @@
    "cvss": 10.0
   }
  ],
+ "unpatched": {
+  "from": 15,
+  "to": 90,
+  "rows": [
+   {
+    "c": "php",
+    "v": "CVE-2026-109619",
+    "more": 1,
+    "head": [
+     "PHP runtime",
+     "PHP2Shell"
+    ],
+    "since": "2026-10-26",
+    "kev": true,
+    "points": 66.3,
+    "t": 72,
+    "u": 254,
+    "n": 1026,
+    "role": [
+     "server",
+     "library"
+    ]
+   },
+   {
+    "c": "brotli",
+    "v": "CVE-2026-111497",
+    "more": 0,
+    "head": [
+     "Google Brotli",
+     "Brotli decoder RCE"
+    ],
+    "since": "2026-10-27",
+    "kev": true,
+    "points": 64.6,
+    "t": 65,
+    "u": 90,
+    "n": 421,
+    "role": [
+     "library"
+    ]
+   },
+   {
+    "c": "ruby",
+    "v": "CVE-2026-97229",
+    "more": 0,
+    "head": [
+     "Ruby",
+     "Regexp compiler integer overflow, exploited through GitLab"
+    ],
+    "since": "2026-10-29",
+    "kev": true,
+    "points": 59.1,
+    "t": 59,
+    "u": 2,
+    "n": 63,
+    "role": [
+     "library"
+    ]
+   },
+   {
+    "c": "linux-kernel",
+    "v": "CVE-2026-46300",
+    "more": 0,
+    "head": [
+     "Linux kernel",
+     "Missing initialization of a variable"
+    ],
+    "since": "2026-10-28",
+    "kev": true,
+    "points": 57.2,
+    "t": 57,
+    "u": 10,
+    "n": 102,
+    "role": [
+     "server",
+     "endpoint"
+    ]
+   },
+   {
+    "c": "bind",
+    "v": "CVE-2015-5477",
+    "more": 0,
+    "head": [
+     "ISC BIND",
+     "Data Processing Errors"
+    ],
+    "since": "2026-10-08",
+    "kev": true,
+    "points": 57.0,
+    "t": 57,
+    "u": 4,
+    "n": 40,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "synology-dsm",
+    "v": "CVE-2024-10441",
+    "more": 0,
+    "head": [
+     "Synology DiskStation Manager",
+     "DiskStation Manager Improper Encoding or Escaping of Output"
+    ],
+    "since": "2026-11-18",
+    "kev": true,
+    "points": 56.7,
+    "t": 66,
+    "u": 0,
+    "n": 2,
+    "rw": true,
+    "role": [
+     "device"
+    ]
+   },
+   {
+    "c": "axis1",
+    "v": "CVE-2026-90436",
+    "more": 0,
+    "head": [
+     "Apache Axis 1.x",
+     "Axis 1.x SOAP fault class instantiation RCE"
+    ],
+    "since": "2026-11-18",
+    "kev": true,
+    "points": 54.8,
+    "t": 64,
+    "u": 2,
+    "n": 5,
+    "role": [
+     "library"
+    ]
+   },
+   {
+    "c": "iis",
+    "v": "CVE-2026-105519",
+    "more": 0,
+    "head": [
+     "Microsoft IIS and HTTP.sys",
+     "Path-equivalence access bypass"
+    ],
+    "since": "2026-12-10",
+    "kev": true,
+    "points": 54.1,
+    "t": 75,
+    "u": 1,
+    "n": 79,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "vcenter",
+    "v": "CVE-2026-123890",
+    "more": 0,
+    "head": [
+     "VMware vCenter",
+     "vCenter 2026 exploited flaws"
+    ],
+    "since": "2026-11-20",
+    "kev": true,
+    "points": 53.2,
+    "t": 64,
+    "u": 0,
+    "n": 6,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "kev-openbsd-openssh",
+    "v": "CVE-2026-123158",
+    "more": 0,
+    "head": [
+     "OpenBSD OpenSSH",
+     "Unexpected Status Code or Return Value"
+    ],
+    "since": "2026-11-09",
+    "kev": true,
+    "points": 52.9,
+    "t": 57,
+    "u": 1,
+    "n": 39,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "fortimanager",
+    "v": "CVE-2026-147577",
+    "more": 0,
+    "head": [
+     "Fortinet FortiManager and FortiAnalyzer",
+     "Administrative interface authentication bypass"
+    ],
+    "since": "2026-12-10",
+    "kev": true,
+    "points": 52.4,
+    "t": 74,
+    "u": 0,
+    "n": 4,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "f5-tmm",
+    "v": "CVE-2026-145717",
+    "more": 0,
+    "head": [
+     "F5 BIG-IP TMM",
+     "BIG-IP APM VDI code injection"
+    ],
+    "since": "2026-12-09",
+    "kev": true,
+    "points": 52.2,
+    "t": 73,
+    "u": 0,
+    "n": 4,
+    "role": [
+     "edge"
+    ]
+   },
+   {
+    "c": "iis",
+    "v": "CVE-2026-145705",
+    "more": 0,
+    "head": [
+     "Microsoft IIS and HTTP.sys",
+     "IIS2Bleed"
+    ],
+    "since": "2026-12-16",
+    "kev": true,
+    "points": 52.2,
+    "t": 77,
+    "u": 0,
+    "n": 70,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "kev-proftpd",
+    "v": "CVE-2015-3306",
+    "more": 0,
+    "head": [
+     "ProFTPD",
+     "Improper Access Control"
+    ],
+    "since": "2026-10-08",
+    "kev": true,
+    "points": 51.9,
+    "t": 52,
+    "u": 0,
+    "n": 2,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "windows",
+    "v": "CVE-2026-96951",
+    "more": 0,
+    "head": [
+     "Microsoft Windows and Windows Server",
+     "Command injection"
+    ],
+    "since": "2026-10-13",
+    "kev": true,
+    "points": 51.9,
+    "t": 52,
+    "u": 0,
+    "n": 30,
+    "role": [
+     "server",
+     "endpoint"
+    ]
+   }
+  ]
+ },
  "scoring": {
   "version": "1.4",
   "shadow": null,
@@ -3321,8 +3719,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38258,
-  "products_with_data": 11394,
+  "assertions": 38297,
+  "products_with_data": 11406,
   "inventories": 627,
   "inventory_components": 520520,
   "cpe_linked_clusters": 28,
@@ -3376,9 +3774,9 @@
     "NCSC-NL": "2026-12-31"
    }
   },
-  "spine_only_shown": 10957,
+  "spine_only_shown": 10954,
   "components": 580,
-  "scored_cves": 2033,
+  "scored_cves": 2057,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -3388,6 +3786,10 @@
    "name": "PHP runtime",
    "upstream": "https://github.com/php/php-src",
    "purl": "pkg:github/php/php-src",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "cpe:2.3:a:php:php",
    "aliases": [
     "php-src",
@@ -3588,6 +3990,9 @@
    "name": "Google Brotli (C library)",
    "upstream": "https://github.com/google/brotli",
    "purl": "pkg:github/google/brotli",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:google:brotli",
    "aliases": [
     "libbrotli",
@@ -3657,6 +4062,9 @@
    "name": "React Server Components",
    "upstream": "https://github.com/facebook/react",
    "purl": "pkg:npm/react-server-dom-webpack",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [
     "react2shell",
@@ -3900,6 +4308,9 @@
    "name": "Vite (JavaScript build tool and development server)",
    "upstream": "https://vite.dev/",
    "purl": "pkg:npm/vite",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:vitejs:vite",
    "aliases": [
     "vitejs",
@@ -4040,6 +4451,9 @@
    "name": "Apache Log4j 2 (log4j-core)",
    "upstream": "https://logging.apache.org/log4j/2.x/",
    "purl": "pkg:maven/org.apache.logging.log4j/log4j-core",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:log4j",
    "aliases": [
     "log4j",
@@ -4174,6 +4588,9 @@
    "name": "Apache Log4j 1.x",
    "upstream": "https://logging.apache.org/log4j/1.x/",
    "purl": "pkg:maven/log4j/log4j",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:log4j",
    "aliases": [
     "log4j1",
@@ -4224,6 +4641,9 @@
    "name": "XZ Utils / liblzma",
    "upstream": "https://github.com/tukaani-project/xz",
    "purl": "pkg:github/tukaani-project/xz",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:tukaani:xz",
    "aliases": [
     "liblzma",
@@ -4270,6 +4690,9 @@
    "name": "OpenSSH (portable)",
    "upstream": "https://www.openssh.com/",
    "purl": "pkg:github/openssh/openssh-portable",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:openbsd:openssh",
    "aliases": [
     "sshd",
@@ -4318,6 +4741,9 @@
    "name": "libwebp",
    "upstream": "https://chromium.googlesource.com/webm/libwebp",
    "purl": "pkg:github/webmproject/libwebp",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:webmproject:libwebp",
    "aliases": [
     "webp"
@@ -4371,6 +4797,9 @@
    "name": "curl / libcurl",
    "upstream": "https://curl.se/",
    "purl": "pkg:github/curl/curl",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:haxx:curl",
    "aliases": [
     "libcurl"
@@ -4419,6 +4848,9 @@
    "name": "OpenSSL",
    "upstream": "https://www.openssl.org/",
    "purl": "pkg:github/openssl/openssl",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:openssl:openssl",
    "aliases": [
     "libssl",
@@ -4537,6 +4969,9 @@
    "name": "Spring Framework",
    "upstream": "https://spring.io/projects/spring-framework",
    "purl": "pkg:maven/org.springframework/spring-beans",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:vmware:spring_framework",
    "aliases": [
     "spring4shell",
@@ -4594,6 +5029,9 @@
    "name": "Apache Commons Text",
    "upstream": "https://commons.apache.org/proper/commons-text/",
    "purl": "pkg:maven/org.apache.commons/commons-text",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:commons_text",
    "aliases": [
     "text4shell"
@@ -4641,6 +5079,9 @@
    "name": "GNU C Library (glibc)",
    "upstream": "https://www.gnu.org/software/libc/",
    "purl": "pkg:github/bminor/glibc",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:gnu:glibc",
    "aliases": [
     "libc",
@@ -4692,6 +5133,10 @@
    "name": "Microsoft .NET Framework",
    "upstream": "https://msrc.microsoft.com/update-guide",
    "purl": "pkg:generic/dotnet-framework",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "cpe:2.3:a:microsoft:.net_framework",
    "aliases": [
     "netfx",
@@ -4774,6 +5219,9 @@
    "name": "Microsoft IIS and HTTP.sys (Windows web server stack)",
    "upstream": "https://msrc.microsoft.com/update-guide",
    "purl": "pkg:generic/microsoft-iis",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:microsoft:internet_information_services",
    "aliases": [
     "internet information services",
@@ -4874,6 +5322,10 @@
    "name": "ASP.NET on .NET Framework (System.Web)",
    "upstream": "https://learn.microsoft.com/aspnet/overview",
    "purl": "pkg:generic/aspnet-framework",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "cpe:2.3:a:microsoft:asp.net",
    "aliases": [
     "classic asp.net",
@@ -4907,6 +5359,10 @@
    "name": "CODESYS Control runtime",
    "upstream": "https://www.codesys.com/security/security-reports/",
    "purl": "pkg:generic/codesys-control",
+   "role": [
+    "library",
+    "device"
+   ],
    "cpe": "cpe:2.3:a:codesys:control_runtime_system_toolkit",
    "aliases": [
     "codesys runtime",
@@ -4962,6 +5418,9 @@
    "name": "Django",
    "upstream": "https://www.djangoproject.com/weblog/",
    "purl": "pkg:pypi/django",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:djangoproject:django",
    "aliases": [
     "python-django"
@@ -5025,6 +5484,9 @@
    "name": "OpenJDK / HotSpot Java runtime (JDK, JRE)",
    "upstream": "https://openjdk.org/",
    "purl": "pkg:github/openjdk/jdk",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:oracle:openjdk",
    "aliases": [
     "java4shell",
@@ -5152,6 +5614,10 @@
    "name": "nginx",
    "upstream": "https://nginx.org/",
    "purl": "pkg:generic/nginx",
+   "role": [
+    "edge",
+    "server"
+   ],
    "cpe": "cpe:2.3:a:f5:nginx",
    "aliases": [
     "nginx open source",
@@ -5297,6 +5763,9 @@
    "name": "Apache Tomcat",
    "upstream": "https://tomcat.apache.org/",
    "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:apache:tomcat",
    "aliases": [
     "tomcat-embed-core",
@@ -5613,6 +6082,10 @@
    "name": "sudo",
    "upstream": "https://www.sudo.ws/",
    "purl": "pkg:generic/sudo",
+   "role": [
+    "server",
+    "endpoint"
+   ],
    "cpe": "cpe:2.3:a:sudo_project:sudo",
    "aliases": [
     "Baron Samedit"
@@ -5692,6 +6165,9 @@
    "name": "jQuery",
    "upstream": "https://jquery.com/",
    "purl": "pkg:npm/jquery",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:jquery:jquery",
    "aliases": [
     "jquery.min.js"
@@ -5744,6 +6220,9 @@
    "name": "Erlang/OTP",
    "upstream": "https://www.erlang.org/",
    "purl": "pkg:github/erlang/otp",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:erlang:erlang/otp",
    "aliases": [
     "erlang",
@@ -5805,6 +6284,9 @@
    "name": "Apache ActiveMQ (Classic)",
    "upstream": "https://activemq.apache.org/",
    "purl": "pkg:maven/org.apache.activemq/activemq-client",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:apache:activemq",
    "aliases": [
     "activemq-client",
@@ -5928,6 +6410,9 @@
    "name": "Apache Struts 2",
    "upstream": "https://struts.apache.org/",
    "purl": "pkg:maven/org.apache.struts/struts2-core",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:struts",
    "aliases": [
     "struts2-core",
@@ -6158,6 +6643,9 @@
    "name": "Apache HTTP Server",
    "upstream": "https://httpd.apache.org/",
    "purl": "pkg:generic/httpd",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:apache:http_server",
    "aliases": [
     "httpd",
@@ -6346,6 +6834,10 @@
    "name": "Squid caching proxy",
    "upstream": "https://www.squid-cache.org/",
    "purl": "pkg:generic/squid",
+   "role": [
+    "edge",
+    "server"
+   ],
    "cpe": "cpe:2.3:a:squid-cache:squid",
    "aliases": [
     "squid-cache",
@@ -6396,6 +6888,9 @@
    "name": "Apache Axis 1.x (SOAP engine)",
    "upstream": "https://axis.apache.org/axis/",
    "purl": "pkg:maven/org.apache.axis/axis",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:axis",
    "aliases": [
     "axis 1.4",
@@ -6452,6 +6947,9 @@
    "name": "zlib",
    "upstream": "https://zlib.net/",
    "purl": "pkg:generic/zlib",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:zlib:zlib",
    "aliases": [
     "libz",
@@ -6502,6 +7000,9 @@
    "name": "Expat (libexpat)",
    "upstream": "https://libexpat.github.io/",
    "purl": "pkg:generic/expat",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:libexpat_project:libexpat",
    "aliases": [
     "libexpat",
@@ -6577,6 +7078,9 @@
    "name": "FreeType",
    "upstream": "https://freetype.org/",
    "purl": "pkg:generic/freetype",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:freetype:freetype",
    "aliases": [
     "freetype2",
@@ -6656,6 +7160,9 @@
    "name": "libssh",
    "upstream": "https://www.libssh.org/",
    "purl": "pkg:generic/libssh",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:libssh:libssh",
    "aliases": [],
    "keywords": [],
@@ -6707,6 +7214,10 @@
    "name": "rsync",
    "upstream": "https://rsync.samba.org/",
    "purl": "pkg:generic/rsync",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "cpe:2.3:a:samba:rsync",
    "aliases": [],
    "keywords": [],
@@ -6753,6 +7264,9 @@
    "name": "Samba",
    "upstream": "https://www.samba.org/",
    "purl": "pkg:generic/samba",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:samba:samba",
    "aliases": [],
    "keywords": [],
@@ -6909,6 +7423,9 @@
    "name": "dnsmasq",
    "upstream": "https://thekelleys.org.uk/dnsmasq/doc.html",
    "purl": "pkg:generic/dnsmasq",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:thekelleys:dnsmasq",
    "aliases": [],
    "keywords": [],
@@ -6958,6 +7475,9 @@
    "name": "libvpx",
    "upstream": "https://chromium.googlesource.com/webm/libvpx",
    "purl": "pkg:generic/libvpx",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:webmproject:libvpx",
    "aliases": [],
    "keywords": [],
@@ -7011,6 +7531,9 @@
    "name": "SnakeYAML",
    "upstream": "https://bitbucket.org/snakeyaml/snakeyaml",
    "purl": "pkg:maven/org.yaml/snakeyaml",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:snakeyaml_project:snakeyaml",
    "aliases": [],
    "keywords": [],
@@ -7058,6 +7581,9 @@
    "name": "jackson-databind",
    "upstream": "https://github.com/FasterXML/jackson-databind",
    "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:fasterxml:jackson-databind",
    "aliases": [],
    "keywords": [],
@@ -7138,6 +7664,9 @@
    "name": "Apache Commons Collections",
    "upstream": "https://commons.apache.org/proper/commons-collections/",
    "purl": "pkg:maven/commons-collections/commons-collections",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:commons_collections",
    "aliases": [],
    "keywords": [],
@@ -7189,6 +7718,9 @@
    "name": "XStream",
    "upstream": "https://x-stream.github.io/",
    "purl": "pkg:maven/com.thoughtworks.xstream/xstream",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:xstream:xstream",
    "aliases": [],
    "keywords": [],
@@ -7241,6 +7773,10 @@
    "name": "H2 Database Engine",
    "upstream": "https://h2database.com/",
    "purl": "pkg:maven/com.h2database/h2",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "cpe:2.3:a:h2database:h2",
    "aliases": [],
    "keywords": [],
@@ -7288,6 +7824,9 @@
    "name": "Apache Commons Configuration",
    "upstream": "https://commons.apache.org/proper/commons-configuration/",
    "purl": "pkg:maven/org.apache.commons/commons-configuration2",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:commons_configuration",
    "aliases": [],
    "keywords": [],
@@ -7335,6 +7874,9 @@
    "name": "PostgreSQL JDBC Driver (pgjdbc)",
    "upstream": "https://jdbc.postgresql.org/",
    "purl": "pkg:maven/org.postgresql/postgresql",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:postgresql:postgresql_jdbc_driver",
    "aliases": [],
    "keywords": [],
@@ -7431,6 +7973,9 @@
    "name": "Apache Tika",
    "upstream": "https://tika.apache.org/",
    "purl": "pkg:maven/org.apache.tika/tika-core",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:tika",
    "aliases": [],
    "keywords": [],
@@ -7479,6 +8024,9 @@
    "name": "Apache Commons FileUpload",
    "upstream": "https://commons.apache.org/proper/commons-fileupload/",
    "purl": "pkg:maven/commons-fileupload/commons-fileupload",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:commons_fileupload",
    "aliases": [],
    "keywords": [],
@@ -7524,6 +8072,10 @@
    "name": "Net-SNMP",
    "upstream": "https://www.net-snmp.org/",
    "purl": "pkg:generic/net-snmp",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "cpe:2.3:a:net-snmp:net-snmp",
    "aliases": [],
    "keywords": [],
@@ -7571,6 +8123,9 @@
    "name": "Apache Commons BeanUtils",
    "upstream": "https://commons.apache.org/proper/commons-beanutils/",
    "purl": "pkg:maven/commons-beanutils/commons-beanutils",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:commons_beanutils",
    "aliases": [],
    "keywords": [],
@@ -7653,6 +8208,9 @@
    "name": "Apache Groovy",
    "upstream": "https://groovy-lang.org/",
    "purl": "pkg:maven/org.codehaus.groovy/groovy",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:groovy",
    "aliases": [],
    "keywords": [],
@@ -7700,6 +8258,9 @@
    "name": "Spring Security",
    "upstream": "https://spring.io/projects/spring-security",
    "purl": "pkg:maven/org.springframework.security/spring-security-core",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:vmware:spring_security",
    "aliases": [],
    "keywords": [],
@@ -7755,6 +8316,9 @@
    "name": "Ghostscript",
    "upstream": "https://www.ghostscript.com/",
    "purl": "pkg:generic/ghostscript",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:artifex:ghostscript",
    "aliases": [],
    "keywords": [],
@@ -7840,6 +8404,9 @@
    "name": "ImageMagick",
    "upstream": "https://imagemagick.org/",
    "purl": "pkg:generic/imagemagick",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:imagemagick:imagemagick",
    "aliases": [],
    "keywords": [],
@@ -7926,6 +8493,9 @@
    "name": "F5 Traffic Management Microkernel (TMM)",
    "upstream": "https://my.f5.com/manage/s/article/K44525501",
    "purl": "pkg:generic/f5-tmm",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:a:f5:big-ip",
    "aliases": [
     "tmm",
@@ -8043,6 +8613,9 @@
    "name": "F5 BIG-IP and BIG-IQ management interface (iControl REST, Configuration utility)",
    "upstream": "https://clouddocs.f5.com/api/icontrol-rest/",
    "purl": "pkg:generic/f5-control-plane",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:a:f5:big-ip_configuration_utility",
    "aliases": [
     "icontrol",
@@ -8105,6 +8678,9 @@
    "name": "Oracle Database Server",
    "upstream": "https://www.oracle.com/database/",
    "purl": "pkg:generic/oracle-database",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:oracle:database_server",
    "aliases": [
     "oracle db",
@@ -8147,6 +8723,9 @@
    "name": "Citrix NetScaler (ADC and Gateway firmware)",
    "upstream": "https://support.citrix.com/",
    "purl": "pkg:generic/netscaler",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:a:citrix:netscaler_application_delivery_controller",
    "aliases": [
     "netscaler adc",
@@ -8269,6 +8848,9 @@
    "name": "Fortinet FortiOS (shared code in FortiProxy, FortiSwitchManager and others)",
    "upstream": "https://fortiguard.fortinet.com/psirt",
    "purl": "pkg:generic/fortios",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:o:fortinet:fortios",
    "aliases": [
     "fortigate",
@@ -8395,6 +8977,9 @@
    "name": "Fortinet FortiManager and FortiAnalyzer (shared management codebase)",
    "upstream": "https://fortiguard.fortinet.com/psirt",
    "purl": "pkg:generic/fortimanager",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:fortinet:fortimanager",
    "aliases": [
     "fortianalyzer",
@@ -8463,6 +9048,9 @@
    "name": "Fortinet FortiMail, FortiVoice, FortiRecorder and FortiNDR (shared appliance codebase)",
    "upstream": "https://fortiguard.fortinet.com/psirt",
    "purl": "pkg:generic/fortimail",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:a:fortinet:fortimail",
    "aliases": [
     "fortivoice",
@@ -8524,6 +9112,9 @@
    "name": "Palo Alto Networks PAN-OS",
    "upstream": "https://security.paloaltonetworks.com/",
    "purl": "pkg:generic/pan-os",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:o:paloaltonetworks:pan-os",
    "aliases": [
     "panos",
@@ -8611,6 +9202,9 @@
    "name": "Cisco Secure Firewall ASA (also inside FTD)",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-asa",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:a:cisco:adaptive_security_appliance_software",
    "aliases": [
     "asa",
@@ -8709,6 +9303,9 @@
    "name": "Cisco IOS and IOS XE",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-ios-xe",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:o:cisco:ios_xe",
    "aliases": [
     "ios",
@@ -8861,6 +9458,9 @@
    "name": "Cisco Catalyst SD-WAN control components",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-sdwan",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:a:cisco:catalyst_sd-wan_manager",
    "aliases": [
     "vmanage",
@@ -8928,6 +9528,9 @@
    "name": "Cisco AsyncOS (Secure Email Gateway, Secure Email and Web Manager)",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-asyncos",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:o:cisco:asyncos",
    "aliases": [
     "asyncos",
@@ -8936,6 +9539,15 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Hardening release of September 2026 (improper neutralization)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-76443"
+     ],
+     "note": "Critical (9.8). One CVE for a group of injection flaws that Cisco found in its own review of Secure Email Gateway and Secure Email and Web Manager. Cisco says that two flaws covered by the same advisory are exploited; those have CVEs and entries of their own, one of them the SQL injection CVE-2026-76461. Fixed in AsyncOS 15.5.5 and 16.5; no workaround. A Metasploit module names this CVE. Not in CISA KEV. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Anti-Spam engine email-header code injection",
      "year": 2026,
@@ -8976,14 +9588,14 @@
     }
    ],
    "kev": 4,
-   "assertions": 14,
+   "assertions": 16,
    "products": 5,
    "stated": 5,
    "vex": true,
-   "contains": 11,
+   "contains": 13,
    "in_range": 0,
    "verdicts": {
-    "fixed": 11,
+    "fixed": 13,
     "not_affected": 2,
     "unknown": 1
    },
@@ -8996,6 +9608,9 @@
    "name": "VMware vCenter",
    "upstream": "https://support.broadcom.com/web/ecx/security-advisory?segment=VC",
    "purl": "pkg:generic/vmware-vcenter",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:vmware:vcenter_server",
    "aliases": [
     "vcenter server",
@@ -9003,6 +9618,15 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "vmdir authentication bypass of July 2026 (VMSA-2026-0006)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-59309"
+     ],
+     "note": "Critical (9.8). The first of the year's login bypasses in the VMware Directory Service, published on 29 July 2026 together with CVE-2026-59310, which CISA lists as exploited. Anyone with network access to vCenter can use it. Fixed in 8.0 U3k and U2f, 9.0.2.0100 and 9.1.0.0300. No workaround. A public Nuclei template targets it; it is not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "vCenter 2026 exploited flaws",
      "year": 2026,
@@ -9083,15 +9707,15 @@
     }
    ],
    "kev": 15,
-   "assertions": 39,
+   "assertions": 44,
    "products": 6,
    "stated": 6,
    "vex": true,
-   "contains": 38,
+   "contains": 43,
    "in_range": 0,
    "verdicts": {
     "not_affected": 1,
-    "fixed": 38
+    "fixed": 43
    },
    "exploitation": {
     "exploited": 1
@@ -9102,6 +9726,9 @@
    "name": "Apache Struts 1",
    "upstream": "https://struts.apache.org/struts1eol-announcement.html",
    "purl": "pkg:maven/struts/struts",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:struts",
    "aliases": [],
    "keywords": [],
@@ -9150,6 +9777,9 @@
    "name": "Spring Cloud Function",
    "upstream": "https://spring.io/projects/spring-cloud-function",
    "purl": "pkg:maven/org.springframework.cloud/spring-cloud-function-context",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:vmware:spring_cloud_function",
    "aliases": [],
    "keywords": [],
@@ -9202,6 +9832,9 @@
    "name": "Spring Cloud Config Server",
    "upstream": "https://spring.io/projects/spring-cloud-config",
    "purl": "pkg:maven/org.springframework.cloud/spring-cloud-config-server",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:vmware:spring_cloud_config",
    "aliases": [],
    "keywords": [],
@@ -9253,6 +9886,9 @@
    "name": "Spring Data Commons",
    "upstream": "https://spring.io/projects/spring-data",
    "purl": "pkg:maven/org.springframework.data/spring-data-commons",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:pivotal_software:spring_data_commons",
    "aliases": [],
    "keywords": [],
@@ -9309,6 +9945,9 @@
    "name": "Chromium (browser engine: V8, Blink, Skia, ANGLE)",
    "upstream": "https://www.chromium.org/",
    "purl": "pkg:generic/chromium",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "cpe:2.3:a:google:chrome",
    "aliases": [],
    "keywords": [
@@ -10249,6 +10888,9 @@
    "name": "Elasticsearch",
    "upstream": "https://www.elastic.co/elasticsearch",
    "purl": "pkg:maven/org.elasticsearch/elasticsearch",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:elastic:elasticsearch",
    "aliases": [],
    "keywords": [],
@@ -10316,6 +10958,9 @@
    "name": "Kibana",
    "upstream": "https://www.elastic.co/kibana",
    "purl": "pkg:generic/kibana",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:elastic:kibana",
    "aliases": [],
    "keywords": [],
@@ -10370,6 +11015,9 @@
    "name": "ISC BIND",
    "upstream": "https://www.isc.org/bind/",
    "purl": "pkg:generic/bind",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:isc:bind",
    "aliases": [],
    "keywords": [],
@@ -10407,6 +11055,10 @@
    "name": "GNU InetUtils",
    "upstream": "https://www.gnu.org/software/inetutils/",
    "purl": "pkg:generic/inetutils",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "cpe:2.3:a:gnu:inetutils",
    "aliases": [],
    "keywords": [
@@ -10456,6 +11108,9 @@
    "name": "Apache Shiro",
    "upstream": "https://shiro.apache.org/",
    "purl": "pkg:maven/org.apache.shiro/shiro-core",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:shiro",
    "aliases": [],
    "keywords": [],
@@ -10505,6 +11160,9 @@
    "name": "JBoss Seam 2",
    "upstream": "https://www.seamframework.org/",
    "purl": "pkg:maven/org.jboss.seam/jboss-seam",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:redhat:jboss_seam",
    "aliases": [],
    "keywords": [],
@@ -10540,6 +11198,9 @@
    "name": "UnRAR",
    "upstream": "https://www.rarlab.com/rar_add.htm",
    "purl": "pkg:generic/unrar",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:rarlab:unrar",
    "aliases": [],
    "keywords": [],
@@ -10589,6 +11250,9 @@
    "name": "Starlette",
    "upstream": "https://www.starlette.io/",
    "purl": "pkg:pypi/starlette",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:encode:starlette",
    "aliases": [],
    "keywords": [
@@ -10629,6 +11293,9 @@
    "name": "Ruby on Rails",
    "upstream": "https://rubyonrails.org/",
    "purl": "pkg:gem/rails",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:rubyonrails:rails",
    "aliases": [],
    "keywords": [
@@ -10758,6 +11425,9 @@
    "name": "Git",
    "upstream": "https://git-scm.com/",
    "purl": "pkg:generic/git",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "cpe:2.3:a:git-scm:git",
    "aliases": [],
    "keywords": [],
@@ -10796,6 +11466,9 @@
    "name": "Jenkins core",
    "upstream": "https://www.jenkins.io/",
    "purl": "pkg:maven/org.jenkins-ci.main/jenkins-core",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:jenkins:jenkins",
    "aliases": [],
    "keywords": [],
@@ -10861,6 +11534,9 @@
    "name": "ExifTool",
    "upstream": "https://exiftool.org/",
    "purl": "pkg:generic/exiftool",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:exiftool_project:exiftool",
    "aliases": [],
    "keywords": [],
@@ -10897,6 +11573,9 @@
    "name": "Telerik UI for ASP.NET AJAX",
    "upstream": "https://www.telerik.com/products/aspnet-ajax.aspx",
    "purl": "pkg:nuget/Telerik.Web.UI",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:telerik:ui_for_asp.net_ajax",
    "aliases": [],
    "keywords": [],
@@ -10967,6 +11646,9 @@
    "name": "Apache Spark",
    "upstream": "https://spark.apache.org/",
    "purl": "pkg:maven/org.apache.spark/spark-core_2.12",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:apache:spark",
    "aliases": [],
    "keywords": [],
@@ -11023,6 +11705,9 @@
    "name": "Apache Flink",
    "upstream": "https://flink.apache.org/",
    "purl": "pkg:maven/org.apache.flink/flink-runtime",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:apache:flink",
    "aliases": [],
    "keywords": [],
@@ -11059,6 +11744,9 @@
    "name": "PHPUnit",
    "upstream": "https://phpunit.de/",
    "purl": "pkg:composer/phpunit/phpunit",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:phpunit_project:phpunit",
    "aliases": [],
    "keywords": [],
@@ -11111,6 +11799,9 @@
    "name": "PHPMailer",
    "upstream": "https://github.com/PHPMailer/PHPMailer",
    "purl": "pkg:composer/phpmailer/phpmailer",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:phpmailer_project:phpmailer",
    "aliases": [],
    "keywords": [],
@@ -11159,6 +11850,9 @@
    "name": "MinIO",
    "upstream": "https://min.io/",
    "purl": "pkg:golang/github.com/minio/minio",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:minio:minio",
    "aliases": [],
    "keywords": [],
@@ -11195,6 +11889,9 @@
    "name": "Grafana",
    "upstream": "https://grafana.com/",
    "purl": "pkg:golang/github.com/grafana/grafana",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:grafana:grafana",
    "aliases": [],
    "keywords": [],
@@ -11362,6 +12059,9 @@
    "name": "WebKit (Safari, iOS, iPadOS, macOS, visionOS, WebKitGTK)",
    "upstream": "https://webkit.org/",
    "purl": "pkg:generic/webkit",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "cpe:2.3:a:apple:safari",
    "aliases": [
     "safari",
@@ -11458,6 +12158,9 @@
    "name": "Mozilla Gecko (Firefox, Firefox ESR, Thunderbird)",
    "upstream": "https://www.mozilla.org/security/advisories/",
    "purl": "pkg:generic/gecko",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "cpe:2.3:a:mozilla:firefox",
    "aliases": [
     "firefox",
@@ -11529,6 +12232,9 @@
    "name": "Juniper Junos OS",
    "upstream": "https://supportportal.juniper.net/s/global-search/%40uri?language=en_US#f-sf_articletype=Security%20Advisories",
    "purl": "pkg:generic/junos",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:o:juniper:junos",
    "aliases": [
     "junos os",
@@ -11580,6 +12286,9 @@
    "name": "Cisco IOS XR",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-ios-xr",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:o:cisco:ios_xr",
    "aliases": [
     "ios xr"
@@ -11628,6 +12337,9 @@
    "name": "Zyxel ZLD firewall firmware",
    "upstream": "https://www.zyxel.com/global/en/support/security-advisories",
    "purl": "pkg:generic/zyxel-zld",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:o:zyxel:zld_firmware",
    "aliases": [
     "zld",
@@ -11682,6 +12394,9 @@
    "name": "Zoho ManageEngine shared platform",
    "upstream": "https://www.manageengine.com/security/advisory/",
    "purl": "pkg:generic/manageengine",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:zohocorp:manageengine",
    "aliases": [
     "manageengine"
@@ -11751,6 +12466,9 @@
    "name": "Ivanti Connect Secure, Policy Secure and ZTA gateways",
    "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
    "purl": "pkg:generic/ivanti-connect-secure",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:a:ivanti:connect_secure",
    "aliases": [
     "pulse connect secure",
@@ -11833,6 +12551,9 @@
    "name": "Check Point Gaia (Security Gateway and Management)",
    "upstream": "https://support.checkpoint.com/",
    "purl": "pkg:generic/check-point-gaia",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:o:checkpoint:gaia_os",
    "aliases": [
     "gaia",
@@ -11887,6 +12608,9 @@
    "name": "Cleo Harmony, VLTrader and LexiCom",
    "upstream": "https://support.cleo.com/",
    "purl": "pkg:generic/cleo-file-transfer",
+   "role": [
+    "edge"
+   ],
    "cpe": "cpe:2.3:a:cleo:harmony",
    "aliases": [
     "harmony",
@@ -11928,6 +12652,9 @@
    "name": "WSO2 Carbon platform",
    "upstream": "https://security.docs.wso2.com/en/latest/security-announcements/security-advisories/",
    "purl": "pkg:generic/wso2-carbon",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:wso2:api_manager",
    "aliases": [
     "wso2 api manager",
@@ -11967,6 +12694,9 @@
    "name": "VMware Workspace ONE Access and Identity Manager",
    "upstream": "https://support.broadcom.com/web/ecx/security-advisory?segment=VC",
    "purl": "pkg:generic/vmware-workspace-one",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:vmware:workspace_one_access",
    "aliases": [
     "workspace one access",
@@ -12014,6 +12744,9 @@
    "name": "Ruby (CRuby interpreter)",
    "upstream": "https://www.ruby-lang.org/en/security/",
    "purl": "pkg:github/ruby/ruby",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:ruby-lang:ruby",
    "aliases": [
     "cruby",
@@ -12111,6 +12844,9 @@
    "name": "Apache XML-RPC (ws-xmlrpc)",
    "upstream": "https://ws.apache.org/xmlrpc/",
    "purl": "pkg:maven/org.apache.xmlrpc/xmlrpc-common",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:apache:xml-rpc",
    "aliases": [
     "ws-xmlrpc",
@@ -12177,6 +12913,9 @@
    "name": "EDK II (TianoCore UEFI firmware)",
    "upstream": "https://github.com/tianocore/edk2",
    "purl": "pkg:github/tianocore/edk2",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:tianocore:edk2",
    "aliases": [
     "edk ii",
@@ -12217,6 +12956,9 @@
    "name": "Idunno.AntiCsrf (ASP.NET module)",
    "upstream": "https://www.cve.org/CVERecord?id=CVE-2026-131914",
    "purl": "pkg:nuget/Idunno.AntiCsrf",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [
     "codeplex anticsrf"
@@ -12263,6 +13005,9 @@
    "name": "VMware ESX (ESXi)",
    "upstream": "https://support.broadcom.com/web/ecx/security-advisory?segment=VC",
    "purl": "pkg:generic/vmware-esxi",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:o:vmware:esxi",
    "aliases": [
     "esxi",
@@ -12330,6 +13075,9 @@
    "name": "SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)",
    "upstream": "https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html",
    "purl": "pkg:generic/sap-netweaver",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:sap:netweaver",
    "aliases": [
     "netweaver",
@@ -12449,6 +13197,9 @@
    "name": "Keycloak (server)",
    "upstream": "https://www.keycloak.org/",
    "purl": "pkg:maven/org.keycloak/keycloak-services",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:redhat:keycloak",
    "aliases": [
     "keycloak server",
@@ -12461,6 +13212,28 @@
     "identity brokering"
    ],
    "incidents": [
+    {
+     "name": "Password reset without the email link",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-18963"
+     ],
+     "note": "Critical (9.1). Where a realm offers \"Forgot password\", anyone can set a new password for any account without the emailed link, administrators included. Fixed in Keycloak 26.7.2, Red Hat build of Keycloak 26.4.15 and 26.6.6, and Red Hat Single Sign-On 7.6 (18.0.21). Red Hat's stopgap is to switch \"Forgot password\" off in every realm. A public Nuclei template targets it. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-18963"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "26.7.2"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "Post-broker-login account takeover",
      "year": 2026,
@@ -12485,16 +13258,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 22,
-   "products": 17,
-   "stated": 17,
+   "assertions": 25,
+   "products": 18,
+   "stated": 18,
    "vex": true,
-   "contains": 21,
+   "contains": 24,
    "in_range": 7,
    "verdicts": {
     "not_affected": 1,
     "present": 8,
-    "fixed": 13
+    "fixed": 16
    },
    "exploitation": {}
   },
@@ -12503,6 +13276,9 @@
    "name": "Node.js",
    "upstream": "https://nodejs.org/",
    "purl": "pkg:github/nodejs/node",
+   "role": [
+    "library"
+   ],
    "cpe": "cpe:2.3:a:nodejs:node.js",
    "aliases": [],
    "keywords": [],
@@ -12556,6 +13332,9 @@
    "name": "WordPress core",
    "upstream": "https://wordpress.org/news/category/security/",
    "purl": "pkg:github/wordpress/wordpress-develop",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:wordpress:wordpress",
    "aliases": [
     "wordpress core",
@@ -12873,6 +13652,9 @@
    "name": "Cacti",
    "upstream": "https://github.com/Cacti/cacti/security/advisories",
    "purl": "pkg:github/cacti/cacti",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:cacti:cacti",
    "aliases": [],
    "keywords": [
@@ -12959,6 +13741,9 @@
    "name": "Drupal core",
    "upstream": "https://www.drupal.org/security",
    "purl": "pkg:composer/drupal/core",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:drupal:drupal",
    "aliases": [
     "drupal core",
@@ -13227,6 +14012,9 @@
    "name": "SOGo (groupware and webmail)",
    "upstream": "https://www.sogo.nu/news.html",
    "purl": "pkg:generic/sogo",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "alinto sogo",
@@ -13264,6 +14052,9 @@
    "name": "Roundcube Webmail",
    "upstream": "https://roundcube.net/news",
    "purl": "pkg:composer/roundcube/roundcubemail",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:roundcube:webmail",
    "aliases": [
     "roundcubemail"
@@ -13552,6 +14343,9 @@
    "name": "GeoServer",
    "upstream": "https://geoserver.org/announcements/",
    "purl": "pkg:maven/org.geoserver/gs-main",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:geoserver:geoserver",
    "aliases": [
     "osgeo geoserver"
@@ -13672,6 +14466,9 @@
    "name": "Exim",
    "upstream": "https://www.exim.org/static/doc/security/",
    "purl": "pkg:generic/exim",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:exim:exim",
    "aliases": [
     "exim4",
@@ -13780,6 +14577,9 @@
    "name": "TYPO3 CMS",
    "upstream": "https://typo3.org/help/security-advisories",
    "purl": "pkg:composer/typo3/cms-core",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:typo3:typo3",
    "aliases": [],
    "keywords": [],
@@ -13842,6 +14642,9 @@
    "name": "GitLab (Community and Enterprise Edition, self-managed)",
    "upstream": "https://about.gitlab.com/releases/categories/releases/",
    "purl": "pkg:generic/gitlab",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:gitlab:gitlab",
    "aliases": [
     "gitlab ce",
@@ -14022,6 +14825,9 @@
    "name": "Zimbra Collaboration (ZCS)",
    "upstream": "https://wiki.zimbra.com/wiki/Zimbra_Security_Advisories",
    "purl": "pkg:generic/zimbra",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:synacor:zimbra_collaboration_suite",
    "aliases": [
     "zcs",
@@ -14140,6 +14946,9 @@
    "name": "Magento Open Source (and Adobe Commerce)",
    "upstream": "https://helpx.adobe.com/security/products/magento.html",
    "purl": "pkg:composer/magento/product-community-edition",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:adobe:magento_open_source",
    "aliases": [
     "adobe commerce",
@@ -14267,6 +15076,9 @@
    "name": "Apereo CAS (Central Authentication Service)",
    "upstream": "https://apereo.github.io/cas/",
    "purl": "pkg:maven/org.apereo.cas/cas-server-core",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:apereo:central_authentication_service",
    "aliases": [
     "apereo cas",
@@ -14324,6 +15136,9 @@
    "name": "Langflow",
    "upstream": "https://github.com/langflow-ai/langflow/security/advisories",
    "purl": "pkg:pypi/langflow",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:langflow:langflow",
    "aliases": [
     "langflow oss",
@@ -14331,6 +15146,50 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "More flaws attacked on VulnCheck decoys",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-0768",
+      "CVE-2026-0769",
+      "CVE-2026-5027"
+     ],
+     "note": "All three run code. CVE-2026-0768 and CVE-2026-0769 (9.8 each) need no login: the validate endpoint and custom components evaluate what a caller sends. CVE-2026-5027 (8.8) writes an uploaded file anywhere on the server. VulnCheck counted more than 15,000 successful attacks on its Langflow decoys through CVE-2026-0769, CVE-2026-5027 and an older flaw, and saw CVE-2026-0768 used from 30 August 2026, mostly to read API keys. No real victim is named; decoy attacks count as exploitation by Ben's decision of 23 December 2026. ZDI published the first two without a fix and names only the version it tested, so the range below has no upper end. None is in CISA KEV. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-0768"
+       ],
+       "ranges": [
+        {
+         "introduced": "0"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-0769"
+       ],
+       "ranges": [
+        {
+         "introduced": "0"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-5027"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.9.0"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
@@ -14448,17 +15307,18 @@
     }
    ],
    "kev": 6,
-   "assertions": 2,
-   "products": 1,
-   "stated": 1,
+   "assertions": 7,
+   "products": 2,
+   "stated": 2,
    "vex": true,
-   "contains": 2,
+   "contains": 7,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 3,
+    "affected": 4
    },
    "exploitation": {
-    "exploited": 1
+    "exploited": 2
    }
   },
   {
@@ -14466,6 +15326,9 @@
    "name": "LiteLLM (proxy server and Python library)",
    "upstream": "https://github.com/BerriAI/litellm/security/advisories",
    "purl": "pkg:pypi/litellm",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:litellm:litellm",
    "aliases": [
     "berriai litellm",
@@ -14594,6 +15457,9 @@
    "name": "Zammad",
    "upstream": "https://zammad.com/en/product/releases/",
    "purl": "pkg:github/zammad/zammad",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:zammad:zammad",
    "aliases": [],
    "keywords": [],
@@ -14651,6 +15517,9 @@
    "name": "OpenEMR",
    "upstream": "https://www.open-emr.org/wiki/index.php/OpenEMR_Patches",
    "purl": "pkg:github/openemr/openemr",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:open-emr:openemr",
    "aliases": [],
    "keywords": [],
@@ -14741,6 +15610,9 @@
    "name": "MongoDB Ops Manager",
    "upstream": "https://www.mongodb.com/products/self-managed/enterprise-advanced/ops-manager",
    "purl": "pkg:generic/mongodb-ops-manager",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "mongodb ops manager"
@@ -14783,6 +15655,9 @@
    "name": "ServiceNow AI Platform",
    "upstream": "https://www.servicenow.com/",
    "purl": "pkg:generic/servicenow-ai-platform",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "now platform",
@@ -14836,6 +15711,10 @@
    "name": "Ping Identity PingAM",
    "upstream": "https://www.pingidentity.com/",
    "purl": "pkg:generic/pingam",
+   "role": [
+    "edge",
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "forgerock am",
@@ -14891,6 +15770,9 @@
    "name": "Barracuda Email Security Gateway",
    "upstream": "https://www.barracuda.com/products/email-protection/email-security-gateway",
    "purl": "pkg:generic/barracuda-esg",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [
     "barracuda esg"
@@ -14945,6 +15827,9 @@
    "name": "Fortinet FortiWeb",
    "upstream": "https://www.fortinet.com/products/web-application-firewall/fortiweb",
    "purl": "pkg:generic/fortiweb",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -15008,6 +15893,9 @@
    "name": "SonicWall SMA 1000",
    "upstream": "https://www.sonicwall.com/products/remote-access",
    "purl": "pkg:generic/sonicwall-sma1000",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [
     "sma1000",
@@ -15084,6 +15972,9 @@
    "name": "Trellix HX",
    "upstream": "https://www.trellix.com/",
    "purl": "pkg:generic/trellix-hx",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "fireeye hx",
@@ -15127,6 +16018,9 @@
    "name": "Apache Syncope",
    "upstream": "https://syncope.apache.org/",
    "purl": "pkg:generic/apache-syncope",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "syncope"
@@ -15162,6 +16056,10 @@
    "name": "Evidian Web Access Manager (WAM)",
    "upstream": "https://www.evidian.com/",
    "purl": "pkg:generic/evidian-web-access-manager",
+   "role": [
+    "edge",
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "evidian wam",
@@ -15199,6 +16097,9 @@
    "name": "Mitel MiCollab",
    "upstream": "https://www.mitel.com/products/applications/collaboration/micollab",
    "purl": "pkg:generic/mitel-micollab",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "mivb svi"
@@ -15319,6 +16220,9 @@
    "name": "Veeam Service Provider Console",
    "upstream": "https://www.veeam.com/products/service-providers/service-provider-console.html",
    "purl": "pkg:generic/veeam-service-provider-console",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "vspc"
@@ -15369,6 +16273,9 @@
    "name": "Claris FileMaker Server",
    "upstream": "https://www.claris.com/filemaker/server/",
    "purl": "pkg:generic/filemaker-server",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "filemaker"
@@ -15407,6 +16314,9 @@
    "name": "Six Apart Movable Type",
    "upstream": "https://www.sixapart.jp/movabletype/",
    "purl": "pkg:generic/movable-type",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "movabletype"
@@ -15462,6 +16372,9 @@
    "name": "HaloPSA",
    "upstream": "https://usehalo.com/halopsa/",
    "purl": "pkg:generic/halopsa",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "halo psa",
@@ -15498,6 +16411,9 @@
    "name": "Quantum CatDV Server",
    "upstream": "https://www.quantum.com/en/products/asset-management/",
    "purl": "pkg:generic/quantum-catdv",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "catdv",
@@ -15539,6 +16455,9 @@
    "name": "Fanvil VoIP phones and intercoms",
    "upstream": "https://www.fanvil.com/",
    "purl": "pkg:generic/fanvil-phones",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [
     "fanvil"
@@ -15577,6 +16496,10 @@
    "name": "Linux kernel (notable critical flaws only)",
    "upstream": "https://www.kernel.org/",
    "purl": "pkg:generic/linux-kernel",
+   "role": [
+    "server",
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [
     "linux"
@@ -15736,6 +16659,9 @@
    "name": "Accellion File Transfer Appliance (FTA)",
    "upstream": "https://www.kiteworks.com/",
    "purl": "pkg:generic/accellion-fta",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -15796,6 +16722,9 @@
    "name": "Acronis Cyber Infrastructure",
    "upstream": "https://security-advisory.acronis.com/",
    "purl": "pkg:generic/acronis-cyber-infrastructure",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -15832,6 +16761,9 @@
    "name": "Adobe ColdFusion",
    "upstream": "https://helpx.adobe.com/security/products/coldfusion.html",
    "purl": "pkg:generic/coldfusion",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -15903,6 +16835,9 @@
    "name": "Adobe Experience Manager Forms",
    "upstream": "https://helpx.adobe.com/security/products/aem-forms.html",
    "purl": "pkg:generic/aem-forms",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -15939,6 +16874,9 @@
    "name": "Ahsay Cloud Backup Suite (AhsayCBS)",
    "upstream": "https://www.ahsay.com/",
    "purl": "pkg:generic/ahsaycbs",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -15977,6 +16915,9 @@
    "name": "Alcatel-Lucent OmniPCX Enterprise",
    "upstream": "https://www.al-enterprise.com/en/support/security-advisories",
    "purl": "pkg:generic/omnipcx-enterprise",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16013,6 +16954,9 @@
    "name": "AMI MegaRAC (server management firmware)",
    "upstream": "https://www.ami.com/security-center/",
    "purl": "pkg:generic/ami-megarac",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16049,6 +16993,9 @@
    "name": "Apache OFBiz",
    "upstream": "https://ofbiz.apache.org/security.html",
    "purl": "pkg:generic/apache-ofbiz",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16090,6 +17037,9 @@
    "name": "Apache Superset",
    "upstream": "https://superset.apache.org/docs/security/cves",
    "purl": "pkg:generic/apache-superset",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16126,6 +17076,9 @@
    "name": "Apache RocketMQ",
    "upstream": "https://rocketmq.apache.org/",
    "purl": "pkg:generic/apache-rocketmq",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16163,6 +17116,9 @@
    "name": "Apache CouchDB",
    "upstream": "https://docs.couchdb.org/en/stable/cve/index.html",
    "purl": "pkg:generic/apache-couchdb",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16199,6 +17155,9 @@
    "name": "Apache APISIX",
    "upstream": "https://apisix.apache.org/",
    "purl": "pkg:generic/apache-apisix",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16235,6 +17194,9 @@
    "name": "Apache Airflow",
    "upstream": "https://airflow.apache.org/docs/apache-airflow/stable/security/index.html",
    "purl": "pkg:generic/apache-airflow",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16273,6 +17235,9 @@
    "name": "Apache Solr",
    "upstream": "https://solr.apache.org/security.html",
    "purl": "pkg:generic/apache-solr",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16313,6 +17278,9 @@
    "name": "Apple macOS",
    "upstream": "https://support.apple.com/en-us/100100",
    "purl": "pkg:generic/macos",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16481,6 +17449,9 @@
    "name": "Arcserve Unified Data Protection (UDP)",
    "upstream": "https://support.arcserve.com/",
    "purl": "pkg:generic/arcserve-udp",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16517,6 +17488,9 @@
    "name": "Arista VeloCloud SD-WAN (formerly VMware)",
    "upstream": "https://www.arista.com/en/support/advisories-notices",
    "purl": "pkg:generic/velocloud",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16559,6 +17533,9 @@
    "name": "Array Networks AG and vxAG",
    "upstream": "https://support.arraynetworks.net/prx/001/http/supportportal.arraynetworks.net/documentation.html",
    "purl": "pkg:generic/array-ag",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16600,6 +17577,9 @@
    "name": "Atlassian Data Center and Server products",
    "upstream": "https://www.atlassian.com/trust/security/advisories",
    "purl": "pkg:generic/atlassian-data-center",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16680,6 +17660,9 @@
    "name": "Aviatrix Controller",
    "upstream": "https://docs.aviatrix.com/",
    "purl": "pkg:generic/aviatrix-controller",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16718,6 +17701,9 @@
    "name": "BeyondTrust Remote Support and Privileged Remote Access",
    "upstream": "https://www.beyondtrust.com/trust-center/security-advisories",
    "purl": "pkg:generic/beyondtrust-remote",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16774,6 +17760,9 @@
    "name": "VMware Aria Operations (vRealize Operations)",
    "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
    "purl": "pkg:generic/vmware-aria-operations",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16815,6 +17804,9 @@
    "name": "VMware Aria Operations for Networks",
    "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
    "purl": "pkg:generic/vmware-aria-networks",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16851,6 +17843,9 @@
    "name": "Cisco Expressway",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-expressway",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16885,6 +17880,9 @@
    "name": "Cisco Identity Services Engine (ISE)",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-ise",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16925,6 +17923,9 @@
    "name": "Cisco Secure Firewall Management Center (FMC)",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-fmc",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -16982,6 +17983,9 @@
    "name": "Cisco Smart Licensing Utility",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-smart-licensing",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17016,6 +18020,9 @@
    "name": "Cisco Secure Access Control System (ACS)",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-acs",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17052,6 +18059,9 @@
    "name": "Cisco Small Business RV routers",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-rv",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17104,6 +18114,9 @@
    "name": "Cisco HyperFlex HX",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-hyperflex",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17142,6 +18155,9 @@
    "name": "Cisco IP Phones",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-ip-phones",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17179,10 +18195,22 @@
    "name": "Citrix ShareFile storage zones controller (Content Collaboration)",
    "upstream": "https://support.citrix.com/",
    "purl": "pkg:generic/citrix-sharefile",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Configuration pages open without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-2699"
+     ],
+     "note": "Critical (9.8). Progress sells ShareFile now. A visitor can reach the configuration pages of a customer-managed controller and change its settings; researchers chained it with CVE-2026-2701 to run code. The record lists 5.12.3 and earlier. Exploit code is public. Not in CISA KEV, and Progress has confirmed no attack through it. On 10 July 2026 Progress told customers to switch these servers off over a credible threat, and Shadowserver's decoys saw attempts at this flaw the same day; four days later Progress named another flaw, a path traversal fixed in 5.12.5 and 6.0.2, as the reason. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2023,
@@ -17202,14 +18230,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 3,
-   "products": 1,
-   "stated": 1,
+   "assertions": 4,
+   "products": 2,
+   "stated": 2,
    "vex": true,
-   "contains": 3,
+   "contains": 4,
    "in_range": 0,
    "verdicts": {
-    "fixed": 3
+    "fixed": 4
    },
    "exploitation": {
     "exploited": 1
@@ -17220,6 +18248,9 @@
    "name": "Citrix SD-WAN (NetScaler SD-WAN)",
    "upstream": "https://support.citrix.com/",
    "purl": "pkg:generic/citrix-sd-wan",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17260,6 +18291,9 @@
    "name": "Citrix Workspace app and Receiver for Windows",
    "upstream": "https://support.citrix.com/",
    "purl": "pkg:generic/citrix-workspace-app",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17299,6 +18333,9 @@
    "name": "Collabora Online",
    "upstream": "https://www.collaboraonline.com/",
    "purl": "pkg:generic/collabora-online",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17335,6 +18372,9 @@
    "name": "Commvault",
    "upstream": "https://documentation.commvault.com/securityadvisories/",
    "purl": "pkg:generic/commvault",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17373,6 +18413,9 @@
    "name": "ConnectWise ScreenConnect",
    "upstream": "https://www.connectwise.com/company/trust/security-bulletins",
    "purl": "pkg:generic/screenconnect",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17431,10 +18474,22 @@
    "name": "Craft CMS",
    "upstream": "https://github.com/craftcms/cms/security/advisories",
    "purl": "pkg:generic/craft-cms",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "SQL injection through craft.search",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-123488"
+     ],
+     "note": "Critical (9.3). A visitor can read and write the database through the search of any site that uses craft.search on MySQL or MariaDB, and so make themselves administrator. Fixed in 4.18.9 and 5.11.2. A public Nuclei template targets it. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. A second record for the same flaw, CVE-2026-115934, filed by Hackrate, says \"we're seeing exploit activity around it\" without saying where or by whom. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2025,
@@ -17475,14 +18530,14 @@
     }
    ],
    "kev": 4,
-   "assertions": 6,
-   "products": 2,
-   "stated": 2,
+   "assertions": 7,
+   "products": 3,
+   "stated": 3,
    "vex": true,
-   "contains": 5,
+   "contains": 6,
    "in_range": 0,
    "verdicts": {
-    "fixed": 5,
+    "fixed": 6,
     "unknown": 1
    },
    "exploitation": {
@@ -17494,6 +18549,9 @@
    "name": "Crestron AirMedia and related wireless presentation systems",
    "upstream": "https://www.crestron.com/Security/Security_Advisories",
    "purl": "pkg:generic/crestron-airmedia",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17530,6 +18588,9 @@
    "name": "CrushFTP",
    "upstream": "https://www.crushftp.com/",
    "purl": "pkg:generic/crushftp",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17574,6 +18635,9 @@
    "name": "Control Web Panel (CWP)",
    "upstream": "https://control-webpanel.com/changelog",
    "purl": "pkg:generic/control-web-panel",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17612,6 +18676,9 @@
    "name": "CyberPanel",
    "upstream": "https://cyberpanel.net/",
    "purl": "pkg:generic/cyberpanel",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17654,6 +18721,9 @@
    "name": "Dahua IP cameras",
    "upstream": "https://www.dahuasecurity.com/aboutUs/trustedCenter/trustworthy",
    "purl": "pkg:generic/dahua-cameras",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17692,6 +18762,9 @@
    "name": "Dassault Systèmes DELMIA Apriso",
    "upstream": "https://www.3ds.com/trust-center/security/security-advisories",
    "purl": "pkg:generic/delmia-apriso",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17732,6 +18805,9 @@
    "name": "Dell RecoverPoint for Virtual Machines",
    "upstream": "https://www.dell.com/support/security/",
    "purl": "pkg:generic/dell-recoverpoint-vm",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17768,10 +18844,22 @@
    "name": "dotCMS",
    "upstream": "https://www.dotcms.com/",
    "purl": "pkg:generic/dotcms",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "SQL injection in the Publish Audit API (SI-75)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-8054"
+     ],
+     "note": "Critical (10.0). A request with no login can read and change the whole database. Fixed in 26.04.28-03; the LTS releases are not affected. A public Nuclei template targets it. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2022,
@@ -17789,14 +18877,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 2,
-   "products": 1,
-   "stated": 1,
+   "assertions": 3,
+   "products": 2,
+   "stated": 2,
    "vex": true,
-   "contains": 2,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 3
    },
    "exploitation": {
     "exploited": 1
@@ -17807,6 +18895,9 @@
    "name": "DNN (DotNetNuke)",
    "upstream": "https://github.com/dnnsoftware/Dnn.Platform/security/advisories",
    "purl": "pkg:generic/dotnetnuke",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17850,6 +18941,9 @@
    "name": "DrayTek Vigor routers",
    "upstream": "https://www.draytek.com/about/security-advisory",
    "purl": "pkg:generic/draytek-vigor",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17890,6 +18984,9 @@
    "name": "FatPipe WARP, IPVPN and MPVPN",
    "upstream": "https://www.fatpipeinc.com/support/cve-list.php",
    "purl": "pkg:generic/fatpipe",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -17926,10 +19023,22 @@
    "name": "Fortinet FortiSandbox",
    "upstream": "https://fortiguard.fortinet.com/psirt",
    "purl": "pkg:generic/fortisandbox",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "JRPC login bypass (FG-IR-26-112)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-39813"
+     ],
+     "note": "Critical (9.1 in the CVE record, 9.8 in Fortinet's advisory). Crafted requests to the JRPC API get past the login. Defused reported attacks on it, together with the two FortiSandbox flaws in CISA KEV, on 15 June 2026. Fortinet's advisory still says it isn't known to be exploited, and it is not in CISA KEV, so it is recorded as attempted. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
@@ -17946,14 +19055,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 3,
+   "assertions": 5,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 3,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 3
+    "fixed": 5
    },
    "exploitation": {
     "exploited": 1
@@ -17964,6 +19073,9 @@
    "name": "Fortinet FortiClient EMS",
    "upstream": "https://fortiguard.fortinet.com/psirt",
    "purl": "pkg:generic/forticlient-ems",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18007,6 +19119,9 @@
    "name": "Fortra GoAnywhere MFT",
    "upstream": "https://www.fortra.com/security/advisories",
    "purl": "pkg:generic/goanywhere-mft",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18049,10 +19164,23 @@
    "name": "Gitea",
    "upstream": "https://github.com/go-gitea/gitea/security/advisories",
    "purl": "pkg:generic/gitea",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Docker image trusts login headers; file disclosure through Org-mode",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-20896",
+      "CVE-2026-59774"
+     ],
+     "note": "Two critical flaws (9.8 each). CVE-2026-20896: the official Docker image trusts login headers from any address, so where reverse-proxy login is on, one header is enough to become any user. Singapore's CSA warned on 8 July 2026 that attackers are exploiting it, on the strength of Sysdig's report, in which an address only probed for it; no break-in is described. Fixed in 1.26.3. CVE-2026-59774: the Org-mode viewer lets a visitor read the server's files, and with the internal token among them run commands. Fixed in 1.27.1. Public Nuclei templates target both. Neither is in CISA KEV. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
@@ -18067,17 +19195,18 @@
     }
    ],
    "kev": 1,
-   "assertions": 2,
-   "products": 1,
-   "stated": 1,
+   "assertions": 5,
+   "products": 2,
+   "stated": 2,
    "vex": true,
-   "contains": 2,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 5
    },
    "exploitation": {
-    "exploited": 1
+    "exploited": 1,
+    "attempted": 1
    }
   },
   {
@@ -18085,6 +19214,9 @@
    "name": "Forgejo",
    "upstream": "https://forgejo.org/releases/",
    "purl": "pkg:generic/forgejo",
+   "role": [
+    "server"
+   ],
    "cpe": "cpe:2.3:a:forgejo:forgejo",
    "aliases": [],
    "keywords": [],
@@ -18136,6 +19268,9 @@
    "name": "Gogs",
    "upstream": "https://github.com/gogs/gogs/security/advisories",
    "purl": "pkg:generic/gogs",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18172,6 +19307,9 @@
    "name": "Gladinet CentreStack and Triofox",
    "upstream": "https://www.centrestack.com/",
    "purl": "pkg:generic/gladinet-centrestack",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18214,6 +19352,9 @@
    "name": "GNU Bash",
    "upstream": "https://www.gnu.org/software/bash/",
    "purl": "pkg:generic/gnu-bash",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18269,6 +19410,9 @@
    "name": "Grandstream UCM6200 IP PBX",
    "upstream": "https://psirt.grandstream.com/",
    "purl": "pkg:generic/grandstream-ucm",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18305,6 +19449,9 @@
    "name": "HPE Juniper Session Smart Router",
    "upstream": "https://supportportal.juniper.net/",
    "purl": "pkg:generic/hpe-session-smart-router",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18341,6 +19488,9 @@
    "name": "HPE OneView",
    "upstream": "https://support.hpe.com/connect/s/securitybulletinlibrary",
    "purl": "pkg:generic/hpe-oneview",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18377,6 +19527,9 @@
    "name": "Hikvision IP cameras",
    "upstream": "https://www.hikvision.com/en/support/cybersecurity/security-advisory/",
    "purl": "pkg:generic/hikvision-cameras",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18415,6 +19568,9 @@
    "name": "IBM Aspera Faspex",
    "upstream": "https://www.ibm.com/support/pages/bulletin/",
    "purl": "pkg:generic/ibm-aspera-faspex",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18456,6 +19612,9 @@
    "name": "IBM WebSphere Application Server",
    "upstream": "https://www.ibm.com/support/pages/bulletin/",
    "purl": "pkg:generic/ibm-websphere",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18492,6 +19651,9 @@
    "name": "IBM Planning Analytics",
    "upstream": "https://www.ibm.com/support/pages/bulletin/",
    "purl": "pkg:generic/ibm-planning-analytics",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18528,6 +19690,9 @@
    "name": "Openfire",
    "upstream": "https://github.com/igniterealtime/Openfire/security/advisories",
    "purl": "pkg:generic/openfire",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18582,6 +19747,9 @@
    "name": "Intel Active Management Technology (AMT)",
    "upstream": "https://www.intel.com/content/www/us/en/security-center/default.html",
    "purl": "pkg:generic/intel-amt",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18618,6 +19786,10 @@
    "name": "Ivanti Endpoint Manager Mobile (MobileIron Core)",
    "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
    "purl": "pkg:generic/ivanti-epmm",
+   "role": [
+    "edge",
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18685,6 +19857,9 @@
    "name": "Ivanti Endpoint Manager (EPM)",
    "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
    "purl": "pkg:generic/ivanti-epm",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18739,6 +19914,9 @@
    "name": "Ivanti Cloud Services Appliance (CSA)",
    "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
    "purl": "pkg:generic/ivanti-csa",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18797,6 +19975,9 @@
    "name": "Ivanti Sentry (MobileIron Sentry)",
    "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
    "purl": "pkg:generic/ivanti-sentry",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18838,10 +20019,22 @@
    "name": "Ivanti Virtual Traffic Manager",
    "upstream": "https://www.ivanti.com/blog/topics/security-advisory",
    "purl": "pkg:generic/ivanti-vtm",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Admin login bypass in the management interface",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-141275"
+     ],
+     "note": "Critical (9.8). Anyone who can reach the management interface becomes administrator without a login. Fixed in 22.9R7 (8 December 2026). Ivanti says it knew of no exploited customers at disclosure; exploit code has been public since the middle of December. Not in CISA KEV. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2024,
@@ -18856,14 +20049,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 1,
-   "products": 1,
-   "stated": 1,
+   "assertions": 2,
+   "products": 2,
+   "stated": 2,
    "vex": true,
-   "contains": 1,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 2
    },
    "exploitation": {}
   },
@@ -18872,6 +20065,9 @@
    "name": "JetBrains TeamCity",
    "upstream": "https://www.jetbrains.com/privacy-security/issues-fixed/",
    "purl": "pkg:generic/teamcity",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18922,6 +20118,9 @@
    "name": "JFrog Artifactory",
    "upstream": "https://jfrog.com/help/r/jfrog-release-information/jfrog-security-advisories",
    "purl": "pkg:generic/jfrog-artifactory",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -18975,6 +20174,9 @@
    "name": "SP Page Builder (Joomla extension)",
    "upstream": "https://www.joomshaper.com/",
    "purl": "pkg:generic/sp-page-builder",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19011,6 +20213,9 @@
    "name": "JCE Editor (Joomla extension)",
    "upstream": "https://www.joomlacontenteditor.net/",
    "purl": "pkg:generic/joomla-jce",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19047,6 +20252,9 @@
    "name": "Kaseya VSA",
    "upstream": "https://helpdesk.kaseya.com/",
    "purl": "pkg:generic/kaseya-vsa",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19093,6 +20301,9 @@
    "name": "Kentico Xperience",
    "upstream": "https://devnet.kentico.com/download/hotfixes",
    "purl": "pkg:generic/kentico-xperience",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19135,6 +20346,9 @@
    "name": "Lantronix EDS5000 device servers",
    "upstream": "https://www.lantronix.com/",
    "purl": "pkg:generic/lantronix-eds5000",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19171,6 +20385,9 @@
    "name": "Liferay Portal and DXP",
    "upstream": "https://liferay.dev/portal/security/known-vulnerabilities",
    "purl": "pkg:generic/liferay-portal",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19207,6 +20424,9 @@
    "name": "LiteSpeed cPanel plugin",
    "upstream": "https://www.litespeedtech.com/",
    "purl": "pkg:generic/litespeed-cpanel",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19245,6 +20465,9 @@
    "name": "Metabase",
    "upstream": "https://github.com/metabase/metabase/security/advisories",
    "purl": "pkg:generic/metabase",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19286,6 +20509,9 @@
    "name": "Micro Focus Operations Bridge Reporter",
    "upstream": "https://portal.microfocus.com/",
    "purl": "pkg:generic/micro-focus-obr",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19322,6 +20548,9 @@
    "name": "Microsoft Exchange Server",
    "upstream": "https://msrc.microsoft.com/update-guide/",
    "purl": "pkg:generic/exchange-server",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19433,6 +20662,9 @@
    "name": "Microsoft SharePoint Server",
    "upstream": "https://msrc.microsoft.com/update-guide/",
    "purl": "pkg:generic/sharepoint-server",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -19520,6 +20752,10 @@
    "name": "Microsoft Windows and Windows Server",
    "upstream": "https://msrc.microsoft.com/update-guide/",
    "purl": "pkg:generic/windows",
+   "role": [
+    "server",
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20142,6 +21378,9 @@
    "name": "Netlogon secure channel (Windows Server and Samba domain controllers)",
    "upstream": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2020-1472",
    "purl": "pkg:generic/netlogon",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [
     "zerologon",
@@ -20189,6 +21428,9 @@
    "name": "Microsoft SQL Server",
    "upstream": "https://msrc.microsoft.com/update-guide/",
    "purl": "pkg:generic/sql-server",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20230,6 +21472,9 @@
    "name": "Microsoft Configuration Manager",
    "upstream": "https://msrc.microsoft.com/update-guide/",
    "purl": "pkg:generic/configuration-manager",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20266,6 +21511,9 @@
    "name": "Microsoft Outlook and Office",
    "upstream": "https://msrc.microsoft.com/update-guide/",
    "purl": "pkg:generic/outlook",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20316,6 +21564,9 @@
    "name": "Microsoft Open Management Infrastructure (OMI)",
    "upstream": "https://github.com/microsoft/omi",
    "purl": "pkg:generic/omi",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20371,6 +21622,10 @@
    "name": "Microsoft ASP.NET Core and .NET",
    "upstream": "https://github.com/dotnet/announcements/issues",
    "purl": "pkg:generic/aspnet-core",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20429,6 +21684,9 @@
    "name": "MikroTik RouterOS",
    "upstream": "https://mikrotik.com/supportsec",
    "purl": "pkg:generic/routeros",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20484,6 +21742,9 @@
    "name": "Mitel MiVoice Connect",
    "upstream": "https://www.mitel.com/support/security-advisories",
    "purl": "pkg:generic/mivoice-connect",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20542,10 +21803,22 @@
    "name": "MLflow",
    "upstream": "https://github.com/mlflow/mlflow/security/advisories",
    "purl": "pkg:generic/mlflow",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Code execution through a third-party scorer",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-116692"
+     ],
+     "note": "Critical (9.8). On a tracking server without authentication, which is how the stock image runs, a caller can upload a Python module and have the server load it as a scorer. Fixed in 3.17.0. Exploit code is public. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
@@ -20560,14 +21833,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 8,
+   "assertions": 9,
    "products": 7,
    "stated": 7,
    "vex": true,
-   "contains": 6,
+   "contains": 7,
    "in_range": 0,
    "verdicts": {
-    "fixed": 6,
+    "fixed": 7,
     "not_affected": 2
    },
    "exploitation": {
@@ -20579,6 +21852,9 @@
    "name": "MongoDB Server",
    "upstream": "https://www.mongodb.com/resources/products/alerts",
    "purl": "pkg:generic/mongodb-server",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20649,6 +21925,9 @@
    "name": "LANSCOPE Endpoint Manager (on-premises)",
    "upstream": "https://www.motex.co.jp/",
    "purl": "pkg:generic/lanscope",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20685,6 +21964,9 @@
    "name": "N-able N-central",
    "upstream": "https://documentation.n-able.com/N-central/",
    "purl": "pkg:generic/n-central",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20729,10 +22011,22 @@
    "name": "n8n",
    "upstream": "https://github.com/n8n-io/n8n/security/advisories",
    "purl": "pkg:generic/n8n",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Ni8mare: file access through form workflows",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-21858"
+     ],
+     "note": "Critical (10.0). Where a workflow has a public form, a visitor can read files on the server; Cyera showed how that leads to code execution. Fixed in 1.121.0. Exploit code is public. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2025,
@@ -20747,14 +22041,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 2,
+   "assertions": 3,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 2,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 3
    },
    "exploitation": {
     "exploited": 1
@@ -20765,6 +22059,9 @@
    "name": "Netwrix Auditor",
    "upstream": "https://security.netwrix.com/",
    "purl": "pkg:generic/netwrix-auditor",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20804,10 +22101,22 @@
    "name": "NextGen Healthcare Mirth Connect",
    "upstream": "https://github.com/nextgenhealthcare/connect/wiki",
    "purl": "pkg:generic/mirth-connect",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Default administrator password (ICSMA-26-335-01)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-128050"
+     ],
+     "note": "Critical (9.3). An installation whose default admin password was never changed, with its API port reachable, lets anybody log in (Mirth Connect only where the Role Based Access Control extension isn't set up) and create channels that run scripts on the server. Open Integration Engine and BridgeLink, which share the code, have it too. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2023,
@@ -20825,14 +22134,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 2,
-   "products": 1,
-   "stated": 1,
+   "assertions": 5,
+   "products": 3,
+   "stated": 3,
    "vex": true,
-   "contains": 2,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 5
    },
    "exploitation": {
     "exploited": 1
@@ -20843,6 +22152,9 @@
    "name": "Nice Linear eMerge E3 access controllers",
    "upstream": "https://linear-solutions.com/",
    "purl": "pkg:generic/linear-emerge",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20880,6 +22192,9 @@
    "name": "ONLYOFFICE Workspace and Docs",
    "upstream": "https://github.com/ONLYOFFICE/DocumentServer/security/advisories",
    "purl": "pkg:generic/onlyoffice",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20918,6 +22233,9 @@
    "name": "Oracle WebLogic Server",
    "upstream": "https://www.oracle.com/security-alerts/",
    "purl": "pkg:generic/oracle-weblogic",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -20984,6 +22302,9 @@
    "name": "Oracle Fusion Middleware (Access Manager, Identity Manager, Coherence, Forms and Reports, ADF)",
    "upstream": "https://www.oracle.com/security-alerts/",
    "purl": "pkg:generic/oracle-fusion-middleware",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21033,10 +22354,22 @@
    "name": "Oracle E-Business Suite",
    "upstream": "https://www.oracle.com/security-alerts/",
    "purl": "pkg:generic/oracle-ebs",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Application Object Library takeover (October 2026 CPU)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-101767"
+     ],
+     "note": "Critical (9.8). A request with no login takes over the Application Object Library, a core part of E-Business Suite. Fixed in Oracle's October 2026 Critical Patch Update. Technical details are public, and Defused saw exploit attempts on its E-Business Suite decoys on 27 October 2026. Not in CISA KEV, and no break-in is reported. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
@@ -21062,17 +22395,18 @@
     }
    ],
    "kev": 4,
-   "assertions": 8,
-   "products": 4,
-   "stated": 4,
+   "assertions": 10,
+   "products": 5,
+   "stated": 5,
    "vex": true,
-   "contains": 8,
+   "contains": 10,
    "in_range": 0,
    "verdicts": {
-    "fixed": 8
+    "fixed": 10
    },
    "exploitation": {
-    "exploited": 4
+    "exploited": 4,
+    "attempted": 1
    }
   },
   {
@@ -21080,6 +22414,9 @@
    "name": "Oracle PeopleSoft PeopleTools",
    "upstream": "https://www.oracle.com/security-alerts/",
    "purl": "pkg:generic/oracle-peoplesoft",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21119,6 +22456,9 @@
    "name": "Oracle Solaris",
    "upstream": "https://www.oracle.com/security-alerts/",
    "purl": "pkg:generic/oracle-solaris",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21167,6 +22507,9 @@
    "name": "ownCloud",
    "upstream": "https://owncloud.com/security/",
    "purl": "pkg:generic/owncloud",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21205,6 +22548,9 @@
    "name": "Paessler PRTG Network Monitor",
    "upstream": "https://www.paessler.com/prtg/history/stable",
    "purl": "pkg:generic/prtg",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21244,6 +22590,9 @@
    "name": "Palo Alto Networks Expedition",
    "upstream": "https://security.paloaltonetworks.com/",
    "purl": "pkg:generic/expedition",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21285,6 +22634,9 @@
    "name": "PaperCut NG and MF",
    "upstream": "https://www.papercut.com/kb/Main/SecurityBulletins/",
    "purl": "pkg:generic/papercut",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21392,6 +22744,9 @@
    "name": "phpMyAdmin",
    "upstream": "https://www.phpmyadmin.net/security/",
    "purl": "pkg:generic/phpmyadmin",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21429,6 +22784,9 @@
    "name": "Progress WhatsUp Gold",
    "upstream": "https://www.progress.com/trust-center/",
    "purl": "pkg:generic/whatsup-gold",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21470,6 +22828,9 @@
    "name": "Progress Kemp LoadMaster",
    "upstream": "https://www.progress.com/trust-center/",
    "purl": "pkg:generic/loadmaster",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21506,6 +22867,9 @@
    "name": "Progress Telerik Report Server",
    "upstream": "https://docs.telerik.com/report-server/knowledge-base/",
    "purl": "pkg:generic/telerik-report-server",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21542,6 +22906,9 @@
    "name": "Progress WS_FTP Server",
    "upstream": "https://www.progress.com/trust-center/",
    "purl": "pkg:generic/ws-ftp",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21581,6 +22948,9 @@
    "name": "Progress MOVEit Transfer",
    "upstream": "https://www.progress.com/trust-center/",
    "purl": "pkg:generic/moveit-transfer",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21620,6 +22990,9 @@
    "name": "PTC Windchill and FlexPLM",
    "upstream": "https://www.ptc.com/en/about/trust-center/advisory-center",
    "purl": "pkg:generic/ptc-windchill",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21659,6 +23032,9 @@
    "name": "QNAP QTS and NAS applications",
    "upstream": "https://www.qnap.com/en/security-advisories",
    "purl": "pkg:generic/qnap-nas",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21751,6 +23127,9 @@
    "name": "Qualitia Active! mail",
    "upstream": "https://www.qualitia.com/",
    "purl": "pkg:generic/active-mail",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21787,6 +23166,9 @@
    "name": "Quest KACE Systems Management Appliance",
    "upstream": "https://support.quest.com/",
    "purl": "pkg:generic/quest-kace-sma",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21828,6 +23210,9 @@
    "name": "Red Hat JBoss Application Server",
    "upstream": "https://access.redhat.com/security/",
    "purl": "pkg:generic/jboss-as",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21866,6 +23251,9 @@
    "name": "Redis (Debian and Ubuntu packages)",
    "upstream": "https://security-tracker.debian.org/tracker/source-package/redis",
    "purl": "pkg:generic/redis-debian",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21903,6 +23291,9 @@
    "name": "Rockwell Automation Logix controllers and Studio 5000",
    "upstream": "https://www.rockwellautomation.com/en-us/trust-center/security-advisories.html",
    "purl": "pkg:generic/rockwell-logix",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21940,6 +23331,9 @@
    "name": "Ruckus Wireless access points and controllers",
    "upstream": "https://support.ruckuswireless.com/security_bulletins",
    "purl": "pkg:generic/ruckus-wireless",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -21976,6 +23370,9 @@
    "name": "Salt (SaltStack)",
    "upstream": "https://saltproject.io/security-announcements/",
    "purl": "pkg:generic/salt",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22029,6 +23426,9 @@
    "name": "Samsung MagicINFO 9 Server",
    "upstream": "https://security.samsungtv.com/securityUpdates",
    "purl": "pkg:generic/magicinfo",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22067,6 +23467,9 @@
    "name": "Sangoma Switchvox",
    "upstream": "https://www.sangoma.com/",
    "purl": "pkg:generic/switchvox",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22103,10 +23506,22 @@
    "name": "FreePBX",
    "upstream": "https://github.com/FreePBX/security-reporting/security/advisories",
    "purl": "pkg:generic/freepbx",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Commands through the User Control Panel server",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-73665"
+     ],
+     "note": "Critical (9.3). The User Control Panel's Node server on ports 8001 and 8003 checks the login only on one of its channels, so a visitor can run commands as the asterisk user. Fixed in the ucp module 17.0.9. A public Nuclei template targets it. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2025,
@@ -22125,14 +23540,14 @@
     }
    ],
    "kev": 3,
-   "assertions": 4,
-   "products": 1,
-   "stated": 1,
+   "assertions": 5,
+   "products": 2,
+   "stated": 2,
    "vex": true,
-   "contains": 4,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 4
+    "fixed": 5
    },
    "exploitation": {
     "exploited": 1
@@ -22143,6 +23558,9 @@
    "name": "SAP Commerce Cloud (on-premises Commerce)",
    "upstream": "https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html",
    "purl": "pkg:generic/sap-commerce",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22179,6 +23597,9 @@
    "name": "SAP Solution Manager",
    "upstream": "https://support.sap.com/en/my-support/knowledge-base/security-notes-news.html",
    "purl": "pkg:generic/sap-solution-manager",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22215,6 +23636,9 @@
    "name": "ScienceLogic SL1",
    "upstream": "https://support.sciencelogic.com/",
    "purl": "pkg:generic/sciencelogic-sl1",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22251,6 +23675,9 @@
    "name": "FreeSWITCH",
    "upstream": "https://github.com/signalwire/freeswitch/security/advisories",
    "purl": "pkg:generic/freeswitch",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22287,6 +23714,9 @@
    "name": "SimpleHelp",
    "upstream": "https://simple-help.com/",
    "purl": "pkg:generic/simplehelp",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22334,6 +23764,9 @@
    "name": "Sitecore Experience Platform",
    "upstream": "https://support.sitecore.com/",
    "purl": "pkg:generic/sitecore",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22379,6 +23812,10 @@
    "name": "SKYSEA Client View",
    "upstream": "https://www.skyseaclientview.net/",
    "purl": "pkg:generic/skysea",
+   "role": [
+    "server",
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22415,6 +23852,9 @@
    "name": "SmarterTools SmarterMail",
    "upstream": "https://www.smartertools.com/smartermail/release-notes/current",
    "purl": "pkg:generic/smartermail",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22460,6 +23900,9 @@
    "name": "SolarWinds Serv-U",
    "upstream": "https://www.solarwinds.com/trust-center/security-advisories",
    "purl": "pkg:generic/serv-u",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22516,10 +23959,24 @@
    "name": "SolarWinds Web Help Desk",
    "upstream": "https://www.solarwinds.com/trust-center/security-advisories",
    "purl": "pkg:generic/solarwinds-whd",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Login bypasses and unsafe deserialization fixed in 2026.1",
+     "year": 2026,
+     "cves": [
+      "CVE-2025-40552",
+      "CVE-2025-40553",
+      "CVE-2025-40554"
+     ],
+     "note": "Three critical flaws (9.8 each), published on 28 January 2026 with CVE-2025-40551, which CISA lists as exploited. CVE-2025-40552 and CVE-2025-40554 bypass the login; CVE-2025-40553 runs commands without one. Fixed in 2026.1. Public Nuclei templates target all three. Microsoft and Huntress described attacks on Web Help Desk in early 2026 without tying them to these three, and none is in CISA KEV. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2025,
@@ -22545,14 +24002,14 @@
     }
    ],
    "kev": 5,
-   "assertions": 6,
+   "assertions": 9,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 6,
+   "contains": 9,
    "in_range": 0,
    "verdicts": {
-    "fixed": 6
+    "fixed": 9
    },
    "exploitation": {
     "exploited": 1
@@ -22563,6 +24020,9 @@
    "name": "SolarWinds Orion Platform",
    "upstream": "https://www.solarwinds.com/trust-center/security-advisories",
    "purl": "pkg:generic/solarwinds-orion",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22599,6 +24059,9 @@
    "name": "Sonatype Nexus Repository",
    "upstream": "https://support.sonatype.com/hc/en-us/sections/203012668-Security-Advisories",
    "purl": "pkg:generic/nexus-repository",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22637,6 +24100,9 @@
    "name": "SonicWall SonicOS (firewalls)",
    "upstream": "https://psirt.global.sonicwall.com/vuln-list",
    "purl": "pkg:generic/sonicos",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22684,6 +24150,9 @@
    "name": "SonicWall SMA 100 and SRA",
    "upstream": "https://psirt.global.sonicwall.com/vuln-list",
    "purl": "pkg:generic/sonicwall-sma100",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22750,6 +24219,9 @@
    "name": "SonicWall Email Security",
    "upstream": "https://psirt.global.sonicwall.com/vuln-list",
    "purl": "pkg:generic/sonicwall-email-security",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22808,6 +24280,9 @@
    "name": "Sophos Firewall (SFOS, XG Firewall)",
    "upstream": "https://www.sophos.com/en-us/security-advisories",
    "purl": "pkg:generic/sophos-firewall",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22853,6 +24328,9 @@
    "name": "Sophos SG UTM",
    "upstream": "https://www.sophos.com/en-us/security-advisories",
    "purl": "pkg:generic/sophos-utm",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22889,6 +24367,9 @@
    "name": "Sophos Web Appliance",
    "upstream": "https://www.sophos.com/en-us/security-advisories",
    "purl": "pkg:generic/sophos-web-appliance",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22925,10 +24406,22 @@
    "name": "Splunk Enterprise",
    "upstream": "https://advisory.splunk.com/",
    "purl": "pkg:generic/splunk-enterprise",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Commands through the Patroni interface",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-76268"
+     ],
+     "note": "Critical (9.8). On a search head cluster member the PostgreSQL sidecar's Patroni interface asks for no login, and whoever can reach it can run operating-system commands. Versions 10.0 and 9.4 are not affected. Exploit code is public. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
@@ -22943,14 +24436,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 2,
+   "assertions": 3,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 2,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 3
    },
    "exploitation": {
     "exploited": 1
@@ -22961,6 +24454,9 @@
    "name": "Strapi",
    "upstream": "https://github.com/strapi/strapi/security/advisories",
    "purl": "pkg:generic/strapi",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -22997,6 +24493,9 @@
    "name": "Synology DiskStation Manager (DSM)",
    "upstream": "https://www.synology.com/en-global/security/advisory",
    "purl": "pkg:generic/synology-dsm",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23036,6 +24535,9 @@
    "name": "SysAid On-Prem",
    "upstream": "https://documentation.sysaid.com/",
    "purl": "pkg:generic/sysaid",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23079,6 +24581,9 @@
    "name": "GLPI",
    "upstream": "https://github.com/glpi-project/glpi/security/advisories",
    "purl": "pkg:generic/glpi",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23140,6 +24645,10 @@
    "name": "JasperReports Library and Server",
    "upstream": "https://community.jaspersoft.com/advisories/",
    "purl": "pkg:generic/jasperreports",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23204,6 +24713,10 @@
    "name": "Trend Micro Apex One, OfficeScan and Worry-Free Business Security",
    "upstream": "https://success.trendmicro.com/en-US/vulnerability-response/",
    "purl": "pkg:generic/apex-one",
+   "role": [
+    "server",
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23281,6 +24794,9 @@
    "name": "Trend Micro Apex Central",
    "upstream": "https://success.trendmicro.com/en-US/vulnerability-response/",
    "purl": "pkg:generic/apex-central",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23317,6 +24833,9 @@
    "name": "TrueConf Server",
    "upstream": "https://trueconf.com/",
    "purl": "pkg:generic/trueconf-server",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23355,6 +24874,9 @@
    "name": "Ubiquiti UniFi OS",
    "upstream": "https://community.ui.com/releases",
    "purl": "pkg:generic/unifi-os",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23404,6 +24926,9 @@
    "name": "Unitronics Vision PLC and HMI",
    "upstream": "https://www.unitronicsplc.com/cyber_security_vision-samba/",
    "purl": "pkg:generic/unitronics-vision",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23438,6 +24963,9 @@
    "name": "REDCap",
    "upstream": "https://projectredcap.org/",
    "purl": "pkg:generic/redcap",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23474,6 +25002,9 @@
    "name": "Vates Xen Orchestra",
    "upstream": "https://docs.xen-orchestra.com/",
    "purl": "pkg:generic/xen-orchestra",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23510,10 +25041,22 @@
    "name": "vBulletin",
    "upstream": "https://forum.vbulletin.com/forum/vbulletin-announcements/vbulletin-announcements_aa",
    "purl": "pkg:generic/vbulletin",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Code execution through the template runtime",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-61511"
+     ],
+     "note": "Critical (9.3). A visitor can run PHP code through the public ajax/render route. Fixed in 6.2.2. The record lists 5.x through 5.7.5 as affected and no fix for it. Exploit code has been public since 27 July 2026. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2020,
@@ -23530,14 +25073,15 @@
     }
    ],
    "kev": 2,
-   "assertions": 3,
-   "products": 1,
-   "stated": 1,
+   "assertions": 5,
+   "products": 2,
+   "stated": 2,
    "vex": true,
-   "contains": 3,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 3
+    "fixed": 4,
+    "affected": 1
    },
    "exploitation": {
     "exploited": 1
@@ -23548,6 +25092,9 @@
    "name": "Veeam Backup & Replication",
    "upstream": "https://www.veeam.com/knowledge-base.html?type=security",
    "purl": "pkg:generic/veeam-backup",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23596,6 +25143,9 @@
    "name": "Versa Concerto",
    "upstream": "https://security-portal.versa-networks.com/",
    "purl": "pkg:generic/versa-concerto",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23632,6 +25182,9 @@
    "name": "Spring Cloud Gateway",
    "upstream": "https://spring.io/security",
    "purl": "pkg:generic/spring-cloud-gateway",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23686,6 +25239,9 @@
    "name": "WatchGuard Firebox (Fireware OS)",
    "upstream": "https://www.watchguard.com/wgrd-psirt/advisories",
    "purl": "pkg:generic/watchguard-firebox",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23731,6 +25287,9 @@
    "name": "Wazuh",
    "upstream": "https://github.com/wazuh/wazuh/security/advisories",
    "purl": "pkg:generic/wazuh",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23767,10 +25326,22 @@
    "name": "Webmin",
    "upstream": "https://webmin.com/security/",
    "purl": "pkg:generic/webmin",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "PAM conversation login bypass",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-156569"
+     ],
+     "note": "Critical (9.3). Spaces in the host header or user name make a failed login read as a successful one, which gives a root session. Only servers with both PAM conversation logins (pam_conv=1) and PAM-only users (pamany) switched on are exposed; neither is on by default. Fixed in 2.690 (25 December 2026). Exploit code is public. Not in CISA KEV, and no attack is confirmed by CISA, the vendor, a CERT or an incident responder. Found on 31 December 2026 by going back over this year's flaws with a public exploit.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2019,
@@ -23788,14 +25359,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 2,
+   "assertions": 3,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 2,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 3
    },
    "exploitation": {
     "exploited": 1
@@ -23806,6 +25377,9 @@
    "name": "cPanel & WHM",
    "upstream": "https://support.cpanel.net/",
    "purl": "pkg:generic/cpanel",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23845,6 +25419,9 @@
    "name": "Wing FTP Server",
    "upstream": "https://www.wftpserver.com/serverhistory.htm",
    "purl": "pkg:generic/wing-ftp",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23894,6 +25471,9 @@
    "name": "File Manager (WordPress plugin)",
    "upstream": "https://wordpress.org/plugins/wp-file-manager/",
    "purl": "pkg:generic/wp-file-manager",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23930,6 +25510,9 @@
    "name": "XWiki",
    "upstream": "https://github.com/xwiki/xwiki-platform/security/advisories",
    "purl": "pkg:generic/xwiki",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -23966,6 +25549,9 @@
    "name": "Yealink Device Management",
    "upstream": "https://www.yealink.com/en/trust-center/security-advisories",
    "purl": "pkg:generic/yealink-dm",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24002,6 +25588,9 @@
    "name": "Zabbix",
    "upstream": "https://www.zabbix.com/security_advisories",
    "purl": "pkg:generic/zabbix",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24052,6 +25641,9 @@
    "name": "Microsoft Office (Word, Excel, PowerPoint, Publisher, Project)",
    "upstream": "https://msrc.microsoft.com/update-guide/",
    "purl": "pkg:generic/microsoft-office",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24191,6 +25783,9 @@
    "name": "Microsoft Defender Antivirus (Malware Protection Engine)",
    "upstream": "https://msrc.microsoft.com/update-guide/",
    "purl": "pkg:generic/microsoft-defender",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24249,6 +25844,9 @@
    "name": "Adobe Acrobat and Acrobat Reader",
    "upstream": "https://helpx.adobe.com/security/security-bulletin.html",
    "purl": "pkg:generic/adobe-acrobat",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24337,6 +25935,9 @@
    "name": "VMware Tools and Aria Operations guest discovery",
    "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
    "purl": "pkg:generic/vmware-tools",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24376,6 +25977,9 @@
    "name": "Brocade Fabric OS",
    "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
    "purl": "pkg:generic/brocade-fabric-os",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24412,6 +26016,9 @@
    "name": "Cisco Unified Communications Manager",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-cucm",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24450,6 +26057,9 @@
    "name": "Cisco BroadWorks",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-broadworks",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24486,6 +26096,9 @@
    "name": "Cisco AnyConnect Secure Mobility Client",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-anyconnect",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24541,6 +26154,9 @@
    "name": "Cisco Prime Data Center Network Manager (DCNM)",
    "upstream": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
    "purl": "pkg:generic/cisco-dcnm",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24577,6 +26193,9 @@
    "name": "Citrix StoreFront",
    "upstream": "https://support.citrix.com/",
    "purl": "pkg:generic/citrix-storefront",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24616,6 +26235,9 @@
    "name": "Acronis Backup (hosting panel plugins)",
    "upstream": "https://security-advisory.acronis.com/",
    "purl": "pkg:generic/acronis-backup",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24658,6 +26280,9 @@
    "name": "Oracle Agile PLM",
    "upstream": "https://www.oracle.com/security-alerts/",
    "purl": "pkg:generic/oracle-agile-plm",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24696,6 +26321,9 @@
    "name": "Oracle Business Intelligence (OBIEE and BI Publisher)",
    "upstream": "https://www.oracle.com/security-alerts/",
    "purl": "pkg:generic/oracle-bi",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24734,6 +26362,9 @@
    "name": "Oracle VirtualBox",
    "upstream": "https://www.oracle.com/security-alerts/",
    "purl": "pkg:generic/virtualbox",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24770,6 +26401,9 @@
    "name": "Red Hat Enterprise Linux libuser and ABRT",
    "upstream": "https://access.redhat.com/security/",
    "purl": "pkg:generic/rhel-local-tools",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24810,6 +26444,9 @@
    "name": "WinRAR",
    "upstream": "https://www.rarlab.com/rarnew.htm",
    "purl": "pkg:generic/winrar",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24857,6 +26494,9 @@
    "name": "7-Zip",
    "upstream": "https://www.7-zip.org/history.txt",
    "purl": "pkg:generic/7-zip",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24895,6 +26535,9 @@
    "name": "Notepad++",
    "upstream": "https://notepad-plus-plus.org/news/",
    "purl": "pkg:generic/notepad-plus-plus",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24931,6 +26574,9 @@
    "name": "TeamViewer",
    "upstream": "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/",
    "purl": "pkg:generic/teamviewer",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -24967,6 +26613,9 @@
    "name": "Kingsoft WPS Office",
    "upstream": "https://www.wps.com/",
    "purl": "pkg:generic/wps-office",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25003,6 +26652,9 @@
    "name": "Docker Desktop",
    "upstream": "https://docs.docker.com/security/security-announcements/",
    "purl": "pkg:generic/docker-desktop",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25039,6 +26691,9 @@
    "name": "TrueConf",
    "upstream": "https://trueconf.com/",
    "purl": "pkg:generic/trueconf",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25075,6 +26730,9 @@
    "name": "Dell dbutil driver (firmware update tools)",
    "upstream": "https://www.dell.com/support/security/",
    "purl": "pkg:generic/dell-dbutil",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25111,6 +26769,9 @@
    "name": "Intel Ethernet Diagnostics Driver for Windows",
    "upstream": "https://www.intel.com/content/www/us/en/security-center/default.html",
    "purl": "pkg:generic/intel-ethernet-diagnostics",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25150,6 +26811,9 @@
    "name": "Veritas Backup Exec",
    "upstream": "https://www.veritas.com/support/en_US/security",
    "purl": "pkg:generic/backup-exec",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25195,6 +26859,9 @@
    "name": "NAKIVO Backup & Replication",
    "upstream": "https://helpcenter.nakivo.com/",
    "purl": "pkg:generic/nakivo",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25231,6 +26898,9 @@
    "name": "Hitachi Vantara Pentaho Business Analytics Server",
    "upstream": "https://support.pentaho.com/",
    "purl": "pkg:generic/pentaho",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25269,6 +26939,9 @@
    "name": "Qlik Sense Enterprise for Windows",
    "upstream": "https://community.qlik.com/t5/Official-Support-Articles/tkb-p/qlik-support-knowledge-base",
    "purl": "pkg:generic/qlik-sense",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25314,6 +26987,9 @@
    "name": "Nagios XI",
    "upstream": "https://www.nagios.com/products/security/",
    "purl": "pkg:generic/nagios-xi",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25356,6 +27032,9 @@
    "name": "SugarCRM",
    "upstream": "https://support.sugarcrm.com/resources/security/",
    "purl": "pkg:generic/sugarcrm",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25392,6 +27071,9 @@
    "name": "Puppet Enterprise",
    "upstream": "https://portal.perforce.com/s/cve",
    "purl": "pkg:generic/puppet-enterprise",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25428,6 +27110,9 @@
    "name": "Symantec Messaging Gateway",
    "upstream": "https://support.broadcom.com/web/ecx/security-advisory",
    "purl": "pkg:generic/symantec-messaging-gateway",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25464,6 +27149,10 @@
    "name": "OpenText (Micro Focus) Access Manager",
    "upstream": "https://www.microfocus.com/documentation/access-manager/",
    "purl": "pkg:generic/opentext-access-manager",
+   "role": [
+    "edge",
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25500,6 +27189,9 @@
    "name": "Omnissa Workspace ONE UEM (formerly VMware)",
    "upstream": "https://www.omnissa.com/omnissa-security-response/",
    "purl": "pkg:generic/workspace-one-uem",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25536,6 +27228,9 @@
    "name": "Trimble Cityworks",
    "upstream": "https://learn.assetlifecycle.trimble.com/",
    "purl": "pkg:generic/trimble-cityworks",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25572,6 +27267,9 @@
    "name": "Siemens SIMATIC communication processors",
    "upstream": "https://www.siemens.com/global/en/products/services/cert.html",
    "purl": "pkg:generic/siemens-simatic-cp",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25608,6 +27306,9 @@
    "name": "Siemens Software Center",
    "upstream": "https://www.siemens.com/global/en/products/services/cert.html",
    "purl": "pkg:generic/siemens-software-center",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25644,6 +27345,9 @@
    "name": "Sierra Wireless AirLink (ALEOS)",
    "upstream": "https://source.sierrawireless.com/",
    "purl": "pkg:generic/sierra-wireless-aleos",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25680,6 +27384,9 @@
    "name": "Zyxel GS1900 switches",
    "upstream": "https://www.zyxel.com/global/en/support/security-advisories",
    "purl": "pkg:generic/zyxel-gs1900",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25714,6 +27421,9 @@
    "name": "F5 AI Guardrails and AI Red Team",
    "upstream": "https://my.f5.com/",
    "purl": "pkg:generic/f5-ai-guardrails",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25750,6 +27460,9 @@
    "name": "Progress Kemp LoadMaster",
    "upstream": "https://docs.progress.com/bundle/release-notes_loadmaster",
    "purl": "pkg:generic/progress-loadmaster",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25786,6 +27499,9 @@
    "name": "DrayTek VigorConnect",
    "upstream": "https://www.draytek.com/about/security-advisory",
    "purl": "pkg:generic/draytek-vigorconnect",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25824,6 +27540,9 @@
    "name": "ZKTeco BioTime",
    "upstream": "https://www.zkteco.com/en/Security_Bulletinsibs",
    "purl": "pkg:generic/zkteco-biotime",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25860,6 +27579,9 @@
    "name": "Ray",
    "upstream": "https://github.com/ray-project/ray/security",
    "purl": "pkg:generic/ray",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -25898,6 +27620,10 @@
    "name": "Next.js",
    "upstream": "https://github.com/vercel/next.js/security/advisories",
    "purl": "pkg:npm/next",
+   "role": [
+    "server",
+    "library"
+   ],
    "cpe": "",
    "aliases": [
     "next.js",
@@ -26002,6 +27728,9 @@
    "name": "ADOdb (PHP database library)",
    "upstream": "https://github.com/ADOdb/ADOdb/security/advisories",
    "purl": "pkg:composer/adodb/adodb-php",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26052,6 +27781,9 @@
    "name": "Laravel Framework",
    "upstream": "https://github.com/laravel/framework/security/advisories",
    "purl": "pkg:composer/laravel/framework",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [
     "laravel"
@@ -26108,6 +27840,9 @@
    "name": "Ignition (Laravel error page)",
    "upstream": "https://github.com/facade/ignition",
    "purl": "pkg:composer/facade/ignition",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26173,6 +27908,9 @@
    "name": "Livewire (Laravel)",
    "upstream": "https://github.com/livewire/livewire/security/advisories",
    "purl": "pkg:composer/livewire/livewire",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26223,6 +27961,9 @@
    "name": "PrimeFaces",
    "upstream": "https://github.com/primefaces/primefaces/security/advisories",
    "purl": "pkg:maven/org.primefaces/primefaces",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26280,6 +28021,9 @@
    "name": "RichFaces (JBoss)",
    "upstream": "https://access.redhat.com/security/",
    "purl": "pkg:maven/org.richfaces/richfaces",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26332,6 +28076,9 @@
    "name": "JAI-EXT (Jiffle)",
    "upstream": "https://github.com/geosolutions-it/jai-ext/security/advisories",
    "purl": "pkg:maven/it.geosolutions.jaiext.jiffle/jt-jiffle",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26381,6 +28128,9 @@
    "name": "Yii 2 (PHP framework)",
    "upstream": "https://github.com/yiisoft/yii2/security/advisories",
    "purl": "pkg:composer/yiisoft/yii2",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26430,6 +28180,9 @@
    "name": "GoAhead (embedded web server)",
    "upstream": "https://www.embedthis.com/goahead/",
    "purl": "pkg:generic/goahead",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26479,6 +28232,9 @@
    "name": "Realtek router SDKs (Jungle and AP-Router)",
    "upstream": "https://www.realtek.com/",
    "purl": "pkg:generic/realtek-sdk",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [
     "realtek jungle sdk",
@@ -26523,6 +28279,9 @@
    "name": "ThinkPHP",
    "upstream": "https://github.com/top-think/framework",
    "purl": "pkg:composer/topthink/framework",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26562,6 +28321,9 @@
    "name": "ZK Framework",
    "upstream": "https://tracker.zkoss.org/",
    "purl": "pkg:maven/org.zkoss.zk/zk",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26630,6 +28392,9 @@
    "name": "PEAR Archive_Tar",
    "upstream": "https://github.com/pear/Archive_Tar",
    "purl": "pkg:composer/pear/archive_tar",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26695,6 +28460,9 @@
    "name": "React Native Community CLI (Metro server)",
    "upstream": "https://github.com/react-native-community/cli/security/advisories",
    "purl": "pkg:npm/%40react-native-community/cli-server-api",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26753,6 +28521,9 @@
    "name": "Ajax.NET Professional (AjaxPro)",
    "upstream": "https://github.com/michaelschwarz/Ajax.NET-Professional",
    "purl": "pkg:nuget/AjaxNetProfessional",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26802,6 +28573,9 @@
    "name": "Spreadsheet::ParseExcel (Perl)",
    "upstream": "https://metacpan.org/dist/Spreadsheet-ParseExcel",
    "purl": "pkg:cpan/Spreadsheet-ParseExcel",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26852,6 +28626,9 @@
    "name": "systeminformation (npm)",
    "upstream": "https://github.com/sebhildebrandt/systeminformation/security/advisories",
    "purl": "pkg:npm/systeminformation",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -26903,6 +28680,10 @@
    "name": "polkit (pkexec)",
    "upstream": "https://github.com/polkit-org/polkit",
    "purl": "pkg:generic/polkit",
+   "role": [
+    "server",
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [
     "pwnkit",
@@ -26952,6 +28733,9 @@
    "name": "Adminer",
    "upstream": "https://github.com/vrana/adminer/security/advisories",
    "purl": "pkg:composer/vrana/adminer",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27001,6 +28785,9 @@
    "name": "Acclaim Systems USAHERDS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27036,6 +28823,9 @@
    "name": "Adobe BlazeDS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27074,6 +28864,9 @@
    "name": "Adobe Experience Manager",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27109,6 +28902,9 @@
    "name": "Adobe Flash Player",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27219,6 +29015,9 @@
    "name": "Adobe Flash Player and AIR",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27258,6 +29057,9 @@
    "name": "Advantive VeraCore",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27295,6 +29097,9 @@
    "name": "Amcrest Cameras and Network Video Recorder (NVR)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27330,6 +29135,9 @@
    "name": "Android Framework",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27375,6 +29183,9 @@
    "name": "Android Kernel",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27423,6 +29234,9 @@
    "name": "Android OS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27458,6 +29272,9 @@
    "name": "Android Pixel",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27499,6 +29316,9 @@
    "name": "Android Runtime",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27534,6 +29354,9 @@
    "name": "Apache HugeGraph-Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27569,6 +29392,9 @@
    "name": "Apache Kylin",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27604,6 +29430,9 @@
    "name": "Apache Roller",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27639,6 +29468,9 @@
    "name": "Apple iOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27683,6 +29515,9 @@
    "name": "Apple iOS and iPadOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27728,6 +29563,9 @@
    "name": "Apple iOS, iPadOS, and macOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27763,6 +29601,9 @@
    "name": "Apple iOS, iPadOS, and watchOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27802,6 +29643,9 @@
    "name": "Apple (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27854,6 +29698,9 @@
    "name": "Aquasecurity Trivy",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27889,6 +29736,9 @@
    "name": "Arcadyan Buffalo Firmware",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27924,6 +29774,9 @@
    "name": "Argo Project Argo CD",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27962,6 +29815,9 @@
    "name": "Arista Extensible Operating System",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -27997,6 +29853,9 @@
    "name": "Arm Mali GPU Kernel Driver",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28036,6 +29895,9 @@
    "name": "Arm Mali Graphics Processing Unit (GPU)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28081,6 +29943,9 @@
    "name": "Arm Trusted Firmware",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28116,6 +29981,9 @@
    "name": "ASUS Live Update",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28151,6 +30019,9 @@
    "name": "ASUS Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28186,6 +30057,9 @@
    "name": "ASUS RT-AX55 Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28221,6 +30095,9 @@
    "name": "Atlassian Confluence Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28259,6 +30136,9 @@
    "name": "Audinate Dante Discovery",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28294,6 +30174,9 @@
    "name": "Balbooa Forms",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28329,6 +30212,9 @@
    "name": "BQE BillQuick Web Suite",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28367,6 +30253,9 @@
    "name": "CAREL boss Supervisors",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28402,6 +30291,9 @@
    "name": "ChakraCore scripting engine",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28437,6 +30329,9 @@
    "name": "Checkbox Survey",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28472,6 +30367,9 @@
    "name": "Cisco Catalyst 6800 Series Switches",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28509,6 +30407,9 @@
    "name": "Cisco NX-OS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28546,6 +30447,9 @@
    "name": "Cisco Small Business RV Series Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28583,6 +30487,9 @@
    "name": "Citrix Session Recording",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28620,6 +30527,9 @@
    "name": "Code Aurora ACDB Audio Driver",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28655,6 +30565,9 @@
    "name": "D-Link and TRENDnet (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28686,6 +30599,9 @@
    "name": "D-Link DCS-2530L and DCS-2670L Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28723,6 +30639,9 @@
    "name": "D-Link DCS-930L Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28759,6 +30678,9 @@
    "name": "D-Link DIR-300 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28795,6 +30717,9 @@
    "name": "D-Link DIR-600 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28831,6 +30756,9 @@
    "name": "D-Link DIR-605 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28867,6 +30795,9 @@
    "name": "D-Link DIR-610 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28903,6 +30834,9 @@
    "name": "D-Link DIR-645 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28939,6 +30873,9 @@
    "name": "D-Link DIR-820 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -28975,6 +30912,9 @@
    "name": "D-Link DIR-820L",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29011,6 +30951,9 @@
    "name": "D-Link DIR-823X",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29046,6 +30989,9 @@
    "name": "D-Link DIR-825 R1 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29081,6 +31027,9 @@
    "name": "D-Link DIR-859 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29118,6 +31067,9 @@
    "name": "D-Link DNR-322L",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29153,6 +31105,9 @@
    "name": "D-Link DNS-320 Device",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29188,6 +31143,9 @@
    "name": "D-Link DNS-320 Storage Device",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29227,6 +31185,9 @@
    "name": "D-Link DSL-2750B Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29262,6 +31223,9 @@
    "name": "D-Link DSL-2760U",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29297,6 +31261,9 @@
    "name": "D-Link DWL-2600AP Access Point",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29332,6 +31299,9 @@
    "name": "D-Link Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29367,6 +31337,9 @@
    "name": "D-Link (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29409,6 +31382,9 @@
    "name": "Daemon Tools Lite",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29444,6 +31420,9 @@
    "name": "Danfoss AK-SM 800A Series",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29485,6 +31464,9 @@
    "name": "Dasan Gigabit Passive Optical Network (GPON) Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29526,6 +31508,9 @@
    "name": "DD-WRT",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29561,6 +31546,9 @@
    "name": "Delta Electronics DOPSoft 2",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29597,6 +31585,9 @@
    "name": "Digiever DS-2105 Pro",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29632,6 +31623,9 @@
    "name": "Edimax IC-7100 IP Camera",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29669,6 +31663,9 @@
    "name": "EG Secure Solutions SiteGuard Server Edition",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29704,6 +31701,9 @@
    "name": "EyesOfNetwork",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29741,6 +31741,9 @@
    "name": "Fortra Cobalt Strike",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29778,6 +31781,9 @@
    "name": "Fuel CMS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29813,6 +31819,9 @@
    "name": "FXC AE1021, AE1021PE",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29850,6 +31859,9 @@
    "name": "GeoVision (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29883,6 +31895,9 @@
    "name": "GIGABYTE (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29926,6 +31941,9 @@
    "name": "Google Pixel",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29963,6 +31981,9 @@
    "name": "GPUStack",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -29998,6 +32019,9 @@
    "name": "Hewlett Packard (HP) OpenView Network Node Manager",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30033,6 +32057,9 @@
    "name": "Hewlett Packard (HP) ProCurve Manager (PCM), PCM+, Identity Driven Manager (IDM), and Application Lifecycle Management",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30068,6 +32095,9 @@
    "name": "IBM Data Risk Manager",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30107,6 +32137,9 @@
    "name": "IBM InfoSphere BigInsights",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30146,6 +32179,9 @@
    "name": "iCagenda",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30181,6 +32217,9 @@
    "name": "IETF HTTP/2",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30221,6 +32260,9 @@
    "name": "IETF Service Location Protocol (SLP)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30259,6 +32301,9 @@
    "name": "IGEL OS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30294,6 +32339,9 @@
    "name": "InduSoft Web Studio",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30331,6 +32379,9 @@
    "name": "Joomla!",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30366,6 +32417,9 @@
    "name": "Joomlack Page Builder",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30401,6 +32455,9 @@
    "name": "Juniper ScreenOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30436,6 +32493,9 @@
    "name": "Justice AV Solutions Viewer",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30471,6 +32531,9 @@
    "name": "Kestra OSS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30506,6 +32569,9 @@
    "name": "KNX Association KNX Protocol Connection Authorization Option 1",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30543,6 +32609,9 @@
    "name": "LG N1A1 NAS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30578,6 +32647,9 @@
    "name": "Libraesva Email Security Gateway",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30613,6 +32685,9 @@
    "name": "Liferay Portal and DXP",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30652,6 +32727,9 @@
    "name": "Looking Glass Multi-Router Looking Glass (MRLG)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30687,6 +32765,9 @@
    "name": "Marimo",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30722,6 +32803,9 @@
    "name": "McAfee Total Protection (MTP)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30757,6 +32841,9 @@
    "name": "MDaemon Email Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30792,6 +32879,9 @@
    "name": "MediaTek (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30823,6 +32913,9 @@
    "name": "Meta Platforms WhatsApp",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30864,6 +32957,9 @@
    "name": "Microsoft Azure API Management (APIM)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30901,6 +32997,9 @@
    "name": "Microsoft Edge",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30938,6 +33037,9 @@
    "name": "Microsoft Edge and Internet Explorer",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -30978,6 +33080,9 @@
    "name": "Microsoft Enhanced Cryptographic Provider",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31015,6 +33120,9 @@
    "name": "Microsoft Forefront Threat Management Gateway (TMG)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31050,6 +33158,9 @@
    "name": "Microsoft Internet Explorer",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31165,6 +33276,9 @@
    "name": "Microsoft Internet Explorer and Edge",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31203,6 +33317,9 @@
    "name": "Microsoft Internet Explorer Scripting Engine",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31238,6 +33355,9 @@
    "name": "Microsoft Partner Center",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31275,6 +33395,9 @@
    "name": "Microsoft Power Pages",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31312,6 +33435,9 @@
    "name": "Microsoft Silverlight",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31356,6 +33482,9 @@
    "name": "Microsoft Skype for Business",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31393,6 +33522,9 @@
    "name": "Microsoft WinVerifyTrust function",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31430,6 +33562,9 @@
    "name": "Microsoft WordPad",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31467,6 +33602,9 @@
    "name": "Mirasvit Full Page Cache Warmer",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31502,6 +33640,9 @@
    "name": "Mitel SIP Phones",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31537,6 +33678,9 @@
    "name": "MongoDB mongo-express",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31572,6 +33716,9 @@
    "name": "N-able MailAssure",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31607,6 +33754,9 @@
    "name": "NETGEAR DGN2200 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31643,6 +33793,9 @@
    "name": "NETGEAR JGS516PE Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31678,6 +33831,9 @@
    "name": "NETGEAR (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31713,6 +33869,9 @@
    "name": "NETGEAR Wireless Access Point (WAP) Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31748,6 +33907,9 @@
    "name": "NETGEAR Wireless Router DGN2200",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31783,6 +33945,9 @@
    "name": "NETGEAR WNR2000v5 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31818,6 +33983,9 @@
    "name": "Netis WF2419 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31853,6 +34021,9 @@
    "name": "North Grid Proself",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31888,6 +34059,9 @@
    "name": "Nostromo nhttpd",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31923,6 +34097,9 @@
    "name": "Novi Survey",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31958,6 +34135,9 @@
    "name": "NUUO NVRmini Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -31994,6 +34174,9 @@
    "name": "NUUO NVRmini2 Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32030,6 +34213,9 @@
    "name": "Nx Console",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32068,6 +34254,9 @@
    "name": "October CMS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32103,6 +34292,9 @@
    "name": "OpenBSD OpenSMTPD",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32140,6 +34332,9 @@
    "name": "OpenBSD OpenSSH",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32178,6 +34373,9 @@
    "name": "OpenPLC ScadaBR",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32215,6 +34413,9 @@
    "name": "Openwave Messaging Limited Webtop Media Transcoder",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32250,6 +34451,9 @@
    "name": "Optimizely Web Experimentation",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32285,6 +34489,9 @@
    "name": "Oracle Fusion Middleware",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32320,6 +34527,9 @@
    "name": "Pi-hole AdminLTE",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32355,6 +34565,9 @@
    "name": "PlaySMS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32390,6 +34603,9 @@
    "name": "Plex Media Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32435,6 +34651,9 @@
    "name": "Prettier eslint-config-prettier",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32472,6 +34691,9 @@
    "name": "ProFTPD",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32509,6 +34731,9 @@
    "name": "Project MONAI MONAI Label",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32544,6 +34769,9 @@
    "name": "ProjectSend",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32579,6 +34807,9 @@
    "name": "PTZOptics PT30X-SDI/NDI Cameras",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32619,6 +34850,9 @@
    "name": "QNAP VioStor NVR",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32656,6 +34890,9 @@
    "name": "Qualcomm (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32707,6 +34944,9 @@
    "name": "Qualcomm Snapdragon Auto, Snapdragon Compute, Snapdragon Connectivity, Snapdragon Consumer IOT, Snapdragon Industrial IOT, Snapdragon Mobile, Snapdragon Voice & Music, Snapdragon Wearables",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32742,6 +34982,9 @@
    "name": "rConfig",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32777,6 +35020,9 @@
    "name": "Red Hat JBoss",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32820,6 +35066,9 @@
    "name": "Rejetto HTTP File Server",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32858,6 +35107,9 @@
    "name": "Rejetto HTTP File Server (HFS)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32895,6 +35147,9 @@
    "name": "Reolink RLC-410W IP Camera",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32930,6 +35185,9 @@
    "name": "Reolink (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32961,6 +35219,9 @@
    "name": "reviewdog action-setup GitHub Action",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -32996,6 +35257,9 @@
    "name": "Rocket Software Rocket Terminal Emulator",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33033,6 +35297,9 @@
    "name": "Samsung Mobile Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33092,6 +35359,9 @@
    "name": "SAP Customer Relationship Management (CRM)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33130,6 +35400,9 @@
    "name": "Schneider Electric U.motion Builder",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33166,6 +35439,9 @@
    "name": "SIMalliance Toolbox Browser",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33201,6 +35477,9 @@
    "name": "Smartbedded Meteobridge",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33236,6 +35515,9 @@
    "name": "SolarView Compact",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33271,6 +35553,9 @@
    "name": "SolarWinds Virtualization Manager",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33306,6 +35591,9 @@
    "name": "Soliton Systems K.K FileZen",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33341,6 +35629,9 @@
    "name": "SonicWall SMA1000 appliance",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33376,6 +35667,9 @@
    "name": "Sophos CyberoamOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33415,6 +35709,9 @@
    "name": "Srimax Output Messenger",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33450,6 +35747,9 @@
    "name": "Sumavision Enhanced Multimedia Router (EMR)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33485,6 +35785,9 @@
    "name": "Sunhillo SureLine",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33520,6 +35823,9 @@
    "name": "TanStack",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33558,6 +35864,9 @@
    "name": "TeamT5 ThreatSonar Anti-Ransomware",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33593,6 +35902,9 @@
    "name": "TeleMessage TM SGNL",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33632,6 +35944,9 @@
    "name": "Tenda AC11 Router",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33667,6 +35982,9 @@
    "name": "Tenda AC1900 Router AC15 Model",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33702,6 +36020,9 @@
    "name": "Tenda AC7, AC9, and AC10 Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33737,6 +36058,9 @@
    "name": "TerraMaster OS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33775,6 +36099,9 @@
    "name": "tj-actions changed-files GitHub Action",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33810,6 +36137,9 @@
    "name": "TP-Link Archer AX21",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33845,6 +36175,9 @@
    "name": "TP-Link (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33880,6 +36213,9 @@
    "name": "TP-Link TL-WA855RE",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33915,6 +36251,9 @@
    "name": "TP-Link TL-WR841N",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33950,6 +36289,9 @@
    "name": "Treck TCP/IP stack IPv6",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "library"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -33989,6 +36331,9 @@
    "name": "Trihedral VTScada (formerly VTS)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34026,6 +36371,9 @@
    "name": "TVT NVMS-1000",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34061,6 +36409,9 @@
    "name": "Twilio Authy",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "endpoint"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34096,6 +36447,9 @@
    "name": "Ubiquiti AirOS",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34131,6 +36485,9 @@
    "name": "Unraid",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34168,6 +36525,9 @@
    "name": "UnrealIRCd",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34205,6 +36565,9 @@
    "name": "Validator Nu.Validator",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34240,6 +36603,9 @@
    "name": "Versa Director",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "edge"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34275,6 +36641,9 @@
    "name": "VMware Tools",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34316,6 +36685,9 @@
    "name": "WordPress Snap Creek Duplicator Plugin",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34351,6 +36723,9 @@
    "name": "WordPress Social Warfare Plugin",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "server"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34386,6 +36761,9 @@
    "name": "Zyxel DSL CPE Devices",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34423,6 +36801,9 @@
    "name": "Zyxel EMG2926 Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34461,6 +36842,9 @@
    "name": "Zyxel P660HN-T1A Routers",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34496,6 +36880,9 @@
    "name": "Zyxel (several products)",
    "upstream": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "purl": "",
+   "role": [
+    "device"
+   ],
    "cpe": "",
    "aliases": [],
    "keywords": [],
@@ -34672,7 +37059,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2781,
+   "assertions": 2820,
    "latest": "2026-12-30",
    "fv": "community",
    "dp": [
