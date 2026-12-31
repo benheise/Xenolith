@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31T17:14:59Z",
+ "built": "2026-12-31T20:06:47Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -3536,6 +3536,18 @@
  "changes": [
   {
    "date": "2026-12-31",
+   "cve": "CVE-2026-160777",
+   "kind": "kev",
+   "text": "Added to CISA KEV (2026-12-31)",
+   "i": "Halo2Shell",
+   "c": "halopsa",
+   "head": [
+    "HaloPSA",
+    "Halo2Shell"
+   ]
+  },
+  {
+   "date": "2026-12-31",
    "cve": "CVE-2026-94182",
    "kind": "kev",
    "text": "Added to CISA KEV (2026-12-30)",
@@ -3617,18 +3629,6 @@
     "Trellix HX",
     "HX console flaws"
    ]
-  },
-  {
-   "date": "2026-12-31",
-   "cve": "CVE-2025-46337",
-   "kind": "rank",
-   "text": "Left the top 15 (was rank 15; score 77 to 76)",
-   "i": "Exploited flaws (CISA KEV)",
-   "c": "adodb",
-   "head": [
-    "ADOdb",
-    "SQL Injection"
-   ]
   }
  ],
  "change_kinds": [
@@ -3660,9 +3660,9 @@
  },
  "kpi": {
   "new": 1,
-  "kev7": 15,
+  "kev7": 16,
   "kev7_before": 15,
-  "due7": 15,
+  "due7": 16,
   "due_peak": [
    "2027-01-02",
    6
@@ -3672,6 +3672,7 @@
    "2026-12-31": 3,
    "2027-01-01": 6,
    "2027-01-02": 6,
+   "2027-01-03": 1,
    "2027-01-13": 2
   },
   "rw": 1
@@ -3680,7 +3681,7 @@
   "fetched": "2026-12-31",
   "kev": {
    "version": "2026.12.31",
-   "count": 1882
+   "count": 1883
   },
   "sources": {
    "circl": {
@@ -3730,7 +3731,7 @@
   "every_cve": {
    "cves": 436858,
    "scored": 429733,
-   "kev": 1882,
+   "kev": 1883,
    "packages": 36444,
    "listed": 17357,
    "named": 285,
@@ -16389,10 +16390,13 @@
       "CVE-2026-160777"
      ],
      "note": "Critical (9.8), no login. HaloPSA is the service desk and billing system that many IT service providers run. A request to /api/Tickets that poses as a Slack import runs SQL, which gives administrator access and then commands on the Windows server. A researcher published the exploit on 27 December 2026. Halo confirmed attacks on unpatched self-hosted servers the next day, and Huntress stopped one. Halo has patched the instances it hosts. Fixed in 2.250.115 and beta 2.264.9, which also fix CVE-2026-160778. The update doesn't remove an attacker, so follow Halo's checks.",
-     "trackers": []
+     "trackers": [],
+     "kev": {
+      "CVE-2026-160777": "2026-12-31"
+     }
     }
    ],
-   "kev": 0,
+   "kev": 1,
    "assertions": 1,
    "products": 1,
    "stated": 1,
