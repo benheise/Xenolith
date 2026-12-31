@@ -1,9 +1,9 @@
 """What the site shows beside the score, without changing it (Ben, 31 December 2026).
 
 - Roles: where a product usually sits (edge, server, endpoint, library, device), from catalog/roles.yaml.
-- "Exploited 15 to 90 days ago": flaws confirmed as exploited 15 to 90 days ago that the top 15 has dropped. The score's
-  recency falls away after two weeks because news does; installations are not patched that fast. So this list ranks by the
-  score without its recency points.
+- "Next in line", the one list under the top 15: the highest scores outside it, and flaws confirmed as exploited 15 to 90 days ago
+  that are not in it either. The score's recency falls away after two weeks because news does; installations are not patched that fast. So
+  the second kind is picked by the score without its recency points. Every flaw is there once, and the order is the score's (Ben, 31 December 2026).
 - Steps: what to do before a patch is in and after it, from the vendor's words in the CVE record or, where somebody has
   read the advisory, from catalog/steps.yaml.
 """
@@ -100,7 +100,27 @@ def unpatched(pool: list[dict], top: list[dict], cards: dict[str, dict], today: 
             points, since, cve = max(held)
             card = cards[cve]
             out.append({"c": t["c"], "v": cve, "more": len(held) - 1, "head": card.get("hd") or [t["component"], t["title"]], "since": since,
-                        "kev": bool(card.get("k")), "points": points, "t": card["sc"]["t"], "u": card.get("u", 0), "n": card.get("n", 0),
+                        "kev": bool(card.get("k")), "points": points, "t": card["sc"]["t"], "u": card.get("u", 0), "n": card.get("n", 0), "cves": [c for *_, c in held],
                         **({"rw": True} if card.get("rw") else {}), **({"role": card["role"]} if card.get("role") else {})})
     out.sort(key=lambda r: (-r["points"], r["since"], r["v"]))
     return out[:UNPATCHED_LIMIT]
+
+
+def next_in_line(earlier: list[dict], still: list[dict], top: list[dict], cards: dict[str, dict]) -> list[dict]:
+    """`earlier` (the highest scores outside the top list) and `still` (from `unpatched`) as one list by the threat score, each flaw once."""
+    shown, out = {c for t in top for c in t["cves"]}, []
+    picks = [(t["c"], t["score"]["v"], t["cves"], [t["component"], t["title"]]) for t in earlier if t["score"].get("v")]
+    for c, v, cves, head in picks + [(r["c"], r["v"], r["cves"], r["head"]) for r in still]:
+        left = [x for x in cves if x not in shown and "sc" in cards.get(x, {})]
+        if not left:
+            continue
+        v = v if v in left else max(left, key=lambda x: cards[x]["sc"]["t"])
+        shown |= set(left)
+        card = cards[v]
+        since, sc = confirmed(card), card["sc"]
+        out.append({"c": c, "v": v, "more": len(left) - 1, "head": card.get("hd") or head, "t": sc["t"],
+                    "state": "kev" if card.get("k") else "exploited" if since or "act" in sc else "attempted" if card.get("x") == "attempted" else "none",
+                    **({"since": since} if since else {}), "u": card.get("u", 0), "n": card.get("n", 0),
+                    **({"rw": True} if card.get("rw") else {}), **({"role": card["role"]} if card.get("role") else {})})
+    out.sort(key=lambda r: (-r["t"], -round(sum(cards[r["v"]]["sc"][k] for k in "xrps"), 1), r["v"]))
+    return out

@@ -1,4 +1,4 @@
-"""Roles, the "More to check" list and the before/after steps (xenolith/views.py), and the sweep for missed flaws."""
+"""Roles, the "Next in line" list and the before/after steps (xenolith/views.py), and the sweep for missed flaws."""
 
 import contextlib
 import io
@@ -111,13 +111,26 @@ class Unpatched(unittest.TestCase):
         cards = {"CVE-1": card(since=ago(20))} | {c: {**card(since=ago(20), rep=ago(1)), "x": level} for c, level in (("CVE-2", "attempted"), ("CVE-3", "exploited"))}
         self.assertEqual(self.run_it(cards), ["CVE-3"])
 
+    def test_one_list_holds_each_flaw_once_by_the_score(self):
+        cards = {f"CVE-{i}": {**card(k=ago(d)), "x": "exploited"} for i, d in ((1, 40), (2, 50), (3, 20), (4, 60))} | {"CVE-5": card()}
+        for (cve, c), t in zip(cards.items(), (50, 70, 60, 40, 65)):
+            c["sc"] = {**c["sc"], "t": t}
+        item_of = lambda v, *cves: {**item(v), "cves": [v, *cves], "score": {"v": v}}       # noqa: E731
+        still = views.unpatched([item(c) for c in cards], [], cards, TODAY)
+        self.assertEqual(len(still), 4)
+        rows = views.next_in_line([item_of("CVE-2", "CVE-1"), item_of("CVE-5"), item_of("CVE-3")], still, [item("CVE-3")], cards)
+        shared = views.next_in_line([item_of("CVE-2", "CVE-3", "CVE-1"), item_of("CVE-1", "CVE-4")], [], [item("CVE-3")], cards)
+        self.assertEqual([(r["v"], r["more"]) for r in shared], [("CVE-2", 1), ("CVE-4", 0)], "a CVE that two groups share counts once")
+        self.assertEqual([(r["v"], r["more"], r["state"]) for r in rows], [("CVE-2", 1, "kev"), ("CVE-5", 0, "none"), ("CVE-4", 0, "kev")])
+
     def test_the_published_list_matches_its_rules(self):
-        held = json.loads((ROOT / "docs" / "data" / "unpatched.json").read_text(encoding="utf-8"))
-        top = {v["cveID"] for v in json.loads((ROOT / "docs" / "data" / "top15.json").read_text(encoding="utf-8"))["vulnerabilities"]}
-        rows = held["vulnerabilities"]
-        self.assertTrue(0 < len(rows) <= views.UNPATCHED_LIMIT)
-        self.assertEqual([r["cveID"] for r in rows if r["cveID"] in top], [])
-        points = [r["pointsWithoutRecency"] for r in rows]
+        held = json.loads((ROOT / "docs" / "data" / "next.json").read_text(encoding="utf-8"))
+        meta = json.loads((ROOT / "docs" / "data" / "meta.json").read_text(encoding="utf-8"))
+        ids, top = [r["cveID"] for r in held["vulnerabilities"]], [t["score"]["v"] for t in meta["threats"]]
+        self.assertTrue(0 < len(ids) <= views.UNPATCHED_LIMIT + meta["next"]["scores"])
+        self.assertEqual(len(set(ids + top)), len(ids) + len(top))
+        self.assertTrue({t["score"]["v"] for t in meta["earlier"]} <= set(ids + top))
+        points = [r["threatScore"] for r in held["vulnerabilities"]]
         self.assertEqual(points, sorted(points, reverse=True))
 
 
