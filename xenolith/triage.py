@@ -49,7 +49,7 @@ LATER = "critical and open with exploit code, in a product nobody has judged"   
 NOTES = "https://docs.vulncheck.com/initial-access/{day}"
 NOTES_FILE = "vulncheck_notes.tsv"                  # in data/spine
 SAID = re.compile(r"\b(?:actively exploited|exploited in[- ]the[- ]wild|exploitation in the wild)\b", re.I)
-UNSURE = re.compile(r"\b(?:no|not|never|none|nor|cannot|unaware|unknown|without|if|may|might|could|before)\b|n't\b", re.I)
+UNSURE = re.compile(r"\b(?:no|not|never|none|nor|cannot|unaware|unknown|whether|if|would|potentially|possibly)\b|n't\b|\b(?:may|might|could|can) (?:have |also )?be", re.I)
 MATURE = re.compile(r"^CVSS:3\S*/E:[PFH](?:/|$)|^CVSS:4\S*/E:[PA](?:/|$)")      # the CVSS exploit-maturity mark, as Fortinet sets it
 RECENT = 90                                         # days: an unscored record older than this isn't asked about
 WORKERS = 12
@@ -62,9 +62,13 @@ VAGUE = set("the and for of inc ltd llc corp corporation company co software fou
 
 # ---------------------------------------------------------------- what a record says
 
+def is_id(value) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"CVE-\d{4}-\d{4,}", value, re.I) is not None
+
+
 def says_attacked(text: str) -> bool:
-    """Whether a sentence of a record says that the flaw is exploited, and nothing in it takes that back."""
-    return any(SAID.search(part) and not UNSURE.search(re.sub(r"\bMay (?=\d)", "", part)) for part in re.split(r"(?<=[.;!?])\s+", text))
+    """Whether a record says that the flaw is exploited, and nothing shortly before those words takes it back. A lead: somebody reads the record."""
+    return any(not UNSURE.search(re.split(r"[.;!?]\s", text[max(0, m.start() - 90):m.start()])[-1]) for m in SAID.finditer(text))
 
 
 def facts(record: dict) -> dict | None:
@@ -72,6 +76,8 @@ def facts(record: dict) -> dict | None:
     meta = record.get("cveMetadata") or {}
     if meta.get("state") != "PUBLISHED":
         return None
+    if not is_id(meta.get("cveId")):
+        raise ValueError("no CVE number")
     containers = record.get("containers") or {}
     cna = containers.get("cna") or {}
     ids, title = cve_watch.identities(record)
@@ -99,7 +105,8 @@ def notes_cves(page: str) -> set[str]:
 def read_notes(data_dir: Path) -> dict[str, str]:
     """{CVE: the day of the first note that has it}"""
     path = data_dir / "spine" / NOTES_FILE
-    return dict(line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()) if path.exists() else {}
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return dict(m.groups() for line in lines if (m := re.fullmatch(r"(CVE-\d{4}-\d{4,})\t(\d{4}-\d\d-\d\d)", line)))
 
 
 def fetch_notes(data_dir: Path, today: str, get=fetch.get_text, first: str = "2026-01-02") -> tuple[dict[str, str], int]:
@@ -147,6 +154,10 @@ class Scope:
         if not held or any(k not in held and not k.startswith(tuple(held)) for k in keys):
             return None
         return min((self.products[k]["is"] for k in held), key=("server", "minor", "out").index)
+
+    def decided(self, f: dict) -> str:
+        """The day of the newest judgement of the record's products."""
+        return max((str(e.get("decided") or "") for i in f["ids"] if (e := self.products.get(product_key(i["vendor"], i["product"])))), default="")
 
 
 def validate(cfg: dict, components: set[str]) -> list[str]:
@@ -371,7 +382,10 @@ class Judge:
         confirmed, reported, code = evidence(f, self.lookup.get(f["cve"]) or {}, self.stated, f["cve"] in self.noted)
         if confirmed and f["score"] is None and f["cve"] in self.nvd:
             f = {**f, "score": self.nvd[f["cve"]]}
-        answer, rule = decide(f, self.scope.kind.get(cid) if cid else None, self.scope.of(f), confirmed, reported, code, self.today, cid in self.quiet)
+        judged = self.scope.of(f)
+        if judged == "out" and confirmed and f["published"] > self.scope.decided(f):
+            judged = "minor"                                # what was known when the product was judged doesn't cover a new attacked flaw
+        answer, rule = decide(f, self.scope.kind.get(cid) if cid else None, judged, confirmed, reported, code, self.today, cid in self.quiet)
         return {"cve": f["cve"], "published": f["published"], "answer": answer, "rule": rule, "component": cid or "", "score": f["score"],
                 "evidence": "+".join(confirmed + reported + code), "reach": reach(f["vector"]), "vendor": f["vendor"], "product": f["product"], "title": " ".join((f["title"] or f["text"]).split())[:110]}
 
@@ -412,21 +426,39 @@ def every(archive: Path, judge: Judge, workers: int = 4) -> tuple[list[dict], li
     return sorted((r for rows, _ in got for r in rows), key=lambda r: _order(r["cve"])), sorted(b for _, bad in got for b in bad)
 
 
-def absent(judge: Judge, rows: list[dict]) -> list[dict]:
-    """The flaws in CISA KEV that have no published record, as rows for the queue."""
+def absent(judge: Judge, rows: list[dict], bad: list[str] = ()) -> list[dict]:
+    """The attacked flaws that nothing was read about, as rows for the queue: those of CISA KEV without a published record, and those whose
+    record (`bad`) is unreadable."""
     there = {r["cve"] for r in rows}
-    return [{"cve": c, "published": e["k"].get("a", "") if isinstance(e["k"], dict) else "", "answer": "score", "rule": "exploited, and no published record", "component": judge.home.get(c, ""),
-             "score": None, "evidence": "kev", "vendor": "", "product": "", "title": ""} for c, e in judge.lookup.items() if "k" in e and c not in there]
+    broken = {b.split(" ")[0] for b in bad}
+    out = []
+    for c in sorted({c for c, e in judge.lookup.items() if "k" in e} | {c for c in broken if judge.lookup.get(c, {}).keys() & {"vc", "eu"} or c in judge.noted}):
+        if c not in there:
+            e = judge.lookup.get(c, {})
+            confirmed = [n for n, k in (("kev", "k"), ("vulncheck", "vc")) if k in e]
+            out.append({"cve": c, "published": e["k"].get("a", "") if isinstance(e.get("k"), dict) else "", "answer": "score",
+                        "rule": ("exploited" if confirmed else "said to be exploited") + (", and its record can't be read" if c in broken else ", and no published record"),
+                        "component": judge.home.get(c, ""), "score": None, "evidence": "+".join(confirmed) or "eu", "reach": "", "vendor": "", "product": "", "title": ""})
+    return out
 
 
-def inputs(judge: Judge) -> dict[str, int]:
+def inputs(judge: Judge, rows: list[dict]) -> dict[str, int]:
     """How much of each source is there. A source that has shrunk makes a quiet day out of a broken one."""
-    return {"kev": sum("k" in e for e in judge.lookup.values()), "vulncheck": sum("vc" in e for e in judge.lookup.values()), "eu": sum("eu" in e for e in judge.lookup.values()),
-            "tools": sum(bool(sweep.armed(e)) for e in judge.lookup.values()), "products": len(judge.finder.filed), "notes": len(judge.noted), "nvd": len(judge.nvd)}
+    return {"cves": len(rows), "kev": sum("k" in e for e in judge.lookup.values()), "vulncheck": sum("vc" in e for e in judge.lookup.values()),
+            "eu": sum("eu" in e for e in judge.lookup.values()), "cisa": sum("cisa" in r["evidence"].split("+") for r in rows),
+            "tools": sum(bool(sweep.armed(e)) for e in judge.lookup.values()), "statements": len(judge.stated or {}), "products": len(judge.finder.filed),
+            "notes": len(judge.noted), "nvd": len(judge.nvd)}
 
 
 def shrunk(now: dict[str, int], before: dict[str, int]) -> list[str]:
-    return [f"{k}: {now.get(k, 0)}, was {n}" for k, n in before.items() if now.get(k, 0) < 0.95 * n]
+    """The sources that lost more than they ever do: 5%, or for the CVE list, which only grows, one in a thousand."""
+    return [f"{k}: {now.get(k, 0)}, was {n}" for k, n in before.items() if now.get(k, 0) < (0.999 if k == "cves" else 0.95) * n]
+
+
+def stale(rows: list[dict], today: str) -> str:
+    """The day of the newest record, when that is more than three days ago."""
+    newest = max((r["published"] for r in rows), default="")
+    return newest if newest < (date.fromisoformat(today) - timedelta(days=3)).isoformat() else ""
 
 
 def _order(cve: str) -> tuple[int, int]:
@@ -480,7 +512,9 @@ def clean(value) -> str:
 
 def write(path: Path, rows: list[dict], fields=QUEUE) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\t".join(fields) + "\n" + "".join("\t".join(clean(r.get(k)) for k in fields) + "\n" for r in rows), encoding="utf-8")
+    part = path.with_name(path.name + ".part")              # a run that is cut off leaves the old file whole
+    part.write_text("\t".join(fields) + "\n" + "".join("\t".join(clean(r.get(k)) for k in fields) + "\n" for r in rows), encoding="utf-8")
+    part.replace(path)
 
 
 # ---------------------------------------------------------------- does it agree with what was decided by hand?
@@ -583,6 +617,6 @@ def draft(record: dict, verdict: dict) -> str:
     row = [verdict["component"] or "CHECK", f["vendor"], f["product"], "CHECK", "fixed" if fixes else "affected", f["cve"], "community",
            f"https://www.cve.org/CVERecord?id={f['cve']}", f["published"], f"CHECK against {advisory}", level]
     text = io.StringIO()
-    csv.writer(text, lineterminator="\n").writerow(row)
+    csv.writer(text, lineterminator="\n").writerow([clean(x) for x in row])
     return (f"# {f['cve']}: {verdict['rule']} ({verdict['evidence'] or 'no evidence of attacks'}); component {verdict['component'] or 'to be made'}\n"
             + yaml.safe_dump([incident], sort_keys=False, allow_unicode=True, width=100) + "# community/assertions.csv\n" + text.getvalue())

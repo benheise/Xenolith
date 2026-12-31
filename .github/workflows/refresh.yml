@@ -63,6 +63,7 @@ jobs:
       contents: write
     outputs:
       held: ${{ steps.csaf.outputs.held || steps.statements.outputs.held || steps.again.outputs.held || steps.known.outputs.held }}
+      triage: ${{ steps.triage.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
 
@@ -167,8 +168,20 @@ jobs:
         if: ${{ !inputs.quick }}
         run: python -m xenolith signals || echo "::warning::No threat or detection source could be read; keeping data/signals"
 
-      # A proposal for whoever keeps the watchlist: it changes no page and nothing in catalog/, so its failure stops nothing.
+      # Every 30 days, otherwise nothing. It changes no score and no page, so its failure stops nothing.
+      - name: Compare the score with a second set of weights in the background
+        if: ${{ !inputs.quick }}
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python -m xenolith shadow || echo "::warning::The second weights were not compared today; the next run tries again"
+
+      - name: Build site data
+        run: python -m xenolith build
+
+      # A proposal for whoever keeps the watchlist: it changes no page and nothing in catalog/, so its failure stops nothing;
+      # the last job says that it failed. After the build, whose scores it takes for the watchlist's flaws.
       - name: Go through the watchlist's rules for every CVE
+        id: triage
         if: ${{ !inputs.quick }}
         timeout-minutes: 20
         continue-on-error: true
@@ -188,16 +201,6 @@ jobs:
           path: /tmp/triage/all.tsv.gz
           if-no-files-found: ignore
           retention-days: 7
-
-      # Every 30 days, otherwise nothing. It changes no score and no page, so its failure stops nothing.
-      - name: Compare the score with a second set of weights in the background
-        if: ${{ !inputs.quick }}
-        timeout-minutes: 10
-        continue-on-error: true
-        run: python -m xenolith shadow || echo "::warning::The second weights were not compared today; the next run tries again"
-
-      - name: Build site data
-        run: python -m xenolith build
 
       - name: Commit refreshed data
         run: |
@@ -335,11 +338,16 @@ jobs:
   # A failed run is the one message that GitHub mails. The site is published by then, with the stored statements of whatever was held back.
   somebody-has-to-look:
     needs: [refresh, publish]
-    if: ${{ always() && needs.refresh.outputs.held == 'true' }}
+    if: ${{ always() && (needs.refresh.outputs.held == 'true' || needs.refresh.outputs.triage == 'failure') }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
+      - name: Say that the watchlist's rules weren't gone through
+        if: needs.refresh.outputs.triage == 'failure'
+        run: echo "::error::data/triage is older than today. The log of the step 'Go through the watchlist's rules for every CVE' says why; what to do is in CONTRIBUTING.md, 'Go through the rules by program'."; exit 1
+
       - name: Say so
+        if: needs.refresh.outputs.held == 'true' && always()
         run: |
           echo "::error::Some of what was read tonight is not believed, or a source has not answered for a week. The site shows the statements from before. The warnings of the steps 'Crawl vendor CSAF feeds', 'Read what vendors say about every CVE' and 'Compare what was read with the known answers' say which; what to do is in CONTRIBUTING.md, 'Does it say what the vendor says?'"
           exit 1

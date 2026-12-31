@@ -183,21 +183,21 @@ class NoCatalog:
 def test_every_record_of_an_archive_is_judged(tmp_path):
     inner = io.BytesIO()
     with zipfile.ZipFile(inner, "w") as z:
-        for n in range(1, 40):
+        for n in range(1001, 1040):
             z.writestr(f"cves/2026/1xxx/CVE-2026-{n}.json", json.dumps(record(cve=f"CVE-2026-{n}")))
-        z.writestr("cves/2026/1xxx/CVE-2026-50.json", json.dumps({"cveMetadata": {"cveId": "CVE-2026-50", "state": "REJECTED"}}))
-        z.writestr("cves/2026/1xxx/CVE-2026-51.json", "{broken")
+        z.writestr("cves/2026/1xxx/CVE-2026-1050.json", json.dumps({"cveMetadata": {"cveId": "CVE-2026-1050", "state": "REJECTED"}}))
+        z.writestr("cves/2026/1xxx/CVE-2026-1051.json", "{broken")
     outer = tmp_path / "all.zip.zip"
     with zipfile.ZipFile(outer, "w") as z:
         z.writestr("cves.zip", inner.getvalue())
     (tmp_path / "data" / "spine").mkdir(parents=True)
     (tmp_path / "data" / "spine" / "products.ndjson").write_text("")
-    judge = triage.Judge(NoCatalog, triage.Scope({}), {"CVE-2026-7": {"k": {}}, "CVE-2026-99": {"k": {}}}, tmp_path / "data", TODAY)
+    judge = triage.Judge(NoCatalog, triage.Scope({}), {"CVE-2026-1007": {"k": {}}, "CVE-2026-1099": {"k": {}}}, tmp_path / "data", TODAY)
     rows, bad = triage.every(outer, judge, workers=2)
-    assert bad == ["CVE-2026-51 (JSONDecodeError)"]
-    assert [r["cve"] for r in triage.absent(judge, rows)] == ["CVE-2026-99"]
-    assert [r["cve"] for r in rows] == [f"CVE-2026-{n}" for n in range(1, 40)]
-    assert [r["cve"] for r in rows if r["answer"] == "scope"] == ["CVE-2026-7"]
+    assert bad == ["CVE-2026-1051 (JSONDecodeError)"]
+    assert [r["cve"] for r in triage.absent(judge, rows)] == ["CVE-2026-1099"]
+    assert [r["cve"] for r in rows] == [f"CVE-2026-{n}" for n in range(1001, 1040)]
+    assert [r["cve"] for r in rows if r["answer"] == "scope"] == ["CVE-2026-1007"]
 
 
 def test_a_sample_is_the_same_for_a_seed_and_takes_the_rare_answers_too():
@@ -252,3 +252,39 @@ def test_a_source_that_shrank_is_noticed():
 def test_what_a_record_says_reaches_the_table_as_one_plain_line():
     assert triage.clean("a\x1b[31m\tb\n\u202ec\u200b") == "a [31m b c"
     assert triage.clean(None) == "" and triage.clean(7) == "7"
+
+
+@pytest.mark.parametrize("want, text", [
+    (True, "CrushFTP before 11.3.4 mishandles validation, as exploited in the wild in July 2025."),
+    (True, "Allows remote attackers without a login to run code. This was actively exploited."),
+    (False, "There is no evidence that this was exploited in the wild."),
+    (False, "We are not aware of any exploitation in the wild."),
+    (False, "The issue could be actively exploited by a local user."),
+    (False, "It is unknown whether it is exploited in the wild."),
+    (False, ""),
+])
+def test_a_record_that_says_its_flaw_is_attacked(want, text):
+    assert triage.says_attacked(text) is want
+
+
+def test_a_new_attacked_flaw_in_a_product_out_of_scope_is_asked_about(tmp_path):
+    (tmp_path / "spine").mkdir()
+    (tmp_path / "spine" / "products.ndjson").write_text("")
+    scope = triage.Scope({"products": [{"is": "out", "decided": "2026-12-31", "names": ["Acme / Gate"]}]})
+    judge = triage.Judge(NoCatalog, scope, {c: {"vc": {}} for c in ("CVE-2026-1001", "CVE-2027-1001")}, tmp_path, "2027-01-05")
+    assert judge(triage.facts(record()))["answer"] == "out"
+    new = judge(triage.facts(record(cve="CVE-2027-1001", published="2027-01-04")))
+    assert new["answer"] == "scope" and triage.confirmed_now(new)
+
+
+def test_what_an_unreadable_record_and_a_stale_archive_leave_behind(tmp_path):
+    with pytest.raises(ValueError):
+        triage.facts(record(cve="CVE-2026-1001A"))
+    judge = type("J", (), {"lookup": {"CVE-2026-2001": {"vc": {}}, "CVE-2026-2002": {"eu": {}}}, "noted": {}, "home": {}})
+    got = triage.absent(judge, [], ["CVE-2026-2001 (TypeError)", "CVE-2026-2002 (TypeError)", "CVE-2026-2003 (TypeError)"])
+    assert [(r["cve"], triage.confirmed_now(r), triage.attacked(r)) for r in got] == [("CVE-2026-2001", True, True), ("CVE-2026-2002", False, True)]
+    assert triage.shrunk({"cves": 415859}, {"cves": 436858}) and not triage.shrunk({"cves": 436800}, {"cves": 436858})
+    assert triage.stale([{"published": "2026-11-29"}], TODAY) == "2026-11-29" and not triage.stale([{"published": "2026-12-30"}], TODAY)
+    (tmp_path / "spine").mkdir()
+    (tmp_path / "spine" / triage.NOTES_FILE).write_text("CVE-2026-1111\t2026-01-02\n\nbroken\n")
+    assert triage.read_notes(tmp_path) == {"CVE-2026-1111": "2026-01-02"}

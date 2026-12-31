@@ -143,7 +143,7 @@ def rank(lists: Lists, rows: list[dict], decided: set[str], data_dir: Path) -> l
     out = []
     for key, cves in flaws.items():
         attacked = {c for c in cves if set(good[c]["evidence"].split("+")) & CONFIRMED}
-        order = sorted(cves, key=lambda c: (c in attacked, float(good[c]["score"]), good[c]["published"]), reverse=True)
+        order = sorted(cves, key=lambda c: (c in attacked, float(good[c]["score"]), good[c]["published"], c), reverse=True)
         if key[0] not in ("distro", "nvd") and not any(lists.exposed[key].get(c) for c in cves):
             continue                                        # the lists say which version they hold, and none is affected
         exposed = set().union(*(lists.exposed[key].get(c, set()) for c in cves)) 

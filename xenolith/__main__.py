@@ -707,15 +707,22 @@ def cmd_triage(args) -> int:
     missing: list[str] = []
     if args.cves:                                          # every CVE, from the CVE Program's archive
         rows, bad = triage.every(Path(args.cves), judge)
-        size = {"cves": len(rows), **triage.inputs(judge)}
-        before = json.loads((folder / "summary.json").read_text(encoding="utf-8")).get("inputs", {}) if (folder / "summary.json").exists() else {}
+        size = triage.inputs(judge, rows)
+        before = {}
+        if (folder / "summary.json").exists():
+            try:
+                before = json.loads((folder / "summary.json").read_text(encoding="utf-8"))["inputs"]
+            except (ValueError, KeyError):
+                print("::warning::triage: data/triage/summary.json can't be read, so nothing is compared with the last run")
         less = triage.shrunk(size, before)
+        if old := triage.stale(rows, today):
+            less.append(f"the newest record is of {old}")
         if bad:
             print(f"::warning::triage: {len(bad)} records couldn't be read: {', '.join(bad[:20])}")
         if (less or len(bad) > 100) and not args.shrunk:
-            print(f"::error::triage: a source is smaller than last time ({'; '.join(less) or 'unreadable records'}); nothing is written. --shrunk accepts it")
+            print(f"::error::triage: a source is smaller or older than it should be ({'; '.join(less) or 'unreadable records'}); data/triage stays as it was. --shrunk accepts it")
             return 2
-        rows += triage.absent(judge, rows)
+        rows += triage.absent(judge, rows, bad)
     elif args.days:
         got, errors = cve_watch.load_records(now.date() - timedelta(days=args.days), now.date())
         for e in errors:
@@ -771,22 +778,24 @@ def cmd_triage(args) -> int:
     if len(todo) > 40 and not args.all:
         print("  (--all lists the rest)")
     if args.cves:
-        fields = (*triage.QUEUE[:6], "threat", *triage.QUEUE[6:])
-        triage.write(folder / "queue.tsv", todo, fields)
-        triage.write(folder / "backlog.tsv", older, fields)
-        summary = {"day": today, "cves": len(rows), "answers": {a: count[a] for a in triage.ANSWERS}, "queue": len(todo), "backlog": len(older), "inputs": size, "unreadable": bad[:100],
-                   "checked": {k: sum(1 for c in checks if c["found"] == k) for k in ("right", "wrong")}}
-        (folder / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
         from . import shared
+        fields = (*triage.QUEUE[:6], "threat", *triage.QUEUE[6:])
         lists = shared.Lists(cat, DATA, ROOT / "catalog" / "library_names.yaml")
         found = shared.rank(lists, rows, set(cat.entered) | set(cands), DATA)
-        triage.write(folder / "components.tsv", found, shared.FIELDS)
         print(f"components off the watchlist that two vendors or more ship, with a flaw that meets the bar: {len(found)}, from {lists.lists} lists of {lists.count} products")
         if args.out:
             triage.write(Path(args.out), rows, fields)
             with open(args.out, "rb") as f, gzip.open(args.out + ".gz", "wb") as z:
                 z.write(f.read())
             Path(args.out).unlink()
+        # The whole of it is worked out by now. The summary goes last: the next run measures itself by it.
+        triage.write(folder / "queue.tsv", todo, fields)
+        triage.write(folder / "backlog.tsv", older, fields)
+        triage.write(folder / "components.tsv", found, shared.FIELDS)
+        summary = {"day": today, "cves": len(rows), "answers": {a: count[a] for a in triage.ANSWERS}, "queue": len(todo), "backlog": len(older),
+                   "attacked, out of scope": sum(r["answer"] == "out" and bool(set(r["evidence"].split("+")) & shared.CONFIRMED) for r in rows),
+                   "inputs": size, "unreadable": bad[:100], "checked": {k: sum(1 for c in checks if c["found"] == k) for k in ("right", "wrong")}}
+        (folder / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     if args.days and errors:
         print("triage: some of the new records weren't read, so this isn't the whole picture")
         return 2
