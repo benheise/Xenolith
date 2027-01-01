@@ -116,13 +116,13 @@ feeds:
   # The feed above holds 15 messages, which a busy hour exceeds. The list's own index has all of the quarter's subjects.
   - {id: oss-security-index, name: oss-security, kind: advisory, reader: page, url: "https://seclists.org/oss-sec/{quarter}/",
      pattern: '<a name="(\d+)" href="\d+">(?P<title>[^<]+)', link: "{url}{key}", empty: true}
-  # Anyone can post here. One line per subject, in a section of its own; replies get none. Apple's advisories come by the dozen: of those
+  # Read since 1 January 2027. Anyone can post here. One line per subject, in a section of its own; replies and calls for papers get none. Apple's advisories come by the dozen: of those
   # only macOS and Safari are in scope. The feed holds 15 messages, which Apple fills in an hour, so the month's index is read as well.
   - {id: full-disclosure, name: Full Disclosure, kind: post, url: "https://seclists.org/rss/fulldisclosure.rss",
-     skip: '^APPLE-SA-\S+ (?!macOS|Safari)|(?i:call for papers)'}
+     skip: '^APPLE-SA-\S+ (?!.*(?:macOS|Safari|Security Update))|(?i:\bcall for papers$|\bcall for papers:)'}
   - {id: full-disclosure-index, name: Full Disclosure, kind: post, reader: page, url: "https://seclists.org/fulldisclosure/{month}/",
      pattern: '<a name="(\d+)" href="\d+">(?P<title>[^<]+)', link: "{url}{key}", empty: true,
-     skip: '^APPLE-SA-\S+ (?!macOS|Safari)|(?i:call for papers)'}
+     skip: '^APPLE-SA-\S+ (?!.*(?:macOS|Safari|Security Update))|(?i:\bcall for papers$|\bcall for papers:)'}
   - {id: apache, name: Apache announcements, kind: advisory, reader: json, url: "https://lists.apache.org/api/stats.lua?list=announce&domain=apache.org&d=lte={days}d", empty: true,
      list: emails, key: id, title: subject, day: epoch, cve: subject, link: "https://lists.apache.org/thread/{id}"}
   - {id: apache-httpd, name: Apache httpd, kind: advisory, reader: page, url: "https://httpd.apache.org/security/json/", components: [apache-httpd],

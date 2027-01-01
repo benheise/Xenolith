@@ -395,7 +395,7 @@ def test_an_open_list_has_a_line_per_subject_and_counts_for_nothing_else(world):
 
     world.records = {"CVE-2026-8001": record("CVE-2026-8001", 5.0), "CVE-2026-8002": record("CVE-2026-8002", 9.8)}
     assert run(0, [])[1] == []
-    w, got = run(1, [("a", "Acme actively exploited 0day", "attackers exploit this in the wild", 30), ("b", "Re: Acme actively exploited 0day", "", 30), ("c", "Old and watched CVE-2026-0001", "", 30),
+    w, got = run(1, [("b", "Re: Acme actively exploited 0day", "", 30), ("a", "Acme actively exploited 0day", "attackers exploit this in the wild", 30), ("c", "Old and watched CVE-2026-0001", "", 30),
                      ("d", "Low CVE-2026-8001", "", 30), ("e", "Big CVE-2026-8002", "", 30), ("f", "APPLE-SA-12-30-2026-1 iOS 27", "", 30), ("g", "APPLE-SA-12-30-2026-2 macOS 27", "", 30)],
                  '<a name="1">Acme actively exploited 0day<a name="2">Only in the index', [("n", "Acme fixes CVE-2026-8002", "", 30)])
     assert sorted(got) == sorted([("Acme actively exploited 0day", [], True), ("Old and watched CVE-2026-0001", ["CVE-2026-0001"], True), ("Low CVE-2026-8001", ["CVE-2026-8001"], True),
@@ -404,11 +404,36 @@ def test_an_open_list_has_a_line_per_subject_and_counts_for_nothing_else(world):
     assert state["cves"] == {"CVE-2026-8002": feedwatch.COVERAGE}                       # the article's doing, not the post's
     text = "".join(feedwatch.report(w))
     assert "speak of exploitation" not in text and text.index("Other high") < text.index("anyone can post there") and "(6)" in text
-    assert run(2, [("h", "RE: Only in the index", "", 30)])[1] == []
+    w, got = run(2, [("h", "RE: Re: Only in the index", "", 30), ("i", "[FD] AW: Never seen", "", 30), ("j", "Only in the index", "", 30)])
+    assert got == [] and sum("has had its line" in line for line in w.log) == 3
+
+
+def test_a_post_past_the_limit_is_counted_once_and_an_empty_index_hides_no_gap(world):
+    feed = {**FEED, "id": "fd", "name": "FD", "kind": "post"}
+    index = {**feed, "id": "fd-i", "reader": "page", "url": "https://feed.example/i", "pattern": '<a name="(\\d+)">(?P<title>[^<]+)', "link": "{url}{key}", "empty": True}
+    state = feedwatch.empty_state()
+    world.pages = {feed["url"]: rss(("z", "Old", "", 29)), index["url"]: b'<a name="0">Old'}
+    hour(world, state, [feed, index], 0)
+    world.pages = {feed["url"]: rss(*((f"p{n}", f"Post {n}", "", 30) for n in range(30))), index["url"]: "".join(f'<a name="{n + 1}">Post {n}' for n in range(30)).encode()}
+    w = hour(world, state, [feed, index], 1)
+    assert len(w.leads) == feedwatch.FLOOD and w.over == {"FD": 5} and not w.told_off
+    world.pages = {feed["url"]: rss(*((f"q{n}", f"Next {n}", "", 30) for n in range(6))), index["url"]: b"<html>changed</html>"}
+    assert any("come and gone" in x for x in hour(world, state, [feed, index], 2).told_off)
+
+
+def test_a_post_does_not_bring_the_folded_list_out_early():
+    state, post = feedwatch.empty_state(), feedwatch.Lead(feedwatch.COVERAGE, [], "Post", [("FD", "https://x.example/")], [], post=True)
+    for n, leads in enumerate(([feedwatch.Lead(feedwatch.MINOR, ["CVE-2026-6000"], "Big", [("CVE list", "https://x.example/")], [])], [post])):
+        w = feedwatch.Watch(CAT, {}, state, NOW + timedelta(hours=n))
+        w.leads = leads
+        text = "".join(feedwatch.report(w))
+    assert "Post" in text and "CVE-2026-6000" not in text and len(state["held"]["lines"]) == 1
 
 
 def test_a_list_kept_by_the_month_reads_the_old_page_in_the_first_days():
     f = {"url": "https://x.example/{month}/"}
+    assert feedwatch.addresses(f, {"ok": "2026-10-15T00:00:00+00:00"}, datetime(2027, 1, 5, tzinfo=timezone.utc)) == [
+        f"https://x.example/{m}/" for m in ("2026/Oct", "2026/Nov", "2026/Dec", "2027/Jan")]
     for day, pages in ((1, ["2026/Dec", "2027/Jan"]), (4, ["2027/Jan"])):
         now = datetime(2027, 1, day, 3, tzinfo=timezone.utc)
         assert feedwatch.addresses(f, {"ok": (now - timedelta(hours=1)).isoformat()}, now) == [f"https://x.example/{p}/" for p in pages]

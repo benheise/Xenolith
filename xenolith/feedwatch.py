@@ -24,7 +24,7 @@ How it decides what to say:
 - **Microsoft's critical flaws** (`critical_by_cve_list`) get a line each from 9.0 on, with or without a login or a click, unless
   another source has told them or Microsoft tags the record as a service that only it runs.
 - **A list on which anyone can post** (kind `post`) has a section of its own. Every subject gets one line there, whatever CVE it
-  names or doesn't, since a flaw without one is what such a list is read for. Nothing in it counts as told, so the vendor's
+  names or doesn't, since a flaw without one is what such a list is read for. Replies and the subjects that `skip` names get none. Nothing in it counts as told, so the vendor's
   advisory still gets its line, and nothing in it counts as exploited.
 - **Only what a line shows counts as told.** The CVEs behind "and 9 more" can still be told by their own advisory.
 - **Silence is a fault.** A feed that can't be read, or in which nothing is found, keeps its memory, and is named in the
@@ -393,6 +393,7 @@ def _due(f: dict, mem: dict, now: datetime) -> bool:
 SHAPE = ("url", "reader", "pattern", "list", "key", "origin")      # what decides an item's key
 
 
+REPLY = re.compile(r"(?:\[[\w -]{1,30}\] *)?(?:re|aw|fwd?)(?:\[\d+\])? *:", re.I)
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
@@ -402,7 +403,7 @@ def addresses(f: dict, mem: dict, now: datetime) -> list[str]:
     ok = datetime.fromisoformat(mem["ok"]) if "ok" in mem else now
     back = min(max(f.get("days_back", 3), (now - ok).days + 2 if "ok" in mem else 0), 30)
     url = f["url"].replace("{since}", (now.date() - timedelta(days=back)).isoformat()).replace("{days}", str(back))
-    days = sorted({ok, now - timedelta(days=2), now})
+    days = sorted({ok, *(now - timedelta(days=n) for n in (2, *range(28, min((now - ok).days, 366), 28))), now})
     return list(dict.fromkeys(url.replace("{quarter}", f"{d.year}/q{(d.month + 2) // 3}").replace("{month}", f"{d.year}/{MONTHS[d.month - 1]}") for d in days))
 
 
@@ -608,17 +609,22 @@ class Watch:
         return True
 
     def judge_post(self, f: dict, item: Item, gained: list[str] | None) -> None:
+        """One line per subject. The list's index has no dates and comes second, so what the feed says of a subject stands."""
         old = item.day and item.day < (self.today - timedelta(days=OLD_DAYS)).isoformat()
-        if gained is not None or old or (f.get("skip") and re.search(f["skip"], item.title)):
+        if gained is not None or (f.get("skip") and re.search(f["skip"], item.title)):
             return self.mute()
         titles, subject = self.state.setdefault("titles", {}), self.subject(f, item)
-        if subject in titles:                               # an answer, or the same message from the list's other feed
+        if REPLY.match(item.title) or subject in titles:    # an answer, or the same message from the list's other feed, or posted twice
+            self.log.append(f"{f['id']}: a reply, or a subject that has had its line: {item.title[:200]} {item.url[:300]}")
+            return self.mute()
+        titles[subject] = self.today.toordinal()
+        if old:
             return self.mute()
         if self.lines.get(f["name"], 0) >= self.most(f["name"]):
             return self.beyond(f["name"], item.title, item.cves, item.url)
         self.lines[f["name"]] = self.lines.get(f["name"], 0) + 1
-        titles[subject] = self.today.toordinal()
-        self.leads.append(Lead(COVERAGE, item.cves[:SHOWN], item.title, [(f["name"], item.url)], [], len(item.cves[SHOWN:]), post=True))
+        cves = sorted(item.cves, key=lambda c: (c not in self.tracked and c not in self.candidates, c))
+        self.leads.append(Lead(COVERAGE, cves[:SHOWN], item.title, [(f["name"], item.url)], [], len(cves[SHOWN:]), post=True))
 
     def spoken(self, item: Item) -> bool:
         if item.wild is None:
@@ -772,7 +778,7 @@ class Watch:
         first = "ok" not in mem
         new = self._news(mem, items)
         twin = next((g["id"] for g in feeds if g["name"] == f["name"] and g["id"] != f["id"]), None)      # it holds what this one has lost
-        if mem.pop("overflow", False) and not f.get("empty") and self.days is None and (twin not in answers or answers[twin][2]):
+        if mem.pop("overflow", False) and not f.get("empty") and self.days is None and (twin not in answers or answers[twin][2] or answers[twin][0] == []):
             if f["reader"] == "feed":
                 self.look(f"{f['name']}: nothing in it was there an hour ago, so something may have come and gone in between")
             else:
@@ -1124,7 +1130,7 @@ def report(w: Watch) -> list[str]:
         look += [f"{who}: {why}" for who, why in w.failed.items()]
     if look:
         lines += ["### Sources that need a look", "", *(f"- `{clean(x, 400)}`" for x in look), ""]
-    if held["lines"] and (lines or waited or w.days is not None):
+    if held["lines"] and (look or waited or any(x.kind > MINOR and not x.post for x in w.leads) or w.days is not None):
         lines += ["<details><summary>" + f"{RECORDS} ({len(held['lines'])})" + "</summary>", "", *held["lines"], "", "</details>"]
         w.state["held"] = {"since": "", "lines": []}
     if not lines:

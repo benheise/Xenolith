@@ -6,7 +6,7 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 ## 2027-01-01: Full Disclosure in the hourly watch
 
 - **Full Disclosure**, the mailing list on seclists.org, has a section of its own in the daily "Feed watch" issue: one line per subject,
-  with or without a CVE. Anyone can post there, so nothing in it counts as confirmed or as exploited, and a vendor's advisory on the
+  with or without a CVE, and none for replies. Anyone can post there, so nothing in it counts as confirmed or as exploited, and a vendor's advisory on the
   same flaw still gets its own line.
 
 ## 2027-01-01: Oracle Enterprise Manager and GoldenGate
