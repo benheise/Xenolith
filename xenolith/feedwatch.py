@@ -21,6 +21,8 @@ How it decides what to say:
   score is told, because the advisory may be hours ahead of the record.
 - **Vendors whose own pages can't be read** (`vendors_by_cve_list` in the list of feeds) are followed by the CVE records they
   file: new ones from 7.0 on are told as a few lines per vendor, whether or not a product is watched.
+- **Microsoft's critical flaws** (`critical_by_cve_list`) get a line each from 9.0 on, with or without a login or a click, unless
+  Microsoft tags the record as a service that only it runs.
 - **Only what a line shows counts as told.** The CVEs behind "and 9 more" can still be told by their own advisory.
 - **Silence is a fault.** A feed that can't be read, or in which nothing is found, keeps its memory, and is named in the
   report when that has lasted a day.
@@ -55,6 +57,7 @@ KINDS = {"news": COVERAGE, "advisory": COVERAGE, "exploit": CODE, "reported": RE
 READERS = {"feed", "page", "json", "ndjson"}
 CVE = notable.CVE
 FLOOR = 7.0
+CRITICAL = 9.0
 HOLD_HOURS = 12          # how long MINOR lines wait for something better to be posted with
 OLD_DAYS = 30            # an article older than this under a new key has only moved
 FORGET_DAYS = 90         # a key that has been gone from its feed for this long
@@ -175,6 +178,19 @@ def load_vendors(path: Path) -> dict[str, str]:
     if not isinstance(found, dict) or not all(isinstance(k, str) and isinstance(v, str) and v for k, v in found.items()):
         raise ValueError(f"{path}: vendors_by_cve_list needs `short name of the CNA: name of the vendor`")
     return {k.lower(): v for k, v in found.items()}
+
+
+def load_critical(path: Path) -> set[str]:
+    """The CNAs whose critical flaws get a line each, unless they are in a service that only the vendor runs."""
+    found = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("critical_by_cve_list") or []
+    if not isinstance(found, list) or not all(isinstance(k, str) and k for k in found):
+        raise ValueError(f"{path}: critical_by_cve_list needs a list of CNAs' short names")
+    return {k.lower() for k in found}
+
+
+def hosted_only(record: dict) -> bool:
+    """Whether the vendor says that the flaw is in a service nobody else runs, such as Exchange Online."""
+    return "exclusively-hosted-service" in (((record.get("containers") or {}).get("cna") or {}).get("tags") or [])
 
 
 # ---- readers: an answer's body -> its items ----
@@ -465,6 +481,7 @@ class Watch:
         self.post = Patience(post, min(self.until, time.monotonic() + 12 * 60), 5, timeout=20, retries=1)
         self.tracked = set(cat.reviewed)
         self.vendors: dict[str, str] = {}       # CNA -> vendor, for those that only the CVE list can be asked about
+        self.critical: set[str] = set()         # CNAs whose critical flaws get a line each
         self.leads: list[Lead] = []
         self.failed: dict[str, str] = {}
         self.told_off: list[str] = []
@@ -966,6 +983,11 @@ class Watch:
                 self.tell(COVERAGE, some, f"{vendor}: {notable.describe(some[0], records[some[0]])['summary']}" + (f" (and {len(some) - 1} more)" if some[1:] else ""),
                           "CVE list", page + some[0])
         for c, r in sorted(records.items()):
+            cna = str((r.get("cveMetadata") or {}).get("assignerShortName") or "").lower()
+            if (cna in self.critical and c not in self.tracked and c not in self.candidates and (cve_watch.severity(r)["score"] or 0) >= CRITICAL
+                    and not hosted_only(r) and self.stronger([c], COVERAGE)):
+                self.tell(COVERAGE, [c], notable.describe(c, r)["summary"], "CVE list", page + c)
+        for c, r in sorted(records.items()):
             if c not in self.tracked and c not in self.candidates and notable.critical_no_login(r) and self.stronger([c], MINOR):
                 self.tell(MINOR, [c], notable.describe(c, r)["summary"], "CVE list", page + c)
         mem["cursor"] = cursor
@@ -1096,9 +1118,10 @@ def broken(w: Watch) -> bool:
     return len(w.failed) * 2 > w.counts["sources"]
 
 
-def run(cat, candidates: dict, feeds: list[dict], state: dict, now: datetime, *, token: bool = False, vendors: dict[str, str] | None = None, **kw) -> Watch:
+def run(cat, candidates: dict, feeds: list[dict], state: dict, now: datetime, *, token: bool = False, vendors: dict[str, str] | None = None,
+        critical: set[str] | None = None, **kw) -> Watch:
     w = Watch(cat, candidates, state, now, **kw)
-    w.vendors = vendors or {}
+    w.vendors, w.critical = vendors or {}, critical or set()
     state["at"] = now.isoformat(timespec="seconds")          # which of two memories is the newer one
     for source, name, ask in (("feeds", "Feeds", lambda: w.feeds(feeds)), ("github", "GitHub advisories", lambda: w.github(token)),
                               ("cve-list", "CVE list", w.cve_list), ("osv", "OSV", w.osv)):
