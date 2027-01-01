@@ -10,6 +10,13 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
   click weren't shown at all. Flaws that Microsoft tags as a service only it runs are
   treated as before.
 
+## 2027-01-01: the component list of the Nu Html Checker
+
+- **A binary scan of its container image, release 27.1.1:** 159 entries. 40 are Java archives, the checker itself among them; the rest are
+  Debian packages and the Java runtime, a few listed twice. The checker is in CISA KEV for CVE-2026-161211. This release is newer than the
+  fix (26.12.22), and the list says nothing about older ones.
+- **One product instead of two:** the CVE record's "The Nu Html Checker" and CISA's "Nu.Validator" now share a page, and so does this list.
+
 ## 2027-01-01: 170 flaws of 2026 in products already listed
 
 The fifth and last group of the list that Ben approved. Not reported as exploited; on the watchlist for how bad they are and where they sit.

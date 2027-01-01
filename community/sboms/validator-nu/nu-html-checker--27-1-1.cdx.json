@@ -1,0 +1,5409 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:9a71195b-5db8-4a8d-9d8d-112451f36654",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2027-01-01T15:14:50Z",
+    "lifecycles": [
+      {
+        "phase": "post-build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "xenolith-scan",
+          "version": "v0.0.0-20261224163508-1cc0898357f4"
+        },
+        {
+          "type": "application",
+          "name": "syft",
+          "version": "v1.57.0"
+        },
+        {
+          "type": "application",
+          "name": "xenolith-fingerprint",
+          "version": "pack-v2"
+        }
+      ]
+    },
+    "supplier": {
+      "name": "validator.nu"
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "product",
+      "name": "Nu Html Checker",
+      "version": "27.1.1",
+      "supplier": {
+        "name": "validator.nu"
+      },
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e7194f3d4f9224524797237f153f905ad5a8e1bc4485b7eebb9ef3c80e1f9a4"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "xenolith:evidence",
+        "value": "binary-scan"
+      },
+      {
+        "name": "xenolith:artifact",
+        "value": "ghcr.io/validator/validator@sha256:9e7194f3d4f9224524797237f153f905ad5a8e1bc4485b7eebb9ef3c80e1f9a4"
+      },
+      {
+        "name": "xenolith:generation_context",
+        "value": "static analysis of the shipped artifact; nothing from it was executed"
+      },
+      {
+        "name": "xenolith:artifact_sha256",
+        "value": "9e7194f3d4f9224524797237f153f905ad5a8e1bc4485b7eebb9ef3c80e1f9a4"
+      },
+      {
+        "name": "xenolith:attestation",
+        "value": "yes"
+      },
+      {
+        "name": "xenolith:artifact_kind",
+        "value": "file"
+      },
+      {
+        "name": "xenolith:source_url",
+        "value": "https://github.com/validator/validator/pkgs/container/validator"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "c1",
+      "name": "apt",
+      "version": "3.0.4",
+      "purl": "pkg:generic/apt@3.0.4",
+      "cpe": "cpe:2.3:a:apt:apt:3.0.4:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c2",
+      "group": "org.apache.avalon.framework",
+      "name": "avalon-framework-api",
+      "version": "4.3.1",
+      "purl": "pkg:maven/org.apache.avalon.framework/avalon-framework-api@4.3.1",
+      "cpe": "cpe:2.3:a:apache:avalon-framework-api:4.3.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c3",
+      "group": "org.apache.avalon.logkit",
+      "name": "avalon-logkit",
+      "version": "2.2.1",
+      "purl": "pkg:maven/org.apache.avalon.logkit/avalon-logkit@2.2.1",
+      "cpe": "cpe:2.3:a:apache:avalon-logkit:2.2.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c4",
+      "name": "base-files",
+      "version": "13.8+deb13u8",
+      "purl": "pkg:generic/base-files@13.8+deb13u8",
+      "cpe": "cpe:2.3:a:base-files:base-files:13.8\\+deb13u8:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c5",
+      "name": "base-passwd",
+      "version": "3.6.7",
+      "purl": "pkg:generic/base-passwd@3.6.7",
+      "cpe": "cpe:2.3:a:base-passwd:base-passwd:3.6.7:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c6",
+      "name": "bash",
+      "version": "5.2.37",
+      "purl": "pkg:generic/bash@5.2.37",
+      "cpe": "cpe:2.3:a:gnu:bash:5.2.37:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:binary-classifier-cataloger, xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c7",
+      "name": "bash",
+      "version": "5.2.37-2+b10",
+      "purl": "pkg:generic/bash@5.2.37-2+b10",
+      "cpe": "cpe:2.3:a:bash:bash:5.2.37-2\\+b10:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c8",
+      "name": "berkeley-db",
+      "version": "5.3.28",
+      "purl": "pkg:generic/berkeley-db@5.3.28",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c9",
+      "name": "bsdutils",
+      "version": "1:2.41.5-0+deb13u1",
+      "purl": "pkg:generic/bsdutils@1:2.41.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:bsdutils:bsdutils:1\\:2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c10",
+      "name": "bzip2",
+      "version": "1.0.8",
+      "purl": "pkg:generic/bzip2@1.0.8",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c11",
+      "name": "ca-certificates",
+      "version": "20250419+deb13u1",
+      "purl": "pkg:generic/ca-certificates@20250419+deb13u1",
+      "cpe": "cpe:2.3:a:ca-certificates:ca-certificates:20250419\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c12",
+      "name": "ca-certificates-java",
+      "version": "20240118",
+      "purl": "pkg:generic/ca-certificates-java@20240118",
+      "cpe": "cpe:2.3:a:ca-certificates-java:ca-certificates-java:20240118:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c13",
+      "group": "javax.enterprise",
+      "name": "cdi-api",
+      "version": "2.0",
+      "purl": "pkg:maven/javax.enterprise/cdi-api@2.0",
+      "cpe": "cpe:2.3:a:org.jboss.weld:cdi-api:2.0:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c14",
+      "group": "com.ibm.icu",
+      "name": "collate",
+      "version": "75.1",
+      "purl": "pkg:maven/com.ibm.icu/collate@75.1",
+      "cpe": "cpe:2.3:a:com.ibm.icu:collate:75.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c15",
+      "group": "commons-codec",
+      "name": "commons-codec",
+      "version": "1.15",
+      "purl": "pkg:maven/commons-codec/commons-codec@1.15",
+      "cpe": "cpe:2.3:a:apache:commons-codec:1.15:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c16",
+      "group": "org.apache.commons",
+      "name": "commons-fileupload2-core",
+      "version": "2.0.0-M5",
+      "purl": "pkg:maven/org.apache.commons/commons-fileupload2-core@2.0.0-M5",
+      "cpe": "cpe:2.3:a:apache:commons-fileupload2-core:2.0.0-M5:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c17",
+      "group": "org.apache.commons",
+      "name": "commons-fileupload2-jakarta-servlet6",
+      "version": "2.0.0-M5",
+      "purl": "pkg:maven/org.apache.commons/commons-fileupload2-jakarta-servlet6@2.0.0-M5",
+      "cpe": "cpe:2.3:a:apache:commons-fileupload2-jakarta-servlet6:2.0.0-M5:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c18",
+      "group": "commons-io",
+      "name": "commons-io",
+      "version": "2.22.0",
+      "purl": "pkg:maven/commons-io/commons-io@2.22.0",
+      "cpe": "cpe:2.3:a:apache:commons-io:2.22.0:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c19",
+      "group": "commons-logging",
+      "name": "commons-logging",
+      "version": "1.2",
+      "purl": "pkg:maven/commons-logging/commons-logging@1.2",
+      "cpe": "cpe:2.3:a:apache:commons-logging:1.2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c20",
+      "group": "com.ibm.icu",
+      "name": "core",
+      "version": "75.1",
+      "purl": "pkg:maven/com.ibm.icu/core@75.1",
+      "cpe": "cpe:2.3:a:com.ibm.icu:core:75.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c21",
+      "name": "coreutils",
+      "version": "9.7-3",
+      "purl": "pkg:generic/coreutils@9.7-3",
+      "cpe": "cpe:2.3:a:coreutils:coreutils:9.7-3:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c22",
+      "group": "com.ibm.icu",
+      "name": "currdata",
+      "version": "75.1",
+      "purl": "pkg:maven/com.ibm.icu/currdata@75.1",
+      "cpe": "cpe:2.3:a:com.ibm.icu:currdata:75.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c23",
+      "name": "dash",
+      "version": "0.5.12-12",
+      "purl": "pkg:generic/dash@0.5.12-12",
+      "cpe": "cpe:2.3:a:dash:dash:0.5.12-12:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c24",
+      "name": "debconf",
+      "version": "1.5.91",
+      "purl": "pkg:generic/debconf@1.5.91",
+      "cpe": "cpe:2.3:a:debconf:debconf:1.5.91:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c25",
+      "name": "debian-archive-keyring",
+      "version": "2025.1",
+      "purl": "pkg:generic/debian-archive-keyring@2025.1",
+      "cpe": "cpe:2.3:a:debian-archive-keyring:debian-archive-keyring:2025.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c26",
+      "name": "debianutils",
+      "version": "5.23.2",
+      "purl": "pkg:generic/debianutils@5.23.2",
+      "cpe": "cpe:2.3:a:debianutils:debianutils:5.23.2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c27",
+      "name": "default-jre-headless",
+      "version": "2:1.21-76",
+      "purl": "pkg:generic/default-jre-headless@2:1.21-76",
+      "cpe": "cpe:2.3:a:default-jre-headless:default-jre-headless:2\\:1.21-76:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c28",
+      "name": "diffutils",
+      "version": "1:3.10-4",
+      "purl": "pkg:generic/diffutils@1:3.10-4",
+      "cpe": "cpe:2.3:a:diffutils:diffutils:1\\:3.10-4:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c29",
+      "name": "dpkg",
+      "version": "1.22.22",
+      "purl": "pkg:generic/dpkg@1.22.22",
+      "cpe": "cpe:2.3:a:dpkg:dpkg:1.22.22:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c30",
+      "group": "javax.el",
+      "name": "el-api",
+      "version": "2.2",
+      "purl": "pkg:maven/javax.el/el-api@2.2",
+      "cpe": "cpe:2.3:a:org.glassfish.web:el-api:2.2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c31",
+      "name": "findutils",
+      "version": "4.10.0-3",
+      "purl": "pkg:generic/findutils@4.10.0-3",
+      "cpe": "cpe:2.3:a:findutils:findutils:4.10.0-3:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c32",
+      "name": "gcc-14",
+      "version": "14.2.0-19",
+      "purl": "pkg:deb/debian/gcc-14@14.2.0-19?distro=debian",
+      "cpe": "cpe:2.3:a:gcc-14:gcc-14:14.2.0-19:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:elf-binary-package-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c33",
+      "name": "gcc-14-base",
+      "version": "14.2.0-19",
+      "purl": "pkg:generic/gcc-14-base@14.2.0-19",
+      "cpe": "cpe:2.3:a:gcc-14-base:gcc-14-base:14.2.0-19:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c34",
+      "name": "glibc",
+      "version": "2.41",
+      "purl": "pkg:generic/glibc@2.41",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "glibc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c35",
+      "name": "gnutls",
+      "version": "3.8.9",
+      "purl": "pkg:generic/gnutls@3.8.9",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c36",
+      "name": "grep",
+      "version": "3.11-4",
+      "purl": "pkg:generic/grep@3.11-4",
+      "cpe": "cpe:2.3:a:grep:grep:3.11-4:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c37",
+      "name": "gzip",
+      "version": "1.13",
+      "purl": "pkg:generic/gzip@1.13",
+      "cpe": "cpe:2.3:a:gnu:gzip:1.13:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.8,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:binary-classifier-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.80"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c38",
+      "name": "gzip",
+      "version": "1.13-1+deb13u1",
+      "purl": "pkg:generic/gzip@1.13-1+deb13u1",
+      "cpe": "cpe:2.3:a:gzip:gzip:1.13-1\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c39",
+      "name": "hostname",
+      "version": "3.25",
+      "purl": "pkg:generic/hostname@3.25",
+      "cpe": "cpe:2.3:a:hostname:hostname:3.25:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c40",
+      "group": "com.ibm.icu",
+      "name": "icu4j",
+      "version": "75.1",
+      "purl": "pkg:maven/com.ibm.icu/icu4j@75.1",
+      "cpe": "cpe:2.3:a:com.ibm.icu:icu4j:75.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c41",
+      "name": "init-system-helpers",
+      "version": "1.69~deb13u1",
+      "purl": "pkg:generic/init-system-helpers@1.69~deb13u1",
+      "cpe": "cpe:2.3:a:init-system-helpers:init-system-helpers:1.69\\~deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c42",
+      "group": "org.glassfish",
+      "name": "jakarta.json",
+      "version": "2.0.1",
+      "purl": "pkg:maven/org.glassfish/jakarta.json@2.0.1",
+      "cpe": "cpe:2.3:a:org.glassfish:jakarta.json:2.0.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c43",
+      "group": "jakarta.servlet",
+      "name": "jakarta.servlet-api",
+      "version": "6.1.0",
+      "purl": "pkg:maven/jakarta.servlet/jakarta.servlet-api@6.1.0",
+      "cpe": "cpe:2.3:a:jakarta.servlet-api:jakarta.servlet-api:6.1.0:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c44",
+      "name": "java-common",
+      "version": "0.76",
+      "purl": "pkg:generic/java-common@0.76",
+      "cpe": "cpe:2.3:a:java-common:java-common:0.76:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c45",
+      "group": "com.sun.activation",
+      "name": "javax.activation",
+      "version": "1.2.0",
+      "purl": "pkg:maven/com.sun.activation/javax.activation@1.2.0",
+      "cpe": "cpe:2.3:a:com.sun.activation:javax.activation:1.2.0:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c46",
+      "group": "javax.interceptor",
+      "name": "javax.interceptor-api",
+      "version": "1.2.2",
+      "purl": "pkg:maven/javax.interceptor/javax.interceptor-api@1.2.2",
+      "cpe": "cpe:2.3:a:javax.interceptor-api:javax.interceptor-api:1.2.2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c47",
+      "group": "javax.jms",
+      "name": "javax.jms-api",
+      "version": "2.0.1",
+      "purl": "pkg:maven/javax.jms/javax.jms-api@2.0.1",
+      "cpe": "cpe:2.3:a:javax.jms-api:javax.jms-api:2.0.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c48",
+      "group": "org.eclipse.jetty",
+      "name": "jetty-client",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-client@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty:jetty-client:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c49",
+      "group": "org.eclipse.jetty.ee10",
+      "name": "jetty-ee10-servlet",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty.ee10/jetty-ee10-servlet@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty.ee10:jetty-ee10-servlet:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c50",
+      "group": "org.eclipse.jetty.ee10",
+      "name": "jetty-ee10-servlets",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty.ee10/jetty-ee10-servlets@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty.ee10:jetty-ee10-servlets:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c51",
+      "group": "org.eclipse.jetty",
+      "name": "jetty-http",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-http@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty:jetty-http:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c52",
+      "group": "org.eclipse.jetty",
+      "name": "jetty-io",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-io@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty:jetty-io:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c53",
+      "group": "org.eclipse.jetty",
+      "name": "jetty-jmx",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-jmx@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty:jetty-jmx:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c54",
+      "group": "org.eclipse.jetty",
+      "name": "jetty-security",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-security@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty:jetty-security:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c55",
+      "group": "org.eclipse.jetty",
+      "name": "jetty-server",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-server@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty:jetty-server:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c56",
+      "group": "org.eclipse.jetty",
+      "name": "jetty-session",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-session@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty:jetty-session:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c57",
+      "group": "org.eclipse.jetty",
+      "name": "jetty-util",
+      "version": "12.0.34",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-util@12.0.34",
+      "cpe": "cpe:2.3:a:org.eclipse.jetty:jetty-util:12.0.34:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c58",
+      "group": "nu.validator",
+      "name": "jing-shaded",
+      "version": "1.0.0",
+      "purl": "pkg:maven/nu.validator/jing-shaded@1.0.0",
+      "cpe": "cpe:2.3:a:jing-shaded:jing-shaded:1.0.0:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c59",
+      "name": "jrt-fs",
+      "version": "21.0.13.1",
+      "purl": "pkg:maven/jrt-fs/jrt-fs@21.0.13.1",
+      "cpe": "cpe:2.3:a:oracle-corporation:jrt-fs:21.0.13.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c60",
+      "group": "com.google.code.findbugs",
+      "name": "jsr305",
+      "version": "3.0.2",
+      "purl": "pkg:maven/com.google.code.findbugs/jsr305@3.0.2",
+      "cpe": "cpe:2.3:a:com.google.code.findbugs:jsr305:3.0.2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c61",
+      "group": "com.ibm.icu",
+      "name": "langdata",
+      "version": "75.1",
+      "purl": "pkg:maven/com.ibm.icu/langdata@75.1",
+      "cpe": "cpe:2.3:a:com.ibm.icu:langdata:75.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c62",
+      "name": "lcms2",
+      "version": "2.16",
+      "purl": "pkg:generic/lcms2@2.16",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.8,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.80"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c63",
+      "name": "libacl1",
+      "version": "2.3.2-2+b1",
+      "purl": "pkg:generic/libacl1@2.3.2-2+b1",
+      "cpe": "cpe:2.3:a:libacl1:libacl1:2.3.2-2\\+b1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c64",
+      "name": "libapt-pkg7.0",
+      "version": "3.0.4",
+      "purl": "pkg:generic/libapt-pkg7.0@3.0.4",
+      "cpe": "cpe:2.3:a:libapt-pkg7.0:libapt-pkg7.0:3.0.4:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c65",
+      "name": "libattr1",
+      "version": "1:2.5.2-3",
+      "purl": "pkg:generic/libattr1@1:2.5.2-3",
+      "cpe": "cpe:2.3:a:libattr1:libattr1:1\\:2.5.2-3:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c66",
+      "name": "libaudit-common",
+      "version": "1:4.0.2-2+deb13u1",
+      "purl": "pkg:generic/libaudit-common@1:4.0.2-2+deb13u1",
+      "cpe": "cpe:2.3:a:libaudit-common:libaudit-common:1\\:4.0.2-2\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c67",
+      "name": "libaudit1",
+      "version": "1:4.0.2-2+deb13u1",
+      "purl": "pkg:generic/libaudit1@1:4.0.2-2+deb13u1",
+      "cpe": "cpe:2.3:a:libaudit1:libaudit1:1\\:4.0.2-2\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c68",
+      "name": "libblkid1",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:generic/libblkid1@2.41.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:libblkid1:libblkid1:2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c69",
+      "name": "libbsd0",
+      "version": "0.12.2-2",
+      "purl": "pkg:generic/libbsd0@0.12.2-2",
+      "cpe": "cpe:2.3:a:libbsd0:libbsd0:0.12.2-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c70",
+      "name": "libbz2-1.0",
+      "version": "1.0.8-6",
+      "purl": "pkg:generic/libbz2-1.0@1.0.8-6",
+      "cpe": "cpe:2.3:a:libbz2-1.0:libbz2-1.0:1.0.8-6:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c71",
+      "name": "libc-bin",
+      "version": "2.41-12+deb13u6",
+      "purl": "pkg:generic/libc-bin@2.41-12+deb13u6",
+      "cpe": "cpe:2.3:a:libc-bin:libc-bin:2.41-12\\+deb13u6:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c72",
+      "name": "libc6",
+      "version": "2.41-12+deb13u6",
+      "purl": "pkg:generic/libc6@2.41-12+deb13u6",
+      "cpe": "cpe:2.3:a:libc6:libc6:2.41-12\\+deb13u6:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "glibc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c73",
+      "name": "libcap-ng0",
+      "version": "0.8.5-4+b1",
+      "purl": "pkg:generic/libcap-ng0@0.8.5-4+b1",
+      "cpe": "cpe:2.3:a:libcap-ng0:libcap-ng0:0.8.5-4\\+b1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c74",
+      "name": "libcap2",
+      "version": "1:2.75-10+deb13u1+b3",
+      "purl": "pkg:generic/libcap2@1:2.75-10+deb13u1+b3",
+      "cpe": "cpe:2.3:a:libcap2:libcap2:1\\:2.75-10\\+deb13u1\\+b3:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c75",
+      "name": "libcrypt1",
+      "version": "1:4.4.38-1",
+      "purl": "pkg:generic/libcrypt1@1:4.4.38-1",
+      "cpe": "cpe:2.3:a:libcrypt1:libcrypt1:1\\:4.4.38-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c76",
+      "name": "libdb5.3t64",
+      "version": "5.3.28+dfsg2-9",
+      "purl": "pkg:generic/libdb5.3t64@5.3.28+dfsg2-9",
+      "cpe": "cpe:2.3:a:libdb5.3t64:libdb5.3t64:5.3.28\\+dfsg2-9:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c77",
+      "name": "libdebconfclient0",
+      "version": "0.280",
+      "purl": "pkg:generic/libdebconfclient0@0.280",
+      "cpe": "cpe:2.3:a:libdebconfclient0:libdebconfclient0:0.280:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c78",
+      "name": "libffi8",
+      "version": "3.4.8-2",
+      "purl": "pkg:generic/libffi8@3.4.8-2",
+      "cpe": "cpe:2.3:a:libffi8:libffi8:3.4.8-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c79",
+      "name": "libgcc-s1",
+      "version": "14.2.0-19",
+      "purl": "pkg:generic/libgcc-s1@14.2.0-19",
+      "cpe": "cpe:2.3:a:libgcc-s1:libgcc-s1:14.2.0-19:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c80",
+      "name": "libgmp10",
+      "version": "2:6.3.0+dfsg-3",
+      "purl": "pkg:generic/libgmp10@2:6.3.0+dfsg-3",
+      "cpe": "cpe:2.3:a:libgmp10:libgmp10:2\\:6.3.0\\+dfsg-3:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c81",
+      "name": "libgnutls30t64",
+      "version": "3.8.9-3+deb13u4",
+      "purl": "pkg:generic/libgnutls30t64@3.8.9-3+deb13u4",
+      "cpe": "cpe:2.3:a:libgnutls30t64:libgnutls30t64:3.8.9-3\\+deb13u4:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c82",
+      "name": "libhogweed6t64",
+      "version": "3.10.1-1",
+      "purl": "pkg:generic/libhogweed6t64@3.10.1-1",
+      "cpe": "cpe:2.3:a:libhogweed6t64:libhogweed6t64:3.10.1-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c83",
+      "name": "libidn2-0",
+      "version": "2.3.8-2",
+      "purl": "pkg:generic/libidn2-0@2.3.8-2",
+      "cpe": "cpe:2.3:a:libidn2-0:libidn2-0:2.3.8-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c84",
+      "name": "libjpeg-turbo",
+      "version": "2.1.5",
+      "purl": "pkg:generic/libjpeg-turbo@2.1.5",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c85",
+      "name": "libjpeg62-turbo",
+      "version": "1:2.1.5-4",
+      "purl": "pkg:generic/libjpeg62-turbo@1:2.1.5-4",
+      "cpe": "cpe:2.3:a:libjpeg62-turbo:libjpeg62-turbo:1\\:2.1.5-4:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c86",
+      "name": "liblastlog2-2",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:generic/liblastlog2-2@2.41.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:liblastlog2-2:liblastlog2-2:2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c87",
+      "name": "liblcms2-2",
+      "version": "2.16-2+deb13u2",
+      "purl": "pkg:generic/liblcms2-2@2.16-2+deb13u2",
+      "cpe": "cpe:2.3:a:liblcms2-2:liblcms2-2:2.16-2\\+deb13u2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c88",
+      "name": "liblz4-1",
+      "version": "1.10.0-4",
+      "purl": "pkg:generic/liblz4-1@1.10.0-4",
+      "cpe": "cpe:2.3:a:liblz4-1:liblz4-1:1.10.0-4:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c89",
+      "name": "liblzma",
+      "version": "5.8.1",
+      "purl": "pkg:generic/xz@5.8.1",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.8,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.80"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "xz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c90",
+      "name": "liblzma5",
+      "version": "5.8.1-1+deb13u2",
+      "purl": "pkg:generic/liblzma5@5.8.1-1+deb13u2",
+      "cpe": "cpe:2.3:a:liblzma5:liblzma5:5.8.1-1\\+deb13u2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "xz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c91",
+      "name": "libmd0",
+      "version": "1.1.0-2+b1",
+      "purl": "pkg:generic/libmd0@1.1.0-2+b1",
+      "cpe": "cpe:2.3:a:libmd0:libmd0:1.1.0-2\\+b1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c92",
+      "name": "libmount1",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:generic/libmount1@2.41.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:libmount1:libmount1:2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c93",
+      "name": "libnettle8t64",
+      "version": "3.10.1-1",
+      "purl": "pkg:generic/libnettle8t64@3.10.1-1",
+      "cpe": "cpe:2.3:a:libnettle8t64:libnettle8t64:3.10.1-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c94",
+      "name": "libnspr4",
+      "version": "2:4.36-1",
+      "purl": "pkg:generic/libnspr4@2:4.36-1",
+      "cpe": "cpe:2.3:a:libnspr4:libnspr4:2\\:4.36-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c95",
+      "name": "libnss3",
+      "version": "2:3.110-1+deb13u5",
+      "purl": "pkg:generic/libnss3@2:3.110-1+deb13u5",
+      "cpe": "cpe:2.3:a:libnss3:libnss3:2\\:3.110-1\\+deb13u5:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c96",
+      "name": "libp11-kit0",
+      "version": "0.25.5-3",
+      "purl": "pkg:generic/libp11-kit0@0.25.5-3",
+      "cpe": "cpe:2.3:a:libp11-kit0:libp11-kit0:0.25.5-3:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c97",
+      "name": "libpam-modules",
+      "version": "1.7.0-5",
+      "purl": "pkg:generic/libpam-modules@1.7.0-5",
+      "cpe": "cpe:2.3:a:libpam-modules:libpam-modules:1.7.0-5:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c98",
+      "name": "libpam-modules-bin",
+      "version": "1.7.0-5",
+      "purl": "pkg:generic/libpam-modules-bin@1.7.0-5",
+      "cpe": "cpe:2.3:a:libpam-modules-bin:libpam-modules-bin:1.7.0-5:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c99",
+      "name": "libpam-runtime",
+      "version": "1.7.0-5",
+      "purl": "pkg:generic/libpam-runtime@1.7.0-5",
+      "cpe": "cpe:2.3:a:libpam-runtime:libpam-runtime:1.7.0-5:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c100",
+      "name": "libpam0g",
+      "version": "1.7.0-5",
+      "purl": "pkg:generic/libpam0g@1.7.0-5",
+      "cpe": "cpe:2.3:a:libpam0g:libpam0g:1.7.0-5:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c101",
+      "name": "libpcre2-8-0",
+      "version": "10.46-1~deb13u3",
+      "purl": "pkg:generic/libpcre2-8-0@10.46-1~deb13u3",
+      "cpe": "cpe:2.3:a:libpcre2-8-0:libpcre2-8-0:10.46-1\\~deb13u3:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c102",
+      "name": "libpcsclite1",
+      "version": "2.3.3-1",
+      "purl": "pkg:generic/libpcsclite1@2.3.3-1",
+      "cpe": "cpe:2.3:a:libpcsclite1:libpcsclite1:2.3.3-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c103",
+      "name": "libpsl5t64",
+      "version": "0.21.2-1.1+b1",
+      "purl": "pkg:generic/libpsl5t64@0.21.2-1.1+b1",
+      "cpe": "cpe:2.3:a:libpsl5t64:libpsl5t64:0.21.2-1.1\\+b1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c104",
+      "name": "libseccomp2",
+      "version": "2.6.0-2",
+      "purl": "pkg:generic/libseccomp2@2.6.0-2",
+      "cpe": "cpe:2.3:a:libseccomp2:libseccomp2:2.6.0-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c105",
+      "name": "libselinux1",
+      "version": "3.8.1-1",
+      "purl": "pkg:generic/libselinux1@3.8.1-1",
+      "cpe": "cpe:2.3:a:libselinux1:libselinux1:3.8.1-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c106",
+      "name": "libsemanage-common",
+      "version": "3.8.1-1",
+      "purl": "pkg:generic/libsemanage-common@3.8.1-1",
+      "cpe": "cpe:2.3:a:libsemanage-common:libsemanage-common:3.8.1-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c107",
+      "name": "libsemanage2",
+      "version": "3.8.1-1",
+      "purl": "pkg:generic/libsemanage2@3.8.1-1",
+      "cpe": "cpe:2.3:a:libsemanage2:libsemanage2:3.8.1-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c108",
+      "name": "libsepol2",
+      "version": "3.8.1-1",
+      "purl": "pkg:generic/libsepol2@3.8.1-1",
+      "cpe": "cpe:2.3:a:libsepol2:libsepol2:3.8.1-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c109",
+      "name": "libsmartcols1",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:generic/libsmartcols1@2.41.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:libsmartcols1:libsmartcols1:2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c110",
+      "name": "libsqlite3-0",
+      "version": "3.46.1-7+deb13u2",
+      "purl": "pkg:generic/libsqlite3-0@3.46.1-7+deb13u2",
+      "cpe": "cpe:2.3:a:libsqlite3-0:libsqlite3-0:3.46.1-7\\+deb13u2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c111",
+      "name": "libssl3t64",
+      "version": "3.5.10-1~deb13u1",
+      "purl": "pkg:generic/libssl3t64@3.5.10-1~deb13u1",
+      "cpe": "cpe:2.3:a:libssl3t64:libssl3t64:3.5.10-1\\~deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c112",
+      "name": "libstdc++6",
+      "version": "14.2.0-19",
+      "purl": "pkg:generic/libstdc++6@14.2.0-19",
+      "cpe": "cpe:2.3:a:libstdc\\+\\+6:libstdc\\+\\+6:14.2.0-19:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c113",
+      "name": "libsystemd0",
+      "version": "257.13-1~deb13u1",
+      "purl": "pkg:generic/libsystemd0@257.13-1~deb13u1",
+      "cpe": "cpe:2.3:a:libsystemd0:libsystemd0:257.13-1\\~deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c114",
+      "name": "libtasn1-6",
+      "version": "4.20.0-2+deb13u1",
+      "purl": "pkg:generic/libtasn1-6@4.20.0-2+deb13u1",
+      "cpe": "cpe:2.3:a:libtasn1-6:libtasn1-6:4.20.0-2\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c115",
+      "name": "libtinfo6",
+      "version": "6.5+20250216-2",
+      "purl": "pkg:generic/libtinfo6@6.5+20250216-2",
+      "cpe": "cpe:2.3:a:libtinfo6:libtinfo6:6.5\\+20250216-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c116",
+      "name": "libudev1",
+      "version": "257.13-1~deb13u1",
+      "purl": "pkg:generic/libudev1@257.13-1~deb13u1",
+      "cpe": "cpe:2.3:a:libudev1:libudev1:257.13-1\\~deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c117",
+      "name": "libunistring5",
+      "version": "1.3-2",
+      "purl": "pkg:generic/libunistring5@1.3-2",
+      "cpe": "cpe:2.3:a:libunistring5:libunistring5:1.3-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c118",
+      "name": "libuuid1",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:generic/libuuid1@2.41.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:libuuid1:libuuid1:2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c119",
+      "name": "libxxhash0",
+      "version": "0.8.3-2",
+      "purl": "pkg:generic/libxxhash0@0.8.3-2",
+      "cpe": "cpe:2.3:a:libxxhash0:libxxhash0:0.8.3-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c120",
+      "name": "libzstd",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "purl": "pkg:deb/Debian/libzstd@1.5.7%2Bdfsg-1%2Bdeb13u1?distro=Debian",
+      "cpe": "cpe:2.3:a:libzstd:libzstd:1.5.7\\+dfsg-1\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:elf-binary-package-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c121",
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "purl": "pkg:generic/libzstd1@1.5.7+dfsg-1+deb13u1",
+      "cpe": "cpe:2.3:a:libzstd1:libzstd1:1.5.7\\+dfsg-1\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c122",
+      "name": "login",
+      "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "purl": "pkg:generic/login@1:4.16.0-2+really2.41.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:login:login:1\\:4.16.0-2\\+really2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c123",
+      "name": "login.defs",
+      "version": "1:4.17.5-0+deb13u1",
+      "purl": "pkg:generic/login.defs@1:4.17.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:login.defs:login.defs:1\\:4.17.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c124",
+      "name": "lz4",
+      "version": "1.10.0",
+      "purl": "pkg:generic/lz4@1.10.0",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.8,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.80"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c125",
+      "group": "javax.mail",
+      "name": "mail",
+      "version": "1.4.7",
+      "purl": "pkg:maven/javax.mail/mail@1.4.7",
+      "cpe": "cpe:2.3:a:com.sun.mail:mail:1.4.7:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c126",
+      "name": "mawk",
+      "version": "1.3.4.20250131-1",
+      "purl": "pkg:generic/mawk@1.3.4.20250131-1",
+      "cpe": "cpe:2.3:a:mawk:mawk:1.3.4.20250131-1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c127",
+      "name": "mount",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:generic/mount@2.41.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:mount:mount:2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c128",
+      "name": "ncurses-base",
+      "version": "6.5+20250216-2",
+      "purl": "pkg:generic/ncurses-base@6.5+20250216-2",
+      "cpe": "cpe:2.3:a:ncurses-base:ncurses-base:6.5\\+20250216-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c129",
+      "name": "ncurses-bin",
+      "version": "6.5+20250216-2",
+      "purl": "pkg:generic/ncurses-bin@6.5+20250216-2",
+      "cpe": "cpe:2.3:a:ncurses-bin:ncurses-bin:6.5\\+20250216-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c130",
+      "name": "nss",
+      "version": "3.110",
+      "purl": "pkg:generic/nss@3.110",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c131",
+      "name": "openjdk",
+      "version": "21.0.13.1+2-1-deb13u1-Debian",
+      "purl": "pkg:generic/oracle/openjdk@21.0.13.1%2B2-1-deb13u1-Debian",
+      "cpe": "cpe:2.3:a:oracle:openjdk:21.0.13.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              },
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-jvm-cataloger, xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "openjdk"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c132",
+      "name": "openjdk-21-jre-headless",
+      "version": "21.0.13.1+2-1~deb13u1",
+      "purl": "pkg:generic/openjdk-21-jre-headless@21.0.13.1+2-1~deb13u1",
+      "cpe": "cpe:2.3:a:openjdk-21-jre-headless:openjdk-21-jre-headless:21.0.13.1\\+2-1\\~deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "openjdk"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c133",
+      "name": "openssl",
+      "version": "3.5.10",
+      "purl": "pkg:generic/openssl@3.5.10",
+      "cpe": "cpe:2.3:a:openssl:openssl:3.5.10:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:binary-classifier-cataloger, xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "openssl"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c134",
+      "name": "openssl",
+      "version": "3.5.10-1~deb13u1",
+      "purl": "pkg:generic/openssl@3.5.10-1~deb13u1",
+      "cpe": "cpe:2.3:a:openssl:openssl:3.5.10-1\\~deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "openssl"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c135",
+      "name": "openssl-provider-legacy",
+      "version": "3.5.10-1~deb13u1",
+      "purl": "pkg:generic/openssl-provider-legacy@3.5.10-1~deb13u1",
+      "cpe": "cpe:2.3:a:openssl-provider-legacy:openssl-provider-legacy:3.5.10-1\\~deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c136",
+      "name": "passwd",
+      "version": "1:4.17.5-0+deb13u1",
+      "purl": "pkg:generic/passwd@1:4.17.5-0+deb13u1",
+      "cpe": "cpe:2.3:a:passwd:passwd:1\\:4.17.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c137",
+      "name": "pcre2",
+      "version": "10.46",
+      "purl": "pkg:generic/pcre2@10.46",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c138",
+      "name": "perl-base",
+      "version": "5.40.1-6+deb13u1",
+      "purl": "pkg:generic/perl-base@5.40.1-6+deb13u1",
+      "cpe": "cpe:2.3:a:perl-base:perl-base:5.40.1-6\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c139",
+      "group": "javax.portlet",
+      "name": "portlet-api",
+      "version": "3.0.1",
+      "purl": "pkg:maven/javax.portlet/portlet-api@3.0.1",
+      "cpe": "cpe:2.3:a:apache:portlet-api:3.0.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c140",
+      "group": "com.ibm.icu",
+      "name": "regiondata",
+      "version": "75.1",
+      "purl": "pkg:maven/com.ibm.icu/regiondata@75.1",
+      "cpe": "cpe:2.3:a:com.ibm.icu:regiondata:75.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c141",
+      "group": "ch.qos.reload4j",
+      "name": "reload4j",
+      "version": "1.2.27",
+      "purl": "pkg:maven/ch.qos.reload4j/reload4j@1.2.27",
+      "cpe": "cpe:2.3:a:reload4j:reload4j:1.2.27:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c142",
+      "name": "sed",
+      "version": "4.9-2+deb13u1",
+      "purl": "pkg:generic/sed@4.9-2+deb13u1",
+      "cpe": "cpe:2.3:a:sed:sed:4.9-2\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c143",
+      "name": "shadow",
+      "version": "1:4.17.5-0+deb13u1",
+      "purl": "pkg:deb/Debian/shadow@1%3A4.17.5-0%2Bdeb13u1?distro=Debian",
+      "cpe": "cpe:2.3:a:shadow:shadow:1\\:4.17.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:elf-binary-package-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c144",
+      "group": "org.slf4j",
+      "name": "slf4j-api",
+      "version": "1.7.36",
+      "purl": "pkg:maven/org.slf4j/slf4j-api@1.7.36",
+      "cpe": "cpe:2.3:a:org.slf4j:slf4j-api:1.7.36:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c145",
+      "group": "org.slf4j",
+      "name": "slf4j-reload4j",
+      "version": "1.7.36",
+      "purl": "pkg:maven/org.slf4j/slf4j-reload4j@1.7.36",
+      "cpe": "cpe:2.3:a:slf4j-reload4j:slf4j-reload4j:1.7.36:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c146",
+      "name": "sqlite",
+      "version": "3.46.1",
+      "purl": "pkg:generic/sqlite@3.46.1",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.8,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.80"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c147",
+      "name": "sqv",
+      "version": "1.3.0-3+b2",
+      "purl": "pkg:generic/sqv@1.3.0-3+b2",
+      "cpe": "cpe:2.3:a:sqv:sqv:1.3.0-3\\+b2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c148",
+      "name": "systemd",
+      "version": "257.13-1~deb13u1",
+      "purl": "pkg:deb/Debian/systemd@257.13-1~deb13u1?distro=Debian",
+      "cpe": "cpe:2.3:a:systemd:systemd:257.13-1\\~deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:elf-binary-package-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c149",
+      "name": "sysvinit-utils",
+      "version": "3.14-4",
+      "purl": "pkg:generic/sysvinit-utils@3.14-4",
+      "cpe": "cpe:2.3:a:sysvinit-utils:sysvinit-utils:3.14-4:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c150",
+      "name": "tar",
+      "version": "1.35+dfsg-3.1",
+      "purl": "pkg:generic/tar@1.35+dfsg-3.1",
+      "cpe": "cpe:2.3:a:tar:tar:1.35\\+dfsg-3.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c151",
+      "group": "com.ibm.icu",
+      "name": "translit",
+      "version": "75.1",
+      "purl": "pkg:maven/com.ibm.icu/translit@75.1",
+      "cpe": "cpe:2.3:a:com.ibm.icu:translit:75.1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c152",
+      "name": "tzdata",
+      "version": "2026f-0+deb13u1",
+      "purl": "pkg:generic/tzdata@2026f-0+deb13u1",
+      "cpe": "cpe:2.3:a:tzdata:tzdata:2026f-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c153",
+      "name": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:deb/Debian/util-linux@2.41.5-0%2Bdeb13u1?distro=Debian",
+      "cpe": "cpe:2.3:a:util-linux:util-linux:2.41.5-0\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              },
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:elf-binary-package-cataloger, syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c154",
+      "name": "vnu",
+      "version": "27.1.1 (5962af3)",
+      "purl": "pkg:maven/vnu/vnu@27.1.1%20%285962af3%29",
+      "cpe": "cpe:2.3:a:http\\:\\/\\/validator-github-io\\/validator\\/:vnu:27.1.1_\\(5962af3\\):*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:java-archive-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c155",
+      "name": "wget",
+      "version": "1.25.0",
+      "purl": "pkg:generic/wget@1.25.0",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.8,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.80"
+        },
+        {
+          "name": "xenolith:note",
+          "value": "version.c: version_string sits next to compilation_string"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c156",
+      "name": "wget",
+      "version": "1.25.0-2",
+      "purl": "pkg:generic/wget@1.25.0-2",
+      "cpe": "cpe:2.3:a:wget:wget:1.25.0-2:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c157",
+      "name": "zlib",
+      "version": "1.3.1",
+      "purl": "pkg:generic/zlib@1.3.1",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        },
+        {
+          "name": "xenolith:component",
+          "value": "zlib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c158",
+      "name": "zlib1g",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "purl": "pkg:generic/zlib1g@1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "cpe": "cpe:2.3:a:zlib1g:zlib1g:1\\:1.3.dfsg\\+really1.3.1-1\\+deb13u1:*:*:*:*:*:*:*",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.9,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "syft:dpkg-db-cataloger"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "c159",
+      "name": "zstd",
+      "version": "1.5.7",
+      "purl": "pkg:generic/zstd@1.5.7",
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.8,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "xenolith:found_by",
+          "value": "xenolith-fingerprint"
+        },
+        {
+          "name": "xenolith:confidence",
+          "value": "0.80"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "product",
+      "dependsOn": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22",
+        "c23",
+        "c24",
+        "c25",
+        "c26",
+        "c27",
+        "c28",
+        "c29",
+        "c30",
+        "c31",
+        "c32",
+        "c33",
+        "c34",
+        "c35",
+        "c36",
+        "c37",
+        "c38",
+        "c39",
+        "c40",
+        "c41",
+        "c42",
+        "c43",
+        "c44",
+        "c45",
+        "c46",
+        "c47",
+        "c48",
+        "c49",
+        "c50",
+        "c51",
+        "c52",
+        "c53",
+        "c54",
+        "c55",
+        "c56",
+        "c57",
+        "c58",
+        "c59",
+        "c60",
+        "c61",
+        "c62",
+        "c63",
+        "c64",
+        "c65",
+        "c66",
+        "c67",
+        "c68",
+        "c69",
+        "c70",
+        "c71",
+        "c72",
+        "c73",
+        "c74",
+        "c75",
+        "c76",
+        "c77",
+        "c78",
+        "c79",
+        "c80",
+        "c81",
+        "c82",
+        "c83",
+        "c84",
+        "c85",
+        "c86",
+        "c87",
+        "c88",
+        "c89",
+        "c90",
+        "c91",
+        "c92",
+        "c93",
+        "c94",
+        "c95",
+        "c96",
+        "c97",
+        "c98",
+        "c99",
+        "c100",
+        "c101",
+        "c102",
+        "c103",
+        "c104",
+        "c105",
+        "c106",
+        "c107",
+        "c108",
+        "c109",
+        "c110",
+        "c111",
+        "c112",
+        "c113",
+        "c114",
+        "c115",
+        "c116",
+        "c117",
+        "c118",
+        "c119",
+        "c120",
+        "c121",
+        "c122",
+        "c123",
+        "c124",
+        "c125",
+        "c126",
+        "c127",
+        "c128",
+        "c129",
+        "c130",
+        "c131",
+        "c132",
+        "c133",
+        "c134",
+        "c135",
+        "c136",
+        "c137",
+        "c138",
+        "c139",
+        "c140",
+        "c141",
+        "c142",
+        "c143",
+        "c144",
+        "c145",
+        "c146",
+        "c147",
+        "c148",
+        "c149",
+        "c150",
+        "c151",
+        "c152",
+        "c153",
+        "c154",
+        "c155",
+        "c156",
+        "c157",
+        "c158",
+        "c159"
+      ]
+    }
+  ]
+}
