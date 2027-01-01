@@ -365,6 +365,23 @@ def test_microsofts_critical_flaws_get_a_line_each_unless_only_microsoft_runs_th
     assert read(2) == {ids[2]: feedwatch.COVERAGE}
 
 
+def test_a_folded_line_goes_when_its_flaw_gets_a_better_one():
+    state = feedwatch.empty_state()
+    for n, kind in enumerate((feedwatch.MINOR, feedwatch.COVERAGE)):
+        w = feedwatch.Watch(CAT, {}, state, NOW + timedelta(hours=n))
+        w.leads = [feedwatch.Lead(kind, ["CVE-2026-6000"], "Exchange", [("CVE list", "https://x.example/")], [])]
+        if not n:
+            w.leads.append(feedwatch.Lead(kind, ["CVE-2026-60001"], "Other", [("CVE list", "https://x.example/")], []))
+        text = "".join(feedwatch.report(w))
+        assert bool(text) is bool(n)
+    assert text.count("**CVE-2026-6000**") == 1 and "no login needed (1)" in text and "**CVE-2026-60001**" in text
+
+
+def test_odd_tags_do_not_stop_the_reading():
+    for tags, hosted in ((None, False), (5, False), (True, False), ("exclusively-hosted-service", False), (["x", "exclusively-hosted-service"], True)):
+        assert feedwatch.hosted_only({"containers": {"cna": {"tags": tags}}}) is hosted
+
+
 def test_the_list_of_critical_cnas_is_checked(tmp_path):
     assert feedwatch.load_critical(ROOT / "catalog" / "watch_feeds.yaml") == {"microsoft"}
     path = tmp_path / "feeds.yaml"

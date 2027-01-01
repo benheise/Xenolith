@@ -22,7 +22,7 @@ How it decides what to say:
 - **Vendors whose own pages can't be read** (`vendors_by_cve_list` in the list of feeds) are followed by the CVE records they
   file: new ones from 7.0 on are told as a few lines per vendor, whether or not a product is watched.
 - **Microsoft's critical flaws** (`critical_by_cve_list`) get a line each from 9.0 on, with or without a login or a click, unless
-  Microsoft tags the record as a service that only it runs.
+  another source has told them or Microsoft tags the record as a service that only it runs.
 - **Only what a line shows counts as told.** The CVEs behind "and 9 more" can still be told by their own advisory.
 - **Silence is a fault.** A feed that can't be read, or in which nothing is found, keeps its memory, and is named in the
   report when that has lasted a day.
@@ -190,7 +190,8 @@ def load_critical(path: Path) -> set[str]:
 
 def hosted_only(record: dict) -> bool:
     """Whether the vendor says that the flaw is in a service nobody else runs, such as Exchange Online."""
-    return "exclusively-hosted-service" in (((record.get("containers") or {}).get("cna") or {}).get("tags") or [])
+    tags = ((record.get("containers") or {}).get("cna") or {}).get("tags")
+    return isinstance(tags, list) and "exclusively-hosted-service" in tags
 
 
 # ---- readers: an answer's body -> its items ----
@@ -1089,6 +1090,8 @@ def report(w: Watch) -> list[str]:
             lines += [f"### {title} ({len(rows)})", "", *rows, ""]
     # A day has about 25 of the last kind. They are no reason to write to anybody, so they go along with the next lead.
     held = w.state.setdefault("held", {"since": "", "lines": []})
+    above = [f"**{c}**" for x in w.leads if x.kind > MINOR for c in x.cves]         # a line that waited, and has a better one now
+    held["lines"] = [line for line in held["lines"] if not any(c in line for c in above)]
     held["lines"] += [shown(w, x) for x in w.leads if x.kind == MINOR]
     held["since"] = held["since"] or (w.now.isoformat(timespec="minutes") if held["lines"] else "")
     waited = bool(held["lines"]) and w.now - datetime.fromisoformat(held["since"]) >= timedelta(hours=HOLD_HOURS)

@@ -255,6 +255,6 @@ vendors_by_cve_list:
   zohocorp: ManageEngine
 
 # CNAs whose new flaws rated 9.0 or higher get a line each, in products that customers run themselves (Ben, 1 January 2027). A record
-# tagged `exclusively-hosted-service`, such as Exchange Online's, stays in the folded list. Microsoft leaves the tag off now and then
+# tagged `exclusively-hosted-service`, such as Exchange Online's, is treated like any other vendor's: folded if it needs no login and no click, else left out. Microsoft leaves the tag off now and then
 # (Azure Kubernetes Service, December 2026), and such a flaw gets its line.
 critical_by_cve_list: [microsoft]
