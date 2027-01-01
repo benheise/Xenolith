@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T00:40:08Z",
+ "built": "2027-01-01T00:49:49Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -1114,7 +1114,7 @@
    "own": {
     "due": "2026-12-19"
    },
-   "sight30": 2,
+   "sight30": 3,
    "role": [
     "server"
    ],
@@ -2331,6 +2331,84 @@
  "epss_date": "2026-12-31",
  "earlier": [
   {
+   "c": "systancia-cyberelements",
+   "component": "Systancia CyberElements Gate and Cleanroom",
+   "title": "Mediation server takeover (December 2026)",
+   "cves": [
+    "CVE-2026-145722",
+    "CVE-2026-145723"
+   ],
+   "level": "exploited",
+   "date": "2026-12-28",
+   "note": "Critical (10.0), no login. CyberElements Gate (once IPdiva) gives staff and suppliers remote access, and Cleanroom guards administrator accounts. CVE-2026-145722 runs commands on the mediation server, and CVE-2026-145723 (8.5) then gives root.",
+   "flagged": [
+    {
+     "k": "systancia/cyberelements-cleanroom",
+     "s": "Systancia",
+     "p": "CyberElements Cleanroom",
+     "x": "exploited"
+    },
+    {
+     "k": "systancia/cyberelements-gate",
+     "s": "Systancia",
+     "p": "CyberElements Gate",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 2,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "statement",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.9,
+    "s": 15.0,
+    "basis": "statement",
+    "dev": "2026-12-28",
+    "devk": "report",
+    "v": "CVE-2026-145722",
+    "n": 2,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "none",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      60,
+      false
+     ]
+    }
+   },
+   "epss": 0.01549,
+   "scores": [
+    {
+     "v": "CVE-2026-145722",
+     "s": 10.0,
+     "e": 0.01549,
+     "t": 77
+    },
+    {
+     "v": "CVE-2026-145723",
+     "s": 8.5,
+     "e": 0.00385,
+     "t": 73
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
    "c": "fortiweb",
    "component": "Fortinet FortiWeb",
    "title": "Path traversal to administrator (FG-IR-26-280)",
@@ -2975,75 +3053,6 @@
     }
    ],
    "cvss": 10.0
-  },
-  {
-   "c": "halopsa",
-   "component": "HaloPSA",
-   "title": "Halo2Shell",
-   "cves": [
-    "CVE-2026-160777"
-   ],
-   "level": "exploited",
-   "date": "2026-12-31",
-   "kev": "2026-12-31",
-   "kev_cves": 1,
-   "note": "Critical (9.8), no login. HaloPSA is the service desk and billing system that many IT service providers run. A request to /api/Tickets that poses as a Slack import runs SQL, which gives administrator access and then commands on the Windows server.",
-   "flagged": [
-    {
-     "k": "halo-service-solutions/halopsa",
-     "s": "Halo Service Solutions",
-     "p": "HaloPSA",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 14.4,
-    "basis": "kev",
-    "dev": "2026-12-31",
-    "devk": "kev",
-    "v": "CVE-2026-160777",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.01446,
-   "scores": [
-    {
-     "v": "CVE-2026-160777",
-     "s": 9.3,
-     "e": 0.01446,
-     "k": "2026-12-31",
-     "t": 76
-    }
-   ],
-   "cvss": 9.3
   }
  ],
  "next": {
@@ -3051,6 +3060,23 @@
   "to": 90,
   "scores": 10,
   "rows": [
+   {
+    "c": "systancia-cyberelements",
+    "v": "CVE-2026-145722",
+    "more": 1,
+    "head": [
+     "Systancia CyberElements Gate and Cleanroom",
+     "Mediation server takeover"
+    ],
+    "t": 77,
+    "state": "exploited",
+    "since": "2026-12-28",
+    "u": 0,
+    "n": 2,
+    "role": [
+     "edge"
+    ]
+   },
    {
     "c": "pingam",
     "v": "CVE-2026-133146",
@@ -3199,23 +3225,6 @@
     "t": 76,
     "state": "kev",
     "since": "2026-12-28",
-    "u": 0,
-    "n": 1,
-    "role": [
-     "server"
-    ]
-   },
-   {
-    "c": "halopsa",
-    "v": "CVE-2026-160777",
-    "more": 0,
-    "head": [
-     "HaloPSA",
-     "Halo2Shell"
-    ],
-    "t": 76,
-    "state": "kev",
-    "since": "2026-12-31",
     "u": 0,
     "n": 1,
     "role": [
@@ -3816,7 +3825,7 @@
   },
   "sources": {
    "circl": {
-    "ok": "2027-01-01"
+    "ok": "2026-12-31"
    },
    "cve": {
     "ok": "2027-01-01"
@@ -3851,8 +3860,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38408,
-  "products_with_data": 11449,
+  "assertions": 38423,
+  "products_with_data": 11455,
   "inventories": 627,
   "inventory_components": 520520,
   "cpe_linked_clusters": 28,
@@ -3907,8 +3916,8 @@
    }
   },
   "spine_only_shown": 10943,
-  "components": 615,
-  "scored_cves": 2125,
+  "components": 618,
+  "scored_cves": 2131,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -12359,17 +12368,27 @@
       "CVE-2025-24201": "2025-03-13",
       "CVE-2025-43529": "2025-12-15"
      }
+    },
+    {
+     "name": "d0wnp0ur exploit kit",
+     "unranged": true,
+     "year": 2026,
+     "cves": [
+      "CVE-2026-132519"
+     ],
+     "note": "High (8.8); opening a web page is enough. iVerify and Report URI found a kit that used this Safari flaw against visitors of live websites from 28 December 2026, 14 hours after an exploit was published. It targets iPhones on iOS 27.0 to 27.2.1 and is still unreliable: iVerify has not seen it steal cookies. Apple fixed the flaw on 14 December in iOS, iPadOS, macOS, visionOS and Safari 27.3, and in iPadOS 26.7.4. iVerify advises 27.3.1, which also fixes the kit's second flaw. No attacks on Macs are reported. Not in CISA KEV.",
+     "trackers": []
     }
    ],
    "kev": 27,
-   "assertions": 653,
+   "assertions": 657,
    "products": 87,
    "stated": 87,
    "vex": true,
-   "contains": 548,
+   "contains": 552,
    "in_range": 0,
    "verdicts": {
-    "fixed": 400,
+    "fixed": 404,
     "not_affected": 105,
     "workaround": 50,
     "affected": 98
@@ -16215,6 +16234,42 @@
    }
   },
   {
+   "id": "mikopbx",
+   "name": "MikoPBX",
+   "upstream": "https://github.com/mikopbx/Core",
+   "purl": "pkg:github/mikopbx/Core",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Call recording file read",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-160790"
+     ],
+     "note": "High (8.7), no login. MikoPBX is a free telephone system built on Asterisk. Anyone who reaches its web interface can read files through the address that plays call recordings, including the database that holds the passwords of phone lines and extensions. VulnCheck counts it as exploited and first saw it used on its own sensors on 19 December 2026. Fixed in 2026.12.32, which also closes a worse flaw (CVE-2026-162911, 9.3) that no attack is known for. Change the line and extension passwords after the update. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
    "id": "gotenberg",
    "name": "Gotenberg",
    "upstream": "https://github.com/gotenberg/gotenberg",
@@ -17885,7 +17940,7 @@
      "cves": [
       "CVE-2026-160777"
      ],
-     "note": "Critical (9.8), no login. HaloPSA is the service desk and billing system that many IT service providers run. A request to /api/Tickets that poses as a Slack import runs SQL, which gives administrator access and then commands on the Windows server. A researcher published the exploit on 27 December 2026. Halo confirmed attacks on unpatched self-hosted servers the next day, and Huntress stopped one. Halo has patched the instances it hosts. Fixed in 2.250.115 and beta 2.264.9, which also fix CVE-2026-160778. The update doesn't remove an attacker, so follow Halo's checks.",
+     "note": "Critical (9.8), no login. HaloPSA is the service desk and billing system that many IT service providers run. A request to /api/Tickets that poses as a Slack import runs SQL, which gives administrator access and then commands on the Windows server. A researcher published the exploit on 27 December 2026. Halo confirmed attacks on unpatched self-hosted servers the next day, and Huntress stopped one. Halo has patched the instances it hosts. Fixed in 2.250.115 and beta 2.264.9, which also fix CVE-2026-160778. The update doesn't remove an attacker, so follow Halo's checks. In CISA KEV since 31 December 2026.",
      "trackers": [],
      "kev": {
       "CVE-2026-160777": "2026-12-31"
@@ -17893,14 +17948,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 1,
+   "assertions": 2,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 2
    },
    "exploitation": {
     "exploited": 1
@@ -17937,6 +17992,84 @@
     }
    ],
    "kev": 2,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "systancia-cyberelements",
+   "name": "Systancia CyberElements Gate and Cleanroom",
+   "upstream": "https://www.systancia.com/cyberelements-gate/",
+   "purl": "pkg:generic/systancia-cyberelements",
+   "role": [
+    "edge"
+   ],
+   "cpe": "",
+   "aliases": [
+    "systancia",
+    "ipdiva"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Mediation server takeover (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-145722",
+      "CVE-2026-145723"
+     ],
+     "note": "Critical (10.0), no login. CyberElements Gate (once IPdiva) gives staff and suppliers remote access, and Cleanroom guards administrator accounts. CVE-2026-145722 runs commands on the mediation server, and CVE-2026-145723 (8.5) then gives root. Orange Cyberdefense, which filed both records, says they have been exploited in the wild. Systancia's own notice doesn't mention attacks. Patches for Gate 8.9.1 and Cleanroom 4.6.1 are in its customer portal; older versions aren't supported. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 2
+   }
+  },
+  {
+   "id": "ubika-waap",
+   "name": "UBIKA WAAP Gateway",
+   "upstream": "https://www.ubikasec.com/",
+   "purl": "pkg:generic/ubika-waap",
+   "role": [
+    "edge"
+   ],
+   "cpe": "",
+   "aliases": [
+    "ubika"
+   ],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Filter bypass with hexadecimal text",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-149359"
+     ],
+     "note": "High (7.2), no login. This web application firewall passes on attacks that are written as SQL hexadecimal text, so SQL injection and web shell uploads reach the application behind it. The record says this was used against a customer in production. That customer also reports two compromised applications, and whether the bypass led to them is still being examined. Fixed in 6.11.15 and 6.16.4. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
    "assertions": 1,
    "products": 1,
    "stated": 1,
@@ -18022,6 +18155,15 @@
       "CVE-2026-98432"
      ],
      "note": "Critical (9.8), no login. A race while the kernel accepts a TCP connection over IPv4 leaves it using freed memory. On 27 October 2026 Anthropic said an exploit written by one of its models ran commands as root on a server with a Multipath TCP listener. On 18 December Google Project Zero reached the flaw without Multipath TCP, so turning that off is not enough; it ran no code. No attacks are reported, no exploit code is known to be public, and it is not in CISA KEV as of 23 December 2026; it is here for its news coverage and vendor advisories. Fixed upstream in 5.10.272, 5.15.223, 6.1.190, 6.6.159, 6.12.113, 6.18.56 and 7.2.10. Distributions backport the fix under their own version numbers, so products are listed only from their vendors' statements, never matched by version.",
+     "trackers": []
+    },
+    {
+     "name": "ConfusedTCP",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-157840"
+     ],
+     "note": "Critical (9.8) in the kernel's own record, no login; Red Hat rates it 7.5 and Amazon 8.2. Forged ICMP errors make the kernel treat an IPv6 connection as IPv4 and damage its own memory. The server needs both IPv4 and IPv6 and an open TCP port. The finder crashed a default Ubuntu 24.04 web server in 48 minutes, and ran code only in a lab. No attacks are reported, and it is not in CISA KEV as of 31 December 2026; it is here for its news coverage. Fixed upstream in 6.1.197, 6.6.167, 6.12.124, 6.18.71, 7.3.11 and 7.4. Until then, a firewall rule by the finder blocks the forged ICMP messages. Products are listed only from their vendors' statements, never matched by version.",
      "trackers": []
     },
     {
@@ -18146,18 +18288,18 @@
     }
    ],
    "kev": 33,
-   "assertions": 2172,
-   "products": 573,
-   "stated": 573,
+   "assertions": 2178,
+   "products": 578,
+   "stated": 578,
    "vex": true,
-   "contains": 1945,
+   "contains": 1951,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1805,
+    "fixed": 1807,
     "workaround": 98,
     "runtime_dependent": 3,
-    "not_affected": 224,
-    "affected": 42
+    "affected": 46,
+    "not_affected": 224
    },
    "exploitation": {
     "exploited": 1
@@ -39114,8 +39256,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2919,
-   "latest": "2026-12-30",
+   "assertions": 2934,
+   "latest": "2026-12-31",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/confluence/downloads/binary/atlassian-confluence-11.0.1.tar.gz",

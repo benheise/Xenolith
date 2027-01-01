@@ -3656,6 +3656,18 @@ components:
           was added on 16 December 2026: KEV lists it under "Apple Multiple Products" (since 4
           November 2026), and Apple's notes file it under WebKit.
         trackers: []
+      - name: "d0wnp0ur exploit kit"
+        unranged: true
+        year: 2026
+        cves: [CVE-2026-132519]
+        note: >-
+          High (8.8); opening a web page is enough. iVerify and Report URI found a kit that used this
+          Safari flaw against visitors of live websites from 28 December 2026, 14 hours after an exploit
+          was published. It targets iPhones on iOS 27.0 to 27.2.1 and is still unreliable: iVerify has not
+          seen it steal cookies. Apple fixed the flaw on 14 December in iOS, iPadOS, macOS, visionOS and
+          Safari 27.3, and in iPadOS 26.7.4. iVerify advises 27.3.1, which also fixes the kit's
+          second flaw. No attacks on Macs are reported. Not in CISA KEV.
+        trackers: []
 
   # Mozilla's engine, shared by Firefox, Firefox ESR and Thunderbird and by browsers built on them.
   - id: gecko
@@ -5360,6 +5372,27 @@ components:
           2026 by going back over this year's flaws with a public exploit.
         trackers: []
 
+  - id: mikopbx
+    name: "MikoPBX"
+    upstream: https://github.com/mikopbx/Core
+    security_page: https://github.com/mikopbx/Core/security/advisories
+    purl: pkg:github/mikopbx/Core
+    cve_products:
+      - {vendor: MIKO, product: MikoPBX}
+    notices_names: []
+    incidents:
+      - name: "Call recording file read"
+        year: 2026
+        cves: [CVE-2026-160790]
+        note: >-
+          High (8.7), no login. MikoPBX is a free telephone system built on Asterisk. Anyone who
+          reaches its web interface can read files through the address that plays call recordings,
+          including the database that holds the passwords of phone lines and extensions. VulnCheck
+          counts it as exploited and first saw it used on its own sensors on 19 December 2026. Fixed in
+          2026.12.32, which also closes a worse flaw (CVE-2026-162911, 9.3) that no attack is known for.
+          Change the line and extension passwords after the update. Not in CISA KEV.
+        trackers: []
+
   - id: gotenberg
     name: "Gotenberg"
     upstream: https://github.com/gotenberg/gotenberg
@@ -6217,6 +6250,7 @@ components:
           self-hosted servers the next day, and Huntress stopped one. Halo has patched the
           instances it hosts. Fixed in 2.250.115 and beta 2.264.9, which also fix
           CVE-2026-160778. The update doesn't remove an attacker, so follow Halo's checks.
+          In CISA KEV since 31 December 2026.
         trackers: []
 
   - id: quantum-catdv
@@ -6237,6 +6271,49 @@ components:
           administrator's, and signs in with it. CVE-2026-156442 (7.7) is an SQL injection that
           needs a highly privileged login. Both were exploited in December 2026 and have been in
           CISA KEV since 23 December. Fixed in 10.8.1.
+        trackers: []
+
+  - id: systancia-cyberelements
+    name: "Systancia CyberElements Gate and Cleanroom"
+    upstream: https://www.systancia.com/cyberelements-gate/
+    security_page: "https://www.systancia.com/cstd-rce-pre-authentifiee-avec-elevation-de-privilege-pour-les-produits-cyberelements-gate-et-cyberelements-cleanroom/"
+    purl: pkg:generic/systancia-cyberelements
+    cve_products:
+      - {vendor: Systancia, product: ["CyberElements*"]}
+    aliases: [systancia, ipdiva]
+    notices_names: []
+    incidents:
+      - name: "Mediation server takeover (December 2026)"
+        year: 2026
+        cves: [CVE-2026-145722, CVE-2026-145723]
+        note: >-
+          Critical (10.0), no login. CyberElements Gate (once IPdiva) gives staff and suppliers remote
+          access, and Cleanroom guards administrator accounts. CVE-2026-145722 runs commands on the
+          mediation server, and CVE-2026-145723 (8.5) then gives root. Orange Cyberdefense, which filed
+          both records, says they have been exploited in the wild. Systancia's own notice doesn't mention
+          attacks. Patches for Gate 8.9.1 and Cleanroom 4.6.1 are in its customer portal; older versions
+          aren't supported. Not in CISA KEV.
+        trackers: []
+
+  - id: ubika-waap
+    name: "UBIKA WAAP Gateway"
+    upstream: https://www.ubikasec.com/
+    security_page: "https://documentation.ubikasec.com/home/latest/advisory/2026/waap-hexadecimal-encoding-bypass.html"
+    purl: pkg:generic/ubika-waap
+    cve_products:
+      - {vendor: UBIKA SAS, product: ["WAAP Gateway", "Cloud Protector"]}
+    aliases: [ubika]
+    notices_names: []
+    incidents:
+      - name: "Filter bypass with hexadecimal text"
+        year: 2026
+        cves: [CVE-2026-149359]
+        note: >-
+          High (7.2), no login. This web application firewall passes on attacks that are written as SQL
+          hexadecimal text, so SQL injection and web shell uploads reach the application behind it. The
+          record says this was used against a customer in production. That customer also reports two
+          compromised applications, and whether the bypass led to them is still being examined. Fixed in
+          6.11.15 and 6.16.4. Not in CISA KEV.
         trackers: []
 
   - id: fanvil-phones
@@ -6301,6 +6378,19 @@ components:
           upstream in 5.10.272, 5.15.223, 6.1.190, 6.6.159, 6.12.113, 6.18.56 and 7.2.10.
           Distributions backport the fix under their own version numbers, so products are listed
           only from their vendors' statements, never matched by version.
+        trackers: []
+      - name: "ConfusedTCP"
+        year: 2026
+        cves: [CVE-2026-157840]
+        note: >-
+          Critical (9.8) in the kernel's own record, no login; Red Hat rates it 7.5 and Amazon 8.2. Forged
+          ICMP errors make the kernel treat an IPv6 connection as IPv4 and damage its own memory. The
+          server needs both IPv4 and IPv6 and an open TCP port. The finder crashed a default Ubuntu 24.04
+          web server in 48 minutes, and ran code only in a lab. No attacks are reported, and it is not in
+          CISA KEV as of 31 December 2026; it is here for its news coverage. Fixed upstream in 6.1.197,
+          6.6.167, 6.12.124, 6.18.71, 7.3.11 and 7.4. Until then, a firewall rule by the finder blocks
+          the forged ICMP messages. Products are listed only from their vendors' statements, never
+          matched by version.
         trackers: []
       - name: "Kernel TLS receive flaw (CISA KEV)"
         year: 2025
