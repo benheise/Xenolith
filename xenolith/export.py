@@ -79,6 +79,7 @@ def cpe_name(vendor_product: str, version: str) -> str:
     def escaped(text: str) -> str:
         return re.sub(r"([^\w.-])", r"\\\1", text, flags=re.A)
     vendor, product = vendor_product.split(":", 1)
+    version = re.sub(r"^v(?=\d)", "", version, flags=re.I)      # NVD writes no "v"
     return f"cpe:2.3:a:{escaped(vendor)}:{escaped(product)}:{escaped(version) or '*'}:*:*:*:*:*:*:*"
 
 
@@ -95,7 +96,7 @@ def identify(component: dict, names: libraries.Names, advisories: libraries.Advi
     known = "" if NO_VERSION.fullmatch(version) else version
     targets = names.of(component)
     own = None
-    if m := libraries.PURL.match(component.get("purl") or ""):
+    if m := libraries.PURL.match(libraries.package_url_of(component)):
         kind, path = m.groups()
         main["purl" if kind in TYPES else "other"] = package_url(kind, path, known)
         if kind in libraries.PURL_TYPES:
@@ -113,7 +114,8 @@ def identify(component: dict, names: libraries.Names, advisories: libraries.Advi
             kind = next(k for k, e in libraries.PURL_TYPES.items() if e == ecosystem)
             name = component["name"].strip()
             package = advisories.spelled.get(target) or names.spelled.get(target) or (name if libraries.package_name(ecosystem, name) == package else package)
-            key, value = "purl", package_url(kind, package.replace(":", "/") if kind == "maven" else package, known)
+            key, value = "purl", package_url(kind, package.replace(":", "/") if kind == "maven" else package,
+                                             known if kind == "golang" else re.sub(r"^v(?=\d+(?:\.\d|$))", "", known, flags=re.I))      # not Google's "v1-rev20220322-1.32.1"
         if key in main:
             out.append({key: value, "guess": [key], "name": package})
         else:
