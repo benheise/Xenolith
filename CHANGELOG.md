@@ -3,6 +3,12 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2027-01-01: Full Disclosure in the hourly watch
+
+- **Full Disclosure**, the mailing list on seclists.org, has a section of its own in the daily "Feed watch" issue: one line per subject,
+  with or without a CVE. Anyone can post there, so nothing in it counts as confirmed or as exploited, and a vendor's advisory on the
+  same flaw still gets its own line.
+
 ## 2027-01-01: Oracle Enterprise Manager and GoldenGate
 
 - **Component lists for Enterprise Manager Cloud Control 13.5 and 24.1 and GoldenGate 19c, 21c, 23.3 and 26ai,** from Oracle's licensing manuals: 186

@@ -382,6 +382,38 @@ def test_odd_tags_do_not_stop_the_reading():
         assert feedwatch.hosted_only({"containers": {"cna": {"tags": tags}}}) is hosted
 
 
+def test_an_open_list_has_a_line_per_subject_and_counts_for_nothing_else(world):
+    feed = {**FEED, "id": "fd", "name": "FD", "kind": "post", "skip": "^APPLE-SA-\\S+ (?!macOS)"}
+    index = {**feed, "id": "fd-i", "reader": "page", "url": "https://feed.example/{month}/", "pattern": '<a name="(\\d+)">(?P<title>[^<]+)', "link": "{url}{key}", "empty": True}
+    news, state = {**FEED, "url": "https://feed.example/news"}, feedwatch.empty_state()
+    page = "https://feed.example/2026/Dec/"
+
+    def run(n, posts, listed="", other=()):
+        world.pages |= {feed["url"]: rss(("z", "Old", "", 29), *posts), page: ('<a name="0">Old' + listed).encode(), news["url"]: rss(("z", "Old", "", 29), *other)}
+        w = hour(world, state, [feed, index, news], n)
+        return w, [(x.title, x.cves, x.post) for x in w.leads]
+
+    world.records = {"CVE-2026-8001": record("CVE-2026-8001", 5.0), "CVE-2026-8002": record("CVE-2026-8002", 9.8)}
+    assert run(0, [])[1] == []
+    w, got = run(1, [("a", "Acme actively exploited 0day", "attackers exploit this in the wild", 30), ("b", "Re: Acme actively exploited 0day", "", 30), ("c", "Old and watched CVE-2026-0001", "", 30),
+                     ("d", "Low CVE-2026-8001", "", 30), ("e", "Big CVE-2026-8002", "", 30), ("f", "APPLE-SA-12-30-2026-1 iOS 27", "", 30), ("g", "APPLE-SA-12-30-2026-2 macOS 27", "", 30)],
+                 '<a name="1">Acme actively exploited 0day<a name="2">Only in the index', [("n", "Acme fixes CVE-2026-8002", "", 30)])
+    assert sorted(got) == sorted([("Acme actively exploited 0day", [], True), ("Old and watched CVE-2026-0001", ["CVE-2026-0001"], True), ("Low CVE-2026-8001", ["CVE-2026-8001"], True),
+                                  ("Big CVE-2026-8002", ["CVE-2026-8002"], True), ("APPLE-SA-12-30-2026-2 macOS 27", [], True), ("Only in the index", [], True),
+                                  ("Acme fixes CVE-2026-8002", ["CVE-2026-8002"], False)])
+    assert state["cves"] == {"CVE-2026-8002": feedwatch.COVERAGE}                       # the article's doing, not the post's
+    text = "".join(feedwatch.report(w))
+    assert "speak of exploitation" not in text and text.index("Other high") < text.index("anyone can post there") and "(6)" in text
+    assert run(2, [("h", "RE: Only in the index", "", 30)])[1] == []
+
+
+def test_a_list_kept_by_the_month_reads_the_old_page_in_the_first_days():
+    f = {"url": "https://x.example/{month}/"}
+    for day, pages in ((1, ["2026/Dec", "2027/Jan"]), (4, ["2027/Jan"])):
+        now = datetime(2027, 1, day, 3, tzinfo=timezone.utc)
+        assert feedwatch.addresses(f, {"ok": (now - timedelta(hours=1)).isoformat()}, now) == [f"https://x.example/{p}/" for p in pages]
+
+
 def test_the_list_of_critical_cnas_is_checked(tmp_path):
     assert feedwatch.load_critical(ROOT / "catalog" / "watch_feeds.yaml") == {"microsoft"}
     path = tmp_path / "feeds.yaml"
