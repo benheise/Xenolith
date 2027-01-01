@@ -75,7 +75,7 @@ feeds:
   - {id: google-cloud, name: Google Cloud, kind: advisory, only: cve, url: "https://docs.cloud.google.com/feeds/google-cloud-security-bulletins.xml"}
   # CISA scores nearly every browser bug 9.6, so only the ones that Google says are exploited count.
   - {id: chrome, name: Chrome releases, kind: advisory, only: exploited, url: "https://chromereleases.googleblog.com/feeds/posts/default", components: [chromium]}
-  - {id: zdi, name: Zero Day Initiative, kind: advisory, only: cve, url: "https://www.zerodayinitiative.com/rss/published/"}
+  - {id: zdi, name: Zero Day Initiative, kind: advisory, only: cve, url: "https://www.zerodayinitiative.com/rss/published/", empty: true}      # it starts again on 1 January
   # The lists that SonicWall's and Broadcom's own pages load. Neither is documented, and both can change without notice.
   - {id: sonicwall, name: SonicWall, kind: advisory, reader: json, every: 3, url: "https://psirtapi.global.sonicwall.com/api/v1/vulnsummary/", components: [sonicwall-sma1000],
      key: advisory_id, title: title, day: published_when, cve: cve, link: "https://psirt.global.sonicwall.com/vuln-detail/{advisory_id}"}
