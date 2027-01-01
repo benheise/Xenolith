@@ -19858,6 +19858,18 @@
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
 }
 },
+"CVE-2026-149358": {
+"published": "2027-01-01",
+"description": "CAREL boss, boss one and boss micro before Service Pack 1.15.0, and CAREL boss mini before Service Pack 1.15.0 hotfix 20260501, contain a built-in privileged service account with predictable credentials. An unauthenticated remote attacker with network access to the web management interface can obtain administrative access to the supervisor. Exploitation was observed in November 2026.",
+"cvss": {
+"score": 9.3,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:A/AU:Y"
+},
+"wa": "Do not expose the device to the Internet; allow remote access only through a VPN and restrict the web management interface to authorised addresses, as described in the CAREL Security Hardening Guide.",
+"sol": "Install Service Pack 1.15.0 (boss, boss one, boss micro; released on 10 April 2026) or Service Pack 1.15.0 hotfix 20260501 (boss mini; released on 26 May 2026), or a later release containing the fix, available through CAREL official channels."
+},
 "CVE-2026-149359": {
 "published": "2026-12-18",
 "description": "The request decoding engine of WAAP Gateway, applied before the filtering engine, does not decode content encoded using SQL hexadecimal literal notation. Attack payloads encoded this way therefore reach the filtering engine in encoded form, are not matched by its detection signatures, and are forwarded to the protected application. This applies to the SQL injection, PHP code injection and web shell upload payloads observed; once fully decoded, these payloads are correctly detected and blocked by the filtering engine. Exploitation only requires network access to a protected application; no aut…",
