@@ -10,6 +10,16 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
   click weren't shown at all. Flaws that Microsoft tags as a service only it runs are
   treated as before.
 
+## 2027-01-01: Every component list as an SBOM
+
+- **All 630 component lists in one download**, as CycloneDX 1.6 or SPDX 2.3: `data/xenolith-cyclonedx.zip` and `data/xenolith-spdx.zip` on the site,
+  linked on the What changed page, and `python -m xenolith export` for a part of them. Every file was checked against the formats' own schemas and
+  loaded into GUAC 1.1.0 and Dependency-Track 4.14.8. README says how.
+- `tools/dependency_track.py` loads a folder of them into a Dependency-Track server.
+- **The component lists' "worked out from the name" mark was wrong for npm packages with a scope** (`@babel/core`): the vendor's own package URL was taken for
+  our guess. About 25,000 entries; no CVE match changes.
+- License text that the parser had taken for components (261 entries, most in Extreme Networks' lists) is left out of the export. It's still in the stored lists.
+
 ## 2027-01-01: 170 flaws of 2026 in products already listed
 
 The fifth and last group of the list that Ben approved. Not reported as exploited; on the watchlist for how bad they are and where they sit.

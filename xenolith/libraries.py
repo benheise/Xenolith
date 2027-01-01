@@ -46,6 +46,7 @@ PAGE = "https://osv.dev/vulnerability/{id}"
 ECOSYSTEMS = ("Go", "Maven", "NuGet", "RubyGems", "PyPI", "Packagist", "crates.io", "Hex", "Pub", "npm", "SwiftURL", "GitHub Actions")
 PURL_TYPES = {"golang": "Go", "maven": "Maven", "nuget": "NuGet", "gem": "RubyGems", "pypi": "PyPI", "composer": "Packagist",
               "cargo": "crates.io", "hex": "Hex", "pub": "Pub", "npm": "npm", "swift": "SwiftURL", "githubactions": "GitHub Actions"}
+PURL = re.compile(r"pkg:([a-z0-9.+-]+)/((?:[^@?#]|(?<=/)@)+)")     # type and path; npm's scopes begin with an @ (pkg:npm/@babel/core)
 OWN_VERSIONS = {"helm", "docker", "oci"}     # package URLs of a chart or an image, whose version is not the software's
 NVD = "nvd"                                  # what `nvd.tsv` stands for beside the ecosystems
 
@@ -408,7 +409,7 @@ def coordinate(component: dict, names: Names) -> str:
     """What a component is, as the site's component lists carry it: the package URL's type when the rest of it is the
     component's name ("npm"), else type and path ("maven/org.apache.abdera/abdera-core"). A "~" in front says the
     census worked it out from a reviewed name; "~cpe/openssl:openssl" is the vendor:product NVD uses."""
-    m = re.match(r"pkg:([a-z0-9.+-]+)/([^@?#]+)", component.get("purl") or "")
+    m = PURL.match(component.get("purl") or "")
     if m:
         kind, path, mark = m.group(1), m.group(2), ""
     else:
