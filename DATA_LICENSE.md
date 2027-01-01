@@ -14,7 +14,7 @@ What is stored are facts and links: which product, which component, which versio
 | `cisa-kev` | [cisagov/kev-data](https://github.com/cisagov/kev-data) | CC0-1.0 |
 | `iis-inventory` | [malwarejake/nemesiis-vendor-watchlist](https://github.com/malwarejake/nemesiis-vendor-watchlist) | CC0-1.0 |
 | `csaf` | Vendors' public (TLP:CLEAR) CSAF advisories | Each vendor's terms of use. Only factual statements (product, version, status, date, link) are extracted; advisory documents are not redistributed |
-| `notices` | Vendors' public open source notices, OSS listings and SBOMs (see `catalog/notices.yaml`) | Each vendor's terms of use. Only component names and versions are extracted, as facts; license texts and documents are not redistributed. SPDX documents attached to container images and published by Kubernetes and Talos are CC0-1.0; TrueNAS publishes its SBOM page under CC BY-SA 4.0 |
+| `notices` | Vendors' public open source notices, OSS listings and SBOMs (see `catalog/notices.yaml`) | Each vendor's terms of use. Only component names and versions are extracted, as facts; license texts and documents are not redistributed. SPDX documents attached to container images and published by Kubernetes and Talos are CC0-1.0; TrueNAS publishes its SBOM page under CC BY-SA 4.0. Oracle's [website terms are stricter](#where-a-vendors-website-terms-are-stricter-than-its-files) |
 | `community` | `community/assertions.csv` in this repository | CC-BY-4.0 |
 | `cvelist` (product registry) | [CVE Program cvelistV5](https://github.com/CVEProject/cvelistV5) and [CISA KEV](https://github.com/cisagov/kev-data) | [CVE Terms of Use](https://www.cve.org/Legal/TermsOfUse); KEV is CC0-1.0 |
 
@@ -60,7 +60,13 @@ Two more lists are read without such an announcement:
 - [NetApp Terms of Use](https://www.netapp.com/company/legal/terms-of-use/), read on 24 December 2026: the licence is "solely for your non-commercial internal use", and among what users may not do is "Use any robot, spider, scraper or other automated means to access the Site". The list is the one that NetApp's advisory site loads for its readers. The robots.txt there closes nothing.
 - [IBM Terms of Use](https://www.ibm.com/legal/terms), read on 25 December 2026: "You may only use a crawler to crawl this Web site as permitted by this Web site's robots.txt protocol", "You may not mirror any of the content from this site on another Web site or in any other media", and the use allowed is "non-commercial in nature". The table is the file that IBM's own checking script for AIX and VIOS, FLRTVC, downloads. Its host, esupport.ibm.com, has no robots.txt.
 
-That all five are read is the maintainer's decision of 25 December 2026. Anyone who reuses these statements has to weigh the terms for their own case.
+That all five are read is the maintainer's decision of 25 December 2026.
+
+One source of `notices` is read under the same conditions:
+
+- [Oracle Terms of Use](https://www.oracle.com/legal/terms.html), read on 1 January 2027, for "the Oracle Web sites": "You agree not to use any robot, spider, scraper or other automated means to access the Site […] without Oracle's express written permission", and its materials "may be used solely for your personal, informational, noncommercial purposes" and "may not be redistributed". The component lists come from Oracle's licensing manuals on docs.oracle.com, whose robots.txt leaves those pages open. Only component names and versions are kept. That they are read is the maintainer's decision of 1 January 2027.
+
+Anyone who reuses these statements has to weigh the terms for their own case.
 
 ## Open source advisories (`data/libraries/`)
 
