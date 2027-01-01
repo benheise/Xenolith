@@ -468,7 +468,8 @@ def _order(cve: str) -> tuple[int, int]:
 
 def records(cves: list[str], get=fetch.get) -> tuple[dict[str, dict], list[str]]:
     """({CVE: its facts}, those that couldn't be read or aren't published), read one by one from the CVE list."""
-    out, missing = {}, []
+    out, missing = {}, [c for c in cves if not is_id(c)]      # the watchlist has flaws without a CVE, under their advisory's number
+    cves = [c for c in cves if is_id(c)]
     with ThreadPoolExecutor(WORKERS) as pool:
         for cve, record in zip(cves, pool.map(lambda c: notable._record(c, get), cves)):
             f = facts(record) if record else None

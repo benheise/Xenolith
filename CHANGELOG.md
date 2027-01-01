@@ -3,6 +3,14 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2027-01-01: Mozilla's records keep their product when the rules are applied
+
+- **Mozilla's CVE records say only which releases are safe** ("158.0.1 and later: unaffected"). The program that applies the watchlist's rules
+  read that as "not affected" and lost the product: 1,085 Firefox and Thunderbird flaws counted as flaws in a product nobody tracks. They now belong to
+  the Gecko entry, Thunderbird included. None of them joins the watchlist by this. Found by the daily check of ten flaws (CVE-2026-113867). `notable`,
+  `sweep` and the hourly feed watch read records the same way and get the fix too.
+- `triage --check` works again: it stopped at the two watchlist flaws that have no CVE number.
+
 ## 2027-01-01: Oracle Enterprise Manager and GoldenGate
 
 - **Component lists for Enterprise Manager Cloud Control 13.5 and 24.1 and GoldenGate 19c, 21c, 23.3 and 26ai,** from Oracle's licensing manuals: 186
