@@ -27,7 +27,8 @@ its `cve_products` list:
 The keys in one entry must all match; entries are alternatives. Names are compared case-blind with
 punctuation ignored, and a placeholder vendor ("n/a", "unknown") matches any vendor, since MITRE's
 records often leave it empty. The component's own `cpe` always counts too. Entries whose versions
-are all unaffected are ignored. `cve_watch: false` leaves a component out: the browsers, whose
+are all unaffected are ignored, except where they start at the release with the fix and leave the
+earlier ones open, as Mozilla writes its records. `cve_watch: false` leaves a component out: the browsers, whose
 records CISA scores 9.6 by the dozen each month, and whose exploited flaws arrive through KEV.
 
 Severity is the record's CVSS: the CNA's, or CISA's ADP score when the CNA gives none, newest CVSS
@@ -103,11 +104,18 @@ def _words_in(pattern: str, text: str) -> bool:
     return bool(p) and any(t[i:i + len(p)] == p for i in range(len(t) - len(p) + 1))
 
 
+def _fixed_from(version: dict) -> bool:
+    """"158.0.1 up to *: unaffected": the release with the fix and everything after it. One that starts at 0 clears the whole product."""
+    return str(version.get("status", "")).lower() == "unaffected" and bool(version.get("lessThan") or version.get("lessThanOrEqual")) \
+        and re.search(r"[1-9]", str(version.get("version") or "")) is not None
+
+
 def _is_affected(entry: dict) -> bool:
     versions = entry.get("versions") or []
-    if str(entry.get("defaultStatus", "")).lower() == "affected" or not versions:
+    default = str(entry.get("defaultStatus") or "unknown").lower()          # the CVE format's own reading of a missing one
+    if default == "affected" or not versions:
         return True
-    return any(str(v.get("status", "")).lower() == "affected" or v.get("changes") for v in versions)
+    return any(str(v.get("status", "")).lower() == "affected" or v.get("changes") or default == "unknown" and _fixed_from(v) for v in versions)
 
 
 def identities(record: dict) -> tuple[list[dict], str]:

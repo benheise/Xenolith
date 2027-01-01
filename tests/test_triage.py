@@ -138,6 +138,14 @@ def test_which_component(finder, want, kw):
     assert finder.find(triage.facts(record(**kw))) == want
 
 
+def test_a_record_that_lists_only_the_fixed_releases_keeps_its_product(finder):
+    """As Mozilla writes them (CVE-2026-113867): without the product an attacked Firefox flaw would be asked about as one that nobody has judged."""
+    fixed = [{"version": "153.5.1", "lessThanOrEqual": "153.*", "status": "unaffected"}, {"version": "158.0.1", "lessThanOrEqual": "*", "status": "unaffected"}]
+    for product in ("Firefox", "Thunderbird"):
+        f = triage.facts(record(vendor="Mozilla", product=product, versions=fixed))
+        assert (f["vendor"], f["product"], finder.find(f)) == ("Mozilla", product, "gecko")
+
+
 def test_the_fast_finder_agrees_with_the_careful_one(finder):
     """For the products of the watchlist's own entries, as sweep.Products finds them."""
     for c in catalog.load().components.values():
@@ -212,6 +220,13 @@ def test_what_the_program_says_beside_what_was_decided():
     got = triage.compare([{"cve": "A", "answer": "list"}, {"cve": "B", "answer": "wait"}, {"cve": "C", "answer": "read"}, {"cve": "D", "answer": "list"}, {"cve": "E", "answer": "list"}], truth)
     assert dict(got["count"]) == {("list", "list"): 1, ("list", "off"): 1, ("off", "asks"): 1, ("off", "list"): 1}
     assert [r["cve"] for r in got["wrong"]] == ["B", "E"]
+
+
+def test_a_flaw_without_a_cve_does_not_stop_the_comparison():
+    """The watchlist has flaws under their advisory's number (Cacti, Apereo CAS): `triage --check` ended in an error on them."""
+    body = json.dumps(record("CVE-2026-1001")).encode()
+    got, missing = triage.records(["APEREO-CAS-2026-09-08", "CVE-2026-1001", "GHSA-5X85-G4VC-GQ53"], get=lambda url, **kw: body)
+    assert list(got) == ["CVE-2026-1001"] and missing == ["APEREO-CAS-2026-09-08", "GHSA-5X85-G4VC-GQ53"]
 
 
 def test_a_draft_says_what_has_to_be_checked():
