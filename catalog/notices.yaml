@@ -585,6 +585,14 @@ discover:
     index: https://pkg.opnsense.org/FreeBSD:15:amd64/26.7/latest/
     packages: [https://pkg.opnsense.org/FreeBSD:15:amd64/26.7/latest/packagesite.pkg]
     root: opnsense
+  # A Transparency Exchange API server (xenolith/sources/tea.py). `python -m xenolith tea <domain>` shows what one offers.
+  # sbomify's other two BOMs are its source's lock files, test and build tools included, so only the container's is read.
+  # It doesn't name the JavaScript libraries that are built into the web pages.
+  - type: tea
+    supplier: sbomify
+    domain: trust.sbomify.com
+    products:
+      sbomify: {name: sbomify, boms: '^Container$'}
 
 documents:
   # Oracle Enterprise Manager: an appendix of its licensing manual. The 24.1 page goes on with two tables of Enterprise

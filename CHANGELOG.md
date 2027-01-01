@@ -9,6 +9,15 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
   with or without a CVE, and none for replies. Anyone can post there, so nothing in it counts as confirmed or as exploited, and a vendor's advisory on the
   same flaw still gets its own line.
 
+## 2027-01-01: SBOMs from Transparency Exchange API servers
+
+- **A client for the Transparency Exchange API** (OWASP CycloneDX and Ecma TC54; the draft that calls itself 1.0.0, which three public servers speak), the interface through which vendors are
+  to hand out their SBOMs: a `type: tea` rule in `catalog/notices.yaml` finds a product's newest releases and reads their BOMs,
+  each checked against the checksum the server names. It doesn't sign in anywhere and doesn't check signatures yet.
+- **sbomify 26.12.1** is the first product read this way: the 665 components of its container. That list
+  doesn't name the JavaScript built into its web pages. `python -m xenolith tea <domain>` shows what
+  a server offers.
+
 ## 2027-01-01: Oracle Enterprise Manager and GoldenGate
 
 - **Component lists for Enterprise Manager Cloud Control 13.5 and 24.1 and GoldenGate 19c, 21c, 23.3 and 26ai,** from Oracle's licensing manuals: 186
