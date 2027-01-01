@@ -3,6 +3,18 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2027-01-01: 23 shared components that vendors ship
+
+Group 4 of the same list, approved by Ben: libraries that vendors' own lists name and that have serious flaws with public exploit code. None is
+known to be attacked. An independent reader checked all 64 flaws against the records, the projects' release notes and their source.
+
+- **23 new entries** with 64 flaws: libxml2, SQLite, jackson-core, Netty, libpng, form-data, Jetty, Handlebars, Python, node-tar, axios, PyJWT,
+  libarchive, LibTIFF, libevent, node-forge, fast-xml-parser, Apache MINA SSHD, Pillow, libssh2, RabbitMQ, Tornado and cJSON.
+- **Where a CVE record is wrong about versions, the project's own word counts**, and the entry says so: LibTIFF CVE-2023-52356 (fixed in 4.7.0, not
+  4.6.0), libpng CVE-2011-3045, libxml2 and libarchive.
+- **SQLite CVE-2021-31239 was left out**: SQLite says that it isn't a flaw in the library, only in its command line tool.
+- A version with Photon OS's tag (`1.11.1-6.ph5`) counts as a distribution's package, like `.el9`: its number doesn't say whether the fix is in.
+
 ## 2026-12-31: Daily watch
 
 - **Exploited, new on the watchlist:** MikoPBX CVE-2026-160790 (VulnCheck's list), Systancia CyberElements CVE-2026-145722 and

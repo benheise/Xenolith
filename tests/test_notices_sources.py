@@ -564,12 +564,12 @@ class WatchlistAdditionsTest(unittest.TestCase):
         from xenolith import versions
         cat = catalog.load()
         cases = [("zlib", "1.2.11", "zlib"), ("libexpat", "2.2.5", "expat"), ("freetype2", "2.9.1", "freetype"),
-                 ("libssh", "0.7.3", "libssh"), ("libssh2", "1.9.0", None), ("rsync", "3.2.7", "rsync"),
+                 ("libssh", "0.7.3", "libssh"), ("libssh2", "1.9.0", "libssh2"), ("rsync", "3.2.7", "rsync"),
                  ("Samba", "3.5.1", "samba"), ("samba", "0.1.0", None), ("Dnsmasq", "2.80", "dnsmasq"),
                  ("libvpx", "1.6.0", "libvpx"), ("org.yaml:snakeyaml", "1.33", "snakeyaml"), ("SnakeYAML", "2.2", "snakeyaml"),
                  ("com.fasterxml.jackson.core:jackson-databind", "2.9.6", "jackson-databind"),
                  ("Jackson Databind", "2.8.9", "jackson-databind"), ("jackson-databind-nullable", "0.2.6", None),
-                 ("tools.jackson.core:jackson-databind", "3.0.0", None), ("jackson-core", "2.9.6", None),
+                 ("tools.jackson.core:jackson-databind", "3.0.0", None), ("jackson-core", "2.9.6", "jackson-core"),
                  ("Apache Commons Collections", "3.2.1", "commons-collections"),
                  ("org.apache.commons:commons-collections4", "4.0", "commons-collections"),
                  ("XStream", "1.4.7", "xstream"), ("com.thoughtworks.xstream:xstream", "1.4.19", "xstream"),
