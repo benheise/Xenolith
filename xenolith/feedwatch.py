@@ -23,6 +23,9 @@ How it decides what to say:
   file: new ones from 7.0 on are told as a few lines per vendor, whether or not a product is watched.
 - **Microsoft's critical flaws** (`critical_by_cve_list`) get a line each from 9.0 on, with or without a login or a click, unless
   another source has told them or Microsoft tags the record as a service that only it runs.
+- **A list on which anyone can post** (kind `post`) has a section of its own. Every subject gets one line there, whatever CVE it
+  names or doesn't, since a flaw without one is what such a list is read for. Replies and the subjects that `skip` names get none. Nothing in it counts as told, so the vendor's
+  advisory still gets its line, and nothing in it counts as exploited.
 - **Only what a line shows counts as told.** The CVEs behind "and 9 more" can still be told by their own advisory.
 - **Silence is a fault.** A feed that can't be read, or in which nothing is found, keeps its memory, and is named in the
   report when that has lasted a day.
@@ -53,7 +56,7 @@ from . import advisories, cve_watch, fetch, notable
 # How strong a piece of news is. MINOR: a critical record from the CVE list alone, in nothing that is watched; most are small
 # projects. SPOKEN: an article or advisory that speaks of exploitation.
 MINOR, COVERAGE, CODE, SPOKEN, REPORTED, LISTED, KEV = 1, 2, 3, 4, 5, 6, 7
-KINDS = {"news": COVERAGE, "advisory": COVERAGE, "exploit": CODE, "reported": REPORTED, "exploited": LISTED, "kev": KEV}
+KINDS = {"news": COVERAGE, "post": COVERAGE, "advisory": COVERAGE, "exploit": CODE, "reported": REPORTED, "exploited": LISTED, "kev": KEV}
 READERS = {"feed", "page", "json", "ndjson"}
 CVE = notable.CVE
 FLOOR = 7.0
@@ -134,6 +137,7 @@ class Lead:
     links: list[tuple[str, str]]        # (source, address)
     components: list[str]
     more: int = 0                       # CVEs that the line only counts
+    post: bool = False                  # from a list on which anyone can post
 
 
 def cves_in(text: str) -> list[str]:
@@ -151,7 +155,7 @@ def load(path: Path) -> list[dict]:
     feeds = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("feeds") or []
     ids: set[str] = set()
     known = {"id", "name", "url", "kind", "reader", "components", "pattern", "link", "list", "key", "title", "day", "cve",
-             "origin", "every", "article", "only", "body", "days_back", "empty", "home"}
+             "origin", "every", "article", "only", "body", "days_back", "empty", "home", "skip"}
     for f in feeds:
         who = f"watch_feeds.yaml: {f.get('id')}"
         if bad := set(f) - known:
@@ -167,6 +171,8 @@ def load(path: Path) -> list[dict]:
             raise ValueError(f"{who}: a page needs a pattern with a group")
         if f["reader"] in ("json", "ndjson") and not f.get("key"):
             raise ValueError(f"{who}: needs a key")
+        if f.get("skip") and (f["kind"] != "post" or not re.compile(f["skip"])):
+            raise ValueError(f"{who}: `skip` is for posts")
         if f.get("only") not in (None, "exploited", "cve"):
             raise ValueError(f"{who}: `only` can be `exploited` or `cve`")
     return feeds
@@ -387,15 +393,18 @@ def _due(f: dict, mem: dict, now: datetime) -> bool:
 SHAPE = ("url", "reader", "pattern", "list", "key", "origin")      # what decides an item's key
 
 
+REPLY = re.compile(r"(?:\[[\w -]{1,30}\] *)?(?:re|aw|fwd?)(?:\[\d+\])? *:", re.I)
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
 def addresses(f: dict, mem: dict, now: datetime) -> list[str]:
     """The feed's address for this run. A window reaches back over the time since the last answer. A list kept by the
-    quarter has two in a quarter's first days: seclists turns its page hours after midnight UTC."""
+    quarter or by the month has two in its first days: seclists turns its page hours after midnight UTC."""
     ok = datetime.fromisoformat(mem["ok"]) if "ok" in mem else now
     back = min(max(f.get("days_back", 3), (now - ok).days + 2 if "ok" in mem else 0), 30)
     url = f["url"].replace("{since}", (now.date() - timedelta(days=back)).isoformat()).replace("{days}", str(back))
-    if "{quarter}" not in url:
-        return [url]
-    return [url.replace("{quarter}", q) for q in sorted({f"{d.year}/q{(d.month + 2) // 3}" for d in (ok, now - timedelta(days=2), now)})]
+    days = sorted({ok, *(now - timedelta(days=n) for n in (2, *range(28, min((now - ok).days, 366), 28))), now})
+    return list(dict.fromkeys(url.replace("{quarter}", f"{d.year}/q{(d.month + 2) // 3}").replace("{month}", f"{d.year}/{MONTHS[d.month - 1]}") for d in days))
 
 
 def _read_one(f: dict, mem: dict, now: datetime, get) -> tuple[list[Item] | None, dict, str]:
@@ -411,13 +420,13 @@ def _read_one(f: dict, mem: dict, now: datetime, get) -> tuple[list[Item] | None
             try:
                 body, tags = get(url, marks, limit=LIMIT, data=json.dumps(f["body"]).encode() if f.get("body") else None)
             except fetch.FetchError as e:
-                if n and n == len(urls) - 1 and e.code == 404:      # the new quarter's page isn't there yet
+                if n and n == len(urls) - 1 and e.code == 404:      # the page of the new quarter or month isn't there yet
                     continue
                 raise
             if body is None:
                 return None, marks, ""
             items = read(body, {**f, "url": url, "link": (f.get("link") or "").replace("{url}", url)})
-            if "{quarter}" in f["url"]:            # its numbers start again
+            if "{quarter}" in f["url"] or "{month}" in f["url"]:            # its numbers start again
                 for i in items:
                     i.key = f"{url} {i.key}"
             out += items
@@ -571,7 +580,7 @@ class Watch:
         as well, and two feeds of one list have the same subjects. (Titles alone don't do: Apereo gives several one title.)"""
         if m := re.search(r"GHSA(?:-[a-z0-9]{4}){3}", item.key, re.I):
             return _token(m.group(0).upper())
-        if f["name"] in self.twins:
+        if f["name"] in self.twins or f["kind"] == "post":
             return _token(f"{f['name']} {re.sub(r'^(?:re|fwd?): *', '', item.title.lower())}")
         return None
 
@@ -599,6 +608,24 @@ class Watch:
         self.leads.append(Lead(kind, shown, title, [(source, url)], list(components), len(cves) - len(shown)))
         return True
 
+    def judge_post(self, f: dict, item: Item, gained: list[str] | None) -> None:
+        """One line per subject. The list's index has no dates and comes second, so what the feed says of a subject stands."""
+        old = item.day and item.day < (self.today - timedelta(days=OLD_DAYS)).isoformat()
+        if gained is not None or (f.get("skip") and re.search(f["skip"], item.title)):
+            return self.mute()
+        titles, subject = self.state.setdefault("titles", {}), self.subject(f, item)
+        if REPLY.match(item.title) or subject in titles:    # an answer, or the same message from the list's other feed, or posted twice
+            self.log.append(f"{f['id']}: a reply, or a subject that has had its line: {item.title[:200]} {item.url[:300]}")
+            return self.mute()
+        titles[subject] = self.today.toordinal()
+        if old:
+            return self.mute()
+        if self.lines.get(f["name"], 0) >= self.most(f["name"]):
+            return self.beyond(f["name"], item.title, item.cves, item.url)
+        self.lines[f["name"]] = self.lines.get(f["name"], 0) + 1
+        cves = sorted(item.cves, key=lambda c: (c not in self.tracked and c not in self.candidates, c))
+        self.leads.append(Lead(COVERAGE, cves[:SHOWN], item.title, [(f["name"], item.url)], [], len(cves[SHOWN:]), post=True))
+
     def spoken(self, item: Item) -> bool:
         if item.wild is None:
             item.wild = speaks_of_exploitation(f"{item.title}. {item.text}")
@@ -606,9 +633,11 @@ class Watch:
 
     def strength(self, f: dict, item: Item) -> int:
         kind = item.kind or KINDS[f["kind"]]
-        return SPOKEN if kind == COVERAGE and self.spoken(item) else kind
+        return SPOKEN if kind == COVERAGE and f["kind"] != "post" and self.spoken(item) else kind
 
     def judge(self, f: dict, item: Item, gained: list[str] | None) -> None:
+        if f["kind"] == "post":
+            return self.judge_post(f, item, gained)
         kind = self.strength(f, item)
         source = item.source or f["name"]
         comps = [item.component] if item.component else f.get("components") or []
@@ -686,7 +715,7 @@ class Watch:
     def also(self, cves: list[str], source: str, url: str) -> None:
         """Another source for a flaw that this very run tells: a second link, not a second line."""
         for lead in self.leads:
-            if set(cves) & set(lead.cves):
+            if set(cves) & set(lead.cves) and not lead.post:
                 if source not in [s for s, _ in lead.links]:
                     lead.links.append((source, url))
                 return
@@ -749,7 +778,7 @@ class Watch:
         first = "ok" not in mem
         new = self._news(mem, items)
         twin = next((g["id"] for g in feeds if g["name"] == f["name"] and g["id"] != f["id"]), None)      # it holds what this one has lost
-        if mem.pop("overflow", False) and not f.get("empty") and self.days is None and (twin not in answers or answers[twin][2]):
+        if mem.pop("overflow", False) and not f.get("empty") and self.days is None and (twin not in answers or answers[twin][2] or answers[twin][0] == []):
             if f["reader"] == "feed":
                 self.look(f"{f['name']}: nothing in it was there an hour ago, so something may have come and gone in between")
             else:
@@ -1075,7 +1104,8 @@ SECTIONS = (
     ("Articles and advisories that speak of exploitation (their word; read them)", lambda x: x.kind == SPOKEN),
     ("Exploit code published", lambda x: x.kind == CODE),
     ("Advisories and coverage for watched components", lambda x: x.kind == COVERAGE and x.components),
-    ("Other high or unscored flaws", lambda x: x.kind == COVERAGE and not x.components),
+    ("Other high or unscored flaws", lambda x: x.kind == COVERAGE and not x.components and not x.post),
+    ("Posts on an open mailing list (anyone can post there; nobody has confirmed them)", lambda x: x.post),
 )
 RECORDS = "Other new records rated 9.0 or higher, no login needed"
 PART = 60_000            # GitHub takes 65,536 characters in one comment
@@ -1090,7 +1120,7 @@ def report(w: Watch) -> list[str]:
             lines += [f"### {title} ({len(rows)})", "", *rows, ""]
     # A day has about 25 of the last kind. They are no reason to write to anybody, so they go along with the next lead.
     held = w.state.setdefault("held", {"since": "", "lines": []})
-    above = [f"**{c}**" for x in w.leads if x.kind > MINOR for c in x.cves]         # a line that waited, and has a better one now
+    above = [f"**{c}**" for x in w.leads if x.kind > MINOR and not x.post for c in x.cves]         # a line that waited, and has a better one now
     held["lines"] = [line for line in held["lines"] if not any(c in line for c in above)]
     held["lines"] += [shown(w, x) for x in w.leads if x.kind == MINOR]
     held["since"] = held["since"] or (w.now.isoformat(timespec="minutes") if held["lines"] else "")
@@ -1100,7 +1130,7 @@ def report(w: Watch) -> list[str]:
         look += [f"{who}: {why}" for who, why in w.failed.items()]
     if look:
         lines += ["### Sources that need a look", "", *(f"- `{clean(x, 400)}`" for x in look), ""]
-    if held["lines"] and (lines or waited or w.days is not None):
+    if held["lines"] and (look or waited or any(x.kind > MINOR and not x.post for x in w.leads) or w.days is not None):
         lines += ["<details><summary>" + f"{RECORDS} ({len(held['lines'])})" + "</summary>", "", *held["lines"], "", "</details>"]
         w.state["held"] = {"since": "", "lines": []}
     if not lines:

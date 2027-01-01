@@ -3,6 +3,12 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2027-01-01: Full Disclosure in the hourly watch
+
+- **Full Disclosure**, the mailing list on seclists.org, has a section of its own in the daily "Feed watch" issue: one line per subject,
+  with or without a CVE, and none for replies. Anyone can post there, so nothing in it counts as confirmed or as exploited, and a vendor's advisory on the
+  same flaw still gets its own line.
+
 ## 2027-01-01: Mozilla's records keep their product when the rules are applied
 
 - **Mozilla's CVE records say only which releases are safe** ("158.0.1 and later: unaffected"). The program that applies the watchlist's rules

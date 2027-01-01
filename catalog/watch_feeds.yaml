@@ -5,8 +5,10 @@
 #
 #   id, name    slug, and the name the report shows
 #   url         what is asked, once an hour; `{since}` is a day `days_back` (3) days ago, or longer after a gap, `{days}` that
-#               number of days, `{quarter}` such as 2026/q4
-#   kind        kev, exploited (a list that confirms), reported (one that relays), exploit (code), advisory or news
+#               number of days, `{quarter}` such as 2026/q4, `{month}` such as 2026/Dec
+#   kind        kev, exploited (a list that confirms), reported (one that relays), exploit (code), advisory, news, or post (a list on which anyone
+#               can post: a line per subject, in a section of its own)
+#   skip        post only: a pattern for subjects that get no line
 #   reader      feed (RSS or Atom, the default), page, json or ndjson
 #   components  watchlist ids, when everything in the feed is about them: then an item without a CVE counts as well
 #   only        `cve`: leave out items without a CVE; `exploited`: only items that speak of exploitation
@@ -73,7 +75,7 @@ feeds:
   - {id: google-cloud, name: Google Cloud, kind: advisory, only: cve, url: "https://docs.cloud.google.com/feeds/google-cloud-security-bulletins.xml"}
   # CISA scores nearly every browser bug 9.6, so only the ones that Google says are exploited count.
   - {id: chrome, name: Chrome releases, kind: advisory, only: exploited, url: "https://chromereleases.googleblog.com/feeds/posts/default", components: [chromium]}
-  - {id: zdi, name: Zero Day Initiative, kind: advisory, only: cve, url: "https://www.zerodayinitiative.com/rss/published/"}
+  - {id: zdi, name: Zero Day Initiative, kind: advisory, only: cve, url: "https://www.zerodayinitiative.com/rss/published/", empty: true}      # it starts again on 1 January
   # The lists that SonicWall's and Broadcom's own pages load. Neither is documented, and both can change without notice.
   - {id: sonicwall, name: SonicWall, kind: advisory, reader: json, every: 3, url: "https://psirtapi.global.sonicwall.com/api/v1/vulnsummary/", components: [sonicwall-sma1000],
      key: advisory_id, title: title, day: published_when, cve: cve, link: "https://psirt.global.sonicwall.com/vuln-detail/{advisory_id}"}
@@ -114,6 +116,13 @@ feeds:
   # The feed above holds 15 messages, which a busy hour exceeds. The list's own index has all of the quarter's subjects.
   - {id: oss-security-index, name: oss-security, kind: advisory, reader: page, url: "https://seclists.org/oss-sec/{quarter}/",
      pattern: '<a name="(\d+)" href="\d+">(?P<title>[^<]+)', link: "{url}{key}", empty: true}
+  # Read since 1 January 2027. Anyone can post here. One line per subject, in a section of its own; replies and calls for papers get none. Apple's advisories come by the dozen: of those
+  # only macOS and Safari are in scope. The feed holds 15 messages, which Apple fills in an hour, so the month's index is read as well.
+  - {id: full-disclosure, name: Full Disclosure, kind: post, url: "https://seclists.org/rss/fulldisclosure.rss",
+     skip: '^APPLE-SA-\S+ (?!.*(?:macOS|Safari|Security Update))|(?i:\bcall for papers$|\bcall for papers:)'}
+  - {id: full-disclosure-index, name: Full Disclosure, kind: post, reader: page, url: "https://seclists.org/fulldisclosure/{month}/",
+     pattern: '<a name="(\d+)" href="\d+">(?P<title>[^<]+)', link: "{url}{key}", empty: true,
+     skip: '^APPLE-SA-\S+ (?!.*(?:macOS|Safari|Security Update))|(?i:\bcall for papers$|\bcall for papers:)'}
   - {id: apache, name: Apache announcements, kind: advisory, reader: json, url: "https://lists.apache.org/api/stats.lua?list=announce&domain=apache.org&d=lte={days}d", empty: true,
      list: emails, key: id, title: subject, day: epoch, cve: subject, link: "https://lists.apache.org/thread/{id}"}
   - {id: apache-httpd, name: Apache httpd, kind: advisory, reader: page, url: "https://httpd.apache.org/security/json/", components: [apache-httpd],
