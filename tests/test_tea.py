@@ -151,10 +151,18 @@ def test_a_list_with_a_hole_in_it_is_not_read(net):
     for odd, why in ((artifact(22, two, "web", "application/vnd.cyclonedx+xml"), "isn't there in"),
                      (artifact(22, two, "web", url="https://files.acme.com/two.json", checksums=[{"algType": "BLAKE3", "algValue": "00"}]), "no checksum"),
                      ({**artifact(22, two, "web"), "distributionIds": [uid(51)]}, "different distributions")):
-        net[url] = release(12, "2.0", latestCollection={"artifacts": [{**artifact(21, one, "server"), "distributionIds": [uid(50)]}, odd]})
+        here = {"distributionIds": [uid(50)]} if "distributionIds" in odd else {}
+        net[url] = release(12, "2.0", latestCollection={"artifacts": [{**artifact(21, one, "server"), **here}, odd]})
         with pytest.raises(fetch.FetchError, match=why):
             tea.boms(url, log=quiet)
         assert [b.name for b in tea.boms(url, "server", log=quiet)] == ["server"]
+    for twins in ([artifact(21, one), artifact(22, two)], [artifact(21, one), {**artifact(22, two, media=SPDX), "distributionIds": [uid(50)]}],
+                  [artifact(21, one), artifact(22, two), artifact(23, two, media="application/vnd.cyclonedx+xml")]):
+        net[url] = release(12, "2.0", latestCollection={"artifacts": twins})            # one name isn't always one BOM
+        try:
+            assert [b.body for b in tea.boms(url, log=quiet)] == [one, two]
+        except fetch.FetchError:
+            pass
     both = artifact(21, one, "server")
     both["formats"].insert(0, {"mediaType": SPDX, "checksums": []})
     net[url] = release(12, "2.0", latestCollection={"artifacts": [both]})
@@ -259,11 +267,145 @@ def test_the_crawl_stores_the_list_and_where_each_part_came_from(net, tmp_path, 
         assert stats["errors"] == 1 and held == [("2-0-1", {"ws"})], n
 
 
+def test_which_names_mean_unfinished():
+    for early in ("2.0.0-M1", "2.0.0b2", "2.0a1", "2.0.0-next.3", "2.0-ea", "2.0-unstable", "2.0-insiders", "2.0 CTP2", "2.0-milestone.1", "2.0-rc", "2.0.0rc1",
+                  "3.0-SNAPSHOT", "1.0-nightly.20270101", "2.0-beta 2", "2.0-experimental"):
+        assert tea.NOT_YET.search(early), early
+    for done in ("2.0", "2.0 Edge", "2.0_edge-gateway", "2.0-pre-auth-fix", "2.0 (test certificate renewed)", "1.1.1m", "8.0p1", "2.0-arm64", "2.0.1-20270101", "9.4.v20240208"):
+        assert not tea.NOT_YET.search(done), done
+
+
+def test_a_products_own_settings(net):
+    net[f"{BASE}/products?pageSize=100"] = {"hasNext": False, "results": [{"uuid": uid(1), "name": "Gate"}, {"uuid": uid(2), "name": "Wall"}]}
+    net[f"{BASE}/product/{uid(1)}/releases?pageSize=100"] = {"hasNext": False, "results": [release(n, f"1.{n}") for n in range(11, 15)]}
+    net[f"{BASE}/product/{uid(2)}/releases?pageSize=100"] = fetch.FetchError("down")
+    rule = {"supplier": "Acme", "domain": "acme.com", "products": {"Wall": "Wall", "Gate": {"name": "G", "latest": 3, "line": 2, "boms": "^x$"}}}
+    assert [(d["version"], d["tea"]) for d in tea.discover(rule, log=quiet)] == [("1.14", "^x$"), ("1.13", "^x$"), ("1.12", "^x$")]
+    rule["products"]["Gate"]["line"] = 1
+    assert [d["version"] for d in tea.discover(rule, log=quiet)] == ["1.14"]
+    net[f"{BASE}/product/{uid(2)}/releases?pageSize=100"] = fetch.Busy("429")
+    with pytest.raises(fetch.Busy):
+        tea.discover(rule, log=quiet)
+
+
+def test_other_sources_keep_their_pace_their_files_and_their_state(tmp_path, monkeypatch):
+    reg = tmp_path / "notices.yaml"
+    reg.write_text("documents:\n" + "".join(f"  - {{supplier: Acme, product: Box, version: '{v}', url: 'https://acme.com/{v}'}}\n" for v in (1, 2, 3)))
+    page = bom(("lodash", "4.17.15"))
+    monkeypatch.setattr(notices, "_get", lambda url: (page, "application/json"))
+    assert notices.crawl(reg, data_dir=tmp_path, log=quiet)["parsed"] == 3
+    files = sorted((tmp_path / "notices").rglob("*.json"))
+    path = tmp_path / "state" / "notices.json"
+
+    def age(day):
+        path.write_text(json.dumps({k: {**v, "fetched": day} for k, v in json.loads(path.read_text()).items()}))
+    age((notices.date.today() - notices.timedelta(days=2)).isoformat())
+    assert notices.crawl(reg, data_dir=tmp_path, log=quiet)["due"] == 0
+    assert len(files) == 3 and sorted((tmp_path / "notices").rglob("*.json")) == files
+    # a full disk: the old lists stay whole, and the crawl goes on
+    age("2020-01-01")
+    page = bom(("lodash", "4.17.21"))
+    before = [f.read_bytes() for f in files]
+    real = Path.write_bytes
+
+    def full(self, data):
+        if "notices" in self.parts and "state" not in self.parts:
+            real(self, data[:20])
+            raise OSError(28, "No space left on device")
+        return real(self, data)
+    with monkeypatch.context() as m:
+        m.setattr(Path, "write_bytes", full)
+        assert notices.crawl(reg, data_dir=tmp_path, log=quiet)["errors"] == 3
+    assert [f.read_bytes() for f in files] == before
+    # an error isn't forgotten because the page is the same the next day
+    age("2020-01-01")
+    assert notices.crawl(reg, data_dir=tmp_path, log=quiet)["parsed"] == 3
+    # a run that is stopped keeps what it has read
+    age("2020-01-01")
+
+    def stop(url):
+        if url.endswith("/3"):
+            raise KeyboardInterrupt
+        return page, "application/json"
+    monkeypatch.setattr(notices, "_get", stop)
+    with pytest.raises(KeyboardInterrupt):
+        notices.crawl(reg, data_dir=tmp_path, log=quiet)
+    assert sorted(v["fetched"] > "2020-01-01" for v in json.loads(path.read_text()).values()) == [False, True, True]
+
+
+def test_nothing_from_a_server_reaches_the_log_as_a_command():
+    said = []
+    notices.one_line(said.append)("a\r::error::b\n::warning::c ##[error]d\u2028e")
+    assert said == ["a?::error::b?::warning::c ##(error]d?e"]
+
+
+def test_components_with_distributions_of_their_own_and_boms_that_are_empty(net, tmp_path):
+    a, b, none = bom(("lodash", "4.17.15")), bom(("axios", "1.0.0")), bom()
+    for n, body in ((21, a), (22, b), (23, none)):
+        net[download(n)] = body
+        net[f"{BASE}/componentRelease/{uid(n + 20)}"] = {"release": {"uuid": uid(n + 20)}, "latestCollection": {"artifacts": [
+            {**artifact(n, body, "what ships?"), "distributionIds": [uid(n + 50)]}]}}
+    net[f"{BASE}/productRelease/{uid(12)}"] = release(12, "2.0", latestCollection={"artifacts": []}, components=[{"uuid": uid(n), "release": uid(n + 20)} for n in (21, 22, 23)])
+    net[f"{BASE}/products?pageSize=100"] = {"hasNext": False, "results": [{"uuid": uid(1), "name": "Gate"}]}
+    net[f"{BASE}/product/{uid(1)}/releases?pageSize=100"] = {"hasNext": False, "results": [release(12, "2.0")]}
+    reg = tmp_path / "notices.yaml"
+    reg.write_text("discover:\n  - {type: tea, supplier: Acme, domain: acme.com, products: {Gate: Gate}}\n  - {type: tea, supplier: Acme, domain: acme.com, products: {Gate: Door}}\n")
+    said = []
+    assert notices.crawl(reg, data_dir=tmp_path, log=said.append)["parsed"] == 1 and any("another rule" in s for s in said)
+    inv = json.loads(next((tmp_path / "notices").rglob("gate--*.json")).read_text())
+    assert {c["name"] for c in inv["components"]} == {"lodash", "axios"} and len(inv["parts"]) == 3
+
+
+def test_a_server_that_drips_is_left_when_the_time_is_up(monkeypatch):
+    """Its status line, a redirect's body, an error page or a chunk's size: each would go on for 20 seconds."""
+    import socket
+    import time
+    starts = {"head": b"HTTP/1.1 200 OK\r\nX: ", "redirect": b"HTTP/1.1 302 Found\r\nLocation: /ok\r\nContent-Length: 999\r\n\r\n",
+              "error": b"HTTP/1.1 404 No\r\nContent-Type: application/json\r\nContent-Length: 999\r\n\r\n",
+              "chunk": b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"}
+    stop = threading.Event()
+
+    def serve(conn):
+        with conn:
+            what = conn.recv(4096).split()[1].decode().strip("/")
+            conn.sendall(starts.get(what, b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}"))
+            for _ in range(200 if what in starts else 0):
+                if stop.wait(0.1):
+                    return
+                try:
+                    conn.sendall(b"0")
+                except OSError:
+                    return
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        def accept():
+            while True:
+                try:
+                    threading.Thread(target=serve, args=(server.accept()[0],), daemon=True).start()
+                except OSError:
+                    return
+        threading.Thread(target=accept, daemon=True).start()
+        monkeypatch.setattr(tea, "public", lambda url: url)
+        monkeypatch.setattr(tea, "MAX_SECONDS", 0.5)
+        monkeypatch.setenv("no_proxy", "127.0.0.1")
+        try:
+            for what in starts:
+                began = time.monotonic()
+                if what == "redirect":
+                    assert tea._get(f"http://127.0.0.1:{server.getsockname()[1]}/{what}") == b"{}"       # its body isn't read at all
+                else:
+                    with pytest.raises(fetch.FetchError):
+                        tea._get(f"http://127.0.0.1:{server.getsockname()[1]}/{what}")
+                assert time.monotonic() - began < 5, what
+        finally:
+            stop.set()
+
+
 def test_a_tei_rule(net):
     tei = f"tei://acme.com/uuid/{uid(12)}"
     net[f"{BASE}/discovery?tei={urllib.parse.quote(tei, safe='')}"] = [{"productReleaseUuid": uid(12), "servers": [{"rootUrl": "https://api.acme.com/tea", "versions": ["1.0.0"]}]}]
     net[f"{BASE}/productRelease/{uid(12)}"] = release(12, "v3.1")
     docs = tea.discover({"supplier": "Acme", "product": "Box", "tei": tei}, log=quiet)
+    assert tea._until is None
     assert [(d["product"], d["version"], d["key"]) for d in docs] == [("Box", "3.1", f"tea:acme.com/{uid(12)}")]
     assert notices.rule_start({"type": "tea", "tei": tei}) == "https://acme.com/.well-known/tea"
     assert notices.rule_start({"type": "tea", "tei": "urn:tei:x"})

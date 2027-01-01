@@ -18,6 +18,7 @@ import hashlib
 import ipaddress
 import json
 import re
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -42,7 +43,9 @@ HASHES = {"SHA-1": "sha1", "SHA-256": "sha256", "SHA-384": "sha384", "SHA-512": 
 UUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 TEI = re.compile(r"tei://(?P<domain>[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)/(?P<type>[a-z][a-z0-9]*)/(?P<id>(?:(?!%2[Ff])[^/?#\s])+)")
 VERSION = re.compile(r"[A-Za-z0-9][\w .+()~:-]{0,63}", re.A)            # it becomes a file name and a line of the log
-NOT_YET = re.compile(r"(?i)(?<![a-z])(?:dev|nightly|snapshot|canary|alpha|beta|rc|preview|pre|test|edge)(?![a-z])")
+# Unfinished by its name: the word ends it, with or without a number ("2.0-rc.1", "2.0b2", "2.0.0-M1"). "2.0 Edge" is a name like any other.
+NOT_YET = re.compile(r"(?i)(?:^|[\s._+~-]|(?<=\d))(?:dev|nightly|snapshot|canary|alpha|beta|rc|cr|preview|pre|milestone|unstable|insiders?|experimental|"
+                     r"next|ea|ctp|[abm](?=[\s._-]?\d))(?:[\s._+-]*\d+)*$")
 _until: float | None = None        # on time.monotonic()'s clock, while a rule or a release is being read
 
 
@@ -57,7 +60,7 @@ class Bom(NamedTuple):
 
 
 def _in_time(what):
-    """Everything that one call asks for has MAX_SECONDS together. Only the wait for an answer's headers can go past it."""
+    """Everything that one call asks for has MAX_SECONDS together."""
     @functools.wraps(what)
     def timed(*args, **kw):
         global _until
@@ -83,12 +86,18 @@ def public(url: str) -> str:
         named = False
     except ValueError:
         named = re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", host) and not re.search(r"\.(?:local|localhost|internal|lan|home|corp|test|example|invalid|arpa|\d+|0x[0-9a-f]+)$", host)
-    if parts.scheme != "https" or not named or parts.username is not None or parts.password is not None or re.search(r"[\s\x00-\x1f]", url):
+    if parts.scheme != "https" or not named or parts.username is not None or parts.password is not None or not re.fullmatch(r"[!-~]+", url):
         raise fetch.FetchError(f"{url!r:.300}: not an https address on a public host name")
     return url
 
 
 class _Redirects(fetch._Redirects):
+    def http_error_302(self, req, fp, code, msg, headers):
+        fp.close()                  # urllib would read the body first, however long
+        return super().http_error_302(req, fp, code, msg, headers)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return super().redirect_request(req, fp, code, msg, headers, public(newurl))
 
@@ -97,9 +106,30 @@ _OPENER = urllib.request.build_opener(urllib.request.HTTPSHandler(context=fetch.
 
 
 def _get(url: str, accept: str = "application/json", limit: int = MAX_JSON) -> bytes:
-    """One answer. A 404 or 410 with TEA's own error in it, a 401 and a 403 are Settled."""
-    req = urllib.request.Request(public(url), headers={"User-Agent": USER_AGENT, "Accept": accept, "Accept-Encoding": "identity"})
+    """One answer, or an error when the time is up, whatever the server is sending by then: headers, a redirect, an error page."""
     until = _until or time.monotonic() + MAX_SECONDS
+    got: list = []
+
+    def ask():
+        try:
+            got.append(_ask(url, accept, limit, until))
+        except fetch.FetchError as e:
+            got.append(e)
+        except Exception as e:  # noqa: BLE001 - an odd answer is that server's problem
+            got.append(fetch.FetchError(f"{url!r:.300}: {type(e).__name__}"))
+    asking = threading.Thread(target=ask, daemon=True)
+    asking.start()
+    asking.join(max(0.0, until - time.monotonic()) + 1)
+    if not got:
+        raise fetch.NoAnswer(f"{url}: {MAX_SECONDS} seconds are up")
+    if isinstance(got[0], Exception):
+        raise got[0]
+    return got[0]
+
+
+def _ask(url: str, accept: str, limit: int, until: float) -> bytes:
+    """A 404 or 410 with TEA's own error in it, a 401 and a 403 are Settled."""
+    req = urllib.request.Request(public(url), headers={"User-Agent": USER_AGENT, "Accept": accept, "Accept-Encoding": "identity"})
     for attempt in range(2):
         left = until - time.monotonic()
         if left <= 0:
@@ -241,15 +271,18 @@ def plain(version: str) -> str:
 def releases(base: str, product: str, log=print) -> dict[str, str]:
     """{version: id} of a product's releases, without those that the server or their name calls unfinished."""
     out: dict[str, tuple[str, str]] = {}
-    odd = []
+    odd, early = [], []
     for r in _pages(f"{base}/product/{product}/releases?pageSize=100"):
         version = plain(r["version"]) if isinstance(r.get("version"), str) else ""
         if r.get("preRelease") or NOT_YET.search(version):
+            early.append(version[:60])
             continue
         if not VERSION.fullmatch(version) or version_key(version) is None:
             odd.append(str(r.get("version"))[:60])
         else:                       # of two with one version ("v1.0" and "1.0"), the one that was entered last
             out[version] = max(out.get(version, ("", "")), (str(r.get("createdDate") or ""), _id(r)))
+    if early:
+        log(f"    left out, {len(early)} unfinished releases: {', '.join(map(repr, early[:5]))}")
     if odd:
         log(f"    left out, {len(odd)} releases whose version can't be compared: {', '.join(map(repr, odd[:5]))}")
     return {version: uuid for version, (_, uuid) in out.items()}
@@ -306,16 +339,28 @@ def _format(artifact: dict) -> dict | None:
     return by_type.get(CYCLONEDX) or by_type.get(SPDX) or by_type.get("application/json")
 
 
-def _chosen(found: list[dict], names: str) -> list[tuple[dict, dict]]:
-    """(artifact, format) of the BOMs to read. Some servers file the SPDX edition of a BOM as an artifact of its own, with the same name."""
+def _chosen(found: list[dict], names: str, log) -> list[tuple[dict, dict]]:
+    """(artifact, format) of the BOMs to read. Some servers file the SPDX edition of a BOM as an artifact of its own, with the same name:
+    it is taken for one when it is the only one, and for the same distributions."""
     boms = [(a, _format(a)) for a in found if a.get("type") == "BOM" and re.search(names, str(a.get("name") or ""))]
-    named = {a.get("name") for a, f in boms if f and a.get("name")}
-    for a, f in boms:
-        if not f and a.get("name") not in named:          # the XML edition of one that is there in JSON is no loss
-            raise fetch.FetchError(f"the BOM {str(a.get('name'))[:60]!r} isn't there in CycloneDX or SPDX JSON")
-    boms = [(a, f) for a, f in boms if f]
-    cyclonedx = {a.get("name") for a, f in boms if f["mediaType"].lower().startswith(CYCLONEDX)}
-    return [(a, f) for a, f in boms if f["mediaType"].lower().startswith(CYCLONEDX) or not a.get("name") or a.get("name") not in cyclonedx]
+    out = []
+    for name in dict.fromkeys(str(a.get("name") or "") for a, _ in boms):
+        same = [(a, f) for a, f in boms if str(a.get("name") or "") == name]
+        kinds = [f["mediaType"].split(";")[0].strip().lower() if f else "" for _, f in same]
+        if name and len(same) > 1 and len(set(kinds)) == len(kinds) and any(kinds) and len({_distributions(a) for a, _ in same}) == 1:
+            same = [same[kinds.index(next(k for k in (CYCLONEDX, SPDX, *kinds) if k and k in kinds))]]
+            log(f"    {name[:60]!r} is there in {len(kinds)} formats, and read from one")
+        if not all(f for _, f in same):
+            raise fetch.FetchError(f"the BOM {name[:60]!r} isn't there in CycloneDX or SPDX JSON")
+        out += same
+    if len({_distributions(a) for a, _ in out}) > 1:
+        raise fetch.FetchError("BOMs for different distributions; `boms` has to say which to read")
+    return out
+
+
+def _distributions(artifact: dict) -> tuple[str, ...]:
+    ids = artifact.get("distributionIds")
+    return tuple(sorted(map(str, ids))) if isinstance(ids, list) else ()
 
 
 def _verify(body: bytes, checksums: object, url: str) -> bool:
@@ -336,13 +381,13 @@ def boms(release_url: str, names: str = "", log=print) -> list[Bom]:
     """The BOMs of a product release, all of them or none: half a list would look like a whole one. A release that has none of its
     own is the sum of its components' releases, if the server says which those are and has a BOM for each."""
     base = release_url.rsplit("/productRelease/", 1)[0]
-    todo = [(base, a, f) for a, f in _chosen(artifacts(release_url), names)]
+    todo = [(base, a, f) for a, f in _chosen(artifacts(release_url), names, log)]
     if not todo:
         parts = [c for c in _release(release_url).get("components") or [] if isinstance(c, dict)]
         if len(parts) > MAX_PARTS:
             raise fetch.FetchError(f"{release_url}: more than {MAX_PARTS} components")
         for c in parts:
-            had = _chosen(artifacts(f"{base}/componentRelease/{_id(c, 'release')}"), names) if c.get("release") else []
+            had = _chosen(artifacts(f"{base}/componentRelease/{_id(c, 'release')}"), names, log) if c.get("release") else []
             if not had:
                 raise fetch.FetchError(f"{release_url}: has no BOM, and neither has each of its {len(parts)} components")
             todo += [(base, a, f) for a, f in had]
@@ -353,8 +398,6 @@ def boms(release_url: str, names: str = "", log=print) -> list[Bom]:
     todo = list({(_id(a), a.get("version")): (b, a, f) for b, a, f in todo}.values())
     if len(todo) > MAX_PARTS:
         raise fetch.FetchError(f"{release_url}: more than {MAX_PARTS} BOMs")
-    if len({tuple(sorted(map(str, a["distributionIds"]))) for _, a, _ in todo if isinstance(a.get("distributionIds"), list) and a["distributionIds"]}) > 1:
-        raise fetch.FetchError(f"{release_url}: has BOMs for different distributions; `boms` has to say which to read")
     out, room = [], MAX_SBOM
     for b, a, f in todo:
         version = a.get("version")
@@ -363,6 +406,8 @@ def boms(release_url: str, names: str = "", log=print) -> list[Bom]:
         url = f.get("url") or f"{b}/artifact/{_id(a)}/{version}/download?mediaType={urllib.parse.quote(f['mediaType'], safe='')}"
         body = _get(url, f"{f['mediaType']}, */*;q=0.1", room)
         room -= len(body)
+        if body.removeprefix(b"\xef\xbb\xbf").lstrip()[:1] != b"{":       # a web page, or something packed
+            raise fetch.FetchError(f"{url}: not JSON")
         if not _verify(body, f.get("checksums"), url):
             if f.get("url"):
                 raise fetch.FetchError(f"{url}: the server names no checksum to compare a file elsewhere with")

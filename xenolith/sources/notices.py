@@ -1555,7 +1555,13 @@ def doc_provenance(doc: dict, rule: dict | None = None) -> dict:
     return {"found_via": "auto-discovered", "discovery_path": [p for p in dict.fromkeys(path) if p]}
 
 
+def one_line(log):
+    """The log without what a server could put into it: GitHub's runner takes lines that begin with "::" or hold "##[" for commands."""
+    return lambda text: log(re.sub(r"##\[", "##(", re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]", "?", str(text))))
+
+
 def load_registry(path: Path, *, discover_docs: bool = True, log=print) -> list[dict]:
+    log = one_line(log)
     cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     docs: dict[str, dict] = {}
     for d in cfg.get("documents") or []:
@@ -1583,6 +1589,9 @@ def load_registry(path: Path, *, discover_docs: bool = True, log=print) -> list[
                              else discover(rule, log=log))
                 for d in found:
                     d = {**d, **{k: rule[k] for k in ("render", "member") if rule.get(k)}}
+                    if "key" in d and any(d["key"] == x.get("key") for x in docs.values()):
+                        log(f"  ! {d['supplier']} {d['product']}: another rule reads the same release")
+                        continue
                     docs.setdefault(d["url"], {**d, **doc_provenance(d, rule)})
             except Exception as e:  # noqa: BLE001 - one page with an odd answer must not stop the others
                 what = e if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
@@ -1649,7 +1658,9 @@ def infer_provenance(url: str, supplier: str, cfg: dict) -> dict:
 def write_inventory(path: Path, inv: dict) -> None:
     data = (json.dumps(inv, ensure_ascii=False, indent=0, sort_keys=True) + "\n").encode("utf-8")       # before the old file is touched
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    part = path.with_name(path.name + ".part")
+    part.write_bytes(data)
+    part.replace(path)
 
 
 def stamp_inventories(registry_path: Path, data_dir: Path, docs: list[dict] | None = None, log=print) -> int:
@@ -1694,6 +1705,7 @@ def inventory_path(data_dir: Path, doc: dict) -> Path:
 
 def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_days: int = 14,
           only: list[str] | None = None, discover_docs: bool = True, log=print) -> dict:
+    log = one_line(log)
     docs = load_registry(registry_path, discover_docs=discover_docs, log=log)
     if only:
         docs = [d for d in docs if any(o.lower() in f"{d['supplier']} {d['product']}".lower() for o in only)]
@@ -1711,14 +1723,22 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
     def due(d):
         st = state.get(d.get("key", d["url"]))
         # A release's BOMs arrive on a TEA server one after the other, so that one is asked every day.
-        return st is None or st.get("fetched", "") < (today.isoformat() if d.get("tea") is not None else cutoff) or outdated(st) or st.get("setting", {}) != setting(d) \
+        return st is None or st.get("fetched", "") < (max(today.isoformat(), cutoff) if d.get("tea") is not None else cutoff) or outdated(st) or st.get("setting", {}) != setting(d) \
             or not inventory_path(data_dir, d).exists() and st.get("status") == "ok"
 
     todo = [d for d in docs if due(d)]
     todo.sort(key=lambda d: state.get(d.get("key", d["url"]), {}).get("fetched", ""))   # never-fetched first
     stats = {"documents": len(docs), "due": len(todo), "fetched": 0, "parsed": 0, "unchanged": 0,
              "empty": 0, "errors": 0}
-    for d in todo[:max_fetch]:
+
+    def save():
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        part = state_path.with_name(state_path.name + ".part")
+        part.write_text(json.dumps(state, sort_keys=True, indent=0) + "\n")
+        part.replace(state_path)
+    for n, d in enumerate(todo[:max_fetch]):
+        if n:
+            save()                          # a run that is stopped keeps what it has read
         url = d["url"]
         key = d.get("key", url)
         inline = d.get("components")        # discovery that already produced the component list (Apple)
@@ -1753,7 +1773,7 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
             hashes = [hashlib.sha256(b.body).hexdigest() for b in parts]
             sha = hashes[0] if len(parts) == 1 else hashlib.sha256("".join(h + "\n" for h in sorted(hashes)).encode()).hexdigest()
         inv = inventory_path(data_dir, d)
-        if state.get(key, {}).get("sha") == sha and inv.exists() and not outdated(state[key]) and state[key].get("setting", {}) == setting(d):
+        if state.get(key, {}).get("sha") == sha and state[key].get("status") != "error" and inv.exists() and not outdated(state[key]) and state[key].get("setting", {}) == setting(d):
             state[key].update(fetched=today.isoformat())
             stats["unchanged"] += 1
             continue
@@ -1761,10 +1781,14 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
             if inline is not None:
                 comps, used, kind, sbom = inline, list(d.get("via") or ["inline"]), d.get("kind", "inline"), False
             elif parts:
-                for b in parts:         # one that can't be read would leave a hole in the list
-                    if not is_sbom(b.body) or not extract(b.body, "application/json", "bom.json")[0]:
-                        raise ValueError(f"no components in {b.url}")
-                comps, used, kind, sbom = unite((f"{b.name}.json", b.body) for b in parts)
+                for b in parts:         # one that can't be read would leave a hole in the list; one that says it is empty doesn't
+                    if not extract(b.body, "application/json", "bom.json")[0]:
+                        doc = json.loads(b.body.decode("utf-8-sig"))
+                        if doc.get("components" if doc.get("bomFormat") == "CycloneDX" else "packages") != []:
+                            raise ValueError(f"no components could be read in {b.url}")
+                comps, used, kind, sbom = unite(("bom.json", b.body) for b in parts)
+                if not comps or not sbom:
+                    raise ValueError("no components")
             elif d.get("member"):
                 comps, used, kind, sbom = extract_members(body, d["member"])
             elif setting(d):
@@ -1794,7 +1818,7 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
                     **({"artifact": d["image"], "artifact_sha256": digest.removeprefix("sha256:")} if d.get("image") else {}),
                 })
                 if "key" in d:              # the same release under the name it had before
-                    for old in inv.parent.glob(f"*--{inv.stem.rsplit('--', 1)[1]}.json"):
+                    for old in inv.parent.parent.glob(f"*/*--{inv.stem.rsplit('--', 1)[1]}.json"):
                         if old != inv:
                             old.unlink()
         except (OSError, ValueError) as e:  # a name or a text that can't be written is that document's problem
@@ -1808,8 +1832,7 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
                       "via": used, "kind": kind, **({"setting": setting(d)} if setting(d) else {}), **({"rendered": True} if rendered else {}), **({"reader": READERS[kind]} if kind in READERS else {})}
         log(f"  {d['supplier']} {d['product']} {d.get('version', '')}: {len(comps)} components via {', '.join(used) or 'nothing'}")
     stats["remaining"] = max(0, len(todo) - max_fetch)
-    state_path.parent.mkdir(parents=True, exist_ok=True)
-    state_path.write_text(json.dumps(state, sort_keys=True, indent=0) + "\n")
+    save()
     stats["stamped"] = stamp_inventories(registry_path, data_dir, docs, log=log)
     return stats
 
