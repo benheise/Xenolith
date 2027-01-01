@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T00:37:15Z",
+ "built": "2027-01-01T00:49:49Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -3387,6 +3387,23 @@
     ]
    },
    {
+    "c": "fortimanager",
+    "v": "CVE-2026-126170",
+    "more": 0,
+    "head": [
+     "Fortinet FortiManager and FortiAnalyzer",
+     "Commands through the JSON API"
+    ],
+    "t": 59,
+    "state": "exploited",
+    "since": "2026-11-10",
+    "u": 1,
+    "n": 6,
+    "role": [
+     "server"
+    ]
+   },
+   {
     "c": "ruby",
     "v": "CVE-2026-97229",
     "more": 0,
@@ -3470,24 +3487,6 @@
     "n": 2,
     "role": [
      "server"
-    ]
-   },
-   {
-    "c": "windows",
-    "v": "CVE-2026-96951",
-    "more": 0,
-    "head": [
-     "Microsoft Windows and Windows Server",
-     "Command injection"
-    ],
-    "t": 52,
-    "state": "kev",
-    "since": "2026-10-13",
-    "u": 0,
-    "n": 30,
-    "role": [
-     "server",
-     "endpoint"
     ]
    }
   ]
@@ -3861,8 +3860,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38361,
-  "products_with_data": 11435,
+  "assertions": 38423,
+  "products_with_data": 11455,
   "inventories": 627,
   "inventory_components": 520520,
   "cpe_linked_clusters": 28,
@@ -3874,7 +3873,7 @@
    "scored": 429733,
    "kev": 1883,
    "packages": 36444,
-   "listed": 17358,
+   "listed": 17360,
    "named": 285,
    "rules": 3139,
    "stated": 139909,
@@ -3916,9 +3915,9 @@
     "NCSC-NL": "2026-12-31"
    }
   },
-  "spine_only_shown": 10948,
-  "components": 599,
-  "scored_cves": 2097,
+  "spine_only_shown": 10943,
+  "components": 618,
+  "scored_cves": 2131,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -9161,6 +9160,15 @@
    ],
    "incidents": [
     {
+     "name": "Commands through the JSON API (FG-IR-26-219)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126170"
+     ],
+     "note": "Critical (9.8), no login. A crafted request to the JSON API runs commands on FortiManager and FortiAnalyzer, where an administrator profile allows that API; it is off by default. Fortinet's advisory of 10 November 2026 says \"Known Exploited: Yes\", without saying since when, and carries a file of indicators that describes break-ins on FortiManager from 15 to 20 November 2026: rogue FortiGates, new administrator accounts, and the configuration and databases copied out. One of those accounts logged in again after the update, so an update alone is not enough: look for the indicators. The advisory's text doesn't mention any of this. Not in CISA KEV.",
+     "trackers": []
+    },
+    {
      "name": "December 2026 flaws (path traversal, OFTP SSRF, two denials of service)",
      "year": 2026,
      "cves": [
@@ -9198,16 +9206,16 @@
     }
    ],
    "kev": 2,
-   "assertions": 23,
-   "products": 4,
-   "stated": 4,
+   "assertions": 29,
+   "products": 6,
+   "stated": 6,
    "vex": true,
-   "contains": 23,
+   "contains": 29,
    "in_range": 0,
    "verdicts": {
-    "affected": 5,
+    "affected": 6,
     "workaround": 4,
-    "fixed": 14
+    "fixed": 19
    },
    "exploitation": {
     "exploited": 2
@@ -13252,6 +13260,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "OpenSLP heap overflow (VMSA-2021-0002)",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-21974"
+     ],
+     "note": "High (8.8), no login, from the same network segment: port 427 of the OpenSLP service runs an attacker's code. VulnCheck has listed it as exploited since February 2023 and names the ransomware ESXiArgs, RansomExx2 and Royal. Fixed in ESXi70U1c-17325551, ESXi670-202102401-SG and ESXi650-202102101-SG; Cloud Foundation 4.x in 4.2. Not in CISA KEV.",
+     "trackers": []
+    },
+    {
      "name": "I/O filter service flaws (VMSA-2026-0011)",
      "year": 2026,
      "cves": [
@@ -13293,18 +13310,20 @@
     }
    ],
    "kev": 7,
-   "assertions": 45,
-   "products": 44,
-   "stated": 44,
+   "assertions": 48,
+   "products": 46,
+   "stated": 46,
    "vex": true,
-   "contains": 31,
+   "contains": 34,
    "in_range": 0,
    "verdicts": {
-    "fixed": 30,
+    "fixed": 33,
     "affected": 1,
     "not_affected": 14
    },
-   "exploitation": {}
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "sap-netweaver",
@@ -15912,6 +15931,28 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Code execution through a theme",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-29053"
+     ],
+     "note": "High (7.7). A crafted theme runs code on the server; installing one takes an administrator. Tracked because it follows CVE-2026-26980, which gives away the Admin API keys: VulnCheck combines both for code execution without a login. No source names this step as exploited. Fixed in 6.19.1. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-29053"
+       ],
+       "ranges": [
+        {
+         "introduced": "0.7.2",
+         "fixed": "6.19.1"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Database read through the Content API",
      "year": 2026,
      "cves": [
@@ -15935,14 +15976,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 2,
+   "assertions": 3,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 2,
+   "contains": 3,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 3
    },
    "exploitation": {
     "exploited": 1
@@ -16393,6 +16434,484 @@
    "in_range": 0,
    "verdicts": {
     "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "fastjson",
+   "name": "Fastjson 1.x (Java JSON library)",
+   "upstream": "https://github.com/alibaba/fastjson",
+   "purl": "pkg:maven/com.alibaba/fastjson",
+   "role": [
+    "library"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Code execution with default settings",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-16723"
+     ],
+     "note": "Critical (9.0), no login: JSON from outside runs code, with AutoType off and SafeMode off as shipped. Alibaba's advisory says that the application has to run as a Spring Boot executable jar. Imperva reported attacks in July 2026, and VulnCheck lists it as exploited since 23 July. Fixed in 1.2.84. Without the update: turn SafeMode on, or use the 1.2.83_noneautotype build. Fastjson 2 is a different package and isn't affected. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-16723"
+       ],
+       "ranges": [
+        {
+         "introduced": "1.2.68",
+         "fixed": "1.2.84"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
+     "name": "AutoType bypass before 1.2.48",
+     "year": 2019,
+     "cves": [
+      "CVE-2025-70974"
+     ],
+     "note": "Critical (10.0), no login. A flaw of 2019 that got its number in January 2026. The CVE record says that it was exploited from 2023 to 2025; CloudSEK found exploits for 1.2.47 with the operators of the Androxgh0st botnet. Fixed in 1.2.48. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-70974"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.2.48"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 7,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 7,
+   "in_range": 3,
+   "verdicts": {
+    "fixed": 4,
+    "present": 3
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "apache-brpc",
+   "name": "Apache bRPC (C++ RPC framework)",
+   "upstream": "https://github.com/apache/brpc",
+   "purl": "pkg:github/apache/brpc",
+   "role": [
+    "library"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Command injection in the heap profiler page",
+     "year": 2026,
+     "cves": [
+      "CVE-2025-60021"
+     ],
+     "note": "Critical (9.8), no login: the built-in page /pprof/heap passes a parameter to a shell. A service is open to this only when it was started with jemalloc and memory profiling, and shows its built-in pages to the attacker. VulnCheck lists it as exploited since 1 May 2026 and relays that affiliates of the Qilin ransomware got in with it. Fixed in 1.15.0. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-60021"
+       ],
+       "ranges": [
+        {
+         "introduced": "1.11.0",
+         "fixed": "1.15.0"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama",
+   "upstream": "https://github.com/ollama/ollama",
+   "purl": "pkg:golang/github.com/ollama/ollama",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Probllama",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-37032"
+     ],
+     "note": "High (8.8). A model pulled from a hostile registry writes files anywhere on the server, which gives code execution. The record asks for a login, but Ollama has none by default. VulnCheck lists it as exploited after the Shadowserver Foundation saw attacks, and adds that no real incident has been reported. Fixed in 0.1.34. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2024-37032"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "0.1.34"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 6,
+   "products": 2,
+   "stated": 2,
+   "vex": true,
+   "contains": 6,
+   "in_range": 0,
+   "verdicts": {
+    "present": 4,
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "grav",
+   "name": "Grav CMS",
+   "upstream": "https://github.com/getgrav/grav",
+   "purl": "pkg:composer/getgrav/grav",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "File writing through a form ID",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-42608"
+     ],
+     "note": "High (8.8 in CVSS 4.0), no login: a crafted form ID creates folders and writes a file with the attacker's text anywhere under the site. VulnCheck lists it as exploited since 25 September 2026 and relays that the leak site of the Cl0p ransomware group was defaced with it. Fixed in 1.7.53.4 and 2.0.0-beta.2; the record and the advisory name only the second. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-42608"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.7.53.4"
+        },
+        {
+         "introduced": "1.8.0-beta.1",
+         "fixed": "2.0.0-beta.2"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "rocket-chat",
+   "name": "Rocket.Chat",
+   "upstream": "https://github.com/RocketChat/Rocket.Chat",
+   "purl": "pkg:github/RocketChat/Rocket.Chat",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Any room readable by visitors",
+     "year": 2026,
+     "cves": [
+      "CVE-2021-48022"
+     ],
+     "note": "High (8.7 in CVSS 4.0), no login: a guest of the live chat can read the messages of every room. A flaw of 2021, numbered in November 2026. VulnCheck's record marks it as exploited: the Shadowserver Foundation first saw attacks on 13 February 2025. Fixed in 3.11.4, 3.12.4 and 3.13.2. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2021-48022"
+       ],
+       "ranges": [
+        {
+         "introduced": "0.61.0",
+         "fixed": "3.11.4"
+        },
+        {
+         "introduced": "3.12.0",
+         "fixed": "3.12.4"
+        },
+        {
+         "introduced": "3.13.0",
+         "fixed": "3.13.2"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "arangodb",
+   "name": "ArangoDB",
+   "upstream": "https://github.com/arangodb/arangodb",
+   "purl": "pkg:github/arangodb/arangodb",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Login skipped with an encoded underscore",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126755"
+     ],
+     "note": "Critical (9.3 in CVSS 4.0), no login: writing the first underscore of the address as %5f reaches the whole API as superuser. A default installation is affected. VulnCheck's record marks it as exploited: the Shadowserver Foundation first saw attacks on 16 September 2026. Fixed in 3.12.11. Until then the advisory says to set --server.authentication-system-only to false. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-126755"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "3.12.11"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 4,
+   "products": 3,
+   "stated": 3,
+   "vex": true,
+   "contains": 4,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2,
+    "present": 2
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "lucee",
+   "name": "Lucee Server",
+   "upstream": "https://github.com/lucee/Lucee",
+   "purl": "pkg:github/lucee/Lucee",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Administrator password set by the first visitor",
+     "year": 2026,
+     "cves": [
+      "CVE-2016-20105"
+     ],
+     "note": "Critical (9.2 in CVSS 4.0), no login: while no administrator password is set, any visitor can set it and take the server over. A flaw of 2016, numbered in November 2026. VulnCheck's record marks it as exploited: the Shadowserver Foundation first saw attacks on 24 October 2023. Fixed in 5.3.4.46. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2016-20105"
+       ],
+       "ranges": [
+        {
+         "introduced": "5.0.0.0",
+         "fixed": "5.3.4.46"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "matrix-synapse",
+   "name": "Matrix Synapse",
+   "upstream": "https://github.com/element-hq/synapse",
+   "purl": "pkg:pypi/matrix-synapse",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Federation stopped by a crafted event",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-30355"
+     ],
+     "note": "High (7.1), a denial of service: another server sends an event that keeps this one from exchanging messages with the rest. Servers that federate with nobody, or only with trusted ones, are not affected. Element says that it has been exploited. Fixed in 1.127.1. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-30355"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.127.1"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "chamilo",
+   "name": "Chamilo LMS",
+   "upstream": "https://github.com/chamilo/chamilo-lms",
+   "purl": "pkg:composer/chamilo/chamilo-lms",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Database read through a search field",
+     "year": 2026,
+     "cves": [
+      "CVE-2021-48021"
+     ],
+     "note": "High (8.8 in CVSS 4.0), no login: SQL injection in extra_field.ajax.php reads the database. A flaw of 2021, numbered in November 2026. VulnCheck's record marks it as exploited: the Shadowserver Foundation first saw attacks on 14 October 2023. Fixed in 1.11.16. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2021-48021"
+       ],
+       "ranges": [
+        {
+         "introduced": "1.11.10",
+         "fixed": "1.11.16"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
    },
    "exploitation": {
     "exploited": 1
@@ -17621,6 +18140,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "DirtyFrag",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-43284"
+     ],
+     "note": "High (8.8), a local flaw: an ordinary user becomes root through the kernel's IPsec (ESP) packet handling, which decrypts in place over memory it doesn't own. On VulnCheck's list since 11 May 2026. Its relative CVE-2026-46300 (Fragnesia) is a separate flaw. The CVE record gives 5.10.255, 5.15.206, 6.1.172, 6.6.138, 6.12.87, 6.18.28 and 7.0.5 as fixed. Products are listed only from their vendors' statements, never matched by version. Not in CISA KEV.",
+     "trackers": []
+    },
+    {
      "name": "TCP/IPv4 connection setup use-after-free",
      "year": 2026,
      "cves": [
@@ -17760,14 +18288,14 @@
     }
    ],
    "kev": 33,
-   "assertions": 2176,
+   "assertions": 2178,
    "products": 578,
    "stated": 578,
    "vex": true,
-   "contains": 1949,
+   "contains": 1951,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1805,
+    "fixed": 1807,
     "workaround": 98,
     "runtime_dependent": 3,
     "affected": 46,
@@ -19011,6 +19539,24 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Root commands with an administrator login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-20176"
+     ],
+     "note": "Critical (9.1). An administrator can run commands on the operating system as root. VulnCheck chained it with CVE-2026-76460, which hands out credentials without a login and is in CISA KEV, so it is tracked as that chain's second step. Cisco knows of no attack with this one. Fixed in 3.2 Patch 11, 3.3 Patch 12, 3.4 Patch 7 and 3.5 Patch 4.",
+     "trackers": []
+    },
+    {
+     "name": "File upload through an internal API",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-20282"
+     ],
+     "note": "Critical (10.0), no login: an uploaded file runs as root. It affects ISE and ISE-PIC 3.4 only; 3.4 Patch 2 fixes it. On VulnCheck's list since 20 January 2026. Cisco's advisory knows of no attack with it, and it is not in CISA KEV; its neighbours CVE-2025-20281 and CVE-2025-20337 are.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -19028,14 +19574,14 @@
     }
    ],
    "kev": 3,
-   "assertions": 10,
+   "assertions": 14,
    "products": 2,
    "stated": 2,
    "vex": true,
-   "contains": 10,
+   "contains": 14,
    "in_range": 0,
    "verdicts": {
-    "fixed": 10
+    "fixed": 14
    },
    "exploitation": {
     "exploited": 2
@@ -19326,6 +19872,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Code execution through a file upload",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-2701"
+     ],
+     "note": "Critical (9.1). Somebody signed in with high privileges can upload a file that the server runs. Tracked as the second step of the chain with CVE-2026-2699, which needs no login; watchTowr published the chain in April 2026. No source names this step as exploited. The record lists 5.12.3 and earlier. Not in CISA KEV.",
+     "trackers": []
+    },
+    {
      "name": "Configuration pages open without a login",
      "year": 2026,
      "cves": [
@@ -19353,14 +19908,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 4,
+   "assertions": 5,
    "products": 2,
    "stated": 2,
    "vex": true,
-   "contains": 4,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 4
+    "fixed": 5
    },
    "exploitation": {
     "exploited": 1
@@ -21405,6 +21960,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Second factor checked in the browser",
+     "year": 2021,
+     "cves": [
+      "CVE-2021-30120"
+     ],
+     "note": "Critical (9.9). Whoever has a user's password can switch the second factor off with a proxy, because the client checks it. CISA's assessment of the CVE says active exploitation, but it is not in CISA KEV. The record names 9.5.7 as fixed; press reports of Kaseya's release name 9.5.7a. Which flaws the REvil attack of July 2021 used isn't established for this one.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2021,
      "cves": [
@@ -21427,15 +21991,15 @@
     }
    ],
    "kev": 3,
-   "assertions": 4,
+   "assertions": 5,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 4,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
     "affected": 1,
-    "fixed": 3
+    "fixed": 4
    },
    "exploitation": {
     "exploited": 1
@@ -21815,6 +22379,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Code execution after the token bypass",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-63520"
+     ],
+     "note": "High (8.1). Business Connectivity Services creates .NET objects of a type the attacker names. Rapid7 disclosed it with CVE-2026-55040, the login bypass that is in CISA KEV, and VulnCheck has the whole chain working on 2016, 2019 and Subscription Edition. No source names this step as exploited. Fixed in the August 2026 updates.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -21878,14 +22451,14 @@
     }
    ],
    "kev": 15,
-   "assertions": 54,
+   "assertions": 55,
    "products": 5,
    "stated": 5,
    "vex": true,
-   "contains": 52,
+   "contains": 53,
    "in_range": 0,
    "verdicts": {
-    "fixed": 52,
+    "fixed": 53,
     "unknown": 2
    },
    "exploitation": {
@@ -23117,6 +23690,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Files and requests through XML",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-125883"
+     ],
+     "note": "Critical (9.3 in CVSS 4.0), no login. XML sent to the server is read with external entities. VulnCheck turned it into code execution as the N-central service user; the attacker needs the ID of any registered agent or probe. On VulnCheck's list since 11 November 2026, a day after publication, and exploit code has been public since 13 November. Fixed in 26.4.1. Not in CISA KEV.",
+     "trackers": []
+    },
+    {
      "name": "File read through XML",
      "year": 2026,
      "cves": [
@@ -23147,14 +23729,14 @@
     }
    ],
    "kev": 5,
-   "assertions": 6,
+   "assertions": 8,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 6,
+   "contains": 8,
    "in_range": 0,
    "verdicts": {
-    "fixed": 6
+    "fixed": 8
    },
    "exploitation": {
     "exploited": 1
@@ -26203,6 +26785,16 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Protected methods open to visitors",
+     "year": 2025,
+     "cves": [
+      "CVE-2025-48827",
+      "CVE-2025-48828"
+     ],
+     "note": "Critical (10.0 and 9.0), no login. On PHP 8.1 or later a visitor can call methods of the API that are meant to be internal (CVE-2025-48827), and write a template that runs PHP code (CVE-2025-48828). The CVE records say that both were exploited in May 2025; the SANS Internet Storm Center counted attempts from 25 May 2025 on, and no victim is named. The vendor's patches of April 2024 are reported as 6.0.3 Patch Level 1 and 5.7.5 Patch Level 3; its announcement could not be opened from here. Not in CISA KEV.",
+     "trackers": []
+    },
+    {
      "name": "Code execution through the template runtime",
      "year": 2026,
      "cves": [
@@ -26227,14 +26819,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 5,
+   "assertions": 7,
    "products": 2,
    "stated": 2,
    "vex": true,
-   "contains": 5,
+   "contains": 7,
    "in_range": 0,
    "verdicts": {
-    "fixed": 4,
+    "fixed": 6,
     "affected": 1
    },
    "exploitation": {
@@ -29459,6 +30051,44 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Older code execution flaws with new CVE numbers",
+     "year": 2026,
+     "cves": [
+      "CVE-2019-25782",
+      "CVE-2012-20007"
+     ],
+     "note": "Both critical (9.3 in CVSS 4.0), no login, and numbered only in November 2026. CVE-2019-25782 overwrites the request filter of 5.0 through _method (fixed in 5.0.24); CVE-2012-20007 runs PHP from the path in 2.0 to 2.2 and in 3.0 Lite, and no fix is named. VulnCheck's records mark both as exploited: the Shadowserver Foundation first saw attacks on 14 October 2023. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2019-25782"
+       ],
+       "ranges": [
+        {
+         "introduced": "5.0.0",
+         "fixed": "5.0.24"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2012-20007"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.0",
+         "last_affected": "2.2"
+        },
+        {
+         "introduced": "3.0",
+         "last_affected": "3.0"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2019,
      "cves": [
@@ -29475,14 +30105,15 @@
     }
    ],
    "kev": 2,
-   "assertions": 3,
+   "assertions": 5,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 3,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 3
+    "fixed": 4,
+    "affected": 1
    },
    "exploitation": {
     "exploited": 1
@@ -30023,6 +30654,366 @@
     "fixed": 3
    },
    "exploitation": {}
+  },
+  {
+   "id": "h3c-imc",
+   "name": "H3C Intelligent Management Center (iMC)",
+   "upstream": "https://www.h3c.com/cn/Service/Online_Help/psirt/",
+   "purl": "pkg:generic/h3c-imc",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Code execution through a forged page state",
+     "year": 2025,
+     "cves": [
+      "CVE-2024-13980"
+     ],
+     "note": "Critical (10.0 in CVSS 4.0), no login: /byod/index.xhtml accepts a forged JSF view state and runs commands. VulnCheck's record marks it as exploited: the Shadowserver Foundation first saw attacks on 28 August 2024. The record lists versions up to E0632H07 and says that the range is not certain; no fixed version is named. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "affected": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "elementor-pro",
+   "name": "Elementor Pro (WordPress plugin)",
+   "upstream": "https://elementor.com/pro/changelog/",
+   "purl": "pkg:generic/elementor-pro",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "File upload through a form",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-32475"
+     ],
+     "note": "Critical (9.0), no login: a form with a file upload field takes a PHP file and stores it where it can be opened. Wordfence says that attacks began on 19 August 2026, the day of the fix, and that it blocked more than 190,000 attempts. No victim is named. Fixed in 4.2.2. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "attempted": 1
+   }
+  },
+  {
+   "id": "litespeed-cache",
+   "name": "LiteSpeed Cache (WordPress plugin)",
+   "upstream": "https://wordpress.org/plugins/litespeed-cache/",
+   "purl": "pkg:generic/litespeed-cache",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Administrator rights through a guessed hash",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-28000"
+     ],
+     "note": "Critical (9.8), no login: the hash of the crawler can be guessed and makes a visitor an administrator. WordPress on Windows isn't affected. Wordfence blocked 58,952 attacks in one day in August 2024; the CNA, Patchstack, marks the flaw as exploited, and no victim is named. Fixed in 6.4. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 2,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 2,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 2
+   },
+   "exploitation": {
+    "attempted": 1
+   }
+  },
+  {
+   "id": "blocksy-companion-pro",
+   "name": "Blocksy Companion Pro (WordPress plugin)",
+   "upstream": "https://wordpress.org/plugins/blocksy-companion/",
+   "purl": "pkg:generic/blocksy-companion-pro",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "File upload through a review",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-58480"
+     ],
+     "note": "Critical (9.2 in CVSS 4.0), no login: with the Advanced Reviews and Custom Fonts extensions of the Pro edition on, a visitor can upload a file such as shell.woff2.php and run it. VulnCheck's record marks it as exploited. Fixed in 2.1.47. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "ai-engine",
+   "name": "AI Engine (WordPress plugin)",
+   "upstream": "https://wordpress.org/plugins/ai-engine/",
+   "purl": "pkg:generic/ai-engine",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "File upload without a login",
+     "year": 2024,
+     "cves": [
+      "CVE-2023-51409"
+     ],
+     "note": "Critical (10.0), no login: a visitor can upload a PHP file and run it. On VulnCheck's list since 11 January 2024; the Shadowserver Foundation still saw attempts in August 2026. Fixed in 1.9.99. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "gutenkit",
+   "name": "GutenKit (WordPress plugin)",
+   "upstream": "https://wordpress.org/plugins/gutenkit-blocks-addon/",
+   "purl": "pkg:generic/gutenkit",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Plugin upload without a login",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-9234"
+     ],
+     "note": "Critical (9.8), no login: a visitor can install any plugin, their own included, and so run code. On VulnCheck's list since 23 April 2025; VulnCheck says that the Australian government described mass attacks with it in July 2026. Fixed in 2.1.1. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "wp-user-registration",
+   "name": "User Registration & Membership (WordPress plugin)",
+   "upstream": "https://wordpress.org/plugins/user-registration/",
+   "purl": "pkg:generic/wp-user-registration",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Administrator account by registering",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-1492"
+     ],
+     "note": "Critical (9.8), no login: the membership form lets a visitor name their own role, administrator included. On VulnCheck's list since 2 March 2026. Fixed in 5.1.3. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "instawp-connect",
+   "name": "InstaWP Connect (WordPress plugin)",
+   "upstream": "https://wordpress.org/plugins/instawp-connect/",
+   "purl": "pkg:generic/instawp-connect",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Plugin upload without a login",
+     "year": 2024,
+     "cves": [
+      "CVE-2024-2667"
+     ],
+     "note": "Critical (9.8), no login: a REST address installs any plugin file it is sent. On VulnCheck's list since 12 April 2024. Fixed in 0.1.0.23. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "modular-ds",
+   "name": "Modular DS (WordPress plugin)",
+   "upstream": "https://wordpress.org/plugins/modular-connector/",
+   "purl": "pkg:generic/modular-ds",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "Administrator access without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-23550"
+     ],
+     "note": "Critical (10.0), no login: a crafted request to the plugin's login address signs the attacker in as administrator. Patchstack reported attacks on 14 January 2026, and VulnCheck lists it as exploited. Fixed in 2.5.2; Patchstack found a second way in two days later and says to take 2.6.0. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
+  },
+  {
+   "id": "avada-builder",
+   "name": "Avada (Fusion) Builder (WordPress plugin)",
+   "upstream": "https://avada.com/documentation/avada-changelog/",
+   "purl": "pkg:generic/avada-builder",
+   "role": [
+    "server"
+   ],
+   "cpe": "",
+   "aliases": [],
+   "keywords": [],
+   "incidents": [
+    {
+     "name": "File deletion through a form",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-8713"
+     ],
+     "note": "Critical (9.1), no login: where a published Avada form saves its entries to the database, a visitor can delete any file, wp-config.php included, which can end in code execution. VulnCheck's note of 26 June 2026 says that it joined its list. The record lists 3.15.3 and earlier. Not in CISA KEV.",
+     "trackers": []
+    }
+   ],
+   "kev": 0,
+   "assertions": 1,
+   "products": 1,
+   "stated": 1,
+   "vex": true,
+   "contains": 1,
+   "in_range": 0,
+   "verdicts": {
+    "fixed": 1
+   },
+   "exploitation": {
+    "exploited": 1
+   }
   },
   {
    "id": "kev-acclaim-systems-usaherds",
@@ -38251,7 +39242,7 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 4739,
+   "assertions": 4748,
    "latest": "2026-12-31",
    "fv": "auto-discovered",
    "dp": [
@@ -38265,7 +39256,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2881,
+   "assertions": 2934,
    "latest": "2026-12-31",
    "fv": "community",
    "dp": [
