@@ -76,6 +76,20 @@ class Matching(unittest.TestCase):
         self.assertFalse(m.matches(record("CVE-1", "2026-12-10",
                                           [aff("Apache Software Foundation", "Apache HTTP Server", status="unaffected")])))
 
+    def test_a_product_named_by_its_fixed_releases_is_affected(self):
+        """Mozilla's records say only from which release on a product is safe (CVE-2026-113867)."""
+        m = cve_watch.Matcher(HTTPD)
+
+        def matches(default=None, **version):
+            entry = {**aff("Apache Software Foundation", "Apache HTTP Server"), "versions": [{"status": "unaffected", **version}]}
+            return m.matches(record("CVE-1", "2026-12-10", [{**entry, "defaultStatus": default} if default else entry]))
+        self.assertTrue(matches(version="153.5.1", lessThanOrEqual="153.*"))
+        self.assertTrue(matches(version="2.5.3", lessThan="*", default="unknown"))
+        self.assertFalse(matches(version="2.5.3", lessThan="*", default="unaffected"))
+        self.assertFalse(matches(version="0", lessThan="*", default="unknown"))
+        self.assertFalse(matches(version="unspecified", lessThan="18.3R1"))
+        self.assertFalse(matches(version="All"))
+
     def test_prefix_and_alternatives(self):
         m = cve_watch.Matcher(comp("f5-tmm", [{"vendor": "F5", "product": "BIG-IP*"}]))
         self.assertTrue(m.matches(record("CVE-1", "2026-12-10", [aff("F5", "BIG-IP Next for Kubernetes")])))
