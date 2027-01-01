@@ -820,6 +820,7 @@ def cmd_feeds(args) -> int:
     from . import feedwatch
     feeds = feedwatch.load(ROOT / "catalog" / "watch_feeds.yaml")
     vendors = feedwatch.load_vendors(ROOT / "catalog" / "watch_feeds.yaml")
+    critical = feedwatch.load_critical(ROOT / "catalog" / "watch_feeds.yaml")
     if args.check:
         print(f"feeds: {len(feeds)} valid feeds, {len(set(vendors.values()))} vendors by the CVE list")
         return 0
@@ -828,7 +829,7 @@ def cmd_feeds(args) -> int:
         return 2
     cands = candidates_mod.cve_status(candidates_mod.load(ROOT / "catalog" / "candidates.yaml"))
     state = feedwatch.load_state(Path(args.state) if args.state else None)
-    w = feedwatch.run(catalog_mod.load(), cands, feeds, state, datetime.now(timezone.utc), vendors=vendors,
+    w = feedwatch.run(catalog_mod.load(), cands, feeds, state, datetime.now(timezone.utc), vendors=vendors, critical=critical,
                       days=args.days, token=bool(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")))
     parts = feedwatch.report(w)
     for line in w.log:

@@ -3,6 +3,13 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2027-01-01: Microsoft's critical flaws get their own lines in the hourly watch
+
+- **Each new Microsoft flaw rated 9.0 or higher** in a product that customers run themselves, such as Exchange Server, SharePoint Server
+  or Windows, stands in the main part of the daily "Feed watch" issue. They were in the folded list, and those that need a login or a
+  click weren't shown at all. Flaws that Microsoft tags as a service only it runs are
+  treated as before.
+
 ## 2027-01-01: 170 flaws of 2026 in products already listed
 
 The fifth and last group of the list that Ben approved. Not reported as exploited; on the watchlist for how bad they are and where they sit.

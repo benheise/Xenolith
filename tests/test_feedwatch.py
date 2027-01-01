@@ -342,6 +342,54 @@ def test_a_vendor_that_only_the_cve_list_can_be_asked_about_gets_a_few_lines(wor
     assert read(2) == []
 
 
+def test_microsofts_critical_flaws_get_a_line_each_unless_only_microsoft_runs_the_product(world):
+    state, click = feedwatch.empty_state(), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N"
+    world.log = [delta("2026-12-30", 18)]
+    ids = [f"CVE-2026-{n}" for n in range(6000, 6007)]
+
+    def read(n):
+        w = feedwatch.Watch(CAT, {ids[5]: "noted"}, state, NOW + timedelta(hours=n), get=world.get, get_record=world.get_record)
+        w.critical = {"microsoft"}
+        w.cve_list()
+        return {x.cves[0]: x.kind for x in w.leads if len(x.cves) == 1}
+    assert read(0) == {}
+    world.records = {c: record(c, 9.8, cna="Microsoft", product="Exchange Server") for c in ids}
+    world.records[ids[1]] = record(ids[1], 9.3, click, cna="microsoft", product="Exchange Server")
+    world.records[ids[2]] = record(ids[2], 8.8, cna="microsoft", product="Windows")
+    world.records[ids[3]]["containers"]["cna"]["tags"] = ["exclusively-hosted-service"]
+    world.records[ids[4]] = record(ids[4], 9.8, cna="other", product="Exchange Server")
+    world.log.append(delta("2026-12-30", 19, new=ids))
+    assert read(1) == {ids[0]: feedwatch.COVERAGE, ids[1]: feedwatch.COVERAGE, ids[3]: feedwatch.MINOR, ids[4]: feedwatch.MINOR, ids[6]: feedwatch.COVERAGE}
+    world.records[ids[2]] = record(ids[2], 9.1, cna="microsoft", product="Windows")                 # scored higher later
+    world.log.append(delta("2026-12-30", 20, updated=ids))
+    assert read(2) == {ids[2]: feedwatch.COVERAGE}
+
+
+def test_a_folded_line_goes_when_its_flaw_gets_a_better_one():
+    state = feedwatch.empty_state()
+    for n, kind in enumerate((feedwatch.MINOR, feedwatch.COVERAGE)):
+        w = feedwatch.Watch(CAT, {}, state, NOW + timedelta(hours=n))
+        w.leads = [feedwatch.Lead(kind, ["CVE-2026-6000"], "Exchange", [("CVE list", "https://x.example/")], [])]
+        if not n:
+            w.leads.append(feedwatch.Lead(kind, ["CVE-2026-60001"], "Other", [("CVE list", "https://x.example/")], []))
+        text = "".join(feedwatch.report(w))
+        assert bool(text) is bool(n)
+    assert text.count("**CVE-2026-6000**") == 1 and "no login needed (1)" in text and "**CVE-2026-60001**" in text
+
+
+def test_odd_tags_do_not_stop_the_reading():
+    for tags, hosted in ((None, False), (5, False), (True, False), ("exclusively-hosted-service", False), (["x", "exclusively-hosted-service"], True)):
+        assert feedwatch.hosted_only({"containers": {"cna": {"tags": tags}}}) is hosted
+
+
+def test_the_list_of_critical_cnas_is_checked(tmp_path):
+    assert feedwatch.load_critical(ROOT / "catalog" / "watch_feeds.yaml") == {"microsoft"}
+    path = tmp_path / "feeds.yaml"
+    path.write_text("critical_by_cve_list: microsoft")
+    with pytest.raises(ValueError):
+        feedwatch.load_critical(path)
+
+
 def test_the_vendor_list_is_read_without_case_and_checked(tmp_path):
     path = tmp_path / "feeds.yaml"
     path.write_text("vendors_by_cve_list: {ProgressSoftware: Progress}")
