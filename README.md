@@ -117,15 +117,17 @@ python -m xenolith export --out sboms --format cyclonedx --only NetApp
 # Dependency-Track: one project per product and version. It reads CycloneDX only.
 DTRACK_API_KEY=... python tools/dependency_track.py https://dtrack.example.com sboms/cyclonedx
 
-# GUAC reads both formats. Take one: with both, each list is in the graph twice. It reports index.csv as a file it can't read.
+# GUAC reads both formats. Take one: with both, each list is in the graph twice. It reports index.csv and DATA_LICENSE.md as files it can't read.
 guacone collect files sboms/cyclonedx
 ```
 
 - **They are the census's reading of public documents, not SBOMs the vendors issued,** except where `xenolith:evidence` says `vendor-sbom`; those are edited too.
 - **No CVEs are in them.** Your tool compares the versions itself, and a hit is a lead: vendors patch without changing the version. Linux distribution packages,
   a scanner's unsure findings and entries known to be wrong therefore carry a name and version but no package URL or CPE.
-- **About half of the components have a package URL or CPE.** The others are names as the vendor wrote them, which a tool can list and not look up.
-  Where the census worked the identifier out from the name, `xenolith:identifier` says so.
+- **About half of the components have a package URL or CPE.** The others are names as the vendor wrote them, which a tool can list and not look up: no hit
+  for a product doesn't mean no flaw. Where the census worked the identifier out from the name, `xenolith:identifier` says so.
+- **A name can stand for several packages.** "Spring Framework 5.3.24" is listed once as the vendor has it, and then each of its packages that advisories name,
+  marked `xenolith:part-of`.
 - **Each source's terms still apply** ([DATA_LICENSE.md](DATA_LICENSE.md)).
 
 ## Running it locally

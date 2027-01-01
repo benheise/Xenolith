@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import base64
 import csv
+import http.client
 import json
 import os
 import sys
@@ -45,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     key = os.environ.get("DTRACK_API_KEY", "")
     if not key and not args.dry_run:
         p.error("set DTRACK_API_KEY")
-    failed = 0
+    sent = failed = 0
     listed = rows(args.folder)
     for row in listed:
         if args.dry_run:
@@ -59,11 +60,16 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             failed += 1
             print(f"{row['file']}: HTTP {e.code} {e.read(300).decode(errors='replace')}", file=sys.stderr)
-        except urllib.error.URLError as e:
-            print(f"{args.server} can't be reached: {e.reason}", file=sys.stderr)
-            return 1
+        except (OSError, http.client.HTTPException) as e:       # no connection, or one that broke off
+            failed += 1
+            print(f"{row['file']}: {e}", file=sys.stderr)
+            if sent == 0:
+                print(f"{args.server} doesn't take the first list; giving up", file=sys.stderr)
+                return 1
+        else:
+            sent += 1
     if not args.dry_run:
-        print(f"sent {len(listed) - failed} of {len(listed)}; the server reads them in the background")
+        print(f"sent {sent} of {len(listed)}; the server reads them in the background")
     return 1 if failed else 0
 
 

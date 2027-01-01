@@ -769,6 +769,7 @@ class NoticesMatchTest(unittest.TestCase):
             check_schema(self, a)
             write_ndjson(data / "assertions" / "notices.ndjson", rows)
             build.build(cat, data, out)
+            self.assertTrue((out / "xenolith-cyclonedx.zip").exists() and (out / "xenolith-spdx.zip").exists())
             products = {p["k"]: p for p in json.loads((out / "products.json").read_text())}
             self.assertEqual(products["acme/gateway-os"]["inv"], 3)
             names = json.loads((out / "inventory_names.json").read_text())

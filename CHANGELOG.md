@@ -18,7 +18,8 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 - `tools/dependency_track.py` loads a folder of them into a Dependency-Track server.
 - **The component lists' "worked out from the name" mark was wrong for npm packages with a scope** (`@babel/core`): the vendor's own package URL was taken for
   our guess. About 25,000 entries; no CVE match changes.
-- License text that the parser had taken for components (261 entries, most in Extreme Networks' lists) is left out of the export. It's still in the stored lists.
+- Most of the license text that the parser had taken for components (274 entries, nearly all in Extreme Networks' lists) is left out of the export. It's still
+  in the stored lists.
 
 ## 2027-01-01: 170 flaws of 2026 in products already listed
 

@@ -1038,7 +1038,11 @@ def cmd_build(args) -> int:
 
 def cmd_export(args) -> int:
     formats = list(export.FORMATS) if args.format == "both" else [args.format]
-    written = export.write_folder(DATA, catalog_mod.load(), Path(args.out), formats, args.only)
+    try:
+        written = export.write_folder(DATA, catalog_mod.load(), Path(args.out), formats, args.only)
+    except FileExistsError as e:
+        print(f"export: {e}", file=sys.stderr)
+        return 1
     for f, n in written.items():
         print(f"export: {n} lists as {f} in {Path(args.out) / f}")
     if not any(written.values()):
