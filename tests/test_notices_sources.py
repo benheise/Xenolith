@@ -539,8 +539,8 @@ class WatchlistAdditionsTest(unittest.TestCase):
                     ("nginx", "1.31.9"): "outside", ("tomcat", "8.5.100"): "in_range", ("tomcat", "9.0.99"): "in_range", ("tomcat", "9.0.118"): "outside",
                     ("tomcat", "10.1.34"): "in_range", ("tomcat", "9.0.30"): "in_range",         # Ghostcat
                     ("sudo", "1.9.5p1"): "in_range", ("sudo", "1.9.5p2"): "outside", ("sudo", "1.9.17_p1"): "outside",
-                    ("erlang-otp", "OTP-26.2.5"): "in_range", ("erlang-otp", "26.2.5.11"): "outside",
-                    ("erlang-otp", "27.3.4.1"): "outside", ("activemq", "5.17.7"): "in_range", ("activemq", "5.19.6"): "outside", ("activemq", "5.14.5"): "in_range",
+                    ("erlang-otp", "OTP-26.2.5"): "in_range", ("erlang-otp", "26.2.5.11"): "in_range",    # past CVE-2025-32433, in CVE-2026-69664
+                    ("erlang-otp", "27.3.4.1"): "in_range", ("erlang-otp", "27.3.4.17"): "outside", ("activemq", "5.17.7"): "in_range", ("activemq", "5.19.6"): "outside", ("activemq", "5.14.5"): "in_range",
                     ("jquery", "3.4.1"): "in_range", ("jquery", "3.5.0"): "outside", ("squid", "7.5"): "in_range",
                     ("squid", "7.6"): "outside", ("struts2", "2.3.37"): "in_range", ("struts2", "6.4.0"): "outside"}
         for (cid, version), want in expected.items():
@@ -587,16 +587,18 @@ class WatchlistAdditionsTest(unittest.TestCase):
         def status(cid, version):
             comp = cat.components[cid]
             return versions.check([version], comp.affected, comp.version_style)["status"]
-        expected = {("zlib", "1.2.12"): "in_range", ("zlib", "1.2.13"): "outside", ("expat", "2.4.4"): "in_range",
-                    ("expat", "2.4.8"): "in_range", ("expat", "2.4.9"): "outside", ("freetype", "2.13.0"): "in_range",
+        expected = {("zlib", "1.2.12"): "in_range", ("zlib", "1.2.13"): "in_range",    # past CVE-2022-37434, in CVE-2026-85091
+                    ("zlib", "1.3.3"): "outside", ("expat", "2.4.4"): "in_range", ("expat", "2.9.1"): "outside",
+                    ("expat", "2.4.8"): "in_range", ("expat", "2.4.9"): "in_range", ("freetype", "2.13.0"): "in_range",
                     ("freetype", "2.13.1"): "outside", ("libssh", "0.5.4"): "outside", ("libssh", "0.7.3"): "in_range",
                     ("libssh", "0.8.4"): "outside", ("rsync", "3.1.3"): "outside", ("rsync", "3.3.0"): "in_range",
-                    ("rsync", "3.4.0"): "outside", ("samba", "3.0.33"): "outside", ("samba", "4.2.14"): "in_range",
+                    ("rsync", "3.4.0"): "outside", ("samba", "3.0.33"): "in_range", ("samba", "4.2.14"): "in_range",
                     ("samba", "4.19.8"): "in_range",    # past SambaCry, in the December 2026 flaws
                     ("samba", "4.25.4"): "outside", ("dnsmasq", "2.81"): "in_range", ("dnsmasq", "2.85"): "outside",
                     ("snakeyaml", "1.33"): "in_range", ("snakeyaml", "2.0"): "outside",
                     ("jackson-databind", "2.8.9"): "in_range",        # past CVE-2017-7525, still in CVE-2020-8840
-                    ("jackson-databind", "2.9.10.3"): "outside", ("jackson-databind", "2.13.4.2"): "outside",
+                    ("jackson-databind", "2.9.10.3"): "in_range", ("jackson-databind", "2.13.4.2"): "in_range",    # the flaws of 2026
+                    ("jackson-databind", "2.18.11"): "outside", ("jackson-databind", "2.21.7"): "outside",
                     ("commons-collections", "3.2.1"): "in_range", ("commons-collections", "3.2.2"): "outside",
                     ("commons-collections", "4.0"): "in_range", ("commons-collections", "4.4"): "outside",
                     ("xstream", "1.4.7"): "in_range", ("xstream", "1.4.20"): "outside", ("h2", "1.4.197"): "in_range",
@@ -636,7 +638,7 @@ class WatchlistAdditionsTest(unittest.TestCase):
                     ("apache-httpd", "2.4.71"): "in_range",    # CVE-2026-137827: 2.4.17 to 2.4.71
                     ("apache-httpd", "2.4.72"): "outside",
                     ("php", "8.2.19"): "in_range", ("activemq", "6.2.2"): "in_range", ("activemq", "6.2.5"): "outside",
-                    ("net-snmp", "5.9.4"): "in_range", ("net-snmp", "5.9.5"): "outside",
+                    ("net-snmp", "5.9.4"): "in_range", ("net-snmp", "5.9.5"): "in_range", ("net-snmp", "5.9.6"): "outside",
                     ("commons-beanutils", "1.7.0"): "in_range", ("commons-beanutils", "1.9.4"): "in_range",
                     ("commons-beanutils", "1.11.0"): "outside", ("groovy", "2.4.3"): "in_range", ("groovy", "2.4.4"): "outside",
                     ("groovy", "1.6.0"): "outside", ("spring-security", "5.6.3"): "in_range", ("spring-security", "5.6.4"): "outside",

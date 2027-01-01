@@ -3,6 +3,17 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2027-01-01: 170 flaws of 2026 in products already listed
+
+The fifth and last group of the list that Ben approved. Not reported as exploited; on the watchlist for how bad they are and where they sit.
+258 statements and the version ranges of 33 flaws in shared components say what is affected. An independent reader checked every entry against the advisories that could be opened.
+
+- **FortiManager and FortiAnalyzer, FortiMail, FortiOS, FortiSandbox** (72 flaws between them, most from Fortinet's November 2026 advisories),
+  **Junos OS**, **Cisco** hardening releases, **Oracle Database**, **SAP NetWeaver**, **NetScaler**, **Check Point**, **WSO2**, **ManageEngine** and others.
+- **Fortinet's own exploit mark.** Most of the Fortinet flaws are here because Fortinet's score says that exploit code exists. Nobody searched for public
+  code, and the notes say so.
+- **Products that can't be opened from here** (Juniper, Citrix, Check Point, SAP, ServiceNow): versions come from the CVE records the vendors filed.
+
 ## 2027-01-01: 23 shared components that vendors ship
 
 Group 4 of the same list, approved by Ben: libraries that vendors' own lists name and that have serious flaws with public exploit code. None is

@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T03:28:26Z",
+ "built": "2027-01-01T03:36:48Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -1114,7 +1114,7 @@
    "own": {
     "due": "2026-12-19"
    },
-   "sight30": 3,
+   "sight30": 2,
    "role": [
     "server"
    ],
@@ -3825,7 +3825,7 @@
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "cve": {
     "ok": "2027-01-01"
@@ -3860,8 +3860,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 40507,
-  "products_with_data": 11455,
+  "assertions": 40763,
+  "products_with_data": 11473,
   "inventories": 627,
   "inventory_components": 520520,
   "cpe_linked_clusters": 28,
@@ -3915,9 +3915,9 @@
     "NCSC-NL": "2026-12-31"
    }
   },
-  "spine_only_shown": 10943,
+  "spine_only_shown": 10936,
   "components": 641,
-  "scored_cves": 2195,
+  "scored_cves": 2365,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -3940,6 +3940,42 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Firebird queries and the PHP-FPM status page (May 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2025-14179",
+      "CVE-2026-6735"
+     ],
+     "note": "High (7.4 and 7.3 in CVSS 4.0), no login, and narrow. CVE-2025-14179 is an SQL injection only in the database driver for Firebird. CVE-2026-6735 runs a script in the browser of an administrator who opens the PHP-FPM status page through a crafted link. Fixed in 8.2.31, 8.3.31, 8.4.21 and 8.5.6.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-14179",
+        "CVE-2026-6735"
+       ],
+       "ranges": [
+        {
+         "introduced": "8.2.0",
+         "fixed": "8.2.31"
+        },
+        {
+         "introduced": "8.3.0",
+         "fixed": "8.3.31"
+        },
+        {
+         "introduced": "8.4.0",
+         "fixed": "8.4.21"
+        },
+        {
+         "introduced": "8.5.0",
+         "fixed": "8.5.6"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "PHP2Shell",
      "year": 2026,
@@ -5231,6 +5267,64 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Four library functions (2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-5450",
+      "CVE-2026-4046",
+      "CVE-2026-5928",
+      "CVE-2026-0915"
+     ],
+     "note": "CISA scores the first at 9.8 and the others at 7.5; each needs a program that calls the function in an unusual way with data from outside. CVE-2026-5450: scanf with %mc and a width over 1024 writes one byte too many. CVE-2026-4046: iconv stops the program on text in IBM1390 or IBM1399, two character sets that can be removed. CVE-2026-5928: ungetwc reads before a buffer with certain character sets, never with Unicode. CVE-2026-0915: getnetbyaddr sends pieces of memory to the DNS resolver. Distributions patch glibc without changing its version, so ask the vendor.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-5450"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.7",
+         "last_affected": "2.43"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-4046"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.3.3",
+         "last_affected": "2.43"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-5928"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.1.1",
+         "last_affected": "2.43"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-0915"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.0",
+         "last_affected": "2.42"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Looney Tunables",
      "year": 2023,
      "cves": [
@@ -5260,7 +5354,7 @@
    "stated": 128,
    "vex": true,
    "contains": 241,
-   "in_range": 20,
+   "in_range": 114,
    "verdicts": {
     "present": 187,
     "not_affected": 8,
@@ -5288,6 +5382,16 @@
     "NemesIIS"
    ],
    "incidents": [
+    {
+     "name": "Service stopped by crafted input (April 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-23666"
+     ],
+     "note": "High (7.5), no login. Crafted input stops a .NET Framework application. Microsoft's score says that exploit code exists. Fixed in the updates of 14 April 2026; the build differs by Windows release, so no product is flagged by version.",
+     "unranged": true,
+     "trackers": []
+    },
     {
      "name": "NemesIIS",
      "year": 2026,
@@ -5766,6 +5870,32 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Heap overflow with map and regular expressions",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-42533"
+     ],
+     "note": "Critical (9.2 in CVSS 4.0), no login, hard to exploit. It needs a configuration that uses a map with a regular expression and reads its captured values before the map's own variable, or, in some conditions, one that uses a variable nginx doesn't cache. It restarts a worker, and may run code. Fixed in 1.30.4 and 1.31.3, and in NGINX Plus 37.0.3.1 and R36 P7.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-42533"
+       ],
+       "ranges": [
+        {
+         "introduced": "0.9.6",
+         "fixed": "1.30.4"
+        },
+        {
+         "introduced": "1.31.0",
+         "fixed": "1.31.3"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "NGINX2Root",
      "year": 2026,
@@ -6373,6 +6503,36 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Web server workers that never come back",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-69664"
+     ],
+     "note": "High (8.7 in CVSS 4.0), no login. Only for programs that use httpd from Erlang's own inets; Cowboy and other web servers are not named. A malformed chunk size holds a worker for ever. Fixed in OTP 27.3.4.17, 28.5.0.6 and 29.0.6. Setting minimum_bytes_per_second avoids it.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-69664"
+       ],
+       "ranges": [
+        {
+         "introduced": "18.1.4",
+         "fixed": "27.3.4.17"
+        },
+        {
+         "introduced": "28.0",
+         "fixed": "28.5.0.6"
+        },
+        {
+         "introduced": "29.0",
+         "fixed": "29.0.6"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Erlang/OTP SSH pre-authentication RCE",
      "year": 2025,
      "cves": [
@@ -6411,7 +6571,7 @@
    "stated": 54,
    "vex": true,
    "contains": 97,
-   "in_range": 33,
+   "in_range": 43,
    "verdicts": {
     "fixed": 49,
     "not_affected": 2,
@@ -6589,6 +6749,28 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "S2-069: external entities in XWork's configuration",
+     "year": 2026,
+     "cves": [
+      "CVE-2025-68493"
+     ],
+     "note": "CISA scores it 8.1; Apache rates it important. XML configuration is read with external entities, which gives away files or sends requests from the server. An attacker has to get XML to that parser. Fixed in 6.1.1; 2.3 and 2.5 are out of support and get no fix.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2025-68493"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.0.0",
+         "fixed": "6.1.1"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "S2-045 Jakarta multipart RCE (Equifax breach)",
      "year": 2017,
@@ -6825,6 +7007,28 @@
     "H2oodwink"
    ],
    "incidents": [
+    {
+     "name": "mod_http2 memory use",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-49975"
+     ],
+     "note": "CISA scores it 7.5; Apache rates it moderate. No login. Crafted requests make mod_http2 use up memory; without HTTP/2 a server isn't open to it. Fixed in 2.4.68.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-49975"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.4.17",
+         "fixed": "2.4.68"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "mod_http2 host-lookup heap corruption",
      "year": 2026,
@@ -7127,6 +7331,28 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Heap overflow after a failed write",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-85091"
+     ],
+     "note": "High (8.3 in CVSS 4.0), hard to exploit. Only the functions that write .gz files (gzwrite and its relatives) have it, and only when a program goes on writing after a write has failed; before 1.3.1.2 it must also call gzclearerr. Compression in memory isn't affected. A fix is in the source; the record names no fixed release.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-85091"
+       ],
+       "ranges": [
+        {
+         "introduced": "1.2.11",
+         "last_affected": "1.3.2"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "inflate() gzip header extra-field overflow",
      "year": 2022,
      "cves": [
@@ -7155,7 +7381,7 @@
    "stated": 149,
    "vex": true,
    "contains": 289,
-   "in_range": 109,
+   "in_range": 183,
    "verdicts": {
     "workaround": 4,
     "fixed": 75,
@@ -7179,6 +7405,28 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Nested entities found too late",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-115506"
+     ],
+     "note": "High (8.7 in CVSS 4.0), no login where a product parses XML from outside. Expat's protection against nested entities (\"billion laughs\") reacts late, so a document of moderate size keeps it busy for tens of seconds. The record lists every release up to 2.9.0 and names no fixed one.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-115506"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "last_affected": "2.9.0"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "Expat 2.4.5 parser memory corruption",
      "year": 2022,
@@ -7233,7 +7481,7 @@
    "stated": 157,
    "vex": true,
    "contains": 364,
-   "in_range": 73,
+   "in_range": 100,
    "verdicts": {
     "workaround": 29,
     "fixed": 195,
@@ -7441,6 +7689,36 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Commands through a print job's name",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-4480"
+     ],
+     "note": "Critical: Samba scores it 10.0, the CVE record 9.0. No login, as print servers let guests print by default. Only a server whose \"print command\" contains %J is open to it; with CUPS or iPrint it isn't. Fixed in 4.22.10, 4.23.8 and 4.24.3. Until then, take %J out of the print command.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-4480"
+       ],
+       "ranges": [
+        {
+         "introduced": "3.0.0",
+         "fixed": "4.22.10"
+        },
+        {
+         "introduced": "4.23.0",
+         "fixed": "4.23.8"
+        },
+        {
+         "introduced": "4.24.0",
+         "fixed": "4.24.3"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Anonymous svcctl memory disclosure (December 2026)",
      "year": 2026,
      "cves": [
@@ -7575,7 +7853,7 @@
    "stated": 149,
    "vex": true,
    "contains": 189,
-   "in_range": 8,
+   "in_range": 12,
    "verdicts": {
     "not_affected": 11,
     "affected": 8,
@@ -7758,6 +8036,130 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Type check that misses nested types",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-54512"
+     ],
+     "note": "High (8.1), no login where a product reads JSON from outside with polymorphic types on and relies on an allow list (PolymorphicTypeValidator). Only the outer type is checked, so a forbidden class can hide inside a permitted list. Fixed in 2.18.8, 2.21.4 and 3.1.4.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-54512"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.10.0",
+         "fixed": "2.18.8"
+        },
+        {
+         "introduced": "2.19.0",
+         "fixed": "2.21.4"
+        },
+        {
+         "introduced": "3.0.0",
+         "fixed": "3.1.4"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
+     "name": "JSON that uses up processor time or memory",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-68497",
+      "CVE-2026-91776",
+      "CVE-2026-91777"
+     ],
+     "note": "High (7.5 each), no login where a product reads JSON from outside into certain types. CVE-2026-68497 needs a field of the type Duration or XMLGregorianCalendar, CVE-2026-91776 named types with a fallback, and CVE-2026-91777 collections with object identities. All three are fixed in 2.18.11, 2.21.7, 2.22.3, 3.1.7 and 3.2.3.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-68497"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.0.0",
+         "fixed": "2.18.10"
+        },
+        {
+         "introduced": "2.19.0",
+         "fixed": "2.21.6"
+        },
+        {
+         "introduced": "2.22.0",
+         "fixed": "2.22.2"
+        },
+        {
+         "introduced": "3.0.0",
+         "fixed": "3.1.6"
+        },
+        {
+         "introduced": "3.2.0",
+         "fixed": "3.2.2"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-91776"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.0.0",
+         "fixed": "2.18.11"
+        },
+        {
+         "introduced": "2.19.0",
+         "fixed": "2.21.7"
+        },
+        {
+         "introduced": "2.22.0",
+         "fixed": "2.22.3"
+        },
+        {
+         "introduced": "3.0.0",
+         "fixed": "3.1.7"
+        },
+        {
+         "introduced": "3.2.0",
+         "fixed": "3.2.3"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-91777"
+       ],
+       "ranges": [
+        {
+         "introduced": "2.5.0",
+         "fixed": "2.18.11"
+        },
+        {
+         "introduced": "2.19.0",
+         "fixed": "2.21.7"
+        },
+        {
+         "introduced": "2.22.0",
+         "fixed": "2.22.3"
+        },
+        {
+         "introduced": "3.0.0",
+         "fixed": "3.1.7"
+        },
+        {
+         "introduced": "3.2.0",
+         "fixed": "3.2.3"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Polymorphic deserialization RCE",
      "year": 2017,
      "cves": [
@@ -7818,7 +8220,7 @@
    "stated": 172,
    "vex": true,
    "contains": 307,
-   "in_range": 56,
+   "in_range": 183,
    "verdicts": {
     "present": 212,
     "workaround": 23,
@@ -8249,6 +8651,28 @@
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "SNMP service stopped through SMUX",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-89147"
+     ],
+     "note": "High (8.7 in CVSS 4.0), no login. A connection to the SMUX port that sends nothing stops snmpd. Only a build with the SMUX module, whose port an attacker can reach, is open to it. The record lists every release up to 5.9.5.2 and names no fixed one.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-89147"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "last_affected": "5.9.5.2"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "snmptrapd buffer overflow",
      "year": 2025,
@@ -8864,6 +9288,16 @@
    ],
    "incidents": [
     {
+     "name": "Clusterware and Net Service (May and August 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-71102",
+      "CVE-2026-46833"
+     ],
+     "note": "Critical (9.1 and 9.0), no login. CVE-2026-71102 changes data in, or stops, Portable Clusterware over HTTP (19, 21 and 23). CVE-2026-46833 takes over Net Service over TLS, is hard to exploit, and also affects installations of the client alone (23 only). Fixed by Oracle's patch updates of August and May 2026. Oracle reports no exploitation.",
+     "trackers": []
+    },
+    {
      "name": "Oracle24Shell",
      "year": 2026,
      "cves": [
@@ -8874,14 +9308,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 2,
+   "assertions": 4,
    "products": 2,
    "stated": 2,
    "vex": true,
-   "contains": 2,
+   "contains": 4,
    "in_range": 0,
    "verdicts": {
-    "fixed": 2
+    "fixed": 4
    },
    "exploitation": {
     "demonstrated_preauth": 1
@@ -8907,6 +9341,25 @@
     "CitrixBleed 2"
    ],
    "incidents": [
+    {
+     "name": "NetScaler Console: login bypass (CTX697320)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-120869"
+     ],
+     "note": "Critical (9.3 in CVSS 4.0), no login. It is in NetScaler Console, the management appliance, not in the ADC or the Gateway. Fixed in 14.1-74.34. Versions are from the CVE record. No exploitation is reported.",
+     "trackers": []
+    },
+    {
+     "name": "SAML memory overflow and request smuggling (autumn 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-107406",
+      "CVE-2026-88773"
+     ],
+     "note": "Critical (9.5 and 9.3 in CVSS 4.0), no login. CVE-2026-107406 may run code on an appliance that is a SAML service or identity provider (builds from 14.1-73.37 and 13.1-64.23 on only as an identity provider); fixed in 14.1-73.46 and 13.1-64.29 (CTX697191, 8 October). CVE-2026-88773 lets an attacker smuggle requests past the appliance; fixed in 14.1-73.37 and 13.1-64.23 (CTX697096, 27 September). Versions are from the CVE records. No exploitation is reported.",
+     "trackers": []
+    },
     {
      "name": "November 2026 critical memory overflows (CTX697305)",
      "year": 2026,
@@ -8999,14 +9452,14 @@
     }
    ],
    "kev": 18,
-   "assertions": 34,
-   "products": 4,
-   "stated": 4,
+   "assertions": 39,
+   "products": 5,
+   "stated": 5,
    "vex": true,
-   "contains": 34,
+   "contains": 39,
    "in_range": 0,
    "verdicts": {
-    "fixed": 34
+    "fixed": 39
    },
    "exploitation": {
     "exploited": 2
@@ -9028,6 +9481,31 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "November 2026 advisories",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126259",
+      "CVE-2026-126254",
+      "CVE-2026-126255",
+      "CVE-2026-126256",
+      "CVE-2026-126258",
+      "CVE-2026-121528"
+     ],
+     "note": "Six flaws, rated 7.1 to 9.6; each needs a feature that isn't on everywhere. CVE-2026-126259 runs commands as super administrator, without a login, on a FortiGate that shares its configuration in an FGSP group or in an autoscale group. CVE-2026-126254 lets a BGP neighbour inside the same network pass malformed routes on to every router. CVE-2026-126255 gets past the SSH login and CVE-2026-126256 runs code through the DCE-RPC session helper; both are hard to exploit. CVE-2026-126258 crashes the proxy. CVE-2026-121528 lets somebody in between read the traffic from the SSL VPN web portal to the sites behind it. Fortinet's scores say that exploit code exists for all but CVE-2026-126259. Virtual patches exist for CVE-2026-126254, CVE-2026-126256 and CVE-2026-126259. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
+    {
+     "name": "Certificate, LDAP and access point flaws of 2026",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-84393",
+      "CVE-2026-22153",
+      "CVE-2025-53844"
+     ],
+     "note": "Three high flaws, rated 8.1 to 8.8. CVE-2026-84393 (September) lets somebody in between read traffic from the agentless ZTNA portal; FortiProxy has it too. CVE-2026-22153 (February) logs in without a password to the agentless VPN when the LDAP server accepts binds without one; only 7.6.0 to 7.6.4. CVE-2025-53844 (May) runs code for somebody who controls an access point, extender or switch that the FortiGate manages. Fortinet's scores say that exploit code exists. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
     {
      "name": "IKE-over-TLS memory leak (FG-IR-26-291)",
      "year": 2026,
@@ -9126,16 +9604,17 @@
     }
    ],
    "kev": 21,
-   "assertions": 53,
+   "assertions": 64,
    "products": 12,
    "stated": 12,
    "vex": true,
-   "contains": 50,
+   "contains": 61,
    "in_range": 0,
    "verdicts": {
-    "fixed": 49,
+    "fixed": 59,
     "not_affected": 3,
-    "workaround": 1
+    "workaround": 1,
+    "affected": 1
    },
    "exploitation": {
     "exploited": 2
@@ -9159,6 +9638,67 @@
     "FortiJump"
    ],
    "incidents": [
+    {
+     "name": "November 2026 advisories: no login needed",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126261",
+      "CVE-2026-126262",
+      "CVE-2026-126176",
+      "CVE-2026-126177",
+      "CVE-2026-126184",
+      "CVE-2026-70468",
+      "CVE-2025-54820"
+     ],
+     "note": "Seven flaws for somebody without an account, rated 8.1 to 9.3 by its advisories, most of them published on 10 November 2026. CVE-2026-126261 runs code through the port that FortiGates register on (FGFM), and CVE-2026-126262 through the log port (OFTP; on FortiManager only with FortiAnalyzer features on). CVE-2026-126176 and CVE-2026-126177 put content into a signed SAML answer. CVE-2026-126184 disturbs a high-availability pair. Two are older: CVE-2026-70468 (August) lets the holder of a valid certificate pose as any managed FortiGate when fgfm-peercert-withoutsn is on, and CVE-2025-54820 (March) needs the fgtupdates service and a way around the stack protection. Fortinet's scores say that exploit code exists for all but CVE-2026-126261. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
+    {
+     "name": "November 2026 advisories: any account is enough",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126175",
+      "CVE-2026-126213",
+      "CVE-2026-126225",
+      "CVE-2025-61625",
+      "CVE-2025-46773"
+     ],
+     "note": "Five flaws, rated 7.1 to 8.8, for somebody with an ordinary account: SQL injection through JSON-RPC (CVE-2026-126175 runs code, CVE-2026-126213 reads data), more rights than the account has (CVE-2026-126225), files written and deleted by a read-only account (CVE-2025-61625), and commands by a low-privileged user (CVE-2025-46773, October 2026). Fortinet's scores say that exploit code exists; public code was not searched for. Fortinet's advisories say that the first four are not known to be exploited; its page for CVE-2025-46773 (FG-IR-25-246) shows no text from here.",
+     "trackers": []
+    },
+    {
+     "name": "November 2026 advisories: an administrator takes over the system",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126178",
+      "CVE-2026-126179",
+      "CVE-2026-126180",
+      "CVE-2026-126182",
+      "CVE-2026-126183",
+      "CVE-2026-126185",
+      "CVE-2026-126211",
+      "CVE-2026-126212",
+      "CVE-2026-126214",
+      "CVE-2026-126215",
+      "CVE-2026-126217",
+      "CVE-2026-126218",
+      "CVE-2026-126219",
+      "CVE-2026-126220",
+      "CVE-2026-126221",
+      "CVE-2026-126222",
+      "CVE-2026-126223",
+      "CVE-2026-126224",
+      "CVE-2026-126226",
+      "CVE-2026-126227",
+      "CVE-2026-126228",
+      "CVE-2026-126229",
+      "CVE-2026-126230",
+      "CVE-2026-126231",
+      "CVE-2026-126236"
+     ],
+     "note": "25 flaws, rated 7.2 to 9.1, that need an administrator's login. They matter for restricted administrators and stolen accounts: most run commands on the system underneath, CVE-2026-126180 gives a limited Device Manager administrator full rights on the managed FortiGates, and CVE-2026-126229 reaches other virtual domains. Most of them are fixed in 8.0.2, 7.6.8, 7.4.12 and 7.2.13; the statements below say so for each. Fortinet's scores say that exploit code exists; public code was not searched for. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
     {
      "name": "Commands through the JSON API (FG-IR-26-219)",
      "year": 2026,
@@ -9206,16 +9746,16 @@
     }
    ],
    "kev": 2,
-   "assertions": 29,
+   "assertions": 143,
    "products": 6,
    "stated": 6,
    "vex": true,
-   "contains": 29,
+   "contains": 143,
    "in_range": 0,
    "verdicts": {
-    "affected": 6,
+    "affected": 11,
     "workaround": 4,
-    "fixed": 19
+    "fixed": 128
    },
    "exploitation": {
     "exploited": 2
@@ -9238,6 +9778,62 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "November 2026 advisories: code or commands without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126147",
+      "CVE-2026-126148",
+      "CVE-2026-126164",
+      "CVE-2026-126163",
+      "CVE-2026-126153"
+     ],
+     "note": "Five flaws in FortiMail, rated 7.5 to 9.8, no login. They come through crafted requests (CVE-2026-126147, CVE-2026-126153), packets that ask to join a high-availability group (CVE-2026-126148), a database query (CVE-2026-126164) and an SMTP command (CVE-2026-126163, hard to exploit). FortiMail 8.0.2, 7.6.7 and 7.4.9 fix all five. Fortinet's scores say that exploit code exists for four of them, and that it is unproven for CVE-2026-126147. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
+    {
+     "name": "November 2026 advisories: other people's mail without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126150",
+      "CVE-2026-126155",
+      "CVE-2026-126156",
+      "CVE-2026-126157",
+      "CVE-2026-126159",
+      "CVE-2026-126160"
+     ],
+     "note": "Six flaws in FortiMail, rated 7.5 to 9.1, no login. Four give access to encrypted mail that recipients read on the appliance (IBE, identity-based encryption): by resetting a password, opening a session or taking over an account. Two release or delete quarantined messages of any mailbox (CVE-2026-126159, CVE-2026-126160). FortiMail 8.0.2, 7.6.7 and 7.4.9 fix all six. Fortinet's scores say that exploit code exists for four; for CVE-2026-126150 and CVE-2026-126155 they say that it is unproven. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
+    {
+     "name": "November 2026 advisories: mail service taken down",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126154",
+      "CVE-2026-126161",
+      "CVE-2026-126165"
+     ],
+     "note": "Three flaws in FortiMail, rated 7.5, no login: a crafted HTTP request, repeated POST requests, or an attachment sent by mail (CVE-2026-126165) stops the service. Fixed in 8.0.2, 7.6.7 and 7.4.9. Fortinet's scores say that exploit code exists. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
+    {
+     "name": "November 2026 advisories: signed-in users and administrators",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126263",
+      "CVE-2026-126144",
+      "CVE-2026-126145",
+      "CVE-2026-126146",
+      "CVE-2026-126152",
+      "CVE-2026-126158",
+      "CVE-2026-126166",
+      "CVE-2026-126167",
+      "CVE-2026-126168",
+      "CVE-2026-126169"
+     ],
+     "note": "Ten flaws, rated 7.2 to 9.4, that run commands or reach other customers' data once somebody is signed in. Eight need an administrator, by their scores. The advisory for CVE-2026-126263, an SQL injection, speaks of a signed-in attacker while its score says that no login is needed. CVE-2026-126144 is also in FortiVoice and FortiRecorder, and CVE-2026-126146 in FortiRecorder. CVE-2026-126166 to CVE-2026-126169 need FortiMail 8.0.3, for which no release notes were found on 1 January 2027. Fortinet's scores say that exploit code exists, and give CVE-2026-126263 the highest step of that scale. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
     {
      "name": "Web interface out-of-bounds write (December 2026)",
      "year": 2026,
@@ -9272,14 +9868,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 11,
+   "assertions": 35,
    "products": 4,
    "stated": 4,
    "vex": true,
-   "contains": 11,
+   "contains": 35,
    "in_range": 0,
    "verdicts": {
-    "fixed": 11
+    "fixed": 35
    },
    "exploitation": {
     "exploited": 3
@@ -9393,6 +9989,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Snort 3 hardening release (FTD, October 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-20043"
+     ],
+     "note": "Critical (9.0), no login, hard to exploit. One CVE for a group of memory flaws in the Snort 3 inspection engine, which FTD, Cyber Vision, IOS XE's UTD and Meraki MX carry. ASA software isn't named. Cisco knows of no attack.",
+     "trackers": []
+    },
+    {
      "name": "VPN web server remote code execution (December 2026)",
      "year": 2026,
      "cves": [
@@ -9461,14 +10066,14 @@
     }
    ],
    "kev": 16,
-   "assertions": 153,
-   "products": 17,
-   "stated": 17,
+   "assertions": 157,
+   "products": 20,
+   "stated": 20,
    "vex": true,
-   "contains": 148,
+   "contains": 152,
    "in_range": 0,
    "verdicts": {
-    "fixed": 147,
+    "fixed": 151,
     "not_affected": 5,
     "workaround": 1
    },
@@ -9492,6 +10097,16 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Hardening release of August 2026",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-20272",
+      "CVE-2026-20267"
+     ],
+     "note": "Critical (9.8 and 9.0), no login. Two CVEs that each stand for a group of flaws Cisco found in its own review: injection (CVE-2026-20272) and access control (CVE-2026-20267). Fixed in 17.9.10, 17.12.8, 17.15.6, 17.18.4 and 26.1.2; 17.8 and earlier have to move to a fixed release. Cisco knows of no attack.",
+     "trackers": []
+    },
     {
      "name": "IOS XE web UI takeover",
      "year": 2023,
@@ -9616,14 +10231,14 @@
     }
    ],
    "kev": 41,
-   "assertions": 127,
+   "assertions": 128,
    "products": 34,
    "stated": 34,
    "vex": true,
-   "contains": 126,
+   "contains": 127,
    "in_range": 0,
    "verdicts": {
-    "fixed": 103,
+    "fixed": 104,
     "unknown": 1,
     "workaround": 23
    },
@@ -9648,6 +10263,15 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "API login bypass in SD-WAN Manager",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-20129"
+     ],
+     "note": "Critical (9.8), no login. A crafted request to the API acts as a user with the netadmin role. Releases 20.18 and later don't have it. Cisco's advisory covers four more flaws; it knows of attacks with CVE-2026-20122, CVE-2026-20128 and CVE-2026-20133, and of none with this one. No workaround.",
+     "trackers": []
+    },
     {
      "name": "SD-WAN peering authentication bypass",
      "year": 2026,
@@ -9688,14 +10312,14 @@
     }
    ],
    "kev": 9,
-   "assertions": 28,
+   "assertions": 29,
    "products": 8,
    "stated": 8,
    "vex": true,
-   "contains": 28,
+   "contains": 29,
    "in_range": 0,
    "verdicts": {
-    "fixed": 28
+    "fixed": 29
    },
    "exploitation": {
     "exploited": 2
@@ -9717,6 +10341,17 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Hardening release of September 2026 (the other critical groups)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-76440",
+      "CVE-2026-76441",
+      "CVE-2026-20353"
+     ],
+     "note": "Critical (9.8 each), no login. Three CVEs that each stand for a group of flaws Cisco found itself: path traversal (CVE-2026-76440), access control (CVE-2026-76441) and the handling of memory and other resources (CVE-2026-20353). Cisco says that one flaw of the path traversal group is exploited and points to its own advisory for it, the Arbitrary File Write Vulnerability, so the level isn't set on the group. Fixed in 15.5.5 and 16.5; no workaround. Not in CISA KEV.",
+     "trackers": []
+    },
     {
      "name": "Hardening release of September 2026 (improper neutralization)",
      "year": 2026,
@@ -11245,6 +11880,28 @@
    ],
    "incidents": [
     {
+     "name": "telnetd overflow before the login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-32746"
+     ],
+     "note": "Critical (9.8), no login. telnetd writes past a buffer while it negotiates options, before it asks for a name, and it usually runs as root. The finder's report says that this can run code. Other telnet servers from the same BSD code may have it too. The record lists every release up to 2.7.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-32746"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "last_affected": "2.7"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -11275,7 +11932,7 @@
    "products": 4,
    "stated": 4,
    "contains": 28,
-   "in_range": 0,
+   "in_range": 28,
    "verdicts": {
     "present": 28
    },
@@ -11641,6 +12298,56 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Heap overflow while merging",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-105437"
+     ],
+     "note": "High (7.5). Merging a repository that an attacker controls writes past a buffer: on a developer's machine, or on a Git server that tests whether branches can be merged and reads attributes from the repository. Fixed in 2.50.2, 2.51.3, 2.52.1, 2.53.1, 2.54.1, 2.55.1 and 2.56.1, and by the record in 2.49.1. Until then a server can set conflict-marker-size=7 in info/attributes.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-105437"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "2.49.1"
+        },
+        {
+         "introduced": "2.50.0",
+         "fixed": "2.50.2"
+        },
+        {
+         "introduced": "2.51.0",
+         "fixed": "2.51.3"
+        },
+        {
+         "introduced": "2.52.0",
+         "fixed": "2.52.1"
+        },
+        {
+         "introduced": "2.53.0",
+         "fixed": "2.53.1"
+        },
+        {
+         "introduced": "2.54.0",
+         "fixed": "2.54.1"
+        },
+        {
+         "introduced": "2.55.0",
+         "fixed": "2.55.1"
+        },
+        {
+         "introduced": "2.56.0",
+         "fixed": "2.56.1"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws without version data (CISA KEV)",
      "year": 2025,
      "cves": [
@@ -11660,7 +12367,7 @@
    "stated": 72,
    "vex": true,
    "contains": 103,
-   "in_range": 0,
+   "in_range": 2,
    "verdicts": {
     "fixed": 59,
     "present": 39,
@@ -12487,6 +13194,61 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "October 2026: J-Web open without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-101954",
+      "CVE-2026-101956",
+      "CVE-2026-101986",
+      "CVE-2026-101983"
+     ],
+     "note": "Critical (9.3 each in CVSS 4.0), no login, when the J-Web interface is on. Anyone who reaches it can take over the device (CVE-2026-101954) or run Junos commands as root (CVE-2026-101956; on Junos OS both are in 25.2 and later only), run CGI content with raised rights (CVE-2026-101986), or run code when a virtual domain is configured (CVE-2026-101983, 23.4 and later). Limit or switch off J-Web until the device is updated. Fixed in 23.2R2-S7.7, 23.4R2-S8.13, 24.2R2-S5.5, 24.4R2-S5, 25.2R2-S2, 25.4R1-S3 and 26.2R1-S2. Juniper rebuilt releases of 23.2, 23.4 and 24.2 under the same name, so compare the whole number. Junos OS Evolved has other builds for two of them: 23.4R2-S8.11-EVO and 24.2R2-S5.6-EVO. On the watchlist as critical flaws in a vendor engine that need no login. Versions are from the CVE records; Juniper's portal does not open from here. No exploitation is reported.",
+     "trackers": []
+    },
+    {
+     "name": "October 2026: routing neighbours and routing services",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-102178",
+      "CVE-2026-101990",
+      "CVE-2026-101982",
+      "CVE-2026-33796",
+      "CVE-2026-33789",
+      "CVE-2026-102175",
+      "CVE-2026-102031",
+      "CVE-2026-101980",
+      "CVE-2026-102068",
+      "CVE-2026-102070"
+     ],
+     "note": "Ten critical flaws (9.2 and 9.3 in CVSS 4.0). The records score them as open to anyone, but most need more. Five need a BGP neighbour that the device already trusts, together with flow-spec routes (CVE-2026-102178, CVE-2026-101990), EVPN-VPWS (CVE-2026-101982) or BGP monitoring (CVE-2026-33796, CVE-2026-33789); they can run code as root. CVE-2026-102175 needs control over the connection to an SDX or SRC server, and CVE-2026-102031 a TACACS+ login on Junos OS Evolved. Three stop the device or a service without a login: CVE-2026-101980 with Extended Echo, CVE-2026-102068 with BGP or LDP key chains on Evolved, and CVE-2026-102070 with TWAMP. Fixed in 23.2R2-S7.7, 23.4R2-S8.13, 24.2R2-S5.5, 24.4R2-S5, 25.2R2-S2, 25.4R1-S3 and 26.2R1-S2. Juniper rebuilt releases of 23.2, 23.4 and 24.2 under the same name, so compare the whole number. Junos OS Evolved has other builds for two of them: 23.4R2-S8.11-EVO and 24.2R2-S5.6-EVO. On the watchlist as critical flaws in a vendor engine that need no login. Versions are from the CVE records; Juniper's portal does not open from here. No exploitation is reported.",
+     "trackers": []
+    },
+    {
+     "name": "October 2026: SRX firewalls and the VPN service on MX",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-102182",
+      "CVE-2026-33792",
+      "CVE-2026-101950",
+      "CVE-2026-102084",
+      "CVE-2026-102062",
+      "CVE-2026-101997",
+      "CVE-2026-102037",
+      "CVE-2026-101955"
+     ],
+     "note": "Eight critical flaws (9.2 and 9.3 in CVSS 4.0), each only with a certain feature on. On MX, IKE packets with a certificate run code as root where a policy uses RSA signatures (CVE-2026-102182). On SRX, crafted packets do the same through a GRE tunnel (CVE-2026-33792), or crash forwarding with Secure Vector Routing (CVE-2026-101950). The others need a VPN peer (CVE-2026-102084, ADVPN) or control over a server or an answer the firewall trusts: Security Intelligence feeds (CVE-2026-102062, CVE-2026-101997), custom URL feeds (CVE-2026-102037) and the anti-spam list's DNS answers (CVE-2026-101955). Most are fixed in 23.2R2-S7.7, 23.4R2-S8.13, 24.2R2-S5.5, 24.4R2-S5, 25.2R2-S2, 25.4R1-S3 and 26.2R1-S2. Juniper rebuilt releases of 23.2, 23.4 and 24.2 under the same name, so compare the whole number. Junos OS Evolved has other builds for two of them: 23.4R2-S8.11-EVO and 24.2R2-S5.6-EVO. On the watchlist as critical flaws in a vendor engine that need no login. Versions are from the CVE records; Juniper's portal does not open from here. No exploitation is reported.",
+     "trackers": []
+    },
+    {
+     "name": "PTX routers: anomaly detection reachable from outside",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-21902"
+     ],
+     "note": "Critical (9.3 in CVSS 4.0), no login. On PTX routers with Junos OS Evolved 25.4, a service meant for internal use answers on the network and lets anyone run code as root. Fixed in 25.4R1-S1-EVO and 25.4R2-EVO. Versions are from the CVE record. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2025,
      "cves": [
@@ -12512,14 +13274,14 @@
     }
    ],
    "kev": 7,
-   "assertions": 4,
-   "products": 1,
-   "stated": 1,
+   "assertions": 36,
+   "products": 2,
+   "stated": 2,
    "vex": true,
-   "contains": 4,
+   "contains": 36,
    "in_range": 0,
    "verdicts": {
-    "fixed": 4
+    "fixed": 36
    },
    "exploitation": {
     "exploited": 1
@@ -12539,6 +13301,16 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Hardening release of September 2026",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-20274",
+      "CVE-2026-20279"
+     ],
+     "note": "Critical (9.8 each), no login. Two CVEs that each stand for a group of flaws Cisco found in its own review: the handling of memory and other resources (CVE-2026-20274) and access control (CVE-2026-20279). Fixed in 26.2.2 and 26.3.1; older releases get about 16 single updates (SMUs) each. Cisco knows of no attack.",
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2022,
@@ -12563,14 +13335,14 @@
     }
    ],
    "kev": 6,
-   "assertions": 7,
+   "assertions": 8,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 7,
+   "contains": 8,
    "in_range": 0,
    "verdicts": {
-    "fixed": 7
+    "fixed": 8
    },
    "exploitation": {
     "exploited": 1
@@ -12648,6 +13420,28 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Takeover without a login in four products",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-6516",
+      "CVE-2026-12571",
+      "CVE-2025-11250",
+      "CVE-2026-11374"
+     ],
+     "note": "Critical by the CVE records (9.0 to 10.0), no login. ADAudit Plus runs code through its agents' interface (CVE-2026-6516, fixed in 8606). DDI Central gives an account away through the password reset (CVE-2026-12571, 6201). ADSelfService Plus skips the login (CVE-2025-11250, 6519). CVE-2026-11374 lets an attacker guess single sign-on tickets, only where ADSelfService Plus, RecoveryManager Plus, M365 Manager Plus or ADAudit Plus is part of AD360. Zoho rates this one and CVE-2026-12571 high. No exploitation is reported.",
+     "trackers": []
+    },
+    {
+     "name": "Logon screen client and a key in the installer",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-74849",
+      "CVE-2026-86708"
+     ],
+     "note": "Critical by the CVE records (9.8 and 10.0), but narrower than that. CVE-2026-74849 is in the client that ADSelfService Plus adds to the Windows logon screen: whoever can use that screen runs code as SYSTEM. Zoho rates it high; fixed in 7001. CVE-2026-86708 is a Google Cloud key in the installer of Applications Manager, which opens the vendor's cloud project for push notifications, not the customer's server. Fixed in 182300, 181104 to 181109 and 182001 to 182009. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2022,
      "cves": [
@@ -12691,15 +13485,15 @@
     }
    ],
    "kev": 9,
-   "assertions": 30,
-   "products": 23,
-   "stated": 23,
+   "assertions": 39,
+   "products": 29,
+   "stated": 29,
    "vex": true,
-   "contains": 11,
+   "contains": 20,
    "in_range": 0,
    "verdicts": {
     "not_affected": 19,
-    "fixed": 11
+    "fixed": 20
    },
    "exploitation": {
     "exploited": 3
@@ -12806,6 +13600,25 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "VPN certificate heap overflow (sk1000118)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-85103"
+     ],
+     "note": "Critical (9.8), no login. A certificate sent during VPN setup runs code on gateways and management servers. VulnCheck wrote an exploit in November 2026 that gives a root shell on gateways with Remote Access VPN, and hasn't published it. VulnCheck has the flaw on its list of exploited flaws since 25 September 2026, and says that this rests on the European Union's database. That database alone doesn't count here (Ben's decision of 30 December 2026), so no exploitation level is set. Not in CISA KEV. Affected are R82.10 up to Jumbo Hotfix Take 43, R82 up to Take 125 and R81.20 up to Take 165.",
+     "trackers": []
+    },
+    {
+     "name": "Management server taken over without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-91843",
+      "CVE-2026-62144"
+     ],
+     "note": "Critical, no login, for whoever reaches the management server. CVE-2026-91843 (9.8, sk1000155) overflows a buffer while somebody logs in, on Security Management and Log Servers, and runs code as root. CVE-2026-62144 (sk185152, scored 9.1 by CISA) runs administrators' commands, possibly on the managed gateways too, where no firewall protects the server or Trusted Clients isn't restricted. Versions are from the CVE records; Check Point's pages show no text from here. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -12833,14 +13646,14 @@
     }
    ],
    "kev": 6,
-   "assertions": 16,
+   "assertions": 22,
    "products": 7,
    "stated": 7,
    "vex": true,
-   "contains": 14,
+   "contains": 20,
    "in_range": 0,
    "verdicts": {
-    "fixed": 14,
+    "fixed": 20,
     "not_affected": 2
    },
    "exploitation": {
@@ -12907,6 +13720,19 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Administrator rights through the system REST APIs",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-4052",
+      "CVE-2026-1728",
+      "CVE-2025-11969",
+      "CVE-2025-15039",
+      "CVE-2024-4457"
+     ],
+     "note": "Five flaws. The records score the first four 9.4 and 9.8 as needing no login, but WSO2 describes attackers with a low-privileged account or token for three of them: they reach the administrators' REST APIs (CVE-2026-1728, CVE-2025-11969), also after registering themselves where Identity Server is the key manager and shares its database (CVE-2026-4052). CVE-2025-15039 lets somebody who passes the first step of a login skip the later ones where an adaptive script defines them in a certain way. CVE-2024-4457 runs code for an administrator of the Management Console; WSO2 rates it medium (6.4), CISA critical (9.1). Fixed by update level, which needs a subscription; for three of them WSO2 also links a public fix. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -12925,12 +13751,15 @@
     }
    ],
    "kev": 2,
-   "assertions": 0,
-   "products": 0,
-   "stated": 0,
-   "contains": 0,
+   "assertions": 28,
+   "products": 10,
+   "stated": 10,
+   "vex": true,
+   "contains": 28,
    "in_range": 0,
-   "verdicts": {},
+   "verdicts": {
+    "fixed": 28
+   },
    "exploitation": {}
   },
   {
@@ -13351,6 +14180,17 @@
    ],
    "incidents": [
     {
+     "name": "Kernel memory corruption and a Java path traversal (June and August 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-34265",
+      "CVE-2026-27671",
+      "CVE-2026-40128"
+     ],
+     "note": "Critical (9.8, 9.8 and 9.0), no login. Two corrupt memory in the ABAP kernel, through the DIAG protocol that SAP GUI speaks (CVE-2026-34265, note 3714806, August) and through RFC (CVE-2026-27671, note 3717897, June). CVE-2026-40128 includes files of the attacker's choice in AS Java 7.50 and is harder to exploit (note 3727078, June). Versions are from the CVE records; the notes need an SAP login. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
      "year": 2026,
      "cves": [
@@ -13434,14 +14274,14 @@
     }
    ],
    "kev": 13,
-   "assertions": 14,
-   "products": 7,
-   "stated": 7,
+   "assertions": 17,
+   "products": 9,
+   "stated": 9,
    "vex": true,
-   "contains": 14,
+   "contains": 17,
    "in_range": 0,
    "verdicts": {
-    "fixed": 14
+    "fixed": 17
    },
    "exploitation": {
     "exploited": 4
@@ -18962,6 +19802,16 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Code execution and impersonation without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-6875",
+      "CVE-2025-12420"
+     ],
+     "note": "Critical (9.5 and 9.3 in CVSS 4.0), no login. CVE-2026-6875 leaves the script sandbox in certain circumstances. CVE-2025-12420 acts as another user through the Virtual Agent API and Now Assist AI Agents apps, which have to be installed. ServiceNow updated its hosted instances; self-hosted customers install the update. No exploitation is reported in the CVE records.",
+     "trackers": []
+    },
+    {
      "name": "Unauthenticated sandbox escape",
      "year": 2026,
      "cves": [
@@ -18989,14 +19839,14 @@
     }
    ],
    "kev": 3,
-   "assertions": 4,
-   "products": 1,
-   "stated": 1,
+   "assertions": 7,
+   "products": 3,
+   "stated": 3,
    "vex": true,
-   "contains": 4,
+   "contains": 7,
    "in_range": 0,
    "verdicts": {
-    "fixed": 4
+    "fixed": 7
    },
    "exploitation": {
     "exploited": 1
@@ -20164,6 +21014,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Path traversal (APSB26-68)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-48313"
+     ],
+     "note": "Critical (9.3), no login. An attacker reads any file and writes some. Affected are ColdFusion 2025 up to Update 9 and 2023 up to Update 20, by the CVE record; Adobe's bulletin does not open from here. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -20212,14 +21071,14 @@
     }
    ],
    "kev": 16,
-   "assertions": 17,
+   "assertions": 18,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 17,
+   "contains": 18,
    "in_range": 0,
    "verdicts": {
-    "fixed": 17
+    "fixed": 18
    },
    "exploitation": {
     "exploited": 1
@@ -22065,6 +22924,25 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Stolen recovery codes",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-124020",
+      "CVE-2026-124021"
+     ],
+     "note": "Critical (9.2 each in CVSS 4.0), no login. The link for a new password is built from a header that the attacker controls, so the recovery code goes to them as soon as the owner or a mail scanner opens the link (CVE-2026-124020). The same code is accepted by the administration API on port 2304, which adds a scheduled command (CVE-2026-124021). Both end in a shell as one hosting account, and the attacker has to know its name and mail address. Port 2304 is shut by the standard firewall rules, so the second flaw counts only where it was opened. VulnCheck published the method on 16 November 2026. Fixed in 1.30.6. No exploitation is reported.",
+     "trackers": []
+    },
+    {
+     "name": "SQL injection on the user login page",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-57517"
+     ],
+     "note": "Critical (9.3 in CVSS 4.0), no login; the attacker has to know a hosting account's name. The query runs as the database's root user, which can write files and so run code. Exploit code is public. The record says fixed in 0.9.8.1225. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2025,
      "cves": [
@@ -22080,14 +22958,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 3,
+   "assertions": 5,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 3,
+   "contains": 5,
    "in_range": 0,
    "verdicts": {
-    "fixed": 3
+    "fixed": 5
    },
    "exploitation": {
     "exploited": 1
@@ -22453,6 +23331,16 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Web interface open without a login",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-107656",
+      "CVE-2026-26083"
+     ],
+     "note": "Critical (9.6 and 9.8 by Fortinet's advisories), no login. Crafted HTTP requests get past the login (CVE-2026-107656, October 2026) or run commands because a check is missing (CVE-2026-26083, May 2026). Fixed in 5.0.7 and 4.4.10, and in 5.0.2 and 4.4.9. Fortinet's scores say that functional exploit code exists. Fortinet's advisories say that none of them is known to be exploited.",
+     "trackers": []
+    },
+    {
      "name": "JRPC login bypass (FG-IR-26-112)",
      "year": 2026,
      "cves": [
@@ -22477,14 +23365,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 5,
-   "products": 1,
-   "stated": 1,
+   "assertions": 10,
+   "products": 3,
+   "stated": 3,
    "vex": true,
-   "contains": 5,
+   "contains": 10,
    "in_range": 0,
    "verdicts": {
-    "fixed": 5
+    "fixed": 10
    },
    "exploitation": {
     "exploited": 1
@@ -22759,6 +23647,17 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Triofox server agent open on port 7878",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-8364",
+      "CVE-2026-8363",
+      "CVE-2026-8362"
+     ],
+     "note": "Critical (9.8 each), no login. The Triofox server agent takes requests on port 7878 from anyone (CVE-2026-8364), and long paths overflow two of its libraries (CVE-2026-8362, CVE-2026-8363). Tenable published requests that read and change settings through CVE-2026-8364, and files too where Personal Home Drive is on, and requests that crash the agent through the other two. The records name versions before 17.3.10565.57509 and only Triofox, not CentreStack. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2025,
      "cves": [
@@ -22778,14 +23677,14 @@
     }
    ],
    "kev": 4,
-   "assertions": 6,
+   "assertions": 8,
    "products": 2,
    "stated": 2,
    "vex": true,
-   "contains": 6,
+   "contains": 8,
    "in_range": 0,
    "verdicts": {
-    "fixed": 6
+    "fixed": 8
    },
    "exploitation": {
     "exploited": 2
@@ -25154,6 +26053,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "SSH login with half of the key",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-67276"
+     ],
+     "note": "Critical (9.2 in CVSS 4.0), no login. Whoever knows a user's name and the public half of that user's RSA key can log in over SSH as that user. One of six flaws that CERT Polska published on 5 September 2026. The attacks it reports combine two others, CVE-2026-67279 and CVE-2026-86060 (both in CISA KEV); only the European Union's list names this one as exploited, and that alone doesn't count here. Fixed in 7.23.4 and 7.24.2. By the record only 7.x has it; MikroTik also names 6.49.21 as fixed.",
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2026,
      "cves": [
@@ -25185,14 +26093,14 @@
     }
    ],
    "kev": 5,
-   "assertions": 6,
+   "assertions": 7,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 5,
+   "contains": 6,
    "in_range": 0,
    "verdicts": {
-    "fixed": 5,
+    "fixed": 6,
     "unknown": 1
    },
    "exploitation": {
@@ -28529,6 +29437,15 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "vBulletin2Shell",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-137330"
+     ],
+     "note": "Critical (9.3 in CVSS 4.0), no login. One request with a crafted attachment tag runs PHP functions or system commands as the web server. The finder has published how it works. Fixed in 6.2.2, 6.2.3 and 6.2.4, each with Patch Level 1; older versions have to move to 6.2.4. Until then, block requests to ajax/render/contententry_editor, also as a routestring. No exploitation is reported.",
+     "trackers": []
+    },
+    {
      "name": "Protected methods open to visitors",
      "year": 2025,
      "cves": [
@@ -28563,14 +29480,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 7,
+   "assertions": 8,
    "products": 2,
    "stated": 2,
    "vex": true,
-   "contains": 7,
+   "contains": 8,
    "in_range": 0,
    "verdicts": {
-    "fixed": 6,
+    "fixed": 7,
     "affected": 1
    },
    "exploitation": {
@@ -31140,6 +32057,48 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Requests passed on, and pages shown without the check (May 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-44578",
+      "CVE-2026-44573"
+     ],
+     "note": "High (8.6 and 7.5), no login. CVE-2026-44578: a self-hosted server sends requests to addresses of the attacker's choice through a WebSocket upgrade. CVE-2026-44573: a check in the middleware is skipped for page data, in applications that use the Pages Router with i18n. Fixed in 15.5.16 and 16.2.5.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-44578"
+       ],
+       "ranges": [
+        {
+         "introduced": "13.4.13",
+         "fixed": "15.5.16"
+        },
+        {
+         "introduced": "16.0.0",
+         "fixed": "16.2.5"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-44573"
+       ],
+       "ranges": [
+        {
+         "introduced": "12.2.0",
+         "fixed": "15.5.16"
+        },
+        {
+         "introduced": "16.0.0",
+         "fixed": "16.2.5"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Middleware authorization bypass (CISA KEV)",
      "year": 2025,
      "cves": [
@@ -31298,6 +32257,32 @@
    ],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Token login with something that is no token",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-114509"
+     ],
+     "note": "Critical (9.2 in CVSS 4.0), no login. An application that uses the simple token guard and MySQL or MariaDB can take a crafted value for some user's token. Sanctum and Passport are not named. Fixed in 12.68.0 and 13.29.0.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-114509"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "12.68.0"
+        },
+        {
+         "introduced": "13.0.0",
+         "fixed": "13.29.0"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2018,
@@ -31795,6 +32780,32 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Code execution through invokefunction",
+     "year": 2026,
+     "cves": [
+      "CVE-2018-25270"
+     ],
+     "note": "Critical (9.3 in CVSS 4.0), no login. An exploit of December 2018 that got its own number only in April 2026; it calls functions through the route, as the already listed CVE-2018-20062 does. The record names 5.0.23 and 5.1.31 alone and no fixed version.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2018-25270"
+       ],
+       "ranges": [
+        {
+         "introduced": "5.0.23",
+         "last_affected": "5.0.23"
+        },
+        {
+         "introduced": "5.1.31",
+         "last_affected": "5.1.31"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Older code execution flaws with new CVE numbers",
      "year": 2026,
      "cves": [
@@ -32181,6 +33192,28 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Commands from the network configuration file",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-50289"
+     ],
+     "note": "High (8.7 in CVSS 4.0). On Linux, networkInterfaces() puts a path from /etc/network/interfaces into a shell command. The attacker has to be able to change that file, or a product has to let users write to it. Fixed in 5.31.7.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-50289"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "5.31.7"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2021,
      "cves": [
@@ -32212,7 +33245,7 @@
    "stated": 8,
    "vex": true,
    "contains": 21,
-   "in_range": 0,
+   "in_range": 2,
    "verdicts": {
     "present": 19,
     "not_affected": 1,
@@ -32287,6 +33320,90 @@
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Code execution through the login page",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-56705"
+     ],
+     "note": "Critical (9.3 in CVSS 4.0), no login to Adminer. With PHP's driver for Microsoft SQL Server, the server field of the login page can hold extra connection options, and one of them writes a file that then runs as PHP. Fixed in 5.4.3.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-56705"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "5.4.3"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
+     "name": "Files written and deleted after a login, and a lockout",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-109347",
+      "CVE-2026-56703",
+      "CVE-2026-145605",
+      "CVE-2026-56702",
+      "CVE-2026-34968",
+      "CVE-2026-25892"
+     ],
+     "note": "High (7.1 to 8.6 in CVSS 4.0, and 7.5). Somebody who is signed in to SQLite through Adminer can write a PHP file and run it, in three ways (CVE-2026-56703, CVE-2026-109347, CVE-2026-145605), or delete files (CVE-2026-34968). CVE-2026-56702 needs the AdminerFileUpload plugin. CVE-2026-25892 needs no login: one request makes every page fail. 6.3.1 fixes all of them.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-145605"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "6.3.1"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-109347"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "6.1.1"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-56703",
+        "CVE-2026-56702",
+        "CVE-2026-34968"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "5.4.3"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-25892"
+       ],
+       "ranges": [
+        {
+         "introduced": "4.6.2",
+         "fixed": "5.4.2"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "Exploited flaws (CISA KEV)",
      "year": 2021,
@@ -41000,7 +42117,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 3000,
+   "assertions": 3256,
    "latest": "2026-12-31",
    "fv": "community",
    "dp": [
