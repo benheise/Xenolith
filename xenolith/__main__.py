@@ -625,6 +625,18 @@ def cmd_notable(args) -> int:
     return 0 if n["articles"] or n["sighted"] or n["records"] else 2
 
 
+def cmd_tea(args) -> int:
+    """Show what a vendor's Transparency Exchange API server offers (sources/tea.py). It changes nothing."""
+    from .fetch import FetchError
+    from .sources import tea
+    try:
+        tea.show(args.what)
+    except FetchError as e:
+        print(f"tea: {e}")
+        return 1
+    return 0
+
+
 def cmd_sweep(args) -> int:
     """List older flaws with a public exploit that are neither on the watchlist nor candidates (sweep.py). Leads only."""
     from datetime import date, timedelta
@@ -1176,6 +1188,9 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--days", type=int, default=2, choices=range(1, 31), metavar="DAYS",
                    help="look back DAYS days (1 to 30; default 2)")
     n.set_defaults(fn=cmd_notable)
+    te = sub.add_parser("tea", help="show what a vendor's Transparency Exchange API server offers")
+    te.add_argument("what", help="the vendor's domain (trust.example.com), or a product's identifier (tei://...)")
+    te.set_defaults(fn=cmd_tea)
     sw = sub.add_parser("sweep", help="list older flaws with a public exploit that are neither on the watchlist nor in candidates.yaml")
     sw.add_argument("--since", help="publication date to go back to (default: a year ago)")
     sw.add_argument("--all", action="store_true", help="also list those in products that are not on the watchlist")
