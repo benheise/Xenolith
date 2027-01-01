@@ -48,6 +48,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Iterable
 from urllib.parse import unquote, urljoin, urlsplit
 
 import yaml
@@ -56,7 +57,7 @@ from .. import fetch
 from ..catalog import Catalog, normalize_name
 from ..model import make_assertion, slug
 from ..versions import is_distro_version
-from . import sboms
+from . import sboms, tea
 from .community_sbom import STATEMENT_CONFIDENCE
 
 SOURCE_ID = "notices"
@@ -1080,10 +1081,15 @@ def extract(body: bytes, content_type: str, url: str) -> tuple[list[dict], list[
 
 def extract_members(body: bytes, pattern: str) -> tuple[list[dict], list[str], str, bool]:
     """extract() over the matching files of an archive, united: (components, extractors, kind, whether they are SBOMs)."""
+    return unite(sboms.members(body, pattern))
+
+
+def unite(files: Iterable[tuple[str, bytes]]) -> tuple[list[dict], list[str], str, bool]:
+    """extract() over several files, (name, contents) each, as one list."""
     seen: dict[tuple[str, str], dict] = {}
     used: dict[str, None] = {}
     kinds, are_sboms = set(), False
-    for name, data in sboms.members(body, pattern):
+    for name, data in files:
         comps, via, kind = extract(data, "", name)
         used.update(dict.fromkeys(via))
         kinds.add(kind)
@@ -1527,6 +1533,8 @@ def rule_start(rule: dict) -> str:
         return rule.get("index") or apple.RELEASES_URL
     if rule.get("type") == "git_tags":
         return f"https://github.com/{rule['repo']}/tags"
+    if rule.get("type") == "tea":
+        return f"https://{rule.get('domain') or (str(rule.get('tei')).split('/') + ['', ''])[2]}/.well-known/tea"
     return rule.get("index") or rule.get("versions_url") or ""
 
 
@@ -1571,13 +1579,14 @@ def load_registry(path: Path, *, discover_docs: bool = True, log=print) -> list[
                              else sboms.discover_container_image(rule, log=log) if kind == "container_image"
                              else sboms.discover_git_tags(rule, _exists, log=log) if kind == "git_tags"
                              else sboms.discover_package_repo(rule, log=log) if kind == "package_repo"
+                             else tea.discover(rule, log=log) if kind == "tea"
                              else discover(rule, log=log))
                 for d in found:
                     d = {**d, **{k: rule[k] for k in ("render", "member") if rule.get(k)}}
                     docs.setdefault(d["url"], {**d, **doc_provenance(d, rule)})
             except Exception as e:  # noqa: BLE001 - one page with an odd answer must not stop the others
                 what = e if isinstance(e, fetch.FetchError) else f"{type(e).__name__}: {e}"
-                log(f"  ! discovery failed for {rule.get('index') or rule.get('versions_url') or rule.get('repo') or rule.get('supplier')}: {what}")
+                log(f"  ! discovery failed for {rule.get('index') or rule.get('versions_url') or rule.get('repo') or rule.get('domain') or rule.get('supplier')}: {what}")
     return list(docs.values())
 
 
@@ -1638,8 +1647,9 @@ def infer_provenance(url: str, supplier: str, cfg: dict) -> dict:
 
 
 def write_inventory(path: Path, inv: dict) -> None:
+    data = (json.dumps(inv, ensure_ascii=False, indent=0, sort_keys=True) + "\n").encode("utf-8")       # before the old file is touched
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(inv, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_bytes(data)
 
 
 def stamp_inventories(registry_path: Path, data_dir: Path, docs: list[dict] | None = None, log=print) -> int:
@@ -1675,7 +1685,7 @@ def stamp_inventories(registry_path: Path, data_dir: Path, docs: list[dict] | No
 
 
 def inventory_path(data_dir: Path, doc: dict) -> Path:
-    h = hashlib.sha1(doc["url"].encode()).hexdigest()[:8]
+    h = hashlib.sha1(doc.get("key", doc["url"]).encode()).hexdigest()[:8]
     name = f"{slug(doc['product'])}--{slug(doc.get('version') or 'all')}--{h}.json"
     return data_dir / "notices" / slug(doc["supplier"]) / name
 
@@ -1699,24 +1709,29 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
         return {k: d[k] for k in ("release", "until") if d.get(k)}
 
     def due(d):
-        st = state.get(d["url"])
-        return st is None or st.get("fetched", "") < cutoff or outdated(st) or st.get("setting", {}) != setting(d) \
+        st = state.get(d.get("key", d["url"]))
+        # A release's BOMs arrive on a TEA server one after the other, so that one is asked every day.
+        return st is None or st.get("fetched", "") < (today.isoformat() if d.get("tea") is not None else cutoff) or outdated(st) or st.get("setting", {}) != setting(d) \
             or not inventory_path(data_dir, d).exists() and st.get("status") == "ok"
 
     todo = [d for d in docs if due(d)]
-    todo.sort(key=lambda d: state.get(d["url"], {}).get("fetched", ""))   # never-fetched first
+    todo.sort(key=lambda d: state.get(d.get("key", d["url"]), {}).get("fetched", ""))   # never-fetched first
     stats = {"documents": len(docs), "due": len(todo), "fetched": 0, "parsed": 0, "unchanged": 0,
              "empty": 0, "errors": 0}
     for d in todo[:max_fetch]:
         url = d["url"]
+        key = d.get("key", url)
         inline = d.get("components")        # discovery that already produced the component list (Apple)
-        rendered, digest = False, ""
+        rendered, digest, parts = False, "", []
         if inline is not None:
             body, ctype = json.dumps(inline, sort_keys=True).encode(), "application/json"
         else:
             try:
                 if d.get("render"):
                     body, ctype, rendered = _get_rendered(url)
+                elif d.get("tea") is not None:
+                    parts = tea.boms(url, d["tea"], log=log)
+                    body, ctype = b"", "application/json"
                 elif d.get("image"):
                     (body, digest), ctype = sboms.attached_sbom(d["image"]), "application/json"
                 else:
@@ -1728,20 +1743,28 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
             except Exception as e:  # noqa: BLE001 - nor one bad answer the crawl
                 stats["errors"] += 1
                 what = str(e) if isinstance(e, fetch.FetchError) else f"{url}: {type(e).__name__}: {e}"
-                state[url] = {**state.get(url, {}), "fetched": today.isoformat(), "status": "error", "error": what[:200]}
+                state[key] = {**state.get(key, {}), "fetched": today.isoformat(), "status": "error", "error": what[:200]}
                 log(f"  ! {what}")
                 continue
         stats["fetched"] += 1
         # A rendered page's markup carries per-load tokens; its text is what stays put.
         sha = hashlib.sha256(html_to_text(body.decode("utf-8")).encode("utf-8") if rendered else body).hexdigest()
+        if parts:       # one BOM is the document; of several, what is hashed is the list of their hashes
+            hashes = [hashlib.sha256(b.body).hexdigest() for b in parts]
+            sha = hashes[0] if len(parts) == 1 else hashlib.sha256("".join(h + "\n" for h in sorted(hashes)).encode()).hexdigest()
         inv = inventory_path(data_dir, d)
-        if state.get(url, {}).get("sha") == sha and inv.exists() and not outdated(state[url]) and state[url].get("setting", {}) == setting(d):
-            state[url].update(fetched=today.isoformat())
+        if state.get(key, {}).get("sha") == sha and inv.exists() and not outdated(state[key]) and state[key].get("setting", {}) == setting(d):
+            state[key].update(fetched=today.isoformat())
             stats["unchanged"] += 1
             continue
         try:
             if inline is not None:
                 comps, used, kind, sbom = inline, list(d.get("via") or ["inline"]), d.get("kind", "inline"), False
+            elif parts:
+                for b in parts:         # one that can't be read would leave a hole in the list
+                    if not is_sbom(b.body) or not extract(b.body, "application/json", "bom.json")[0]:
+                        raise ValueError(f"no components in {b.url}")
+                comps, used, kind, sbom = unite((f"{b.name}.json", b.body) for b in parts)
             elif d.get("member"):
                 comps, used, kind, sbom = extract_members(body, d["member"])
             elif setting(d):
@@ -1755,23 +1778,34 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
                 sbom = kind in ("sbom", "text") and is_sbom(body)
         except Exception as e:  # noqa: BLE001 - one bad document must not stop the crawl
             stats["errors"] += 1
-            state[url] = {"fetched": today.isoformat(), "status": "error", "error": f"parse: {e}"[:200], "sha": sha}
+            state[key] = {"fetched": today.isoformat(), "status": "error", "error": f"parse: {e}"[:200], "sha": sha}
             log(f"  ! parse failed {url}: {e}")
+            continue
+        try:
+            if comps:
+                write_inventory(inv, {
+                    "supplier": d["supplier"], "product": d["product"], "version": d.get("version", ""),
+                    "url": url, "retrieved": today.isoformat(), "sha256": sha, "kind": kind,
+                    "extractors": used, "components": comps,
+                    "found_via": d.get("found_via", "hand-listed"), "discovery_path": d.get("discovery_path", []),
+                    **({"rendered": True} if rendered else {}),
+                    **({"evidence": "vendor-sbom"} if sbom else {"evidence": d["evidence"]} if d.get("evidence") else {}),
+                    **({"parts": [{"name": b.name, "url": b.url, "sha256": h} for b, h in zip(parts, hashes)]} if parts else {}),
+                    **({"artifact": d["image"], "artifact_sha256": digest.removeprefix("sha256:")} if d.get("image") else {}),
+                })
+                if "key" in d:              # the same release under the name it had before
+                    for old in inv.parent.glob(f"*--{inv.stem.rsplit('--', 1)[1]}.json"):
+                        if old != inv:
+                            old.unlink()
+        except (OSError, ValueError) as e:  # a name or a text that can't be written is that document's problem
+            stats["errors"] += 1
+            state[key] = {"fetched": today.isoformat(), "status": "error", "error": f"write: {type(e).__name__}"}
+            log(f"  ! {key[:200]}: not written, {type(e).__name__}")
             continue
         status = "ok" if comps else "empty"
         stats["parsed" if comps else "empty"] += 1
-        state[url] = {"fetched": today.isoformat(), "status": status, "sha": sha, "n": len(comps),
+        state[key] = {"fetched": today.isoformat(), "status": status, "sha": sha, "n": len(comps),
                       "via": used, "kind": kind, **({"setting": setting(d)} if setting(d) else {}), **({"rendered": True} if rendered else {}), **({"reader": READERS[kind]} if kind in READERS else {})}
-        if comps:
-            write_inventory(inv, {
-                "supplier": d["supplier"], "product": d["product"], "version": d.get("version", ""),
-                "url": url, "retrieved": today.isoformat(), "sha256": sha, "kind": kind,
-                "extractors": used, "components": comps,
-                "found_via": d.get("found_via", "hand-listed"), "discovery_path": d.get("discovery_path", []),
-                **({"rendered": True} if rendered else {}),
-                **({"evidence": "vendor-sbom"} if sbom else {"evidence": d["evidence"]} if d.get("evidence") else {}),
-                **({"artifact": d["image"], "artifact_sha256": digest.removeprefix("sha256:")} if d.get("image") else {}),
-            })
         log(f"  {d['supplier']} {d['product']} {d.get('version', '')}: {len(comps)} components via {', '.join(used) or 'nothing'}")
     stats["remaining"] = max(0, len(todo) - max_fetch)
     state_path.parent.mkdir(parents=True, exist_ok=True)
