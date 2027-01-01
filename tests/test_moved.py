@@ -127,7 +127,8 @@ class Census:
         monkeypatch.setattr(self.tool, "ROOT", path)
         for folder in ("xenolith", "catalog"):
             shutil.copytree(ROOT / folder, path / folder, ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copy(ROOT / ".gitignore", path)
+        for name in (".gitignore", "DATA_LICENSE.md"):
+            shutil.copy(ROOT / name, path)
         write_ndjson(path / "data" / "assertions" / "a.ndjson", [make_assertion(
             component="openjdk", supplier="Acme", product="Shown", cves={}, status="present", evidence="tracker", source="x",
             source_url="https://example.com/", updated="2026-01-01")])
