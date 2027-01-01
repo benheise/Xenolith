@@ -216,11 +216,20 @@ def _table_rows(tables: list[list[list[str]]]) -> list[tuple[str, str]]:
     return out
 
 
-def of_release(html: str, column: str, release: str) -> str:
+def until(html: str, heading: str) -> str:
+    """The page up to the heading (a regular expression) under which another product's tables begin."""
+    m = re.search(heading, html)
+    if not m:
+        raise ValueError(f"nothing on the page matches until: {heading}")
+    return html[:m.start()]
+
+
+def of_release(html: str, column: str, release: str, log=lambda line: None) -> str:
     """One release's rows of a page whose tables list several releases of a product together: a table with a `column` names
     in it, one below the other, the releases that have the row's component. The component's version is the end of its name or
-    the line below it. Where a row has as many components as releases ("ICU 62.1" and "ICU 65.1" beside "19c" and "21c"),
-    each belongs to one. Other tables are left out."""
+    the line below it. Where a row has one component in as many versions as releases ("ICU 65.1" and "ICU 62.1" beside "19c"
+    and "21c"), each belongs to one. Other tables are left out. A row that names no release or no component is left out and
+    logged; one that can be read in two ways, and a page without a row for the release, are errors."""
     p = _Tables()
     p.feed(html)
     found = []
@@ -230,12 +239,15 @@ def of_release(html: str, column: str, release: str) -> str:
             low = [" ".join(c.lower().split()) for c in row]
             if column.lower() in low:
                 at, name = low.index(column.lower()), next((i for i, c in enumerate(low) if c in NAME_HEADERS), None)
+                if name is None:
+                    raise ValueError(f"a table with the column {column!r} has none for the component")
+                width = len(row)
                 continue
-            if at is None or name is None or len(row) <= max(at, name):
+            if at is None:
                 continue
-            releases = [line.lstrip("> ") for line in row[at].split("\n")]
-            if release not in releases:
-                continue
+            if len(row) != width:
+                raise ValueError(f"a row has {len(row)} cells and its table's header {width}: {' | '.join(row)[:80]}")
+            releases = [x for line in row[at].split("\n") for part in line.split(",") if (x := part.strip("> ").casefold())]
             parts: list[list[str]] = []
             for line in re.sub(r"[^\S\n]*<[^>]+>[^\S\n]*", " ", row[name]).split("\n"):
                 line = line.strip()
@@ -244,15 +256,33 @@ def of_release(html: str, column: str, release: str) -> str:
                 elif line:
                     m = re.match(r"(?P<name>.*\S)\s+(?P<version>v?\d+(?:\.\d\S*)+|\d{8})$", line)
                     parts.append([m["name"], m["version"]] if m else [line, ""])
-            found += [parts[releases.index(release)]] if len(parts) == len(releases) > 1 else parts
+            if not releases or not parts:
+                log(f"  ? left out, no {'component' if releases else 'release'}: {' | '.join(' '.join(c.split()) for c in row)[:100]}")
+                continue
+            if "all" not in releases and release.casefold() not in releases:
+                continue
+            first = min((part[0].casefold() for part in parts), key=len)
+            if len(parts) > 1 and len(releases) > 1 and all(part[0].casefold().startswith(first) for part in parts):   # ICU, ICU4c
+                if len(parts) != len(releases):
+                    raise ValueError(f"{len(parts)} versions of {parts[0][0]} beside {len(releases)} releases")
+                parts = [parts[releases.index(release.casefold())]]
+            # GoldenGate has PostgreSQL's client interfaces, not the server that the name stands for.
+            if any("APIs from the following product are included" in " ".join(c.split()) for c in row):
+                parts = [[f"{n} (APIs)", v] for n, v in parts]
+            found += parts
+    if not found:
+        raise ValueError(f"no row for release {release} in a column {column!r}")
     cell = "<td>{}</td>".format
     return "<table><tr><td>Component</td><td>Version</td></tr>" + "".join(
         "<tr>" + "".join(cell(htmllib.escape(x)) for x in part) + "</tr>" for part in found) + "</table>"
 
 
 def _split_versions(cell: str) -> list[str]:
-    """BMC lists the versions of a component that a product has one below the other. Other lines go on in the next one."""
+    """BMC lists the versions of a component that a product has one below the other, Oracle with commas ("2.10.0, 2.11.2").
+    Other lines go on in the next one."""
     lines = cell.split("\n")
+    if re.fullmatch(r"v?\d+\.\d[\w.\-+]*(?:,\s*v?\d+\.\d[\w.\-+]*)+", cell.strip()):
+        return re.split(r",\s*", cell.strip())
     return lines if all(re.match(r"[v^~=]?\d", line) for line in lines) else [" ".join(lines)]
 
 
@@ -1665,9 +1695,12 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
     def outdated(st: dict) -> bool:
         return st.get("status") == "ok" and st.get("reader", 1) < READERS.get(st.get("kind"), 1)
 
+    def setting(d: dict) -> dict:       # which part of the page is this document's; kept, so that a corrected one is read again
+        return {k: d[k] for k in ("release", "until") if d.get(k)}
+
     def due(d):
         st = state.get(d["url"])
-        return st is None or st.get("fetched", "") < cutoff or outdated(st) \
+        return st is None or st.get("fetched", "") < cutoff or outdated(st) or st.get("setting", {}) != setting(d) \
             or not inventory_path(data_dir, d).exists() and st.get("status") == "ok"
 
     todo = [d for d in docs if due(d)]
@@ -1702,7 +1735,7 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
         # A rendered page's markup carries per-load tokens; its text is what stays put.
         sha = hashlib.sha256(html_to_text(body.decode("utf-8")).encode("utf-8") if rendered else body).hexdigest()
         inv = inventory_path(data_dir, d)
-        if state.get(url, {}).get("sha") == sha and inv.exists() and not outdated(state[url]):
+        if state.get(url, {}).get("sha") == sha and inv.exists() and not outdated(state[url]) and state[url].get("setting", {}) == setting(d):
             state[url].update(fetched=today.isoformat())
             stats["unchanged"] += 1
             continue
@@ -1711,8 +1744,11 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
                 comps, used, kind, sbom = inline, list(d.get("via") or ["inline"]), d.get("kind", "inline"), False
             elif d.get("member"):
                 comps, used, kind, sbom = extract_members(body, d["member"])
-            elif d.get("release"):
-                comps, used, kind = extract(of_release(body.decode("utf-8-sig", errors="replace"), **d["release"]).encode(), "text/html", url)
+            elif setting(d):
+                page = body.decode("utf-8-sig", errors="replace")
+                page = until(page, d["until"]) if d.get("until") else page
+                page = of_release(page, **d["release"], log=log) if d.get("release") else page
+                comps, used, kind = extract(page.encode(), "text/html", url)
                 sbom = False
             else:
                 comps, used, kind = extract(body, ctype, url)
@@ -1725,7 +1761,7 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
         status = "ok" if comps else "empty"
         stats["parsed" if comps else "empty"] += 1
         state[url] = {"fetched": today.isoformat(), "status": status, "sha": sha, "n": len(comps),
-                      "via": used, "kind": kind, **({"rendered": True} if rendered else {}), **({"reader": READERS[kind]} if kind in READERS else {})}
+                      "via": used, "kind": kind, **({"setting": setting(d)} if setting(d) else {}), **({"rendered": True} if rendered else {}), **({"reader": READERS[kind]} if kind in READERS else {})}
         if comps:
             write_inventory(inv, {
                 "supplier": d["supplier"], "product": d["product"], "version": d.get("version", ""),

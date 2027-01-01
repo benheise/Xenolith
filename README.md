@@ -191,7 +191,7 @@ Incident trackers are ingested from local clones: `git clone --depth 1 https://g
 - [ ] `xenolith-scan` next: run helpers from the "full" container image when Docker is available; optional blint deep mode; read-only collection from a running appliance; fingerprints for the libraries the corpus still misses (FreeType, libxml2, libxslt, OpenLDAP, Cyrus SASL, snappy)
 - [x] `catalog/fingerprints.yaml` and `python -m xenolith fingerprint`: version strings, defined symbols, version-function constants, static data and archive metadata for every watchlist component
 - [ ] Transparency Exchange API (TEA) client to collect vendor SBOMs as vendors publish them
-- [ ] More notices sources (Oracle licensing manuals, Splunk credits and JetBrains need custom handling)
+- [x] More notices sources: JetBrains, and Oracle's licensing manuals for Fusion Middleware, Enterprise Manager and GoldenGate. Splunk's credits stay out: its terms forbid automated reading
 - [x] Bulk CycloneDX/SPDX export of all inventories for GUAC or Dependency-Track ([how](#every-component-list-as-an-sbom))
 
 ## Licensing

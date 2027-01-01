@@ -587,12 +587,14 @@ discover:
     root: opnsense
 
 documents:
-  # Oracle Enterprise Manager: the appendix of its licensing manual lists every component with its version.
+  # Oracle Enterprise Manager: an appendix of its licensing manual. The 24.1 page goes on with two tables of Enterprise
+  # Manager for MySQL Database, a product of its own, which aren't read.
   - supplier: Oracle
     product: Enterprise Manager Cloud Control
     version: "24.1"
     url: https://docs.oracle.com/en/enterprise-manager/cloud-control/enterprise-manager-cloud-control/24.1/oemli/24ai-third-party-licenses-enterprise-manager.html
     found_at: https://docs.oracle.com/en/enterprise-manager/cloud-control/enterprise-manager-cloud-control/24.1/oemli/index.html
+    until: '<p class="subhead1"><span class="bold">Oracle Enterprise Manager for MySQL Database'
   - supplier: Oracle
     product: Enterprise Manager Cloud Control
     version: "13.5"

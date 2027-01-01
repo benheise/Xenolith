@@ -707,6 +707,7 @@ if __name__ == "__main__":
 
 def test_one_release_of_a_table_that_lists_several():
     """Oracle's GoldenGate manual (the layout is its, the data made up)."""
+    import pytest
     from xenolith.sources import notices
     row = "<tr>{}</tr>".format
     cells = lambda *c: row("".join(f"<td>{x}</td>" for x in c))  # noqa: E731
@@ -721,4 +722,60 @@ def test_one_release_of_a_table_that_lists_several():
         return {(c["name"], c.get("version") or "") for c in comps}
     assert of("19c") == {("Alpha Lib", "1.2.3"), ("ICU", "62.1"), ("Gamma", "")}
     assert of("21c") == {("Alpha Lib", "1.2.3"), ("ICU", "65.1"), ("studio", "0.18.1")}
-    assert of("9i") == set()
+    with pytest.raises(ValueError, match="no row for release 9i"):
+        of("9i")
+
+
+def test_rows_of_a_release_table_that_could_be_read_wrongly():
+    import pytest
+    from xenolith.sources import notices
+    head = "<tr><td>Component(s)</td><td>Release Versions</td><td>License</td></tr>"
+
+    def of(release, *rows, log=lambda line: None):
+        page = "<table>" + head + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</table>"
+        comps, _, _ = notices.extract(notices.of_release(page, "Release Versions", release, log=log).encode(), "text/html", "https://example.com/")
+        return {(c["name"], c.get("version") or "") for c in comps}
+    two = ("<p>Alpha 1.2</p><p>Beta 1.3</p>", "<p>19c</p><p>21c</p>", "")
+    assert of("19c", two) == of("21c", two) == {("Alpha", "1.2"), ("Beta", "1.3")}              # two components, not two versions of one
+    icu = ("<p>ICU 62.1</p><p>ICU4c 74.2</p>", "<p>></p><p>21c</p><p>26ai</p>", "")
+    assert of("21c", icu) == {("ICU", "62.1")} and of("26ai", icu) == {("ICU4c", "74.2")}       # an empty line isn't a release
+    assert of("19c", ("Alpha 1.2", "19C, 21c", "")) == of("19c", ("Alpha 1.2", "All", "")) == {("Alpha", "1.2")}
+    assert of("19c", ("PostgreSQL 10.5", "19c", "APIs from the following product are included PostgreSQL")) == {("PostgreSQL (APIs)", "10.5")}
+    said = []
+    assert of("19c", ("Alpha 1.2", "19c", ""), ("Beta 1.3", "", ""), ("", "19c", "Gamma"), log=said.append) == {("Alpha", "1.2")}
+    assert len(said) == 2 and "Beta" in said[0] and "Gamma" in said[1]
+    for bad in (("<p>A 1.1</p><p>A 1.2</p><p>A 1.3</p>", "<p>19c</p><p>21c</p>", ""), ("Beta 1.3", "MIT")):        # the second: a rowspan
+        with pytest.raises(ValueError):
+            of("19c", ("Alpha 1.2", "19c", ""), bad)
+
+
+def test_the_page_up_to_another_products_tables():
+    import pytest
+    from xenolith.sources import notices
+    assert notices.until("<h2>One</h2>a<h2>Two</h2>b", "<h2>Two") == "<h2>One</h2>a"
+    with pytest.raises(ValueError):
+        notices.until("<h2>One</h2>a", "<h2>Two")
+
+
+def test_versions_with_commas_between_them():
+    from xenolith.sources import notices
+    assert notices._split_versions("2.10.0, 2.11.2") == ["2.10.0", "2.11.2"]
+    for one in ("0,11.0", "1, 0, 0, 0", "1.2, patched", "2.3.1"):
+        assert notices._split_versions(one) == [one]
+
+
+def test_a_corrected_part_of_an_unchanged_page_is_read_again(tmp_path, monkeypatch):
+    from xenolith.sources import notices
+    page = b"<table><tr><td>Component</td><td>Release Versions</td></tr><tr><td>Alpha 1.2</td><td>19c</td></tr><tr><td>Beta 1.3</td><td>21c</td></tr></table>"
+    monkeypatch.setattr(notices, "_get", lambda url: (page, "text/html"))
+    reg = tmp_path / "notices.yaml"
+
+    def crawl(release):
+        reg.write_text("documents:\n  - {supplier: Acme, product: Thing, version: '1', url: 'https://example.com/a', found_at: 'https://example.com/',"
+                       f" release: {{column: Release Versions, release: {release}}}}}\n")
+        stats = notices.crawl(reg, data_dir=tmp_path, log=lambda line: None)
+        inv = next((tmp_path / "notices").rglob("*.json"))
+        return stats["parsed"], [c["name"] for c in json.loads(inv.read_text())["components"]]
+    assert crawl("19c") == (1, ["Alpha"])
+    assert crawl("19c") == (0, ["Alpha"])
+    assert crawl("21c") == (1, ["Beta"])
