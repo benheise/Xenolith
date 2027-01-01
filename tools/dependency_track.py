@@ -15,6 +15,7 @@ import csv
 import http.client
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -43,9 +44,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("folder", type=Path, help="the folder that holds index.csv")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args(argv)
-    key = os.environ.get("DTRACK_API_KEY", "")
+    key = os.environ.get("DTRACK_API_KEY", "").strip()
     if not key and not args.dry_run:
         p.error("set DTRACK_API_KEY")
+    if not re.fullmatch(r"[!-~]*", key):        # an error of urllib's would print the key
+        p.error("DTRACK_API_KEY has a character that no key has")
+    if not re.match(r"https?://[^/]", args.server):
+        p.error("the server's address starts with https:// or http://")
     sent = failed = 0
     listed = rows(args.folder)
     for row in listed:

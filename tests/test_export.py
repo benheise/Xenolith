@@ -169,10 +169,17 @@ def _findable(doc, advisories):
 @pytest.mark.parametrize("component,cve", [
     ({"name": "log4j", "version": "2.14.0"}, "CVE-2021-44228"),                 # the flaw is in log4j-core, and log4j:log4j is version 1
     ({"name": "Spring Framework", "version": "5.3.15"}, "CVE-2022-22965"),
+    ({"name": "github.com/go-git/go-git/v5", "version": "v5.16.2", "purl": "pkg:golang/github.com/go-git/go-git"}, "CVE-2026-41506"),    # X is not X/v5
     ({"name": "openssl", "version": "3.0.5", "purl": "pkg:generic/openssl"}, "CVE-2022-3602"),      # the vendor's own says nothing to a tool
 ])
 def test_a_name_leads_to_the_packages_that_have_the_advisories(names, advisories, component, cve):
     assert cve in _findable(_doc(names, advisories, [component]), advisories)
+
+
+def test_identifiers_have_no_v_where_nobody_writes_one(names, advisories):
+    zlib, git = (_doc(names, advisories, [c])["parts"][0] for c in (
+        {"name": "zlib", "version": "v1.3.1"}, {"name": "github.com/go-git/go-git/v5", "version": "v5.16.2", "purl": "pkg:golang/github.com/go-git/go-git"}))
+    assert ":zlib:1.3.1:" in zlib["cpe"] and git["purl"] == "pkg:golang/github.com/go-git/go-git/v5@v5.16.2"
 
 
 def test_the_packages_of_a_name_say_where_they_come_from(names, advisories):
@@ -268,6 +275,19 @@ def sent(data, cat, tmp_path, server, monkeypatch, capsys):
         assert "secret-key" not in said.out + said.err
         return code, said, server.got
     return run
+
+
+@pytest.mark.parametrize("server,key,said", [
+    ("https://x", "SECRET\tKEY", "no key has"), ("https://x", "SECRETKEY\u20ac", "no key has"), ("dtrack.example.com", "SECRETKEY", "starts with https://")])
+def test_upload_never_prints_the_key(monkeypatch, tmp_path, capfd, server, key, said):
+    spec = importlib.util.spec_from_file_location("dependency_track", catalog.ROOT / "tools" / "dependency_track.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    monkeypatch.setenv("DTRACK_API_KEY", key)
+    with pytest.raises(SystemExit):
+        tool.main([server, str(tmp_path)])
+    err = capfd.readouterr().err
+    assert said in err and "SECRET" not in err
 
 
 def test_upload(sent):

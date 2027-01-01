@@ -378,3 +378,16 @@ def test_stored_tables_can_be_read():
     assert "CVE-2021-44228" in held.cves("Maven", "org.apache.logging.log4j:log4j-core", "2.14.1")
     assert "CVE-2021-44228" not in held.cves("Maven", "org.apache.logging.log4j:log4j-core", "2.17.1")
     assert "CVE-2014-0160" in held.cves(NVD, "openssl:openssl", "1.0.1f") and "CVE-2014-0160" not in held.cves(NVD, "openssl:openssl", "1.0.1g")
+
+
+@pytest.mark.parametrize("name,purl,module", [
+    ("github.com/go-git/go-git/v5", "pkg:golang/github.com/go-git/go-git", "github.com/go-git/go-git/v5"),
+    ("go.etcd.io/etcd/client/pkg/v3", "pkg:golang/go.etcd.io/etcd/client", "go.etcd.io/etcd/client/pkg/v3"),
+    ("github.com/go-git/go-git/v5", "pkg:golang/github.com/go-git/go-git/v5", "github.com/go-git/go-git/v5"),
+    ("golang.org/x/net/idna", "pkg:golang/golang.org/x/net", "golang.org/x/net"),
+    ("github.com/other/thing/v5", "pkg:golang/github.com/go-git/go-git", "github.com/go-git/go-git"),
+])
+def test_a_go_module_from_version_2_on_keeps_its_suffix(names, name, purl, module):
+    component = {"name": name, "version": "v5.16.2", "purl": purl}
+    assert names.of(component) == [("Go", module)]
+    assert libraries.coordinate(component, names) == ("golang" if name == module else "golang/" + module)

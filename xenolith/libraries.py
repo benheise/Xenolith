@@ -312,6 +312,15 @@ def package_name(ecosystem: str, path: str) -> str:
     return path
 
 
+def package_url_of(component: dict) -> str:
+    """A component's stored package URL. In Go, X and X/v5 are different modules with advisories of their own. A scanner can write
+    the second as X with a subpath, pkg:golang/X@5.1.0#v5, and the stored URL has no subpath: then the component's name is the module."""
+    purl, name = component.get("purl") or "", (component.get("name") or "").strip()
+    if purl.startswith("pkg:golang/") and re.search(r"/v\d+$", name) and name.lower().startswith(purl.removeprefix("pkg:golang/").lower() + "/"):
+        return "pkg:golang/" + name
+    return purl
+
+
 class Names:
     """What a component of a stored inventory is: [(ecosystem, package)], by package URL, by a name that carries its
     ecosystem, or by a reviewed name."""
@@ -372,7 +381,7 @@ class Names:
         name, version = normalize_name(component["name"]), (component.get("version") or "").strip()
         if component.get("pkg") == "distro" or not comparable(version) or float(component.get("confidence") or 1) < STATEMENT_CONFIDENCE:
             return []
-        m = re.match(r"pkg:([a-z0-9.+-]+)/(.+)$", component.get("purl") or "")
+        m = re.match(r"pkg:([a-z0-9.+-]+)/(.+)$", package_url_of(component))
         if m and m.group(1) in OWN_VERSIONS:
             return []
         if m and m.group(1) in PURL_TYPES:
@@ -412,7 +421,7 @@ def coordinate(component: dict, names: Names) -> str:
     """What a component is, as the site's component lists carry it: the package URL's type when the rest of it is the
     component's name ("npm"), else type and path ("maven/org.apache.abdera/abdera-core"). A "~" in front says the
     census worked it out from a reviewed name; "~cpe/openssl:openssl" is the vendor:product NVD uses."""
-    m = PURL.match(component.get("purl") or "")
+    m = PURL.match(package_url_of(component))
     if m:
         kind, path, mark = m.group(1), m.group(2), ""
     else:

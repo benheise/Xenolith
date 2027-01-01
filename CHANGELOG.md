@@ -18,6 +18,9 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 - `tools/dependency_track.py` loads a folder of them into a Dependency-Track server.
 - **The component lists' "worked out from the name" mark was wrong for npm packages with a scope** (`@babel/core`): the vendor's own package URL was taken for
   our guess. About 25,000 entries; no CVE match changes.
+- **Go modules from version 2 on were compared as another module** when a scanner had written `go-git/v5` as `go-git` with a subpath: 274
+  entries in seven lists (TrueNAS 25.04.2, Coder, Streams for Apache Kafka, Ansible Automation Platform, Satellite). Their CVE matches on the
+  site change: TrueNAS gains 16 CVEs and loses 2 wrong ones, each Coder list loses 60 wrong ones, and Ansible Automation Platform loses one.
 - Most of the license text that the parser had taken for components (274 entries, nearly all in Extreme Networks' lists) is left out of the export. It's still
   in the stored lists.
 

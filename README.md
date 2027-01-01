@@ -122,7 +122,8 @@ guacone collect files sboms/cyclonedx
 ```
 
 - **They are the census's reading of public documents, not SBOMs the vendors issued,** except where `xenolith:evidence` says `vendor-sbom`; those are edited too.
-- **No CVEs are in them.** Your tool compares the versions itself, and a hit is a lead: vendors patch without changing the version. Linux distribution packages,
+- **No CVEs are in them.** Your tool compares the versions itself, and a hit is a lead: vendors patch without changing the version, or
+  rebuild a package under one of their own (Red Hat's `26.4.6.redhat-00001`), which keeps its package URL. Linux distribution packages,
   a scanner's unsure findings and entries known to be wrong therefore carry a name and version but no package URL or CPE.
 - **About half of the components have a package URL or CPE.** The others are names as the vendor wrote them, which a tool can list and not look up: no hit
   for a product doesn't mean no flaw. Where the census worked the identifier out from the name, `xenolith:identifier` says so.
