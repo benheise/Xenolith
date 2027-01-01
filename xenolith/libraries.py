@@ -67,7 +67,7 @@ _LEAD = re.compile(r"^(?:go|v|=|(?:otp|erlang)[-_/ ])\s*(?=\d)", re.I)          
 _COMMIT = re.compile(r"(?=.*[a-f])[0-9a-f]{7,40}")
 _GEM_PLATFORM = re.compile(r"-(?:java|x86|x86_64|x64|aarch64|arm64|arm|universal|mingw|mswin)\b.*$")
 # Rebuilds that may carry a fix the version doesn't show: commons-collections 3.2.2.redhat-2, struts 1.2.9-atlassian-1.
-_REBUILT = re.compile(r"[.\-+_](?:redhat|jbossorg|fuse|atlassian|cloudera|cdh|hdp|mapr|patched|tuxcare|wso2|odc|sap|liferay|hubspot|tanzu|amzn|databricks|talend|alfresco|esri|wls|fixed|cf$)", re.I)
+_REBUILT = re.compile(r"[.\-+_](?:redhat|jbossorg|fuse|atlassian|cloudera|cdh|hdp|mapr|patched|tuxcare|wso2|odc|sap|liferay|hubspot|tanzu|amzn|databricks|talend|alfresco|esri|wls|oracle|fixed|cf$)", re.I)
 
 
 @lru_cache(maxsize=None)

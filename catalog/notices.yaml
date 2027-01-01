@@ -587,6 +587,48 @@ discover:
     root: opnsense
 
 documents:
+  # Oracle Enterprise Manager: an appendix of its licensing manual. The 24.1 page goes on with two tables of Enterprise
+  # Manager for MySQL Database, a product of its own, which aren't read.
+  - supplier: Oracle
+    product: Enterprise Manager Cloud Control
+    version: "24.1"
+    url: https://docs.oracle.com/en/enterprise-manager/cloud-control/enterprise-manager-cloud-control/24.1/oemli/24ai-third-party-licenses-enterprise-manager.html
+    found_at: https://docs.oracle.com/en/enterprise-manager/cloud-control/enterprise-manager-cloud-control/24.1/oemli/index.html
+    until: '<p class="subhead1"><span class="bold">Oracle Enterprise Manager for MySQL Database'
+  - supplier: Oracle
+    product: Enterprise Manager Cloud Control
+    version: "13.5"
+    url: https://docs.oracle.com/en/enterprise-manager/cloud-control/enterprise-manager-cloud-control/13.5/oemli/13-5-open-source-or-other-separately-licensed-software-distributed-enterprise-manager-cloud-control.html
+    found_at: https://docs.oracle.com/en/enterprise-manager/cloud-control/enterprise-manager-cloud-control/13.5/oemli/index.html
+
+  # Oracle GoldenGate: one table for four releases, and a column says which of them have the component. The part after
+  # the "#" only tells the four apart. Oracle's manuals for APEX, Essbase, Analytics Server and the database itself name
+  # components without their versions, so they aren't read.
+  - supplier: Oracle
+    product: GoldenGate
+    version: "26ai"
+    url: https://docs.oracle.com/en/database/goldengate/core/26/ogglc/third-party-products-and-details-oracle-goldengate.html#26ai
+    found_at: https://docs.oracle.com/en/database/goldengate/core/26/ogglc/index.html
+    release: {column: Release Versions, release: "26ai"}
+  - supplier: Oracle
+    product: GoldenGate
+    version: "23.3"
+    url: https://docs.oracle.com/en/database/goldengate/core/26/ogglc/third-party-products-and-details-oracle-goldengate.html#23.3
+    found_at: https://docs.oracle.com/en/database/goldengate/core/26/ogglc/index.html
+    release: {column: Release Versions, release: "23.3"}
+  - supplier: Oracle
+    product: GoldenGate
+    version: "21c"
+    url: https://docs.oracle.com/en/database/goldengate/core/26/ogglc/third-party-products-and-details-oracle-goldengate.html#21c
+    found_at: https://docs.oracle.com/en/database/goldengate/core/26/ogglc/index.html
+    release: {column: Release Versions, release: "21c"}
+  - supplier: Oracle
+    product: GoldenGate
+    version: "19c"
+    url: https://docs.oracle.com/en/database/goldengate/core/26/ogglc/third-party-products-and-details-oracle-goldengate.html#19c
+    found_at: https://docs.oracle.com/en/database/goldengate/core/26/ogglc/index.html
+    release: {column: Release Versions, release: "19c"}
+
   # Adobe ColdFusion: the catalog its package manager (cfpm) reads, one file per release line, with the
   # jars of every installable package. The core server's own libraries are not in it.
   - supplier: Adobe

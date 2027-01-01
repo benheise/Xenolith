@@ -41,6 +41,8 @@ There are three ways to contribute data, from quickest to most thorough. All thr
 | `version` | yes | Product version or release line; use `"all"` if the document isn't versioned |
 | `url` | yes | Direct, public, stable link. PDF, HTML, plain text, CycloneDX, SPDX, an Excel workbook or a Composer lock file |
 | `member` | no | For a zip or tar.gz: a regex on the paths inside it. The files it matches are read as one list |
+| `release` | no | For a page whose tables list several releases together: `{column: Release Versions, release: 26ai}` takes the rows that name this release. Add `#26ai` to the `url`, so that each release has its own |
+| `until` | no | For a page that goes on with another product's tables: a regex for the HTML of the heading where they begin. Nothing after it is read |
 | `found_at` | strongly recommended | The vendor page that links the document (release notes, a documentation index, a legal page). It is the record's discovery path: it lets anyone retrace where the file came from, and find the next version when this one moves. When the link sits two clicks deep, give a list, outermost page first |
 
 Every record in the census says how its source reached it (`found_via`): **hand-listed** (added to a catalog file like this one), **auto-discovered** (found by a `discover:` rule, a CSAF aggregator or a feed) or **community** (contributed under `community/`). Its `discovery_path` lists the pages that led to the document, and `sha256` is the hash of the bytes it was read from. Product pages on the site show all three. `python -m xenolith provenance` lists the hand-listed documents still missing `found_at` (the scanner's corpus is checked in benheise/xenolith-scanner).
