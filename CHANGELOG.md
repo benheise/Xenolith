@@ -3,6 +3,13 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2027-01-01: Oracle Enterprise Manager and GoldenGate
+
+- **Component lists for Enterprise Manager Cloud Control 13.5 and 24.1 and GoldenGate 19c, 21c, 23.3 and 26ai,** from Oracle's licensing manuals: 190
+  entries with versions, among them Log4j, Jackson, Jetty and OpenSSL. The manuals for APEX, Essbase, Analytics Server and the database
+  name components without versions and aren't read.
+- A document in `catalog/notices.yaml` can take one release's rows from a table that lists several (`release`).
+
 ## 2027-01-01: Microsoft's critical flaws get their own lines in the hourly watch
 
 - **Each new Microsoft flaw rated 9.0 or higher** in a product that customers run themselves, such as Exchange Server, SharePoint Server

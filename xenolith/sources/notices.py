@@ -216,6 +216,40 @@ def _table_rows(tables: list[list[list[str]]]) -> list[tuple[str, str]]:
     return out
 
 
+def of_release(html: str, column: str, release: str) -> str:
+    """One release's rows of a page whose tables list several releases of a product together: a table with a `column` names
+    in it, one below the other, the releases that have the row's component. The component's version is the end of its name or
+    the line below it. Where a row has as many components as releases ("ICU 62.1" and "ICU 65.1" beside "19c" and "21c"),
+    each belongs to one. Other tables are left out."""
+    p = _Tables()
+    p.feed(html)
+    found = []
+    for table in p.tables:
+        at = name = None
+        for row in table:
+            low = [" ".join(c.lower().split()) for c in row]
+            if column.lower() in low:
+                at, name = low.index(column.lower()), next((i for i, c in enumerate(low) if c in NAME_HEADERS), None)
+                continue
+            if at is None or name is None or len(row) <= max(at, name):
+                continue
+            releases = [line.lstrip("> ") for line in row[at].split("\n")]
+            if release not in releases:
+                continue
+            parts: list[list[str]] = []
+            for line in re.sub(r"[^\S\n]*<[^>]+>[^\S\n]*", " ", row[name]).split("\n"):
+                line = line.strip()
+                if parts and not parts[-1][1] and re.match(r"v?\d", line):
+                    parts[-1][1] = line
+                elif line:
+                    m = re.match(r"(?P<name>.*\S)\s+(?P<version>v?\d+(?:\.\d\S*)+|\d{8})$", line)
+                    parts.append([m["name"], m["version"]] if m else [line, ""])
+            found += [parts[releases.index(release)]] if len(parts) == len(releases) > 1 else parts
+    cell = "<td>{}</td>".format
+    return "<table><tr><td>Component</td><td>Version</td></tr>" + "".join(
+        "<tr>" + "".join(cell(htmllib.escape(x)) for x in part) + "</tr>" for part in found) + "</table>"
+
+
 def _split_versions(cell: str) -> list[str]:
     """BMC lists the versions of a component that a product has one below the other. Other lines go on in the next one."""
     lines = cell.split("\n")
@@ -1677,6 +1711,9 @@ def crawl(registry_path: Path, *, data_dir: Path, max_fetch: int = 80, refresh_d
                 comps, used, kind, sbom = inline, list(d.get("via") or ["inline"]), d.get("kind", "inline"), False
             elif d.get("member"):
                 comps, used, kind, sbom = extract_members(body, d["member"])
+            elif d.get("release"):
+                comps, used, kind = extract(of_release(body.decode("utf-8-sig", errors="replace"), **d["release"]).encode(), "text/html", url)
+                sbom = False
             else:
                 comps, used, kind = extract(body, ctype, url)
                 sbom = kind in ("sbom", "text") and is_sbom(body)

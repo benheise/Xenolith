@@ -703,3 +703,22 @@ discover:
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_one_release_of_a_table_that_lists_several():
+    """Oracle's GoldenGate manual (the layout is its, the data made up)."""
+    from xenolith.sources import notices
+    row = "<tr>{}</tr>".format
+    cells = lambda *c: row("".join(f"<td>{x}</td>" for x in c))  # noqa: E731
+    page = "<table>" + cells("Provider", "Component(s)", "Release Versions", "Licensing Information") \
+        + cells("A", "<p>Alpha Lib</p><p>1.2.3</p>", "<p>19c</p><p>21c</p>", "see 9.9.9") \
+        + cells("B", "<p>ICU 62.1</p><p>ICU 65.1</p>", "<p>19c</p><p>21c</p>", "x") \
+        + cells("C", "&lt;p&gt;studio&lt;/p&gt;0.18.1", "21c", "x") + cells("D", "Beta 2.0", "23.3", "x") + cells("E", "Gamma", "> 19c", "x") \
+        + "</table><table>" + cells("Component", "Version", "License") + cells("Other", "1.0", "MIT") + "</table>"
+
+    def of(release):
+        comps, _, _ = notices.extract(notices.of_release(page, "Release Versions", release).encode(), "text/html", "https://example.com/")
+        return {(c["name"], c.get("version") or "") for c in comps}
+    assert of("19c") == {("Alpha Lib", "1.2.3"), ("ICU", "62.1"), ("Gamma", "")}
+    assert of("21c") == {("Alpha Lib", "1.2.3"), ("ICU", "65.1"), ("studio", "0.18.1")}
+    assert of("9i") == set()
