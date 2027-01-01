@@ -28,7 +28,7 @@ _DISTRO = re.compile(
     r"|[+~](?:deb|bpo)\d"                      # Debian security and backport updates: +deb12u3, ~deb11u1, ~bpo12
     r"|ubuntu\d|\dbuild\d+$"                   # Ubuntu revisions: 1ubuntu2.19, 2build6
     r"|\+b\d+$|\+dfsg|\+ds\d*(?:[-.]|$)|\+really"  # Debian binNMU, repacked and rolled-back sources
-    r"|\.el\d+|\.fc\d+|\.amzn\d|\.module\+|\.mga\d|\.azl\d|\.cm\d"  # RPM distribution tags
+    r"|\.el\d+|\.fc\d+|\.amzn\d|\.module\+|\.mga\d|\.azl\d|\.cm\d|\.ph\d"  # RPM distribution tags (.ph5: Photon OS)
     r"|-r\d+$",                                # Alpine package release: 3.0.10-r0
     re.I)
 

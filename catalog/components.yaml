@@ -5714,6 +5714,828 @@ components:
               - {introduced: '1.11.10', fixed: '1.11.16'}
         trackers: []
 
+  - id: libxml2
+    name: "libxml2"
+    upstream: https://gitlab.gnome.org/GNOME/libxml2
+    security_page: "https://gitlab.gnome.org/GNOME/libxml2/-/blob/master/NEWS"
+    purl: pkg:generic/libxml2
+    cve_products:
+      - {product: libxml2}
+      - {package: libxml2}
+    notices_names:
+      - '^libxml2(?:-(?:16|utils|python))?$'
+      - '^python[23]?-libxml2$'
+    incidents:
+      - name: "Three ways to crash a parser"
+        year: 2025
+        cves: [CVE-2025-6021, CVE-2020-7595, CVE-2017-9049]
+        note: >-
+          High (7.5 each), no login where a product parses XML from outside; each
+          crashes or hangs it. CVE-2025-6021 is an integer overflow in xmlBuildQName
+          that overflows the stack (fixed in 2.13.9 and 2.14.4), CVE-2020-7595 an
+          endless loop (fixed in 2.9.11), and CVE-2017-9049 a read past a buffer (up to
+          2.9.4). The records of the two older ones name one release each, but Debian
+          had to patch 2.9.4 and 2.8.0.
+        affected:   # from libxml2's release notes and Debian's tracker; the first affected releases aren't known
+          - cves: [CVE-2025-6021]
+            ranges:
+              - {introduced: '0', fixed: '2.13.9'}
+              - {introduced: '2.14.0', fixed: '2.14.4'}
+          - cves: [CVE-2020-7595]
+            ranges:
+              - {introduced: '0', fixed: '2.9.11'}
+          - cves: [CVE-2017-9049]
+            ranges:
+              - {introduced: '0', last_affected: '2.9.4'}
+        trackers: []
+
+  - id: sqlite
+    name: "SQLite"
+    upstream: https://www.sqlite.org/
+    security_page: "https://www.sqlite.org/cves.html"
+    purl: pkg:generic/sqlite
+    cve_products:
+      - {product: SQLite}
+      - {package: sqlite}
+    not_packages: [pkg:npm/sqlite3, pkg:npm/sqlite, pkg:gem/sqlite3]   # bindings with their own version numbers
+    notices_names:
+      - {pattern: '^(?:lib)?sqlite3?(?:-0|-libs)?$', version: '^v?3\.'}
+    incidents:
+      - name: "Memory errors behind long input and crafted SQL"
+        year: 2025
+        cves: [CVE-2025-6965, CVE-2022-35737]
+        note: >-
+          High (7.2 in CVSS 4.0, and 7.5). CVE-2025-6965 corrupts memory when a query
+          has more aggregate terms than columns, so the attacker needs some access and
+          must be able to supply SQL (fixed in 3.50.2). CVE-2022-35737 needs a string of
+          billions of bytes passed to a C function; SQL alone does not reach it (fixed
+          in 3.39.2).
+        affected:   # from SQLite's own list of CVEs
+          - cves: [CVE-2025-6965]
+            ranges:
+              - {introduced: '0', fixed: '3.50.2'}
+          - cves: [CVE-2022-35737]
+            ranges:
+              - {introduced: '1.0.12', fixed: '3.39.2'}
+        trackers: []
+
+  - id: jackson-core
+    name: "jackson-core"
+    upstream: https://github.com/FasterXML/jackson-core
+    security_page: "https://github.com/FasterXML/jackson-core/security/advisories"
+    purl: pkg:maven/com.fasterxml.jackson.core/jackson-core
+    cve_products:
+      - {product: jackson-core}
+      - {package: "com.fasterxml.jackson.core:jackson-core"}
+      - {package: "tools.jackson.core:jackson-core"}
+    notices_names:
+      - '^(?:(?:com\.fasterxml|tools)\.jackson\.core:|fasterxml-)?jackson[- ]core$'
+    incidents:
+      - name: "Limits that JSON input can get around"
+        year: 2026
+        cves: [CVE-2026-68494, CVE-2026-89425, CVE-2026-89407]
+        note: >-
+          High (8.7 in CVSS 4.0, 7.5 and 7.5), no login where a product parses JSON from
+          outside; each lets a request use up memory or processor time. CVE-2026-68494
+          gets past the limit on the length of numbers in the non-blocking parser,
+          CVE-2026-89425 grows an error message without a limit (only in a parser that
+          reads from a DataInput, which few programs use), and CVE-2026-89407 stalls a
+          regular expression. All three are fixed in 2.18.11, 2.21.7, 2.22.3, 3.1.7 and
+          3.2.3.
+        affected:   # from the CVE records and OSV
+          - cves: [CVE-2026-68494]
+            ranges:
+              - {introduced: '2.15.0', fixed: '2.18.8'}
+              - {introduced: '2.19.0', fixed: '2.21.4'}
+              - {introduced: '3.0.0', fixed: '3.1.4'}
+          - cves: [CVE-2026-89425]
+            ranges:
+              - {introduced: '2.8.0', fixed: '2.18.11'}
+              - {introduced: '2.19.0', fixed: '2.21.7'}
+              - {introduced: '2.22.0', fixed: '2.22.3'}
+              - {introduced: '3.0.0', fixed: '3.1.7'}
+              - {introduced: '3.2.0', fixed: '3.2.3'}
+          - cves: [CVE-2026-89407]
+            ranges:
+              - {introduced: '2.17.0', fixed: '2.18.11'}
+              - {introduced: '2.19.0', fixed: '2.21.7'}
+              - {introduced: '2.22.0', fixed: '2.22.3'}
+              - {introduced: '3.0.0', fixed: '3.1.7'}
+              - {introduced: '3.2.0', fixed: '3.2.2'}
+        trackers: []
+
+  - id: netty
+    name: "Netty"
+    upstream: https://github.com/netty/netty
+    security_page: "https://github.com/netty/netty/security/advisories"
+    purl: pkg:maven/io.netty/netty-codec-http
+    cve_products:
+      - {product: Netty}
+      - {package: "io.netty:netty*"}
+    notices_names:
+      - {pattern: '^(?:io\.netty:)?netty(?:[-_ ]project)?(?:-(?:all|codec-http2?|codec-stomp))?$', version: '^v?4\.'}
+    incidents:
+      - name: "Memory exhaustion in the HTTP/2, SPDY and STOMP codecs"
+        year: 2026
+        cves: [CVE-2026-56819, CVE-2026-55831, CVE-2026-44891]
+        note: >-
+          High (7.5 each), no login; each uses up a server's memory. CVE-2026-56819 is
+          in netty-codec-http2 and needs an application that decompresses HTTP/2
+          content, CVE-2026-55831 is in the SPDY part of netty-codec-http, and
+          CVE-2026-44891 in netty-codec-stomp. A product that carries Netty without
+          using that protocol isn't open to the flaw. Fixed in 4.1.136.Final and
+          4.2.16.Final.
+        affected:   # from the CVE record
+          - cves: [CVE-2026-56819, CVE-2026-55831]
+            ranges:
+              - {introduced: '4.1.0', fixed: '4.1.136'}
+              - {introduced: '4.2.0', fixed: '4.2.16'}
+          - cves: [CVE-2026-44891]
+            ranges:
+              - {introduced: '0', fixed: '4.1.136'}
+              - {introduced: '4.2.0', fixed: '4.2.16'}
+        trackers: []
+
+  - id: libpng
+    name: "libpng"
+    upstream: http://www.libpng.org/pub/png/libpng.html
+    security_page: "https://github.com/pnggroup/libpng/security/advisories"
+    purl: pkg:github/pnggroup/libpng
+    cve_products:
+      - {product: libpng}
+      - {package: libpng}
+    notices_names:
+      - {pattern: '^libpng(?:1[24567])?(?:1\.6)?(?:-16(?:t64)?)?$', version: '^(?:\d+:)?v?1\.'}
+    incidents:
+      - name: "Memory errors with crafted images"
+        year: 2026
+        cves: [CVE-2026-25646, CVE-2025-66293]
+        note: >-
+          High (8.3 in CVSS 4.0 and 7.1). CVE-2026-25646 overflows a heap buffer in
+          png_set_quantize, a function that few programs call (fixed in 1.6.55).
+          CVE-2025-66293 reads past a table in the simplified API when an image has a
+          palette and partial transparency; somebody has to open the image (fixed in
+          1.6.52).
+        affected:   # from the CVE records; the simplified API came with 1.6.0
+          - cves: [CVE-2026-25646]
+            ranges:
+              - {introduced: '0', fixed: '1.6.55'}
+          - cves: [CVE-2025-66293]
+            ranges:
+              - {introduced: '1.6.0', fixed: '1.6.52'}
+        trackers: []
+      - name: "Integer error while unpacking"
+        year: 2012
+        cves: [CVE-2011-3045]
+        note: >-
+          High (8.8). A crafted PNG crashes the program or may run code when somebody
+          opens it. Fixed in 1.0.58, 1.2.48 and 1.4.10. NVD also counts 1.5 before
+          1.5.10, but its source doesn't have the error.
+        affected:   # from libpng's change logs
+          - cves: [CVE-2011-3045]
+            ranges:
+              - {introduced: '0', fixed: '1.0.58'}
+              - {introduced: '1.2.0', fixed: '1.2.48'}
+              - {introduced: '1.4.0', fixed: '1.4.10'}
+        trackers: []
+
+  - id: form-data
+    name: "form-data (npm)"
+    upstream: https://github.com/form-data/form-data
+    security_page: "https://github.com/form-data/form-data/security/advisories"
+    purl: pkg:npm/form-data
+    cve_products:
+      - {package: form-data}
+      - {vendor: form-data, product: form-data}
+    notices_names:
+      - '^form-data$'
+    incidents:
+      - name: "Requests that an attacker can add fields to"
+        year: 2025
+        cves: [CVE-2025-7783, CVE-2026-12143]
+        note: >-
+          Critical (9.4) and high (8.7), both in CVSS 4.0, no login. CVE-2025-7783 picks
+          the boundary between form fields with Math.random: whoever sees other values
+          from it can predict the boundary and add fields to a request the product
+          sends. CVE-2026-12143 writes field and file names into a header without
+          escaping line breaks. Both are fixed in 2.5.6, 3.0.5 and 4.0.6.
+        affected:   # from the CVE records and OSV
+          - cves: [CVE-2025-7783]
+            ranges:
+              - {introduced: '0', fixed: '2.5.4'}
+              - {introduced: '3.0.0', fixed: '3.0.4'}
+              - {introduced: '4.0.0', fixed: '4.0.4'}
+          - cves: [CVE-2026-12143]
+            ranges:
+              - {introduced: '0', fixed: '2.5.6'}
+              - {introduced: '3.0.0', fixed: '3.0.5'}
+              - {introduced: '4.0.0', fixed: '4.0.6'}
+        trackers: []
+
+  - id: jetty
+    name: "Eclipse Jetty"
+    upstream: https://github.com/jetty/jetty.project
+    security_page: "https://github.com/jetty/jetty.project/security/advisories"
+    purl: pkg:maven/org.eclipse.jetty/jetty-server
+    cve_products:
+      - {product: "Eclipse Jetty*"}
+      - {vendor: jetty, product: jetty.project}
+      - {package: "org.eclipse.jetty*"}
+    notices_names:
+      - '^(?:eclipse[-_ ])?jetty(?:[-_ ](?:all|server|http|security|web server))?$'
+      - '^org\.eclipse\.jetty(?:\.aggregate)?:jetty-(?:all|server|http|security)$'
+      - '^jetty: java based http.*$'
+      - '^(?:org\.eclipse\.jetty\.http2:)?(?:jetty-)?http2-common$'
+    incidents:
+      - name: "Smuggled requests and a password check that loses characters"
+        year: 2026
+        cves: [CVE-2026-10050, CVE-2026-2332]
+        note: >-
+          High (8.7 in CVSS 4.0 and 7.4), no login. With Digest authentication,
+          characters that ISO-8859-1 doesn't know become question marks, so a password
+          in Chinese, for example, is easy to guess (CVE-2026-10050). The HTTP/1.1
+          parser misreads chunk extensions, so a request can be smuggled past a proxy
+          (CVE-2026-2332). Both are fixed in 12.0.36 and 12.1.10. Jetty 9.4, 10 and 11
+          are out of support: the advisories name 9.4.63, 10.0.31 and 11.0.31, which are
+          not among the public downloads.
+        affected:   # from the CVE records and OSV
+          - cves: [CVE-2026-10050]
+            ranges:
+              - {introduced: '9.4.0', fixed: '9.4.63'}
+              - {introduced: '10.0.0', fixed: '10.0.31'}
+              - {introduced: '11.0.0', fixed: '11.0.31'}
+              - {introduced: '12.0.0', fixed: '12.0.36'}
+              - {introduced: '12.1.0', fixed: '12.1.10'}
+          - cves: [CVE-2026-2332]
+            ranges:
+              - {introduced: '9.4.0', fixed: '9.4.60'}
+              - {introduced: '10.0.0', fixed: '10.0.28'}
+              - {introduced: '11.0.0', fixed: '11.0.29'}
+              - {introduced: '12.0.0', fixed: '12.0.33'}
+              - {introduced: '12.1.0', fixed: '12.1.7'}
+        trackers: []
+      - name: "HTTP/2 connections that never close"
+        year: 2024
+        cves: [CVE-2024-22201]
+        note: >-
+          High (7.5), no login. An HTTP/2 connection over TLS that is congested when it
+          times out stays open, and enough of them leave the server without file
+          descriptors. Fixed in 9.4.54, 10.0.20, 11.0.20 and 12.0.6. Without HTTP/2 a
+          server isn't open to it.
+        affected:   # from the CVE record
+          - cves: [CVE-2024-22201]
+            ranges:
+              - {introduced: '9.3.0', fixed: '9.4.54'}
+              - {introduced: '10.0.0', fixed: '10.0.20'}
+              - {introduced: '11.0.0', fixed: '11.0.20'}
+              - {introduced: '12.0.0', fixed: '12.0.6'}
+        trackers: []
+
+  - id: handlebars
+    name: "Handlebars (npm)"
+    upstream: https://github.com/handlebars-lang/handlebars.js
+    security_page: "https://github.com/handlebars-lang/handlebars.js/security/advisories"
+    purl: pkg:npm/handlebars
+    cve_products:
+      - {product: handlebars.js}
+      - {package: handlebars}
+    notices_names:
+      - '^handlebars(?:\.js)?$'
+    incidents:
+      - name: "Code execution through templates"
+        year: 2026
+        cves: [CVE-2026-106446, CVE-2026-33937, CVE-2026-106445]
+        note: >-
+          Critical (9.8, 9.8 and 9.2 in CVSS 4.0), no login where a product compiles
+          what a visitor sends. compile() also takes a parsed template instead of text
+          and writes parts of it into JavaScript unchecked: CVE-2026-33937, whose fix in
+          4.7.9 was incomplete (CVE-2026-106446). CVE-2026-106445 needs
+          allowProtoMethodsByDefault switched on and a template the attacker controls.
+          All fixed in 4.7.10.
+        affected:   # from the CVE records; OSV starts CVE-2026-33937 at 3.0.0
+          - cves: [CVE-2026-106446]
+            ranges:
+              - {introduced: '4.0.0', fixed: '4.7.10'}
+          - cves: [CVE-2026-33937]
+            ranges:
+              - {introduced: '3.0.0', fixed: '4.7.9'}
+          - cves: [CVE-2026-106445]
+            ranges:
+              - {introduced: '3.0.0', fixed: '4.7.10'}
+        trackers: []
+
+  - id: cpython
+    name: "Python (CPython)"
+    upstream: https://www.python.org/
+    security_page: "https://mail.python.org/archives/list/security-announce@python.org/"
+    purl: pkg:github/python/cpython
+    cve_products:
+      - {product: CPython}
+    notices_names:
+      - {pattern: '^(?:lib)?(?:c?python|python(?:2|3)(?:\.\d+)?)(?:-(?:minimal|stdlib|libs))?$', version: '^v?[23]\.\d+'}
+      - {pattern: '^python programming language$', version: '^v?[23]\.\d+'}
+    incidents:
+      - name: "Buffer overflow in ctypes"
+        year: 2021
+        cves: [CVE-2021-3177]
+        note: >-
+          Critical (9.8), no login where a program passes a floating-point number from
+          outside to ctypes, for example to c_double.from_param; few do. Fixed in
+          3.6.13, 3.7.10, 3.8.8 and 3.9.2. Python 2.7 and 3.5 have the same code and got
+          no fix from the project.
+        affected:   # from the CVE record and Python's source: ctypes came with 2.5, and 2.7.18 has the flaw
+          - cves: [CVE-2021-3177]
+            ranges:
+              - {introduced: '2.5', fixed: '3.6.13'}
+              - {introduced: '3.7.0', fixed: '3.7.10'}
+              - {introduced: '3.8.0', fixed: '3.8.8'}
+              - {introduced: '3.9.0', fixed: '3.9.2'}
+        trackers: []
+      - name: "Files written outside the folder by tarfile"
+        year: 2007
+        cves: [CVE-2007-4559]
+        note: >-
+          Critical (9.8). tarfile's extract and extractall follow ".." in an archive's
+          names, so a program that unpacks an archive from outside can be made to
+          overwrite any file. The releases named here only add the filter argument (PEP
+          706). Until Python 3.14 it is off by default, so a program is safe only when
+          it asks for the filter.
+        affected:   # from NVD and PEP 706; these releases have the filter
+          - cves: [CVE-2007-4559]
+            ranges:
+              - {introduced: '0', fixed: '3.8.17'}
+              - {introduced: '3.9.0', fixed: '3.9.17'}
+              - {introduced: '3.10.0', fixed: '3.10.12'}
+              - {introduced: '3.11.0', fixed: '3.11.4'}
+        trackers: []
+      - name: "Slow parsing of cookies"
+        year: 2024
+        cves: [CVE-2024-7592]
+        note: >-
+          High (7.5), no login; Python's own team rates it low. A cookie full of
+          backslashes keeps http.cookies busy.
+        affected:   # from the CVE record
+          - cves: [CVE-2024-7592]
+            ranges:
+              - {introduced: '0', fixed: '3.8.20'}
+              - {introduced: '3.9.0', fixed: '3.9.20'}
+              - {introduced: '3.10.0', fixed: '3.10.15'}
+              - {introduced: '3.11.0', fixed: '3.11.10'}
+              - {introduced: '3.12.0', fixed: '3.12.6'}
+        trackers: []
+
+  - id: node-tar
+    name: "node-tar (npm tar)"
+    upstream: https://github.com/isaacs/node-tar
+    security_page: "https://github.com/isaacs/node-tar/security/advisories"
+    purl: pkg:npm/tar
+    cve_products:
+      - {product: node-tar}
+    notices_names:
+      - {pattern: '^(?:node-)?tar$', version: '^v?[2-7]\.\d+\.\d+$'}
+    incidents:
+      - name: "Crafted archives"
+        year: 2026
+        cves: [CVE-2026-59873, CVE-2026-59874, CVE-2026-24842]
+        note: >-
+          Critical (9.2) and high (8.7), both in CVSS 4.0, and high (8.2). Nothing
+          limits how far a small archive expands, so it can fill the disk
+          (CVE-2026-59873, fixed in 7.5.19); a negative entry size makes tar.replace
+          loop for ever (CVE-2026-59874, 7.5.18); a hard link can create or overwrite
+          files outside the folder when somebody unpacks the archive (CVE-2026-24842,
+          7.5.7).
+        affected:   # from the CVE record
+          - cves: [CVE-2026-59873]
+            ranges:
+              - {introduced: '0', fixed: '7.5.19'}
+          - cves: [CVE-2026-59874]
+            ranges:
+              - {introduced: '0', fixed: '7.5.18'}
+          - cves: [CVE-2026-24842]
+            ranges:
+              - {introduced: '0', fixed: '7.5.7'}
+        trackers: []
+
+  - id: axios
+    name: "axios (npm)"
+    upstream: https://github.com/axios/axios
+    security_page: "https://github.com/axios/axios/security/advisories"
+    purl: pkg:npm/axios
+    cve_products:
+      - {product: axios}
+      - {package: axios}
+    notices_names:
+      - '^axios$'
+    incidents:
+      - name: "Requests sent to the wrong place"
+        year: 2026
+        cves: [CVE-2026-44494, CVE-2026-44492, CVE-2026-101909]
+        note: >-
+          High (8.7, 8.6, and 8.3 in CVSS 4.0). Two of them need a second flaw that
+          pollutes Object.prototype in the same program: CVE-2026-44494 then routes all
+          requests through the attacker's proxy, and CVE-2026-101909 changes how forms
+          are built. CVE-2026-44492 gets around NO_PROXY with an IPv4 address written as
+          IPv6. CVE-2026-44494 and CVE-2026-44492 are fixed in 1.16.0 (in 0.x only the
+          second applies, fixed in 0.32.0), CVE-2026-101909 in 1.20.0 and 0.34.0.
+        affected:   # from the CVE record
+          - cves: [CVE-2026-44494]
+            ranges:
+              - {introduced: '1.0.0', fixed: '1.16.0'}
+          - cves: [CVE-2026-44492]
+            ranges:
+              - {introduced: '0', fixed: '0.32.0'}
+              - {introduced: '1.0.0', fixed: '1.16.0'}
+          - cves: [CVE-2026-101909]
+            ranges:
+              - {introduced: '0.28.0', fixed: '0.34.0'}
+              - {introduced: '1.15.1', fixed: '1.20.0'}
+        trackers: []
+
+  - id: pyjwt
+    name: "PyJWT"
+    upstream: https://github.com/jpadilla/pyjwt
+    security_page: "https://github.com/jpadilla/pyjwt/security/advisories"
+    purl: pkg:pypi/pyjwt
+    cve_products:
+      - {product: pyjwt}
+      - {package: pyjwt}
+    notices_names:
+      - '^pyjwt$'
+      - '^python3-(?:py)?jwt$'
+    incidents:
+      - name: "Forged tokens"
+        year: 2026
+        cves: [CVE-2026-102268, CVE-2026-32597, CVE-2026-102266]
+        note: >-
+          Critical (9.1) and high (7.5 and 7.4), no login. An application that allows
+          both shared-secret and public-key signatures may take a public key in an
+          unusual layout for a secret, so anybody who has the key can sign
+          (CVE-2026-102268). CVE-2026-102266 accepts an empty key from a trusted key
+          set, from 2.13.0 on. CVE-2026-32597 ignores critical header extensions it
+          doesn't know (fixed in 2.12.0). All fixed in 2.14.0.
+        affected:   # from the CVE record
+          - cves: [CVE-2026-102268]
+            ranges:
+              - {introduced: '0', fixed: '2.14.0'}
+          - cves: [CVE-2026-32597]
+            ranges:
+              - {introduced: '0', fixed: '2.12.0'}
+          - cves: [CVE-2026-102266]
+            ranges:
+              - {introduced: '2.13.0', fixed: '2.14.0'}
+        trackers: []
+
+  - id: libarchive
+    name: "libarchive"
+    upstream: https://github.com/libarchive/libarchive
+    security_page: "https://github.com/libarchive/libarchive/security/advisories"
+    purl: pkg:github/libarchive/libarchive
+    cve_products:
+      - {product: libarchive}
+      - {package: libarchive}
+    notices_names:
+      - '^libarchive(?:13(?:t64)?|-tools)?$'
+      - '^bsdtar$'
+    incidents:
+      - name: "Crafted RAR, ZIP and TAR archives"
+        year: 2026
+        cves: [CVE-2026-14164, CVE-2024-37407, CVE-2024-48615]
+        note: >-
+          Critical (9.1) and high (7.5 and 7.5), no login where a product opens archives
+          from outside. CVE-2024-37407, the critical one, reads outside a ZIP entry's
+          name when mac-ext is on (fixed in 3.7.4). CVE-2026-14164 frees memory twice in
+          the RAR5 reader (3.4.0 to 3.8.7, fixed in 3.8.8), and CVE-2024-48615 crashes
+          the program on a crafted TAR header (3.7.5 and 3.7.6).
+        affected:   # from the CVE record, libarchive's source and release notes (CVE-2026-14164 names only Red Hat packages) and Debian's tracker (where CVE-2024-48615 began)
+          - cves: [CVE-2026-14164]
+            ranges:
+              - {introduced: '3.4.0', fixed: '3.8.8'}
+          - cves: [CVE-2024-37407]
+            ranges:
+              - {introduced: '0', fixed: '3.7.4'}
+          - cves: [CVE-2024-48615]
+            ranges:
+              - {introduced: '3.7.5', last_affected: '3.7.6'}
+        trackers: []
+
+  - id: libtiff
+    name: "LibTIFF"
+    upstream: https://libtiff.gitlab.io/libtiff/
+    security_page: "https://gitlab.com/libtiff/libtiff/-/releases"
+    purl: pkg:generic/libtiff
+    cve_products:
+      - {product: libtiff}
+      - {package: libtiff}
+    notices_names:
+      - {pattern: '^(?:lib)?tiff[56]?$', version: '^v?[34]\.'}
+    incidents:
+      - name: "Crafted TIFF images"
+        year: 2025
+        cves: [CVE-2025-9900, CVE-2023-52356]
+        note: >-
+          High (8.8 and 7.5). A false image height lets a file write where it chooses,
+          which can run code when somebody opens it (CVE-2025-9900, fixed in 4.7.1).
+          CVE-2023-52356 overflows the heap in TIFFReadRGBATileExt. The CVE record says
+          that 4.6.0 fixes it, but LibTIFF lists the fix under 4.7.0, and Red Hat
+          patched its 4.6.0.
+        affected:   # from the CVE record and LibTIFF's release notes
+          - cves: [CVE-2025-9900]
+            ranges:
+              - {introduced: '0', fixed: '4.7.1'}
+          - cves: [CVE-2023-52356]
+            ranges:
+              - {introduced: '0', fixed: '4.7.0'}
+        trackers: []
+
+  - id: libevent
+    name: "libevent"
+    upstream: https://libevent.org/
+    security_page: "https://github.com/libevent/libevent/security/advisories"
+    purl: pkg:github/libevent/libevent
+    cve_products:
+      - {product: libevent}
+      - {package: libevent}
+    notices_names:
+      - {pattern: '^libevent(?:-(?:core|extra|pthreads|openssl))?(?:-2\.[01]-\d+(?:t64)?)?$', version: '^v?[12]\.'}
+    incidents:
+      - name: "HTTP smuggling and crashes"
+        year: 2026
+        cves: [CVE-2026-63382, CVE-2026-63384, CVE-2026-63383]
+        note: >-
+          Critical (9.2) and high (8.7 and 8.7), all in CVSS 4.0, no login. The HTTP
+          server part, evhttp, accepts malformed requests that a proxy reads differently
+          (CVE-2026-63382). The other two crash programs that read libevent's tagged
+          data from the network, which few do. Fixed in 2.1.13 and 2.2.2-alpha.
+        affected:   # from the CVE records
+          - cves: [CVE-2026-63382, CVE-2026-63384, CVE-2026-63383]
+            ranges:
+              - {introduced: '0', fixed: '2.1.13'}
+              - {introduced: '2.2.0-alpha', fixed: '2.2.2-alpha'}
+        trackers: []
+
+  - id: node-forge
+    name: "node-forge (npm)"
+    upstream: https://github.com/digitalbazaar/forge
+    security_page: "https://github.com/digitalbazaar/forge/security/advisories"
+    purl: pkg:npm/node-forge
+    cve_products:
+      - {product: node-forge}
+      - {package: node-forge}
+      - {vendor: digitalbazaar, product: forge}
+    notices_names:
+      - '^node-forge$'
+    incidents:
+      - name: "Forged signatures, a stalled parser and prototype pollution"
+        year: 2026
+        cves: [CVE-2026-85393, CVE-2026-161291, CVE-2020-7720]
+        note: >-
+          Critical (9.8) and high (8.7 in CVSS 4.0 and 7.5), no login. CVE-2020-7720
+          lets input change every object through util.setPath (removed in 0.10.0).
+          CVE-2026-85393 accepts forged RSA signatures for keys with a low exponent
+          (fixed in 1.4.1), and CVE-2026-161291 blocks the program for a long time with
+          a small certificate (fixed in 1.4.5).
+        affected:   # from the CVE record
+          - cves: [CVE-2026-85393]
+            ranges:
+              - {introduced: '0', fixed: '1.4.1'}
+          - cves: [CVE-2026-161291]
+            ranges:
+              - {introduced: '0', fixed: '1.4.5'}
+          - cves: [CVE-2020-7720]
+            ranges:
+              - {introduced: '0', fixed: '0.10.0'}
+        trackers: []
+
+  - id: fast-xml-parser
+    name: "fast-xml-parser (npm)"
+    upstream: https://github.com/NaturalIntelligence/fast-xml-parser
+    security_page: "https://github.com/NaturalIntelligence/fast-xml-parser/security/advisories"
+    purl: pkg:npm/fast-xml-parser
+    cve_products:
+      - {product: fast-xml-parser}
+      - {package: fast-xml-parser}
+    notices_names:
+      - '^fast-xml-parser$'
+    incidents:
+      - name: "Entities that get around the checks"
+        year: 2026
+        cves: [CVE-2026-25896, CVE-2026-33036, CVE-2026-25128]
+        note: >-
+          Critical (9.3) and high (7.5 and 7.5), no login where a product parses XML
+          from outside. A DOCTYPE can redefine &lt; and the like, which leads to
+          cross-site scripting when the result is shown (CVE-2026-25896, fixed in 4.5.4
+          and 5.3.5). Numeric entities get around the expansion limits (CVE-2026-33036,
+          4.5.5 and 5.5.6) or stop the program with an exception (CVE-2026-25128,
+          5.3.4).
+        affected:   # from the CVE records and OSV
+          - cves: [CVE-2026-25896]
+            ranges:
+              - {introduced: '4.1.3', fixed: '4.5.4'}
+              - {introduced: '5.0.0', fixed: '5.3.5'}
+          - cves: [CVE-2026-33036]
+            ranges:
+              - {introduced: '4.0.0', fixed: '4.5.5'}
+              - {introduced: '5.0.0', fixed: '5.5.6'}
+          - cves: [CVE-2026-25128]
+            ranges:
+              - {introduced: '5.0.9', fixed: '5.3.4'}
+        trackers: []
+
+  - id: mina-sshd
+    name: "Apache MINA SSHD"
+    upstream: https://mina.apache.org/sshd-project/
+    security_page: "https://mina.apache.org/sshd-project/"
+    purl: pkg:maven/org.apache.sshd/sshd-common
+    cve_products:
+      - {product: "Apache MINA SSHD"}
+      - {package: "org.apache.sshd:*"}
+    notices_names:
+      - '^(?:org\.apache\.sshd:)?sshd-(?:core|common)$'
+      - '^(?:apache )?mina sshd$'
+    incidents:
+      - name: "Host key read with Java deserialization"
+        year: 2022
+        cves: [CVE-2022-45047]
+        note: >-
+          Critical (9.8 at NVD). SimpleGeneratorHostKeyProvider loads the server's host
+          key with Java deserialization, so whoever can replace that file runs code. It
+          is one of several ways to load a key; a product that uses another isn't open
+          to it. Fixed in 2.9.2.
+        affected:   # from the CVE record
+          - cves: [CVE-2022-45047]
+            ranges:
+              - {introduced: '0', fixed: '2.9.2'}
+        trackers: []
+
+  - id: pillow
+    name: "Pillow"
+    upstream: https://github.com/python-pillow/Pillow
+    security_page: "https://github.com/python-pillow/Pillow/security/advisories"
+    purl: pkg:pypi/pillow
+    cve_products:
+      - {product: Pillow}
+      - {package: pillow}
+    notices_names:
+      - '^pillow$'
+      - '^python-pillow/pillow$'
+      - '^python(?:3(?:\.\d+)?)?[- ](?:pil|pillow)$'
+    incidents:
+      - name: "Heap overflows with images"
+        year: 2026
+        cves: [CVE-2026-112393, CVE-2026-112403, CVE-2026-112398]
+        note: >-
+          Critical (9.2 each in CVSS 4.0), no login where a product handles images from
+          outside. Saving a compressed TIFF to memory (CVE-2026-112393), making a
+          thumbnail of a JPEG with libjpeg-turbo 3 (CVE-2026-112403) and opening a
+          FlashPix file with olefile installed (CVE-2026-112398) can each write past a
+          buffer. Fixed in 13.0.0.
+        affected:   # from the CVE record
+          - cves: [CVE-2026-112393]
+            ranges:
+              - {introduced: '2.0.0', fixed: '13.0.0'}
+          - cves: [CVE-2026-112403, CVE-2026-112398]
+            ranges:
+              - {introduced: '0', fixed: '13.0.0'}
+        trackers: []
+
+  - id: libssh2
+    name: "libssh2"
+    upstream: https://libssh2.org/
+    security_page: "https://github.com/libssh2/libssh2/security/advisories"
+    purl: pkg:github/libssh2/libssh2
+    cve_products:
+      - {product: libssh2}
+      - {package: libssh2}
+    notices_names:
+      - '^libssh2(?:-1(?:t64)?)?$'
+    incidents:
+      - name: "A hostile SSH server takes over the client"
+        year: 2026
+        cves: [CVE-2026-55200, CVE-2026-58051, CVE-2026-58050]
+        note: >-
+          Critical (9.2) and high (8.3 and 8.3), all in CVSS 4.0. A server that the
+          product connects to can write past a buffer with an oversized packet
+          (CVE-2026-55200), or corrupt memory through the publickey subsystem
+          (CVE-2026-58051, and CVE-2026-58050 on 32-bit systems). No release has the
+          fixes: 1.11.1 is the newest, so look for a vendor's patched package. The
+          record of CVE-2026-55200 names 1.11.1 only.
+        affected:   # from the CVE records; 1.11.2 is not out yet, but its source has the number
+          - cves: [CVE-2026-55200]
+            ranges:
+              - {introduced: '1.11.1', fixed: '1.11.2'}
+          - cves: [CVE-2026-58051, CVE-2026-58050]
+            ranges:
+              - {introduced: '0', fixed: '1.11.2'}
+        trackers: []
+
+  - id: rabbitmq
+    name: "RabbitMQ"
+    upstream: https://github.com/rabbitmq/rabbitmq-server
+    security_page: "https://github.com/rabbitmq/rabbitmq-server/security/advisories"
+    purl: pkg:github/rabbitmq/rabbitmq-server
+    cve_products:
+      - {product: rabbitmq-server}
+      - {product: RabbitMQ}
+    notices_names:
+      - {pattern: '^rabbitmq(?:[-_ ]server)?$', version: '^v?[34]\.'}
+    incidents:
+      - name: "OAuth 2 client secret given away, then used"
+        year: 2026
+        cves: [CVE-2026-144233, CVE-2026-67410]
+        note: >-
+          Critical (9.1) and high (8.2), both in CVSS 4.0, no login; only where the
+          management page signs users in with OAuth 2 and a client secret. The page
+          hands the secret to visitors (CVE-2026-67410, fixed in 4.2.9 and 4.3.3), and
+          the proxy that replaced it asks for tokens on anybody's behalf
+          (CVE-2026-144233, fixed in 4.2.13, 4.3.8 and 4.4.1).
+        affected:   # from the CVE record
+          - cves: [CVE-2026-144233]
+            ranges:
+              - {introduced: '4.2.9', fixed: '4.2.13'}
+              - {introduced: '4.3.3', fixed: '4.3.8'}
+              - {introduced: '4.4.0', fixed: '4.4.1'}
+          - cves: [CVE-2026-67410]
+            ranges:
+              - {introduced: '4.2.0', fixed: '4.2.9'}
+              - {introduced: '4.3.0', fixed: '4.3.3'}
+        trackers: []
+      - name: "Memory exhaustion through Web STOMP"
+        year: 2026
+        cves: [CVE-2026-137016]
+        note: >-
+          High (8.2 in CVSS 4.0), no login; only where the Web STOMP plugin is on.
+          Compressed messages sent before the login fill the broker's memory. Fixed in
+          4.0.25, 4.1.16, 4.2.10 and 4.3.5.
+        affected:   # from the CVE record
+          - cves: [CVE-2026-137016]
+            ranges:
+              - {introduced: '4.0.0', fixed: '4.0.25'}
+              - {introduced: '4.1.0', fixed: '4.1.16'}
+              - {introduced: '4.2.0', fixed: '4.2.10'}
+              - {introduced: '4.3.0', fixed: '4.3.5'}
+        trackers: []
+
+  - id: tornado
+    name: "Tornado (Python)"
+    upstream: https://github.com/tornadoweb/tornado
+    security_page: "https://github.com/tornadoweb/tornado/security/advisories"
+    purl: pkg:pypi/tornado
+    cve_products:
+      - {vendor: tornadoweb, product: tornado}
+      - {package: tornado}
+    notices_names:
+      - '^tornado(?: web server)?$'
+    incidents:
+      - name: "Smuggled requests and memory exhaustion"
+        year: 2026
+        cves: [CVE-2024-14029, CVE-2026-103262, CVE-2026-91990]
+        note: >-
+          Critical (9.0) and high (8.7 and 8.7), all in CVSS 4.0, no login. Behind a
+          proxy, a doubled Transfer-Encoding header hides a second request
+          (CVE-2024-14029, fixed in 6.4.1). A form with very many parts uses up memory
+          (CVE-2026-91990, 6.5.8), and so does a compressed answer to the curl client
+          (CVE-2026-103262, 6.5.9). Tornado's own advisories rate the first two
+          moderate.
+        affected:   # from the CVE record
+          - cves: [CVE-2024-14029]
+            ranges:
+              - {introduced: '0', fixed: '6.4.1'}
+          - cves: [CVE-2026-103262]
+            ranges:
+              - {introduced: '0', fixed: '6.5.9'}
+          - cves: [CVE-2026-91990]
+            ranges:
+              - {introduced: '0', fixed: '6.5.8'}
+        trackers: []
+
+  - id: cjson
+    name: "cJSON"
+    upstream: https://github.com/DaveGamble/cJSON
+    security_page: "https://github.com/DaveGamble/cJSON/security/advisories"
+    purl: pkg:github/davegamble/cjson
+    cve_products:
+      - {product: cJSON}
+    notices_names:
+      - {pattern: '^(?:lib)?cjson1?$', version: '^v?1\.[0-7]\.'}
+    incidents:
+      - name: "Crafted JSON pointers and patches"
+        year: 2025
+        cves: [CVE-2025-57052, CVE-2026-67215, CVE-2026-67216]
+        note: >-
+          Critical (9.8) and high (8.7 and 8.2 in CVSS 4.0), no login where a product
+          passes on input from outside. A malformed JSON pointer reads outside an array
+          (CVE-2025-57052, fixed in 1.7.19). A JSON patch can exhaust the stack
+          (CVE-2026-67215), and comparing two deeply nested documents takes hours
+          (CVE-2026-67216); both are in 1.7.19, the newest release.
+        affected:   # from the CVE records and cJSON's change log
+          - cves: [CVE-2025-57052]
+            ranges:
+              - {introduced: '1.5.0', fixed: '1.7.19'}
+          - cves: [CVE-2026-67215, CVE-2026-67216]
+            ranges:
+              - {introduced: '0', last_affected: '1.7.19'}
+        trackers: []
+
   # ---- Single products with notable critical flaws, added from 2026-12-23 on Ben's decision
   # (CONTRIBUTING.md, "Notable critical flaws in single products belong too"). ----
   - id: progress-chef-automate

@@ -11,7 +11,7 @@ from xenolith.versions import is_distro_version
 
 @pytest.mark.parametrize("v", ["2.36-9+deb12u13", "1.1.1n-0+deb11u5", "5.2.5-2.1~deb11u1", "1.1.1f-1ubuntu2.19",
                                "1.0.9-2build6", "1:10.0p1-7+deb13u4", "1.1.0-2+b7", "3.4.1+ds1-5+deb13u4",
-                               "3.0.7-27.el9", "1.1.1k-12.el8_9", "2.0.31-1.amzn2023", "1.2.12-r3", "3.5.7_p0-r0"])
+                               "3.0.7-27.el9", "1.1.1k-12.el8_9", "2.0.31-1.amzn2023", "1.2.12-r3", "3.5.7_p0-r0", "1.11.1-6.ph5"])
 def test_distro_versions(v):
     assert is_distro_version(v)
 
