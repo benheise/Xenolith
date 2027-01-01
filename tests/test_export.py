@@ -182,6 +182,13 @@ def test_identifiers_have_no_v_where_nobody_writes_one(names, advisories):
     assert ":zlib:1.3.1:" in zlib["cpe"] and git["purl"] == "pkg:golang/github.com/go-git/go-git/v5@v5.16.2"
 
 
+@pytest.mark.parametrize("name,version,purl", [
+    ("lodash", "v4.17.15", "pkg:npm/lodash@4.17.15"),
+    ("com.google.apis:google-api-services-compute", "v1-rev20220322-1.32.1", "pkg:maven/com.google.apis/google-api-services-compute@v1-rev20220322-1.32.1")])
+def test_a_worked_out_package_url_has_the_version_that_the_registry_has(names, advisories, name, version, purl):
+    assert _doc(names, advisories, [{"name": name, "version": version}])["parts"][0]["purl"] == purl
+
+
 def test_the_packages_of_a_name_say_where_they_come_from(names, advisories):
     doc = _doc(names, advisories, [{"name": "log4j", "version": "2.14.0"}, {"name": "log4j-api", "version": "2.14.0", "purl": "pkg:maven/org.apache.logging.log4j/log4j-api"}])
     parts = export.cyclonedx(doc)["components"]

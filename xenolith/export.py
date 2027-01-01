@@ -115,7 +115,7 @@ def identify(component: dict, names: libraries.Names, advisories: libraries.Advi
             name = component["name"].strip()
             package = advisories.spelled.get(target) or names.spelled.get(target) or (name if libraries.package_name(ecosystem, name) == package else package)
             key, value = "purl", package_url(kind, package.replace(":", "/") if kind == "maven" else package,
-                                             known if kind == "golang" else re.sub(r"^v(?=\d)", "", known, flags=re.I))
+                                             known if kind == "golang" else re.sub(r"^v(?=\d+(?:\.\d|$))", "", known, flags=re.I))      # not Google's "v1-rev20220322-1.32.1"
         if key in main:
             out.append({key: value, "guess": [key], "name": package})
         else:
