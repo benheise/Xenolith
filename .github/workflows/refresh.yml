@@ -131,7 +131,7 @@ jobs:
         if: ${{ !inputs.quick }}
         env:
           GITHUB_TOKEN: ${{ github.token }}   # GitHub's file-tree API for github_tree discovery rules
-        run: python -m xenolith notices || echo "::warning::The third-party notices were not read; keeping the stored inventories"
+        run: timeout 45m python -m xenolith notices || echo "::warning::The third-party notices were not read; keeping the stored inventories"
 
       - name: Ingest community submissions
         run: python -m xenolith community
