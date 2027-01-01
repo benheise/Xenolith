@@ -12,14 +12,21 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 
 ## 2027-01-01: Every component list as an SBOM
 
-- **All 630 component lists in one download**, as CycloneDX 1.6 or SPDX 2.3: `data/xenolith-cyclonedx.zip` and `data/xenolith-spdx.zip` on the site,
+- **All component lists in one download** (630 today), as CycloneDX 1.6 or SPDX 2.3: `data/xenolith-cyclonedx.zip` and `data/xenolith-spdx.zip` on the site,
   linked on the What changed page, and `python -m xenolith export` for a part of them. Every file was checked against the formats' own schemas and
-  loaded into GUAC 1.1.0 and Dependency-Track 4.14.8. README says how.
+  loaded into a local GUAC 1.1.0; Dependency-Track 4.14.8 was tried too. README says how.
 - `tools/dependency_track.py` loads a folder of them into a Dependency-Track server.
 - **The component lists' "worked out from the name" mark was wrong for npm packages with a scope** (`@babel/core`): the vendor's own package URL was taken for
   our guess. About 25,000 entries; no CVE match changes.
 - Most of the license text that the parser had taken for components (274 entries, nearly all in Extreme Networks' lists) is left out of the export. It's still
   in the stored lists.
+
+## 2027-01-01: the component list of the Nu Html Checker
+
+- **A binary scan of its container image, release 27.1.1:** 159 entries. 40 are Java archives, the checker itself among them; the rest are
+  Debian packages and the Java runtime, a few listed twice. The checker is in CISA KEV for CVE-2026-161211. This release is newer than the
+  fix (26.12.22), and the list says nothing about older ones.
+- **One product instead of two:** the CVE record's "The Nu Html Checker" and CISA's "Nu.Validator" now share a page, and so does this list.
 
 ## 2027-01-01: 170 flaws of 2026 in products already listed
 
