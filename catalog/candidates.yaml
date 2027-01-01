@@ -210,13 +210,15 @@ candidates:
       installations with the WPS extension, anonymous WPS access and native GDAL are exposed. Fixed
       in 2.27.7, 2.28.6 and 3.0.2. Not part of the reported chain, not in KEV, and no named source
       reports exploitation. A public Nuclei template sends a working request since 21 December 2026;
-      exploit code alone doesn't add a flaw in a self-hosted server, so it still waits. Found on 10 December 2026 by the wider `advisories` check (it is filed
+      exploit code alone doesn't add a flaw in a self-hosted server, so it still waits. Bluesky
+      posts of 23 December say that VulnCheck listed it as exploited, and Previdian's list has it since
+      31 December; no page of VulnCheck's that shows it was found. Found on 10 December 2026 by the wider `advisories` check (it is filed
       under gs-wps-core, which the check didn't query before).
     recheck: >-
       A KEV listing or a named report of exploitation. Then add it under `geoserver` with ranges
       from the record (before 2.27.7, 2.28.0 to 2.28.5, 3.0.0 to 3.0.1).
     since: 2026-12-10
-    checked: 2026-12-22
+    checked: 2026-12-31
     sources:
       - https://github.com/geoserver/geoserver/security/advisories/GHSA-5v3x-f56f-2xm8
       - https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-120706.yaml
@@ -2693,3 +2695,169 @@ candidates:
       - https://docs.vulncheck.com/initial-access/2026-03-06
       - https://docs.vulncheck.com/initial-access/2026-06-05
       - https://docs.vulncheck.com/initial-access/2026-10-30
+
+  # The daily watch of 31 December 2026.
+
+  - id: craft-cms-graphql-december-2026
+    name: "Craft CMS GraphQL flaws without a login (CVE-2026-149920, CVE-2026-163604)"
+    cves: [CVE-2026-149920, CVE-2026-163604]
+    component: craft-cms
+    status: not-exploited
+    why: >-
+      Critical (9.3). Where the public GraphQL schema is on, a visitor can run SQL (fixed in
+      4.18.10 and 5.12.6), and up to 5.12.7 also code (fixed in 5.12.8). Craft is an open-source
+      server, which needs exploitation, and none is reported.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-149920
+      - https://www.cve.org/CVERecord?id=CVE-2026-163604
+
+  - id: mikopbx-cve-2026-162911
+    name: "MikoPBX command execution through the caller number (CVE-2026-162911)"
+    cves: [CVE-2026-162911]
+    component: mikopbx
+    status: not-exploited
+    why: >-
+      Critical (9.3), no login: a crafted caller number runs commands as root. Fixed in
+      2026.12.32, like the exploited CVE-2026-160790. An open-source server needs exploitation,
+      and none is reported for this one.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-162911
+
+  - id: budibase-cve-2026-162434
+    name: "Budibase table changes by basic users (CVE-2026-162434)"
+    cves: [CVE-2026-162434]
+    component: budibase
+    status: not-exploited
+    why: >-
+      High (7.2), needs a login and an API key. Fixed in 4.4.0. No exploitation is reported.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-162434
+
+  - id: oauth2-proxy-cve-2026-162896
+    name: "OAuth2 Proxy login bypass through skipped paths (CVE-2026-162896)"
+    cves: [CVE-2026-162896]
+    status: not-exploited
+    why: >-
+      Critical (9.3), no login, when some paths are exempted from the login and the application
+      behind reads addresses differently. Fixed in 7.15.5. OAuth2 Proxy isn't on the watchlist,
+      and no exploitation, exploit code or news coverage was found.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder. Or a public exploit, if vendors' lists show that products ship it.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-162896
+
+  - id: mojolicious-9-56
+    name: "Mojolicious 9.56 (a wave of flaws in the Perl web framework)"
+    cves: [CVE-2026-110272, CVE-2026-146561, CVE-2026-160251, CVE-2026-160253, CVE-2026-160256,
+           CVE-2026-160258, CVE-2026-160261, CVE-2026-160283, CVE-2026-160288, CVE-2026-160289,
+           CVE-2026-160302, CVE-2026-160305, CVE-2026-160322, CVE-2026-160334, CVE-2026-160338,
+           CVE-2026-160427, CVE-2026-160431, CVE-2026-160432, CVE-2026-160433, CVE-2026-160434,
+           CVE-2026-160435, CVE-2026-160437, CVE-2026-160443]
+    status: not-exploited
+    why: >-
+      Mojolicious 9.56 fixes a long list of flaws, many rated 9.1 to 9.8 by CISA. No exploitation
+      or exploit code is reported, and the framework isn't on the watchlist. These are the ones
+      rated 9.0 or higher with no login, and one of 7.5.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder. Or a public exploit for one of them.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://metacpan.org/release/SRI/Mojolicious-9.56/changes
+
+  - id: ruby-debug-cve-2026-162279
+    name: "Ruby's debug gem: remote debugger without its cookie (CVE-2026-162279)"
+    cves: [CVE-2026-162279]
+    status: not-exploited
+    why: >-
+      Critical (9.2), but only where somebody opened the remote debugger on the network and relied
+      on its cookie. Fixed in debug 1.11.2. No exploitation or exploit code is reported.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-162279
+
+  - id: rsyslog-rootrelic-cve-2026-151656
+    name: "RootRelic, a local rsyslog flaw (CVE-2026-151656)"
+    cves: [CVE-2026-151656]
+    status: out-of-scope
+    why: >-
+      High (7.8), but local: somebody with an account becomes root. Fixed in rsyslog 8.2612.16.
+      Tenable knew of no exploitation on 31 December 2026.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-151656
+
+  - id: chef-infra-server-cve-2026-160458
+    name: "Chef Infra Server and Cinc Server password reset (CVE-2026-160458)"
+    cves: [CVE-2026-160458]
+    status: out-of-scope
+    why: >-
+      Critical (9.8), no login: password reset links are signed with a key that is public.
+      Security news covered it, but Progress ended support for Chef Infra Server 15 on 30 November
+      2026, and retired products stay out. Cinc Server, the community build, is fixed in
+      15.10.136. No exploitation is reported.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder. Or Progress says that Chef Automate ships the flaw.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-160458
+      - https://cinc.sh/blog/2026/12/cve-2026-160458-oc-id-links/
+      - https://docs.chef.io/versions/
+
+  - id: joomla-regular-labs-library-cve-2026-149344
+    name: "Regular Labs Library for Joomla 3 (CVE-2026-149344)"
+    cves: [CVE-2026-149344]
+    status: out-of-scope
+    why: >-
+      Critical (9.2), no login, and the record says it has been exploited. It affects only the
+      Joomla 3 version, which is end of life and gets no fix, and retired products stay out.
+    recheck: >-
+      A flaw in a version for a supported Joomla.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-149344
+
+  - id: mongodb-ops-manager-cve-2026-155099
+    name: "MongoDB Ops Manager's Java runtime (CVE-2026-155099)"
+    cves: [CVE-2026-155099]
+    component: mongodb-ops-manager
+    status: out-of-scope
+    why: >-
+      This is Java4Shell under a second number. By Ben's decision of 24 December 2026 it is an Ops
+      Manager row under `openjdk` (CVE-2026-114938), not a flaw of its own.
+    recheck: >-
+      MongoDB confirms an attack on Ops Manager through it.
+    since: 2026-12-31
+    checked: 2026-12-31
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-155099

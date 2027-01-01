@@ -3,6 +3,19 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2026-12-31: Daily watch
+
+- **Exploited, new on the watchlist:** MikoPBX CVE-2026-160790 (VulnCheck's list), Systancia CyberElements CVE-2026-145722 and
+  CVE-2026-145723 (Orange Cyberdefense), UBIKA WAAP Gateway CVE-2026-149359 (its CVE record), and the Safari flaw CVE-2026-132519
+  under WebKit (iVerify: the d0wnp0ur kit, used against iPhones).
+- **For its news coverage:** ConfusedTCP (CVE-2026-157840) under the Linux kernel, with Red Hat, Ubuntu, Debian and Amazon Linux.
+  No attack is reported.
+- **HaloPSA** (CVE-2026-160777) is in CISA KEV since 31 December.
+- **Candidates:** Craft CMS GraphQL (two), MikoPBX CVE-2026-162911, Budibase, OAuth2 Proxy, Mojolicious 9.56 and Ruby's debug gem, with no
+  attacks known. Out of scope: RootRelic (local), Chef Infra Server and the Joomla 3 version of the Regular Labs library (both
+  retired), and MongoDB's second number for Java4Shell.
+- **Open:** whether GeoServer CVE-2026-120706 is on VulnCheck's list; only posts say so.
+
 ## 2026-12-31: The watchlist's rules as a program
 
 - **`python -m xenolith triage`** goes through the watchlist's rules for every published CVE in about two minutes, at Ben's request, instead of a
