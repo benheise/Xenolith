@@ -294,6 +294,7 @@ def test_reviewed_names_are_well_formed(names):
 @pytest.mark.parametrize("component,expected", [
     ({"name": "lodash", "version": "4.17.15", "purl": "pkg:npm/lodash"}, "npm"),
     ({"name": "abdera-core", "version": "1.1", "purl": "pkg:maven/org.apache.abdera/abdera-core"}, "maven/org.apache.abdera/abdera-core"),
+    ({"name": "@babel/core", "version": "7.24.0", "purl": "pkg:npm/@babel/core"}, "npm"),
     ({"name": "lodash", "version": "4.17.15"}, "~npm"),
     ({"name": "OpenSSL", "version": "3.0.1"}, "~cpe/openssl:openssl"),
     ({"name": "Apache Tomcat", "version": "9.0.80"}, "~maven/org.apache.tomcat/tomcat"),

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0oFIBd5RNl1HE+GbJn5VLvt2axZVTgZ9itfdmtWdV9o='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AZz1GBrXc3yZjHdH01onEyrK208vuouW/Kc9sN3JdYo='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.first.org https://vulnerability.circl.lu; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xenolith: exploited flaws and the products that embed them</title>
 <meta name="color-scheme" content="light dark">
@@ -3576,6 +3576,8 @@ async function showChanges(kind) {
           <li><a href="data/feed.json">JSON Feed 1.1</a><span class="id">data/feed.json</span><span>Scripts and automations; each entry carries the flaw's score, evidence and dates</span></li>
           <li><a href="data/top15.json">The top 15</a><span class="id">data/top15.json · <a href="data/top15.csv" download style="font-size:13px;font-weight:400">data/top15.csv</a></span><span>The ranked list, with CISA KEV's field names where the meaning is the same</span></li>
           <li><a href="data/cves.csv" download>Every scored CVE</a><span class="id">data/cves.csv</span><span>Spreadsheets and data tools</span></li>
+          <li><a href="data/xenolith-cyclonedx.zip" download>Every component list, CycloneDX</a><span class="id">data/xenolith-cyclonedx.zip</span><span>Dependency-Track, GUAC; one file per product and version, without CVEs</span></li>
+          <li><a href="data/xenolith-spdx.zip" download>Every component list, SPDX</a><span class="id">data/xenolith-spdx.zip</span><span>GUAC and other SPDX 2.3 readers; the same lists</span></li>
         </ul>
         <details id="sample"><summary>See one feed entry</summary><pre class="sample" tabindex="0" aria-label="One entry of the JSON feed">Loading…</pre></details>
         <p style="margin-top:10px">In the feeds and the top 15 files, ransomware use is “Known” or “Unknown”, as CISA records it, and never “No”.</p>

@@ -105,6 +105,31 @@ is `data/next.json` and `data/next.csv`. The CVE lookup page
 gives the same picture, with a score that leaves reach out, for any published CVE. The method, its limits
 and the commands are in [SCORING.md](SCORING.md).
 
+## Every component list as an SBOM
+
+The component lists that the census holds can be taken as a whole, one file per product and version, as
+[CycloneDX 1.6](https://benheise.github.io/Xenolith/data/xenolith-cyclonedx.zip) or [SPDX 2.3](https://benheise.github.io/Xenolith/data/xenolith-spdx.zip) JSON.
+Both archives are made again with each publish, and `index.csv` in them says what each file is and where it came from. For a part of them, or without the site:
+
+```bash
+python -m xenolith export --out sboms --format cyclonedx --only NetApp
+
+# Dependency-Track: one project per product and version. It reads CycloneDX only.
+DTRACK_API_KEY=... python tools/dependency_track.py https://dtrack.example.com sboms/cyclonedx
+
+# GUAC reads both formats. Take one: with both, each list is in the graph twice. It reports index.csv and DATA_LICENSE.md as files it can't read.
+guacone collect files sboms/cyclonedx
+```
+
+- **They are the census's reading of public documents, not SBOMs the vendors issued,** except where `xenolith:evidence` says `vendor-sbom`; those are edited too.
+- **No CVEs are in them.** Your tool compares the versions itself, and a hit is a lead: vendors patch without changing the version. Linux distribution packages,
+  a scanner's unsure findings and entries known to be wrong therefore carry a name and version but no package URL or CPE.
+- **About half of the components have a package URL or CPE.** The others are names as the vendor wrote them, which a tool can list and not look up: no hit
+  for a product doesn't mean no flaw. Where the census worked the identifier out from the name, `xenolith:identifier` says so.
+- **A name can stand for several packages.** "Spring Framework 5.3.24" is listed once as the vendor has it, and then each of its packages that advisories name,
+  marked `xenolith:part-of`.
+- **Each source's terms still apply** ([DATA_LICENSE.md](DATA_LICENSE.md)).
+
 ## Running it locally
 
 Requires Python 3.11+, PyYAML and pypdf.
@@ -120,6 +145,7 @@ python -m xenolith libraries --only PyPI               # affected versions of op
 python -m xenolith signals --only sigma                # who uses a CVE, and the detection rules that name it
 python -m xenolith spine --cves all_CVEs.zip           # every CVE and the product registry, from cvelistV5's daily archive
 python -m xenolith build                               # write docs/data/
+python -m xenolith export --out sboms                  # every component list as CycloneDX 1.6 and SPDX 2.3
 python -m xenolith audit                               # compare the statements with catalog/known_answers.jsonl
 
 python -m http.server -d docs 8000                     # open http://localhost:8000
@@ -165,7 +191,7 @@ Incident trackers are ingested from local clones: `git clone --depth 1 https://g
 - [x] `catalog/fingerprints.yaml` and `python -m xenolith fingerprint`: version strings, defined symbols, version-function constants, static data and archive metadata for every watchlist component
 - [ ] Transparency Exchange API (TEA) client to collect vendor SBOMs as vendors publish them
 - [ ] More notices sources (Oracle licensing manuals, Splunk credits and JetBrains need custom handling)
-- [ ] Bulk CycloneDX/SPDX export of all inventories for GUAC or Dependency-Track
+- [x] Bulk CycloneDX/SPDX export of all inventories for GUAC or Dependency-Track ([how](#every-component-list-as-an-sbom))
 
 ## Licensing
 

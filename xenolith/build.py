@@ -29,6 +29,7 @@ from .versions import check as range_check
 from . import bod
 from . import crosswalk
 from . import cvesite
+from . import export
 from . import identity
 from . import kev_fill
 from . import libraries
@@ -961,6 +962,7 @@ def build(catalog: Catalog, data_dir: Path, out_dir: Path, *, spine_min_cves: in
     advisories = libraries.Advisories(data_dir)
     inventories = build_inventories(data_dir, out_dir, remap, libraries.Names(catalog, CATALOG / "library_names.yaml"), advisories,
                                     load_corrections(CATALOG / "notices.yaml"))
+    export.write_zips(data_dir, catalog, out_dir)
     for key, inv in inventories.items():
         names.setdefault(key, (inv["s"], inv["p"]))
 

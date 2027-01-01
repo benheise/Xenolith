@@ -46,6 +46,7 @@ PAGE = "https://osv.dev/vulnerability/{id}"
 ECOSYSTEMS = ("Go", "Maven", "NuGet", "RubyGems", "PyPI", "Packagist", "crates.io", "Hex", "Pub", "npm", "SwiftURL", "GitHub Actions")
 PURL_TYPES = {"golang": "Go", "maven": "Maven", "nuget": "NuGet", "gem": "RubyGems", "pypi": "PyPI", "composer": "Packagist",
               "cargo": "crates.io", "hex": "Hex", "pub": "Pub", "npm": "npm", "swift": "SwiftURL", "githubactions": "GitHub Actions"}
+PURL = re.compile(r"pkg:([a-z0-9.+-]+)/((?:[^@?#]|(?<=/)@)+)")     # type and path; npm's scopes begin with an @ (pkg:npm/@babel/core)
 OWN_VERSIONS = {"helm", "docker", "oci"}     # package URLs of a chart or an image, whose version is not the software's
 NVD = "nvd"                                  # what `nvd.tsv` stands for beside the ecosystems
 
@@ -321,11 +322,13 @@ class Names:
         self.named: dict[str, list[tuple[re.Pattern | None, list[tuple[str, str]]]]] = {}
         self.modules: dict[str, list[tuple[str, str]]] = {}
         self.since: dict[tuple[str, str], str] = {}
+        self.spelled: dict[tuple[str, str], str] = {}       # the packages as the file writes them: "xerces:xercesImpl"
         d = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
         for ecosystem, entries in (d.get("packages") or {}).items():
             if ecosystem not in ECOSYSTEMS:
                 raise ValueError(f"{path.name}: {ecosystem!r} is not an ecosystem of OSV.dev this module reads")
             for name in entries.get("same_name") or []:
+                self.spelled[ecosystem, package_name(ecosystem, name)] = str(name)
                 self._add(name, None, [(ecosystem, package_name(ecosystem, name))])
             for name, options in (entries.get("other_names") or {}).items():
                 for o in options if isinstance(options, list) else [options]:
@@ -345,6 +348,7 @@ class Names:
         for x in listed if isinstance(listed, list) else [listed]:
             package, since = next(iter(x.items())) if isinstance(x, dict) else (x, None)
             out.append((ecosystem, package_name(ecosystem, package)))
+            self.spelled.setdefault(out[-1], str(package))
             if since:
                 self.since[out[-1]] = str(since)
         return out
@@ -408,7 +412,7 @@ def coordinate(component: dict, names: Names) -> str:
     """What a component is, as the site's component lists carry it: the package URL's type when the rest of it is the
     component's name ("npm"), else type and path ("maven/org.apache.abdera/abdera-core"). A "~" in front says the
     census worked it out from a reviewed name; "~cpe/openssl:openssl" is the vendor:product NVD uses."""
-    m = re.match(r"pkg:([a-z0-9.+-]+)/([^@?#]+)", component.get("purl") or "")
+    m = PURL.match(component.get("purl") or "")
     if m:
         kind, path, mark = m.group(1), m.group(2), ""
     else:

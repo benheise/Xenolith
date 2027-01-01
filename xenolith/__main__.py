@@ -13,7 +13,7 @@ import yaml
 
 from . import build as build_mod
 from . import catalog as catalog_mod
-from . import fetch
+from . import export, fetch
 from . import fingerprint as fingerprint_mod
 from . import prepare as prepare_mod
 from . import wanted as wanted_mod
@@ -1036,6 +1036,21 @@ def cmd_build(args) -> int:
     return 0
 
 
+def cmd_export(args) -> int:
+    formats = list(export.FORMATS) if args.format == "both" else [args.format]
+    try:
+        written = export.write_folder(DATA, catalog_mod.load(), Path(args.out), formats, args.only)
+    except FileExistsError as e:
+        print(f"export: {e}", file=sys.stderr)
+        return 1
+    for f, n in written.items():
+        print(f"export: {n} lists as {f} in {Path(args.out) / f}")
+    if not any(written.values()):
+        print("export: no stored list matches", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="xenolith", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1206,6 +1221,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--kev", help="local KEV CSV (default: CISA's feed or the cisagov/kev-data mirror, whichever is larger)")
     s.add_argument("--min-cves", type=int, default=3, help="keep non-KEV products with at least this many CVEs")
     s.set_defaults(fn=cmd_spine)
+
+    ex = sub.add_parser("export", help="write every stored component list as CycloneDX or SPDX JSON, for GUAC, Dependency-Track and the like (offline)")
+    ex.add_argument("--out", required=True, metavar="FOLDER", help="where the files go: <FOLDER>/<format>/<supplier>/..., with an index.csv per format")
+    ex.add_argument("--format", choices=[*export.FORMATS, "both"], default="both")
+    ex.add_argument("--only", action="append", metavar="TEXT", help="only lists whose supplier and product contain this (repeat for more)")
+    ex.set_defaults(fn=cmd_export)
 
     b = sub.add_parser("build", help="build docs/data for the GitHub Pages site")
     b.add_argument("--spine-min-cves", type=int, default=10,
