@@ -3,7 +3,7 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
-## 2026-12-31: 33 exploited flaws the watchlist lacked
+## 2026-12-31: 34 exploited flaws the watchlist lacked
 
 Found by going through the rules by program, and approved by Ben as groups 1 to 3 of one list. Versions were checked against the vendors'
 advisories where these could be opened, and an independent reader checked every entry.
@@ -13,6 +13,8 @@ advisories where these could be opened, and an independent reader checked every 
 - **Ten new entries**: Fastjson, Apache bRPC, Ollama, Grav, Rocket.Chat, ArangoDB, Lucee, Matrix Synapse, Chamilo and H3C iMC.
 - **Nine WordPress plugins**: Elementor Pro, LiteSpeed Cache, Blocksy Companion Pro, AI Engine, GutenKit, User Registration & Membership, InstaWP
   Connect, Modular DS and Avada Builder.
+- **One more that the list had as "not known to be attacked"**: FortiManager's JSON API flaw CVE-2026-126170. Fortinet's advisory of 10 November
+  marks it as exploited and carries indicators of break-ins.
 - An exploited library that no vendor's list names now also counts when it is on VulnCheck's list, not only in CISA KEV (Fastjson, bRPC).
 
 ## 2026-12-31: The watchlist's rules as a program

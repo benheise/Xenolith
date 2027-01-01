@@ -2361,6 +2361,20 @@ components:
     keywords: [FortiJump]
     notices_names: []
     incidents:
+      - name: "Commands through the JSON API (FG-IR-26-219)"
+        year: 2026
+        cves: [CVE-2026-126170]
+        note: >-
+          Critical (9.8), no login. A crafted request to the JSON API runs commands on
+          FortiManager and FortiAnalyzer, where an administrator profile allows that
+          API; it is off by default. Fortinet's advisory of 10 November 2026 says "Known
+          Exploited: Yes", without saying since when, and carries a file of indicators
+          that describes break-ins on FortiManager from 15 to 20 November
+          2026: rogue FortiGates, new administrator accounts, and the configuration and
+          databases copied out. One of those accounts logged in again after the update,
+          so an update alone is not enough: look for the indicators. The advisory's text
+          doesn't mention any of this. Not in CISA KEV.
+        trackers: []
       - name: December 2026 flaws (path traversal, OFTP SSRF, two denials of service)
         year: 2026
         cves: [CVE-2026-149137, CVE-2026-126260, CVE-2026-149134, CVE-2026-149135]

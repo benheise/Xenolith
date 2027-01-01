@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31T23:36:52Z",
+ "built": "2027-01-01T00:40:08Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -60,9 +60,9 @@
     "actk": "epss",
     "rw": true,
     "sev": "ssvc",
-    "t": 88,
+    "t": 87,
     "x": 40.0,
-    "r": 21.7,
+    "r": 21.2,
     "p": 11.0,
     "s": 14.8,
     "basis": "kev",
@@ -99,7 +99,7 @@
      "s": 9.8,
      "e": 0.9984,
      "k": "2026-12-09",
-     "t": 88
+     "t": 87
     }
    ],
    "cvss": 9.8,
@@ -366,7 +366,7 @@
     "sev": "ssvc",
     "t": 81,
     "x": 35.0,
-    "r": 21.7,
+    "r": 21.2,
     "p": 10.5,
     "s": 14.2,
     "basis": "kev",
@@ -491,7 +491,7 @@
    },
    "prev": [
     3,
-    82
+    81
    ]
   },
   {
@@ -521,9 +521,9 @@
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
-    "t": 80,
+    "t": 79,
     "x": 35.0,
-    "r": 24.5,
+    "r": 23.9,
     "p": 5.9,
     "s": 14.2,
     "basis": "kev",
@@ -560,7 +560,7 @@
      "s": 9.1,
      "e": 0.99026,
      "k": "2026-12-16",
-     "t": 80
+     "t": 79
     }
    ],
    "cvss": 9.1,
@@ -647,7 +647,7 @@
     "n": 28
    },
    "prev": [
-    5,
+    4,
     80
    ]
   },
@@ -686,7 +686,7 @@
     "sev": "ssvc",
     "t": 79,
     "x": 35.0,
-    "r": 24.5,
+    "r": 23.9,
     "p": 4.9,
     "s": 15.0,
     "basis": "kev",
@@ -794,8 +794,8 @@
     "n": 1
    },
    "prev": [
-    6,
-    80
+    5,
+    79
    ]
   },
   {
@@ -851,8 +851,8 @@
    "unfixed": 98,
    "score": {
     "like": 0.8615,
-    "lev": 0.34071,
-    "lev90": 0.34071,
+    "lev": 0.36452,
+    "lev90": 0.36452,
     "sev": "ssvc",
     "t": 79,
     "x": 24.1,
@@ -891,7 +891,7 @@
      "s": 8.1,
      "e": 0.86151,
      "t": 79,
-     "l": 0.34071
+     "l": 0.36452
     }
    ],
    "cvss": 8.1,
@@ -972,7 +972,7 @@
     "n": 284
    },
    "prev": [
-    9,
+    6,
     79
    ]
   },
@@ -999,7 +999,7 @@
     "sev": "ssvc",
     "t": 78,
     "x": 35.0,
-    "r": 24.5,
+    "r": 23.9,
     "p": 8.6,
     "s": 10.3,
     "basis": "kev",
@@ -1114,7 +1114,7 @@
    "own": {
     "due": "2026-12-19"
    },
-   "sight30": 3,
+   "sight30": 2,
    "role": [
     "server"
    ],
@@ -1125,7 +1125,7 @@
    },
    "prev": [
     7,
-    79
+    78
    ]
   },
   {
@@ -1280,158 +1280,8 @@
     "a": 1
    },
    "prev": [
-    12,
-    78
-   ]
-  },
-  {
-   "c": "linux-kernel",
-   "component": "Linux kernel (notable critical flaws only)",
-   "title": "BPF reuseport race condition (CISA KEV)",
-   "cves": [
-    "CVE-2026-52910"
-   ],
-   "level": "exploited",
-   "date": "2026-12-09",
-   "kev": "2026-12-09",
-   "kev_cves": 1,
-   "note": "A local user can become root through a race in BPF reuseport programs. Products are listed only from their vendors' statements, never matched by version. Rated 7.8. In CISA KEV since 2026-12-09.",
-   "flagged": [
-    {
-     "k": "linux/kernel",
-     "s": "Linux",
-     "p": "Linux kernel",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 100,
-   "unfixed": 11,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 78,
-    "x": 35.0,
-    "r": 20.7,
-    "p": 12.3,
-    "s": 10.0,
-    "basis": "kev",
-    "dev": "2026-12-09",
-    "devk": "kev",
-    "v": "CVE-2026-52910",
-    "n": 100,
-    "u": 11
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total",
-     "ts": "2026-12-10"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.00668,
-   "scores": [
-    {
-     "v": "CVE-2026-52910",
-     "s": 7.8,
-     "e": 0.00668,
-     "k": "2026-12-09",
-     "t": 78
-    }
-   ],
-   "cvss": 7.8,
-   "head": [
-    "Linux kernel",
-    "BPF reuseport race condition"
-   ],
-   "ev": {
-    "e": 0.00668,
-    "pc": 0.53495,
-    "s": [
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0014,
-     0.0016,
-     0.0041,
-     0.0036,
-     0.0066,
-     0.0066,
-     0.0066,
-     0.0066,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067,
-     0.0067
-    ],
-    "from": "2026-12-02",
-    "d": [
-     0.0,
-     0.0,
-     0.00525
-    ]
-   },
-   "dues": [
-    "2026-12-12"
-   ],
-   "due": "2026-12-12",
-   "d": "In the Linux kernel, the following vulnerability has been resolved: bpf: Free reuseport cBPF prog after RCU grace period. Eulgyu Kim reported the splat below with a repro. [0] The repro sets up a UDP reuseport group with a cBPF prog and replaces it with a new one while another thread is sending a UDP packet to the group. The reuseport prog is freed by sk_reuseport_prog_free().",
-   "pub": "2026-06-19",
-   "tree": [
-    "Track",
-    "Attend",
-    "Act"
-   ],
-   "cv": {
-    "score": 7.8,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
-   },
-   "k": "2026-12-09",
-   "own": {
-    "due": "2026-12-12"
-   },
-   "sight30": 2,
-   "role": [
-    "server",
-    "endpoint"
-   ],
-   "st": {
-    "a": 11,
-    "f": 85,
-    "n": 4
-   },
-   "prev": [
     8,
-    79
+    78
    ]
   },
   {
@@ -1456,7 +1306,7 @@
     "sev": "ssvc",
     "t": 78,
     "x": 35.0,
-    "r": 24.5,
+    "r": 23.9,
     "p": 11.0,
     "s": 7.8,
     "basis": "kev",
@@ -1572,8 +1422,8 @@
     "n": 9
    },
    "prev": [
-    4,
-    81
+    10,
+    78
    ]
   },
   {
@@ -1609,8 +1459,8 @@
    "unfixed": 38,
    "score": {
     "like": 0.9065,
-    "lev": 0.26176,
-    "lev90": 0.26176,
+    "lev": 0.27701,
+    "lev90": 0.27701,
     "sev": "ssvc",
     "t": 78,
     "x": 25.4,
@@ -1649,35 +1499,35 @@
      "s": 9.2,
      "e": 0.9065,
      "t": 78,
-     "l": 0.26176
+     "l": 0.27701
     },
     {
      "v": "CVE-2026-123633",
      "s": 9.2,
      "e": 0.35162,
      "t": 62,
-     "l": 0.16358
+     "l": 0.17113
     },
     {
      "v": "CVE-2026-123634",
      "s": 9.2,
      "e": 0.25274,
-     "t": 44,
-     "l": 0.09409
+     "t": 43,
+     "l": 0.1001
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.24075,
      "t": 43,
-     "l": 0.07925
+     "l": 0.08412
     },
     {
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.22867,
-     "t": 43,
-     "l": 0.09131
+     "t": 42,
+     "l": 0.09699
     }
    ],
    "cvss": 9.2,
@@ -1751,7 +1601,7 @@
     "n": 101
    },
    "prev": [
-    13,
+    11,
     78
    ]
   },
@@ -1777,7 +1627,7 @@
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
-    "r": 24.5,
+    "r": 23.9,
     "p": 3.1,
     "s": 14.8,
     "basis": "kev",
@@ -1892,8 +1742,8 @@
     "f": 5
    },
    "prev": [
-    10,
-    78
+    12,
+    77
    ]
   },
   {
@@ -1925,7 +1775,7 @@
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
-    "r": 23.9,
+    "r": 23.4,
     "p": 3.4,
     "s": 14.8,
     "basis": "kev",
@@ -2049,8 +1899,8 @@
     "n": 1
    },
    "prev": [
-    11,
-    78
+    13,
+    77
    ]
   },
   {
@@ -2185,147 +2035,12 @@
    "st": {
     "f": 1,
     "n": 2
-   }
-  },
-  {
-   "c": "pingam",
-   "component": "Ping Identity PingAM",
-   "title": "Self-service registration takeover (SECADV202609)",
-   "cves": [
-    "CVE-2026-133146"
-   ],
-   "level": "exploited",
-   "date": "2026-12-17",
-   "kev": "2026-12-17",
-   "kev_cves": 1,
-   "note": "Critical (9.5), no login. In default, unhardened self-hosted deployments, including ForgeOps ones, that expose self-service registration in the top-level realm, an attacker can register a name that collides with a reserved identity and gain elevated access. In CISA KEV since 17 December 2026.",
-   "flagged": [
-    {
-     "k": "ping-identity/pingam",
-     "s": "Ping Identity",
-     "p": "PingAM",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 1,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 77,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 2.4,
-    "s": 14.5,
-    "basis": "kev",
-    "dev": "2026-12-17",
-    "devk": "kev",
-    "v": "CVE-2026-133146",
-    "n": 1,
-    "u": 1
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-17"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.02874,
-   "scores": [
-    {
-     "v": "CVE-2026-133146",
-     "s": 9.5,
-     "e": 0.02874,
-     "k": "2026-12-17",
-     "t": 77
-    }
-   ],
-   "cvss": 9.5,
-   "head": [
-    "Ping Identity PingAM",
-    "Self-service registration takeover"
-   ],
-   "ev": {
-    "e": 0.02874,
-    "pc": 0.87673,
-    "s": [
-     0.0085,
-     0.0239,
-     0.0271,
-     0.0271,
-     0.0287,
-     0.0287,
-     0.0287,
-     0.0287,
-     0.0287,
-     0.0287,
-     0.0287,
-     0.0287,
-     0.0287,
-     0.0287
-    ],
-    "from": "2026-12-18",
-    "d": [
-     0.0,
-     0.0,
-     null
-    ]
-   },
-   "dues": [
-    "2026-12-20"
-   ],
-   "due": "2026-12-20",
-   "d": "An improper validation vulnerability exists within default, unhardened self-hosted platform deployments of PingAM (including deployments where PingIDM is configured for user management, as well as ForgeOps deployments) when self-service registration journeys are exposed in the top-level realm.",
-   "pub": "2026-12-17",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "euvd": {
-    "id": "EUVD-2026-160005",
-    "added": "2026-12-17"
-   },
-   "cv": {
-    "score": 9.5,
-    "version": "4.0",
-    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:L/E:A"
-   },
-   "k": "2026-12-17",
-   "own": {
-    "due": "2026-12-20"
-   },
-   "sight30": 2,
-   "role": [
-    "edge",
-    "server"
-   ],
-   "st": {
-    "a": 1
    },
    "prev": [
     14,
     77
    ]
-  }
- ],
- "epss_date": "2026-12-31",
- "earlier": [
+  },
   {
    "c": "papercut",
    "component": "PaperCut NG and MF",
@@ -2369,7 +2084,8 @@
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-10"
     },
     "bod": {
      "x": [
@@ -2393,69 +2109,227 @@
      "t": 77
     }
    ],
-   "cvss": 9.3
+   "cvss": 9.3,
+   "head": [
+    "PaperCut NG and MF",
+    "Release Station token flaw"
+   ],
+   "ev": {
+    "e": 0.01693,
+    "pc": 0.78588,
+    "s": [
+     0.0048,
+     0.0065,
+     0.0065,
+     0.0065,
+     0.0065,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0076,
+     0.0169
+    ],
+    "from": "2026-12-10",
+    "d": [
+     0.00933,
+     0.00933,
+     null
+    ]
+   },
+   "dues": [
+    "2027-01-02"
+   ],
+   "due": "2027-01-02",
+   "d": "A weak authentication vulnerability exists in PaperCut NG/MF’s XML-RPC system. Under some circumstances an attacker can obtain a valid token which may then be used to abuse restricted functionality.",
+   "pub": "2026-12-10",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.3,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:L/SC:L/SI:N/SA:N"
+   },
+   "k": "2026-12-30",
+   "own": {
+    "due": "2027-01-02"
+   },
+   "sight30": 2,
+   "role": [
+    "server"
+   ],
+   "st": {
+    "f": 1,
+    "n": 2
+   }
   },
   {
-   "c": "iis",
-   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
-   "title": "IIS2Bleed",
+   "c": "linux-kernel",
+   "component": "Linux kernel (notable critical flaws only)",
+   "title": "BPF reuseport race condition (CISA KEV)",
    "cves": [
-    "CVE-2026-145705"
+    "CVE-2026-52910"
    ],
    "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
+   "date": "2026-12-09",
+   "kev": "2026-12-09",
    "kev_cves": 1,
-   "note": "Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a request with no login leaks server memory, which can include web.config contents, and can crash the system (7.5).",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 70,
-   "unfixed": 0,
+   "note": "A local user can become root through a race in BPF reuseport programs. Products are listed only from their vendors' statements, never matched by version. Rated 7.8. In CISA KEV since 2026-12-09.",
+   "flagged": [
+    {
+     "k": "linux/kernel",
+     "s": "Linux",
+     "p": "Linux kernel",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 100,
+   "unfixed": 11,
    "score": {
     "act": 1.0,
-    "actk": "epss",
+    "actk": "kev",
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
-    "r": 24.5,
-    "p": 7.4,
-    "s": 9.8,
+    "r": 20.1,
+    "p": 12.3,
+    "s": 10.0,
     "basis": "kev",
-    "dev": "2026-12-16",
+    "dev": "2026-12-09",
     "devk": "kev",
-    "v": "CVE-2026-145705",
-    "n": 70,
-    "u": 0
+    "v": "CVE-2026-52910",
+    "n": 100,
+    "u": 11
    },
    "cisa": {
     "ssvc": {
      "e": "active",
-     "a": "yes",
-     "i": "partial"
+     "a": "no",
+     "i": "total",
+     "ts": "2026-12-10"
     },
     "bod": {
      "x": [
       3,
-      false
+      true
      ],
      "n": [
       14,
       false
      ]
-    }
+    },
+    "ft": true
    },
-   "epss": 0.80786,
+   "epss": 0.00668,
    "scores": [
     {
-     "v": "CVE-2026-145705",
-     "s": 7.5,
-     "e": 0.80786,
-     "k": "2026-12-16",
+     "v": "CVE-2026-52910",
+     "s": 7.8,
+     "e": 0.00668,
+     "k": "2026-12-09",
      "t": 77
     }
    ],
-   "cvss": 7.5
-  },
+   "cvss": 7.8,
+   "head": [
+    "Linux kernel",
+    "BPF reuseport race condition"
+   ],
+   "ev": {
+    "e": 0.00668,
+    "pc": 0.53495,
+    "s": [
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0014,
+     0.0016,
+     0.0041,
+     0.0036,
+     0.0066,
+     0.0066,
+     0.0066,
+     0.0066,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067,
+     0.0067
+    ],
+    "from": "2026-12-02",
+    "d": [
+     0.0,
+     0.0,
+     0.00525
+    ]
+   },
+   "dues": [
+    "2026-12-12"
+   ],
+   "due": "2026-12-12",
+   "d": "In the Linux kernel, the following vulnerability has been resolved: bpf: Free reuseport cBPF prog after RCU grace period. Eulgyu Kim reported the splat below with a repro. [0] The repro sets up a UDP reuseport group with a cBPF prog and replaces it with a new one while another thread is sending a UDP packet to the group. The reuseport prog is freed by sk_reuseport_prog_free().",
+   "pub": "2026-06-19",
+   "tree": [
+    "Track",
+    "Attend",
+    "Act"
+   ],
+   "cv": {
+    "score": 7.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "k": "2026-12-09",
+   "own": {
+    "due": "2026-12-12"
+   },
+   "sight30": 2,
+   "role": [
+    "server",
+    "endpoint"
+   ],
+   "st": {
+    "a": 11,
+    "f": 85,
+    "n": 4
+   },
+   "prev": [
+    9,
+    78
+   ]
+  }
+ ],
+ "epss_date": "2026-12-31",
+ "earlier": [
   {
    "c": "fortiweb",
    "component": "Fortinet FortiWeb",
@@ -2880,31 +2754,28 @@
    "cvss": 9.3
   },
   {
-   "c": "sap-netweaver",
-   "component": "SAP NetWeaver Application Server and SAP kernel (including Web Dispatcher)",
-   "title": "ICM2SHELL, PROXYGATE and the SAML2 bypass (November 2026 patch day)",
+   "c": "pingam",
+   "component": "Ping Identity PingAM",
+   "title": "Self-service registration takeover (SECADV202609)",
    "cves": [
-    "CVE-2026-76964",
-    "CVE-2026-89126",
-    "CVE-2026-89103",
-    "CVE-2026-120017"
+    "CVE-2026-133146"
    ],
    "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
+   "date": "2026-12-17",
+   "kev": "2026-12-17",
    "kev_cves": 1,
-   "note": "Four flaws rated 10.0 that need no login, fixed on 10 November 2026. ICM2SHELL is memory corruption in how the Internet Communication Manager reassembles WebSocket traffic, giving code execution as the SAP system's OS user, in two halves: AS ABAP's ICM (CVE-2026-76964, note 3778530) and SAP Web Dis…",
+   "note": "Critical (9.5), no login. In default, unhardened self-hosted deployments, including ForgeOps ones, that expose self-service registration in the top-level realm, an attacker can register a name that collides with a reserved identity and gain elevated access. In CISA KEV since 17 December 2026.",
    "flagged": [
     {
-     "k": "sap/netweaver-as-abap-and-abap-platform-saml2-service-provider",
-     "s": "SAP",
-     "p": "NetWeaver AS ABAP and ABAP Platform (SAML2 Service Provider)",
+     "k": "ping-identity/pingam",
+     "s": "Ping Identity",
+     "p": "PingAM",
      "x": "exploited"
     }
    ],
    "flagged_total": 1,
-   "products": 4,
-   "unfixed": 0,
+   "products": 1,
+   "unfixed": 1,
    "score": {
     "act": 1.0,
     "actk": "kev",
@@ -2912,14 +2783,14 @@
     "t": 76,
     "x": 35.0,
     "r": 24.5,
-    "p": 1.2,
-    "s": 15.0,
+    "p": 2.4,
+    "s": 14.5,
     "basis": "kev",
-    "dev": "2026-12-16",
+    "dev": "2026-12-17",
     "devk": "kev",
-    "v": "CVE-2026-120017",
+    "v": "CVE-2026-133146",
     "n": 1,
-    "u": 0
+    "u": 1
    },
    "cisa": {
     "ssvc": {
@@ -2939,38 +2810,17 @@
     },
     "ft": true
    },
-   "epss": 0.01745,
+   "epss": 0.02874,
    "scores": [
     {
-     "v": "CVE-2026-120017",
-     "s": 10.0,
-     "e": 0.01286,
-     "k": "2026-12-16",
+     "v": "CVE-2026-133146",
+     "s": 9.5,
+     "e": 0.02874,
+     "k": "2026-12-17",
      "t": 76
-    },
-    {
-     "v": "CVE-2026-76964",
-     "s": 10.0,
-     "e": 0.01745,
-     "t": 22,
-     "l": 0.01144
-    },
-    {
-     "v": "CVE-2026-89126",
-     "s": 10.0,
-     "e": 0.00811,
-     "t": 21,
-     "l": 0.01023
-    },
-    {
-     "v": "CVE-2026-89103",
-     "s": 10.0,
-     "e": 0.00598,
-     "t": 21,
-     "l": 0.00761
     }
    ],
-   "cvss": 10.0
+   "cvss": 9.5
   },
   {
    "c": "trellix-hx",
@@ -3056,6 +2906,144 @@
     }
    ],
    "cvss": 10.0
+  },
+  {
+   "c": "adodb",
+   "component": "ADOdb (PHP database library)",
+   "title": "ADOdb SQL Injection",
+   "cves": [
+    "CVE-2025-46337"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [
+    {
+     "k": "adodb/adodb",
+     "s": "ADOdb",
+     "p": "ADOdb",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 2,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 23.9,
+    "p": 1.9,
+    "s": 15.0,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2025-46337",
+    "n": 2,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.01602,
+   "scores": [
+    {
+     "v": "CVE-2025-46337",
+     "s": 10.0,
+     "e": 0.01602,
+     "k": "2026-12-16",
+     "t": 76
+    }
+   ],
+   "cvss": 10.0
+  },
+  {
+   "c": "halopsa",
+   "component": "HaloPSA",
+   "title": "Halo2Shell",
+   "cves": [
+    "CVE-2026-160777"
+   ],
+   "level": "exploited",
+   "date": "2026-12-31",
+   "kev": "2026-12-31",
+   "kev_cves": 1,
+   "note": "Critical (9.8), no login. HaloPSA is the service desk and billing system that many IT service providers run. A request to /api/Tickets that poses as a Slack import runs SQL, which gives administrator access and then commands on the Windows server.",
+   "flagged": [
+    {
+     "k": "halo-service-solutions/halopsa",
+     "s": "Halo Service Solutions",
+     "p": "HaloPSA",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 1,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "kev",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 25.0,
+    "p": 1.2,
+    "s": 14.4,
+    "basis": "kev",
+    "dev": "2026-12-31",
+    "devk": "kev",
+    "v": "CVE-2026-160777",
+    "n": 1,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true
+   },
+   "epss": 0.01446,
+   "scores": [
+    {
+     "v": "CVE-2026-160777",
+     "s": 9.3,
+     "e": 0.01446,
+     "k": "2026-12-31",
+     "t": 76
+    }
+   ],
+   "cvss": 9.3
   }
  ],
  "next": {
@@ -3064,36 +3052,20 @@
   "scores": 10,
   "rows": [
    {
-    "c": "papercut",
-    "v": "CVE-2026-94182",
+    "c": "pingam",
+    "v": "CVE-2026-133146",
     "more": 0,
     "head": [
-     "PaperCut NG and MF",
-     "Release Station token flaw"
+     "Ping Identity PingAM",
+     "Self-service registration takeover"
     ],
-    "t": 77,
+    "t": 76,
     "state": "kev",
-    "since": "2026-12-30",
-    "u": 0,
-    "n": 3,
+    "since": "2026-12-17",
+    "u": 1,
+    "n": 1,
     "role": [
-     "server"
-    ]
-   },
-   {
-    "c": "iis",
-    "v": "CVE-2026-145705",
-    "more": 0,
-    "head": [
-     "Microsoft IIS and HTTP.sys",
-     "IIS2Bleed"
-    ],
-    "t": 77,
-    "state": "kev",
-    "since": "2026-12-16",
-    "u": 0,
-    "n": 70,
-    "role": [
+     "edge",
      "server"
     ]
    },
@@ -3110,6 +3082,23 @@
     "since": "2026-12-30",
     "u": 0,
     "n": 1,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "iis",
+    "v": "CVE-2026-145705",
+    "more": 0,
+    "head": [
+     "Microsoft IIS and HTTP.sys",
+     "IIS2Bleed"
+    ],
+    "t": 76,
+    "state": "kev",
+    "since": "2026-12-16",
+    "u": 0,
+    "n": 70,
     "role": [
      "server"
     ]
@@ -3166,20 +3155,20 @@
     ]
    },
    {
-    "c": "sap-netweaver",
-    "v": "CVE-2026-120017",
-    "more": 3,
+    "c": "adodb",
+    "v": "CVE-2025-46337",
+    "more": 0,
     "head": [
-     "SAP NetWeaver and SAP kernel",
-     "ICM2SHELL, PROXYGATE and the SAML2 bypass"
+     "ADOdb",
+     "SQL Injection"
     ],
     "t": 76,
     "state": "kev",
     "since": "2026-12-16",
     "u": 0,
-    "n": 1,
+    "n": 2,
     "role": [
-     "server"
+     "library"
     ]
    },
    {
@@ -3210,6 +3199,23 @@
     "t": 76,
     "state": "kev",
     "since": "2026-12-28",
+    "u": 0,
+    "n": 1,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "halopsa",
+    "v": "CVE-2026-160777",
+    "more": 0,
+    "head": [
+     "HaloPSA",
+     "Halo2Shell"
+    ],
+    "t": 76,
+    "state": "kev",
+    "since": "2026-12-31",
     "u": 0,
     "n": 1,
     "role": [
@@ -3258,7 +3264,7 @@
      "Fortinet FortiManager and FortiAnalyzer",
      "Administrative interface authentication bypass"
     ],
-    "t": 74,
+    "t": 73,
     "state": "kev",
     "since": "2026-12-10",
     "u": 0,
@@ -3275,7 +3281,7 @@
      "F5 BIG-IP TMM",
      "BIG-IP APM VDI code injection"
     ],
-    "t": 73,
+    "t": 72,
     "state": "kev",
     "since": "2026-12-09",
     "u": 0,
@@ -3310,7 +3316,7 @@
      "Synology DiskStation Manager",
      "DiskStation Manager Improper Encoding or Escaping of Output"
     ],
-    "t": 66,
+    "t": 65,
     "state": "kev",
     "since": "2026-11-18",
     "u": 0,
@@ -3362,10 +3368,27 @@
      "VMware vCenter",
      "vCenter 2026 exploited flaws"
     ],
-    "t": 64,
+    "t": 63,
     "state": "kev",
     "since": "2026-11-20",
     "u": 0,
+    "n": 6,
+    "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "fortimanager",
+    "v": "CVE-2026-126170",
+    "more": 0,
+    "head": [
+     "Fortinet FortiManager and FortiAnalyzer",
+     "Commands through the JSON API"
+    ],
+    "t": 59,
+    "state": "exploited",
+    "since": "2026-11-10",
+    "u": 1,
     "n": 6,
     "role": [
      "server"
@@ -3386,23 +3409,6 @@
     "n": 63,
     "role": [
      "library"
-    ]
-   },
-   {
-    "c": "kev-openbsd-openssh",
-    "v": "CVE-2026-123158",
-    "more": 0,
-    "head": [
-     "OpenBSD OpenSSH",
-     "Unexpected Status Code or Return Value"
-    ],
-    "t": 57,
-    "state": "kev",
-    "since": "2026-11-09",
-    "u": 1,
-    "n": 39,
-    "role": [
-     "server"
     ]
    },
    {
@@ -3441,6 +3447,23 @@
     ]
    },
    {
+    "c": "kev-openbsd-openssh",
+    "v": "CVE-2026-123158",
+    "more": 0,
+    "head": [
+     "OpenBSD OpenSSH",
+     "Unexpected Status Code or Return Value"
+    ],
+    "t": 57,
+    "state": "kev",
+    "since": "2026-11-09",
+    "u": 1,
+    "n": 39,
+    "role": [
+     "server"
+    ]
+   },
+   {
     "c": "kev-proftpd",
     "v": "CVE-2015-3306",
     "more": 0,
@@ -3455,24 +3478,6 @@
     "n": 2,
     "role": [
      "server"
-    ]
-   },
-   {
-    "c": "windows",
-    "v": "CVE-2026-96951",
-    "more": 0,
-    "head": [
-     "Microsoft Windows and Windows Server",
-     "Command injection"
-    ],
-    "t": 52,
-    "state": "kev",
-    "since": "2026-10-13",
-    "u": 0,
-    "n": 30,
-    "role": [
-     "server",
-     "endpoint"
     ]
    }
   ]
@@ -3673,22 +3678,34 @@
  },
  "changes": [
   {
-   "date": "2026-12-31",
-   "cve": "CVE-2026-160777",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-31)",
-   "i": "Halo2Shell",
-   "c": "halopsa",
+   "date": "2027-01-01",
+   "cve": "CVE-2026-133146",
+   "kind": "rank",
+   "text": "Left the top 15 (was rank 15; score 77 to 76)",
+   "i": "Self-service registration takeover (SECADV202609)",
+   "c": "pingam",
    "head": [
-    "HaloPSA",
-    "Halo2Shell"
+    "Ping Identity PingAM",
+    "Self-service registration takeover"
    ]
   },
   {
-   "date": "2026-12-31",
+   "date": "2027-01-01",
+   "cve": "CVE-2026-52910",
+   "kind": "rank",
+   "text": "Fell 6 places to rank 15 (score 78 to 77)",
+   "i": "BPF reuseport race condition (CISA KEV)",
+   "c": "linux-kernel",
+   "head": [
+    "Linux kernel",
+    "BPF reuseport race condition"
+   ]
+  },
+  {
+   "date": "2027-01-01",
    "cve": "CVE-2026-94182",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-30)",
+   "kind": "rank",
+   "text": "Entered the top 15 at rank 14 (score 77)",
    "i": "Release Station token flaw (December 2026)",
    "c": "papercut",
    "head": [
@@ -3697,75 +3714,51 @@
    ]
   },
   {
-   "date": "2026-12-31",
-   "cve": "CVE-2026-160619",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-30)",
-   "i": "Zero-day attack chain (bulletin of 29 December 2026)",
-   "c": "papercut",
+   "date": "2027-01-01",
+   "cve": "CVE-2026-86934",
+   "kind": "score",
+   "text": "Threat score band: Critical → High (74)",
+   "i": "XML web publishing bypass",
+   "c": "filemaker-server",
    "head": [
-    "PaperCut NG and MF",
-    "Zero-day attack chain"
+    "Claris FileMaker Server",
+    "XML web publishing bypass"
    ]
   },
   {
-   "date": "2026-12-31",
-   "cve": "CVE-2026-160616",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-30)",
-   "i": "Zero-day attack chain (bulletin of 29 December 2026)",
-   "c": "papercut",
+   "date": "2027-01-01",
+   "cve": "CVE-2026-142119",
+   "kind": "score",
+   "text": "Threat score band: Critical → High (74)",
+   "i": "Exploited flaws (CISA KEV)",
+   "c": "onlyoffice",
    "head": [
-    "PaperCut NG and MF",
-    "Zero-day attack chain"
+    "ONLYOFFICE Workspace and Docs",
+    "Insufficient Verification of Data Authenticity"
    ]
   },
   {
-   "date": "2026-12-31",
-   "cve": "CVE-2026-149566",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-30)",
-   "i": "Sendmail workflow command injection (VMSA-2026-0012)",
-   "c": "vcenter",
+   "date": "2027-01-01",
+   "cve": "CVE-2026-133311",
+   "kind": "score",
+   "text": "Threat score band: High → Medium (54)",
+   "i": "Other exploited flaws (CISA KEV)",
+   "c": "mitel-micollab",
    "head": [
-    "VMware vCenter",
-    "Sendmail workflow command injection"
+    "Mitel MiCollab",
+    "Weak Authentication"
    ]
   },
   {
-   "date": "2026-12-31",
-   "cve": "CVE-2026-13403",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-30)",
-   "i": "HX console flaws (December 2026)",
-   "c": "trellix-hx",
+   "date": "2027-01-01",
+   "cve": "CVE-2026-123039",
+   "kind": "score",
+   "text": "Threat score band: High → Medium (54)",
+   "i": "Exploited flaws (CISA KEV)",
+   "c": "check-point-gaia",
    "head": [
-    "Trellix HX",
-    "HX console flaws"
-   ]
-  },
-  {
-   "date": "2026-12-31",
-   "cve": "CVE-2026-107105",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-30)",
-   "i": "HX console flaws (December 2026)",
-   "c": "trellix-hx",
-   "head": [
-    "Trellix HX",
-    "HX console flaws"
-   ]
-  },
-  {
-   "date": "2026-12-31",
-   "cve": "CVE-2026-107101",
-   "kind": "kev",
-   "text": "Added to CISA KEV (2026-12-30)",
-   "i": "HX console flaws (December 2026)",
-   "c": "trellix-hx",
-   "head": [
-    "Trellix HX",
-    "HX console flaws"
+    "Check Point Gaia",
+    "Multiple Products Incorrect Permission Assignment for Critical Resource"
    ]
   }
  ],
@@ -3782,15 +3775,15 @@
   "cvss"
  ],
  "since": {
-  "day": "2026-12-30",
+  "day": "2026-12-31",
   "left": [
    {
-    "c": "adodb",
-    "v": "CVE-2025-46337",
-    "title": "ADOdb SQL Injection",
+    "c": "pingam",
+    "v": "CVE-2026-133146",
+    "title": "Self-service registration takeover (SECADV202609)",
     "head": [
-     "ADOdb",
-     "SQL Injection"
+     "Ping Identity PingAM",
+     "Self-service registration takeover"
     ],
     "rank": 15
    }
@@ -3799,8 +3792,8 @@
  "kpi": {
   "new": 1,
   "kev7": 16,
-  "kev7_before": 15,
-  "due7": 16,
+  "kev7_before": 16,
+  "due7": 13,
   "due_peak": [
    "2027-01-02",
    6
@@ -3816,38 +3809,38 @@
   "rw": 1
  },
  "enrich": {
-  "fetched": "2026-12-31",
+  "fetched": "2027-01-01",
   "kev": {
    "version": "2026.12.31",
    "count": 1883
   },
   "sources": {
    "circl": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "cve": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "cwe": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "edb": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "euvd": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "kev": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "msf": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "nuclei": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    },
    "vulnrichment": {
-    "ok": "2026-12-31"
+    "ok": "2027-01-01"
    }
   }
  },
@@ -3858,7 +3851,7 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 38402,
+  "assertions": 38408,
   "products_with_data": 11449,
   "inventories": 627,
   "inventory_components": 520520,
@@ -3915,7 +3908,7 @@
   },
   "spine_only_shown": 10943,
   "components": 615,
-  "scored_cves": 2124,
+  "scored_cves": 2125,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -9158,6 +9151,15 @@
    ],
    "incidents": [
     {
+     "name": "Commands through the JSON API (FG-IR-26-219)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-126170"
+     ],
+     "note": "Critical (9.8), no login. A crafted request to the JSON API runs commands on FortiManager and FortiAnalyzer, where an administrator profile allows that API; it is off by default. Fortinet's advisory of 10 November 2026 says \"Known Exploited: Yes\", without saying since when, and carries a file of indicators that describes break-ins on FortiManager from 15 to 20 November 2026: rogue FortiGates, new administrator accounts, and the configuration and databases copied out. One of those accounts logged in again after the update, so an update alone is not enough: look for the indicators. The advisory's text doesn't mention any of this. Not in CISA KEV.",
+     "trackers": []
+    },
+    {
      "name": "December 2026 flaws (path traversal, OFTP SSRF, two denials of service)",
      "year": 2026,
      "cves": [
@@ -9195,16 +9197,16 @@
     }
    ],
    "kev": 2,
-   "assertions": 23,
-   "products": 4,
-   "stated": 4,
+   "assertions": 29,
+   "products": 6,
+   "stated": 6,
    "vex": true,
-   "contains": 23,
+   "contains": 29,
    "in_range": 0,
    "verdicts": {
-    "affected": 5,
+    "affected": 6,
     "workaround": 4,
-    "fixed": 14
+    "fixed": 19
    },
    "exploitation": {
     "exploited": 2
@@ -39112,7 +39114,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 2913,
+   "assertions": 2919,
    "latest": "2026-12-30",
    "fv": "community",
    "dp": [
