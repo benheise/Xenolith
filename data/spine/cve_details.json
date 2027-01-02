@@ -19148,6 +19148,16 @@
 },
 "sol": "IBM strongly recommends addressing these vulnerabilities now by upgrading Langflow OSS installations to Langflow OSS 1.13.1. Review the Langflow OSS 1.13.1 release notes https://github.com/langflow-ai/langflow/releases/tag/v1.13.1 and follow the installation instructions for your deployment: * Python package: install Langflow 1.13.1 from PyPI https://pypi.org/project/langflow/1.13.1/ with pip install --upgrade \"langflow==1.13.1\", following the installation instructions …"
 },
+"CVE-2026-128988": {
+"published": "2026-12-17",
+"description": "Shell escaping bypass with legacy charsets can lead to command injection. escapeshellcmd(), escapeshellarg() and the escaping of the fifth argument of mail() copy the bytes of a multibyte character, as determined by the LC_CTYPE locale, without checking them for shell metacharacters, and assume that the shell uses the same charset. With a charset whose trail bytes include ASCII, such as GBK, GB18030, Big5 or Shift_JIS, selected with setlocale(), inherited by a locale-aware /bin/sh such as bash, or used as a double-byte Windows ANSI code page, a metacharacter or the closing quote can remain un…",
+"cvss": {
+"score": 9.2,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+}
+},
 "CVE-2026-129242": {
 "published": "2026-12-08",
 "description": "GeoServer is an open source server that allows users to share and edit geospatial data. Prior to versions 2.27.7, 2.28.6, and 3.0.2, JDBCUserGroupService and JDBCRoleService read user and role property values with ResultSet.getObject(). An administrator could configure a service backed by an uploaded HSQLDB database whose OTHER property values contained serialized Java objects, causing the HSQLDB driver to deserialize them through an unrestricted ObjectInputStream when users or roles were loaded. Loading users or roles could therefore execute code with the operating-system privileges of the G…",
@@ -20222,6 +20232,16 @@
 "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
 }
 },
+"CVE-2026-160621": {
+"published": "2026-12-28",
+"description": "Installations upgraded from versions earlier than 22.1.1 may retain a legacy configuration that allows card number conversion scripts to run that have not been explicitly allowlisted. This allows an attacker who can supply and enable a card number conversion script in any allowed location to execute arbitrary code with the privileges of the Application Server account.",
+"cvss": {
+"score": 7.5,
+"severity": "High",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+}
+},
 "CVE-2026-160777": {
 "published": "2026-12-28",
 "description": "HaloPSA prior to 2.250.115, and beta builds prior to 2.264.9, contains an authentication bypass vulnerability in the /api/Tickets endpoint, where setting the Slack import flags _isimport and _importtype to slack causes an anonymous request to be treated as a trusted import. Unauthenticated attackers can submit nested extra_actions, including asset records with caller-defined custom fields whose sqllookup value runs arbitrary SQL as the HaloPSA database login, to create an Administrator API application, reset administrator passwords, and delete tickets.",
@@ -20262,6 +20282,36 @@
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
 }
 },
+"CVE-2026-161284": {
+"published": "2026-12-28",
+"description": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. Prior to 1.4.6, a forge.tls client using a session cache can offer a session established with one host to another host because cached sessions are not bound to virtualHost. A server that knows the session can resume it without certificate verification, allowing an attacker who controls a previously accepted host and can intercept a later connection to impersonate another server and read or modify application data. This issue is fixed in version 1.4.6.",
+"cvss": {
+"score": 7.4,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+}
+},
+"CVE-2026-161287": {
+"published": "2026-12-28",
+"description": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. In 1.4.5, pki.verifyCertificateChain() repeatedly scans long commonName and dNSName values while checking wildcard names against excluded name-constraint subtrees. An unauthenticated TLS peer or certificate submitter can provide an untrusted chain containing either a very long commonName made of asterisk characters, which is slow even with one excluded subtree, or a long dNSName checked against many excluded subtrees. Either case can cause seconds of synchronous CPU work and block the JavaScri…",
+"cvss": {
+"score": 7.5,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+}
+},
+"CVE-2026-161288": {
+"published": "2026-12-28",
+"description": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. From 1.4.3 until 1.4.5, pki.verifyCertificateChain() compares wildcard dNSName values literally with excluded name-constraint subtrees. A constrained CA holder can issue a certificate such as a wildcard for a parent domain that node-forge accepts even though application host matching treats it as valid for a specifically excluded host, enabling impersonation of a name the CA was forbidden to certify. This issue is fixed in version 1.4.5.",
+"cvss": {
+"score": 7.4,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+}
+},
 "CVE-2026-161291": {
 "published": "2026-12-28",
 "description": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. Prior to 1.4.5, asn1.fromDer() bounds speculative decoding of a primitive BIT STRING by the bytes remaining in the enclosing ASN.1 structure instead of the BIT STRING's own length. A sequence of small BIT STRING values that begin an indefinite-length constructed value makes each decode rescan following siblings, causing quadratic parsing time and allowing tens of kilobytes of untrusted DER or PEM to block the JavaScript event loop for seconds across certificate, key, CSR, PKCS#7, PKCS#12, and…",
@@ -20270,6 +20320,56 @@
 "severity": "High",
 "version": "3.1",
 "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+}
+},
+"CVE-2026-161292": {
+"published": "2026-12-28",
+"description": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. Prior to 1.4.5, pkcs12.pkcs12FromAsn1(), pki.decryptPrivateKeyInfo(), and pki.decryptRsaPrivateKey() perform synchronous key derivation using attacker-controlled PKCS#12 MAC, PBES2, or PKCS#12 PBE iteration counts without an upper bound. A file of only a few hundred bytes can request billions of iterations or a count parsed as Infinity, blocking the process for hours or indefinitely before password or MAC validity is established. This issue is fixed in version 1.4.5.",
+"cvss": {
+"score": 7.5,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+}
+},
+"CVE-2026-161319": {
+"published": "2026-12-28",
+"description": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. From 1.4.3 until 1.4.5, pki.verifyCertificateChain() applies the issuing trust anchor's nameConstraints only when the last supplied certificate is not self-issued. A holder of the constrained anchor key can create a different self-issued certificate with the anchor's name, or a rollover-style CA certificate and leaf, so certificates below it are accepted for names outside the anchor's permitted scope even though the anchor still verifies the final signature. This issue is fixed in version 1.4.…",
+"cvss": {
+"score": 7.4,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+}
+},
+"CVE-2026-161320": {
+"published": "2026-12-28",
+"description": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. Prior to 1.4.5, pki.verifyCertificateChain() accepts certificates containing duplicate extension OIDs and cert.getExtension() uses only the first matching copy. A requester whose issuing CA copies requested extensions and then appends its own restrictions can place permissive basicConstraints and keyUsage values first, causing node-forge to accept the resulting certificate as a CA or to ignore a later pathLenConstraint and enabling unauthorized certificate or subordinate-CA issuance. This issu…",
+"cvss": {
+"score": 7.4,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+}
+},
+"CVE-2026-162048": {
+"published": "2026-12-29",
+"description": "node-tar is a tar archive manipulation library for Node.js. From 8.0.0 until 8.1.5, codecStream in src/server/codecs.ts can receive a zlib data event in its 'data' handler after an input error has closed the output controller and destroyed the zlib stream. The handler calls enqueue() without checking the done state, causing ERR_INVALID_STATE to escape the extract() promise and terminate a service processing a truncated gzip archive. This issue is fixed in version 8.1.5.",
+"cvss": {
+"score": 7.5,
+"severity": "High",
+"version": "3.1",
+"vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+}
+},
+"CVE-2026-162163": {
+"published": "2026-12-29",
+"description": "Meteor before 3.3.4, 3.4 before 3.4.3, and 3.5 before 3.5.4 contains a prototype pollution vulnerability in the EJSON $escape decoder that bypasses the restricted collection ID selector check. Unauthenticated DDP clients can send __proto__ selectors to /users/updateAsync and use differing responses as a Boolean oracle to recover password-reset tokens and TOTP secrets for account takeover.",
+"cvss": {
+"score": 9.3,
+"severity": "Critical",
+"version": "4.0",
+"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
 }
 },
 "CVE-2026-16232": {

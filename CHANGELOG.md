@@ -3,6 +3,19 @@
 Notable changes to the census: new watchlist components, incident passes, new sources and
 site features. Daily data refreshes aren't listed; `git log` has the full history.
 
+## 2027-01-01: Daily watch
+
+- **Exploited, new on the watchlist:** Rocket.Chat CVE-2026-162163 (9.8, no login; Rocket.Chat's own advisory says it has seen
+  attacks) and PaperCut CVE-2026-160621 (Lupovis recorded an attack on its sensor).
+- **For its name:** escape2shell (CVE-2026-128988) under PHP, with Red Hat, Ubuntu, Debian, Amazon Linux and F5. A botnet tests sites
+  for it, which doesn't count as an attack.
+- **For public exploit code:** six node-forge flaws (fixed in 1.4.5 and 1.4.6) and node-tar CVE-2026-162048 (fixed in 8.1.5). node-tar 8
+  in vendors' lists is now recognised.
+- **Candidates:** seven more node-forge flaws, a second one in node-tar and in MikoPBX, Icinga 2 and Apache TomEE (only the EU's list
+  calls them exploited), and six critical flaws in Dolibarr, LibreChat, ILIAS, Semaphore UI and Kroki. Tomcat CVE-2026-136824 and the ten
+  Artemis flaws have scores now, so they no longer wait for a decision.
+- **Open:** NetScaler SVM CVE-2026-141110 and two curl flaws wait for Ben.
+
 ## 2027-01-01: Full Disclosure in the hourly watch
 
 - **Full Disclosure**, the mailing list on seclists.org, has a section of its own in the daily "Feed watch" issue: one line per subject,

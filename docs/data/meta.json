@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T15:54:17Z",
+ "built": "2027-01-02T00:46:29Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -62,7 +62,7 @@
     "sev": "ssvc",
     "t": 87,
     "x": 40.0,
-    "r": 21.2,
+    "r": 20.7,
     "p": 11.0,
     "s": 14.8,
     "basis": "kev",
@@ -201,7 +201,7 @@
    },
    "prev": [
     1,
-    88
+    87
    ]
   },
   {
@@ -366,9 +366,9 @@
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
-    "t": 81,
+    "t": 80,
     "x": 35.0,
-    "r": 21.2,
+    "r": 20.7,
     "p": 10.5,
     "s": 14.2,
     "basis": "kev",
@@ -405,7 +405,7 @@
      "s": 9.1,
      "e": 0.59478,
      "k": "2026-12-11",
-     "t": 81
+     "t": 80
     }
    ],
    "cvss": 9.1,
@@ -525,7 +525,7 @@
     "sev": "ssvc",
     "t": 79,
     "x": 35.0,
-    "r": 23.9,
+    "r": 23.4,
     "p": 5.9,
     "s": 14.2,
     "basis": "kev",
@@ -650,154 +650,6 @@
    },
    "prev": [
     4,
-    80
-   ]
-  },
-  {
-   "c": "cisco-asa",
-   "component": "Cisco Secure Firewall ASA (also inside FTD)",
-   "title": "VPN web server remote code execution (December 2026)",
-   "cves": [
-    "CVE-2026-131524"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "A heap buffer overflow in the VPN web server of ASA and FTD (10.0): crafted HTTP requests with no login run code as root or reload the device. Cisco learned of attacks in November 2026 and published on 16 December; CISA added it to KEV the same day.",
-   "flagged": [
-    {
-     "k": "cisco/secure-firewall-adaptive-security-appliance",
-     "s": "Cisco",
-     "p": "Secure Firewall Adaptive Security Appliance (ASA) Software",
-     "x": "exploited"
-    },
-    {
-     "k": "cisco/secure-firewall-threat-defense",
-     "s": "Cisco",
-     "p": "Secure Firewall Threat Defense (FTD) Software",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 2,
-   "products": 16,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 79,
-    "x": 35.0,
-    "r": 23.9,
-    "p": 4.9,
-    "s": 15.0,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2026-131524",
-    "n": 16,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-12-16"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.15465,
-   "scores": [
-    {
-     "v": "CVE-2026-131524",
-     "s": 10.0,
-     "e": 0.15465,
-     "k": "2026-12-16",
-     "t": 79
-    }
-   ],
-   "cvss": 10.0,
-   "head": [
-    "Cisco Secure Firewall ASA",
-    "VPN web server remote code execution"
-   ],
-   "ev": {
-    "e": 0.15465,
-    "pc": 0.97008,
-    "s": [
-     0.0944,
-     0.0985,
-     0.0985,
-     0.0985,
-     0.0985,
-     0.0985,
-     0.0985,
-     0.0985,
-     0.1547,
-     0.1547,
-     0.1547,
-     0.1547,
-     0.1547,
-     0.1547,
-     0.1547,
-     0.1547
-    ],
-    "from": "2026-12-17",
-    "d": [
-     0.0,
-     0.0,
-     null
-    ]
-   },
-   "dues": [
-    "2026-12-19"
-   ],
-   "due": "2026-12-19",
-   "d": "A vulnerability in the VPN web server of Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Cisco Secure Firewall Threat Defense (FTD) Software could allow an unauthenticated, remote attacker to execute arbitrary code on an affected device. This vulnerability is due to improper handling of an internal buffer.",
-   "pub": "2026-12-16",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "cv": {
-    "score": 10.0,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
-   },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
-   },
-   "sight30": 2,
-   "role": [
-    "edge"
-   ],
-   "steps": {
-    "before": "Cisco says there is no workaround: install the fixed release.",
-    "src": [
-     "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV"
-    ],
-    "on": "2026-12-31"
-   },
-   "rep": "2026-12-16",
-   "st": {
-    "f": 15,
-    "n": 1
-   },
-   "prev": [
-    5,
     79
    ]
   },
@@ -854,8 +706,8 @@
    "unfixed": 98,
    "score": {
     "like": 0.8615,
-    "lev": 0.36452,
-    "lev90": 0.36452,
+    "lev": 0.38834,
+    "lev90": 0.38834,
     "sev": "ssvc",
     "t": 79,
     "x": 24.1,
@@ -894,7 +746,7 @@
      "s": 8.1,
      "e": 0.86151,
      "t": 79,
-     "l": 0.36452
+     "l": 0.38834
     }
    ],
    "cvss": 8.1,
@@ -977,158 +829,6 @@
    "prev": [
     6,
     79
-   ]
-  },
-  {
-   "c": "apache-httpd",
-   "component": "Apache HTTP Server",
-   "title": "mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)",
-   "cves": [
-    "CVE-2024-38475",
-    "CVE-2024-38474"
-   ],
-   "level": "exploited",
-   "date": "2026-12-16",
-   "kev": "2025-05-01",
-   "kev_cves": 2,
-   "note": "Two of the July 2024 mod_rewrite \"confusion\" flaws, both in CISA KEV (CVE-2024-38474 since 16 December 2026). CVE-2024-38475 needs rules whose substitution starts with a backreference or variable; CVE-2024-38474 needs rules that capture and substitute unsafely, so an encoded question mark reaches s…",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 45,
-   "unfixed": 2,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 78,
-    "x": 35.0,
-    "r": 23.9,
-    "p": 8.6,
-    "s": 10.3,
-    "basis": "kev",
-    "dev": "2026-12-16",
-    "devk": "kev",
-    "v": "CVE-2024-38474",
-    "n": 45,
-    "u": 2
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "no",
-     "i": "total",
-     "ts": "2026-12-17"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      14,
-      false
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.99954,
-   "scores": [
-    {
-     "v": "CVE-2024-38474",
-     "s": 8.1,
-     "e": 0.05016,
-     "k": "2026-12-16",
-     "t": 78
-    },
-    {
-     "v": "CVE-2024-38475",
-     "s": 9.1,
-     "e": 0.99954,
-     "k": "2025-05-01",
-     "t": 58
-    }
-   ],
-   "cvss": 9.1,
-   "head": [
-    "Apache HTTP Server",
-    "mod_rewrite code execution or source disclosure"
-   ],
-   "ev": {
-    "e": 0.05016,
-    "pc": 0.92745,
-    "s": [
-     0.0246,
-     0.0246,
-     0.0246,
-     0.0246,
-     0.0246,
-     0.0246,
-     0.0246,
-     0.0246,
-     0.0189,
-     0.0189,
-     0.0189,
-     0.0189,
-     0.0246,
-     0.0246,
-     0.0411,
-     0.0445,
-     0.0445,
-     0.0445,
-     0.0445,
-     0.0445,
-     0.0445,
-     0.0445,
-     0.0445,
-     0.0502,
-     0.0502,
-     0.0502,
-     0.0502,
-     0.0502,
-     0.0502,
-     0.0502
-    ],
-    "from": "2026-12-03",
-    "d": [
-     0.0,
-     0.00567,
-     0.0256
-    ]
-   },
-   "dues": [
-    "2025-05-22",
-    "2026-12-19"
-   ],
-   "due": "2026-12-19",
-   "d": "Substitution encoding issue in mod_rewrite in Apache HTTP Server 2.4.59 and earlier allows attacker to execute scripts in directories permitted by the configuration but not directly reachable by any URL or source disclosure of scripts meant to only to be executed as CGI. Users are recommended to upgrade to version 2.4.60, which fixes this issue.",
-   "pub": "2024-07-01",
-   "tree": [
-    "Track",
-    "Attend",
-    "Act"
-   ],
-   "cv": {
-    "score": 8.1,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H"
-   },
-   "k": "2026-12-16",
-   "own": {
-    "due": "2026-12-19"
-   },
-   "sight30": 2,
-   "role": [
-    "server"
-   ],
-   "st": {
-    "a": 2,
-    "f": 37,
-    "n": 5
-   },
-   "prev": [
-    7,
-    78
    ]
   },
   {
@@ -1288,145 +988,151 @@
    ]
   },
   {
-   "c": "tomcat",
-   "component": "Apache Tomcat",
-   "title": "Trailer header request smuggling",
+   "c": "cisco-asa",
+   "component": "Cisco Secure Firewall ASA (also inside FTD)",
+   "title": "VPN web server remote code execution (December 2026)",
    "cves": [
-    "CVE-2023-45648"
+    "CVE-2026-131524"
    ],
    "level": "exploited",
    "date": "2026-12-16",
    "kev": "2026-12-16",
    "kev_cves": 1,
-   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
-   "flagged": [],
-   "flagged_total": 0,
-   "products": 42,
-   "unfixed": 12,
+   "note": "A heap buffer overflow in the VPN web server of ASA and FTD (10.0): crafted HTTP requests with no login run code as root or reload the device. Cisco learned of attacks in November 2026 and published on 16 December; CISA added it to KEV the same day.",
+   "flagged": [
+    {
+     "k": "cisco/secure-firewall-adaptive-security-appliance",
+     "s": "Cisco",
+     "p": "Secure Firewall Adaptive Security Appliance (ASA) Software",
+     "x": "exploited"
+    },
+    {
+     "k": "cisco/secure-firewall-threat-defense",
+     "s": "Cisco",
+     "p": "Secure Firewall Threat Defense (FTD) Software",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 2,
+   "products": 16,
+   "unfixed": 0,
    "score": {
     "act": 1.0,
     "actk": "epss",
     "sev": "ssvc",
     "t": 78,
     "x": 35.0,
-    "r": 23.9,
-    "p": 11.0,
-    "s": 7.8,
+    "r": 23.4,
+    "p": 4.9,
+    "s": 15.0,
     "basis": "kev",
     "dev": "2026-12-16",
     "devk": "kev",
-    "v": "CVE-2023-45648",
-    "n": 42,
-    "u": 12
+    "v": "CVE-2026-131524",
+    "n": 16,
+    "u": 0
    },
    "cisa": {
     "ssvc": {
      "e": "active",
      "a": "yes",
-     "i": "partial",
-     "ts": "2026-12-17"
+     "i": "total",
+     "ts": "2026-12-16"
     },
     "bod": {
      "x": [
       3,
-      false
+      true
      ],
      "n": [
-      14,
-      false
+      3,
+      true
      ]
     },
-    "xp": true
+    "ft": true
    },
-   "epss": 0.36562,
+   "epss": 0.15465,
    "scores": [
     {
-     "v": "CVE-2023-45648",
-     "s": 5.3,
-     "e": 0.36562,
+     "v": "CVE-2026-131524",
+     "s": 10.0,
+     "e": 0.15465,
      "k": "2026-12-16",
      "t": 78
     }
    ],
-   "cvss": 5.3,
+   "cvss": 10.0,
    "head": [
-    "Apache Tomcat",
-    "Trailer header request smuggling"
+    "Cisco Secure Firewall ASA",
+    "VPN web server remote code execution"
    ],
    "ev": {
-    "e": 0.36562,
-    "pc": 0.98587,
+    "e": 0.15465,
+    "pc": 0.97008,
     "s": [
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0588,
-     0.0506,
-     0.0506,
-     0.0506,
-     0.0506,
-     0.0588,
-     0.0588,
-     0.2519,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.2781,
-     0.3546,
-     0.3656,
-     0.3656,
-     0.3656,
-     0.3656,
-     0.3656,
-     0.3656
+     0.0944,
+     0.0985,
+     0.0985,
+     0.0985,
+     0.0985,
+     0.0985,
+     0.0985,
+     0.0985,
+     0.1547,
+     0.1547,
+     0.1547,
+     0.1547,
+     0.1547,
+     0.1547,
+     0.1547,
+     0.1547
     ],
-    "from": "2026-12-03",
+    "from": "2026-12-17",
     "d": [
      0.0,
-     0.0875,
-     0.30679
+     0.0,
+     null
     ]
    },
    "dues": [
     "2026-12-19"
    ],
    "due": "2026-12-19",
-   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
-   "pub": "2023-10-10",
+   "d": "A vulnerability in the VPN web server of Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Cisco Secure Firewall Threat Defense (FTD) Software could allow an unauthenticated, remote attacker to execute arbitrary code on an affected device. This vulnerability is due to improper handling of an internal buffer.",
+   "pub": "2026-12-16",
    "tree": [
     "Attend",
-    "Attend",
+    "Act",
     "Act"
    ],
    "cv": {
-    "score": 5.3,
+    "score": 10.0,
     "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
    },
    "k": "2026-12-16",
    "own": {
     "due": "2026-12-19"
    },
-   "sight30": 3,
+   "sight30": 2,
    "role": [
-    "server"
+    "edge"
    ],
+   "steps": {
+    "before": "Cisco says there is no workaround: install the fixed release.",
+    "src": [
+     "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV"
+    ],
+    "on": "2026-12-31"
+   },
+   "rep": "2026-12-16",
    "st": {
-    "a": 12,
-    "f": 20,
-    "n": 9
+    "f": 15,
+    "n": 1
    },
    "prev": [
-    10,
-    78
+    5,
+    79
    ]
   },
   {
@@ -1462,8 +1168,8 @@
    "unfixed": 38,
    "score": {
     "like": 0.9065,
-    "lev": 0.27701,
-    "lev90": 0.27701,
+    "lev": 0.29225,
+    "lev90": 0.29225,
     "sev": "ssvc",
     "t": 78,
     "x": 25.4,
@@ -1502,35 +1208,35 @@
      "s": 9.2,
      "e": 0.9065,
      "t": 78,
-     "l": 0.27701
+     "l": 0.29225
     },
     {
      "v": "CVE-2026-123633",
      "s": 9.2,
      "e": 0.35162,
      "t": 62,
-     "l": 0.17113
+     "l": 0.17869
     },
     {
      "v": "CVE-2026-123634",
      "s": 9.2,
      "e": 0.25274,
      "t": 43,
-     "l": 0.1001
+     "l": 0.10612
     },
     {
      "v": "CVE-2026-113425",
      "s": 9.2,
      "e": 0.24075,
-     "t": 43,
-     "l": 0.08412
+     "t": 42,
+     "l": 0.089
     },
     {
      "v": "CVE-2026-121810",
      "s": 9.2,
      "e": 0.22867,
      "t": 42,
-     "l": 0.09699
+     "l": 0.10266
     }
    ],
    "cvss": 9.2,
@@ -1604,48 +1310,49 @@
     "n": 101
    },
    "prev": [
-    11,
+    10,
     78
    ]
   },
   {
-   "c": "zyxel-zld",
-   "component": "Zyxel ZLD firewall firmware",
-   "title": "Zyxel Multiple Firewalls Improper Authentication",
+   "c": "apache-httpd",
+   "component": "Apache HTTP Server",
+   "title": "mod_rewrite filesystem mapping and encoded question marks (code execution or source disclosure)",
    "cves": [
-    "CVE-2022-0342"
+    "CVE-2024-38475",
+    "CVE-2024-38474"
    ],
    "level": "exploited",
    "date": "2026-12-16",
-   "kev": "2026-12-16",
-   "kev_cves": 1,
-   "note": "",
+   "kev": "2025-05-01",
+   "kev_cves": 2,
+   "note": "Two of the July 2024 mod_rewrite \"confusion\" flaws, both in CISA KEV (CVE-2024-38474 since 16 December 2026). CVE-2024-38475 needs rules whose substitution starts with a backreference or variable; CVE-2024-38474 needs rules that capture and substitute unsafely, so an encoded question mark reaches s…",
    "flagged": [],
    "flagged_total": 0,
-   "products": 5,
-   "unfixed": 0,
+   "products": 45,
+   "unfixed": 2,
    "score": {
     "act": 1.0,
-    "actk": "epss",
+    "actk": "kev",
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
-    "r": 23.9,
-    "p": 3.1,
-    "s": 14.8,
+    "r": 23.4,
+    "p": 8.6,
+    "s": 10.3,
     "basis": "kev",
     "dev": "2026-12-16",
     "devk": "kev",
-    "v": "CVE-2022-0342",
-    "n": 5,
-    "u": 0
+    "v": "CVE-2024-38474",
+    "n": 45,
+    "u": 2
    },
    "cisa": {
     "ssvc": {
      "e": "active",
-     "a": "yes",
+     "a": "no",
      "i": "total",
-     "ts": "2026-12-16"
+     "ts": "2026-12-17"
     },
     "bod": {
      "x": [
@@ -1653,257 +1360,110 @@
       true
      ],
      "n": [
-      3,
-      true
+      14,
+      false
      ]
     },
     "ft": true,
     "xp": true
    },
-   "epss": 0.99844,
+   "epss": 0.99954,
    "scores": [
     {
-     "v": "CVE-2022-0342",
-     "s": 9.8,
-     "e": 0.99844,
+     "v": "CVE-2024-38474",
+     "s": 8.1,
+     "e": 0.05016,
      "k": "2026-12-16",
      "t": 77
+    },
+    {
+     "v": "CVE-2024-38475",
+     "s": 9.1,
+     "e": 0.99954,
+     "k": "2025-05-01",
+     "t": 58
     }
    ],
-   "cvss": 9.8,
+   "cvss": 9.1,
    "head": [
-    "Zyxel ZLD firewalls",
-    "Multiple Firewalls Improper Authentication"
+    "Apache HTTP Server",
+    "mod_rewrite code execution or source disclosure"
    ],
    "ev": {
-    "e": 0.99844,
-    "pc": 0.99961,
+    "e": 0.05016,
+    "pc": 0.92745,
     "s": [
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9487,
-     0.9993,
-     0.9983,
-     0.9978,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984,
-     0.9984
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0246,
+     0.0189,
+     0.0189,
+     0.0189,
+     0.0189,
+     0.0246,
+     0.0246,
+     0.0411,
+     0.0445,
+     0.0445,
+     0.0445,
+     0.0445,
+     0.0445,
+     0.0445,
+     0.0445,
+     0.0445,
+     0.0502,
+     0.0502,
+     0.0502,
+     0.0502,
+     0.0502,
+     0.0502,
+     0.0502
     ],
     "from": "2026-12-03",
     "d": [
      0.0,
-     0.0,
-     0.0497
+     0.00567,
+     0.0256
     ]
    },
    "dues": [
+    "2025-05-22",
     "2026-12-19"
    ],
    "due": "2026-12-19",
-   "d": "An authentication bypass vulnerability in the CGI program of Zyxel USG/ZyWALL series firmware versions 4.20 through 4.70, USG FLEX series firmware versions 4.50 through 5.20, ATP series firmware versions 4.32 through 5.20, VPN series firmware versions 4.30 through 5.20, and NSG series firmware versions V1.20 through V1.33 Patch 4, which could allow an attacker to bypass the web authentication and obtain administrati…",
-   "pub": "2022-03-28",
+   "d": "Substitution encoding issue in mod_rewrite in Apache HTTP Server 2.4.59 and earlier allows attacker to execute scripts in directories permitted by the configuration but not directly reachable by any URL or source disclosure of scripts meant to only to be executed as CGI. Users are recommended to upgrade to version 2.4.60, which fixes this issue.",
+   "pub": "2024-07-01",
    "tree": [
+    "Track",
     "Attend",
-    "Act",
     "Act"
    ],
    "cv": {
-    "score": 9.8,
+    "score": 8.1,
     "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H"
    },
    "k": "2026-12-16",
    "own": {
     "due": "2026-12-19"
    },
-   "sight30": 3,
-   "role": [
-    "edge"
-   ],
-   "st": {
-    "f": 5
-   },
-   "prev": [
-    12,
-    77
-   ]
-  },
-  {
-   "c": "vcenter",
-   "component": "VMware vCenter",
-   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
-   "cves": [
-    "CVE-2026-123903"
-   ],
-   "level": "exploited",
-   "date": "2026-12-15",
-   "kev": "2026-12-15",
-   "kev_cves": 1,
-   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
-   "flagged": [
-    {
-     "k": "vmware/vcenter-server",
-     "s": "VMware",
-     "p": "vCenter Server",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 6,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "epss",
-    "sev": "ssvc",
-    "t": 77,
-    "x": 35.0,
-    "r": 23.4,
-    "p": 3.4,
-    "s": 14.8,
-    "basis": "kev",
-    "dev": "2026-12-15",
-    "devk": "kev",
-    "v": "CVE-2026-123903",
-    "n": 6,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total",
-     "ts": "2026-11-24"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true,
-    "xp": true
-   },
-   "epss": 0.83139,
-   "scores": [
-    {
-     "v": "CVE-2026-123903",
-     "s": 9.8,
-     "e": 0.83139,
-     "k": "2026-12-15",
-     "t": 77
-    }
-   ],
-   "cvss": 9.8,
-   "head": [
-    "VMware vCenter",
-    "vmdir LDAP authentication bypass"
-   ],
-   "ev": {
-    "e": 0.83139,
-    "pc": 0.99687,
-    "s": [
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.2071,
-     0.8524,
-     0.8556,
-     0.8556,
-     0.8556,
-     0.8556,
-     0.8605,
-     0.8605,
-     0.8605,
-     0.8359,
-     0.8359,
-     0.8314,
-     0.8314,
-     0.8314,
-     0.8314,
-     0.8314,
-     0.8314,
-     0.8314
-    ],
-    "from": "2026-12-03",
-    "d": [
-     0.0,
-     -0.00447,
-     0.6243
-    ]
-   },
-   "dues": [
-    "2026-12-18"
-   ],
-   "due": "2026-12-18",
-   "d": "VMware vCenter contains an authentication bypass vulnerability in the VMware Directory Service. Broadcom has evaluated the severity of this issue to be in the Critical severity range with a maximum CVSSv3 base score of 9.8.",
-   "pub": "2026-11-26",
-   "tree": [
-    "Attend",
-    "Act",
-    "Act"
-   ],
-   "cv": {
-    "score": 9.8,
-    "version": "3.1",
-    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-   },
-   "k": "2026-12-15",
-   "own": {
-    "due": "2026-12-18"
-   },
    "sight30": 2,
    "role": [
     "server"
    ],
-   "steps": {
-    "before": "Broadcom lists no workaround: install the fixed version.",
-    "src": [
-     "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626"
-    ],
-    "on": "2026-12-31"
-   },
-   "rep": "2026-11-25",
    "st": {
-    "f": 5,
-    "n": 1
+    "a": 2,
+    "f": 37,
+    "n": 5
    },
    "prev": [
-    13,
-    77
+    7,
+    78
    ]
   },
   {
@@ -2041,7 +1601,7 @@
     "n": 2
    },
    "prev": [
-    14,
+    13,
     77
    ]
   },
@@ -2180,7 +1740,11 @@
    "st": {
     "f": 1,
     "n": 2
-   }
+   },
+   "prev": [
+    14,
+    77
+   ]
   },
   {
    "c": "linux-kernel",
@@ -2211,7 +1775,7 @@
     "sev": "ssvc",
     "t": 77,
     "x": 35.0,
-    "r": 20.1,
+    "r": 19.6,
     "p": 12.3,
     "s": 10.0,
     "basis": "kev",
@@ -2328,13 +1892,152 @@
     "n": 4
    },
    "prev": [
+    15,
+    77
+   ]
+  },
+  {
+   "c": "tomcat",
+   "component": "Apache Tomcat",
+   "title": "Trailer header request smuggling",
+   "cves": [
+    "CVE-2023-45648"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "In CISA KEV since 16 December 2026. Tomcat parsed invalid HTTP trailer headers leniently, so one request could be read as several behind a reverse proxy (request smuggling). Rated medium (5.3) by CISA; Apache rated it important.",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 42,
+   "unfixed": 12,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 77,
+    "x": 35.0,
+    "r": 23.4,
+    "p": 11.0,
+    "s": 7.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2023-45648",
+    "n": 42,
+    "u": 12
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial",
+     "ts": "2026-12-17"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    },
+    "xp": true
+   },
+   "epss": 0.36562,
+   "scores": [
+    {
+     "v": "CVE-2023-45648",
+     "s": 5.3,
+     "e": 0.36562,
+     "k": "2026-12-16",
+     "t": 77
+    }
+   ],
+   "cvss": 5.3,
+   "head": [
+    "Apache Tomcat",
+    "Trailer header request smuggling"
+   ],
+   "ev": {
+    "e": 0.36562,
+    "pc": 0.98587,
+    "s": [
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0588,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0506,
+     0.0588,
+     0.0588,
+     0.2519,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.2781,
+     0.3546,
+     0.3656,
+     0.3656,
+     0.3656,
+     0.3656,
+     0.3656,
+     0.3656
+    ],
+    "from": "2026-12-03",
+    "d": [
+     0.0,
+     0.0875,
+     0.30679
+    ]
+   },
+   "dues": [
+    "2026-12-19"
+   ],
+   "due": "2026-12-19",
+   "d": "Improper Input Validation vulnerability in Apache Tomcat.Tomcat from 11.0.0-M1 through 11.0.0-M11, from 10.1.0-M1 through 10.1.13, from 9.0.0-M1 through 9.0.81 and from 8.5.0 through 8.5.93 did not correctly parse HTTP trailer headers.",
+   "pub": "2023-10-10",
+   "tree": [
+    "Attend",
+    "Attend",
+    "Act"
+   ],
+   "cv": {
+    "score": 5.3,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+   },
+   "k": "2026-12-16",
+   "own": {
+    "due": "2026-12-19"
+   },
+   "sight30": 3,
+   "role": [
+    "server"
+   ],
+   "st": {
+    "a": 12,
+    "f": 20,
+    "n": 9
+   },
+   "prev": [
     9,
     78
    ]
-  }
- ],
- "epss_date": "2027-01-01",
- "earlier": [
+  },
   {
    "c": "systancia-cyberelements",
    "component": "Systancia CyberElements Gate and Cleanroom",
@@ -2383,7 +2086,8 @@
     "ssvc": {
      "e": "none",
      "a": "yes",
-     "i": "total"
+     "i": "total",
+     "ts": "2026-12-28"
     },
     "bod": {
      "x": [
@@ -2411,7 +2115,268 @@
      "t": 73
     }
    ],
-   "cvss": 10.0
+   "cvss": 10.0,
+   "head": [
+    "Systancia CyberElements Gate and Cleanroom",
+    "Mediation server takeover"
+   ],
+   "ev": {
+    "e": 0.01549,
+    "pc": 0.76667,
+    "s": [
+     0.0155,
+     0.0155,
+     0.0155,
+     0.0155
+    ],
+    "from": "2026-12-29",
+    "d": [
+     0.0,
+     null,
+     null
+    ]
+   },
+   "d": "Local file inclusion in Systancia CyberElements Gate (formerly IPdiva) through 8.9.1 and CyberElements Cleanroom through 4.6.1. A remote attacker could exploit it in order to execute arbitrary commands on the server. When chained with CVE-2026-145723, this leads to arbitrary command execution as root. This vulnerability has been exploited in the wild.",
+   "pub": "2026-12-28",
+   "tree": [
+    "Track",
+    "Track",
+    "Attend"
+   ],
+   "euvd": {
+    "id": "EUVD-2026-168757",
+    "added": "2026-12-07"
+   },
+   "cv": {
+    "score": 10.0,
+    "version": "4.0",
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:A"
+   },
+   "sight30": 1,
+   "role": [
+    "edge"
+   ],
+   "steps": {
+    "sol": "Patch, available through SYSTANCIA customer account, for the following versions: * CyberElements Cleanroom: version 4.6.1 * CyberElements Gate: version 8.9.1"
+   },
+   "rep": "2026-12-28",
+   "st": {
+    "f": 2
+   }
+  },
+  {
+   "c": "zyxel-zld",
+   "component": "Zyxel ZLD firewall firmware",
+   "title": "Zyxel Multiple Firewalls Improper Authentication",
+   "cves": [
+    "CVE-2022-0342"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 5,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 23.4,
+    "p": 3.1,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2022-0342",
+    "n": 5,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total",
+     "ts": "2026-12-16"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.99844,
+   "scores": [
+    {
+     "v": "CVE-2022-0342",
+     "s": 9.8,
+     "e": 0.99844,
+     "k": "2026-12-16",
+     "t": 76
+    }
+   ],
+   "cvss": 9.8,
+   "head": [
+    "Zyxel ZLD firewalls",
+    "Multiple Firewalls Improper Authentication"
+   ],
+   "ev": {
+    "e": 0.99844,
+    "pc": 0.99961,
+    "s": [
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9487,
+     0.9993,
+     0.9983,
+     0.9978,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984,
+     0.9984
+    ],
+    "from": "2026-12-03",
+    "d": [
+     0.0,
+     0.0,
+     0.0497
+    ]
+   },
+   "dues": [
+    "2026-12-19"
+   ],
+   "due": "2026-12-19",
+   "d": "An authentication bypass vulnerability in the CGI program of Zyxel USG/ZyWALL series firmware versions 4.20 through 4.70, USG FLEX series firmware versions 4.50 through 5.20, ATP series firmware versions 4.32 through 5.20, VPN series firmware versions 4.30 through 5.20, and NSG series firmware versions V1.20 through V1.33 Patch 4, which could allow an attacker to bypass the web authentication and obtain administrati…",
+   "pub": "2022-03-28",
+   "tree": [
+    "Attend",
+    "Act",
+    "Act"
+   ],
+   "cv": {
+    "score": 9.8,
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+   },
+   "k": "2026-12-16",
+   "own": {
+    "due": "2026-12-19"
+   },
+   "sight30": 3,
+   "role": [
+    "edge"
+   ],
+   "st": {
+    "f": 5
+   },
+   "prev": [
+    11,
+    77
+   ]
+  }
+ ],
+ "epss_date": "2027-01-01",
+ "earlier": [
+  {
+   "c": "vcenter",
+   "component": "VMware vCenter",
+   "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "cves": [
+    "CVE-2026-123903"
+   ],
+   "level": "exploited",
+   "date": "2026-12-15",
+   "kev": "2026-12-15",
+   "kev_cves": 1,
+   "note": "A second authentication bypass in the VMware Directory Service, published a week after the exploited CVE-2026-123890 and distinct from it: this one is reached over LDAP, that one over RPC. CVSS 9.8, open to anyone with network access to vCenter, no workaround.",
+   "flagged": [
+    {
+     "k": "vmware/vcenter-server",
+     "s": "VMware",
+     "p": "vCenter Server",
+     "x": "exploited"
+    }
+   ],
+   "flagged_total": 1,
+   "products": 6,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 22.8,
+    "p": 3.4,
+    "s": 14.8,
+    "basis": "kev",
+    "dev": "2026-12-15",
+    "devk": "kev",
+    "v": "CVE-2026-123903",
+    "n": 6,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "total"
+    },
+    "bod": {
+     "x": [
+      3,
+      true
+     ],
+     "n": [
+      3,
+      true
+     ]
+    },
+    "ft": true,
+    "xp": true
+   },
+   "epss": 0.83139,
+   "scores": [
+    {
+     "v": "CVE-2026-123903",
+     "s": 9.8,
+     "e": 0.83139,
+     "k": "2026-12-15",
+     "t": 76
+    }
+   ],
+   "cvss": 9.8
   },
   {
    "c": "fortiweb",
@@ -2442,7 +2407,7 @@
     "sev": "ssvc",
     "t": 76,
     "x": 35.0,
-    "r": 25.0,
+    "r": 24.5,
     "p": 1.2,
     "s": 14.8,
     "basis": "kev",
@@ -2699,75 +2664,6 @@
    "cvss": 9.8
   },
   {
-   "c": "barracuda-esg",
-   "component": "Barracuda Email Security Gateway",
-   "title": "Command execution through mail logs",
-   "cves": [
-    "CVE-2026-151754"
-   ],
-   "level": "exploited",
-   "date": "2026-12-18",
-   "kev": "2026-12-17",
-   "kev_cves": 1,
-   "note": "Critical (9.2), no login. A web endpoint that needs no login runs commands hidden in logged mail data. Barracuda found it exploited on a limited number of appliances, with root access gained and log entries removed, and it has been in CISA KEV since 17 December 2026.",
-   "flagged": [
-    {
-     "k": "barracuda-networks/email-security-gateway",
-     "s": "Barracuda Networks",
-     "p": "Barracuda Email Security Gateway (ESG)",
-     "x": "exploited"
-    }
-   ],
-   "flagged_total": 1,
-   "products": 1,
-   "unfixed": 0,
-   "score": {
-    "act": 1.0,
-    "actk": "kev",
-    "sev": "ssvc",
-    "t": 76,
-    "x": 35.0,
-    "r": 25.0,
-    "p": 1.2,
-    "s": 14.3,
-    "basis": "kev",
-    "dev": "2026-12-18",
-    "devk": "report",
-    "v": "CVE-2026-151754",
-    "n": 1,
-    "u": 0
-   },
-   "cisa": {
-    "ssvc": {
-     "e": "active",
-     "a": "yes",
-     "i": "total"
-    },
-    "bod": {
-     "x": [
-      3,
-      true
-     ],
-     "n": [
-      3,
-      true
-     ]
-    },
-    "ft": true
-   },
-   "epss": 0.07256,
-   "scores": [
-    {
-     "v": "CVE-2026-151754",
-     "s": 9.2,
-     "e": 0.07256,
-     "k": "2026-12-17",
-     "t": 76
-    }
-   ],
-   "cvss": 9.2
-  },
-  {
    "c": "kev-validator-nu-validator",
    "component": "Validator Nu.Validator",
    "title": "Validator Nu.Validator Improper Control of Generation of Code",
@@ -2781,7 +2677,7 @@
    "note": "",
    "flagged": [
     {
-     "k": "validator/nu-validator",
+     "k": "validator/the-nu-html-checker",
      "s": "Validator",
      "p": "Nu.Validator",
      "x": "exploited"
@@ -3019,7 +2915,7 @@
     "sev": "ssvc",
     "t": 76,
     "x": 35.0,
-    "r": 24.5,
+    "r": 23.9,
     "p": 2.4,
     "s": 14.5,
     "basis": "kev",
@@ -3058,6 +2954,67 @@
     }
    ],
    "cvss": 9.5
+  },
+  {
+   "c": "iis",
+   "component": "Microsoft IIS and HTTP.sys (Windows web server stack)",
+   "title": "IIS2Bleed",
+   "cves": [
+    "CVE-2026-145705"
+   ],
+   "level": "exploited",
+   "date": "2026-12-16",
+   "kev": "2026-12-16",
+   "kev_cves": 1,
+   "note": "Out-of-bounds read in HTTP.sys when handling range requests over HTTP/2 and HTTP/3: a request with no login leaks server memory, which can include web.config contents, and can crash the system (7.5).",
+   "flagged": [],
+   "flagged_total": 0,
+   "products": 70,
+   "unfixed": 0,
+   "score": {
+    "act": 1.0,
+    "actk": "epss",
+    "sev": "ssvc",
+    "t": 76,
+    "x": 35.0,
+    "r": 23.4,
+    "p": 7.4,
+    "s": 9.8,
+    "basis": "kev",
+    "dev": "2026-12-16",
+    "devk": "kev",
+    "v": "CVE-2026-145705",
+    "n": 70,
+    "u": 0
+   },
+   "cisa": {
+    "ssvc": {
+     "e": "active",
+     "a": "yes",
+     "i": "partial"
+    },
+    "bod": {
+     "x": [
+      3,
+      false
+     ],
+     "n": [
+      14,
+      false
+     ]
+    }
+   },
+   "epss": 0.80786,
+   "scores": [
+    {
+     "v": "CVE-2026-145705",
+     "s": 7.5,
+     "e": 0.80786,
+     "k": "2026-12-16",
+     "t": 76
+    }
+   ],
+   "cvss": 7.5
   }
  ],
  "next": {
@@ -3065,41 +3022,6 @@
   "to": 90,
   "scores": 10,
   "rows": [
-   {
-    "c": "systancia-cyberelements",
-    "v": "CVE-2026-145722",
-    "more": 1,
-    "head": [
-     "Systancia CyberElements Gate and Cleanroom",
-     "Mediation server takeover"
-    ],
-    "t": 77,
-    "state": "exploited",
-    "since": "2026-12-28",
-    "u": 0,
-    "n": 2,
-    "role": [
-     "edge"
-    ]
-   },
-   {
-    "c": "pingam",
-    "v": "CVE-2026-133146",
-    "more": 0,
-    "head": [
-     "Ping Identity PingAM",
-     "Self-service registration takeover"
-    ],
-    "t": 76,
-    "state": "kev",
-    "since": "2026-12-17",
-    "u": 1,
-    "n": 1,
-    "role": [
-     "edge",
-     "server"
-    ]
-   },
    {
     "c": "trellix-hx",
     "v": "CVE-2026-13403",
@@ -3118,37 +3040,20 @@
     ]
    },
    {
-    "c": "iis",
-    "v": "CVE-2026-145705",
+    "c": "vcenter",
+    "v": "CVE-2026-123903",
     "more": 0,
     "head": [
-     "Microsoft IIS and HTTP.sys",
-     "IIS2Bleed"
+     "VMware vCenter",
+     "vmdir LDAP authentication bypass"
     ],
     "t": 76,
     "state": "kev",
-    "since": "2026-12-16",
+    "since": "2026-12-15",
     "u": 0,
-    "n": 70,
+    "n": 6,
     "role": [
      "server"
-    ]
-   },
-   {
-    "c": "fortiweb",
-    "v": "CVE-2026-142383",
-    "more": 0,
-    "head": [
-     "Fortinet FortiWeb",
-     "Path traversal to administrator"
-    ],
-    "t": 76,
-    "state": "kev",
-    "since": "2026-12-16",
-    "u": 0,
-    "n": 1,
-    "role": [
-     "edge"
     ]
    },
    {
@@ -3182,6 +3087,24 @@
     "u": 0,
     "n": 1,
     "role": [
+     "server"
+    ]
+   },
+   {
+    "c": "pingam",
+    "v": "CVE-2026-133146",
+    "more": 0,
+    "head": [
+     "Ping Identity PingAM",
+     "Self-service registration takeover"
+    ],
+    "t": 76,
+    "state": "kev",
+    "since": "2026-12-17",
+    "u": 1,
+    "n": 1,
+    "role": [
+     "edge",
      "server"
     ]
    },
@@ -3220,6 +3143,23 @@
     ]
    },
    {
+    "c": "iis",
+    "v": "CVE-2026-145705",
+    "more": 0,
+    "head": [
+     "Microsoft IIS and HTTP.sys",
+     "IIS2Bleed"
+    ],
+    "t": 76,
+    "state": "kev",
+    "since": "2026-12-16",
+    "u": 0,
+    "n": 70,
+    "role": [
+     "server"
+    ]
+   },
+   {
     "c": "halopsa",
     "v": "CVE-2026-160777",
     "more": 0,
@@ -3237,16 +3177,16 @@
     ]
    },
    {
-    "c": "barracuda-esg",
-    "v": "CVE-2026-151754",
+    "c": "fortiweb",
+    "v": "CVE-2026-142383",
     "more": 0,
     "head": [
-     "Barracuda Email Security Gateway",
-     "Command execution through mail logs"
+     "Fortinet FortiWeb",
+     "Path traversal to administrator"
     ],
     "t": 76,
     "state": "kev",
-    "since": "2026-12-17",
+    "since": "2026-12-16",
     "u": 0,
     "n": 1,
     "role": [
@@ -3261,7 +3201,7 @@
      "Microsoft IIS and HTTP.sys",
      "Path-equivalence access bypass"
     ],
-    "t": 75,
+    "t": 74,
     "state": "kev",
     "since": "2026-12-10",
     "u": 1,
@@ -3312,7 +3252,7 @@
      "PHP runtime",
      "PHP2Shell"
     ],
-    "t": 72,
+    "t": 71,
     "state": "kev",
     "since": "2026-10-26",
     "u": 254,
@@ -3365,7 +3305,7 @@
      "Apache Axis 1.x",
      "Axis 1.x SOAP fault class instantiation RCE"
     ],
-    "t": 64,
+    "t": 63,
     "state": "kev",
     "since": "2026-11-18",
     "u": 2,
@@ -3382,27 +3322,10 @@
      "VMware vCenter",
      "vCenter 2026 exploited flaws"
     ],
-    "t": 63,
+    "t": 62,
     "state": "kev",
     "since": "2026-11-20",
     "u": 0,
-    "n": 6,
-    "role": [
-     "server"
-    ]
-   },
-   {
-    "c": "fortimanager",
-    "v": "CVE-2026-126170",
-    "more": 0,
-    "head": [
-     "Fortinet FortiManager and FortiAnalyzer",
-     "Commands through the JSON API"
-    ],
-    "t": 59,
-    "state": "exploited",
-    "since": "2026-11-10",
-    "u": 1,
     "n": 6,
     "role": [
      "server"
@@ -3423,6 +3346,23 @@
     "n": 63,
     "role": [
      "library"
+    ]
+   },
+   {
+    "c": "fortimanager",
+    "v": "CVE-2026-126170",
+    "more": 0,
+    "head": [
+     "Fortinet FortiManager and FortiAnalyzer",
+     "Commands through the JSON API"
+    ],
+    "t": 59,
+    "state": "exploited",
+    "since": "2026-11-10",
+    "u": 1,
+    "n": 6,
+    "role": [
+     "server"
     ]
    },
    {
@@ -3468,28 +3408,11 @@
      "OpenBSD OpenSSH",
      "Unexpected Status Code or Return Value"
     ],
-    "t": 57,
+    "t": 56,
     "state": "kev",
     "since": "2026-11-09",
     "u": 1,
     "n": 39,
-    "role": [
-     "server"
-    ]
-   },
-   {
-    "c": "kev-proftpd",
-    "v": "CVE-2015-3306",
-    "more": 0,
-    "head": [
-     "ProFTPD",
-     "Improper Access Control"
-    ],
-    "t": 52,
-    "state": "kev",
-    "since": "2026-10-08",
-    "u": 0,
-    "n": 2,
     "role": [
      "server"
     ]
@@ -3692,22 +3615,58 @@
  },
  "changes": [
   {
-   "date": "2027-01-01",
-   "cve": "CVE-2026-133146",
+   "date": "2027-01-02",
+   "cve": "CVE-2026-123903",
    "kind": "rank",
-   "text": "Left the top 15 (was rank 15; score 77 to 76)",
-   "i": "Self-service registration takeover (SECADV202609)",
-   "c": "pingam",
+   "text": "Left the top 15 (was rank 12; score 77 to 76)",
+   "i": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
+   "c": "vcenter",
    "head": [
-    "Ping Identity PingAM",
-    "Self-service registration takeover"
+    "VMware vCenter",
+    "vmdir LDAP authentication bypass"
    ]
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
+   "cve": "CVE-2022-0342",
+   "kind": "rank",
+   "text": "Fell 4 places to rank 15 (score 77 to 76)",
+   "i": "Exploited flaws (CISA KEV)",
+   "c": "zyxel-zld",
+   "head": [
+    "Zyxel ZLD firewalls",
+    "Multiple Firewalls Improper Authentication"
+   ]
+  },
+  {
+   "date": "2027-01-02",
+   "cve": "CVE-2026-145722",
+   "kind": "rank",
+   "text": "Entered the top 15 at rank 14 (score 77)",
+   "i": "Mediation server takeover (December 2026)",
+   "c": "systancia-cyberelements",
+   "head": [
+    "Systancia CyberElements Gate and Cleanroom",
+    "Mediation server takeover"
+   ]
+  },
+  {
+   "date": "2027-01-02",
+   "cve": "CVE-2023-45648",
+   "kind": "rank",
+   "text": "Fell 4 places to rank 13 (score 78 to 77)",
+   "i": "Trailer header request smuggling",
+   "c": "tomcat",
+   "head": [
+    "Apache Tomcat",
+    "Trailer header request smuggling"
+   ]
+  },
+  {
+   "date": "2027-01-02",
    "cve": "CVE-2026-52910",
    "kind": "rank",
-   "text": "Fell 6 places to rank 15 (score 78 to 77)",
+   "text": "Rose 3 places to rank 12 (score 77)",
    "i": "BPF reuseport race condition (CISA KEV)",
    "c": "linux-kernel",
    "head": [
@@ -3716,10 +3675,10 @@
    ]
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "cve": "CVE-2026-94182",
    "kind": "rank",
-   "text": "Entered the top 15 at rank 14 (score 77)",
+   "text": "Rose 3 places to rank 11 (score 77)",
    "i": "Release Station token flaw (December 2026)",
    "c": "papercut",
    "head": [
@@ -3728,63 +3687,27 @@
    ]
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
+   "cve": "CVE-2026-160619",
+   "kind": "rank",
+   "text": "Rose 3 places to rank 10 (score 77)",
+   "i": "Zero-day attack chain (bulletin of 29 December 2026)",
+   "c": "papercut",
+   "head": [
+    "PaperCut NG and MF",
+    "Zero-day attack chain"
+   ]
+  },
+  {
+   "date": "2027-01-02",
    "cve": "CVE-2026-149358",
-   "kind": "score",
-   "text": "Threat score band: High → Critical (75)",
+   "kind": "euvd",
+   "text": "Listed on the EU exploited-vulnerabilities list (EUVD-2026-172500)",
    "i": "Other exploited flaws (CISA KEV)",
    "c": "kev-carel-boss-supervisors",
    "head": [
     "CAREL boss Supervisors",
     "Use of Weak Credentials"
-   ]
-  },
-  {
-   "date": "2027-01-01",
-   "cve": "CVE-2026-86934",
-   "kind": "score",
-   "text": "Threat score band: Critical → High (74)",
-   "i": "XML web publishing bypass",
-   "c": "filemaker-server",
-   "head": [
-    "Claris FileMaker Server",
-    "XML web publishing bypass"
-   ]
-  },
-  {
-   "date": "2027-01-01",
-   "cve": "CVE-2026-142119",
-   "kind": "score",
-   "text": "Threat score band: Critical → High (74)",
-   "i": "Exploited flaws (CISA KEV)",
-   "c": "onlyoffice",
-   "head": [
-    "ONLYOFFICE Workspace and Docs",
-    "Insufficient Verification of Data Authenticity"
-   ]
-  },
-  {
-   "date": "2027-01-01",
-   "cve": "CVE-2026-133311",
-   "kind": "score",
-   "text": "Threat score band: High → Medium (54)",
-   "i": "Other exploited flaws (CISA KEV)",
-   "c": "mitel-micollab",
-   "head": [
-    "Mitel MiCollab",
-    "Weak Authentication"
-   ]
-  },
-  {
-   "date": "2027-01-01",
-   "cve": "CVE-2026-123039",
-   "kind": "score",
-   "text": "Threat score band: High → Medium (54)",
-   "i": "Exploited flaws (CISA KEV)",
-   "c": "check-point-gaia",
-   "head": [
-    "Check Point Gaia",
-    "Multiple Products Incorrect Permission Assignment for Critical Resource"
    ]
   }
  ],
@@ -3801,17 +3724,17 @@
   "cvss"
  ],
  "since": {
-  "day": "2026-12-31",
+  "day": "2027-01-01",
   "left": [
    {
-    "c": "pingam",
-    "v": "CVE-2026-133146",
-    "title": "Self-service registration takeover (SECADV202609)",
+    "c": "vcenter",
+    "v": "CVE-2026-123903",
+    "title": "vmdir LDAP authentication bypass (VMSA-2026-0011)",
     "head": [
-     "Ping Identity PingAM",
-     "Self-service registration takeover"
+     "VMware vCenter",
+     "vmdir LDAP authentication bypass"
     ],
-    "rank": 15
+    "rank": 12
    }
   ]
  },
@@ -3819,13 +3742,12 @@
   "new": 1,
   "kev7": 16,
   "kev7_before": 16,
-  "due7": 13,
+  "due7": 7,
   "due_peak": [
    "2027-01-02",
    6
   ],
   "dues": {
-   "2026-12-30": 4,
    "2026-12-31": 3,
    "2027-01-01": 6,
    "2027-01-02": 6,
@@ -3835,7 +3757,7 @@
   "rw": 1
  },
  "enrich": {
-  "fetched": "2027-01-01",
+  "fetched": "2027-01-02",
   "kev": {
    "version": "2026.12.31",
    "count": 1883
@@ -3845,28 +3767,28 @@
     "ok": "2027-01-01"
    },
    "cve": {
-    "ok": "2027-01-01"
+    "ok": "2027-01-02"
    },
    "cwe": {
-    "ok": "2027-01-01"
+    "ok": "2027-01-02"
    },
    "edb": {
-    "ok": "2027-01-01"
+    "ok": "2027-01-02"
    },
    "euvd": {
-    "ok": "2027-01-01"
+    "ok": "2027-01-02"
    },
    "kev": {
-    "ok": "2027-01-01"
+    "ok": "2027-01-02"
    },
    "msf": {
-    "ok": "2027-01-01"
+    "ok": "2027-01-02"
    },
    "nuclei": {
-    "ok": "2027-01-01"
+    "ok": "2027-01-02"
    },
    "vulnrichment": {
-    "ok": "2027-01-01"
+    "ok": "2027-01-02"
    }
   }
  },
@@ -3877,26 +3799,26 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 40794,
-  "products_with_data": 11473,
-  "inventories": 630,
-  "inventory_components": 522445,
+  "assertions": 40845,
+  "products_with_data": 11476,
+  "inventories": 638,
+  "inventory_components": 523455,
   "cpe_linked_clusters": 28,
   "cpe_linked_entries": 30,
-  "spine_products": 39333,
-  "product_cve_lists": 150898,
+  "spine_products": 39332,
+  "product_cve_lists": 150897,
   "every_cve": {
    "cves": 437420,
    "scored": 430257,
    "kev": 1883,
    "packages": 36446,
-   "listed": 17427,
+   "listed": 17395,
    "named": 285,
    "rules": 3139,
    "stated": 139908,
    "statements": 5277569,
-   "products": 150898,
-   "listing": 221,
+   "products": 150897,
+   "listing": 225,
    "feeds": 20,
    "by_status": {
     "a": 703756,
@@ -3932,9 +3854,9 @@
     "NCSC-NL": "2026-12-31"
    }
   },
-  "spine_only_shown": 10940,
+  "spine_only_shown": 10938,
   "components": 641,
-  "scored_cves": 2365,
+  "scored_cves": 2375,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -3987,6 +3909,44 @@
         {
          "introduced": "8.5.0",
          "fixed": "8.5.6"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
+     "name": "escape2shell",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-128988"
+     ],
+     "note": "Critical (9.2 in CVSS 4.0), no login, where three things meet: an older PHP, an application that passes request data to escapeshellcmd() or to the fifth argument of mail(), and a legacy Chinese, Japanese or Korean character set in PHP or the shell. One byte then slips a command past PHP's escaping. Servers that use UTF-8 throughout aren't exposed. OpenSec, one of nine finders, named it and says it has a working exploit. MalwareMustDie found a botnet (Linux/VC2) that tests sites for it and does nothing more, so no level is set. PHP 8.1 and older get no fix from the project, though some Linux distributions patch them. Not in CISA KEV.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-128988"
+       ],
+       "ranges": [
+        {
+         "introduced": "5.2.6",
+         "fixed": "8.2.37"
+        },
+        {
+         "introduced": "8.3.0",
+         "fixed": "8.3.38"
+        },
+        {
+         "introduced": "8.4.0",
+         "fixed": "8.4.29"
+        },
+        {
+         "introduced": "8.5.0",
+         "fixed": "8.5.14"
+        },
+        {
+         "introduced": "8.6.0",
+         "fixed": "8.6.1"
         }
        ]
       }
@@ -4159,18 +4119,18 @@
     }
    ],
    "kev": 5,
-   "assertions": 1434,
-   "products": 1177,
-   "stated": 1177,
+   "assertions": 1440,
+   "products": 1182,
+   "stated": 1182,
    "vex": true,
-   "contains": 837,
+   "contains": 842,
    "in_range": 81,
    "verdicts": {
-    "fixed": 474,
+    "fixed": 479,
     "workaround": 56,
     "affected": 218,
     "under_investigation": 76,
-    "not_affected": 257,
+    "not_affected": 258,
     "present": 89,
     "absent": 262,
     "runtime_dependent": 2
@@ -4235,14 +4195,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 654,
-   "products": 469,
-   "stated": 469,
+   "assertions": 655,
+   "products": 470,
+   "stated": 470,
    "vex": true,
-   "contains": 522,
+   "contains": 523,
    "in_range": 45,
    "verdicts": {
-    "present": 102,
+    "present": 103,
     "fixed": 266,
     "not_affected": 97,
     "workaround": 129,
@@ -4758,11 +4718,11 @@
     }
    ],
    "kev": 2,
-   "assertions": 7613,
-   "products": 6226,
-   "stated": 6226,
+   "assertions": 7614,
+   "products": 6227,
+   "stated": 6227,
    "vex": true,
-   "contains": 2694,
+   "contains": 2695,
    "in_range": 11,
    "verdicts": {
     "not_affected": 4360,
@@ -4771,7 +4731,7 @@
     "fixed": 1369,
     "under_investigation": 159,
     "workaround": 283,
-    "present": 118
+    "present": 119
    },
    "exploitation": {
     "exploited": 1
@@ -4867,14 +4827,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 216,
-   "products": 104,
-   "stated": 104,
+   "assertions": 218,
+   "products": 106,
+   "stated": 106,
    "vex": true,
-   "contains": 179,
+   "contains": 181,
    "in_range": 0,
    "verdicts": {
-    "present": 179,
+    "present": 181,
     "not_affected": 37
    },
    "exploitation": {}
@@ -5141,15 +5101,15 @@
     }
    ],
    "kev": 1,
-   "assertions": 1312,
-   "products": 749,
-   "stated": 749,
+   "assertions": 1314,
+   "products": 751,
+   "stated": 751,
    "vex": true,
-   "contains": 903,
+   "contains": 905,
    "in_range": 87,
    "verdicts": {
     "fixed": 235,
-    "present": 309,
+    "present": 311,
     "not_affected": 160,
     "workaround": 346,
     "affected": 13,
@@ -5254,14 +5214,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 242,
-   "products": 126,
-   "stated": 126,
+   "assertions": 243,
+   "products": 127,
+   "stated": 127,
    "vex": true,
-   "contains": 201,
+   "contains": 202,
    "in_range": 3,
    "verdicts": {
-    "present": 164,
+    "present": 165,
     "fixed": 28,
     "not_affected": 41,
     "workaround": 9
@@ -5366,14 +5326,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 250,
-   "products": 128,
-   "stated": 128,
+   "assertions": 251,
+   "products": 129,
+   "stated": 129,
    "vex": true,
-   "contains": 242,
+   "contains": 243,
    "in_range": 114,
    "verdicts": {
-    "present": 188,
+    "present": 189,
     "not_affected": 8,
     "fixed": 40,
     "workaround": 14
@@ -5726,14 +5686,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 53,
-   "products": 29,
-   "stated": 29,
+   "assertions": 54,
+   "products": 30,
+   "stated": 30,
    "vex": true,
-   "contains": 31,
+   "contains": 32,
    "in_range": 8,
    "verdicts": {
-    "present": 11,
+    "present": 12,
     "fixed": 11,
     "affected": 9,
     "under_investigation": 3,
@@ -5850,11 +5810,11 @@
     }
    ],
    "kev": 13,
-   "assertions": 1255,
-   "products": 779,
-   "stated": 779,
+   "assertions": 1256,
+   "products": 780,
+   "stated": 780,
    "vex": true,
-   "contains": 912,
+   "contains": 913,
    "in_range": 84,
    "verdicts": {
     "fixed": 591,
@@ -5863,7 +5823,7 @@
     "affected": 87,
     "workaround": 51,
     "under_investigation": 25,
-    "present": 183,
+    "present": 184,
     "absent": 32
    },
    "exploitation": {
@@ -6488,14 +6448,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 406,
-   "products": 275,
-   "stated": 275,
+   "assertions": 411,
+   "products": 277,
+   "stated": 277,
    "vex": true,
-   "contains": 356,
+   "contains": 361,
    "in_range": 72,
    "verdicts": {
-    "present": 203,
+    "present": 208,
     "workaround": 12,
     "fixed": 110,
     "not_affected": 50,
@@ -7393,16 +7353,16 @@
     }
    ],
    "kev": 0,
-   "assertions": 289,
-   "products": 149,
-   "stated": 149,
+   "assertions": 294,
+   "products": 152,
+   "stated": 152,
    "vex": true,
-   "contains": 289,
-   "in_range": 183,
+   "contains": 294,
+   "in_range": 186,
    "verdicts": {
     "workaround": 4,
     "fixed": 75,
-    "present": 203,
+    "present": 208,
     "affected": 7
    },
    "exploitation": {}
@@ -7574,14 +7534,14 @@
     }
    ],
    "kev": 2,
-   "assertions": 180,
-   "products": 126,
-   "stated": 126,
+   "assertions": 181,
+   "products": 127,
+   "stated": 127,
    "vex": true,
-   "contains": 155,
+   "contains": 156,
    "in_range": 33,
    "verdicts": {
-    "present": 69,
+    "present": 70,
     "fixed": 80,
     "not_affected": 25,
     "workaround": 4,
@@ -8026,14 +7986,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 274,
-   "products": 140,
-   "stated": 140,
+   "assertions": 275,
+   "products": 141,
+   "stated": 141,
    "vex": true,
-   "contains": 263,
+   "contains": 264,
    "in_range": 36,
    "verdicts": {
-    "present": 194,
+    "present": 195,
     "affected": 32,
     "not_affected": 11,
     "fixed": 37
@@ -8232,14 +8192,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 312,
-   "products": 172,
-   "stated": 172,
+   "assertions": 314,
+   "products": 173,
+   "stated": 173,
    "vex": true,
-   "contains": 307,
-   "in_range": 183,
+   "contains": 309,
+   "in_range": 185,
    "verdicts": {
-    "present": 212,
+    "present": 214,
     "workaround": 23,
     "fixed": 55,
     "affected": 17,
@@ -8287,14 +8247,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 248,
-   "products": 151,
-   "stated": 151,
+   "assertions": 249,
+   "products": 152,
+   "stated": 152,
    "vex": true,
-   "contains": 242,
+   "contains": 243,
    "in_range": 44,
    "verdicts": {
-    "present": 157,
+    "present": 158,
     "not_affected": 6,
     "fixed": 75,
     "affected": 10
@@ -12126,14 +12086,14 @@
     }
    ],
    "kev": 1,
-   "assertions": 50,
-   "products": 41,
-   "stated": 41,
+   "assertions": 51,
+   "products": 42,
+   "stated": 42,
    "vex": true,
-   "contains": 46,
+   "contains": 47,
    "in_range": 0,
    "verdicts": {
-    "present": 13,
+    "present": 14,
     "fixed": 25,
     "not_affected": 4,
     "workaround": 8
@@ -17533,6 +17493,52 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Account takeover through Meteor's password reset (exploited)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-162163"
+     ],
+     "note": "Critical (9.8), no login. Anyone who reaches the server can work out a password reset token and take over any account, administrators included. Rocket.Chat says that it has seen attacks. The flaw is in Meteor, the framework it is built on, which fixed it in 3.3.4, 3.4.3 and 3.5.4. Turning off password resets doesn't help; only the update does. Afterwards, review the administrator accounts and recent password changes, and reset the passwords and second factors of privileged users. Not in CISA KEV as of 1 January 2027.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-162163"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "8.5.8"
+        },
+        {
+         "introduced": "8.6.0",
+         "fixed": "8.6.7"
+        },
+        {
+         "introduced": "8.7.0",
+         "fixed": "8.7.5"
+        },
+        {
+         "introduced": "8.8.0",
+         "fixed": "8.8.5"
+        },
+        {
+         "introduced": "8.9.0",
+         "fixed": "8.9.4"
+        },
+        {
+         "introduced": "9.0.0",
+         "fixed": "9.0.3"
+        },
+        {
+         "introduced": "9.1.0",
+         "fixed": "9.1.3"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Any room readable by visitors",
      "year": 2026,
      "cves": [
@@ -17564,14 +17570,14 @@
     }
    ],
    "kev": 0,
-   "assertions": 1,
+   "assertions": 2,
    "products": 1,
    "stated": 1,
    "vex": true,
-   "contains": 1,
+   "contains": 2,
    "in_range": 0,
    "verdicts": {
-    "fixed": 1
+    "fixed": 2
    },
    "exploitation": {
     "exploited": 1
@@ -17896,13 +17902,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 199,
-   "products": 79,
-   "stated": 79,
-   "contains": 199,
+   "assertions": 201,
+   "products": 81,
+   "stated": 81,
+   "contains": 201,
    "in_range": 140,
    "verdicts": {
-    "present": 199
+    "present": 201
    },
    "exploitation": {}
   },
@@ -18006,13 +18012,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 159,
-   "products": 68,
-   "stated": 68,
-   "contains": 159,
-   "in_range": 124,
+   "assertions": 162,
+   "products": 70,
+   "stated": 70,
+   "contains": 162,
+   "in_range": 127,
    "verdicts": {
-    "present": 159
+    "present": 162
    },
    "exploitation": {}
   },
@@ -18162,13 +18168,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 158,
-   "products": 51,
-   "stated": 51,
-   "contains": 158,
+   "assertions": 159,
+   "products": 52,
+   "stated": 52,
+   "contains": 159,
    "in_range": 96,
    "verdicts": {
-    "present": 158
+    "present": 159
    },
    "exploitation": {}
   },
@@ -18360,13 +18366,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 91,
-   "products": 36,
-   "stated": 36,
-   "contains": 91,
-   "in_range": 51,
+   "assertions": 94,
+   "products": 38,
+   "stated": 38,
+   "contains": 94,
+   "in_range": 54,
    "verdicts": {
-    "present": 91
+    "present": 94
    },
    "exploitation": {}
   },
@@ -18583,6 +18589,28 @@
    "keywords": [],
    "incidents": [
     {
+     "name": "Cut-off archive stops the program (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-162048"
+     ],
+     "note": "High (7.5), no login, with public proof-of-concept code. Unpacking a gzip archive that breaks off partway stops a program that uses node-tar 8. Versions before 8 don't have it. Fixed in 8.1.5. No attack is reported.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-162048"
+       ],
+       "ranges": [
+        {
+         "introduced": "8.0.0",
+         "fixed": "8.1.5"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
      "name": "Crafted archives",
      "year": 2026,
      "cves": [
@@ -18630,13 +18658,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 78,
-   "products": 31,
-   "stated": 31,
-   "contains": 78,
-   "in_range": 55,
+   "assertions": 83,
+   "products": 32,
+   "stated": 32,
+   "contains": 83,
+   "in_range": 58,
    "verdicts": {
-    "present": 78
+    "present": 83
    },
    "exploitation": {}
   },
@@ -18708,13 +18736,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 80,
-   "products": 25,
-   "stated": 25,
-   "contains": 80,
-   "in_range": 45,
+   "assertions": 81,
+   "products": 26,
+   "stated": 26,
+   "contains": 81,
+   "in_range": 46,
    "verdicts": {
-    "present": 80
+    "present": 81
    },
    "exploitation": {}
   },
@@ -18778,13 +18806,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 48,
-   "products": 19,
-   "stated": 19,
-   "contains": 48,
+   "assertions": 49,
+   "products": 20,
+   "stated": 20,
+   "contains": 49,
    "in_range": 27,
    "verdicts": {
-    "present": 48
+    "present": 49
    },
    "exploitation": {}
   },
@@ -18982,6 +19010,88 @@
    "aliases": [],
    "keywords": [],
    "incidents": [
+    {
+     "name": "Certificate checks that can be bypassed (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-161284",
+      "CVE-2026-161288",
+      "CVE-2026-161319",
+      "CVE-2026-161320"
+     ],
+     "note": "High (7.4), no login, with public proof-of-concept code. A saved TLS session of one server is accepted for another (CVE-2026-161284, fixed in 1.4.6). The other three let somebody who holds a restricted certificate authority, or asks one for a certificate, get past its limits (fixed in 1.4.5). Only programs that check certificates with node-forge itself are exposed. No attack is reported. Version 1.5.0 also fixes similar flaws without public code.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-161284"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.4.6"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-161288",
+        "CVE-2026-161319"
+       ],
+       "ranges": [
+        {
+         "introduced": "1.4.3",
+         "fixed": "1.4.5"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-161320"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.4.5"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
+    {
+     "name": "Small inputs that stall the program (December 2026)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-161287",
+      "CVE-2026-161292"
+     ],
+     "note": "High (7.5), no login, with public proof-of-concept code. A small key file can ask for billions of calculation rounds (CVE-2026-161292, fixed in 1.4.5), and very long host names in a certificate do much the same in 1.4.5 alone (CVE-2026-161287, fixed in 1.4.6). No attack is reported.",
+     "affected": [
+      {
+       "cves": [
+        "CVE-2026-161287"
+       ],
+       "ranges": [
+        {
+         "introduced": "1.4.5",
+         "fixed": "1.4.6"
+        }
+       ]
+      },
+      {
+       "cves": [
+        "CVE-2026-161292"
+       ],
+       "ranges": [
+        {
+         "introduced": "0",
+         "fixed": "1.4.5"
+        }
+       ]
+      }
+     ],
+     "trackers": []
+    },
     {
      "name": "Forged signatures, a stalled parser and prototype pollution",
      "year": 2026,
@@ -19214,13 +19324,13 @@
     }
    ],
    "kev": 0,
-   "assertions": 50,
-   "products": 15,
-   "stated": 15,
-   "contains": 50,
+   "assertions": 51,
+   "products": 16,
+   "stated": 16,
+   "contains": 51,
    "in_range": 40,
    "verdicts": {
-    "present": 50
+    "present": 51
    },
    "exploitation": {}
   },
@@ -27073,6 +27183,15 @@
      }
     },
     {
+     "name": "Card number scripts that install a miner (CVE-2026-160621)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-160621"
+     ],
+     "note": "High (7.5); the record says it needs an administrator's rights, which another flaw can supply. Servers upgraded from before 22.1.1 may still run any script that converts card numbers. Lupovis caught a crew using that feature on its own sensor on 29 December 2026 to install a Monero miner, and the crew's own logs show it reaching PaperCut servers from 25 December on. PaperCut hasn't said which of its flaws were used in the attacks it knows of, and CISA hasn't listed this one. Fixed in 26.0.8 and 25.0.15, where custom scripts need approval.",
+     "trackers": []
+    },
+    {
      "name": "Administrator look-alike user names (CVE-2026-160620)",
      "year": 2026,
      "cves": [
@@ -27129,14 +27248,14 @@
     }
    ],
    "kev": 9,
-   "assertions": 14,
+   "assertions": 15,
    "products": 4,
    "stated": 4,
    "vex": true,
-   "contains": 11,
+   "contains": 12,
    "in_range": 0,
    "verdicts": {
-    "fixed": 11,
+    "fixed": 12,
     "unknown": 1,
     "not_affected": 2
    },
@@ -42120,7 +42239,7 @@
    "url": "https://github.com/benheise/Xenolith/blob/main/catalog/notices.yaml",
    "license": "Per vendor (public documents)",
    "notes": "Component names and versions extracted from vendors' published open source notices. Only the component list is stored, not the license texts. \"Present\" means the vendor lists the component; it says nothing about which CVEs apply.",
-   "assertions": 6795,
+   "assertions": 6831,
    "latest": "2027-01-01",
    "fv": "auto-discovered",
    "dp": [
@@ -42134,8 +42253,8 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 3256,
-   "latest": "2026-12-31",
+   "assertions": 3271,
+   "latest": "2027-01-01",
    "fv": "community",
    "dp": [
     "https://www.atlassian.com/software/bamboo/downloads/binary/atlassian-bamboo-13.0.1.tar.gz",
@@ -42151,7 +42270,7 @@
    "notes": "Vendor/product names from CNA-published CVE records, ranked by CVE and KEV counts. Records for package-ecosystem components are excluded.",
    "assertions": 0,
    "latest": "",
-   "products": 39333
+   "products": 39332
   }
  ],
  "comparables": [

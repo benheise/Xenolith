@@ -51,6 +51,26 @@ components:
               - {introduced: '8.4.0', fixed: '8.4.21'}
               - {introduced: '8.5.0', fixed: '8.5.6'}
         trackers: []
+      - name: "escape2shell"
+        year: 2026
+        cves: [CVE-2026-128988]
+        note: >-
+          Critical (9.2 in CVSS 4.0), no login, where three things meet: an older PHP, an application
+          that passes request data to escapeshellcmd() or to the fifth argument of mail(), and a legacy
+          Chinese, Japanese or Korean character set in PHP or the shell. One byte then slips a command past
+          PHP's escaping. Servers that use UTF-8 throughout aren't exposed. OpenSec, one of nine finders,
+          named it and says it has a working exploit. MalwareMustDie found a botnet (Linux/VC2) that
+          tests sites for it and does nothing more, so no level is set. PHP 8.1 and older get no fix
+          from the project, though some Linux distributions patch them. Not in CISA KEV.
+        affected:   # [introduced, fixed) from the CVE record; the flaw dates from 5.2.6
+          - cves: [CVE-2026-128988]
+            ranges:
+              - {introduced: '5.2.6', fixed: '8.2.37'}
+              - {introduced: '8.3.0', fixed: '8.3.38'}
+              - {introduced: '8.4.0', fixed: '8.4.29'}
+              - {introduced: '8.5.0', fixed: '8.5.14'}
+              - {introduced: '8.6.0', fixed: '8.6.1'}
+        trackers: []
       - name: PHP2Shell
         year: 2026
         cves: [CVE-2026-109618, CVE-2026-109619]
@@ -6184,6 +6204,27 @@ components:
     notices_names:
       - '^rocket\.?chat$'
     incidents:
+      - name: "Account takeover through Meteor's password reset (exploited)"
+        year: 2026
+        cves: [CVE-2026-162163]
+        note: >-
+          Critical (9.8), no login. Anyone who reaches the server can work out a password reset token
+          and take over any account, administrators included. Rocket.Chat says that it has seen attacks.
+          The flaw is in Meteor, the framework it is built on, which fixed it in 3.3.4, 3.4.3 and 3.5.4.
+          Turning off password resets doesn't help; only the update does. Afterwards, review the
+          administrator accounts and recent password changes, and reset the passwords and second factors
+          of privileged users. Not in CISA KEV as of 1 January 2027.
+        affected:   # from Rocket.Chat's advisory (GHSA-c4hh-x6mf-88r9)
+          - cves: [CVE-2026-162163]
+            ranges:
+              - {introduced: '0', fixed: '8.5.8'}
+              - {introduced: '8.6.0', fixed: '8.6.7'}
+              - {introduced: '8.7.0', fixed: '8.7.5'}
+              - {introduced: '8.8.0', fixed: '8.8.5'}
+              - {introduced: '8.9.0', fixed: '8.9.4'}
+              - {introduced: '9.0.0', fixed: '9.0.3'}
+              - {introduced: '9.1.0', fixed: '9.1.3'}
+        trackers: []
       - name: "Any room readable by visitors"
         year: 2026
         cves: [CVE-2021-48022]
@@ -6677,8 +6718,20 @@ components:
     cve_products:
       - {product: node-tar}
     notices_names:
-      - {pattern: '^(?:node-)?tar$', version: '^v?[2-7]\.\d+\.\d+$'}
+      - {pattern: '^(?:node-)?tar$', version: '^v?[2-8]\.\d+\.\d+$'}
     incidents:
+      - name: "Cut-off archive stops the program (December 2026)"
+        year: 2026
+        cves: [CVE-2026-162048]
+        note: >-
+          High (7.5), no login, with public proof-of-concept code. Unpacking a gzip archive that breaks off
+          partway stops a program that uses node-tar 8. Versions before 8 don't have it. Fixed in 8.1.5.
+          No attack is reported.
+        affected:   # from the CVE record
+          - cves: [CVE-2026-162048]
+            ranges:
+              - {introduced: '8.0.0', fixed: '8.1.5'}
+        trackers: []
       - name: "Crafted archives"
         year: 2026
         cves: [CVE-2026-59873, CVE-2026-59874, CVE-2026-24842]
@@ -6870,6 +6923,41 @@ components:
     notices_names:
       - '^node-forge$'
     incidents:
+      - name: "Certificate checks that can be bypassed (December 2026)"
+        year: 2026
+        cves: [CVE-2026-161284, CVE-2026-161288, CVE-2026-161319, CVE-2026-161320]
+        note: >-
+          High (7.4), no login, with public proof-of-concept code. A saved TLS session of one server is
+          accepted for another (CVE-2026-161284, fixed in 1.4.6). The other three let somebody who holds a
+          restricted certificate authority, or asks one for a certificate, get past its limits (fixed in
+          1.4.5). Only programs that check certificates with node-forge itself are exposed. No attack is
+          reported. Version 1.5.0 also fixes similar flaws without public code.
+        affected:   # from the CVE records
+          - cves: [CVE-2026-161284]
+            ranges:
+              - {introduced: '0', fixed: '1.4.6'}
+          - cves: [CVE-2026-161288, CVE-2026-161319]
+            ranges:
+              - {introduced: '1.4.3', fixed: '1.4.5'}
+          - cves: [CVE-2026-161320]
+            ranges:
+              - {introduced: '0', fixed: '1.4.5'}
+        trackers: []
+      - name: "Small inputs that stall the program (December 2026)"
+        year: 2026
+        cves: [CVE-2026-161287, CVE-2026-161292]
+        note: >-
+          High (7.5), no login, with public proof-of-concept code. A small key file can ask for billions of
+          calculation rounds (CVE-2026-161292, fixed in 1.4.5), and very long host names in a certificate
+          do much the same in 1.4.5 alone (CVE-2026-161287, fixed in 1.4.6). No attack is reported.
+        affected:   # from the CVE records
+          - cves: [CVE-2026-161287]
+            ranges:
+              - {introduced: '1.4.5', fixed: '1.4.6'}
+          - cves: [CVE-2026-161292]
+            ranges:
+              - {introduced: '0', fixed: '1.4.5'}
+        trackers: []
       - name: "Forged signatures, a stalled parser and prototype pollution"
         year: 2026
         cves: [CVE-2026-85393, CVE-2026-161291, CVE-2020-7720]
@@ -9973,6 +10061,18 @@ components:
           internal users and control print jobs. PaperCut knew of no attacks when it published
           this in December 2026; it has been in CISA KEV since 30 December. Fixed in 26.0.7 and 25.0.14, which also need the Release Station
           settings from PaperCut's bulletin.
+        trackers: []
+      - name: "Card number scripts that install a miner (CVE-2026-160621)"
+        year: 2026
+        cves: [CVE-2026-160621]
+        note: >-
+          High (7.5); the record says it needs an administrator's rights, which another flaw can
+          supply. Servers upgraded from before 22.1.1 may still run any script that converts card
+          numbers. Lupovis caught a crew using that feature on its own sensor on 29 December 2026 to
+          install a Monero miner, and the crew's own logs show it reaching PaperCut servers from
+          25 December on.
+          PaperCut hasn't said which of its flaws were used in the attacks it knows of, and CISA hasn't
+          listed this one. Fixed in 26.0.8 and 25.0.15, where custom scripts need approval.
         trackers: []
       - name: "Administrator look-alike user names (CVE-2026-160620)"
         year: 2026

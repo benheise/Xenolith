@@ -1117,15 +1117,14 @@ candidates:
   # in the list (added the same day).
   - id: php-december-2026-release
     name: "PHP 17 December 2026 releases (8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1)"
-    cves: [CVE-2026-128988, CVE-2026-150630, CVE-2026-150691, CVE-2026-151070, CVE-2026-151113,
+    cves: [CVE-2026-150630, CVE-2026-150691, CVE-2026-151070, CVE-2026-151113,
            CVE-2024-8928, CVE-2026-150185, CVE-2026-150739]
     component: php
     status: not-exploited
     why: >-
-      Eight PHP records of 17 December 2026, all network (AV:N) and no login in CVSS 4.0, each
-      needing a condition. Critical: escapeshellarg(), escapeshellcmd() and mail()'s fifth argument
-      can be escaped with a legacy multibyte charset such as GBK, Big5 or Shift_JIS (128988, 9.2);
-      mysqlnd doesn't escape a lone gb18030 lead byte, so SQL can be injected on gb18030
+      Seven PHP records of 17 December 2026, all network (AV:N) and no login in CVSS 4.0, each
+      needing a condition. An eighth, CVE-2026-128988 (escape2shell), got a name and went on the
+      watchlist on 1 January 2027. Critical: mysqlnd doesn't escape a lone gb18030 lead byte, so SQL can be injected on gb18030
       connections (151070, 9.3); the Apache module (apache2handler) corrupts memory after an
       include through virtual() or SSI is aborted (150630, 9.2) and frees memory still in use when
       a local ErrorDocument 400 handled by PHP meets a malformed chunked multipart request
@@ -1211,17 +1210,18 @@ candidates:
     name: "Apache Tomcat WebSocket permessage-deflate window de-sync (CVE-2026-136824)"
     cves: [CVE-2026-136824]
     component: tomcat
-    status: needs-decision
+    status: not-exploited
     why: >-
-      Made public with the 15 December 2026 batch (fixed in 11.0.30, 10.1.63, 9.0.125). The record
-      (16 December) has no CVSS score at all, only Apache's "low": a compressed WebSocket message
-      arriving with no handler configured leaves the LZ77 window out of step. Records with no
-      score wait here for Ben by rule.
+      CISA scored it on 18 December 2026: 9.8, network, no login, though Apache calls it low. A
+      compressed WebSocket message that arrives when the application has no handler for it leaves
+      the decompression out of step. With a score, it goes by the ordinary rule for a shared
+      component: no exploitation, exploit code or name is known. Fixed in 11.0.30, 10.1.63 and
+      9.0.125.
     recheck: >-
-      For Ben: likely out of scope at Apache's "low". A CVSS score in the record (CISA's) settles it
-      like the rest of the batch (entry `tomcat-december-2026-disclosures`).
+      A KEV listing, a named exploitation report, public exploit code or a name. Then add it under
+      `tomcat`.
     since: 2026-12-17
-    checked: 2026-12-17
+    checked: 2027-01-01
     sources:
       - https://tomcat.apache.org/security-11.html
       - https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/136xxx/CVE-2026-136824.json
@@ -2122,25 +2122,24 @@ candidates:
 
   # Apache Artemis 2.58.0 (23 December 2026). Every record came out without a CVSS score.
   - id: artemis-december-2026
-    name: "Apache Artemis flaws fixed in 2.58.0 (ten, no scores yet)"
+    name: "Apache Artemis flaws fixed in 2.58.0 (ten)"
     cves: [
       CVE-2026-118033, CVE-2026-119698, CVE-2026-120748, CVE-2026-125305, CVE-2026-119815,
       CVE-2026-93392, CVE-2026-96811, CVE-2026-97153, CVE-2026-115500, CVE-2026-120750]
     component: activemq
-    status: needs-decision
+    status: not-exploited
     why: >-
-      None of the ten records has a CVSS score, from Apache or CISA. Three let anyone who can
-      connect exhaust the broker's memory or processor before logging in: CVE-2026-118033 (MQTT),
-      CVE-2026-93392 (OpenWire) and CVE-2026-97153 (STOMP). CVE-2026-115500 lets an XPath selector
-      read local files or make requests from the server; the record doesn't say whether that needs
-      a login. The rest need one. No exploitation or exploit code is reported. They affect Apache
-      Artemis 2.50.0 to 2.57.0 and ActiveMQ Artemis up to 2.44.0.
+      CISA has scored all ten since (9.1 to 6.5), all over the network. Without a login:
+      CVE-2026-118033 (MQTT, 9.1), CVE-2026-93392 (OpenWire) and CVE-2026-97153 (STOMP) exhaust
+      the broker's memory or processor, and CVE-2026-115500 (7.5) lets an XPath selector read
+      local files or make requests from the server. The rest need a login. CISA's assessments say
+      no exploitation for each, and no exploit code was found. They affect Apache Artemis 2.50.0
+      to 2.57.0 and ActiveMQ Artemis up to 2.44.0.
     recheck: >-
-      A score from Apache, CISA or NVD: high or critical over the network makes it an ordinary
-      candidate, below that it is closed. A KEV listing or a named exploitation report puts the
-      flaw on under `activemq`.
+      A KEV listing, a named exploitation report or public exploit code. Then add the flaw under
+      `activemq`.
     since: 2026-12-23
-    checked: 2026-12-23
+    checked: 2027-01-01
     sources:
       - https://lists.apache.org/thread.html/t22z2wdgrhrrqxb529ymmww8tjbgpcoj
       - https://lists.apache.org/thread.html/sknfqz7n05lvjkq5rrz8csspsfj1qj8o
@@ -2222,11 +2221,13 @@ candidates:
       unpacks untrusted objects, a particular login or TLS setting, or only stop the broker.
       CISA's assessment says no exploitation for each, and a search found no attack and no public
       exploit code.
+      Lupovis reported on 30 December that a mining crew broke into 19 brokers, through this flaw
+      or the older CVE-2026-34197; it can't tell which, so that doesn't settle it.
     recheck: >-
       A KEV listing, a named exploitation report, or public exploit code. Then add the CVE under
       `activemq`.
     since: 2026-12-30
-    checked: 2026-12-30
+    checked: 2027-01-01
     sources:
       - https://activemq.apache.org/components/classic/security
       - https://lists.apache.org/thread.html/6lfpmrkq32xy9k93md6k12jyjo7fnltq
@@ -2717,19 +2718,20 @@ candidates:
       - https://www.cve.org/CVERecord?id=CVE-2026-163604
 
   - id: mikopbx-cve-2026-162911
-    name: "MikoPBX command execution through the caller number (CVE-2026-162911)"
-    cves: [CVE-2026-162911]
+    name: "MikoPBX command execution through the caller number and a device name (CVE-2026-162911, CVE-2026-162910)"
+    cves: [CVE-2026-162911, CVE-2026-162910]
     component: mikopbx
     status: not-exploited
     why: >-
-      Critical (9.3), no login: a crafted caller number runs commands as root. Fixed in
-      2026.12.32, like the exploited CVE-2026-160790. An open-source server needs exploitation,
-      and none is reported for this one.
+      Both critical, and fixed in 2026.12.32 like the exploited CVE-2026-160790. CVE-2026-162911
+      (9.3, no login): a crafted caller number runs commands as root. CVE-2026-162910 (9.4) needs
+      an extension's password and an administrator who opens the employee page. An open-source
+      server needs exploitation, and none is reported for these two.
     recheck: >-
       Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
       incident responder.
     since: 2026-12-31
-    checked: 2026-12-31
+    checked: 2027-01-01
     sources:
       - https://www.cve.org/CVERecord?id=CVE-2026-162911
 
@@ -2861,3 +2863,101 @@ candidates:
     checked: 2026-12-31
     sources:
       - https://www.cve.org/CVERecord?id=CVE-2026-155099
+
+  # The daily watch of 1 January 2027.
+
+  - id: node-forge-december-2026
+    name: "node-forge flaws fixed in 1.4.5 to 1.5.0, without public exploit code"
+    cves: [CVE-2026-159083, CVE-2026-159117, CVE-2026-161164, CVE-2026-161286, CVE-2026-161290,
+           CVE-2026-161304, CVE-2026-161318]
+    component: node-forge
+    status: not-exploited
+    why: >-
+      High (7.4 and 7.5), no login: more ways around its certificate checks, and more ways to
+      stall the program. CISA's assessments say no exploit code for these seven; the six that have
+      some went on the watchlist. Version 1.5.0 fixes them all.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder. Or public exploit code, or a name.
+    since: 2027-01-01
+    checked: 2027-01-01
+    sources:
+      - https://github.com/digitalbazaar/forge/security/advisories
+
+  - id: node-tar-cve-2026-162092
+    name: "node-tar hands out other memory with a small file (CVE-2026-162092)"
+    cves: [CVE-2026-162092]
+    component: node-tar
+    status: not-exploited
+    why: >-
+      High (7.1), needs a login in its record. Version 8 before 8.1.4 can return unrelated memory
+      of the program along with a file's contents. No exploitation or exploit code is reported.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder. Or public exploit code.
+    since: 2027-01-01
+    checked: 2027-01-01
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-162092
+
+  - id: icinga2-cve-2026-61550
+    name: "Icinga 2 certificate replacement without a login (CVE-2026-61550)"
+    cves: [CVE-2026-61550]
+    status: not-exploited
+    why: >-
+      Critical (9.8), no login: whoever reaches port 5665 can replace a node's certificates and
+      take it over. Fixed in 2.14.9, 2.15.4 and 2.16.2. ENISA's exploited list has it since 1
+      January 2027, and by Ben's decision of 30 December 2026 that list alone isn't enough. No
+      other source was found. CISA's assessment says none.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
+    since: 2027-01-01
+    checked: 2027-01-01
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-61550
+      - https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-83208
+
+  - id: tomee-cve-2026-87756
+    name: "Apache TomEE deployment without a login (CVE-2026-87756)"
+    cves: [CVE-2026-87756]
+    status: not-exploited
+    why: >-
+      Critical (9.8), no login, but only where the system applications and a remote EJB address
+      are switched on: an attacker can install an application and run code. Fixed in 10.3.0 and
+      11.0.0-M2. ENISA's exploited list has it since 1 January 2027, and by Ben's decision of 30
+      December 2026 that list alone isn't enough. No other source was found. CISA's assessment
+      says none.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
+    since: 2027-01-01
+    checked: 2027-01-01
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-87756
+      - https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-121216
+
+  - id: servers-2027-01-01
+    name: "Critical flaws in self-hosted servers, published 31 December 2026 and 1 January 2027"
+    cves: [CVE-2026-163740, CVE-2026-162901, CVE-2026-162891, CVE-2026-52351, CVE-2026-162888,
+           CVE-2026-162920]
+    status: not-exploited
+    why: >-
+      Dolibarr signs people in with an empty password against some LDAP servers (CVE-2026-163740,
+      9.3) and through its Google sign-in (CVE-2026-162901, 9.2). LibreChat trusts unconfirmed
+      mail addresses (CVE-2026-162891, 9.3). ILIAS has an SQL injection (CVE-2026-52351, 9.3).
+      Semaphore UI doesn't check its LDAP server's certificate (CVE-2026-162888, 9.1). Kroki runs
+      commands from a TikZ drawing (CVE-2026-162920, 9.8). Open-source servers need exploitation,
+      and none is reported. None of them is on the watchlist.
+    recheck: >-
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
+    since: 2027-01-01
+    checked: 2027-01-01
+    sources:
+      - https://www.cve.org/CVERecord?id=CVE-2026-163740
+      - https://www.cve.org/CVERecord?id=CVE-2026-162901
+      - https://www.cve.org/CVERecord?id=CVE-2026-162891
+      - https://www.cve.org/CVERecord?id=CVE-2026-52351
+      - https://www.cve.org/CVERecord?id=CVE-2026-162888
+      - https://www.cve.org/CVERecord?id=CVE-2026-162920

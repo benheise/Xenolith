@@ -814,9 +814,11 @@ class VersionRangeTest(unittest.TestCase):
         self.assertEqual(range_check(["8.0p1"], ssh)["status"], "outside")
         php = cat.components["php"].affected
         self.assertEqual(range_check(["8.3.35"], php)["status"], "in_range")
-        # 8.3.36 fixes PHP2Shell but not phpAfterShell (CVE-2026-126714, fixed in 8.3.37)
-        self.assertEqual(range_check(["8.3.36"], php)["cves"], ["CVE-2026-126714"])
-        self.assertEqual(range_check(["8.3.37"], php)["status"], "outside")
+        # 8.3.36 fixes PHP2Shell but not phpAfterShell (CVE-2026-126714, fixed in 8.3.37) or
+        # escape2shell (CVE-2026-128988, fixed in 8.3.38)
+        self.assertEqual(range_check(["8.3.36"], php)["cves"], ["CVE-2026-128988", "CVE-2026-126714"])
+        self.assertEqual(range_check(["8.3.37"], php)["cves"], ["CVE-2026-128988"])
+        self.assertEqual(range_check(["8.3.38"], php)["status"], "outside")
 
 
 from xenolith import crosswalk  # noqa: E402
