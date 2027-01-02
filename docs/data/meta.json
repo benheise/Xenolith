@@ -1,5 +1,5 @@
 {
- "built": "2027-01-02T00:46:29Z",
+ "built": "2027-01-02T02:33:43Z",
  "threats": [
   {
    "c": "dotnet-framework",
@@ -3799,8 +3799,8 @@
   "demonstrated_postauth"
  ],
  "counts": {
-  "assertions": 40845,
-  "products_with_data": 11476,
+  "assertions": 40846,
+  "products_with_data": 11477,
   "inventories": 638,
   "inventory_components": 523455,
   "cpe_linked_clusters": 28,
@@ -3856,7 +3856,7 @@
   },
   "spine_only_shown": 10938,
   "components": 641,
-  "scored_cves": 2375,
+  "scored_cves": 2376,
   "wanted": 78,
   "wanted_fulfilled": 7
  },
@@ -9366,6 +9366,15 @@
      "trackers": []
     },
     {
+     "name": "SVM login bypass (CTX697390; exploited on a decoy)",
+     "year": 2026,
+     "cves": [
+      "CVE-2026-141110"
+     ],
+     "note": "Critical (9.4), no login, for anyone who can reach the management address of the SVM, the virtual machine that runs a NetScaler SDX appliance; the record rates it as reachable from a neighbouring network. Defused Cyber saw it used against one of its decoys in December 2026, by a suspected AI-driven attacker: six hours of reconnaissance, theft of the configuration and changes to the system. The author of the public exploit links it to this CVE with moderate confidence. Neither Citrix nor CISA confirms an attack. Added by Ben's decision of 1 January 2027. Fixed in 14.1-73.64 and 13.1-64.43; updating the ADC or Gateway alone doesn't update the SVM.",
+     "trackers": []
+    },
+    {
      "name": "NetScaler 2026 exploited flaws",
      "year": 2026,
      "cves": [
@@ -9429,17 +9438,17 @@
     }
    ],
    "kev": 18,
-   "assertions": 39,
-   "products": 5,
-   "stated": 5,
+   "assertions": 40,
+   "products": 6,
+   "stated": 6,
    "vex": true,
-   "contains": 39,
+   "contains": 40,
    "in_range": 0,
    "verdicts": {
-    "fixed": 39
+    "fixed": 40
    },
    "exploitation": {
-    "exploited": 2
+    "exploited": 3
    }
   },
   {
@@ -42253,7 +42262,7 @@
    "url": "https://github.com/benheise/Xenolith/tree/main/community",
    "license": "CC-BY-4.0",
    "notes": "Sourced statements (community/assertions.csv) and contributed CycloneDX SBOMs (community/sboms/), validated on every pull request.",
-   "assertions": 3271,
+   "assertions": 3272,
    "latest": "2027-01-01",
    "fv": "community",
    "dp": [

@@ -2524,6 +2524,18 @@ components:
           critical no-login flaws in vendor engines go on without waiting for exploitation (Ben's
           decision, 11 December 2026). No exploitation reported yet.
         trackers: []
+      - name: "SVM login bypass (CTX697390; exploited on a decoy)"
+        year: 2026
+        cves: [CVE-2026-141110]
+        note: >-
+          Critical (9.4), no login, for anyone who can reach the management address of the SVM, the virtual
+          machine that runs a NetScaler SDX appliance; the record rates it as reachable from a neighbouring
+          network. Defused Cyber saw it used against one of its decoys in December 2026, by a suspected
+          AI-driven attacker: six hours of reconnaissance, theft of the configuration and changes to the
+          system. The author of the public exploit links it to this CVE with moderate confidence. Neither
+          Citrix nor CISA confirms an attack. Added by Ben's decision of 1 January 2027. Fixed in
+          14.1-73.64 and 13.1-64.43; updating the ADC or Gateway alone doesn't update the SVM.
+        trackers: []
       - name: NetScaler 2026 exploited flaws
         year: 2026
         cves: [CVE-2026-3055, CVE-2026-8452, CVE-2026-19490, CVE-2026-88771, CVE-2026-88772, CVE-2026-88779]

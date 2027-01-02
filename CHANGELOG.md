@@ -14,7 +14,8 @@ site features. Daily data refreshes aren't listed; `git log` has the full histor
 - **Candidates:** seven more node-forge flaws, a second one in node-tar and in MikoPBX, Icinga 2 and Apache TomEE (only the EU's list
   calls them exploited), and six critical flaws in Dolibarr, LibreChat, ILIAS, Semaphore UI and Kroki. Tomcat CVE-2026-136824 and the ten
   Artemis flaws have scores now, so they no longer wait for a decision.
-- **Open:** NetScaler SVM CVE-2026-141110 and two curl flaws wait for Ben.
+- **Decided by Ben:** NetScaler SVM CVE-2026-141110 goes on as exploited, on the word of Defused Cyber, whose decoy was attacked. curl
+  CVE-2026-111483 and CVE-2026-111484 stay out unless they are attacked.
 
 ## 2027-01-01: Full Disclosure in the hourly watch
 

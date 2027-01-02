@@ -313,33 +313,6 @@ candidates:
       - https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
       - https://support.citrix.com/external/article/CTX697305
 
-  - id: netscaler-svm-cve-2026-141110
-    name: "NetScaler SVM management interface authentication bypass (CVE-2026-141110, adjacent network)"
-    cves: [CVE-2026-141110]
-    ids: [CTX697390]
-    component: netscaler
-    status: needs-decision
-    why: >-
-      Citrix's record rates it 9.4 with an adjacent attack vector (CVSS 4.0 AV:A, no login, no user
-      action; unchanged at its 15 December revision), so it was left out under the network-vector
-      rule on 10 December. Since then: a public proof of concept is reported from 13 December, and
-      Defused Cyber said on X on 15 December that an actor it assesses as an AI agent used it
-      against one of its NetScaler SVM decoys and spent about six hours on reconnaissance,
-      configuration theft and tampering. The reports come through Field Effect's blog (15
-      December) and Rescana; Citrix and CISA have not confirmed exploitation, CISA's assessment
-      still says none, and it is not in KEV. Borderline twice over: the record's vector keeps it
-      out under Ben's 9 December rule however it is exploited, and the only report is a vendor's
-      social post about a decoy, relayed by others. Fixed in 14.1-73.64 and 13.1-64.43.
-    recheck: >-
-      Ben's call. A KEV listing, a Citrix or CERT confirmation, or a record revised to a network
-      vector would settle it; if added, it goes under `netscaler` with the SVM builds as the fix.
-    since: 2026-12-18
-    checked: 2026-12-18
-    sources:
-      - https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
-      - https://fieldeffect.com/blog/ai-driven-exploit-of-citrix-netscaler-vulnerability
-      - https://rescana.com/post/citrix-netscaler-ctx697390-flaws-need-no-login-to-crash-appliances-or-possibly-run-code-update-now
-
   # Apache HTTP Server 2.4.72 (9 December 2026). `apache-httpd` has a generic purl, so the
   # `advisories` check doesn't see its flaws; these were found on 11 December after Ben asked.
   - id: apache-httpd-2-4-72
@@ -1601,17 +1574,19 @@ candidates:
     name: "curl accepts bad OCSP staples (CVE-2026-111483, CVE-2026-111484)"
     cves: [CVE-2026-111483, CVE-2026-111484]
     component: curl
-    status: needs-decision
+    status: out-of-scope
     why: >-
       CISA rates both 7.5 with a network attack vector and says a proof of concept exists (the
       HackerOne reports), which would meet the bar for a shared component. But the effect is that curl
       accepts a revoked or badly stapled certificate when --cert-status is used, curl rates both
       medium, and CISA scores them as availability flaws. Neither is in CISA KEV, and no
       exploitation shows in CISA's assessments or CIRCL's sightings.
+      Ben decided on 1 January 2027 to leave both out unless they are attacked.
     recheck: >-
-      Ben's decision. If they count, add them under `curl` with the records' versions.
+      Exploitation confirmed by CISA KEV, VulnCheck's list, the vendor, a national CERT or an
+      incident responder.
     since: 2026-12-23
-    checked: 2026-12-23
+    checked: 2027-01-01
     sources:
       - https://curl.se/docs/CVE-2026-111483.html
       - https://curl.se/docs/CVE-2026-111484.html
